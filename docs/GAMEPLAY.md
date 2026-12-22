@@ -1,0 +1,100 @@
+# Spec de gameplay
+
+Ce document décrit comment le jeu doit se comporter. Il sert de référence commune à toutes les personnes et à tous les agents qui travaillent dessus. Il décrit la version de `main`, celle qui est en ligne.
+
+**Mode d'emploi.** Lis la section concernée avant de coder. Si ta pull request change un comportement ou une valeur décrits ici, mets la spec à jour dans la même pull request et ajoute une ligne au [journal](#journal). Une idée non décidée va dans [Pistes](#pistes-non-décidées), jamais dans les règles.
+
+## Partie
+
+- Deux équipes, **Les Cigales** et **Les Fadas**. La première à **13 points** gagne. Le score est plafonné à 13.
+- **Doublette** : 2 contre 2, 3 boules chacun. **Triplette** : 3 contre 3, 2 boules chacun. Il y a toujours 6 boules par équipe.
+- Le tirage au sort désigne l'équipe qui ouvre la première mène. Ensuite, c'est l'équipe qui a marqué. Après une mène nulle, la même équipe ouvre à nouveau.
+
+## Terrain et cochonnet
+
+- Le terrain mesure 4 × 15 m. On joue depuis un rond de 50 cm. Les distances de lancer se mesurent depuis le bord du rond.
+- L'équipe qui ouvre lance le cochonnet, puis la première boule.
+- Le cochonnet s'arrête toujours **entre 6 et 10 m**, dans le terrain : la visée est limitée à cette zone. Il se lance sans jauge et sans erreur.
+- À la mène suivante, on joue dans l'autre sens depuis l'endroit où était le cochonnet. Le rond est déplacé si besoin pour garder la place d'un lancer de 10 m. Si le cochonnet est sorti, on repart du rond de départ.
+- Une boule entièrement hors du terrain est retirée du jeu.
+
+## Tours
+
+- L'équipe qui **n'a pas le point** joue. Si elle n'a plus de boules, l'autre finit les siennes.
+- Le jeu propose un lanceur. L'équipe peut en choisir un autre s'il lui reste des boules. En ligne, seul le lanceur en cours peut passer la main, et un coéquipier peut la prendre.
+- **Égalité** pendant la mène : l'équipe qui vient de jouer rejoue, puis on alterne tant que l'égalité tient. Exception : si la toute première boule sort et qu'il ne reste que le cochonnet, c'est à l'adversaire.
+
+## Points
+
+- Une fois toutes les boules jouées, chaque boule mieux placée que la meilleure boule adverse vaut 1 point. L'écart se mesure entre les bords de la boule et du cochonnet.
+- Si les meilleures boules des deux équipes sont à égalité, la mène est nulle.
+- **But nul** : la mène s'arrête si le cochonnet sort ou se retrouve à moins de 3 m du rond. Si une seule équipe a encore des boules, elle marque 1 point par boule restante. Sinon, la mène est nulle.
+
+## Lancer
+
+| Type | Geste |
+| --- | --- |
+| **Pointer** | La boule tombe devant et roule jusqu'au point visé. |
+| **Portée** | La boule monte haut, tombe plus près du but et roule moins. |
+| **Tirer** | La boule vise directement une autre boule, « au fer ». |
+
+- On vise d'abord le point d'arrivée, puis on dose avec une **jauge** : maintenir et relâcher, ou appuyer une fois pour démarrer et une fois pour arrêter.
+- L'aiguille met 1,13 s à traverser la jauge, puis revient. D'un bout à l'autre, la vitesse de la boule varie de −12,2 % à +12,2 %.
+- Le vert occupe 13 % de la jauge, soit environ ±1,6 % de vitesse. Son centre donne exactement la distance visée. Il se déplace selon la boule, le type de lancer et la distance.
+- S'écarter du centre du vert dévie aussi la boule sur le côté : au plus 0,025 radian par demi-jauge d'écart (0,02 pour le Tireur), soit environ 20 cm à 8 m.
+- À visée et dosage identiques, le résultat est toujours le même. Il n'y a pas de hasard caché dans le lancer d'un joueur.
+
+## Boules
+
+| Profil | Masse | Diamètre | Caractère |
+| --- | --- | --- | --- |
+| **Pointeur** | 730 g | 73 mm | Accroche plus, roule moins loin |
+| **Milieu** | 710 g | 74 mm | Référence, vert toujours centré |
+| **Tireur** | 690 g | 75 mm | Part plus vite à effort égal, rebondit moins, reste plus près de l'impact au tir |
+
+Les valeurs physiques sont dans `kits` (`lib/physics.mjs`).
+
+## Ordis
+
+- Un ordi suit les mêmes règles et la même physique qu'un joueur, avec une erreur aléatoire de visée et de jauge.
+- Il envisage le tir si la meilleure boule est adverse et à **moins de 38 cm** du cochonnet. Il tire alors 86 % du temps avec une boule de Tireur, 54 % avec les autres. Sinon il pointe, en portée une fois sur trois.
+- Quand des ordis complètent les équipes, elles reçoivent les mêmes profils : Pointeur et Tireur en doublette, plus un Milieu en triplette.
+
+## Sur le même écran et en ligne
+
+- **Sur le même écran** : pas de limite de temps. Chaque place est jouée par une personne ou un ordi, avec au moins une personne.
+- **En ligne** : un salon a un code de 6 caractères et un capitaine, qui lance la partie et la revanche. Les places libres peuvent être confiées aux ordis au lancement. Personne ne rejoint une partie commencée.
+- Chaque tour en ligne dure **60 s** après la fin de l'animation. Ensuite, l'ordi joue le coup.
+- Un joueur qui quitte la partie est remplacé par un ordi. Si c'est le capitaine, un autre joueur le devient.
+- Tous les joueurs d'un salon voient les mêmes positions et le même score : c'est le serveur qui simule.
+
+## Où sont les réglages
+
+| Sujet | Code |
+| --- | --- |
+| Tours, points, choix des ordis | `lib/game.mjs` |
+| Boules, trajectoires, chocs, erreurs de lancer | `lib/physics.mjs` |
+| Vitesse et affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
+| Temps de tour, salons | `lib/service.mjs` |
+| Aide affichée dans le jeu | `Instructions` dans `app/Club.jsx` |
+
+Tout changement de règle ou de physique s'accompagne d'un test dans `tests/`.
+
+## En attente de fusion
+
+Ces changements ne sont **pas** en vigueur. La pull request qui en fusionne un reporte ses règles dans les sections ci-dessus et retire sa ligne ici.
+
+| Pull request | Effet sur le gameplay | Sections à modifier |
+| --- | --- | --- |
+| [#1](https://github.com/Devo-Gangz/pastaga-club/pull/1) | Un joueur retrouve sa place en rouvrant le lien. Un absent n'a plus que 6 s avant que l'ordi joue. | Sur le même écran et en ligne |
+| [#2](https://github.com/Devo-Gangz/pastaga-club/pull/2) | Le tir se joue en deux jauges, ligne puis force, avec un vert calculé et des ratés plus coûteux. Les ordis tirent à moins de 20 cm. Difficulté à valider en jouant. | Lancer, Ordis, Où sont les réglages |
+
+## Pistes non décidées
+
+- **Deux modes** : un mode « fun » et un mode « compét » plus réaliste. Seule l'intention existe, aucune règle n'est fixée. Ne les code pas sans décision, mais évite les choix qui les rendraient difficiles, par exemple des réglages de difficulté dispersés dans le code.
+
+## Journal
+
+| Date | Changement |
+| --- | --- |
+| 2026-12-22 | Première version, écrite à partir du code en ligne. |

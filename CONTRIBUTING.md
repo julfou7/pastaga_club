@@ -2,6 +2,8 @@
 
 Commence par [installer le projet](README.md#démarrer-en-local). Pour une évolution importante, ouvre une issue afin de définir ce qui doit changer.
 
+Le comportement attendu du jeu est décrit dans la [spec de gameplay](docs/GAMEPLAY.md). Si ta modification le change, mets la spec à jour dans la même pull request. Les agents de code suivent [AGENTS.md](AGENTS.md).
+
 ## Proposer une modification
 
 Crée une branche à partir de la dernière version de main. Par exemple, pour travailler sur le dosage du tir, utilise les commandes suivantes.
