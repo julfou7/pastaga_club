@@ -276,8 +276,9 @@ function Instructions({ close }) {
           </h3>
           <p>
             L’équipe qui n’a pas le point rejoue. Si elle est à sec, l’autre
-            finit ses boules. Dans l’équipe, le <b>pointeur</b> joue toutes ses
-            boules, puis le <b>milieu</b> en triplette, puis le <b>tireur</b>.
+            finit ses boules. Avant chaque boule, l’équipe se décide.{" "}
+            <b>On pointe</b> : le pointeur joue, puis le milieu et le tireur
+            quand il n’a plus de boules. <b>On tire</b> : c’est l’ordre inverse.
             Les rôles se choisissent avant la partie et ne changent plus.
           </p>
         </div>
@@ -589,7 +590,12 @@ export default function Club() {
           op,
           ["start", "again"].includes(op.action) ? g.host : g.turn,
         );
-        commit({ ...prev, game, version: prev.version + 1 });
+        commit({
+          ...prev,
+          game,
+          version: prev.version + 1,
+          called: op.action === "call",
+        });
         return true;
       } catch (e) {
         pop(e.message);
@@ -655,7 +661,8 @@ export default function Club() {
     if (!local || !isLive(g) || !g.players[g.turn].bot || dialog) return;
     const t = setTimeout(
       () => send({ action: "throw", aim: automatic(g) }),
-      durationFor(g) + 1250,
+      // A call follows no throw, so there is no animation to wait for.
+      (room.called ? 0 : durationFor(g)) + 1250,
     );
     return () => clearTimeout(t);
   }, [room, dialog]);

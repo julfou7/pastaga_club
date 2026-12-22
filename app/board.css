@@ -343,6 +343,31 @@
   box-shadow: var(--shadow);
   pointer-events: auto;
 }
+.call {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 20px;
+  background: var(--hud);
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+}
+.board .call button {
+  min-height: 44px;
+  min-width: 128px;
+  padding: 4px 16px;
+  border-radius: 16px;
+  color: var(--w);
+  font: 400 1.1rem/1.1 var(--display);
+}
+.call small {
+  display: block;
+  font: 850 0.8rem var(--font);
+}
+.board .call .chosen {
+  color: var(--ink);
+  background: #ffda46;
+}
 .styles {
   gap: 4px;
   flex-shrink: 0;

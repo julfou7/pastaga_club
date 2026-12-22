@@ -30,6 +30,8 @@ import {
   teams,
   remaining,
   lineup,
+  caller,
+  foe,
   points,
   jack,
   ranking,
@@ -115,8 +117,10 @@ function StyleIcon({ i }) {
     </svg>
   );
 }
-function LineupPopup({ g, close }) {
-  const t = g.turn % 2;
+function LineupPopup({ g, shoot, close }) {
+  const t = g.turn % 2,
+    order = lineup(g, t);
+  if (shoot) order.reverse();
   return (
     <div
       className="veil"
@@ -126,9 +130,9 @@ function LineupPopup({ g, close }) {
         <button className="round close" aria-label="Fermer" onClick={close}>
           <X />
         </button>
-        <h2>L’ordre de jeu</h2>
+        <h2>{shoot ? "On tire" : "On pointe"}</h2>
         <div className={"roster t" + t}>
-          {lineup(g, t).map((i) => {
+          {order.map((i) => {
             const p = g.players[i];
             return (
               <div
@@ -153,7 +157,11 @@ function LineupPopup({ g, close }) {
             );
           })}
         </div>
-        <p>Chacun joue toutes ses boules avant de laisser le rond au suivant.</p>
+        <p>
+          {shoot
+            ? "Pour pointer, c’est l’ordre inverse."
+            : "Pour tirer, c’est l’ordre inverse."}
+        </p>
       </div>
     </div>
   );
@@ -258,6 +266,16 @@ export default function Board({
     width: 50 * (hi - lo) + "%",
     "--spot": (100 * ((lining ? 0 : ideal) - lo)) / (hi - lo) + "%",
   };
+  const target = stage === "play" && foe(g);
+  // Online, a teammate can step in to make the other call.
+  const stepIn =
+    active &&
+    !local &&
+    !player.bot &&
+    me !== turn &&
+    me % 2 === turn % 2 &&
+    target &&
+    caller(g, !g.call) === me;
   const name = flying ? g.players[g.last.actor].name : player.name;
   const stopped = !isLive(g) && !anim;
   function setAim(next) {
@@ -285,13 +303,15 @@ export default function Board({
   }
   function setType(i) {
     if (charging || !may) return;
-    const target = rank.find((r) => r.team !== turn % 2);
+    const shoot = i === 2;
+    if (shoot && !target) return;
+    // The team changes its mind, and someone else steps into the circle.
+    if (caller(g, shoot) !== turn) {
+      send({ action: "call", shoot });
+      return;
+    }
     setAim({
-      ...(i === 2 && target
-        ? { x: target.x, z: target.z }
-        : i !== 2 && aiming.style === 2
-          ? defaultAim(g)
-          : {}),
+      ...(shoot !== (aiming.style === 2) ? defaultAim(g, shoot) : {}),
       style: i,
     });
   }
@@ -658,6 +678,15 @@ export default function Board({
                 : "prépare son coup"}
             …
           </span>
+          {stepIn && (
+            <button
+              className="btn gold compact"
+              disabled={busy}
+              onClick={() => send({ action: "call", shoot: !g.call })}
+            >
+              {g.call ? "On pointe, j’y vais" : "On tire, j’y vais"}
+            </button>
+          )}
         </div>
       )}
       {anim && (
@@ -686,12 +715,29 @@ export default function Board({
               {stage === "jack" && <small>6 à 10 m</small>}
             </span>
           </div>
+          {target && (
+            <div className="call" role="group" aria-label="On pointe ou on tire ?">
+              {[false, true].map((shoot) => (
+                <button
+                  key={String(shoot)}
+                  type="button"
+                  disabled={!may || !!charging}
+                  aria-pressed={shooting === shoot}
+                  className={shooting === shoot ? "chosen" : ""}
+                  onClick={() => shooting !== shoot && setType(shoot ? 2 : 0)}
+                >
+                  {shoot ? "On tire" : "On pointe"}
+                  <small>{g.players[caller(g, shoot)].name}</small>
+                </button>
+              ))}
+            </div>
+          )}
           {stage === "jack" ? (
             control
           ) : (
             <div className="console">
               <div className="styles">
-                {types.map((s, i) => (
+                {(shooting ? [2] : [0, 1]).map((i) => [types[i], i]).map(([s, i]) => (
                   <button
                     disabled={charging}
                     type="button"
@@ -814,7 +860,10 @@ export default function Board({
       )}
       {panel === "measure" && <Measure g={g} close={() => setPanel("")} />}
       {panel === "turn" && (
-        <LineupPopup g={g} close={() => setPanel("")} />
+        <LineupPopup
+          g={g}
+          shoot={aiming.style === 2}
+          close={() => setPanel("")} />
       )}
       {panel === "menu" && (
         <div className="veil">

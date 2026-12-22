@@ -136,3 +136,36 @@ test("En ligne, chacun a son rôle et l’ordi remplaçant le garde", async (t) 
   assert.equal(s.game.players[0].bot, true);
   assert.deepEqual(kits(s), [2, 0, 0, 2]);
 });
+
+test("En ligne, un coéquipier annonce le tir et prend la main une fois", async (t) => {
+  const { call, poll, start, wait, code } = await table(t);
+  let s = await poll(ben);
+  await call(ben, { action: "seat", index: 2, code, version: s.version });
+  await start();
+  // Ana is the pointeur and Ben the tireur. Reach a ball where the other team has the point.
+  for (let i = 0; i < 400; i++) {
+    s = await poll(ana);
+    const foes = s.game.balls.some((b) => b.k !== 3 && b.player % 2 === 1);
+    if (s.game.phase === "end")
+      await call(ana, { action: "next", code, version: s.version });
+    else if (!s.readyIn && s.game.turn === 0 && foes) break;
+    else if (!s.readyIn && [0, 2].includes(s.game.turn))
+      await call(s.game.turn ? ben : ana, {
+        action: "throw", code, version: s.version,
+        aim: { x: 0, z: 8, style: 0, error: 0 },
+      });
+    await wait(1, ana, ben);
+  }
+  assert.equal(s.game.turn, 0);
+  await wait(50, ana, ben);
+  s = await poll(ben);
+  s = await call(ben, { action: "call", shoot: true, code, version: s.version });
+  assert.equal(s.status, 200);
+  assert.equal(s.game.turn, 2);
+  assert.ok(s.timeLeft >= 29000);
+  await wait(20, ana, ben);
+  s = await poll(ben);
+  s = await call(ben, { action: "call", shoot: false, code, version: s.version });
+  assert.equal(s.game.turn, 0);
+  assert.ok(s.timeLeft <= 11000);
+});

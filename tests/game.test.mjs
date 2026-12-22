@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   lobby, start, begin, bot, remaining, jack, throwBall,
-  automatic, points, adjudicate, perform, assignRoles, lineup
+  automatic, points, adjudicate, perform, assignRoles, lineup, autoplay
 } from "../lib/game.mjs";
 import { dist, simulate, sweetSpot, shotWindow, tuning } from "../lib/physics.mjs";
 
@@ -29,7 +29,7 @@ for (const size of [2, 3]) {
         assert.equal(remaining(g, 1), 6);
       }
       assert.ok(g.left[g.turn] > 0);
-      throwBall(g, automatic(g, random));
+      throwBall(g, automatic(g, random), random);
     }
     assert.equal(g.phase, "won");
     assert.equal(Math.max(...g.score), 13);
@@ -149,33 +149,77 @@ test("Une ligne de tir invalide est refusée", () => {
   assert.throws(() => throwBall(g, { ...shot, style: 2, line: NaN }), /impossible/);
 });
 
-for (const [size, order] of [[2, [0, 0, 0, 2, 2, 2]], [3, [0, 0, 1, 1, 2, 2]]]) {
-  test(size + " contre " + size + " · chaque équipe joue dans l’ordre des rôles", () => {
+for (const size of [2, 3])
+  test(size + " contre " + size + " · on pointe dans l’ordre des rôles, on tire dans l’ordre inverse", () => {
     const g = match(size);
-    let seed = 7;
+    let seed = 7, shots = 0;
     const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
-    let rounds = 0;
     for (let n = 0; n < 200 && g.phase !== "won"; n++) {
       if (g.phase === "end") begin(g);
-      const played = [[], []];
-      while (g.phase === "jack" || g.phase === "play") {
-        const { turn, phase } = g;
-        throwBall(g, automatic(g, random));
-        if (phase === "play") played[turn % 2].push(g.players[turn].kit);
+      const { turn, phase } = g;
+      const ready = lineup(g, turn % 2).filter((i) => g.left[i] > 0);
+      const aim = automatic(g, random);
+      if (phase === "play") {
+        assert.equal(turn, aim.style === 2 ? ready.at(-1) : ready[0]);
+        if (aim.style === 2) shots++;
       }
-      for (const p of played) assert.deepEqual(p, order.slice(0, p.length));
-      rounds++;
+      throwBall(g, aim, random);
     }
-    assert.ok(rounds > 1);
+    assert.ok(shots > 0);
   });
-}
 
-test("Personne ne peut passer la main à un coéquipier", () => {
-  const g = match();
-  const { turn } = g;
-  for (const who of g.players.keys())
-    assert.throws(() => perform(g, { action: "pass", index: 2 }, who));
-  assert.equal(g.turn, turn);
+// Triplette, team 0 to play: seat 0 pointeur, 4 milieu, 2 tireur. The opponent has the point.
+function choice(...humans) {
+  const g = match(3);
+  for (const i of humans) g.players[i].bot = false;
+  g.phase = "play";
+  g.balls = [target, { ...boule(1, 0.1), id: 1 }];
+  g.left = [2, 1, 2, 2, 2, 2];
+  adjudicate(g, 1, () => 0.99);
+  return g;
+}
+const point = { x: 0, z: 8, style: 0, error: 0 };
+
+test("On tire : le tireur prend la main, et la rend si on pointe", () => {
+  const g = choice(0, 2);
+  assert.equal(g.turn, 0);
+  assert.throws(() => perform(g, { action: "throw", aim: { ...point, style: 2 } }, 0), /tirer/);
+  assert.throws(() => perform(g, { action: "call", shoot: true }, 4), /décider/);
+  assert.throws(() => perform(g, { action: "call", shoot: true }, 1), /décider/);
+  perform(g, { action: "call", shoot: true }, 0);
+  assert.equal(g.turn, 2);
+  assert.throws(() => perform(g, { action: "throw", aim: point }, 2), /pointer/);
+  perform(g, { action: "call", shoot: false }, 2);
+  assert.equal(g.turn, 0);
+  perform(g, { action: "call", shoot: true }, 2);
+  perform(g, { action: "throw", aim: { ...point, style: 2 } }, 2);
+  assert.equal(g.left[2], 1);
+});
+
+test("Sans boule adverse, on ne tire pas", () => {
+  const g = choice(0, 2);
+  g.balls = [target];
+  assert.throws(() => perform(g, { action: "call", shoot: true }, 0), /pas de boule/);
+  assert.equal(g.turn, 0);
+});
+
+test("Un tireur humain garde le choix face à un pointeur ordi, qui suit son annonce", () => {
+  const g = choice(2);
+  assert.equal(g.turn, 2);
+  perform(g, { action: "call", shoot: false }, 2);
+  assert.equal(g.turn, 0);
+  assert.notEqual(automatic(g, () => 0).style, 2);
+  const h = choice(0);
+  perform(h, { action: "call", shoot: true }, 0);
+  assert.equal(h.turn, 2);
+  assert.equal(automatic(h, () => 0.99).style, 2);
+});
+
+test("À la place d’un tireur absent, l’ordi pointe avec le pointeur si rien ne presse", () => {
+  const g = choice(2);
+  g.balls = [target, { ...boule(1, 0.9), id: 1 }];
+  autoplay(g);
+  assert.deepEqual([g.left[0], g.left[2]], [1, 2]);
 });
 
 const crew = (size, ...kits) => {
@@ -214,12 +258,15 @@ test("Une partie commencée avant les rôles uniques continue", () => {
   assert.ok(g.left[g.turn] > 0);
 });
 
-test("L’ordi Pointeur ne tire jamais, l’ordi Tireur chasse une boule collée", () => {
+test("Les ordis tirent une boule collée, sauf s’il ne reste que le pointeur", () => {
   const g = match();
   g.phase = "play";
   g.balls = [target, { ...boule(1, 0.1), id: 1 }];
-  g.turn = 0;
-  assert.notEqual(automatic(g, () => 0).style, 2);
-  g.turn = 2;
+  adjudicate(g, 1, () => 0);
+  assert.equal(g.turn, 2);
   assert.equal(automatic(g, () => 0).style, 2);
+  g.left[2] = 0;
+  adjudicate(g, 1, () => 0);
+  assert.equal(g.turn, 0);
+  assert.notEqual(automatic(g, () => 0).style, 2);
 });

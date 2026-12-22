@@ -28,9 +28,14 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 ## Tours
 
 - L'équipe qui **n'a pas le point** joue. Si elle n'a plus de boules, l'autre finit les siennes.
-- **Dans l'équipe, l'ordre suit les rôles** : le pointeur joue toutes ses boules, puis le milieu, puis le tireur. Personne ne passe ni ne prend la main. Le pointeur de l'équipe qui ouvre lance aussi le cochonnet.
-- Le rôle fixe l'ordre, pas le geste : un pointeur peut tirer et un tireur peut pointer.
-- **Écart assumé avec la vraie pétanque** : le règlement n'impose aucun ordre entre coéquipiers. L'[usage en club](https://esmpetanque.sportsregions.fr/en-savoir-plus/techniques-118712) est pointeur, milieu, tireur quand l'équipe pointe, et l'inverse quand elle tire. Le jeu garde toujours le premier ordre.
+- **Avant chaque boule, l'équipe décide de pointer ou de tirer**, comme c'est l'[usage en club](https://esmpetanque.sportsregions.fr/en-savoir-plus/techniques-118712) :
+  - **On pointe** : le pointeur joue. S'il n'a plus de boules, c'est le milieu, puis le tireur.
+  - **On tire** : c'est l'ordre inverse, tireur, milieu, pointeur.
+- Le choix fixe aussi le geste : « on pointe » donne Pointer ou Portée, « on tire » donne Tirer. On ne peut tirer que s'il y a une boule adverse en jeu.
+- Par défaut, on pointe et le pointeur a la main. Il peut changer le choix jusqu'à son lancer. Si le joueur désigné pour pointer est un ordi et que celui désigné pour tirer est une personne, c'est elle qui a la main et qui décide.
+- En ligne, le joueur que désignerait l'autre choix peut aussi l'annoncer et prendre la main. Le premier changement laisse au moins 30 s pour jouer.
+- Le pointeur de l'équipe qui ouvre lance aussi le cochonnet.
+- Le règlement officiel n'impose aucun ordre entre coéquipiers : c'est une coutume, que le jeu rend obligatoire.
 - **Égalité** pendant la mène : l'équipe qui vient de jouer rejoue, puis on alterne tant que l'égalité tient. Exception : si la toute première boule sort et qu'il ne reste que le cochonnet, c'est à l'adversaire.
 
 ## Points
@@ -77,7 +82,7 @@ Les valeurs physiques sont dans `kits` (`lib/physics.mjs`).
 ## Ordis
 
 - Un ordi suit les mêmes règles et la même physique qu'un joueur, avec une erreur aléatoire de visée et de jauge.
-- Il envisage le tir si la meilleure boule est adverse et à **moins de 20 cm** du cochonnet. Le Tireur tire alors 86 % du temps, le Milieu 54 %, le Pointeur jamais. Sinon il pointe, en portée une fois sur trois.
+- Il envisage le tir si la meilleure boule est adverse et à **moins de 20 cm** du cochonnet. L'équipe annonce alors « on tire » 86 % du temps si c'est au Tireur de tirer, 54 % si c'est au Milieu, jamais si c'est au Pointeur. Si une personne a choisi pour lui, l'ordi suit ce choix. Sinon il pointe, en portée une fois sur trois.
 - Quand des ordis complètent les équipes, ils prennent les [rôles](#rôles) encore libres.
 
 ## Sur le même écran et en ligne
@@ -119,3 +124,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-22 | Un joueur garde sa place en ligne et la retrouve. Tour raccourci pour un absent (#1). |
 | 2026-12-22 | Tir en deux jauges, ligne puis force. Ratés plus coûteux. Les ordis tirent à moins de 20 cm au lieu de 38 (#2). |
 | 2026-12-22 | Un rôle par joueur, gardé toute la partie. Ordre fixe : pointeur, milieu, tireur. On ne passe plus la main. L'ordi Pointeur ne tire plus (#11). |
+| 2026-12-22 | Choix « on pointe ou on tire » avant chaque boule : le tireur passe en premier quand l'équipe tire (#16). |
