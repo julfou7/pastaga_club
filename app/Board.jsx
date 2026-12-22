@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Plus,
   Minus,
@@ -40,6 +40,8 @@ import {
   dist,
   legalAim,
   sweetSpot,
+  shotWindow,
+  tuning,
   clamp,
   kits,
   types,
@@ -190,7 +192,9 @@ function Measure({ g, close }) {
     </div>
   );
 }
-const needleAt = (start, now) => 1 - Math.abs(1 - (((now - start) / 1130) % 2));
+// Needle position from 0 to 1. `charge.step` is "line" then "force" for a shot, "force" otherwise.
+const needleAt = (charge, now) =>
+  1 - Math.abs(1 - (((now - charge.start) / charge.sweep) % 2));
 export default function Board({
   room,
   busy,
@@ -210,7 +214,7 @@ export default function Board({
   const [aimChoice, setAimChoice] = useState(null),
     [zoom, setZoom] = useState(false),
     [panel, setPanel] = useState(""),
-    [charging, setCharging] = useState(false);
+    [charging, setCharging] = useState("");
   const [played, setPlayed] = useState(room.skip || -1),
     [loaded, setLoaded] = useState(false),
     [secs, setSecs] = useState(60);
@@ -239,7 +243,22 @@ export default function Board({
     rank = ranking(g),
     p = points(g);
   const ideal = sweetSpot(kit, aiming.style, dist(aiming));
-  const center = 50 * (1 + ideal);
+  const shooting = stage === "play" && aiming.style === 2,
+    lining = shooting && charging !== "force",
+    length = dist(aiming);
+  const shotZones = useMemo(
+    () => (shooting ? shotWindow(kit, length) : null),
+    [shooting, kit, length],
+  );
+  // Green zone of the gauge. For a shot it is the real range that drives the target away.
+  const [lo, hi] = shooting
+    ? shotZones[lining ? "line" : "force"]
+    : [ideal - 0.13, ideal + 0.13];
+  const zone = {
+    left: 50 * (1 + lo) + "%",
+    width: 50 * (hi - lo) + "%",
+    "--spot": (100 * ((lining ? 0 : ideal) - lo)) / (hi - lo) + "%",
+  };
   const name = flying ? g.players[g.last.actor].name : player.name;
   const stopped = !isLive(g) && !anim;
   function setAim(next) {
@@ -253,7 +272,17 @@ export default function Board({
   }
   function releaseGate() {
     charge.current = null;
-    setCharging(false);
+    court.current?.swing(0);
+    setCharging("");
+  }
+  function startGauge(step, line) {
+    charge.current = {
+      step,
+      line,
+      start: performance.now(),
+      sweep: tuning[shooting ? "shot" : "point"].sweep,
+    };
+    setCharging(step);
   }
   function setType(i) {
     if (charging || !may) return;
@@ -330,6 +359,7 @@ export default function Board({
       if (!charge.current) return;
       const v = needleAt(charge.current, performance.now());
       if (pin.current) pin.current.style.left = 100 * v + "%";
+      if (charge.current.step === "line") court.current?.swing(v * 2 - 1);
       rid = requestAnimationFrame(frame);
     }
     frame();
@@ -340,6 +370,14 @@ export default function Board({
     let pos = charge.current
       ? needleAt(charge.current, performance.now())
       : 0.5;
+    // First step of a shot: keep the line, then set the force.
+    if (charge.current?.step === "line") {
+      const line = pos * 2 - 1;
+      court.current?.swing(line);
+      startGauge("force", line);
+      return;
+    }
+    const line = charge.current?.line;
     releaseGate();
     setHint(false);
     send({
@@ -348,6 +386,7 @@ export default function Board({
         x: aiming.x,
         z: aiming.z,
         style: aiming.style,
+        line,
         error: pos * 2 - 1,
       },
     });
@@ -358,11 +397,10 @@ export default function Board({
       shoot();
       return;
     }
-    charge.current = performance.now();
-    setCharging(true);
+    startGauge(shooting ? "line" : "force");
   }
   function release() {
-    if (charge.current && performance.now() - charge.current > 235) shoot();
+    if (charge.current && performance.now() - charge.current.start > 235) shoot();
   }
   function down(e) {
     if (!may || charging) return;
@@ -482,7 +520,11 @@ export default function Board({
         : stage === "jack"
           ? "Lancer le cochonnet"
           : charging
-            ? "Relâche !"
+            ? shooting
+              ? lining
+                ? "Cale !"
+                : "Tire !"
+              : "Relâche !"
             : "Lancer"}
     </button>
   );
@@ -676,12 +718,21 @@ export default function Board({
               <div className="power">
                 <div className="meterlabel">
                   <span>
-                    {charging ? "Vise le vert !" : "Maintiens puis relâche"}
+                    {shooting
+                      ? lining
+                        ? "1/2 · Ligne"
+                        : "2/2 · Force"
+                      : charging
+                        ? "Vise le vert !"
+                        : "Maintiens puis relâche"}
                   </span>
                   <b>{kits[kit].gram} g</b>
                 </div>
                 <div className="gauge">
-                  <div style={{ left: center + "%" }} className="perfect" />
+                  <div
+                    style={zone}
+                    className={"perfect " + (shooting ? "shot" : "")}
+                  />
                   <div
                     ref={pin}
                     className="needle"

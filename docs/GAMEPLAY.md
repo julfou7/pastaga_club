@@ -38,11 +38,22 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 | **Portée** | La boule monte haut, tombe plus près du but et roule moins. |
 | **Tirer** | La boule vise directement une autre boule, « au fer ». |
 
-- On vise d'abord le point d'arrivée, puis on dose avec une **jauge** : maintenir et relâcher, ou appuyer une fois pour démarrer et une fois pour arrêter.
+- On vise d'abord un point, puis on dose avec une **jauge** : maintenir et relâcher, ou appuyer une fois pour démarrer et une fois pour arrêter. Échap annule.
+- À visée et dosage identiques, le résultat est toujours le même. Il n'y a pas de hasard caché dans le lancer d'un joueur.
+
+### Pointer et portée
+
 - L'aiguille met 1,13 s à traverser la jauge, puis revient. D'un bout à l'autre, la vitesse de la boule varie de −12,2 % à +12,2 %.
 - Le vert occupe 13 % de la jauge, soit environ ±1,6 % de vitesse. Son centre donne exactement la distance visée. Il se déplace selon la boule, le type de lancer et la distance.
 - S'écarter du centre du vert dévie aussi la boule sur le côté : au plus 0,025 radian par demi-jauge d'écart (0,02 pour le Tireur), soit environ 20 cm à 8 m.
-- À visée et dosage identiques, le résultat est toujours le même. Il n'y a pas de hasard caché dans le lancer d'un joueur.
+
+### Tirer
+
+- Le tir se joue en **deux jauges** : la première cale la **ligne** (le guide balaie le terrain), la seconde dose la **force**. L'aiguille est plus rapide qu'au point : 0,9 s par traversée.
+- D'un bout à l'autre, la ligne dévie de ±0,08 radian (±0,068 pour le Tireur) et la force de ±18 %. La force n'a pas d'effet sur la ligne.
+- **Le vert est honnête** : il montre la marge réelle qui déplace de plus de 20 cm une boule isolée, calculée avec la physique du jeu. La marge de ligne rétrécit avec la distance.
+- **Rater coûte cher** : une boule trop courte saute par-dessus la cible au lieu de glisser dedans, et un tir raté finit loin du but. Un tir très court peut encore toucher au rebond.
+- **Intention d'équilibre** : tirer doit payer pour un joueur précis qui choisit bien sa cible, et perdre pour qui tire sur tout. Cet équilibre n'a été mesuré qu'avec des joueurs simulés. Il reste à confirmer en jouant.
 
 ## Boules
 
@@ -57,7 +68,7 @@ Les valeurs physiques sont dans `kits` (`lib/physics.mjs`).
 ## Ordis
 
 - Un ordi suit les mêmes règles et la même physique qu'un joueur, avec une erreur aléatoire de visée et de jauge.
-- Il envisage le tir si la meilleure boule est adverse et à **moins de 38 cm** du cochonnet. Il tire alors 86 % du temps avec une boule de Tireur, 54 % avec les autres. Sinon il pointe, en portée une fois sur trois.
+- Il envisage le tir si la meilleure boule est adverse et à **moins de 20 cm** du cochonnet. Il tire alors 86 % du temps avec une boule de Tireur, 54 % avec les autres. Sinon il pointe, en portée une fois sur trois.
 - Quand des ordis complètent les équipes, elles reçoivent les mêmes profils : Pointeur et Tireur en doublette, plus un Milieu en triplette.
 
 ## Sur le même écran et en ligne
@@ -75,8 +86,9 @@ Les valeurs physiques sont dans `kits` (`lib/physics.mjs`).
 | Sujet | Code |
 | --- | --- |
 | Tours, points, choix des ordis | `lib/game.mjs` |
-| Boules, trajectoires, chocs, erreurs de lancer | `lib/physics.mjs` |
-| Vitesse et affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
+| Boules, trajectoires, chocs | `lib/physics.mjs` |
+| **Difficulté** : vitesse des jauges, erreurs de lancer, effet d'un tir raté, tir des ordis | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
+| Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
 | Temps de tour, salons | `lib/service.mjs` |
 | Aide affichée dans le jeu | `Instructions` dans `app/Club.jsx` |
 
@@ -84,11 +96,7 @@ Tout changement de règle ou de physique s'accompagne d'un test dans `tests/`.
 
 ## En attente de fusion
 
-Ces changements ne sont **pas** en vigueur. La pull request qui en fusionne un reporte ses règles dans les sections ci-dessus et retire sa ligne ici.
-
-| Pull request | Effet sur le gameplay | Sections à modifier |
-| --- | --- | --- |
-| [#2](https://github.com/Devo-Gangz/pastaga-club/pull/2) | Le tir se joue en deux jauges, ligne puis force, avec un vert calculé et des ratés plus coûteux. Les ordis tirent à moins de 20 cm. Difficulté à valider en jouant. | Lancer, Ordis, Où sont les réglages |
+Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'annoncer ici. Celle qui fusionne reporte ses règles dans les sections ci-dessus et retire sa ligne.
 
 ## Pistes non décidées
 
@@ -100,3 +108,4 @@ Ces changements ne sont **pas** en vigueur. La pull request qui en fusionne un r
 | --- | --- |
 | 2026-12-22 | Première version, écrite à partir du code en ligne. |
 | 2026-12-22 | Un joueur garde sa place en ligne et la retrouve. Tour raccourci pour un absent (#1). |
+| 2026-12-22 | Tir en deux jauges, ligne puis force. Ratés plus coûteux. Les ordis tirent à moins de 20 cm au lieu de 38 (#2). |

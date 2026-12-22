@@ -4,7 +4,7 @@ import {
   lobby, start, begin, bot, remaining, jack, throwBall,
   automatic, points, adjudicate, perform
 } from "../lib/game.mjs";
-import { dist, simulate, sweetSpot } from "../lib/physics.mjs";
+import { dist, simulate, sweetSpot, shotWindow, tuning } from "../lib/physics.mjs";
 
 function match(size = 2) {
   const g = lobby(size);
@@ -94,4 +94,57 @@ test("La masse change la portée et la jauge permet de compenser", () => {
   for (const k of [0, 1, 2]) {
     assert.ok(Math.abs(range(k, sweetSpot(k, 0, 8)) - 8) < 0.01);
   }
+});
+
+// Drives the target boule away by more than 20 cm.
+function clears(k, z, line, error) {
+  const target = simulate({
+    k, actor: 0, id: 1, origin: { x: 0, z: 1 },
+    before: [{ id: 0, player: 1, k: 1, x: 0, z }],
+    aim: { x: 0, z, style: 2, line, error: sweetSpot(k, 2, z) + error },
+  }).end.find((p) => p.id === 0);
+  return !target || dist(target, { x: 0, z }) > 0.2;
+}
+
+test("Le tir demande une bonne ligne et une bonne force", () => {
+  for (const k of [0, 1, 2]) {
+    assert.ok(clears(k, 8, 0, 0));
+    for (const miss of [-0.2, 0.2]) {
+      assert.ok(!clears(k, 8, miss, 0));
+      assert.ok(!clears(k, 8, 0, miss));
+    }
+  }
+});
+
+test("Le vert de la jauge correspond à la marge réelle et rétrécit avec la distance", () => {
+  for (const k of [0, 1, 2]) {
+    const ideal = sweetSpot(k, 2, 8);
+    const { line, force } = shotWindow(k, 8);
+    for (const side of [0, 1]) {
+      const out = side ? 0.01 : -0.01;
+      assert.ok(clears(k, 8, line[side] * 0.95, 0));
+      assert.ok(!clears(k, 8, line[side] + out, 0));
+      assert.ok(clears(k, 8, 0, (force[side] - ideal) * 0.95));
+      assert.ok(!clears(k, 8, 0, force[side] - ideal + out));
+    }
+    assert.ok(shotWindow(k, 10).line[1] < shotWindow(k, 6).line[1]);
+  }
+});
+
+test("À 45 ms d'erreur sur chaque jauge, un tir à 8 m reste incertain", () => {
+  let hits = 0;
+  const step = (2 * 45) / tuning.shot.sweep;
+  // Mid-points of ten equal slices of a normal distribution.
+  const slices = [-1.645, -1.036, -0.674, -0.385, -0.126, 0.126, 0.385, 0.674, 1.036, 1.645];
+  const { force } = shotWindow(2, 8);
+  const middle = (force[0] + force[1]) / 2 - sweetSpot(2, 2, 8);
+  for (const a of slices) for (const b of slices)
+    if (clears(2, 8, a * step, middle + b * step)) hits++;
+  assert.ok(hits >= 20 && hits <= 60, `${hits} sur 100`);
+});
+
+test("Une ligne de tir invalide est refusée", () => {
+  const g = match();
+  throwBall(g, shot);
+  assert.throws(() => throwBall(g, { ...shot, style: 2, line: NaN }), /impossible/);
 });

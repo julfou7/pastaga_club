@@ -386,19 +386,24 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  transform: translateX(-50%);
   background: #66df7d;
-  width: 13%;
   border-inline: 2px solid #145b55;
 }
 .perfect::after {
   content: "";
   position: absolute;
-  left: 46%;
+  left: var(--spot);
+  transform: translateX(-50%);
   top: 0;
   bottom: 0;
   background: #347e53;
   width: 8%;
+}
+.perfect.shot {
+  border-inline-width: 1px;
+}
+.perfect.shot::after {
+  width: 3px;
 }
 .needle {
   position: absolute;

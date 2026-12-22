@@ -283,6 +283,11 @@ function Instructions({ close }) {
             <b>Lancer</b> et relâche dans le vert, ou tape deux fois, au départ
             puis au bon moment.
           </p>
+          <p>
+            Le tir se joue en deux temps : cale d’abord la ligne, puis dose la
+            force. Le vert montre la marge pour chasser la boule : plus elle est
+            loin, plus la ligne doit être précise.
+          </p>
           <h3>
             <BookOpen />
             La mesure
