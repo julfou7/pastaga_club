@@ -25,6 +25,21 @@ git push -u origin HEAD
 
 Ajoute les nouveaux fichiers séparément avec `git add`. Ouvre ensuite une pull request vers `main`. Décris le changement, les étapes de test et le résultat attendu. Pour une modification visuelle, joins une capture sur mobile ou ordinateur.
 
+## Mettre en ligne
+
+Fusionne ta pull request sur `main`. GitHub lance les tests, compile, applique les nouvelles migrations D1, puis publie le site sur Cloudflare. L’adresse du site s’affiche à la fin de l’étape **Mise en ligne**, dans l’onglet Actions. Pour revenir en arrière, annule la pull request avec **Revert** et fusionne l’annulation. Les migrations déjà appliquées restent en place.
+
+### Configuration initiale, une seule fois
+
+1. Crée un compte Cloudflare et ouvre **Workers & Pages** pour choisir le sous-domaine `workers.dev`. Sans lui, la première publication échoue.
+2. Crée un jeton d’API à partir du modèle **Edit Cloudflare Workers**. Ajoute-lui la permission **Account · D1 · Edit**, absente du modèle, et limite-le à ce compte.
+3. Dans GitHub, ouvre **Settings › Secrets and variables › Actions** et ajoute `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`.
+4. Dans l’onglet Actions, lance **Site** avec **Run workflow** sur `main`.
+
+La base `pastaga-club` est créée à la première publication. Tant que les secrets manquent, la fusion fonctionne mais rien n’est publié.
+
+L’offre gratuite de Cloudflare accepte 100 000 requêtes par jour, et chaque joueur en ligne en envoie presque une par seconde. À 50 joueurs simultanés, le quota part en une demi-heure environ. Passe le compte sur **Workers Paid** avant d’ouvrir le jeu à ce niveau. Le déploiement reste le même.
+
 ## Points de vigilance
 
 - Conserve les unités physiques en mètres, secondes et kilogrammes dans le moteur. Les fiches de boules utilisent les grammes et millimètres.

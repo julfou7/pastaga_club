@@ -52,4 +52,4 @@ npm test
 npm run build
 ```
 
-Le dépôt contient les sources de la première version jouable, préparées pour le développement local. Une fusion sur `main` ne publie pas automatiquement le site en ligne. L’identifiant du site et les données de partie ne sont pas inclus.
+Le dépôt contient les sources de la première version jouable, préparées pour le développement local. Une fusion sur `main` publie le site sur Cloudflare dès que [les accès sont configurés](CONTRIBUTING.md#mettre-en-ligne). L’adresse chatgpt.site ci-dessus reste publiée à la main. L’identifiant du site et les données de partie ne sont pas inclus.
