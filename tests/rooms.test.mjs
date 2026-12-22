@@ -98,9 +98,10 @@ test("L’ordi joue vite à la place d’un joueur absent, sans prendre sa place
   const { turnOf, start, wait, poll } = await table(t);
   await start();
   const { version } = await turnOf(ben);
-  await wait(20, ana);
+  // The stored presence can be 8 s old, so the 25 s absence is seen after 17 to 25 s of silence.
+  await wait(16, ana);
   assert.equal((await poll(ana)).version, version);
-  await wait(8, ana);
+  await wait(12, ana);
   const after = await poll(ana);
   assert.ok(after.version > version);
   assert.equal(after.away[1], true);
@@ -118,4 +119,20 @@ test("Signaler sa présence ne périme pas le coup en préparation", async (t) =
   });
   assert.equal(played.status, 200);
   assert.ok(played.game.seq > game.seq);
+});
+
+test("En ligne, chacun a son rôle et l’ordi remplaçant le garde", async (t) => {
+  const { call, poll, start, code } = await table(t);
+  const kits = (s) => s.game.players.map((p) => p && p.kit);
+  // Ben moves to Ana's team, where the pointeur role is already hers.
+  let s = await poll(ben);
+  s = await call(ben, { action: "seat", index: 2, code, version: s.version });
+  assert.deepEqual(kits(s), [0, null, 2, null]);
+  s = await call(ben, { action: "kit", kit: 0, name: "Ben", code, version: s.version });
+  assert.deepEqual(kits(s), [2, null, 0, null]);
+  await start();
+  await call(ana, { action: "leave", code });
+  s = await poll(ben);
+  assert.equal(s.game.players[0].bot, true);
+  assert.deepEqual(kits(s), [2, 0, 0, 2]);
 });

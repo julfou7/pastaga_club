@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   lobby, start, begin, bot, remaining, jack, throwBall,
-  automatic, points, adjudicate, perform
+  automatic, points, adjudicate, perform, assignRoles, lineup
 } from "../lib/game.mjs";
 import { dist, simulate, sweetSpot, shotWindow, tuning } from "../lib/physics.mjs";
 
@@ -147,4 +147,79 @@ test("Une ligne de tir invalide est refusée", () => {
   const g = match();
   throwBall(g, shot);
   assert.throws(() => throwBall(g, { ...shot, style: 2, line: NaN }), /impossible/);
+});
+
+for (const [size, order] of [[2, [0, 0, 0, 2, 2, 2]], [3, [0, 0, 1, 1, 2, 2]]]) {
+  test(size + " contre " + size + " · chaque équipe joue dans l’ordre des rôles", () => {
+    const g = match(size);
+    let seed = 7;
+    const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+    let rounds = 0;
+    for (let n = 0; n < 200 && g.phase !== "won"; n++) {
+      if (g.phase === "end") begin(g);
+      const played = [[], []];
+      while (g.phase === "jack" || g.phase === "play") {
+        const { turn, phase } = g;
+        throwBall(g, automatic(g, random));
+        if (phase === "play") played[turn % 2].push(g.players[turn].kit);
+      }
+      for (const p of played) assert.deepEqual(p, order.slice(0, p.length));
+      rounds++;
+    }
+    assert.ok(rounds > 1);
+  });
+}
+
+test("Personne ne peut passer la main à un coéquipier", () => {
+  const g = match();
+  const { turn } = g;
+  for (const who of g.players.keys())
+    assert.throws(() => perform(g, { action: "pass", index: 2 }, who));
+  assert.equal(g.turn, turn);
+});
+
+const crew = (size, ...kits) => {
+  const g = lobby(size);
+  g.players = kits.map((kit, i) => kit === null ? null : { name: "J" + i, bot: false, kit });
+  return g;
+};
+const kitsOf = (g) => g.players.map((p) => p && p.kit);
+
+test("Prendre le rôle d’un coéquipier lui donne celui qui reste", () => {
+  const duo = crew(2, 2, 0, 2, 2);
+  assert.deepEqual(kitsOf(assignRoles(duo, 0, true)), [2, 0, 0, 2]);
+  const trio = crew(3, 2, 0, 1, 1, 2, 2);
+  assert.deepEqual(kitsOf(assignRoles(trio, 0, true)), [2, 0, 1, 1, 0, 2]);
+});
+
+test("Pas de milieu en doublette, et un nouveau venu ne prend le rôle de personne", () => {
+  assert.deepEqual(kitsOf(assignRoles(crew(2, 1, null, 2, null))), [0, null, 2, null]);
+  assert.deepEqual(kitsOf(assignRoles(crew(3, 2, null, 2, null, null, null), 0)), [0, null, 2, null, null, null]);
+});
+
+test("Les ordis laissent leur rôle aux joueurs", () => {
+  const g = crew(2, null, null, 0, 2);
+  perform(g, { action: "start", fill: true }, 0);
+  assert.deepEqual(kitsOf(g), [2, 0, 0, 2]);
+  assert.deepEqual(lineup(g, 0), [2, 0]);
+  assert.deepEqual(lineup(g, 1), [1, 3]);
+});
+
+test("Une partie commencée avant les rôles uniques continue", () => {
+  const g = match();
+  g.players[0].kit = g.players[2].kit = 1;
+  throwBall(g, shot);
+  g.left[0] = 0;
+  adjudicate(g, 1);
+  assert.ok(g.left[g.turn] > 0);
+});
+
+test("L’ordi Pointeur ne tire jamais, l’ordi Tireur chasse une boule collée", () => {
+  const g = match();
+  g.phase = "play";
+  g.balls = [target, { ...boule(1, 0.1), id: 1 }];
+  g.turn = 0;
+  assert.notEqual(automatic(g, () => 0).style, 2);
+  g.turn = 2;
+  assert.equal(automatic(g, () => 0).style, 2);
 });

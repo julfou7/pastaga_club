@@ -36,6 +36,8 @@ import {
   teams,
   perform,
   bot,
+  assignRoles,
+  rolesFor,
   automatic,
   throwBall,
   isLive,
@@ -109,12 +111,13 @@ function Ball({ k = 0 }) {
     </span>
   );
 }
-function KitChoice({ value, onChange }) {
+function KitChoice({ value, onChange, size = 3, holders = {}, children }) {
+  const roles = rolesFor(size);
   return (
     <div>
-      <div className="label">Tes boules Obut</div>
-      <div className="options kits">
-        {kits.slice(0, 3).map((k, i) => (
+      <div className="label">Ton rôle et tes boules Obut</div>
+      <div className={"options " + (roles.length > 2 ? "kits" : "")}>
+        {roles.map((i) => [kits[i], i]).map(([k, i]) => (
           <button
             key={i}
             type="button"
@@ -125,7 +128,9 @@ function KitChoice({ value, onChange }) {
             <Ball k={i} />
             <strong>{k.role}</strong>
             <b>{k.gram} g</b>
-            <small>Ø {k.mm} mm</small>
+            <small>
+              {holders[i] && value !== i ? "Pris : " + holders[i] : `Ø ${k.mm} mm`}
+            </small>
           </button>
         ))}
       </div>
@@ -142,6 +147,7 @@ function KitChoice({ value, onChange }) {
           ][value]
         }
       </p>
+      {children && <p className="note">{children}</p>}
     </div>
   );
 }
@@ -267,8 +273,9 @@ function Instructions({ close }) {
           </h3>
           <p>
             L’équipe qui n’a pas le point rejoue. Si elle est à sec, l’autre
-            finit ses boules. Touche le nom du lanceur pour choisir un
-            coéquipier qui a encore des boules.
+            finit ses boules. Dans l’équipe, le <b>pointeur</b> joue toutes ses
+            boules, puis le <b>milieu</b> en triplette, puis le <b>tireur</b>.
+            Les rôles se choisissent avant la partie et ne changent plus.
           </p>
         </div>
         <div>
@@ -492,6 +499,7 @@ export default function Club() {
             kit: i === 0 ? user.kit : bot(i).kit,
           },
     );
+    assignRoles(fresh);
     commit({ local: true, game: fresh, me: -1, version: 1 });
     setDialog(null);
   }
@@ -653,6 +661,7 @@ export default function Club() {
     if (local) {
       let game = structuredClone(g);
       game.players[edit.i] = p;
+      assignRoles(game, edit.i, true);
       if (game.players.every((x) => x.bot)) {
         pop("Garde au moins un joueur humain, fada !");
         return;
@@ -683,6 +692,12 @@ export default function Club() {
       if (e.name !== "AbortError") setDialog("link");
     }
   }
+  // Teammates by role, for the player being edited.
+  const holders = {};
+  if (edit)
+    g?.players.forEach((p, i) => {
+      if (p && i !== edit.i && i % 2 === edit.i % 2) holders[p.kit] = p.name;
+    });
   const slots = g?.players.filter((p) => !p).length;
   const nameInput = (val, on) => (
     <label className="label">
@@ -813,7 +828,7 @@ export default function Club() {
             <Teams g={g} local={local} me={me} edit={editSeat} send={send} />
             <p className="note">
               {local
-                ? "Touche un joueur pour changer son nom, ses boules ou le confier à l’ordi."
+                ? "Touche un joueur pour changer son nom, son rôle ou le confier à l’ordi. Les rôles tiennent toute la partie."
                 : slots
                   ? (slots === 1
                       ? "Il reste une place."
@@ -897,9 +912,17 @@ export default function Club() {
             )}
             {nameInput(user.name, (name) => setUser({ ...user, name }))}
             <KitChoice
-              value={user.kit}
+              value={
+                dialog === "create" && !rolesFor(size).includes(user.kit)
+                  ? 0
+                  : user.kit
+              }
+              size={dialog === "create" ? size : 3}
               onChange={(kit) => setUser({ ...user, kit })}
-            />
+            >
+              {dialog === "join" &&
+                "Si le rôle est déjà pris dans ton équipe, tu en reçois un libre."}
+            </KitChoice>
             <button className="btn gold" disabled={busy} type="submit">
               {dialog === "create" ? "Créer le salon" : "Rejoindre la partie"}
             </button>
@@ -926,8 +949,13 @@ export default function Club() {
             )}
             <KitChoice
               value={edit.kit}
+              size={g.size}
+              holders={holders}
               onChange={(kit) => setEdit({ ...edit, kit })}
-            />
+            >
+              {holders[edit.kit] &&
+                `${holders[edit.kit]} jouera ${titles[g.players[edit.i].kit].toLowerCase()}.`}
+            </KitChoice>
             <button className="btn gold" disabled={busy} type="submit">
               <Check />
               Valider

@@ -10,6 +10,13 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 - **Doublette** : 2 contre 2, 3 boules chacun. **Triplette** : 3 contre 3, 2 boules chacun. Il y a toujours 6 boules par équipe.
 - Le tirage au sort désigne l'équipe qui ouvre la première mène. Ensuite, c'est l'équipe qui a marqué. Après une mène nulle, la même équipe ouvre à nouveau.
 
+## Rôles
+
+- En doublette, chaque équipe a un **pointeur** et un **tireur**. En triplette, un **pointeur**, un **milieu** et un **tireur**. Jamais deux fois le même rôle dans une équipe.
+- Les rôles se choisissent avant la partie et tiennent jusqu'à la fin, revanche comprise. Chaque rôle vient avec ses [boules](#boules).
+- Avant la partie, prendre le rôle d'un coéquipier lui donne celui qui reste. Un joueur qui rejoint une équipe où son rôle est pris en reçoit un libre.
+- L'ordi qui remplace un joueur parti garde son rôle.
+
 ## Terrain et cochonnet
 
 - Le terrain mesure 4 × 15 m. On joue depuis un rond de 50 cm. Les distances de lancer se mesurent depuis le bord du rond.
@@ -21,7 +28,9 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 ## Tours
 
 - L'équipe qui **n'a pas le point** joue. Si elle n'a plus de boules, l'autre finit les siennes.
-- Le jeu propose un lanceur. L'équipe peut en choisir un autre s'il lui reste des boules. En ligne, seul le lanceur en cours peut passer la main, et un coéquipier peut la prendre.
+- **Dans l'équipe, l'ordre suit les rôles** : le pointeur joue toutes ses boules, puis le milieu, puis le tireur. Personne ne passe ni ne prend la main. Le pointeur de l'équipe qui ouvre lance aussi le cochonnet.
+- Le rôle fixe l'ordre, pas le geste : un pointeur peut tirer et un tireur peut pointer.
+- **Écart assumé avec la vraie pétanque** : le règlement n'impose aucun ordre entre coéquipiers. L'[usage en club](https://esmpetanque.sportsregions.fr/en-savoir-plus/techniques-118712) est pointeur, milieu, tireur quand l'équipe pointe, et l'inverse quand elle tire. Le jeu garde toujours le premier ordre.
 - **Égalité** pendant la mène : l'équipe qui vient de jouer rejoue, puis on alterne tant que l'égalité tient. Exception : si la toute première boule sort et qu'il ne reste que le cochonnet, c'est à l'adversaire.
 
 ## Points
@@ -68,8 +77,8 @@ Les valeurs physiques sont dans `kits` (`lib/physics.mjs`).
 ## Ordis
 
 - Un ordi suit les mêmes règles et la même physique qu'un joueur, avec une erreur aléatoire de visée et de jauge.
-- Il envisage le tir si la meilleure boule est adverse et à **moins de 20 cm** du cochonnet. Il tire alors 86 % du temps avec une boule de Tireur, 54 % avec les autres. Sinon il pointe, en portée une fois sur trois.
-- Quand des ordis complètent les équipes, elles reçoivent les mêmes profils : Pointeur et Tireur en doublette, plus un Milieu en triplette.
+- Il envisage le tir si la meilleure boule est adverse et à **moins de 20 cm** du cochonnet. Le Tireur tire alors 86 % du temps, le Milieu 54 %, le Pointeur jamais. Sinon il pointe, en portée une fois sur trois.
+- Quand des ordis complètent les équipes, ils prennent les [rôles](#rôles) encore libres.
 
 ## Sur le même écran et en ligne
 
@@ -85,7 +94,7 @@ Les valeurs physiques sont dans `kits` (`lib/physics.mjs`).
 
 | Sujet | Code |
 | --- | --- |
-| Tours, points, choix des ordis | `lib/game.mjs` |
+| Rôles, tours, points, choix des ordis | `lib/game.mjs` |
 | Boules, trajectoires, chocs | `lib/physics.mjs` |
 | **Difficulté** : vitesse des jauges, erreurs de lancer, effet d'un tir raté, tir des ordis | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
@@ -109,3 +118,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-22 | Première version, écrite à partir du code en ligne. |
 | 2026-12-22 | Un joueur garde sa place en ligne et la retrouve. Tour raccourci pour un absent (#1). |
 | 2026-12-22 | Tir en deux jauges, ligne puis force. Ratés plus coûteux. Les ordis tirent à moins de 20 cm au lieu de 38 (#2). |
+| 2026-12-22 | Un rôle par joueur, gardé toute la partie. Ordre fixe : pointeur, milieu, tireur. On ne passe plus la main. L'ordi Pointeur ne tire plus (#11). |

@@ -27,6 +27,7 @@ import {
 import {
   teams,
   remaining,
+  lineup,
   points,
   jack,
   ranking,
@@ -112,50 +113,45 @@ function StyleIcon({ i }) {
     </svg>
   );
 }
-function TurnPopup({ g, room, close, send }) {
-  const t = g.turn % 2,
-    canGive = room.local || room.me === g.turn;
+function LineupPopup({ g, close }) {
+  const t = g.turn % 2;
   return (
     <div
       className="veil"
       onMouseDown={(e) => e.target === e.currentTarget && close()}
     >
-      <div role="dialog" className="panel small">
+      <div role="dialog" aria-label="Ordre de jeu" className="panel small">
         <button className="round close" aria-label="Fermer" onClick={close}>
           <X />
         </button>
-        <h2>Qui joue ?</h2>
+        <h2>L’ordre de jeu</h2>
         <div className={"roster t" + t}>
-          {g.players.map(
-            (p, i) =>
-              i % 2 === t && (
-                <button
-                  key={i}
-                  className={"seat pickseat " + (g.turn === i ? "current" : "")}
-                  disabled={
-                    i === g.turn || !g.left[i] || (!canGive && i !== room.me)
-                  }
-                  onClick={() => {
-                    send({ action: "pass", index: i });
-                    close();
-                  }}
-                >
-                  <span>
+          {lineup(g, t).map((i) => {
+            const p = g.players[i];
+            return (
+              <div
+                key={i}
+                className={
+                  "seat pickseat " +
+                  (g.turn === i ? "current" : g.left[i] ? "" : "spent")
+                }
+              >
+                <span>
+                  {kits[p.kit].role}
+                  <small>
                     {p.name}
-                    {p.bot ? " · Ordi" : ""}
-                    <small>
-                      {kits[p.kit].role} · {kits[p.kit].gram} g
-                    </small>
-                  </span>
-                  <b>
-                    {g.left[i]} boule{g.left[i] > 1 ? "s" : ""}
-                  </b>
-                  {g.turn === i && <Check />}
-                </button>
-              ),
-          )}
+                    {p.bot ? " · Ordi" : ""} · {kits[p.kit].gram} g
+                  </small>
+                </span>
+                <b>
+                  {g.left[i]} boule{g.left[i] > 1 ? "s" : ""}
+                </b>
+                {g.turn === i && <Check />}
+              </div>
+            );
+          })}
         </div>
-        <p>Touche le nom d’un coéquipier pour lui laisser le lancer.</p>
+        <p>Chacun joue toutes ses boules avant de laisser le rond au suivant.</p>
       </div>
     </div>
   );
@@ -234,7 +230,6 @@ export default function Board({
   const active = isLive(g) && !anim,
     canPlay = active && !player.bot && (local || me === turn);
   const may = canPlay && !busy && loaded && !blocked && !panel;
-  const controlling = !!(active && (local || me % 2 === turn % 2));
   const aiming =
     aimChoice?.seq === g.seq && aimChoice?.turn === turn
       ? aimChoice
@@ -578,18 +573,17 @@ export default function Board({
         <div className={"turnbar t" + (actor % 2)}>
           <button
             className="player"
-            aria-label="Choisir le lanceur"
-            disabled={!controlling || anim || charging}
+            aria-label="Voir l’ordre de jeu"
+            disabled={!active || !!charging}
             onClick={() => setPanel("turn")}
           >
             <span className="chip" />
             <b>{name}</b>
-            {controlling && !charging && <ChevronDown size={17} />}
+            {active && !charging && <ChevronDown size={17} />}
             <span className="playerkit">
               {(flying ? g.last.k : kit) === 3
                 ? "Cochonnet"
-                : "Obut " +
-                  kits[g.players[actor].kit].model +
+                : kits[g.players[actor].kit].role +
                   " · " +
                   kits[g.players[actor].kit].gram +
                   " g"}
@@ -660,14 +654,6 @@ export default function Board({
                 : "prépare son coup"}
             …
           </span>
-          {!local && me % 2 === turn % 2 && g.left[me] > 0 && (
-            <button
-              className="btn gold compact"
-              onClick={() => send({ action: "pass", index: me })}
-            >
-              Prendre la main
-            </button>
-          )}
         </div>
       )}
       {anim && (
@@ -824,7 +810,7 @@ export default function Board({
       )}
       {panel === "measure" && <Measure g={g} close={() => setPanel("")} />}
       {panel === "turn" && (
-        <TurnPopup g={g} room={room} send={send} close={() => setPanel("")} />
+        <LineupPopup g={g} close={() => setPanel("")} />
       )}
       {panel === "menu" && (
         <div className="veil">

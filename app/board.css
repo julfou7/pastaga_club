@@ -435,7 +435,7 @@
   font: 900 0.9rem var(--font);
   display: block;
 }
-.pickseat:disabled:not(.current) {
+.pickseat.spent {
   opacity: 0.54;
 }
 .measure > div {
