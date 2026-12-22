@@ -14,6 +14,11 @@ Jeu de pétanque 3D en ligne et sur le même écran. Ce fichier s'adresse à tou
 
 - **Une fusion sur `main` est une mise en ligne publique.** Passe par une branche et une pull request. Un agent ne fusionne pas et ne pousse pas sur `main` sans l'accord explicite d'une personne de l'équipe.
 - **Un changement de gameplay met à jour `docs/GAMEPLAY.md` dans la même pull request.** Si le code et la spec se contredisent, signale-le au lieu de choisir en silence.
+- **Chaque bug ou évolution traité a son issue GitHub.** Un agent la crée de lui-même avant de commencer, sans attendre qu'on le demande :
+  - Cherche d'abord une issue existante, ouverte ou fermée, pour éviter un doublon.
+  - Décris le problème du point de vue du joueur et le résultat attendu. Mets le label `bug`, `enhancement` ou `documentation`.
+  - Écris `Closes #N` dans la pull request : l'issue se ferme à la fusion. Si le travail est déjà fusionné sans issue, crée-la, cite la pull request, puis ferme-la.
+  - Une retouche mineure (faute de frappe, lien) n'a pas besoin d'issue.
 - Un changement de règle ou de geste touche aussi l'aide affichée dans le jeu (`Instructions` dans `app/Club.jsx`) et la partie « Jouer » du README.
 - L'interface, la documentation et les messages de commit sont en français.
 - Aucun secret, jeton ou identifiant de base dans le dépôt.

@@ -2,6 +2,8 @@
 
 Quel comportement évolue et pourquoi ?
 
+Closes #
+
 ## Vérification
 
 - [ ] Tests automatisés avec `npm test`
