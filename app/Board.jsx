@@ -1,0 +1,817 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import {
+  Plus,
+  Minus,
+  UsersRound,
+  Volume2,
+  VolumeX,
+  BookOpen,
+  ZoomIn,
+  ZoomOut,
+  Ruler,
+  LogOut,
+  Menu,
+  X,
+  Target,
+  Timer,
+  MousePointer2,
+  Trophy,
+  Crosshair,
+  Hand,
+  Repeat2,
+  ChevronDown,
+  Check,
+  RotateCcw,
+} from "lucide-react";
+import {
+  teams,
+  remaining,
+  points,
+  jack,
+  ranking,
+  durationFor,
+  fmtM,
+  fmtGap,
+  defaultAim,
+  isLive,
+} from "../lib/game.mjs";
+import {
+  dist,
+  legalAim,
+  sweetSpot,
+  clamp,
+  kits,
+  types,
+} from "../lib/physics.mjs";
+import { fx } from "../lib/sound.mjs";
+
+function Score({ g }) {
+  return (
+    <div className="score">
+      {[0, 1].map((t) => (
+        <div key={t} className={"scoreteam t" + t}>
+          <div>
+            <b>{teams[t]}</b>
+            <span
+              className="pips"
+              aria-label={remaining(g, t) + " boules restantes"}
+            >
+              {Array.from({ length: 6 }, (_, i) => (
+                <i key={i} className={remaining(g, t) > i ? "ready" : ""} />
+              ))}
+            </span>
+          </div>
+          <strong>{g.score[t]}</strong>
+        </div>
+      ))}
+      <div className="inning">
+        Mène {g.round}
+        <small>sur 13 pts</small>
+      </div>
+    </div>
+  );
+}
+function StyleIcon({ i }) {
+  return (
+    <svg
+      viewBox="0 0 42 23"
+      width="38"
+      height="22"
+      aria-hidden
+      fill="none"
+      stroke="currentColor"
+    >
+      <path
+        d="M2 21H40"
+        opacity=".45"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d={
+          [
+            "M3 16Q12 -4 23 18Q27 12 30 18H36",
+            "M4 17Q18 -13 31 17L35 18",
+            "M3 15Q15 1 32 16",
+          ][i]
+        }
+        strokeWidth="2"
+        strokeDasharray="2 4"
+        strokeLinecap="round"
+      />
+      <circle
+        cx="34"
+        cy="16"
+        r={i === 2 ? 4 : 3}
+        strokeWidth="1"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+function TurnPopup({ g, room, close, send }) {
+  const t = g.turn % 2,
+    canGive = room.local || room.me === g.turn;
+  return (
+    <div
+      className="veil"
+      onMouseDown={(e) => e.target === e.currentTarget && close()}
+    >
+      <div role="dialog" className="panel small">
+        <button className="round close" aria-label="Fermer" onClick={close}>
+          <X />
+        </button>
+        <h2>Qui joue ?</h2>
+        <div className={"roster t" + t}>
+          {g.players.map(
+            (p, i) =>
+              i % 2 === t && (
+                <button
+                  key={i}
+                  className={"seat pickseat " + (g.turn === i ? "current" : "")}
+                  disabled={
+                    i === g.turn || !g.left[i] || (!canGive && i !== room.me)
+                  }
+                  onClick={() => {
+                    send({ action: "pass", index: i });
+                    close();
+                  }}
+                >
+                  <span>
+                    {p.name}
+                    {p.bot ? " · Ordi" : ""}
+                    <small>
+                      {kits[p.kit].role} · {kits[p.kit].gram} g
+                    </small>
+                  </span>
+                  <b>
+                    {g.left[i]} boule{g.left[i] > 1 ? "s" : ""}
+                  </b>
+                  {g.turn === i && <Check />}
+                </button>
+              ),
+          )}
+        </div>
+        <p>Touche le nom d’un coéquipier pour lui laisser le lancer.</p>
+      </div>
+    </div>
+  );
+}
+function Measure({ g, close }) {
+  const r = ranking(g),
+    best = points(g);
+  return (
+    <div
+      className="veil"
+      onMouseDown={(e) => e.target === e.currentTarget && close()}
+    >
+      <div className="panel small">
+        <button className="round close" aria-label="Fermer" onClick={close}>
+          <X />
+        </button>
+        <h2>Le mètre</h2>
+        <div className="measure">
+          {r.map((v, i) => (
+            <div className={"t" + v.team} key={v.id}>
+              <span className="chip" />
+              <b>{g.players[v.player].name}</b>
+              {i < best.n && <span className="point">+1</span>}
+              <strong>{fmtGap(v.d)}</strong>
+            </div>
+          ))}
+        </div>
+        <p>
+          {!r.length
+            ? "Il n’y a pas encore de boule en jeu."
+            : "Écart entre le bord de chaque boule et le cochonnet."}
+        </p>
+      </div>
+    </div>
+  );
+}
+const needleAt = (start, now) => 1 - Math.abs(1 - (((now - start) / 1130) % 2));
+export default function Board({
+  room,
+  busy,
+  send,
+  open,
+  sound,
+  toggle,
+  blocked,
+  host,
+  pop,
+}) {
+  const { game: g, me, local } = room,
+    turn = g.turn,
+    stage = g.phase,
+    player = g.players[turn],
+    kit = stage === "jack" ? 3 : player.kit;
+  const [aimChoice, setAimChoice] = useState(null),
+    [zoom, setZoom] = useState(false),
+    [panel, setPanel] = useState(""),
+    [charging, setCharging] = useState(false);
+  const [played, setPlayed] = useState(room.skip || -1),
+    [loaded, setLoaded] = useState(false),
+    [secs, setSecs] = useState(60);
+  const [hint, setHint] = useState(true),
+    [rendererError, setError] = useState(false);
+  const cvs = useRef(),
+    hud = useRef(),
+    back = useRef(),
+    court = useRef(),
+    drag = useRef(),
+    meter = useRef(),
+    pin = useRef(),
+    charge = useRef(null),
+    lastGame = useRef(g);
+  const anim = !!g.last && played !== g.last.id,
+    flying = anim && g.last;
+  const active = isLive(g) && !anim,
+    canPlay = active && !player.bot && (local || me === turn);
+  const may = canPlay && !busy && loaded && !blocked && !panel;
+  const controlling = !!(active && (local || me % 2 === turn % 2));
+  const aiming =
+    aimChoice?.seq === g.seq && aimChoice?.turn === turn
+      ? aimChoice
+      : defaultAim(g);
+  const j = jack(g),
+    rank = ranking(g),
+    p = points(g);
+  const ideal = sweetSpot(kit, aiming.style, dist(aiming));
+  const center = 50 * (1 + ideal);
+  const name = flying ? g.players[g.last.actor].name : player.name;
+  const stopped = !isLive(g) && !anim;
+  function setAim(next) {
+    setAimChoice({
+      ...aiming,
+      ...next,
+      ...legalAim(g, { ...aiming, ...next }),
+      seq: g.seq,
+      turn,
+    });
+  }
+  function releaseGate() {
+    charge.current = null;
+    setCharging(false);
+  }
+  function setType(i) {
+    if (charging || !may) return;
+    const target = rank.find((r) => r.team !== turn % 2);
+    setAim({
+      ...(i === 2 && target
+        ? { x: target.x, z: target.z }
+        : i !== 2 && aiming.style === 2
+          ? defaultAim(g)
+          : {}),
+      style: i,
+    });
+  }
+  useEffect(() => {
+    let abort = false;
+    import("../lib/court.js")
+      .then(({ createCourt }) => {
+        if (abort) return;
+        court.current = createCourt(
+          cvs.current,
+          hud.current,
+          back.current,
+          (id) => setPlayed(id),
+        );
+        setLoaded(true);
+      })
+      .catch((e) => {
+        console.error(e);
+        setError(true);
+      });
+    return () => {
+      abort = true;
+      court.current?.dispose();
+      court.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    if (loaded)
+      court.current.update({ g, aim: aiming, zoom, canPlay, animate: anim });
+  }, [g, aimChoice, zoom, canPlay, anim, loaded]);
+  useEffect(() => {
+    if (blocked || panel || !canPlay) releaseGate();
+  }, [canPlay, blocked, panel]);
+  useEffect(() => {
+    const prev = lastGame.current;
+    if (g.seq !== prev.seq) {
+      setZoom(false);
+      setPanel("");
+      setHint(g.round === 1 && g.phase === "play" && g.balls.length === 1);
+    }
+    if (prev.turn !== g.turn) setPanel("");
+    lastGame.current = g;
+  }, [g]);
+  useEffect(() => {
+    if (stopped) fx(g.phase === "won" ? "win" : "score");
+  }, [stopped]);
+  useEffect(() => {
+    if (local || !isLive(g)) return;
+    const tick = () =>
+      setSecs(
+        Math.max(
+          0,
+          Math.ceil((room.stamp + room.timeLeft - Date.now()) / 1000),
+        ),
+      );
+    tick();
+    const t = setInterval(tick, 500);
+    return () => clearInterval(t);
+  }, [room]);
+  useEffect(() => {
+    if (!charging) return;
+    let rid;
+    function frame() {
+      if (!charge.current) return;
+      const v = needleAt(charge.current, performance.now());
+      if (pin.current) pin.current.style.left = 100 * v + "%";
+      rid = requestAnimationFrame(frame);
+    }
+    frame();
+    return () => cancelAnimationFrame(rid);
+  }, [charging]);
+  function shoot() {
+    if (!may) return;
+    let pos = charge.current
+      ? needleAt(charge.current, performance.now())
+      : 0.5;
+    releaseGate();
+    setHint(false);
+    send({
+      action: "throw",
+      aim: {
+        x: aiming.x,
+        z: aiming.z,
+        style: aiming.style,
+        error: pos * 2 - 1,
+      },
+    });
+  }
+  function press() {
+    if (!may) return;
+    if (stage === "jack" || charge.current) {
+      shoot();
+      return;
+    }
+    charge.current = performance.now();
+    setCharging(true);
+  }
+  function release() {
+    if (charge.current && performance.now() - charge.current > 235) shoot();
+  }
+  function down(e) {
+    if (!may || charging) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { x: e.clientX, y: e.clientY, a: aiming, moved: false };
+  }
+  function move(e) {
+    const start = drag.current;
+    if (!start || !may || charging) return;
+    let dx = e.clientX - start.x,
+      dy = e.clientY - start.y;
+    if (Math.hypot(dx, dy) < 4 && !start.moved) return;
+    start.moved = true;
+    const scale =
+      (zoom ? 0.00235 : stage === "jack" ? 0.013 : 0.0065) *
+      Math.max(1, 700 / innerHeight);
+    setAim({
+      x: start.a.x + dx * scale,
+      z: start.a.z - dy * scale * (zoom ? 1 : 1.55),
+    });
+    setHint(false);
+  }
+  function up(e) {
+    if (!drag.current) return;
+    if (!drag.current.moved && may && !charging) {
+      const pick = court.current.pick(e.clientX, e.clientY);
+      if (pick) {
+        let near = rank
+          .slice()
+          .sort((a, b) => dist(pick, a) - dist(pick, b))[0];
+        if (
+          near &&
+          aiming.style === 2 &&
+          dist(pick, near) < (zoom ? 0.12 : 0.29)
+        )
+          setAim({ x: near.x, z: near.z });
+        else setAim(pick);
+      }
+    }
+    drag.current = null;
+  }
+  useEffect(() => {
+    function key(e) {
+      if (blocked || panel) {
+        if (e.key === "Escape") setPanel("");
+        return;
+      }
+      if (e.key === "Escape") {
+        if (charging) releaseGate();
+        else setPanel("menu");
+        return;
+      }
+      if (e.key.toLowerCase() === "z" && active) {
+        setZoom(!zoom);
+        return;
+      }
+      if (!may || document.activeElement?.tagName === "INPUT") return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (!e.repeat) press();
+        return;
+      }
+      if (charging) return;
+      if (["1", "2", "3"].includes(e.key) && stage === "play")
+        setType(Number(e.key) - 1);
+      const step = e.shiftKey ? 0.005 : zoom ? 0.01 : 0.035;
+      if (e.key.startsWith("Arrow")) {
+        e.preventDefault();
+        setAim({
+          x:
+            aiming.x +
+            step * ((e.key === "ArrowRight") - (e.key === "ArrowLeft")),
+          z:
+            aiming.z + step * ((e.key === "ArrowUp") - (e.key === "ArrowDown")),
+        });
+      }
+    }
+    function keyUp(e) {
+      if (e.code === "Space") {
+        e.preventDefault();
+        release();
+      }
+    }
+    document.addEventListener("keydown", key);
+    document.addEventListener("keyup", keyUp);
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.removeEventListener("keyup", keyUp);
+    };
+  });
+  const control = (
+    <button
+      ref={meter}
+      disabled={!may}
+      aria-label={
+        stage === "jack"
+          ? "Lancer le cochonnet"
+          : charging
+            ? "Relâcher"
+            : "Lancer"
+      }
+      className={"btn gold launch " + (charging ? "running" : "")}
+      onPointerDown={(e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        e.currentTarget.setPointerCapture(e.pointerId);
+        press();
+      }}
+      onPointerUp={release}
+      onPointerCancel={releaseGate}
+      onClick={(e) => {
+        if (e.detail === 0) press();
+      }}
+    >
+      {busy
+        ? "Envoi…"
+        : stage === "jack"
+          ? "Lancer le cochonnet"
+          : charging
+            ? "Relâche !"
+            : "Lancer"}
+    </button>
+  );
+  const actor = flying ? g.last.actor : turn;
+  const lastPlayer = g.last && g.players[g.last.actor];
+  return (
+    <div className="board">
+      <div ref={back} className="vista"></div>
+      <canvas className="scene" ref={cvs} />
+      <canvas
+        className={"hud " + (may ? "drag" : "")}
+        ref={hud}
+        aria-label="Boulodrome en 3D. Glisse pour viser, touche Z pour zoomer et espace pour lancer."
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={() => (drag.current = null)}
+      />
+      <div className="matchbar">
+        <img className="mini" src="/logo.webp" alt="Pastaga Club" />
+        <Score g={g} />
+        <div className="toolset">
+          <button
+            className="round aud"
+            onClick={toggle}
+            aria-label={sound ? "Couper le son" : "Activer le son"}
+          >
+            {sound ? <Volume2 /> : <VolumeX />}
+          </button>
+          <button
+            className="round"
+            onClick={() => setPanel("menu")}
+            aria-label="Menu de la partie"
+          >
+            <Menu />
+          </button>
+        </div>
+      </div>
+      {!loaded && (
+        <div className="loader">
+          {rendererError ? (
+            <button onClick={() => location.reload()}>
+              Recharger le terrain
+            </button>
+          ) : (
+            "On ratisse la piste…"
+          )}
+        </div>
+      )}
+      {!stopped && (
+        <div className={"turnbar t" + (actor % 2)}>
+          <button
+            className="player"
+            aria-label="Choisir le lanceur"
+            disabled={!controlling || anim || charging}
+            onClick={() => setPanel("turn")}
+          >
+            <span className="chip" />
+            <b>{name}</b>
+            {controlling && !charging && <ChevronDown size={17} />}
+            <span className="playerkit">
+              {(flying ? g.last.k : kit) === 3
+                ? "Cochonnet"
+                : "Obut " +
+                  kits[g.players[actor].kit].model +
+                  " · " +
+                  kits[g.players[actor].kit].gram +
+                  " g"}
+            </span>
+          </button>
+          {active && (
+            <span className="activeinfo">
+              {canPlay ? (local ? "À toi de jouer" : "Ton tour") : "En piste"}
+              {!local && !player.bot && (
+                <b className={secs < 11 ? "low" : ""}>
+                  {" "}
+                  · {Math.min(60, secs)} s
+                </b>
+              )}
+            </span>
+          )}
+        </div>
+      )}
+      {active && (
+        <div className="side">
+          <button
+            className="round"
+            aria-label={zoom ? "Vue du cercle" : "Zoomer sur le jeu"}
+            onClick={() => setZoom(!zoom)}
+          >
+            {zoom ? <ZoomOut /> : <ZoomIn />}
+          </button>
+          {!!rank.length && (
+            <button
+              className="round"
+              aria-label="Mesurer les boules"
+              onClick={() => setPanel("measure")}
+            >
+              <Ruler />
+            </button>
+          )}
+          {canPlay && (
+            <button
+              className="round"
+              aria-label="Recentrer la visée"
+              onClick={() => {
+                if (!charging) setAimChoice(null);
+              }}
+            >
+              <Crosshair />
+            </button>
+          )}
+        </div>
+      )}
+      {active && p.team >= 0 && (
+        <button
+          className={"leading t" + p.team}
+          onClick={() => setPanel("measure")}
+        >
+          <span className="chip" />
+          {teams[p.team]} · {fmtGap(rank[0].d)}
+          <span className="pluspt">+{p.n}</span>
+        </button>
+      )}
+      {active && !canPlay && (
+        <div className="watch">
+          <span>
+            {player.name}{" "}
+            {stage === "jack" ? "lance le cochonnet" : "prépare son coup"}…
+          </span>
+          {!local && me % 2 === turn % 2 && g.left[me] > 0 && (
+            <button
+              className="btn gold compact"
+              onClick={() => send({ action: "pass", index: me })}
+            >
+              Prendre la main
+            </button>
+          )}
+        </div>
+      )}
+      {anim && (
+        <div className="watch flight">
+          {flying.k === 3
+            ? "Envoie le bouchon !"
+            : flying.aim.style === 2
+              ? "Au fer !"
+              : flying.aim.style === 1
+                ? "En portée !"
+                : "Ça roule…"}
+        </div>
+      )}
+      {canPlay && (
+        <div className={"controls " + (stage === "jack" ? "jack" : "")}>
+          <div className="aimer">
+            {hint && (
+              <span className="tips">
+                <Hand size={17} />
+                Glisse pour viser
+              </span>
+            )}
+            <span className="distance">
+              <Target size={17} />
+              {fmtM(dist(aiming) - 0.25)}
+              {stage === "jack" && <small>6 à 10 m</small>}
+            </span>
+          </div>
+          {stage === "jack" ? (
+            control
+          ) : (
+            <div className="console">
+              <div className="styles">
+                {types.map((s, i) => (
+                  <button
+                    disabled={charging}
+                    type="button"
+                    className={aiming.style === i ? "chosen" : ""}
+                    aria-pressed={aiming.style === i}
+                    key={i}
+                    onClick={() => setType(i)}
+                  >
+                    <StyleIcon i={i} />
+                    {s}
+                  </button>
+                ))}
+              </div>
+              <div className="power">
+                <div className="meterlabel">
+                  <span>
+                    {charging ? "Vise le vert !" : "Maintiens puis relâche"}
+                  </span>
+                  <b>{kits[kit].gram} g</b>
+                </div>
+                <div className="gauge">
+                  <div style={{ left: center + "%" }} className="perfect" />
+                  <div
+                    ref={pin}
+                    className="needle"
+                    style={{ left: charging ? undefined : "0%" }}
+                  />
+                </div>
+              </div>
+              {control}
+            </div>
+          )}
+        </div>
+      )}
+      {stopped && (
+        <div className="veil resultveil">
+          <div className="panel small">
+            <div className="eyebrow">
+              {stage === "won"
+                ? "Partie terminée"
+                : "Mène " + g.round + " · " + g.result.reason}
+            </div>
+            {stage === "won" && <Trophy className="cup" />}
+            <h2>
+              {stage === "won"
+                ? teams[g.lead] + " gagnent !"
+                : g.result.team < 0
+                  ? "Mène nulle"
+                  : teams[g.lead] +
+                    " marquent " +
+                    g.result.n +
+                    " point" +
+                    (g.result.n > 1 ? "s" : "") +
+                    " !"}
+            </h2>
+            <div className="results">
+              <span>
+                {teams[0]}
+                <b>{g.score[0]}</b>
+              </span>
+              <span>
+                {teams[1]}
+                <b>{g.score[1]}</b>
+              </span>
+            </div>
+            {stage === "won" ? (
+              <p>
+                {g.score.includes(0)
+                  ? "Oh fan ! Une Fanny sur le Vieux-Port !"
+                  : "La Bonne Mère en a vu des parties, mais celle-là !"}
+              </p>
+            ) : (
+              <p>
+                {g.result.reason === "But nul"
+                  ? "Le bouchon a pris le large ! "
+                  : ""}
+                {teams[g.lead]} ouvrent la prochaine mène.
+              </p>
+            )}
+            {rank.length > 0 && (
+              <button className="link" onClick={() => setPanel("measure")}>
+                Voir les mesures
+              </button>
+            )}
+            {stage === "won" ? (
+              host ? (
+                <button
+                  className="btn gold"
+                  disabled={busy}
+                  onClick={() => send({ action: "again" })}
+                >
+                  La revanche
+                </button>
+              ) : (
+                <p>Le capitaine peut lancer la revanche.</p>
+              )
+            ) : (
+              <button
+                className="btn gold"
+                disabled={busy}
+                onClick={() => send({ action: "next" })}
+              >
+                Mène suivante
+              </button>
+            )}
+            <button className="link" onClick={() => open("exit")}>
+              Quitter la partie
+            </button>
+          </div>
+        </div>
+      )}
+      {panel === "measure" && <Measure g={g} close={() => setPanel("")} />}
+      {panel === "turn" && (
+        <TurnPopup g={g} room={room} send={send} close={() => setPanel("")} />
+      )}
+      {panel === "menu" && (
+        <div className="veil">
+          <div className="panel small menuplay">
+            <button
+              className="round close"
+              onClick={() => setPanel("")}
+              aria-label="Fermer"
+            >
+              <X />
+            </button>
+            <div className="eyebrow">
+              {local ? "Même écran" : "Salon " + room.code}
+            </div>
+            <h2>{g.size === 2 ? "Doublette" : "Triplette"}</h2>
+            <button className="btn gold" onClick={() => setPanel("")}>
+              Reprendre
+            </button>
+            <button
+              className="link"
+              onClick={() => {
+                setPanel("");
+                open("rules");
+              }}
+            >
+              <BookOpen /> Règles du jeu
+            </button>
+            <button className="link" onClick={toggle}>
+              {sound ? <Volume2 /> : <VolumeX />}
+              {sound ? "Couper le son" : "Activer le son"}
+            </button>
+            <button
+              className="link"
+              onClick={() => {
+                setPanel("");
+                open("exit");
+              }}
+            >
+              <LogOut /> Quitter la partie
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,55 @@
+<p align="center"><img src="public/logo.webp" alt="Pastaga Club" width="360"></p>
+
+# Pastaga Club
+
+Parties de pétanque en 3D sur le Vieux-Port, en doublette ou en triplette. La première équipe à 13 points a gagné. On peut jouer à plusieurs sur le même écran ou se retrouver dans un salon à six caractères.
+
+**[Jouer en ligne](https://pastaga-club.wittymole8192.chatgpt.site)** · [Contribuer](CONTRIBUTING.md)
+
+![Les boules sur le Vieux-Port](public/art.webp)
+
+## Démarrer en local
+
+Utilise **Node.js 24**, npm et Git. Depuis un terminal, avec un compte qui a accès au dépôt, lance les commandes suivantes.
+
+```sh
+git clone https://github.com/kyotakuu/pastaga-club.git
+cd pastaga-club
+npm ci
+npm run db:local
+npm run dev
+```
+
+Ouvre [localhost sur le port 5173](http://localhost:5173) ou l’adresse affichée par le terminal. Si Wrangler demande de confirmer la migration, vérifie que la cible est locale. La base de test est conservée sous `.wrangler/state`. Aucun compte Cloudflare ni secret de production ne sont nécessaires.
+
+Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le lien dans une fenêtre privée. Choisis un deuxième pseudo et complète les places restantes avec les joueurs virtuels. Le lien localhost ne fonctionne que sur la machine de développement.
+
+## Jouer
+
+- Vise au doigt, à la souris ou avec les flèches du clavier. **Z** rapproche la caméra.
+- Lance le cochonnet entre 6 et 10 m. Pour les boules, choisis **Pointer**, **Portée** ou **Tirer**.
+- Maintiens **Lancer** ou la barre d’espace et relâche dans le vert. Tu peux aussi appuyer une première fois pour démarrer la jauge et une deuxième fois pour arrêter le curseur.
+- Touche le nom du lanceur pour passer la main dans son équipe. Le mètre affiche les distances qui déterminent les points.
+
+Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule et les collisions. Leur comportement est une simulation de jeu. En ligne, après une minute, l’ordinateur joue le coup en attente.
+
+## Où intervenir
+
+| Fichier | Responsabilité |
+| --- | --- |
+| [app/Club.jsx](app/Club.jsx) | Accueil, équipement, création de salon et invitations |
+| [app/Board.jsx](app/Board.jsx) | Commandes, chronomètre, jauge et score |
+| [lib/game.mjs](lib/game.mjs) | Tours, points, mènes et joueurs virtuels |
+| [lib/physics.mjs](lib/physics.mjs) | Trajectoires, masses, rebonds et impacts |
+| [lib/court.js](lib/court.js) | Scène Three.js, caméra et rendu de secours |
+| [lib/service.mjs](lib/service.mjs) | Validation et synchronisation des actions |
+| [db/schema.ts](db/schema.ts) | Schéma D1 et migrations dans `drizzle/` |
+
+## Vérifications
+
+```sh
+npm test
+npm run build
+```
+
+Le dépôt contient les sources de la première version jouable, préparées pour le développement local. Une fusion sur `main` ne publie pas automatiquement le site en ligne. L’identifiant du site et les données de partie ne sont pas inclus.

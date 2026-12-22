@@ -1,0 +1,960 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import {
+  UsersRound,
+  Plus,
+  Gamepad2,
+  Ticket,
+  Volume2,
+  VolumeX,
+  BookOpen,
+  MapPin,
+  X,
+  Check,
+  Copy,
+  UserRound,
+  Globe2,
+  Trophy,
+  Crown,
+  ChevronRight,
+  Dices,
+  Pencil,
+  Bot,
+  CirclePlus,
+  Share2,
+  Sun,
+  Play,
+  Target,
+  LogOut,
+  RotateCcw,
+  Maximize,
+  Minimize,
+  CircleHelp,
+} from "lucide-react";
+import {
+  lobby,
+  teams,
+  perform,
+  bot,
+  automatic,
+  throwBall,
+  isLive,
+  durationFor,
+  fmtM,
+} from "../lib/game.mjs";
+import { kits } from "../lib/physics.mjs";
+import { audioOn, fx } from "../lib/sound.mjs";
+import Board from "./Board";
+const names = ["Marcel", "Fanette", "Jeannot", "Magali", "Loulou", "Mireille"];
+const titles = ["Pointeur", "Milieu", "Tireur"];
+const prefs = (key, fallback) => {
+  try {
+    return JSON.parse(localStorage.getItem("pc-" + key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+function save(key, value) {
+  try {
+    localStorage.setItem("pc-" + key, JSON.stringify(value));
+  } catch {}
+}
+function Panel({
+  title,
+  kicker,
+  close,
+  children,
+  wide = false,
+  small = false,
+}) {
+  useEffect(() => {
+    function key(e) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close();
+      }
+    }
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [close]);
+  return (
+    <div
+      className="veil"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className={"panel " + (wide ? "wide " : "") + (small ? "small" : "")}
+      >
+        <button className="round close" aria-label="Fermer" onClick={close}>
+          <X />
+        </button>
+        {kicker && <div className="eyebrow">{kicker}</div>}
+        <h2>{title}</h2>
+        {children}
+      </section>
+    </div>
+  );
+}
+function Ball({ k = 0 }) {
+  return (
+    <span aria-hidden className={"boule b" + k}>
+      <i />
+      <b>OBUT</b>
+      <em>{kits[k].gram}</em>
+    </span>
+  );
+}
+function KitChoice({ value, onChange }) {
+  return (
+    <div>
+      <div className="label">Tes boules Obut</div>
+      <div className="options kits">
+        {kits.slice(0, 3).map((k, i) => (
+          <button
+            key={i}
+            type="button"
+            className={"choice " + (value === i ? "on" : "")}
+            aria-pressed={value === i}
+            onClick={() => onChange(i)}
+          >
+            <Ball k={i} />
+            <strong>{k.role}</strong>
+            <b>{k.gram} g</b>
+            <small>Ø {k.mm} mm</small>
+          </button>
+        ))}
+      </div>
+      <p className="note kitnote">
+        <b>
+          Obut {kits[value].model} · {kits[value].finish}
+        </b>
+        <br />
+        {
+          [
+            "Bonne accroche, roule moins loin sur le gravier.",
+            "Une roule régulière pour alterner point et tir.",
+            "Départ plus vif à effort égal, rebond amorti.",
+          ][value]
+        }
+      </p>
+    </div>
+  );
+}
+function SizeChoice({ size, change }) {
+  return (
+    <div className="options">
+      {[2, 3].map((n) => (
+        <button
+          type="button"
+          key={n}
+          onClick={() => change(n)}
+          aria-pressed={size === n}
+          className={"choice format " + (n === size ? "on" : "")}
+        >
+          <span>{n === 2 ? "Doublette" : "Triplette"}</span>
+          <small>
+            {n} contre {n} · {n === 2 ? 3 : 2} boules chacun
+          </small>
+        </button>
+      ))}
+    </div>
+  );
+}
+function Seat({ i, p, me, host, edit, remove, seat }) {
+  return (
+    <div className="seat">
+      <button
+        disabled={p ? !edit : !seat}
+        onClick={p ? edit : seat}
+        className="rowname"
+      >
+        {p ? (
+          <>
+            <Ball k={p.kit} />
+            <span>
+              <b>
+                {p.name}
+                {me ? " (toi)" : ""}
+              </b>
+              <small>
+                {p.bot ? "Ordi · " : ""}
+                {titles[p.kit]} · {kits[p.kit].gram} g
+              </small>
+            </span>
+            {host && <Crown size={18} />} {edit && <Pencil size={15} />}
+          </>
+        ) : (
+          <>
+            <CirclePlus size={22} />
+            Prendre la place
+          </>
+        )}
+      </button>
+      {remove && (
+        <button
+          aria-label={"Retirer " + p.name}
+          onClick={remove}
+          className="remove"
+        >
+          <X size={18} />
+        </button>
+      )}
+    </div>
+  );
+}
+function Teams({ g, local, me, edit, send }) {
+  return (
+    <div className="teams">
+      {teams.map((name, t) => (
+        <section key={t} className={"team t" + t}>
+          <h3>
+            <span className="chip" />
+            {name}
+          </h3>
+          {g.players.map(
+            (p, i) =>
+              i % 2 === t && (
+                <Seat
+                  key={i}
+                  i={i}
+                  p={p}
+                  host={!local && g.host === i}
+                  me={!local && me === i}
+                  edit={local || me === i ? () => edit(i) : null}
+                  seat={!p ? () => send({ action: "seat", index: i }) : null}
+                  remove={
+                    !local && p && me === g.host && i !== me
+                      ? () => send({ action: "remove", index: i })
+                      : null
+                  }
+                />
+              ),
+          )}
+        </section>
+      ))}
+    </div>
+  );
+}
+function Instructions({ close }) {
+  return (
+    <Panel title="La règle du jeu" kicker="Pastaga Club" close={close} wide>
+      <div className="rules">
+        <div>
+          <h3>
+            <Trophy />
+            La première à 13
+          </h3>
+          <p>
+            En doublette, chacun joue 3 boules. En triplette, chacun en joue 2.
+            Ça fait toujours 6 boules par équipe.
+          </p>
+          <h3>
+            <Sun />
+            Qui commence ?
+          </h3>
+          <p>
+            Le tirage au sort désigne une équipe. Elle lance le cochonnet entre
+            6 et 10 m, puis la première boule. On joue depuis le rond de 50 cm.
+            La visée du but est limitée à la zone réglementaire.
+          </p>
+          <h3>
+            <UsersRound />À qui le tour ?
+          </h3>
+          <p>
+            L’équipe qui n’a pas le point rejoue. Si elle est à sec, l’autre
+            finit ses boules. Touche le nom du lanceur pour choisir un
+            coéquipier qui a encore des boules.
+          </p>
+        </div>
+        <div>
+          <h3>
+            <Target />
+            Le geste
+          </h3>
+          <p>
+            Glisse le doigt ou la souris sur le terrain pour viser.{" "}
+            <b>Pointer</b> laisse rouler, la <b>portée</b> tombe de haut,{" "}
+            <b>tirer</b> vise une boule au fer. Zoome pour affiner. Maintiens{" "}
+            <b>Lancer</b> et relâche dans le vert, ou tape deux fois, au départ
+            puis au bon moment.
+          </p>
+          <h3>
+            <BookOpen />
+            La mesure
+          </h3>
+          <p>
+            Chaque boule mieux placée que la meilleure adverse vaut un point.
+            L’équipe qui marque ouvre la mène suivante. À égalité, la dernière
+            équipe rejoue, puis on alterne. Si l’égalité tient, la mène est
+            nulle.
+          </p>
+          <p>
+            <b>But nul</b> si le cochonnet sort ou revient à moins de 3 m. Seule
+            l’équipe qui a encore des boules marque, à condition d’être la seule
+            à en avoir. Sinon, mène nulle.
+          </p>
+        </div>
+      </div>
+      <p className="note">
+        En ligne, après une minute, l’ordi joue le coup. En local, prends le
+        temps de finir ta sieste. Les modèles Obut sont simulés pour le jeu.
+      </p>
+      <button className="btn gold" onClick={close}>
+        Ça roule !
+      </button>
+    </Panel>
+  );
+}
+async function request(payload) {
+  const res = await fetch("/api/club", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    cache: "no-store",
+    body: JSON.stringify(payload),
+  });
+  let body;
+  try {
+    body = await res.json();
+  } catch {
+    throw new Error("Connexion au salon impossible. Réessaie.");
+  }
+  if (!res.ok)
+    throw Object.assign(new Error(body.error), { status: res.status });
+  return body;
+}
+function putSession(value) {
+  try {
+    if (value) sessionStorage.setItem("pastaga", JSON.stringify(value));
+    else sessionStorage.removeItem("pastaga");
+  } catch {}
+}
+function getSession() {
+  try {
+    return JSON.parse(sessionStorage.getItem("pastaga"));
+  } catch {
+    return null;
+  }
+}
+function changeURL(c) {
+  try {
+    history.replaceState(null, "", c ? "?salon=" + c : location.pathname);
+  } catch {}
+}
+export default function Club() {
+  const [dialog, setDialog] = useState(null),
+    [sound, setSound] = useState(true),
+    [full, setFull] = useState(false);
+  const [size, setSize] = useState(2),
+    [user, setUser] = useState({ name: "", kit: 0 }),
+    [code, setCode] = useState("");
+  const [room, setRoom] = useState(null),
+    [busy, setBusy] = useState(false),
+    [notice, noticeSet] = useState(""),
+    [edit, setEdit] = useState(null);
+  const [resume, setResume] = useState(null);
+  const current = useRef(null),
+    lock = useRef(false),
+    noticeTimer = useRef(0),
+    sessionId = useRef(0);
+  const g = room?.game,
+    live = g && g.phase !== "lobby",
+    me = room?.me,
+    local = room?.local,
+    host = local || me === g?.host;
+  const pop = (s) => {
+    noticeSet(s);
+    clearTimeout(noticeTimer.current);
+    noticeTimer.current = setTimeout(() => noticeSet(""), 3600);
+  };
+  const open = (d) => {
+    setDialog(d);
+    if (!d && !room) changeURL(null);
+  };
+  function commit(value) {
+    current.current = value;
+    setRoom(value);
+    if (value)
+      putSession(
+        value.local ? value : { code: value.code, token: value.token },
+      );
+    else putSession(null);
+  }
+  useEffect(() => {
+    setSound(prefs("audio", true));
+    setUser(prefs("user", { name: "", kit: 0 }));
+    const invite = new URL(location.href).searchParams
+      .get("salon")
+      ?.toUpperCase()
+      .slice(0, 6);
+    const prior = getSession();
+    if (prior && (!invite || invite === prior.code)) {
+      if (prior.local) {
+        commit(prior);
+      } else {
+        setResume(prior);
+        const sid = sessionId.current;
+        request({ ...prior, action: "poll" })
+          .then((data) => {
+            if (sid !== sessionId.current) return;
+            commit({
+              ...prior,
+              ...data,
+              stamp: Date.now(),
+              skip: data.game?.seq,
+            });
+            setResume(null);
+          })
+          .catch((e) => {
+            if (sid !== sessionId.current) return;
+            setResume(null);
+            if ([404, 403].includes(e.status)) putSession(null);
+            if (invite) {
+              setCode(invite);
+              setDialog("join");
+            } else pop(e.message);
+          });
+      }
+    } else if (invite) {
+      setCode(invite);
+      setDialog("join");
+    }
+    const fullscreen = () => setFull(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", fullscreen);
+    return () => {
+      ++sessionId.current;
+      document.removeEventListener("fullscreenchange", fullscreen);
+    };
+  }, []);
+  useEffect(() => {
+    function wake(e) {
+      audioOn(sound);
+      if (e.target.closest?.("button")) fx("tap");
+    }
+    document.addEventListener("pointerdown", wake);
+    return () => document.removeEventListener("pointerdown", wake);
+  }, [sound]);
+  function toggle() {
+    audioOn(!sound);
+    if (!sound) fx("tap");
+    save("audio", !sound);
+    setSound(!sound);
+  }
+  async function expand() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      pop("Le plein écran est indisponible sur cet appareil.");
+    }
+  }
+  function localSetup(n) {
+    setSize(n);
+    const fresh = lobby(n);
+    fresh.players = fresh.players.map((_, i) =>
+      local && g?.players[i]
+        ? g.players[i]
+        : {
+            name: i === 0 && user.name ? user.name : names[i],
+            bot: false,
+            kit: i === 0 ? user.kit : bot(i).kit,
+          },
+    );
+    commit({ local: true, game: fresh, me: -1, version: 1 });
+    setDialog(null);
+  }
+  async function connect(e) {
+    e.preventDefault();
+    if (lock.current) return;
+    const token =
+      crypto.randomUUID?.() ||
+      Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+        b.toString(16).padStart(2, "0"),
+      ).join("");
+    save("user", user);
+    setBusy(true);
+    lock.current = true;
+    try {
+      const data = await request({
+        action: dialog,
+        code,
+        size,
+        token,
+        ...user,
+        name: user.name.trim() || names[Math.floor(Math.random() * 6)],
+      });
+      commit({ ...data, token, stamp: Date.now() });
+      setDialog(null);
+      changeURL(data.code);
+    } catch (e) {
+      pop(e.message);
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  function exitRoom() {
+    const old = current.current;
+    sessionId.current++;
+    setResume(null);
+    setBusy(false);
+    lock.current = false;
+    if (old && !old.local)
+      request({ token: old.token, code: old.code, action: "leave" }).catch(
+        () => {},
+      );
+    commit(null);
+    setDialog(null);
+    setEdit(null);
+    changeURL(null);
+    setCode("");
+  }
+  function updateNet(res, prev) {
+    const c = current.current;
+    if (
+      !c ||
+      c.token !== prev.token ||
+      c.code !== prev.code ||
+      res.version < c.version
+    )
+      return;
+    if (res.game && res.version !== c.version)
+      commit({ ...c, ...res, stamp: Date.now() });
+  }
+  async function send(op) {
+    const prev = current.current;
+    if (!prev || lock.current) return false;
+    const g = prev.game;
+    if (prev.local) {
+      const game = structuredClone(g);
+      try {
+        perform(
+          game,
+          op,
+          ["start", "again"].includes(op.action) ? g.host : g.turn,
+        );
+        commit({ ...prev, game, version: prev.version + 1 });
+        return true;
+      } catch (e) {
+        pop(e.message);
+        return false;
+      }
+    }
+    const { code, token, version } = prev;
+    lock.current = true;
+    setBusy(true);
+    try {
+      const result = await request({ code, token, version, ...op });
+      updateNet(result, prev);
+      return true;
+    } catch (e) {
+      pop(e.message);
+      return false;
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  useEffect(() => {
+    if (!room || local) return;
+    let active = true,
+      timer,
+      fails = 0;
+    async function sync() {
+      const c = current.current;
+      if (!active || !c || c.local) return;
+      if (!lock.current) {
+        try {
+          const data = await request({
+            action: "poll",
+            token: c.token,
+            code: c.code,
+            version: c.version,
+          });
+          if (!active) return;
+          fails = 0;
+          updateNet(data, c);
+        } catch (e) {
+          if (!active) return;
+          if (e.status === 403 || e.status === 404) {
+            commit(null);
+            changeURL(null);
+            setDialog(null);
+            pop(e.message);
+            return;
+          }
+          if (++fails === 3) pop("Réseau en balade… reconnexion en cours.");
+        }
+      }
+      if (active)
+        timer = setTimeout(sync, document.hidden ? 4200 : fails ? 2600 : 1050);
+    }
+    timer = setTimeout(sync, 900);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [room?.code, local]);
+  useEffect(() => {
+    if (!local || !isLive(g) || !g.players[g.turn].bot || dialog) return;
+    const t = setTimeout(
+      () => send({ action: "throw", aim: automatic(g) }),
+      durationFor(g) + 1250,
+    );
+    return () => clearTimeout(t);
+  }, [room, dialog]);
+  function editSeat(i) {
+    setEdit({ i, ...g.players[i] });
+    setDialog("edit");
+  }
+  async function applyEdit(e) {
+    e.preventDefault();
+    let p = {
+      name: edit.name.trim() || names[edit.i],
+      kit: edit.kit,
+      bot: !!edit.bot,
+    };
+    if (local) {
+      let game = structuredClone(g);
+      game.players[edit.i] = p;
+      if (game.players.every((x) => x.bot)) {
+        pop("Garde au moins un joueur humain, fada !");
+        return;
+      }
+      commit({ ...room, game });
+    } else if (!(await send({ ...p, action: "kit" }))) return;
+    if (!p.bot && (!local || edit.i === 0)) {
+      const u = { name: p.name, kit: p.kit };
+      setUser(u);
+      save("user", u);
+    }
+    setDialog(null);
+  }
+  async function invite() {
+    const link = location.origin + location.pathname + "?salon=" + room.code;
+    try {
+      if (navigator.share && matchMedia("(pointer:coarse)").matches) {
+        await navigator.share({
+          title: "Pastaga Club",
+          text: "Une pétanque ? Code " + room.code,
+          url: link,
+        });
+        return;
+      }
+      await navigator.clipboard.writeText(link);
+      pop("Lien copié, fais tourner !");
+    } catch (e) {
+      if (e.name !== "AbortError") setDialog("link");
+    }
+  }
+  const slots = g?.players.filter((p) => !p).length;
+  const nameInput = (val, on) => (
+    <label className="label">
+      Ton pseudo
+      <input
+        maxLength={16}
+        autoComplete="nickname"
+        value={val}
+        placeholder="Marcel"
+        onChange={(e) => on(e.target.value)}
+      />
+    </label>
+  );
+  return (
+    <div
+      className={
+        "club " + (live ? "live" : !room && !dialog ? "home" : "setup")
+      }
+    >
+      {!live && (
+        <>
+          <picture className="art">
+            <source media="(max-aspect-ratio: 4/5)" srcSet="/phone.webp" />
+            <img src="/art.webp" alt="" fetchPriority="high" />
+          </picture>
+          <div className="haze" />
+        </>
+      )}
+      {!live && (
+        <header className="header">
+          <div className="location">
+            <MapPin size={20} fill="#ffca16" />
+            Vieux-Port, Marseille
+          </div>
+          <div className="toolset">
+            <button
+              className="round rulebtn"
+              aria-label="Règles du jeu"
+              onClick={() => open("rules")}
+            >
+              <BookOpen />
+              <span>Règles</span>
+            </button>
+            <button
+              className="round"
+              aria-label={sound ? "Couper le son" : "Activer le son"}
+              onClick={toggle}
+            >
+              {sound ? <Volume2 /> : <VolumeX />}
+            </button>
+            <button
+              className="round expand"
+              aria-label="Plein écran"
+              onClick={expand}
+            >
+              {full ? <Minimize /> : <Maximize />}
+            </button>
+          </div>
+        </header>
+      )}
+      {!room && (
+        <main className="landing">
+          <h1 className="logo">
+            <img
+              src="/logo.webp"
+              width="1683"
+              height="935"
+              alt="Pastaga Club"
+              fetchPriority="high"
+            />
+            <i className="star s1" />
+            <i className="star s2" />
+          </h1>
+          <div className="menu">
+            <button className="btn gold" onClick={() => open("create")}>
+              <UsersRound />
+              Créer un salon
+            </button>
+            <button
+              className="btn cream"
+              onClick={() => {
+                setCode("");
+                open("join");
+              }}
+            >
+              <Ticket />
+              Rejoindre un salon
+            </button>
+            <button className="btn blue" onClick={() => localSetup(size)}>
+              <Gamepad2 />
+              Jouer en local
+            </button>
+          </div>
+        </main>
+      )}
+      {room && !live && (
+        <main className="lobby">
+          <div className="panel wide">
+            <button
+              className="round close"
+              onClick={() => (local ? exitRoom() : open("exit"))}
+              aria-label="Quitter le salon"
+            >
+              <X />
+            </button>
+            <div className="eyebrow">
+              {local ? "Même écran" : "Salon en ligne"} · 13 points
+            </div>
+            <h2>
+              {local
+                ? "Formez vos équipes"
+                : (g.size === 2 ? "Doublette" : "Triplette") + " entre amis"}
+            </h2>
+            {local ? (
+              <SizeChoice size={g.size} change={localSetup} />
+            ) : (
+              <div className="share">
+                <div>
+                  <small>Code du salon</small>
+                  <span>{room.code}</span>
+                </div>
+                <button onClick={invite} className="btn gold compact">
+                  <Share2 />
+                  Inviter
+                </button>
+              </div>
+            )}
+            <Teams g={g} local={local} me={me} edit={editSeat} send={send} />
+            <p className="note">
+              {local
+                ? "Touche un joueur pour changer son nom, ses boules ou le confier à l’ordi."
+                : slots
+                  ? (slots === 1
+                      ? "Il reste une place."
+                      : slots + " places libres.") +
+                    " Partage le lien ou le code du salon."
+                  : "Au complet, les collègues !"}
+            </p>
+            {host ? (
+              <button
+                disabled={busy}
+                className="btn gold"
+                onClick={() =>
+                  slots ? open("fill") : send({ action: "start" })
+                }
+              >
+                <Play fill="currentColor" />
+                {slots ? "Jouer avec des ordis" : "Lancer la partie"}
+              </button>
+            ) : (
+              <div className="waiting">
+                {g.players[g.host]?.name} lance la partie.
+              </div>
+            )}
+          </div>
+        </main>
+      )}
+      {live && (
+        <Board
+          room={room}
+          send={send}
+          busy={busy}
+          pop={pop}
+          open={open}
+          sound={sound}
+          toggle={toggle}
+          blocked={!!dialog}
+          invite={invite}
+          host={host}
+        />
+      )}
+      {resume && (
+        <div className="veil">
+          <div className="panel small">
+            <h2>Retour au salon…</h2>
+            <button className="link" onClick={exitRoom}>
+              Annuler
+            </button>
+          </div>
+        </div>
+      )}
+      {(dialog === "create" || dialog === "join") && (
+        <Panel
+          title={dialog === "create" ? "Créer un salon" : "Rejoindre un salon"}
+          kicker="Pétanque en ligne"
+          close={() => open(null)}
+        >
+          <form onSubmit={connect}>
+            {dialog === "create" ? (
+              <SizeChoice size={size} change={setSize} />
+            ) : (
+              <label className="label">
+                Code du salon
+                <input
+                  type="text"
+                  className="code"
+                  autoFocus
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  maxLength={6}
+                  placeholder="ABC123"
+                  required
+                  minLength={6}
+                  value={code}
+                  onChange={(e) =>
+                    setCode(
+                      e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""),
+                    )
+                  }
+                />
+              </label>
+            )}
+            {nameInput(user.name, (name) => setUser({ ...user, name }))}
+            <KitChoice
+              value={user.kit}
+              onChange={(kit) => setUser({ ...user, kit })}
+            />
+            <button className="btn gold" disabled={busy} type="submit">
+              {dialog === "create" ? "Créer le salon" : "Rejoindre la partie"}
+            </button>
+          </form>
+        </Panel>
+      )}
+      {dialog === "edit" && edit && (
+        <Panel
+          title="Le vestiaire"
+          kicker={teams[edit.i % 2]}
+          close={() => open(null)}
+        >
+          <form onSubmit={applyEdit}>
+            {nameInput(edit.name, (name) => setEdit({ ...edit, name }))}
+            {local && (
+              <label className="botcheck">
+                <input
+                  type="checkbox"
+                  checked={!!edit.bot}
+                  onChange={(e) => setEdit({ ...edit, bot: e.target.checked })}
+                />
+                <Bot /> Faire jouer l’ordi
+              </label>
+            )}
+            <KitChoice
+              value={edit.kit}
+              onChange={(kit) => setEdit({ ...edit, kit })}
+            />
+            <button className="btn gold" disabled={busy} type="submit">
+              <Check />
+              Valider
+            </button>
+          </form>
+        </Panel>
+      )}
+      {dialog === "fill" && (
+        <Panel title="On complète ?" close={() => open(null)} small>
+          <p>
+            Les places libres seront confiées à l’ordi pour toute la partie. Les
+            amis en retard devront attendre la prochaine.
+          </p>
+          <button
+            className="btn gold"
+            disabled={busy}
+            onClick={async () => {
+              if (await send({ action: "start", fill: true })) open(null);
+            }}
+          >
+            Compléter et jouer
+          </button>
+          <button className="link" onClick={() => open(null)}>
+            Attendre mes amis
+          </button>
+        </Panel>
+      )}
+      {dialog === "rules" && <Instructions close={() => open(null)} />}
+      {dialog === "exit" && (
+        <Panel title="Tu files déjà ?" small close={() => open(null)}>
+          <p>
+            {local
+              ? "Si tu quittes, cette partie sera perdue."
+              : live
+                ? "L’ordi reprendra ta place si tes amis restent."
+                : "Ta place dans le salon sera libérée."}
+          </p>
+          <button className="btn gold" onClick={exitRoom}>
+            Quitter la partie
+          </button>
+          <button className="link" onClick={() => open(null)}>
+            Rester
+          </button>
+        </Panel>
+      )}
+      {dialog === "link" && room && (
+        <Panel title="Lien du salon" small close={() => open(null)}>
+          <input
+            aria-label="Lien d’invitation"
+            readOnly
+            autoFocus
+            onFocus={(e) => e.target.select()}
+            value={location.origin + location.pathname + "?salon=" + room.code}
+          />
+        </Panel>
+      )}
+      <div className={"toast " + (notice ? "show" : "")} role="status">
+        {notice}
+      </div>
+    </div>
+  );
+}
