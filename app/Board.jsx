@@ -611,7 +611,12 @@ export default function Board({
         <div className="watch">
           <span>
             {player.name}{" "}
-            {stage === "jack" ? "lance le cochonnet" : "prépare son coup"}…
+            {room.away?.[turn]
+              ? "est absent, l’ordi va jouer"
+              : stage === "jack"
+                ? "lance le cochonnet"
+                : "prépare son coup"}
+            …
           </span>
           {!local && me % 2 === turn % 2 && g.left[me] > 0 && (
             <button

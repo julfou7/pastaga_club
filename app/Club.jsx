@@ -340,6 +340,21 @@ function getSession() {
     return null;
   }
 }
+// Seats survive a closed tab, so that the invitation link gives the place back.
+const seatLife = 8 * 3600000;
+const seats = () =>
+  Object.fromEntries(
+    Object.entries(prefs("seats", {})).filter(
+      ([, s]) => Date.now() - s.at < seatLife,
+    ),
+  );
+const keepSeat = (code, token) =>
+  save("seats", { ...seats(), [code]: { token, at: Date.now() } });
+function dropSeat(code) {
+  const rest = seats();
+  delete rest[code];
+  save("seats", rest);
+}
 function changeURL(c) {
   try {
     history.replaceState(null, "", c ? "?salon=" + c : location.pathname);
@@ -376,6 +391,9 @@ export default function Club() {
     if (!d && !room) changeURL(null);
   };
   function commit(value) {
+    const old = current.current;
+    if (value && !value.local) keepSeat(value.code, value.token);
+    else if (!value && old && !old.local) dropSeat(old.code);
     current.current = value;
     setRoom(value);
     if (value)
@@ -391,7 +409,9 @@ export default function Club() {
       .get("salon")
       ?.toUpperCase()
       .slice(0, 6);
-    const prior = getSession();
+    let prior = getSession();
+    const seat = invite && invite !== prior?.code && seats()[invite];
+    if (seat) prior = { code: invite, token: seat.token };
     if (prior && (!invite || invite === prior.code)) {
       if (prior.local) {
         commit(prior);
@@ -412,7 +432,10 @@ export default function Club() {
           .catch((e) => {
             if (sid !== sessionId.current) return;
             setResume(null);
-            if ([404, 403].includes(e.status)) putSession(null);
+            if ([404, 403].includes(e.status)) {
+              putSession(null);
+              dropSeat(prior.code);
+            }
             if (invite) {
               setCode(invite);
               setDialog("join");
@@ -471,6 +494,7 @@ export default function Club() {
     e.preventDefault();
     if (lock.current) return;
     const token =
+      (dialog === "join" && seats()[code]?.token) ||
       crypto.randomUUID?.() ||
       Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
         b.toString(16).padStart(2, "0"),
@@ -522,7 +546,10 @@ export default function Club() {
       res.version < c.version
     )
       return;
-    if (res.game && res.version !== c.version)
+    if (
+      (res.game && res.version !== c.version) ||
+      String(res.away) !== String(c.away)
+    )
       commit({ ...c, ...res, stamp: Date.now() });
   }
   async function send(op) {

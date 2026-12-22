@@ -31,7 +31,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Maintiens **Lancer** ou la barre d’espace et relâche dans le vert. Tu peux aussi appuyer une première fois pour démarrer la jauge et une deuxième fois pour arrêter le curseur.
 - Touche le nom du lanceur pour passer la main dans son équipe. Le mètre affiche les distances qui déterminent les points.
 
-Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule et les collisions. Leur comportement est une simulation de jeu. En ligne, après une minute, l’ordinateur joue le coup en attente.
+Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule et les collisions. Leur comportement est une simulation de jeu. En ligne, après une minute, l’ordinateur joue le coup en attente. Si un joueur a fermé son onglet, l’ordinateur joue plus vite à sa place ; il la retrouve en rouvrant le lien du salon dans le même navigateur.
 
 ## Où intervenir
 

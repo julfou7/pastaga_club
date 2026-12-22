@@ -63,9 +63,11 @@ Les valeurs physiques sont dans `kits` (`lib/physics.mjs`).
 ## Sur le même écran et en ligne
 
 - **Sur le même écran** : pas de limite de temps. Chaque place est jouée par une personne ou un ordi, avec au moins une personne.
-- **En ligne** : un salon a un code de 6 caractères et un capitaine, qui lance la partie et la revanche. Les places libres peuvent être confiées aux ordis au lancement. Personne ne rejoint une partie commencée.
+- **En ligne** : un salon a un code de 6 caractères et un capitaine, qui lance la partie et la revanche. Les places libres peuvent être confiées aux ordis au lancement. Aucun nouveau joueur ne rejoint une partie commencée.
 - Chaque tour en ligne dure **60 s** après la fin de l'animation. Ensuite, l'ordi joue le coup.
-- Un joueur qui quitte la partie est remplacé par un ordi. Si c'est le capitaine, un autre joueur le devient.
+- **Absence** : un joueur dont le jeu ne répond plus depuis 25 s (onglet fermé, téléphone en veille) est absent. Son tour ne dure plus que 6 s avant que l'ordi joue. Les autres voient qu'il est absent. Il garde sa place et reprend la main dès son retour.
+- **Retour** : rouvrir le lien ou retaper le code dans le même navigateur rend la même place, jusqu'à 8 h après. Deux onglets du même navigateur sont le même joueur.
+- Un joueur qui quitte la partie avec le bouton libère sa place et est remplacé par un ordi. Si c'est le capitaine, un autre joueur le devient.
 - Tous les joueurs d'un salon voient les mêmes positions et le même score : c'est le serveur qui simule.
 
 ## Où sont les réglages
@@ -86,7 +88,6 @@ Ces changements ne sont **pas** en vigueur. La pull request qui en fusionne un r
 
 | Pull request | Effet sur le gameplay | Sections à modifier |
 | --- | --- | --- |
-| [#1](https://github.com/Devo-Gangz/pastaga-club/pull/1) | Un joueur retrouve sa place en rouvrant le lien. Un absent n'a plus que 6 s avant que l'ordi joue. | Sur le même écran et en ligne |
 | [#2](https://github.com/Devo-Gangz/pastaga-club/pull/2) | Le tir se joue en deux jauges, ligne puis force, avec un vert calculé et des ratés plus coûteux. Les ordis tirent à moins de 20 cm. Difficulté à valider en jouant. | Lancer, Ordis, Où sont les réglages |
 
 ## Pistes non décidées
@@ -98,3 +99,4 @@ Ces changements ne sont **pas** en vigueur. La pull request qui en fusionne un r
 | Date | Changement |
 | --- | --- |
 | 2026-12-22 | Première version, écrite à partir du code en ligne. |
+| 2026-12-22 | Un joueur garde sa place en ligne et la retrouve. Tour raccourci pour un absent (#1). |

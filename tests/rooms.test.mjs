@@ -1,0 +1,121 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import { serve } from "../lib/service.mjs";
+
+// Minimal D1 adapter over an in-memory SQLite database, with the real migration.
+function database() {
+  const sql = new DatabaseSync(":memory:");
+  sql.exec(
+    readFileSync(new URL("../drizzle/0000_safe_mephistopheles.sql", import.meta.url), "utf8"),
+  );
+  return {
+    prepare: (text) => ({
+      bind: (...args) => ({
+        run: async () => ({ meta: { changes: Number(sql.prepare(text).run(...args).changes) } }),
+        first: async () => sql.prepare(text).get(...args) ?? null,
+      }),
+    }),
+  };
+}
+
+const ana = "a".repeat(32), ben = "b".repeat(32), eve = "e".repeat(32);
+
+async function table(t) {
+  t.mock.timers.enable({ apis: ["Date"], now: 1_800_000_000_000 });
+  const db = database();
+  const call = async (token, op) => {
+    const res = await serve(
+      new Request("http://localhost/api/club", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, ...op }),
+      }),
+      db,
+    );
+    return { status: res.status, ...(await res.json()) };
+  };
+  const { code } = await call(ana, { action: "create", size: 2, name: "Ana" });
+  await call(ben, { action: "join", code, name: "Ben" });
+  const poll = (token) => call(token, { action: "poll", code });
+  // Seconds go by while only the given players keep polling.
+  const wait = async (seconds, ...present) => {
+    for (let i = 0; i < seconds; i++) {
+      t.mock.timers.tick(1000);
+      for (const token of present) await poll(token);
+    }
+  };
+  // Ana and Ben are alone in their teams; reach a turn that belongs to `token`.
+  const start = async () => {
+    const { version } = await poll(ana);
+    await call(ana, { action: "start", fill: true, code, version });
+  };
+  const turnOf = async (token) => {
+    for (let i = 0; i < 400; i++) {
+      const s = await poll(token);
+      if (s.game.phase === "end")
+        await call(ana, { action: "next", code, version: s.version });
+      else if (s.game.turn === s.me && !s.readyIn) return s;
+      else if (!s.readyIn && s.game.turn === (await poll(ana)).me)
+        await call(ana, {
+          action: "throw", code, version: s.version,
+          aim: { x: 0, z: 8, style: 0, error: 0 },
+        });
+      await wait(1, ana, ben);
+    }
+    assert.fail("Le tour attendu n’arrive jamais.");
+  };
+  return { call, poll, wait, start, turnOf, code };
+}
+
+test("Un joueur qui rouvre le lien retrouve sa place en pleine partie", async (t) => {
+  const { call, start, wait, code } = await table(t);
+  await start();
+  await wait(40, ana);
+  const back = await call(ben, { action: "join", code, name: "Ben" });
+  assert.equal(back.status, 200);
+  assert.equal(back.me, 1);
+  assert.equal(back.game.players[1].name, "Ben");
+  assert.equal(back.away[1], false);
+  const stranger = await call(eve, { action: "join", code, name: "Eve" });
+  assert.equal(stranger.status, 400);
+});
+
+test("Un joueur présent garde sa minute complète", async (t) => {
+  const { turnOf, start, wait, poll } = await table(t);
+  await start();
+  const { version, timeLeft } = await turnOf(ben);
+  const full = Math.floor(timeLeft / 1000) - 1;
+  assert.ok(full > 50);
+  await wait(full, ana, ben);
+  assert.equal((await poll(ana)).version, version);
+  await wait(3, ana, ben);
+  assert.ok((await poll(ana)).version > version);
+});
+
+test("L’ordi joue vite à la place d’un joueur absent, sans prendre sa place", async (t) => {
+  const { turnOf, start, wait, poll } = await table(t);
+  await start();
+  const { version } = await turnOf(ben);
+  await wait(20, ana);
+  assert.equal((await poll(ana)).version, version);
+  await wait(8, ana);
+  const after = await poll(ana);
+  assert.ok(after.version > version);
+  assert.equal(after.away[1], true);
+  assert.equal(after.game.players[1].bot, false);
+});
+
+test("Signaler sa présence ne périme pas le coup en préparation", async (t) => {
+  const { call, turnOf, start, wait, code } = await table(t);
+  await start();
+  const { version, game } = await turnOf(ben);
+  await wait(20, ana, ben);
+  const played = await call(ben, {
+    action: "throw", code, version,
+    aim: { x: 0, z: 8, style: 0, error: 0 },
+  });
+  assert.equal(played.status, 200);
+  assert.ok(played.game.seq > game.seq);
+});
