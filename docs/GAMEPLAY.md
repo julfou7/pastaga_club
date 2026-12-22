@@ -23,7 +23,7 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 - L'équipe qui ouvre lance le cochonnet, puis la première boule.
 - Le cochonnet s'arrête toujours **entre 6 et 10 m**, dans le terrain : la visée est limitée à cette zone. Il se lance sans jauge et sans erreur.
 - À la mène suivante, on joue dans l'autre sens depuis l'endroit où était le cochonnet. Le rond est déplacé si besoin pour garder la place d'un lancer de 10 m. Si le cochonnet est sorti, on repart du rond de départ.
-- Une boule entièrement hors du terrain est retirée du jeu.
+- **Sortie (règlement FIPJP 2027, art. 9 et 19)** : une boule ou un cochonnet est nul dès que son point d'appui au sol passe la ligne, même s'il pouvait revenir. À cheval sur la ligne avec l'appui dedans, il reste bon. En l'air, il n'est pas encore sorti. [Texte du règlement](https://www.ffpjp06.fr/wp-content/uploads/2026/12/FIPJP-Reglement-officiel-du-jeu-de-petanque-version-2027-FR.pdf).
 
 ## Tours
 
@@ -43,6 +43,27 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 - Une fois toutes les boules jouées, chaque boule mieux placée que la meilleure boule adverse vaut 1 point. L'écart se mesure entre les bords de la boule et du cochonnet.
 - Si les meilleures boules des deux équipes sont à égalité, la mène est nulle.
 - **But nul** : la mène s'arrête si le cochonnet sort ou se retrouve à moins de 3 m du rond. Si une seule équipe a encore des boules, elle marque 1 point par boule restante. Sinon, la mène est nulle.
+
+## Beaux coups
+
+Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène est finie, le nom s'affiche dans le panneau du résultat. Un coup ordinaire ne déclenche rien. L'annonce ne change ni les points ni le tour. Un seul nom par lancer, le premier qui convient dans l'ordre du tableau.
+
+| Coup | Condition |
+| --- | --- |
+| **On a tué le chien** | Tir : une boule de sa propre équipe est chassée, aucune adverse |
+| **Carreau** | Tir : boule adverse chassée, la tireuse s'arrête à 10 cm au plus de sa place |
+| **Carambolage** | Tir : au moins deux boules adverses chassées |
+| **Palet** | Tir : boule adverse chassée, la tireuse reste à 50 cm au plus de sa place |
+| **Contre** | Tir : la boule adverse chassée touche une autre boule ou le cochonnet |
+| **Casquette** | Tir : boule adverse touchée, déplacée de moins de 5 cm |
+| **Trou** | Tir : rien touché, alors qu'une boule était à moins de 30 cm du point visé |
+| **Biberon** | Point : la boule finit à 5 mm au plus du cochonnet |
+| **Nari** | Point : la boule finit à plus de 1,50 m du cochonnet |
+| **Bec** | Point : elle touche une boule et devient la mieux placée |
+| **Boule nulle** | Point : elle sort du terrain |
+
+- « Chassée » veut dire déplacée de plus de 20 cm, ou sortie. « Point » couvre aussi la portée.
+- Les noms viennent des lexiques d'[Obut](https://www.obut.com/en/blog/petanque/le-lexique-de-la-petanque) et de [Decathlon](https://conseilsport.decathlon.fr/petanque-notre-lexique-ensoleille). Les seuils sont des choix du jeu.
 
 ## Lancer
 
@@ -101,6 +122,7 @@ Les valeurs physiques sont dans `kits` (`lib/physics.mjs`).
 | --- | --- |
 | Rôles, tours, points, choix des ordis | `lib/game.mjs` |
 | Boules, trajectoires, chocs | `lib/physics.mjs` |
+| Beaux coups : noms et seuils | `lib/calls.mjs` |
 | **Difficulté** : vitesse des jauges, erreurs de lancer, effet d'un tir raté, tir des ordis | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
 | Temps de tour, salons | `lib/service.mjs` |
@@ -124,4 +146,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-22 | Un joueur garde sa place en ligne et la retrouve. Tour raccourci pour un absent (#1). |
 | 2026-12-22 | Tir en deux jauges, ligne puis force. Ratés plus coûteux. Les ordis tirent à moins de 20 cm au lieu de 38 (#2). |
 | 2026-12-22 | Un rôle par joueur, gardé toute la partie. Ordre fixe : pointeur, milieu, tireur. On ne passe plus la main. L'ordi Pointeur ne tire plus (#11). |
+| 2026-12-22 | Annonce des beaux coups : carreau, palet, biberon et autres (#17). |
+| 2026-12-22 | Règle 2027 : boule ou cochonnet nul dès que son point d'appui sort (#18). |
 | 2026-12-22 | Choix « on pointe ou on tire » avant chaque boule : le tireur passe en premier quand l'équipe tire (#16). |

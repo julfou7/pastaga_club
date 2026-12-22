@@ -52,6 +52,7 @@ import {
   types,
 } from "../lib/physics.mjs";
 import { fx } from "../lib/sound.mjs";
+import { calls } from "../lib/calls.mjs";
 
 function Score({ g }) {
   return (
@@ -236,7 +237,9 @@ export default function Board({
     meter = useRef(),
     pin = useRef(),
     charge = useRef(null),
-    lastGame = useRef(g);
+    lastGame = useRef(g),
+    announced = useRef(room.skip || -1);
+  const [shout, setShout] = useState(null);
   const anim = !!g.last && played !== g.last.id,
     flying = anim && g.last;
   const active = isLive(g) && !anim,
@@ -355,6 +358,21 @@ export default function Board({
     if (prev.turn !== g.turn) setPanel("");
     lastGame.current = g;
   }, [g]);
+  // Names a notable throw once the boules have stopped, even if the next one starts meanwhile.
+  useEffect(() => {
+    if (!loaded || anim || !g.last || announced.current === g.last.id) return;
+    const { id, call, actor } = g.last;
+    const t = setTimeout(() => {
+      announced.current = id;
+      if (calls[call]) setShout({ id, call, team: actor % 2 });
+    }, 80);
+    return () => clearTimeout(t);
+  }, [anim, g, loaded]);
+  useEffect(() => {
+    if (!shout) return;
+    const t = setTimeout(() => setShout(null), 2600);
+    return () => clearTimeout(t);
+  }, [shout]);
   useEffect(() => {
     if (stopped) fx(g.phase === "won" ? "win" : "score");
   }, [stopped]);
@@ -700,6 +718,14 @@ export default function Board({
                 : "Ça roule…"}
         </div>
       )}
+      <div className="shoutzone" aria-live="polite">
+        {shout && !stopped && (
+          <div key={shout.id} className={"shout t" + shout.team}>
+            <b>{calls[shout.call][0]}</b>
+            <span>{calls[shout.call][1]}</span>
+          </div>
+        )}
+      </div>
       {canPlay && (
         <div className={"controls " + (stage === "jack" ? "jack" : "")}>
           <div className="aimer">
@@ -802,6 +828,11 @@ export default function Board({
                     (g.result.n > 1 ? "s" : "") +
                     " !"}
             </h2>
+            {calls[g.last?.call] && (
+              <p className={"lastcall t" + (g.last.actor % 2)}>
+                Dernière boule : <b>{calls[g.last.call][0]}</b>
+              </p>
+            )}
             <div className="results">
               <span>
                 {teams[0]}

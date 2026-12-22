@@ -310,6 +310,10 @@ function Instructions({ close }) {
             nulle.
           </p>
           <p>
+            Une boule est <b>nulle</b> dès que son point d’appui sort du
+            terrain, comme dans le règlement 2027.
+          </p>
+          <p>
             <b>But nul</b> si le cochonnet sort ou revient à moins de 3 m. Seule
             l’équipe qui a encore des boules marque, à condition d’être la seule
             à en avoir. Sinon, mène nulle.

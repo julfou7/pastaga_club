@@ -44,6 +44,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [app/Install.jsx](app/Install.jsx) | Suggestion d’installation sur mobile (règles dans [lib/install.mjs](lib/install.mjs), manifeste et icônes dans `public/`) |
 | [app/Board.jsx](app/Board.jsx) | Commandes, chronomètre, jauge et score |
 | [lib/game.mjs](lib/game.mjs) | Tours, points, mènes et joueurs virtuels |
+| [lib/calls.mjs](lib/calls.mjs) | Nom des beaux coups : carreau, palet, biberon… |
 | [lib/physics.mjs](lib/physics.mjs) | Trajectoires, masses, rebonds, impacts et réglages de difficulté (`tuning`) |
 | [lib/court.js](lib/court.js) | Scène Three.js, caméra et rendu de secours |
 | [lib/service.mjs](lib/service.mjs) | Validation et synchronisation des actions |

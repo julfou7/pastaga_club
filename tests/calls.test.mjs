@@ -1,0 +1,77 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { callFor, calls } from "../lib/calls.mjs";
+import { simulate, sweetSpot, bounds, radius } from "../lib/physics.mjs";
+import { lobby, start, bot, throwBall } from "../lib/game.mjs";
+
+const origin = { x: 0, z: 1 };
+const jack = { id: 50, k: 3, player: 0, x: 0, z: 8 };
+const boule = (id, player, x, z = 8) => ({ id, k: 1, player, x, z });
+// Player 0 throws. `end` lists what is left on the court, `contacts` the pairs that touched.
+const call = (style, before, end, contacts, aim = { x: 0, z: 8 }) =>
+  callFor({ before, actor: 0, id: 1, aim: { ...aim, style } }, { end, contacts });
+const thrown = (x, z = 8) => ({ id: 1, k: 1, player: 0, x, z });
+
+test("Un tir parfait sur une boule isolée est un carreau", () => {
+  for (const k of [0, 1, 2]) for (const z of [6.5, 8, 9.5]) {
+    const move = {
+      actor: 0, k, id: 1, origin, before: [boule(2, 1, 0, z)],
+      aim: { x: 0, z, style: 2, line: 0, error: sweetSpot(k, 2, z) },
+    };
+    assert.equal(callFor(move, simulate(move)), "carreau");
+  }
+});
+
+test("Chaque tir remarquable a son nom", () => {
+  const foe = boule(2, 1, 0), foe2 = boule(3, 1, 0.1), mate = boule(4, 2, 0);
+  assert.equal(call(2, [foe], [thrown(0.4)], [[2, 1]]), "palet");
+  assert.equal(call(2, [foe], [thrown(2)], [[2, 1]]), null);
+  assert.equal(call(2, [foe, foe2], [thrown(1)], [[2, 1], [2, 3]]), "carambolage");
+  assert.equal(call(2, [jack, foe], [jack, thrown(1)], [[2, 1], [50, 2]]), "contre");
+  assert.equal(call(2, [foe], [foe, thrown(1)], [[2, 1]]), "casquette");
+  assert.equal(call(2, [mate], [thrown(0)], [[4, 1]]), "chien");
+  assert.equal(call(2, [mate, foe], [thrown(0.3)], [[4, 1], [2, 1]]), "palet");
+  assert.equal(call(2, [foe], [foe], []), "trou");
+  assert.equal(call(2, [foe], [foe], [], { x: 1, z: 8 }), null);
+});
+
+test("Chaque point remarquable a son nom", () => {
+  const foe = boule(2, 1, 0.3);
+  assert.equal(call(0, [jack], [jack, thrown(0.052)], [[50, 1]]), "biberon");
+  assert.equal(call(1, [jack], [jack, thrown(2)], []), "nari");
+  assert.equal(call(0, [jack, foe], [jack, foe, thrown(0.15)], [[2, 1]]), "bec");
+  assert.equal(call(0, [jack, foe], [jack, foe, thrown(0.15)], []), null);
+  assert.equal(call(0, [jack], [jack], []), "dehors");
+  assert.equal(call(0, [foe], [foe, thrown(0.15)], []), null);
+});
+
+test("Le lancer garde son annonce, et le cochonnet n’en a pas", () => {
+  const g = lobby(2);
+  g.players = g.players.map((_, i) => bot(i));
+  start(g, 0);
+  throwBall(g, { x: 0, z: 8, style: 0, error: 0 });
+  assert.equal(g.last.call, undefined);
+  throwBall(g, { x: 0, z: 8, style: 0, error: 1 });
+  assert.ok(g.last.call === null || g.last.call in calls);
+});
+
+test("Règle 2027 : boule nulle dès que son appui passe la ligne", () => {
+  const { right } = bounds(origin), r = radius(1);
+  // Rolls straight along the side line, `inside` metres from it.
+  const along = (inside) => simulate({
+    actor: 0, k: 1, id: 1, before: [], origin: { ...origin, x: 2 - inside },
+    aim: { x: 0, z: 8, style: 0, error: 0 },
+  });
+  assert.ok(right > r);
+  assert.equal(along(r / 2).out, false);
+  assert.equal(along(-r / 2).out, true);
+});
+
+test("Un cochonnet poussé de l’autre côté de la ligne est sorti", () => {
+  const edge = { ...jack, x: 1.99 };
+  const { end } = simulate({
+    actor: 0, k: 1, id: 1, origin, before: [edge],
+    aim: { x: 1.97, z: 8, style: 2, line: 0, error: 0 },
+  });
+  assert.ok(!end.some((p) => p.k === 3));
+});
