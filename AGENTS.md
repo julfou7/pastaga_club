@@ -31,6 +31,7 @@ Node.js 24 (`.nvmrc`) et npm.
 npm ci
 npm run db:local             # crée ou met à jour la base locale
 npm run dev                  # http://localhost:5173
+npm run db:generate          # après une modification de db/schema.ts, crée la migration
 npm test
 npm run build
 npm run deploy -- --dry-run  # après le build, ne contacte pas Cloudflare

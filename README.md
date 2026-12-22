@@ -13,7 +13,7 @@ Parties de pétanque en 3D sur le Vieux-Port, en doublette ou en triplette. La p
 Utilise **Node.js 24**, npm et Git. Depuis un terminal, avec un compte qui a accès au dépôt, lance les commandes suivantes.
 
 ```sh
-git clone https://github.com/kyotakuu/pastaga-club.git
+git clone https://github.com/Devo-Gangz/pastaga-club.git
 cd pastaga-club
 npm ci
 npm run db:local

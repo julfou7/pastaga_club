@@ -34,7 +34,7 @@ Fusionne ta pull request sur `main`. GitHub lance les tests, compile, applique l
 ### Configuration initiale, une seule fois
 
 1. Crée un compte Cloudflare et ouvre **Workers & Pages** pour choisir le sous-domaine `workers.dev`. Sans lui, la première publication échoue.
-2. Crée un jeton d’API à partir du modèle **Edit Cloudflare Workers**. Ajoute-lui la permission **Account · D1 · Edit**, absente du modèle, et limite-le à ce compte.
+2. Crée un jeton d’API personnalisé (**Create Custom Token**) avec deux permissions seulement : **Account · Workers Scripts · Edit** et **Account · D1 · Edit**. Limite-le à ce compte.
 3. Dans GitHub, ouvre **Settings › Secrets and variables › Actions** et ajoute `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`.
 4. Dans l’onglet Actions, lance **Site** avec **Run workflow** sur `main`.
 
