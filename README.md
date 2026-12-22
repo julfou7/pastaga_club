@@ -4,7 +4,7 @@
 
 Parties de pétanque en 3D sur le Vieux-Port, en doublette ou en triplette. La première équipe à 13 points a gagné. On peut jouer à plusieurs sur le même écran ou se retrouver dans un salon à six caractères.
 
-**[Jouer en ligne](https://pastaga-club.wittymole8192.chatgpt.site)** · [Contribuer](CONTRIBUTING.md)
+**[Jouer en ligne](https://pastaga-club.julianfouillade.workers.dev)** · [Contribuer](CONTRIBUTING.md)
 
 ![Les boules sur le Vieux-Port](public/art.webp)
 
@@ -52,4 +52,4 @@ npm test
 npm run build
 ```
 
-Le dépôt contient les sources de la première version jouable, préparées pour le développement local. Une fusion sur `main` publie le site sur Cloudflare dès que [les accès sont configurés](CONTRIBUTING.md#mettre-en-ligne). L’adresse chatgpt.site ci-dessus reste publiée à la main. L’identifiant du site et les données de partie ne sont pas inclus.
+Le dépôt contient les sources de la première version jouable, préparées pour le développement local. Une fusion sur `main` [publie le site sur Cloudflare](CONTRIBUTING.md#mettre-en-ligne). L’identifiant du site et les données de partie ne sont pas inclus.
