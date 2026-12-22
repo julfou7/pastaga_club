@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="ciel" x2="0" y2="1"><stop stop-color="#1aa3e8"/><stop offset="1" stop-color="#0666b4"/></linearGradient>
+    <radialGradient id="acier" cx=".35" cy=".3" r=".8"><stop stop-color="#fff"/><stop offset=".45" stop-color="#b9c0c9"/><stop offset="1" stop-color="#626d7c"/></radialGradient>
+    <clipPath id="cadre"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#cadre)">
+    <rect width="512" height="512" fill="url(#ciel)"/>
+    <g transform="translate(256 256) scale(1) translate(-256 -256)">
+      <g transform="translate(40 8) scale(6.75)"><path fill="#ffc319" stroke="#041a42" stroke-linejoin="round" stroke-width="3" d="M32 2l6 10 12-6-1 13 13 2-7 11 7 11-13 2 1 13-12-6-6 10-6-10-12 6 1-13-13-2 7-11-7-11 13-2-1-13 12 6Z"/><circle cx="32" cy="33" r="20" fill="#ffcd00" stroke="#041a42" stroke-width="2.5"/><path fill="#041a42" d="M13 25h38q-5 18-17 4h-4Q18 43 13 25m19 11q6-4 9 2l6-3q1 10-15 5-16 5-15-5l6 3q3-6 9-2"/><path fill="white" d="m22 27-4 5h3l5-5m14 0-4 5h3l5-5"/></g>
+      <circle cx="372" cy="386" r="78" fill="url(#acier)" stroke="#041a42" stroke-width="13"/>
+      <path d="M303 364q66 34 137-14M306 390q68 32 141-16" fill="none" stroke="#041a42" stroke-width="7"/>
+      <circle cx="270" cy="428" r="34" fill="#f05e27" stroke="#041a42" stroke-width="12"/>
+    </g>
+  </g>
+</svg>

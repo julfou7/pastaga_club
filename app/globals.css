@@ -25,6 +25,7 @@ p {
 }
 body {
   overflow: hidden;
+  overscroll-behavior: none;
 }
 button,
 input,
@@ -75,6 +76,12 @@ button:active:not(:disabled) {
   height: 100dvh;
   overflow: hidden;
   font-weight: 750;
+}
+/* No browser bar to subtract once installed. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .club {
+    height: 100vh;
+  }
 }
 .art,
 .art img,
@@ -131,6 +138,9 @@ button:active:not(:disabled) {
   text-shadow: 0 2px 3px #051837e6;
   font-size: clamp(0.95rem, 1.3vw, 1.3rem);
   font-weight: 1000;
+}
+.location i {
+  font-style: normal;
 }
 .location svg {
   stroke: var(--ink);
@@ -308,6 +318,73 @@ button:active:not(:disabled) {
   color: #fff7dc;
   text-shadow: 0 2px #0e4279;
   --edge: #00509b;
+}
+.installcard {
+  position: absolute;
+  z-index: 4;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  width: min(94vw, 430px);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border: var(--line);
+  border-radius: 22px;
+  background: var(--w);
+  box-shadow: 0 4px var(--ink), 0 8px 14px #05143855;
+  animation: entrance 0.4s ease-out;
+}
+.installcard img {
+  flex-shrink: 0;
+}
+.installcard div {
+  flex: 1;
+  min-width: 0;
+}
+.installcard b {
+  display: block;
+  font: 1.16rem/1.15 var(--display);
+}
+.installcard small {
+  display: block;
+  font-size: 0.82rem;
+  line-height: 1.2;
+}
+.installcard .btn {
+  width: auto;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  font-size: 1.1rem;
+  border-radius: 15px;
+}
+.installcard .close {
+  position: absolute;
+  top: -15px;
+  right: -5px;
+}
+.installsteps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+.installsteps li {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 14px;
+  border-radius: 15px;
+  background: #fff;
+  border: 2px solid #d5bb94;
+}
+.installsteps svg {
+  color: #066cc3;
+  width: 28px;
+  height: 28px;
 }
 @media (hover: hover) {
   .menu .btn:hover:not(:disabled) {
@@ -808,7 +885,7 @@ input.code:not([type="checkbox"]) {
     gap: clamp(10px, 1.78vh, 17px);
   }
   .menu .btn {
-    min-height: clamp(45px, 6.65vh, 70px);
+    min-height: clamp(46px, 6.65vh, 70px);
     font-size: clamp(1.1rem, min(5.5vw, 2.72vh), 1.85rem);
     border-width: 3px;
     box-shadow:
@@ -817,14 +894,11 @@ input.code:not([type="checkbox"]) {
       inset 0 3px #fff8,
       inset 0 -4px var(--edge, #e7c68e);
   }
-  .expand {
-    display: none;
-  }
 }
 @media (max-width: 680px), (max-height: 570px) {
   .round {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     border-width: 2px;
     box-shadow:
       0 3px var(--ink),
@@ -867,6 +941,11 @@ input.code:not([type="checkbox"]) {
   }
   .close svg {
     width: 17px;
+  }
+  .close::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
   }
   .format > span {
     font-size: 1.13rem;
@@ -921,7 +1000,7 @@ input.code:not([type="checkbox"]) {
   }
   .share .btn {
     font-size: 1.1rem;
-    min-height: 42px;
+    min-height: 44px;
   }
   .rules {
     display: block;
@@ -945,9 +1024,15 @@ input.code:not([type="checkbox"]) {
     width: min(36vw, 57vh);
     gap: 2.8vh;
   }
+  .installcard {
+    left: auto;
+    right: max(14px, env(safe-area-inset-right));
+    translate: none;
+    width: min(46vw, 380px);
+  }
   .menu .btn {
     font-size: min(2.5vw, 4.6vh);
-    min-height: 10.7vh;
+    min-height: max(44px, 10.7vh);
     padding-block: 0.22em;
     border-width: 2px;
   }
@@ -955,7 +1040,8 @@ input.code:not([type="checkbox"]) {
     font-size: 0.77rem;
   }
   .header {
-    inset: 8px 14px auto;
+    inset: 8px max(14px, env(safe-area-inset-right)) auto
+      max(14px, env(safe-area-inset-left));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -964,5 +1050,10 @@ input.code:not([type="checkbox"]) {
   *::before {
     animation: none !important;
     transition: none !important;
+  }
+}
+@media (max-width: 430px) {
+  .location i {
+    display: none;
   }
 }

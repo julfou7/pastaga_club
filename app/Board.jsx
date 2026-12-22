@@ -23,6 +23,8 @@ import {
   ChevronDown,
   Check,
   RotateCcw,
+  Maximize,
+  Minimize,
 } from "lucide-react";
 import {
   teams,
@@ -198,6 +200,8 @@ export default function Board({
   open,
   sound,
   toggle,
+  full,
+  expand,
   blocked,
   host,
   pop,
@@ -842,6 +846,12 @@ export default function Board({
               {sound ? <Volume2 /> : <VolumeX />}
               {sound ? "Couper le son" : "Activer le son"}
             </button>
+            {expand && (
+              <button className="link" onClick={expand}>
+                {full ? <Minimize /> : <Maximize />}
+                {full ? "Quitter le plein écran" : "Plein écran"}
+              </button>
+            )}
             <button
               className="link"
               onClick={() => {

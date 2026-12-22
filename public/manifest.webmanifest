@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Pastaga Club",
+  "short_name": "Pastaga",
+  "description": "Une partie de pétanque en 3D sur le Vieux-Port, en ligne ou sur le même écran.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "background_color": "#0768a5",
+  "theme_color": "#042843",
+  "categories": ["games", "sports"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

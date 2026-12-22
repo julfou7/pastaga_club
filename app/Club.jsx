@@ -30,6 +30,7 @@ import {
   Maximize,
   Minimize,
   CircleHelp,
+  Download,
 } from "lucide-react";
 import {
   lobby,
@@ -46,6 +47,8 @@ import {
 } from "../lib/game.mjs";
 import { kits } from "../lib/physics.mjs";
 import { audioOn, fx } from "../lib/sound.mjs";
+import { freshSession, isInstalled } from "../lib/install.mjs";
+import { InstallCard, InstallSteps, useInstall } from "./Install";
 import Board from "./Board";
 const names = ["Marcel", "Fanette", "Jeannot", "Magali", "Loulou", "Mireille"];
 const titles = ["Pointeur", "Milieu", "Tireur"];
@@ -339,15 +342,18 @@ async function request(payload) {
     throw Object.assign(new Error(body.error), { status: res.status });
   return body;
 }
+// A tab keeps its own game. The installed game has no tab to come back to, so it keeps the game after closing.
+const store = () => (isInstalled(window) ? localStorage : sessionStorage);
 function putSession(value) {
   try {
-    if (value) sessionStorage.setItem("pastaga", JSON.stringify(value));
-    else sessionStorage.removeItem("pastaga");
+    if (value)
+      store().setItem("pastaga", JSON.stringify({ ...value, at: Date.now() }));
+    else store().removeItem("pastaga");
   } catch {}
 }
 function getSession() {
   try {
-    return JSON.parse(sessionStorage.getItem("pastaga"));
+    return freshSession(JSON.parse(store().getItem("pastaga")));
   } catch {
     return null;
   }
@@ -375,7 +381,9 @@ function changeURL(c) {
 export default function Club() {
   const [dialog, setDialog] = useState(null),
     [sound, setSound] = useState(true),
-    [full, setFull] = useState(false);
+    [full, setFull] = useState(false),
+    [canExpand, setCanExpand] = useState(false);
+  const app = useInstall();
   const [size, setSize] = useState(2),
     [user, setUser] = useState({ name: "", kit: 0 }),
     [code, setCode] = useState("");
@@ -415,6 +423,7 @@ export default function Club() {
     else putSession(null);
   }
   useEffect(() => {
+    setCanExpand(!!document.fullscreenEnabled && !isInstalled(window));
     setSound(prefs("audio", true));
     setUser(prefs("user", { name: "", kit: 0 }));
     const invite = new URL(location.href).searchParams
@@ -486,6 +495,9 @@ export default function Club() {
     } catch {
       pop("Le plein écran est indisponible sur cet appareil.");
     }
+  }
+  async function install() {
+    if (!(await app.install())) open("install");
   }
   function localSetup(n) {
     setSize(n);
@@ -730,7 +742,9 @@ export default function Club() {
         <header className="header">
           <div className="location">
             <MapPin size={20} fill="#ffca16" />
-            Vieux-Port, Marseille
+            <span>
+              Vieux-Port<i>, Marseille</i>
+            </span>
           </div>
           <div className="toolset">
             <button
@@ -748,13 +762,24 @@ export default function Club() {
             >
               {sound ? <Volume2 /> : <VolumeX />}
             </button>
-            <button
-              className="round expand"
-              aria-label="Plein écran"
-              onClick={expand}
-            >
-              {full ? <Minimize /> : <Maximize />}
-            </button>
+            {canExpand && (
+              <button
+                className="round"
+                aria-label={full ? "Quitter le plein écran" : "Plein écran"}
+                onClick={expand}
+              >
+                {full ? <Minimize /> : <Maximize />}
+              </button>
+            )}
+            {app.os && !app.suggest && (
+              <button
+                className="round"
+                aria-label="Installer le jeu"
+                onClick={install}
+              >
+                <Download />
+              </button>
+            )}
           </div>
         </header>
       )}
@@ -792,6 +817,9 @@ export default function Club() {
             </button>
           </div>
         </main>
+      )}
+      {!room && !dialog && !resume && app.suggest && (
+        <InstallCard install={install} close={app.later} />
       )}
       {room && !live && (
         <main className="lobby">
@@ -864,6 +892,8 @@ export default function Club() {
           open={open}
           sound={sound}
           toggle={toggle}
+          full={full}
+          expand={canExpand ? expand : null}
           blocked={!!dialog}
           invite={invite}
           host={host}
@@ -980,6 +1010,14 @@ export default function Club() {
           </button>
           <button className="link" onClick={() => open(null)}>
             Attendre mes amis
+          </button>
+        </Panel>
+      )}
+      {dialog === "install" && (
+        <Panel title="Installe le jeu" small close={() => open(null)}>
+          <InstallSteps os={app.os} />
+          <button className="btn gold" onClick={() => open(null)}>
+            Ça roule !
           </button>
         </Panel>
       )}

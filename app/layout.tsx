@@ -2,12 +2,19 @@ import type { Metadata } from "next";
 import "@fontsource-variable/nunito/index.css";
 import "@fontsource/lilita-one/latin.css";
 import "./globals.css";
+import { keepPrompt } from "../lib/install.mjs";
 
 export const metadata: Metadata = {
   title: "Pastaga Club · Pétanque entre amis",
   description:
     "Une partie de pétanque en 3D sur le Vieux-Port. Doublette ou triplette, en ligne ou sur le même écran, en 13 points.",
-  icons: { icon: "/favicon.svg" },
+  icons: { icon: "/favicon.svg", apple: "/apple-touch-icon.png" },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Pastaga",
+    statusBarStyle: "black-translucent",
+  },
 };
 export const viewport = {
   width: "device-width",
@@ -20,7 +27,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr">
-      <body>{children}</body>
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: keepPrompt }} />
+        {children}
+      </body>
     </html>
   );
 }

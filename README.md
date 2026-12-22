@@ -31,15 +31,17 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Maintiens **Lancer** ou la barre d’espace et relâche dans le vert. Tu peux aussi appuyer une première fois pour démarrer la jauge et une deuxième fois pour arrêter le curseur.
 - Le tir se joue en deux temps : une première jauge cale la ligne, une seconde dose la force. Le vert montre la marge réelle pour chasser la boule visée. Plus elle est loin, plus la ligne doit être précise.
 - Choisis ton rôle avant la partie : pointeur ou tireur en doublette, avec un milieu en triplette. Le pointeur joue toutes ses boules, puis le milieu, puis le tireur. Touche le nom du lanceur pour revoir cet ordre.
+- Sur téléphone, le jeu propose de s’installer sur l’écran d’accueil pour jouer en plein écran. Sur ordinateur, le plein écran est dans l’en-tête de l’accueil et dans le menu de la partie.
 - Le mètre affiche les distances qui déterminent les points.
 
-Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule et les collisions. Leur comportement est une simulation de jeu. En ligne, après une minute, l’ordinateur joue le coup en attente. Si un joueur a fermé son onglet, l’ordinateur joue plus vite à sa place ; il la retrouve en rouvrant le lien du salon dans le même navigateur.
+Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule et les collisions. Leur comportement est une simulation de jeu. En ligne, après une minute, l’ordinateur joue le coup en attente. Si un joueur a fermé son onglet, l’ordinateur joue plus vite à sa place ; il la retrouve en rouvrant le lien du salon dans le même navigateur, ou le jeu installé.
 
 ## Où intervenir
 
 | Fichier | Responsabilité |
 | --- | --- |
 | [app/Club.jsx](app/Club.jsx) | Accueil, équipement, création de salon et invitations |
+| [app/Install.jsx](app/Install.jsx) | Suggestion d’installation sur mobile (règles dans [lib/install.mjs](lib/install.mjs), manifeste et icônes dans `public/`) |
 | [app/Board.jsx](app/Board.jsx) | Commandes, chronomètre, jauge et score |
 | [lib/game.mjs](lib/game.mjs) | Tours, points, mènes et joueurs virtuels |
 | [lib/physics.mjs](lib/physics.mjs) | Trajectoires, masses, rebonds, impacts et réglages de difficulté (`tuning`) |
