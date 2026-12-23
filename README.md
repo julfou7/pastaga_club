@@ -26,10 +26,11 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 
 ## Jouer
 
-- Pose le doigt ou la souris sur le terrain, **tire en arrière, puis relâche**. Plus tu tires, plus la boule va loin. Au clavier, vise avec les flèches et lance avec Espace. **Z** rapproche la caméra.
-- Lance le cochonnet entre 6 et 10 m. Pour les boules, choisis **On pointe**, **En portée** ou **On tire**.
-- La flèche montre la ligne et s'arrête avant le but : le reste est à l'œil. La main tremble moins dans son rôle.
-- Choisis ton rôle avant la partie : pointeur ou tireur en doublette, avec un milieu en triplette. Avant chaque boule, le choix désigne qui joue : on pointe dans l’ordre pointeur, milieu, tireur, et on tire dans l’ordre inverse. Touche le nom du lanceur pour revoir cet ordre.
+- Vise au doigt, à la souris ou avec les flèches du clavier. **Z** rapproche la caméra.
+- Lance le cochonnet entre 6 et 10 m. Pour les boules, choisis **Pointer**, **Portée** ou **Tirer**.
+- Maintiens **Lancer** ou la barre d’espace et relâche dans le vert. Tu peux aussi appuyer une première fois pour démarrer la jauge et une deuxième fois pour arrêter le curseur.
+- Le tir se joue en deux temps : une première jauge cale la ligne, une seconde dose la force. Le vert montre la marge réelle pour chasser la boule visée. Plus elle est loin, plus la ligne doit être précise. Le vert dépend aussi du rôle : le tireur est à l’aise au tir, le pointeur au point, le milieu se débrouille partout.
+- Choisis ton rôle avant la partie : pointeur ou tireur en doublette, avec un milieu en triplette. Avant chaque boule, choisis **On pointe** ou **On tire** : on pointe dans l’ordre pointeur, milieu, tireur, et on tire dans l’ordre inverse. Touche le nom du lanceur pour revoir cet ordre.
 - Sur téléphone, le jeu propose de s’installer sur l’écran d’accueil pour jouer en plein écran. Sur ordinateur, le plein écran est dans l’en-tête de l’accueil et dans le menu de la partie.
 - Quand une nouvelle version est en ligne, un bouton **Nouvelle version, recharger** apparaît à l’accueil, avant la partie et dans son menu, signalé par un point jaune. La partie en cours reprend après le rechargement.
 - Le mètre affiche les distances qui déterminent les points.
@@ -43,13 +44,11 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [app/Club.jsx](app/Club.jsx) | Accueil, équipement, création de salon et invitations |
 | [app/Install.jsx](app/Install.jsx) | Suggestion d’installation sur mobile (règles dans [lib/install.mjs](lib/install.mjs), manifeste et icônes dans `public/`) |
 | [app/Update.jsx](app/Update.jsx) | Bouton « Nouvelle version, recharger » (détection dans [lib/update.mjs](lib/update.mjs), numéro de version dans [scripts/version.mjs](scripts/version.mjs)) |
-| [app/Board.jsx](app/Board.jsx) | Commandes, chronomètre et score |
+| [app/Board.jsx](app/Board.jsx) | Commandes, chronomètre, jauge et score |
 | [lib/game.mjs](lib/game.mjs) | Tours, points, mènes et joueurs virtuels |
 | [lib/calls.mjs](lib/calls.mjs) | Nom des beaux coups : carreau, palet, biberon… |
 | [lib/physics.mjs](lib/physics.mjs) | Trajectoires, masses, rebonds, impacts et réglages de difficulté (`tuning`) |
 | [lib/sound.mjs](lib/sound.mjs) | Bruits du jeu, avec de vrais enregistrements de boules dans `public/sons` |
-| [lib/gesture.mjs](lib/gesture.mjs) | Geste de lancer : tirer en arrière, trembler, relâcher |
-| [lib/figures.js](lib/figures.js) | Joueur vu de dos et public, en 3D |
 | [lib/court.js](lib/court.js) | Scène Three.js, caméra et rendu de secours |
 | [lib/service.mjs](lib/service.mjs) | Validation et enregistrement des actions en ligne |
 | [lib/salon.mjs](lib/salon.mjs) | Salon en ligne : prévient les joueurs quand le jeu change (Durable Object) |

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Plus,
   Minus,
@@ -13,9 +13,11 @@ import {
   LogOut,
   Menu,
   X,
+  Target,
   Timer,
   MousePointer2,
   Trophy,
+  Crosshair,
   Hand,
   Repeat2,
   ChevronDown,
@@ -34,17 +36,24 @@ import {
   jack,
   ranking,
   durationFor,
+  fmtM,
   fmtGap,
   defaultAim,
   isLive,
   myTeam,
 } from "../lib/game.mjs";
 import {
+  dist,
+  legalAim,
+  sweetSpot,
+  shotWindow,
+  pointWindow,
+  unease,
+  tuning,
   clamp,
   kits,
-  unease,
+  types,
 } from "../lib/physics.mjs";
-import { pull, pullFor, release, target as aimOf } from "../lib/gesture.mjs";
 import { fx } from "../lib/sound.mjs";
 import { calls } from "../lib/calls.mjs";
 import { UpdateButton } from "./Update";
@@ -196,8 +205,9 @@ function Measure({ g, close }) {
   );
 }
 const ease = ["À sa main", "Se débrouille", "Pas son fort"];
-// The finger slips when it leaves the screen: a throw reads where it was a moment before.
-const settled = (trail, now) => trail.findLast((p) => now - p.t >= 70) ?? trail[0];
+// Needle position from 0 to 1. `charge.step` is "line" then "force" for a shot, "force" otherwise.
+const needleAt = (charge, now) =>
+  1 - Math.abs(1 - (((now - charge.start) / charge.sweep) % 2));
 export default function Board({
   room,
   busy,
@@ -218,10 +228,10 @@ export default function Board({
     mine = myTeam(room),
     player = g.players[turn],
     kit = stage === "jack" ? 3 : player.kit;
-  const [choice, setChoice] = useState(null),
+  const [aimChoice, setAimChoice] = useState(null),
     [zoom, setZoom] = useState(false),
     [panel, setPanel] = useState(""),
-    [pulling, setPulling] = useState(false);
+    [charging, setCharging] = useState("");
   const [played, setPlayed] = useState(room.skip || -1),
     [loaded, setLoaded] = useState(false),
     [secs, setSecs] = useState(60);
@@ -231,11 +241,10 @@ export default function Board({
     hud = useRef(),
     back = useRef(),
     court = useRef(),
-    // The pull in progress: from the finger { from, trail } or from the keyboard { keys }.
-    held = useRef(null),
-    // Last pull of each player on this device, by kind of throw.
-    pulls = useRef({}),
-    effort = useRef(),
+    drag = useRef(),
+    meter = useRef(),
+    pin = useRef(),
+    charge = useRef(null),
     lastGame = useRef(g),
     announced = useRef(room.skip || -1);
   const [shout, setShout] = useState(null);
@@ -244,12 +253,31 @@ export default function Board({
   const active = isLive(g) && !anim,
     canPlay = active && !player.bot && (local || me === turn);
   const may = canPlay && !busy && loaded && !blocked && !panel;
-  const style =
-    choice?.seq === g.seq && choice?.turn === turn ? choice.style : defaultAim(g).style;
-  const rank = ranking(g),
+  const aiming =
+    aimChoice?.seq === g.seq && aimChoice?.turn === turn
+      ? aimChoice
+      : defaultAim(g);
+  const j = jack(g),
+    rank = ranking(g),
     p = points(g);
-  const shooting = stage === "play" && style === 2,
-    memo = turn + "-" + (stage === "jack" ? "jack" : style);
+  const ideal = sweetSpot(kit, aiming.style, dist(aiming));
+  const shooting = stage === "play" && aiming.style === 2,
+    lining = shooting && charging !== "force",
+    length = dist(aiming);
+  const shotZones = useMemo(
+    () => (shooting ? shotWindow(kit, length) : null),
+    [shooting, kit, length],
+  );
+  // Green zone of the gauge, narrower out of one's role. For a shot it is the real range that
+  // drives the target away.
+  const [lo, hi] = shooting
+    ? shotZones[lining ? "line" : "force"]
+    : pointWindow(kit, aiming.style, length);
+  const zone = {
+    left: 50 * (1 + lo) + "%",
+    width: 50 * (hi - lo) + "%",
+    "--spot": (100 * ((lining ? 0 : ideal) - lo)) / (hi - lo) + "%",
+  };
   const target = stage === "play" && foe(g);
   // Online, a teammate can step in to make the other call.
   const stepIn =
@@ -262,13 +290,31 @@ export default function Board({
     caller(g, !g.call) === me;
   const name = flying ? g.players[g.last.actor].name : player.name;
   const stopped = !isLive(g) && !anim;
-  function letGo() {
-    held.current = null;
-    court.current?.hold(null);
-    setPulling(false);
+  function setAim(next) {
+    setAimChoice({
+      ...aiming,
+      ...next,
+      ...legalAim(g, { ...aiming, ...next }),
+      seq: g.seq,
+      turn,
+    });
+  }
+  function releaseGate() {
+    charge.current = null;
+    court.current?.swing(0);
+    setCharging("");
+  }
+  function startGauge(step, line) {
+    charge.current = {
+      step,
+      line,
+      start: performance.now(),
+      sweep: tuning[shooting ? "shot" : "point"].sweep,
+    };
+    setCharging(step);
   }
   function setType(i) {
-    if (pulling || !may) return;
+    if (charging || !may) return;
     const shoot = i === 2;
     if (shoot && !target) return;
     // The team changes its mind, and someone else steps into the circle.
@@ -276,7 +322,10 @@ export default function Board({
       send({ action: "call", shoot });
       return;
     }
-    setChoice({ style: i, seq: g.seq, turn });
+    setAim({
+      ...(shoot !== (aiming.style === 2) ? defaultAim(g, shoot) : {}),
+      style: i,
+    });
   }
   useEffect(() => {
     let abort = false;
@@ -303,17 +352,17 @@ export default function Board({
   }, []);
   useEffect(() => {
     if (loaded)
-      court.current.update({ g, aim: { ...defaultAim(g), style }, zoom, animate: anim });
-  }, [g, style, zoom, anim, loaded]);
+      court.current.update({ g, aim: aiming, zoom, canPlay, animate: anim });
+  }, [g, aimChoice, zoom, canPlay, anim, loaded]);
   useEffect(() => {
-    if (blocked || panel || !canPlay) letGo();
+    if (blocked || panel || !canPlay) releaseGate();
   }, [canPlay, blocked, panel]);
   useEffect(() => {
     const prev = lastGame.current;
     if (g.seq !== prev.seq) {
       setZoom(false);
       setPanel("");
-      setHint(g.round === 1 && g.balls.length < 3);
+      setHint(g.round === 1 && g.phase === "play" && g.balls.length === 1);
     }
     if (prev.turn !== g.turn) setPanel("");
     lastGame.current = g;
@@ -349,67 +398,96 @@ export default function Board({
     const t = setInterval(tick, 500);
     return () => clearInterval(t);
   }, [room]);
-  // Where the arrow points now, or null when the pull is too short to throw.
-  function reading(now, point) {
-    const h = held.current,
-      way = h.keys ?? pull(point.dx, point.dy, innerHeight, style);
-    return way && { ...way, aim: aimOf(g, way, kit, style, now - h.start) };
-  }
   useEffect(() => {
-    if (!pulling) return;
+    if (!charging) return;
     let rid;
     function frame() {
-      const h = held.current;
-      if (!h) return;
-      const now = performance.now(),
-        point = h.trail.at(-1),
-        r = reading(now, point);
-      if (effort.current)
-        effort.current.textContent = r ? "Relâche pour lancer" : "Relâche ici pour annuler";
-      court.current?.hold(
-        r && { power: r.power, from: h.from, last: pulls.current[memo], dx: point.dx, dy: point.dy },
-        r && { ...r.aim, style },
-      );
+      if (!charge.current) return;
+      const v = needleAt(charge.current, performance.now());
+      if (pin.current) pin.current.style.left = 100 * v + "%";
+      if (charge.current.step === "line") court.current?.swing(v * 2 - 1);
       rid = requestAnimationFrame(frame);
     }
     frame();
     return () => cancelAnimationFrame(rid);
-  }, [pulling]);
-  function grab(from, keys) {
-    held.current = {
-      from,
-      keys,
-      start: performance.now(),
-      trail: [{ dx: 0, dy: 0, t: performance.now() }],
-    };
-    setZoom(false);
-    setPulling(true);
-    if (stage === "play" && g.left[turn] > 1) fx("hand", { k: kit });
-  }
-  function launch() {
-    if (!may || !held.current) return;
-    const now = performance.now(),
-      point = settled(held.current.trail, now),
-      r = reading(now, point);
-    if (r && !held.current.keys) pulls.current[memo] = { dx: point.dx, dy: point.dy };
-    letGo();
-    if (!r) return;
+  }, [charging]);
+  function shoot() {
+    if (!may) return;
+    let pos = charge.current
+      ? needleAt(charge.current, performance.now())
+      : 0.5;
+    // First step of a shot: keep the line, then set the force.
+    if (charge.current?.step === "line") {
+      const line = pos * 2 - 1;
+      court.current?.swing(line);
+      startGauge("force", line);
+      return;
+    }
+    const line = charge.current?.line;
+    releaseGate();
     setHint(false);
-    send({ action: "throw", aim: release(r.aim, kit, style) });
+    send({
+      action: "throw",
+      aim: {
+        x: aiming.x,
+        z: aiming.z,
+        style: aiming.style,
+        line,
+        error: pos * 2 - 1,
+      },
+    });
+  }
+  function press() {
+    if (!may) return;
+    if (stage === "jack" || charge.current) {
+      shoot();
+      return;
+    }
+    startGauge(shooting ? "line" : "force");
+    if (g.left[turn] > 1) fx("hand", { k: kit });
+  }
+  function release() {
+    if (charge.current && performance.now() - charge.current.start > 235) shoot();
   }
   function down(e) {
-    if (!may || pulling || e.button > 0) return;
+    if (!may || charging) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    grab({ x: e.clientX, y: e.clientY });
+    drag.current = { x: e.clientX, y: e.clientY, a: aiming, moved: false };
   }
   function move(e) {
-    const h = held.current;
-    if (!h || h.keys) return;
-    h.trail.push({ dx: e.clientX - h.from.x, dy: e.clientY - h.from.y, t: performance.now() });
-    if (h.trail.length > 60) h.trail.shift();
+    const start = drag.current;
+    if (!start || !may || charging) return;
+    let dx = e.clientX - start.x,
+      dy = e.clientY - start.y;
+    if (Math.hypot(dx, dy) < 4 && !start.moved) return;
+    start.moved = true;
+    const scale =
+      (zoom ? 0.00235 : stage === "jack" ? 0.013 : 0.0065) *
+      Math.max(1, 700 / innerHeight);
+    setAim({
+      x: start.a.x + dx * scale,
+      z: start.a.z - dy * scale * (zoom ? 1 : 1.55),
+    });
+    setHint(false);
   }
-  function up() {
-    if (held.current && !held.current.keys) launch();
+  function up(e) {
+    if (!drag.current) return;
+    if (!drag.current.moved && may && !charging) {
+      const pick = court.current.pick(e.clientX, e.clientY);
+      if (pick) {
+        let near = rank
+          .slice()
+          .sort((a, b) => dist(pick, a) - dist(pick, b))[0];
+        if (
+          near &&
+          aiming.style === 2 &&
+          dist(pick, near) < (zoom ? 0.12 : 0.29)
+        )
+          setAim({ x: near.x, z: near.z });
+        else setAim(pick);
+      }
+    }
+    drag.current = null;
   }
   useEffect(() => {
     function key(e) {
@@ -418,44 +496,85 @@ export default function Board({
         return;
       }
       if (e.key === "Escape") {
-        if (pulling) letGo();
+        if (charging) releaseGate();
         else setPanel("menu");
         return;
       }
-      if (e.key.toLowerCase() === "z" && active && !pulling) {
+      if (e.key.toLowerCase() === "z" && active) {
         setZoom(!zoom);
         return;
       }
       if (!may || document.activeElement?.tagName === "INPUT") return;
-      if (!pulling && ["1", "2", "3"].includes(e.key) && stage === "play")
-        setType(Number(e.key) - 1);
-      // Arrows pull back and turn, space throws.
-      const h = held.current;
       if (e.code === "Space") {
-        if (document.activeElement?.tagName === "BUTTON" && !h) return;
         e.preventDefault();
-        if (e.repeat) return;
-        if (h?.keys) launch();
-        else if (!h) grab({ x: innerWidth / 2, y: innerHeight * 0.6 }, pullFor(defaultAim(g, shooting)));
+        if (!e.repeat) press();
         return;
       }
+      if (charging) return;
+      if (["1", "2", "3"].includes(e.key) && stage === "play")
+        setType(Number(e.key) - 1);
+      const step = e.shiftKey ? 0.005 : zoom ? 0.01 : 0.035;
       if (e.key.startsWith("Arrow")) {
         e.preventDefault();
-        if (!h) grab({ x: innerWidth / 2, y: innerHeight * 0.6 }, pullFor(defaultAim(g, shooting)));
-        const { keys } = held.current ?? {};
-        if (!keys) return;
-        const fine = e.shiftKey ? 0.2 : 1;
-        keys.turn += 0.006 * fine * ((e.key === "ArrowRight") - (e.key === "ArrowLeft"));
-        keys.power = clamp(
-          keys.power + 0.008 * fine * ((e.key === "ArrowUp") - (e.key === "ArrowDown")),
-          0,
-          1,
-        );
+        setAim({
+          x:
+            aiming.x +
+            step * ((e.key === "ArrowRight") - (e.key === "ArrowLeft")),
+          z:
+            aiming.z + step * ((e.key === "ArrowUp") - (e.key === "ArrowDown")),
+        });
+      }
+    }
+    function keyUp(e) {
+      if (e.code === "Space") {
+        e.preventDefault();
+        release();
       }
     }
     document.addEventListener("keydown", key);
-    return () => document.removeEventListener("keydown", key);
+    document.addEventListener("keyup", keyUp);
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.removeEventListener("keyup", keyUp);
+    };
   });
+  const control = (
+    <button
+      ref={meter}
+      disabled={!may}
+      aria-label={
+        stage === "jack"
+          ? "Lancer le cochonnet"
+          : charging
+            ? "Relâcher"
+            : "Lancer"
+      }
+      className={"btn launch " + (charging ? "running" : "")}
+      onPointerDown={(e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        e.currentTarget.setPointerCapture(e.pointerId);
+        press();
+      }}
+      onPointerUp={release}
+      onPointerCancel={releaseGate}
+      onClick={(e) => {
+        if (e.detail === 0) press();
+      }}
+    >
+      {busy
+        ? "Envoi…"
+        : stage === "jack"
+          ? "Lancer le cochonnet"
+          : charging
+            ? shooting
+              ? lining
+                ? "Cale !"
+                : "Tire !"
+              : "Relâche !"
+            : "Lancer"}
+    </button>
+  );
   const actor = flying ? g.last.actor : turn;
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
@@ -465,11 +584,11 @@ export default function Board({
       <canvas
         className={"hud " + (may ? "drag" : "")}
         ref={hud}
-        aria-label="Boulodrome en 3D. Tire en arrière et relâche pour lancer. Au clavier : flèches pour viser, espace pour lancer, Z pour zoomer."
+        aria-label="Boulodrome en 3D. Glisse pour viser, touche Z pour zoomer et espace pour lancer."
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
-        onPointerCancel={letGo}
+        onPointerCancel={() => (drag.current = null)}
       />
       <div className="matchbar">
         <img className="mini" src="/logo.webp" alt="Pastaga Club" />
@@ -509,12 +628,12 @@ export default function Board({
           <button
             className="player"
             aria-label="Voir l’ordre de jeu"
-            disabled={!active || pulling}
+            disabled={!active || !!charging}
             onClick={() => setPanel("turn")}
           >
             <span className="chip" />
             <b>{name}</b>
-            {active && !pulling && <ChevronDown size={17} />}
+            {active && !charging && <ChevronDown size={17} />}
             <span className="playerkit">
               {(flying ? g.last.k : kit) === 3
                 ? "Cochonnet"
@@ -561,6 +680,17 @@ export default function Board({
               onClick={() => setPanel("measure")}
             >
               <Ruler />
+            </button>
+          )}
+          {canPlay && (
+            <button
+              className="round"
+              aria-label="Recentrer la visée"
+              onClick={() => {
+                if (!charging) setAimChoice(null);
+              }}
+            >
+              <Crosshair />
             </button>
           )}
         </div>
@@ -619,40 +749,82 @@ export default function Board({
         )}
       </div>
       {canPlay && (
-        <div className={"controls t" + (turn % 2) + (pulling ? " pulling" : "")}>
-          {pulling ? (
-            <span className="tips" ref={effort} />
-          ) : (
-            hint && (
+        <div className={"controls t" + (turn % 2) + " " + (stage === "jack" ? "jack" : "")}>
+          <div className="aimer">
+            {hint && (
               <span className="tips">
                 <Hand size={17} />
-                Tire en arrière, puis relâche
+                Glisse pour viser
               </span>
-            )
+            )}
+            <span className="distance">
+              <Target size={17} />
+              {fmtM(dist(aiming) - 0.25)}
+              {stage === "jack" && <small>6 à 10 m</small>}
+            </span>
+          </div>
+          {target && (
+            <div className="call" role="group" aria-label="On pointe ou on tire ?">
+              {[false, true].map((shoot) => (
+                <button
+                  key={String(shoot)}
+                  type="button"
+                  disabled={!may || !!charging}
+                  aria-pressed={shooting === shoot}
+                  className={shooting === shoot ? "chosen" : ""}
+                  onClick={() => shooting !== shoot && setType(shoot ? 2 : 0)}
+                >
+                  {shoot ? "On tire" : "On pointe"}
+                  <small>{g.players[caller(g, shoot)].name}</small>
+                </button>
+              ))}
+            </div>
           )}
-          {stage === "play" && !pulling && (
-            <div className="throws" role="group" aria-label="On pointe ou on tire ?">
-              {["On pointe", "En portée", "On tire"].map(
-                (name, i) =>
-                  (i < 2 || target) && (
-                    <button
-                      key={i}
-                      type="button"
-                      disabled={!may}
-                      aria-pressed={style === i}
-                      className={style === i ? "chosen" : ""}
-                      onClick={() => setType(i)}
-                    >
-                      <StyleIcon i={i} />
-                      {name}
-                      <small>
-                        {caller(g, i === 2) === turn
-                          ? ease[unease(kit, i)]
-                          : g.players[caller(g, i === 2)].name}
-                      </small>
-                    </button>
-                  ),
-              )}
+          {stage === "jack" ? (
+            control
+          ) : (
+            <div className="console">
+              <div className="styles">
+                {(shooting ? [2] : [0, 1]).map((i) => [types[i], i]).map(([s, i]) => (
+                  <button
+                    disabled={charging}
+                    type="button"
+                    className={aiming.style === i ? "chosen" : ""}
+                    aria-pressed={aiming.style === i}
+                    key={i}
+                    onClick={() => setType(i)}
+                  >
+                    <StyleIcon i={i} />
+                    {s}
+                  </button>
+                ))}
+              </div>
+              <div className="power">
+                <div className="meterlabel">
+                  <span>
+                    {shooting
+                      ? lining
+                        ? "1/2 · Ligne"
+                        : "2/2 · Force"
+                      : charging
+                        ? "Vise le vert !"
+                        : "Maintiens puis relâche"}
+                  </span>
+                  <b>{ease[unease(kit, aiming.style)]}</b>
+                </div>
+                <div className="gauge">
+                  <div
+                    style={zone}
+                    className={"perfect " + (shooting ? "shot" : "")}
+                  />
+                  <div
+                    ref={pin}
+                    className="needle"
+                    style={{ left: charging ? undefined : "0%" }}
+                  />
+                </div>
+              </div>
+              {control}
             </div>
           )}
         </div>
@@ -743,7 +915,7 @@ export default function Board({
       {panel === "turn" && (
         <LineupPopup
           g={g}
-          shoot={shooting}
+          shoot={aiming.style === 2}
           close={() => setPanel("")} />
       )}
       {panel === "menu" && (
