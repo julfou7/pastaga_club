@@ -39,6 +39,9 @@ import {
   formats,
   goals,
   goalOf,
+  levels,
+  levelOf,
+  levelName,
   teams,
   perform,
   bot,
@@ -209,6 +212,27 @@ function GoalChoice({ goal, change }) {
           <small>{n === goals[0] ? "La partie classique" : "La partie courte"}</small>
         </button>
       ))}
+    </div>
+  );
+}
+function LevelChoice({ level, change }) {
+  return (
+    <div>
+      <div className="label">Le niveau des ordis</div>
+      <div className="options sizes levels" role="group" aria-label="Le niveau des ordis">
+        {Object.entries(levels).map(([id, { name, note }]) => (
+          <button
+            type="button"
+            key={id}
+            onClick={() => change(id)}
+            aria-pressed={level === id}
+            className={"choice format " + (level === id ? "on" : "")}
+          >
+            <span>{name}</span>
+            <small>{note}</small>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -400,6 +424,11 @@ function Instructions({ g, close }) {
         100 points, avec le geste du tireur.
       </p>
       <p className="note">
+        Les ordis ont trois niveaux, à choisir avant la partie : <b>Apéro</b>{" "}
+        pour débuter, <b>Club</b> et <b>National</b>. Ils visent mieux et
+        choisissent mieux leurs coups, avec les mêmes règles que toi.
+      </p>
+      <p className="note">
         En ligne, après une minute, l’ordi joue le coup. En local, prends le
         temps de finir ta sieste. Les modèles Obut sont simulés pour le jeu.
       </p>
@@ -473,6 +502,7 @@ export default function Club() {
   const [size, setSize] = useState(2),
     [map, setMap] = useState("port"),
     [goal, setGoal] = useState(goals[0]),
+    [level, setLevel] = useState(levelOf()),
     [user, setUser] = useState({ name: "", kit: 0 }),
     [code, setCode] = useState(""),
     [record, setRecord] = useState(0);
@@ -520,6 +550,7 @@ export default function Club() {
     setUser(prefs("user", { name: "", kit: 0 }));
     setMap(mapOf(prefs("map", "port")));
     setGoal(goalOf(prefs("goal")));
+    setLevel(levelOf(prefs("level")));
     setRecord(Number(prefs("tir", 0)) || 0);
     const invite = new URL(location.href).searchParams
       .get("salon")
@@ -612,9 +643,14 @@ export default function Club() {
     save("goal", n);
     if (local) commit({ ...room, game: { ...g, goal: n } });
   }
+  function chooseLevel(id) {
+    setLevel(id);
+    save("level", id);
+    if (local) commit({ ...room, game: { ...g, level: id } });
+  }
   function localSetup(n) {
     setSize(n);
-    const fresh = lobby(n, map, goal);
+    const fresh = lobby(n, map, goal, level);
     fresh.players = fresh.players.map((_, i) =>
       local && g?.players[i]
         ? // After a tête-à-tête, where nobody has a role, everyone gets theirs back.
@@ -992,6 +1028,9 @@ export default function Club() {
                     " Partage le lien ou le code du salon."
                   : "Au complet, les collègues !"}
             </p>
+            {local && levelName(g) && (
+              <LevelChoice level={levelOf(g.level)} change={chooseLevel} />
+            )}
             <label className="botcheck tipcheck">
               <input type="checkbox" checked={tips} onChange={toggleTips} />
               <Lightbulb />
@@ -1149,11 +1188,12 @@ export default function Club() {
             Les places libres seront confiées à l’ordi pour toute la partie. Les
             amis en retard devront attendre la prochaine.
           </p>
+          <LevelChoice level={level} change={chooseLevel} />
           <button
             className="btn gold"
             disabled={busy}
             onClick={async () => {
-              if (await send({ action: "start", fill: true })) open(null);
+              if (await send({ action: "start", fill: true, level })) open(null);
             }}
           >
             Compléter et jouer

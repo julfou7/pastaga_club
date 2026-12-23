@@ -33,6 +33,7 @@ import {
   teams,
   formats,
   goalOf,
+  levelName,
   boulesOf,
   remaining,
   lineup,
@@ -1130,6 +1131,7 @@ export default function Board({
             </button>
             <div className="eyebrow">
               {tir ? "En solo" : local ? "Même écran" : "Salon " + room.code}
+              {!tir && levelName(g) && " · Ordis niveau " + levelName(g)}
             </div>
             <h2>
               {tir ? "Tir de précision" : `${formats[g.size].name} en ${goalOf(g.goal)}`}

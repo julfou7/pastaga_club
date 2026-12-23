@@ -2,9 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   lobby, start, begin, bot, remaining, jack, throwBall,
-  automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam
+  automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam,
+  levels, levelOf, levelName
 } from "../lib/game.mjs";
-import { dist, simulate, sweetSpot, shotWindow, pointWindow, guideShare, tuning } from "../lib/physics.mjs";
+import { dist, gap, simulate, sweetSpot, shotWindow, pointWindow, guideShare, tuning } from "../lib/physics.mjs";
 
 function match(size = 2, goal) {
   const g = lobby(size, "port", goal);
@@ -451,4 +452,52 @@ test("Le jeu sait quelle équipe est celle du joueur", () => {
   assert.equal(myTeam({ game: g, me: -1, local: true }), 1);
   g.players[2].bot = false;
   assert.equal(myTeam({ game: g, me: -1, local: true }), -1);
+});
+
+const dice = (seed) => () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+
+test("Chaque niveau d’ordi pointe mieux que le précédent", () => {
+  const median = (level) => {
+    const random = dice(5), gaps = [];
+    for (let n = 0; n < 150; n++) {
+      const g = match();
+      Object.assign(g, { level, phase: "play", balls: [target], turn: 0 });
+      throwBall(g, automatic(g, random), random);
+      const b = g.balls.find((p) => p.k !== 3), j = jack(g);
+      gaps.push(b && j ? gap(b, j) : 9);
+    }
+    return gaps.sort((a, b) => a - b)[75];
+  };
+  const [apero, club, national] = Object.keys(levels).map(median);
+  assert.ok(apero > club * 1.25 && club > national * 1.25, [apero, club, national].join(" "));
+});
+
+test("Un niveau absent ou inconnu vaut Club", () => {
+  for (const id of [undefined, null, "toString", "pro", 3]) assert.equal(levelOf(id), "club");
+  assert.deepEqual(Object.keys(levels), Object.keys(tuning.bots));
+  const play = (level) => {
+    const g = match(), random = dice(9);
+    g.level = level;
+    for (let n = 0; n < 12 && ["jack", "play"].includes(g.phase); n++) throwBall(g, automatic(g, random), random);
+    return g.balls;
+  };
+  assert.deepEqual(play(undefined), play("club"));
+  assert.notDeepEqual(play("national"), play("club"));
+});
+
+test("L’ordi qui remplace une personne joue au niveau Club", () => {
+  const aim = (level, player) => {
+    const g = match();
+    Object.assign(g, { level, phase: "play", balls: [target], turn: 0 });
+    Object.assign(g.players[0], player);
+    return automatic(g, dice(3));
+  };
+  for (const player of [{ bot: false }, { standIn: true }])
+    assert.deepEqual(aim("national", player), aim("club", {}));
+  assert.notDeepEqual(aim("national", {}), aim("club", {}));
+  const g = match();
+  g.level = "apero";
+  assert.equal(levelName(g), "Apéro");
+  g.players = g.players.map((p) => ({ ...p, standIn: true }));
+  assert.equal(levelName(g), null);
 });

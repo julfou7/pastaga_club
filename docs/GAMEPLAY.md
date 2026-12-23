@@ -269,7 +269,32 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 ## Ordis
 
 - Un ordi suit les mêmes règles et la même physique qu'un joueur, avec une erreur aléatoire de visée et sur chaque jauge.
-- Il envisage le tir si la meilleure boule est adverse et à **moins de 30 cm** du cochonnet. L'équipe annonce alors « on tire » 86 % du temps si c'est au Tireur de tirer, 54 % si c'est au Milieu, jamais si c'est au Pointeur. Si une personne a choisi pour lui, l'ordi suit ce choix. Sinon il pointe : en portée si une boule gêne le passage devant le but, en roulant sinon. Il se trompe de geste 15 % du temps.
+- **Trois niveaux** : **Apéro** pour débuter, **Club** par défaut, **National** pour les bons joueurs. Tous les ordis d'une partie ont le même. Le niveau change leur précision et la qualité de leurs choix, jamais les règles, la physique ni leurs boules.
+- Le niveau se choisit avant la partie : sous les équipes sur le même écran dès qu'une place est confiée à l'ordi, ou par le capitaine en ligne quand il complète les places libres. Il tient jusqu'à la fin, revanche comprise. L'appareil retient le dernier choisi. Le menu de la partie le rappelle.
+- **L'ordi qui remplace une personne** (absente, partie ou hors temps) joue toujours au niveau Club, quel que soit le niveau choisi. Une partie commencée avant ce choix continue au niveau Club.
+- Il envisage le tir si la meilleure boule est adverse et assez près du cochonnet. L'équipe annonce alors « on tire » selon le tableau, jamais si c'est au Pointeur de tirer. Si une personne a choisi pour lui, l'ordi suit ce choix. Sinon il pointe : en portée si une boule gêne le passage devant le but, en roulant sinon. Il se trompe parfois de geste.
+
+| | Apéro | Club | National |
+| --- | --- | --- | --- |
+| Écart maximal sur chaque jauge, au point | 17 % | 11 % | 8 % |
+| Écart maximal sur chaque jauge, au tir | 22 % | 15 % | 11,5 % |
+| Écart maximal du point visé, Pointeur puis les autres | 26, 33 cm | 17,5, 23 cm | 12, 16 cm |
+| Distance où il envisage le tir | 20 cm | 30 cm | 32 cm |
+| Il annonce « on tire », Tireur puis Milieu | 60 %, 30 % | 86 %, 54 % | 93 %, 65 % |
+| Il confond Pointer et Portée | 30 % | 15 % | 6 % |
+
+L'écart de jauge est une part de la demi-jauge.
+
+**Repère d'équilibre**, en doublette en 13 : parties gagnées par un joueur simulé qui joue seul les deux places de son équipe, selon son erreur type sur chaque jauge (100 parties par case, donc à 10 points près). À confirmer en jouant.
+
+| Erreur du joueur | 25 ms | 35 ms | 45 ms | 70 ms | 100 ms |
+| --- | --- | --- | --- | --- | --- |
+| **Apéro** | 100 % | 100 % | 100 % | 57 % | 8 % |
+| **Club** | 100 % | 92 % | 28 % | 0 % | 0 % |
+| **National** | 86 % | 14 % | 0 % | 0 % | 0 % |
+
+Écart médian au but quand l'ordi pointe : 57, 35 et 24 cm. Tirs qui touchent une boule : environ 32, 57 et 77 %.
+
 - Quand des ordis complètent les équipes, ils prennent les [rôles](#rôles) encore libres.
 
 ## Sur le même écran et en ligne
@@ -312,12 +337,12 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 
 | Sujet | Code |
 | --- | --- |
-| Formats (`formats`), scores au choix (`goals`), rôles, tours, points, choix des ordis | `lib/game.mjs` |
+| Formats (`formats`), scores au choix (`goals`), rôles, tours, points, noms des niveaux d'ordis (`levels`) | `lib/game.mjs` |
 | Boules, trajectoires, chocs | `lib/physics.mjs` |
 | Beaux coups : noms et seuils | `lib/calls.mjs` |
 | Place de l'étiquette « Le point » | `lib/tag.mjs` |
 | Astuces pour débutants : textes, ordre et conditions | `lib/tips.mjs` |
-| **Difficulté** : vitesse des jauges, écarts entre rôles, longueur du guide, erreurs de lancer, effet d'un tir raté, tir des ordis | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
+| **Difficulté** : vitesse des jauges, écarts entre rôles, longueur du guide, erreurs de lancer, effet d'un tir raté, niveaux des ordis (`bots`) | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
 | Tir de précision : ateliers, distances, barème | `lib/tir.mjs`, écrans dans `app/Tir.jsx` |
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Commentateur : répliques et fréquence | `lib/commentary.mjs`, voix dans `public/sons/voix` |
@@ -377,3 +402,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Tête-à-tête à 3 boules chacun, et partie courte en 7 points (#64). |
 | 2026-12-23 | Tir de précision à jouer seul : 5 ateliers, 20 tirs sur 100 points, record gardé sur l'appareil (#63). |
 | 2026-12-23 | Commentaires plus courts selon la reprise, le tir et le résultat de la mène (#80). |
+| 2026-12-23 | Trois niveaux d'ordis au choix : Apéro, Club (l'ancien niveau, par défaut) et National (#65). |

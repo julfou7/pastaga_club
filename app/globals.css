@@ -575,6 +575,9 @@ form .options + .options {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
+.levels {
+  margin-bottom: 16px;
+}
 .choice {
   padding: 10px 3px;
   border: 2.5px solid var(--ink);

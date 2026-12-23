@@ -181,3 +181,29 @@ test("En ligne, un ancien jeu ouvert crée une doublette en 13", async (t) => {
   const { game } = await poll(ana);
   assert.deepEqual([game.size, game.goal], [2, 13]);
 });
+
+test("En ligne, le capitaine choisit le niveau des ordis, gardé pour la revanche", async (t) => {
+  const { call, poll, code } = await table(t);
+  let s = await poll(ana);
+  assert.equal(s.game.level, "club");
+  s = await call(ana, { action: "start", fill: true, level: "national", code, version: s.version });
+  assert.equal(s.game.level, "national");
+  await call(ben, { action: "leave", code });
+  s = await poll(ana);
+  assert.deepEqual(s.game.players.map((p) => !!p.standIn), [false, true, false, false]);
+  for (let i = 0; i < 4000 && s.game.phase !== "won"; i++) {
+    t.mock.timers.tick(5000);
+    s = await poll(ana);
+    if (s.game.phase === "end")
+      s = await call(ana, { action: "next", code, version: s.version });
+  }
+  s = await call(ana, { action: "again", code, version: s.version });
+  assert.deepEqual([s.status, s.game.level, s.game.score], [200, "national", [0, 0]]);
+});
+
+test("Un niveau d’ordi inconnu envoyé au serveur vaut Club", async (t) => {
+  const { call, poll, code } = await table(t);
+  const { version } = await poll(ana);
+  const s = await call(ana, { action: "start", fill: true, level: "__proto__", code, version });
+  assert.deepEqual([s.status, s.game.level], [200, "club"]);
+});
