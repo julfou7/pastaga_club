@@ -1,0 +1,360 @@
+/* Broadcast look of the map « La finale ». The base styles are in board.css. */
+.board.finale {
+  background: #0a0f1f;
+}
+/* The Vieux-Port after dark. */
+.board.finale .vista {
+  background-color: #0b1330;
+  filter: brightness(0.3) saturate(0.75) hue-rotate(14deg);
+}
+.board.finale .mini {
+  left: auto;
+  right: 116px;
+}
+/* One line per team in its color, then the mène. */
+.board.finale .score {
+  padding: 0;
+  transform: none;
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 272px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--ink);
+  box-shadow: 0 4px 14px #070d2166;
+}
+.board.finale .scoreteam {
+  min-width: 0;
+  text-align: left;
+  flex-direction: row;
+  position: relative;
+  gap: 10px;
+  height: 38px;
+  padding-left: 12px;
+  background: linear-gradient(90deg, var(--deep), var(--team));
+}
+.board.finale .scoreteam.t0 {
+  padding-right: 0;
+  border-radius: 8px 8px 0 0;
+}
+.board.finale .scoreteam.t1 {
+  flex-direction: row;
+  padding-left: 12px;
+  margin-top: 2px;
+}
+.board.finale .scoreteam b {
+  flex: 1;
+  white-space: nowrap;
+}
+.board.finale .scoreteam strong {
+  min-width: 0;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  font-size: 1.6rem;
+  background: #071c43d9;
+}
+.board.finale .scoreteam.t0 strong {
+  border-top-right-radius: 7px;
+}
+.board.finale .mine {
+  border: 0;
+  border-radius: 8px;
+}
+.board.finale .scoreteam .mine {
+  top: auto;
+  right: auto;
+  left: calc(100% + 2px);
+  border-radius: 0 8px 8px 0;
+  padding: 7px 9px;
+}
+.board.finale .pips {
+  margin-top: 0;
+}
+.board.finale .inning {
+  position: static;
+  transform: none;
+  width: auto;
+  height: auto;
+  background: none;
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 12px 5px;
+  font: 900 0.8rem/1.2 var(--font);
+}
+.board.finale .inning span:last-child {
+  color: var(--sun);
+}
+/* Banner between two mènes. */
+.board.finale .interlude {
+  position: absolute;
+  z-index: 10;
+  left: 50%;
+  bottom: max(3.5vh, env(safe-area-inset-bottom));
+  width: min(94%, 860px);
+  transform: translateX(-50%);
+  color: white;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: #071c43f2;
+  box-shadow: 0 8px 24px #070d2180;
+  animation: interlude 0.35s ease-out;
+}
+.board.finale .interlude .headline {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 14px;
+  font: 800 0.92rem/1.2 var(--font);
+}
+.board.finale .interlude .headline b {
+  font: 400 1.3rem/1 var(--display);
+  color: var(--ink);
+  background: var(--sun);
+  padding: 8px 18px;
+}
+.board.finale .interlude .headline span:last-child {
+  text-align: right;
+}
+.board.finale .interlude .lineups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.board.finale .interlude .lineups > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding-left: 14px;
+  background: linear-gradient(90deg, var(--deep), var(--team));
+}
+.board.finale .interlude .lineups > div > div {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 0;
+}
+.board.finale .interlude .lineups .t1 {
+  flex-direction: row-reverse;
+  padding: 0 14px 0 0;
+  text-align: right;
+}
+.board.finale .interlude .lineups b {
+  font: 400 1.35rem/1.1 var(--display);
+}
+.board.finale .interlude .lineups .mine {
+  margin-inline: 8px;
+  padding: 3px 7px;
+}
+.board.finale .interlude .lineups small {
+  display: block;
+  margin-top: 2px;
+  font: 700 0.92rem/1.2 var(--font);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.board.finale .interlude .gain {
+  font: 400 1.5rem/1 var(--display);
+  color: var(--sun);
+}
+.board.finale .interlude .lineups strong {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  font: 400 2.2rem/1 var(--display);
+  background: #071c43d9;
+}
+.board.finale .interlude .after {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 14px 12px;
+}
+.board.finale .interlude .after .link {
+  color: white;
+  min-height: 44px;
+}
+.board.finale .interlude .after .btn {
+  width: auto;
+  min-width: 210px;
+}
+.board.finale .turnbar {
+  top: max(18px, env(safe-area-inset-top));
+}
+.board.finale .watch.flight {
+  bottom: max(3vh, env(safe-area-inset-bottom));
+  width: auto;
+  padding: 9px 20px;
+}
+@media (max-aspect-ratio: 1/1) {
+  .board.finale .vista {
+    background-size: cover;
+    background-position: center 55%;
+  }
+}
+@media (max-width: 850px) {
+  .board.finale .mini {
+    width: 95px;
+  }
+}
+@media (max-width: 1000px) {
+  .board.finale .turnbar {
+    top: max(112px, calc(env(safe-area-inset-top) + 106px));
+  }
+}
+@media (max-width: 705px) {
+  .board.finale .score {
+    width: 216px;
+  }
+  .board.finale .scoreteam {
+    gap: 7px;
+    height: 31px;
+    padding-left: 9px;
+  }
+  .board.finale .scoreteam b {
+    font-size: 0.95rem;
+  }
+  .board.finale .scoreteam strong {
+    width: 36px;
+    font-size: 1.3rem;
+  }
+  .board.finale .scoreteam .mine {
+    font-size: 0.76rem;
+    padding: 6px;
+  }
+  .board.finale .pips {
+    gap: 2px;
+  }
+  .board.finale .pips i {
+    width: 9px;
+    height: 9px;
+  }
+  .board.finale .inning {
+    padding: 2px 9px 3px;
+    font-size: 0.78rem;
+  }
+  .board.finale .interlude .headline {
+    grid-template-columns: auto 1fr;
+    padding-left: 0;
+    gap: 10px;
+    font-size: 0.82rem;
+  }
+  .board.finale .interlude .headline b {
+    order: -1;
+    font-size: 1.1rem;
+    padding: 7px 12px;
+    border-radius: 9px 0 0;
+  }
+  .board.finale .interlude .headline span:first-child {
+    display: none;
+  }
+  .board.finale .interlude .lineups {
+    grid-template-columns: 1fr;
+  }
+  .board.finale .interlude .lineups .t1 {
+    flex-direction: row;
+    text-align: left;
+    padding: 0 0 0 14px;
+  }
+  .board.finale .interlude .lineups > div > div {
+    padding: 6px 0;
+  }
+  .board.finale .interlude .lineups strong {
+    width: 52px;
+    font-size: 1.7rem;
+  }
+  .board.finale .interlude .after {
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 10px;
+  }
+  .board.finale .interlude .after .btn {
+    grid-column: span 2;
+    grid-row: 1;
+    width: 100%;
+  }
+  .board.finale .mini {
+    display: none;
+  }
+  .board.finale .turnbar {
+    top: max(110px, calc(env(safe-area-inset-top) + 98px));
+    padding: 4px;
+  }
+  .board.finale .leading {
+    top: max(158px, calc(env(safe-area-inset-top) + 146px));
+  }
+}
+@media (max-width: 425px) {
+  .board.finale .mini {
+    display: none;
+  }
+}
+@media (max-width: 705px) {
+  .board.finale .shoutzone {
+    top: max(212px, calc(env(safe-area-inset-top) + 202px));
+  }
+  .board.finale .scoreteam.t1 {
+    padding-left: 9px;
+  }
+}
+@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .board.finale .turnbar {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .board.finale .score {
+    width: 206px;
+  }
+  .board.finale .scoreteam {
+    height: 27px;
+    gap: 7px;
+  }
+  .board.finale .scoreteam b {
+    font-size: 0.9rem;
+  }
+  .board.finale .scoreteam strong {
+    width: 34px;
+    font-size: 1.2rem;
+  }
+  .board.finale .scoreteam .mine {
+    font-size: 0.76rem;
+    padding: 5px 6px;
+  }
+  .board.finale .pips i {
+    width: 8px;
+    height: 8px;
+  }
+  .board.finale .inning {
+    padding: 1px 9px 2px;
+    font-size: 0.76rem;
+  }
+  .board.finale .interlude {
+    width: min(80%, 660px);
+    bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .board.finale .interlude .lineups small {
+    display: none;
+  }
+  .board.finale .interlude .lineups strong {
+    font-size: 1.6rem;
+  }
+  .board.finale .interlude .after {
+    padding: 4px 14px 6px;
+  }
+  .board.finale .interlude .after .btn {
+    min-height: 44px;
+  }
+  .board.finale .leading {
+    top: 96px;
+  }
+}
+@keyframes interlude {
+  from {
+    transform: translate(-50%, 30px);
+    opacity: 0;
+  }
+}

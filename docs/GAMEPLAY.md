@@ -139,11 +139,12 @@ Les bruits de boules sont de vrais enregistrements (`public/sons`), pas des sons
 | Bruit | Enregistrement |
 | --- | --- |
 | Boule contre boule, et boules en main | Quatre chocs de la partie [Pétanque, 7 rue Guynemer, Paris](https://archive.org/details/aporee_62256_71654), par thomasmartinnutt |
-| Boule qui tombe au sol | Trois chutes de la même partie |
+| Boule qui tombe au sol | Trois chutes de la même partie. Une portée tombe lourd et sourd, une boule pointée se pose plus légèrement |
 | Boule contre but | Une boule sur un madrier de bois, [Boulogne-sur-Mer](https://archive.org/details/aporee_67001_77525), par Jean-François Cavro. Joué plus aigu, car le but est plus petit : c'est une approximation |
 
 - Les deux prises sont indiquées comme appartenant au domaine public par leur auteur sur Radio Aporee.
 - Un choc lent est moins fort et plus sourd qu'un choc rapide. Les sons ont été coupés et mis à niveau, rien n'y a été ajouté.
+- La foule et ses réactions sont décrites dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#son).
 - **Rouler ne fait pas de bruit** : dans ces prises, on n'entend pas les boules rouler. N'ajoute pas de gravier fabriqué, il sonnait faux.
 - Une boule lancée tourne vers l'arrière jusqu'au sol, puis roule. Cet effet est seulement visuel.
 
@@ -173,7 +174,7 @@ Les bruits de boules sont de vrais enregistrements (`public/sons`), pas des sons
 
 ## Voir qui a le point
 
-- La caméra est en hauteur, à distance constante du cochonnet, pour distinguer les boules qui l'entourent. Le bouton loupe donne une vue presque à la verticale.
+- Au Vieux-Port, et dans la finale quand on joue, la caméra est en hauteur, à distance constante du cochonnet, pour distinguer les boules qui l'entourent. Les autres plans de la finale sont décrits dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#caméras). Le bouton loupe donne une vue presque à la verticale.
 - Les boules qui marqueraient si la mène s'arrêtait là ont un anneau épais, les autres un anneau fin. Le cochonnet se dessine par-dessus les anneaux, à sa vraie taille : 30 mm contre 73 à 75 mm pour les boules. Une flèche blanche aide à le trouver. Un bandeau dit quelle équipe a le point, à quelle distance et pour combien de points.
 - L'étiquette « **Le point** », à la couleur de l'équipe, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni le guide, ni l'anneau : elle se décale autour de sa boule, reliée par un trait.
 - Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer. C'est au joueur de le deviner.
@@ -187,7 +188,11 @@ Les bruits de boules sont de vrais enregistrements (`public/sons`), pas des sons
 | Beaux coups : noms et seuils | `lib/calls.mjs` |
 | Place de l'étiquette « Le point » | `lib/tag.mjs` |
 | **Difficulté** : vitesse des jauges, écarts entre rôles, longueur du guide, erreurs de lancer, effet d'un tir raté, tir des ordis | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
-| Bruits | `lib/sound.mjs`, enregistrements dans `public/sons` |
+| Maps au choix : noms et map par défaut | `lib/maps.mjs` |
+| Bruits et foule | `lib/sound.mjs`, enregistrements dans `public/sons` |
+| Caméras et ralenti de la finale | `lib/cameras.mjs` |
+| Décor de la finale, tribunes, marques parodiques | `lib/arena.js`, public dans `lib/crowd.js` |
+| Décor du Vieux-Port | `lib/port.js` |
 | Aspect des boules | `skin` dans `lib/court.js` |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
 | Temps de tour, salons | `lib/service.mjs` |
@@ -222,4 +227,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Cochonnet affiché à ses proportions officielles, annonce des beaux coups plus longue et sous les bandeaux (#31). |
 | 2026-12-23 | Sur ordinateur, la boule en main et la distance libèrent le guide de pointage (#34). |
 | 2026-12-23 | Guide de visée dessiné au sol, toujours droit (#41). |
+| 2026-12-23 | Deuxième map au choix, « La finale », façon télé ; le Vieux-Port ne change pas : tribunes pleines, décor de nuit, caméras de retransmission, ralenti sur le carreau, foule réelle, score sur deux lignes et bandeau entre les mènes (#39). |
 | 2026-12-23 | Étiquette « Le point » sur la boule la mieux placée, en direct (#47). |

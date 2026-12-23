@@ -1,4 +1,5 @@
 "use client";
+import { maps, mapOf } from "../lib/maps.mjs";
 import { useEffect, useRef, useState } from "react";
 import {
   UsersRound,
@@ -171,6 +172,24 @@ function SizeChoice({ size, change }) {
           <small>
             {n} contre {n} · {n === 2 ? 3 : 2} boules chacun
           </small>
+        </button>
+      ))}
+    </div>
+  );
+}
+function MapChoice({ map, change }) {
+  return (
+    <div className="options" role="group" aria-label="Le terrain">
+      {Object.entries(maps).map(([id, { name, note }]) => (
+        <button
+          type="button"
+          key={id}
+          onClick={() => change(id)}
+          aria-pressed={map === id}
+          className={"choice format " + (map === id ? "on" : "")}
+        >
+          <span>{name}</span>
+          <small>{note}</small>
         </button>
       ))}
     </div>
@@ -397,6 +416,7 @@ export default function Club() {
     [canExpand, setCanExpand] = useState(false);
   const app = useInstall();
   const [size, setSize] = useState(2),
+    [map, setMap] = useState("port"),
     [user, setUser] = useState({ name: "", kit: 0 }),
     [code, setCode] = useState("");
   const [room, setRoom] = useState(null),
@@ -439,6 +459,7 @@ export default function Club() {
     setCanExpand(!!document.fullscreenEnabled && !isInstalled(window));
     setSound(prefs("audio", true));
     setUser(prefs("user", { name: "", kit: 0 }));
+    setMap(mapOf(prefs("map", "port")));
     const invite = new URL(location.href).searchParams
       .get("salon")
       ?.toUpperCase()
@@ -512,9 +533,14 @@ export default function Club() {
   async function install() {
     if (!(await app.install())) open("install");
   }
+  function chooseMap(id) {
+    setMap(id);
+    save("map", id);
+    if (local) commit({ ...room, game: { ...g, map: id } });
+  }
   function localSetup(n) {
     setSize(n);
-    const fresh = lobby(n);
+    const fresh = lobby(n, map);
     fresh.players = fresh.players.map((_, i) =>
       local && g?.players[i]
         ? g.players[i]
@@ -545,6 +571,7 @@ export default function Club() {
         action: dialog,
         code,
         size,
+        map,
         token,
         ...user,
         name: user.name.trim() || names[Math.floor(Math.random() * 6)],
@@ -837,7 +864,7 @@ export default function Club() {
               <X />
             </button>
             <div className="eyebrow">
-              {local ? "Même écran" : "Salon en ligne"} · 13 points
+              {local ? "Même écran" : "Salon en ligne · " + maps[mapOf(g.map)].name} · 13 points
             </div>
             <h2>
               {local
@@ -845,7 +872,10 @@ export default function Club() {
                 : (g.size === 2 ? "Doublette" : "Triplette") + " entre amis"}
             </h2>
             {local ? (
-              <SizeChoice size={g.size} change={localSetup} />
+              <>
+                <SizeChoice size={g.size} change={localSetup} />
+                <MapChoice map={mapOf(g.map)} change={chooseMap} />
+              </>
             ) : (
               <div className="share">
                 <div>
@@ -924,7 +954,10 @@ export default function Club() {
         >
           <form onSubmit={connect}>
             {dialog === "create" ? (
-              <SizeChoice size={size} change={setSize} />
+              <>
+                <SizeChoice size={size} change={setSize} />
+                <MapChoice map={map} change={chooseMap} />
+              </>
             ) : (
               <label className="label">
                 Code du salon

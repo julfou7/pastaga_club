@@ -1,0 +1,98 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { bounds, simulate } from "../lib/physics.mjs";
+import { durationFor } from "../lib/game.mjs";
+import {
+  closeView,
+  playView,
+  resultView,
+  reverseView,
+  shotView,
+  slowExtra,
+  throwTime,
+  timing,
+  wideView,
+} from "../lib/cameras.mjs";
+
+// Where a point falls on the screen, from -1 to 1 on both axes, or null behind the camera.
+function seen(cam, { x, y = 0, z }, aspect) {
+  const dx = x - cam.x,
+    dy = y - cam.y,
+    dz = z - cam.z,
+    right = dx * Math.cos(cam.yaw) - dz * Math.sin(cam.yaw),
+    ahead = dx * Math.sin(cam.yaw) + dz * Math.cos(cam.yaw),
+    depth = ahead * Math.cos(cam.pitch) - dy * Math.sin(cam.pitch),
+    up = ahead * Math.sin(cam.pitch) + dy * Math.cos(cam.pitch);
+  if (depth <= 0.05) return null;
+  const f = 1 / Math.tan((21 * Math.PI) / 180);
+  return { x: (right / depth) * (f / aspect), y: (up / depth) * f };
+}
+const inside = (p, m = 1) => p && Math.abs(p.x) < m && Math.abs(p.y) < m;
+const spots = [];
+for (const origin of [{ x: 0, z: 0.8 }, { x: 1.6, z: 4.2 }, { x: -1.6, z: 2.5 }])
+  for (const x of [-1.7, 0, 1.7])
+    for (const z of [6.3, 8, 10])
+      if (z < bounds(origin).far - 0.5)
+        spots.push({ b: bounds(origin), jack: { x: x - origin.x, z } });
+
+test("Chaque caméra garde le cochonnet à l’image, sur ordinateur et sur téléphone", () => {
+  for (const [narrow, aspect] of [[false, 16 / 9], [true, 390 / 844]])
+    for (const { b, jack } of spots) {
+      if (Math.abs(jack.x) > 2.2) continue;
+      const views = {
+        reverse: reverseView(jack, b, narrow),
+        close: closeView(jack, 1, narrow),
+        shot: shotView(jack, b, narrow),
+        result: resultView(jack, narrow),
+        play: playView(jack, narrow),
+      };
+      for (const [name, cam] of Object.entries(views))
+        assert.ok(inside(seen(cam, jack, aspect)), `${name} ${narrow} ${JSON.stringify(jack)}`);
+    }
+});
+
+test("Le contrechamp montre aussi le lanceur dans le rond", () => {
+  for (const [narrow, aspect] of [[false, 16 / 9], [true, 390 / 844]])
+    for (const { b, jack } of spots) {
+      if (Math.abs(jack.x) > 2.2) continue;
+      const p = seen(reverseView(jack, b, narrow), { x: 0, y: 0.9, z: 0 }, aspect);
+      assert.ok(inside(p), `${narrow} ${JSON.stringify(jack)} ${JSON.stringify(p)}`);
+    }
+});
+
+test("Le plan large montre le terrain", () => {
+  const b = bounds({ x: 0, z: 0.8 });
+  assert.ok(inside(seen(wideView(b, false), { x: 0, z: 8 }, 16 / 9)));
+});
+
+test("Le ralenti du carreau ne perd ni ne répète aucune image", () => {
+  let last = -1;
+  for (let age = 0; age < 4; age += 0.01) {
+    const t = throwTime(age, 0.8);
+    assert.ok(t > last && t - last < 0.0101 + (last < 0 ? 1 : 0));
+    last = t;
+  }
+  assert.equal(throwTime(1.3, null), 1.3);
+  assert.ok(Math.abs(throwTime(4, 0.8) - (4 - slowExtra / 1000)) < 0.002);
+  assert.ok(timing.slow > 0 && timing.slow < 1);
+});
+
+test("Le tour suivant attend la fin du ralenti", () => {
+  const last = { duration: 2, call: "palet" };
+  const extra = (map) =>
+    durationFor({ map, last: { ...last, call: "carreau" } }) - durationFor({ map, last });
+  assert.equal(extra("finale"), slowExtra);
+  // The Vieux-Port has no slow motion.
+  assert.equal(extra("port"), 0);
+  assert.equal(durationFor({ last: null }), 0);
+});
+
+test("La simulation donne l’instant de l’impact aux caméras", () => {
+  const sim = simulate({
+    actor: 0, k: 2, id: 1, origin: { x: 0, z: 1 },
+    before: [{ id: 0, k: 1, player: 1, x: 0, z: 8 }],
+    aim: { x: 0, z: 8, style: 2, line: 0, error: 0 },
+  });
+  const hit = sim.sounds.find((s) => s.type === "hit").t;
+  assert.ok(hit > timing.lead && hit < sim.duration);
+});

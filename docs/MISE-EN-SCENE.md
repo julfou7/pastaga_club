@@ -1,0 +1,107 @@
+# Spec de mise en scène
+
+La map « La finale » se regarde comme une finale filmée pour la télévision. Ce document dit ce que la référence montre, puis ce que le jeu en fait. Rien de ce qui suit ne s'applique au Vieux-Port, qui garde son décor, sa caméra, son affichage et ses bruits, sans public (décision de Julian, 23 décembre 2026). Les règles restent dans [GAMEPLAY.md](GAMEPLAY.md).
+
+## La référence
+
+[Finale masculine de l'Odyssée des Nations 2026](https://youtu.be/FzuAZPsFMUk), Montpellier, diffusée par SPORTMAG : Robineau, Chiapello et Cazes battent Bonetto, Lacroix et Feltain, 13 à 9.
+
+**Méthode et limites.** L'analyse porte sur une image toutes les 10 secondes, soit 715 images pour 1 h 59. Elle établit les cadrages, le décor, l'affichage, le score et le rythme. **Le son, les commentaires, les ralentis éventuels et les mouvements de caméra entre deux images n'ont pas été analysés.** Ce qui en dépend est marqué « choix du jeu ». La vidéo sert de référence : aucun son ni aucune image n'en est repris.
+
+### Déroulé
+
+| Mène | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Robineau | 1 | 1 | 1 | 3 | 4 | 4 | 4 | 6 | 9 | 9 | 9 | 11 | **13** |
+| Bonetto | 0 | 1 | 3 | 3 | 3 | 5 | 6 | 6 | 6 | 8 | 9 | 9 | **9** |
+
+- 13 mènes en 1 h 51, soit environ 8 min 30 par mène. Le jeu va beaucoup plus vite, exprès.
+- Chaque mène rapporte 1 à 3 points. Aucune mène nulle.
+- Triplette, 6 boules par équipe, comme dans le jeu.
+
+### Ce que montre l'image
+
+| Sujet | Observation | Exemples |
+| --- | --- | --- |
+| Plan principal | Caméra haute et fixe, de trois quarts : les boules et les joueurs qui attendent au premier plan, le lanceur au fond | 0:04:10, 0:22:30, 1:24:10 |
+| Lanceur | Plan en pied puis plan serré, presque au ras du sol, pendant qu'il se prépare dans le rond | 0:13:00 puis 0:13:10, 1:31:10 puis 1:31:20 |
+| Boules | Gros plan sur le jeu quand il se resserre ou que l'arbitre mesure | 0:27:30, 0:54:20, 1:20:00 |
+| Joueur qui marche | Suivi de profil devant la tribune | 0:29:00, 1:04:40 |
+| Plan large | Toute l'arène depuis la tribune, rare | 0:00:20, 1:32:10, 1:35:30 |
+| Répartition | Le terrain vu de haut occupe environ 6 images sur 10, les plans bas et serrés 3 sur 10 (tri automatique, approximatif) | |
+| Lumière | Nuit, terrain très éclairé, public dans la pénombre | toute la vidéo |
+| Terrain | Gravier clair, bordure bleue à logos blancs, rond jaune | 0:12:20 |
+| Autour | Tribune pleine sur un long côté, barrières bâchées aux deux bouts, tentes blanches, palmiers, fanions, tables bleue, blanche et rouge avec le trophée, panneau de score à chiffres | 0:13:00, 0:13:30 |
+| Score | En haut à gauche, deux lignes : nom, boules restantes en points, score. Dessous : « FINALE » et la mène | toute la vidéo |
+| Entre les mènes | Bandeau en bas : les joueurs des deux équipes, le score, le numéro de la mène | 0:24:20, 1:12:10, 1:54:20 |
+| Pointeur | Accroupi dans le rond, boule tenue paume vers le haut, l'autre main dans le dos | 0:28:20 |
+| Tireur | Debout, buste penché | 0:29:30, 1:49:50 |
+| Attente | Près des boules, sur les côtés, bras croisés ou mains sur les hanches. Les équipes se concertent beaucoup | 0:19:50, 1:25:00 |
+
+## Deux maps
+
+- « Le Vieux-Port » est la map par défaut. « La finale » se choisit avant la partie, sur le même écran comme en ligne. En ligne, celui qui crée le salon choisit pour tous.
+- Les règles, la visée et la physique sont identiques sur les deux.
+- La liste est dans `lib/maps.mjs`. Le décor du Vieux-Port est dans `lib/port.js`, celui de la finale dans `lib/arena.js`. Une partie sans map enregistrée se joue au Vieux-Port.
+
+## Décor
+
+- La partie est **la finale du Vieux-Port**, de nuit. Le port reste au fond, éteint.
+- Le terrain est la seule zone très claire : les boules, les anneaux et la visée doivent s'y lire aussi bien que de jour.
+- Tribune de 5 rangs à droite, de 3 rangs à gauche, et de 5 rangs au fond : c'est celle qu'un téléphone montre pendant qu'on joue. Les places sont dans `seats` (`lib/arena.js`).
+- Le panneau à chiffres, visible des deux côtés, affiche le **vrai score**, aux couleurs des équipes.
+- **Marques parodiques**, à la façon de GTA (décision de Julian, 23 décembre 2026) : on reprend une marque en changeant un détail pour qu'elle reste reconnaissable. Aujourd'hui : OBTUS, PASTAG TV, DÉCATHLONG, COCHONNOU, ORANGINETTE. Ne reprends jamais un vrai nom ni un vrai logo sur les bâches.
+
+## Public
+
+- 16 personnes différentes, hommes et femmes, de 20 à 70 ans, en tenue d'été. Jamais deux fois la même à côté d'elle-même.
+- Au repos, elles regardent le terrain. Un carreau les fait lever les bras ou applaudir, une boule qui prend le point fait applaudir une partie du public. Si l'appareil demande de réduire les animations, elles changent de pose sans sauter.
+- Ce sont des images calculées à l'avance depuis des modèles 3D, sous cinq angles et en deux poses : `public/finale/assis.webp` et `public/finale/ovation.webp`. `lib/crowd.js` choisit l'angle selon la caméra et dessine toute la foule en une seule fois, pour rester léger sur téléphone.
+- Les modèles, vêtements, cheveux et peaux viennent de [MakeHuman](https://static.makehumancommunity.org/oldsite/faq/what_changed_regarding_the_license_in_2020.html), en licence CC0. N'ajoute que des éléments dont la licence est vérifiée.
+
+## Caméras
+
+Un changement de caméra est une **coupe franche**, comme à la télé. Rien ne glisse d'un bout à l'autre du terrain.
+
+| Moment | Plan |
+| --- | --- |
+| Début de mène | Plan large de l'arène, 1,5 s. Viser ou appuyer le termine tout de suite |
+| On joue | Vue du rond, en hauteur. C'est la seule vue où l'on vise |
+| Un autre joue | Contrechamp : la caméra est derrière le cochonnet, les boules devant, le rond au fond. Elle y reste pendant son lancer |
+| Notre boule pointée | Vue du rond, puis gros plan sur le cochonnet juste avant que la boule touche le sol |
+| Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact |
+| Fin de mène | Vue plongeante sur les boules, au-dessus du bandeau |
+
+- Sur le même écran, le contrechamp ne sert que pour les ordis : entre personnes, la vue reste celle du rond.
+- Le cochonnet reste à l'image dans tous ces plans, et le contrechamp montre aussi le rond, sur ordinateur et sur téléphone. `tests/cameras.test.mjs` le vérifie : complète-le si tu ajoutes un plan.
+- **Carreau (choix du jeu)** : l'image passe à 35 % de sa vitesse de 0,12 s avant l'impact à 0,36 s après. Le tour suivant attend, en ligne aussi.
+- Si l'appareil demande de réduire les animations, le gros plan n'avance pas vers les boules.
+
+## Affichage
+
+- **Score** en haut à gauche : une ligne par équipe avec sa couleur, ses boules restantes et ses points, puis la mène. L'étiquette « Ton équipe » dépasse à droite de la bonne ligne. Aucun texte sous 12 px.
+- **Bandeau de fin de mène** en bas : équipes, joueurs, points marqués, score, numéro de la mène et bouton « Mène suivante ». Les boules restent visibles au-dessus.
+- La fin de la partie garde son panneau, au centre.
+
+## Son
+
+Le son de la référence n'a pas pu être écouté. L'ambiance suit les demandes de Julian (#25) : de vrais enregistrements, homogènes, et un carreau satisfaisant.
+
+| Moment | Son |
+| --- | --- |
+| Au repos | Murmure de la foule, en boucle de 24 s |
+| Un joueur dose ou lance | La foule se tait presque : le règlement demande le silence pendant un lancer |
+| Beau coup (carreau, palet, biberon, bec…) | Clameur et applaudissements |
+| Boule qui prend le point | Quelques applaudissements |
+| Coup manqué (trou, nari, boule nulle…) | « Oh » de la foule |
+| Carreau | Deux chocs réels superposés et un grave, au moment du ralenti |
+| Fin de mène, victoire | Applaudissements, puis ovation |
+
+La réaction à chaque coup est dans `moodFor` (`lib/calls.mjs`).
+
+Toutes les foules viennent de la même collection, [SSE Library: CROWDS](https://archive.org/details/SSE_Library_CROWDS) (USC, licence CC0) : *Large walla at outdoor picnic event*, *Crowd reactions*, *Outdoor crowd reactions* et *Large group of men cheer clap and whistle*. Elles ont été coupées et mises à niveau. Dans la finale, il n'y a ni cigales, ni vent, ni musique de victoire fabriqués. Seul le bruit des boutons l'est encore.
+
+## À faire
+
+- Lanceur visible dans le rond, plan serré sur lui, arbitre et concertation des équipes : quand les joueurs seront dans le décor.
+- Écouter la référence et corriger la section [Son](#son).

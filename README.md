@@ -49,8 +49,13 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/calls.mjs](lib/calls.mjs) | Nom des beaux coups : carreau, palet, biberon… |
 | [lib/tag.mjs](lib/tag.mjs) | Place de l’étiquette « Le point » autour de la meilleure boule |
 | [lib/physics.mjs](lib/physics.mjs) | Trajectoires, masses, rebonds, impacts et réglages de difficulté (`tuning`) |
-| [lib/sound.mjs](lib/sound.mjs) | Bruits du jeu, avec de vrais enregistrements de boules dans `public/sons` |
-| [lib/court.js](lib/court.js) | Scène Three.js, caméra et rendu de secours |
+| [lib/sound.mjs](lib/sound.mjs) | Bruits du jeu, avec de vrais enregistrements de boules et de foule dans `public/sons` |
+| [lib/court.js](lib/court.js) | Scène Three.js et rendu de secours |
+| [lib/maps.mjs](lib/maps.mjs) | Maps au choix |
+| [lib/port.js](lib/port.js) | Décor du Vieux-Port |
+| [lib/arena.js](lib/arena.js) | Décor de la finale : tribunes, bâches, projecteurs ([spec](docs/MISE-EN-SCENE.md)) |
+| [lib/crowd.js](lib/crowd.js) | Public de la finale |
+| [lib/cameras.mjs](lib/cameras.mjs) | Caméras de retransmission et ralenti du carreau |
 | [lib/service.mjs](lib/service.mjs) | Validation et enregistrement des actions en ligne |
 | [lib/salon.mjs](lib/salon.mjs) | Salon en ligne : prévient les joueurs quand le jeu change (Durable Object) |
 | [lib/live.mjs](lib/live.mjs) | Connexion du joueur à son salon, reconnexion et secours |

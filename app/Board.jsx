@@ -54,11 +54,11 @@ import {
   kits,
   types,
 } from "../lib/physics.mjs";
-import { fx } from "../lib/sound.mjs";
+import { fx, crowd, hush } from "../lib/sound.mjs";
 import { calls } from "../lib/calls.mjs";
 import { UpdateButton } from "./Update";
 
-function Score({ g, mine }) {
+function PortScore({ g, mine }) {
   return (
     <div className="score">
       {[0, 1].map((t) => (
@@ -81,6 +81,79 @@ function Score({ g, mine }) {
       <div className="inning">
         Mène {g.round}
         <small>sur 13 pts</small>
+      </div>
+    </div>
+  );
+}
+function Pips({ g, t }) {
+  return (
+    <span className="pips" aria-label={remaining(g, t) + " boules restantes"}>
+      {Array.from({ length: 6 }, (_, i) => (
+        <i key={i} className={remaining(g, t) > i ? "ready" : ""} />
+      ))}
+    </span>
+  );
+}
+// Score of a televised final: one line per team, boules left to play, then the mène.
+function FinaleScore({ g, mine }) {
+  return (
+    <div className="score">
+      {[0, 1].map((t) => (
+        <div key={t} className={"scoreteam t" + t}>
+          <b>{teams[t]}</b>
+          {t === mine && <em className="mine">Ton équipe</em>}
+          <Pips g={g} t={t} />
+          <strong>{g.score[t]}</strong>
+        </div>
+      ))}
+      <div className="inning">
+        <span>Finale en 13</span>
+        <span>Mène {g.round}</span>
+      </div>
+    </div>
+  );
+}
+// Banner at the bottom of the screen between two mènes, so that the boules stay in sight.
+function Interlude({ g, mine, busy, next, measure, exit }) {
+  const { team, n, reason } = g.result,
+    call = calls[g.last?.call];
+  return (
+    <div className="interlude" role="dialog" aria-label={"Fin de la mène " + g.round}>
+      <div className="headline">
+        <span>{reason === "But nul" ? "But nul : le bouchon a pris le large" : "La finale du Vieux-Port"}</span>
+        <b>Mène {g.round}</b>
+        <span>
+          {call ? "Dernière boule : " + call[0].replace(" !", "") : "PASTAG TV"}
+        </span>
+      </div>
+      <div className="lineups">
+        {[0, 1].map((t) => (
+          <div key={t} className={"t" + t}>
+            <div>
+              <b>{teams[t]}</b>
+              {t === mine && <em className="mine">Ton équipe</em>}
+              <small>
+                {g.players
+                  .filter((_, i) => i % 2 === t)
+                  .map((p) => p.name)
+                  .join(" · ")}
+              </small>
+            </div>
+            {team === t && <i className="gain">+{n}</i>}
+            <strong>{g.score[t]}</strong>
+          </div>
+        ))}
+      </div>
+      <div className="after">
+        <button className="link" onClick={measure}>
+          Voir les mesures
+        </button>
+        <button className="btn gold compact" disabled={busy} onClick={next}>
+          Mène suivante
+        </button>
+        <button className="link" onClick={exit}>
+          Quitter
+        </button>
       </div>
     </div>
   );
@@ -223,6 +296,8 @@ export default function Board({
   pop,
 }) {
   const { game: g, me, local } = room,
+    // The finale has its own score, banner and sounds.
+    finale = g.map === "finale",
     turn = g.turn,
     stage = g.phase,
     mine = myTeam(room),
@@ -289,6 +364,7 @@ export default function Board({
     target &&
     caller(g, !g.call) === me;
   const name = flying ? g.players[g.last.actor].name : player.name;
+  const actor = flying ? g.last.actor : turn;
   const stopped = !isLive(g) && !anim;
   function setAim(next) {
     setAimChoice({
@@ -337,6 +413,7 @@ export default function Board({
           hud.current,
           back.current,
           (id) => setPlayed(id),
+          g.map,
         );
         setLoaded(true);
       })
@@ -352,7 +429,15 @@ export default function Board({
   }, []);
   useEffect(() => {
     if (loaded)
-      court.current.update({ g, aim: aiming, zoom, canPlay, animate: anim });
+      court.current.update({
+        g,
+        aim: aiming,
+        zoom,
+        canPlay,
+        animate: anim,
+        // Someone else is throwing: the broadcast camera faces the thrower.
+        rival: local ? g.players[actor].bot : actor !== me,
+      });
   }, [g, aimChoice, zoom, canPlay, anim, loaded]);
   useEffect(() => {
     if (blocked || panel || !canPlay) releaseGate();
@@ -382,6 +467,14 @@ export default function Board({
     const t = setTimeout(() => setShout(null), 4600);
     return () => clearTimeout(t);
   }, [shout]);
+  useEffect(() => {
+    if (!finale) return;
+    crowd(true);
+    return () => crowd(false);
+  }, [finale]);
+  useEffect(() => {
+    hush(!!charging || anim);
+  }, [charging, anim]);
   useEffect(() => {
     if (stopped) fx(g.phase === "won" ? "win" : "score");
   }, [stopped]);
@@ -575,10 +668,9 @@ export default function Board({
             : "Lancer"}
     </button>
   );
-  const actor = flying ? g.last.actor : turn;
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
-    <div className="board">
+    <div className={"board" + (finale ? " finale" : "")}>
       <div ref={back} className="vista"></div>
       <canvas className="scene" ref={cvs} />
       <canvas
@@ -592,7 +684,7 @@ export default function Board({
       />
       <div className="matchbar">
         <img className="mini" src="/logo.webp" alt="Pastaga Club" />
-        <Score g={g} mine={mine} />
+        {finale ? <FinaleScore g={g} mine={mine} /> : <PortScore g={g} mine={mine} />}
         <div className="toolset">
           <button
             className="round aud"
@@ -829,7 +921,17 @@ export default function Board({
           )}
         </div>
       )}
-      {stopped && (
+      {stopped && finale && stage !== "won" && (
+        <Interlude
+          g={g}
+          mine={mine}
+          busy={busy}
+          next={() => send({ action: "next" })}
+          measure={() => setPanel("measure")}
+          exit={() => open("exit")}
+        />
+      )}
+      {stopped && (!finale || stage === "won") && (
         <div className="veil resultveil">
           <div className="panel small">
             <div className="eyebrow">

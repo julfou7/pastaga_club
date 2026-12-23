@@ -14,10 +14,10 @@ test("Les boules et le but respectent le règlement de la FIPJP", () => {
 
 test("Chaque bruit du jeu a son enregistrement", () => {
   const code = readFileSync(new URL("../lib/sound.mjs", import.meta.url), "utf8");
-  const names = code.match(/"(choc|sol|bois)(-\d)?"/g).map((n) => n.slice(1, -1));
-  assert.equal(names.length, 8);
+  const names = code.match(/"[a-z]+(-[a-z\d]+)?\.(wav|mp3)"/g).map((n) => n.slice(1, -1));
+  assert.equal(names.length, 13);
   for (const name of names)
-    assert.ok(existsSync(new URL(`../public/sons/${name}.wav`, import.meta.url)), name);
+    assert.ok(existsSync(new URL(`../public/sons/${name}`, import.meta.url)), name);
 });
 
 test("Chaque contact simulé porte sa vitesse", () => {
