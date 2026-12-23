@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { audioOn, cancelPendingLine, quiet, speak } from "../lib/sound.mjs";
+import { audioOn, cancelPendingLine, quiet, reactionDelay, speak } from "../lib/sound.mjs";
 
 // A fake audio clock and a delayed response, without playing any sound.
 test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant", async (t) => {
@@ -69,4 +69,13 @@ test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant",
   quiet();
   quiet();
   assert.deepEqual(stops, [10.08, clock + 0.08]);
+});
+
+test("Le carreau fait réagir à chaud, le point litigieux laisse le temps de regarder", () => {
+  assert.equal(reactionDelay("direct-balle-match-1", true), 0.08);
+  assert.equal(reactionDelay("terrain-carreau-2", false), 0.08);
+  assert.equal(reactionDelay("direct-reprise-1", false), 0.22);
+  assert.equal(reactionDelay("direct-serre-1", false), 0.4);
+  assert.equal(reactionDelay("terrain-trou-1", false), 0.4);
+  assert.equal(reactionDelay("direct-douze-partout-1", true), 0.48);
 });

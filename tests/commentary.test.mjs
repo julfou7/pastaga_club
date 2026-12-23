@@ -159,3 +159,23 @@ test("En cas de victoire serrée, le format détermine qui conclut", () => {
   assert.match(createCommentator()(over(1, [7, 6], 7)), /^terrain-victoire-/);
   assert.match(createCommentator()(over(1, [13, 12])), /^direct-victoire-/);
 });
+
+test("À douze partout, la gagne peut passer en face sans que la partie soit finie", () => {
+  assert.equal(momentOf(over(1, [12, 12])), "douze-partout");
+  assert.equal(momentOf(over(0, [12, 12])), "nulle");
+  assert.equal(momentOf(over(1, [6, 6], 7)), "egalite");
+  assert.equal(momentOf({ ...play(0.2), score: [12, 12] }), "gagne");
+});
+
+test("Le carreau de la gagne doit retourner le point et conclure la partie à la mesure", () => {
+  const g = over(1, [13, 12]);
+  g.balls[1] = boule(2, 1, 1.1);
+  g.result.reason = "Mesure";
+  assert.equal(createCommentator()(g), "direct-balle-match-1");
+  assert.equal(momentOf({ ...g, score: [13, 0] }), "fanny");
+  assert.equal(momentOf({ ...g, result: { ...g.result, reason: "But nul" } }), "victoire");
+  assert.equal(momentOf({ ...g, last: { ...g.last, actor: 1 } }), "victoire");
+  assert.equal(momentOf({ ...g, last: { ...g.last, call: "palet" } }), "victoire");
+  g.last.before.push(boule(4, 2, 0.15));
+  assert.equal(momentOf(g), "victoire");
+});
