@@ -5,7 +5,7 @@ import {
   automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam,
   levels, levelOf, levelName
 } from "../lib/game.mjs";
-import { dist, gap, simulate, sweetSpot, shotWindow, pointWindow, guideShare, tuning } from "../lib/physics.mjs";
+import { dist, gap, simulate, sweetSpot, shotWindow, pointWindow, guideShare, tuning, isShot } from "../lib/physics.mjs";
 
 function match(size = 2, goal) {
   const g = lobby(size, "port", goal);
@@ -336,8 +336,8 @@ for (const size of [1, 2, 3])
       const ready = lineup(g, turn % 2).filter((i) => g.left[i] > 0);
       const aim = automatic(g, random);
       if (phase === "play") {
-        assert.equal(turn, aim.style === 2 ? ready.at(-1) : ready[0]);
-        if (aim.style === 2) shots++;
+        assert.equal(turn, isShot(aim.style) ? ready.at(-1) : ready[0]);
+        if (isShot(aim.style)) shots++;
       }
       throwBall(g, aim, random);
     }
@@ -384,7 +384,7 @@ test("Un tireur humain garde le choix face à un pointeur ordi, qui suit son ann
   assert.equal(g.turn, 2);
   perform(g, { action: "call", shoot: false }, 2);
   assert.equal(g.turn, 0);
-  assert.notEqual(automatic(g, () => 0).style, 2);
+  assert.ok(!isShot(automatic(g, () => 0).style));
   const h = choice(0);
   perform(h, { action: "call", shoot: true }, 0);
   assert.equal(h.turn, 2);
@@ -440,7 +440,7 @@ test("Les ordis tirent une boule collée, sauf s’il ne reste que le pointeur",
   g.balls = [target, { ...boule(1, 0.1), id: 1 }];
   adjudicate(g, 1, () => 0);
   assert.equal(g.turn, 2);
-  assert.equal(automatic(g, () => 0).style, 2);
+  assert.ok(isShot(automatic(g, () => 0).style));
   g.left[2] = 0;
   adjudicate(g, 1, () => 0);
   assert.equal(g.turn, 0);

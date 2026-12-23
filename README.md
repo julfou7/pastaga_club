@@ -27,7 +27,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 ## Jouer
 
 - Vise au doigt, à la souris ou avec les flèches du clavier. **Z** rapproche la caméra.
-- Lance le cochonnet entre 6 et 10 m. Pour les boules, choisis **Pointer**, **Portée** ou **Tirer**.
+- Lance le cochonnet entre 6 et 10 m. Pour les boules, choisis **Pointer** ou **Portée** pour pointer, **Au fer** ou **Raspaille** pour tirer. La raspaille roule au ras du sol : sa force est plus facile à doser, mais une boule devant l’arrête et le sol la dévie.
 - Chaque lancer se joue en deux temps : une première jauge cale la ligne, une seconde dose la force. Pour chacune, maintiens **Lancer** ou la barre d’espace et relâche dans le vert. Tu peux aussi appuyer une fois pour démarrer la jauge et une fois pour arrêter le curseur.
 - Le terrain compte : il penche un peu, ses cailloux gris et les trous des boules précédentes peuvent dévier la tienne. Il reste le même toute la partie, alors regarde rouler les boules. Au fer, un tir passe au-dessus de tout ça.
 - Reprendre le point en pointant est difficile quand la boule adverse est tout près du but : c’est souvent le moment de tirer.

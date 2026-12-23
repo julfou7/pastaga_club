@@ -72,6 +72,8 @@ test("Pointer et tirer ne sont expliqués qu’à la personne qui joue", () => {
   known.add("choix");
   assert.equal(tipFor(g, { seen: known, playing: true }).id, "gestes");
   known.add("gestes");
+  assert.equal(tipFor(g, { seen: known, playing: true }).id, "tirs");
+  known.add("tirs");
   assert.equal(tipFor(g, { seen: known, playing: true }), null);
 });
 

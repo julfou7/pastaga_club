@@ -392,7 +392,8 @@ function Instructions({ g, close }) {
           <p>
             Glisse le doigt ou la souris sur le terrain pour viser.{" "}
             <b>Pointer</b> laisse rouler, la <b>portée</b> tombe de haut,{" "}
-            <b>tirer</b> vise une boule au fer. Zoome pour affiner.
+            un tir <b>au fer</b> vole droit sur une boule, la <b>raspaille</b> y roule
+            au ras du sol. Zoome pour affiner.
           </p>
           <p>
             Chaque lancer se joue en deux temps : cale d’abord la <b>ligne</b>,
@@ -415,6 +416,12 @@ function Instructions({ g, close }) {
           <p>
             Au tir, le vert montre la marge pour chasser la boule : plus elle est
             loin, plus la ligne doit être précise.
+          </p>
+          <p>
+            La <b>raspaille</b> pardonne plus sur la force, moins sur la ligne.
+            Une boule devant l’arrête, le sol la dévie et elle ne reste presque
+            jamais sur place. Au fer, tu passes par-dessus et tu peux faire un
+            carreau.
           </p>
           <p>
             <b>Chacun son geste</b> : au tir, le tireur a le vert le plus large
