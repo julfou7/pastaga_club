@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { audioOn, quiet, speak } from "../lib/sound.mjs";
+import { audioOn, cancelPendingLine, quiet, speak } from "../lib/sound.mjs";
 
 // A fake audio clock and a delayed response, without playing any sound.
 test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant", async (t) => {
@@ -13,8 +13,9 @@ test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant",
     start: (at) => starts.push(at),
     stop: (at) => stops.push(at),
   });
+  let clock = 10;
   class Context {
-    currentTime = 10;
+    get currentTime() { return clock; }
     state = "running";
     sampleRate = 100;
     createGain = node;
@@ -45,7 +46,7 @@ test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant",
     await done;
     assert.equal(starts.length, 0);
   }
-  await delayed("frappe", quiet);
+  await delayed("frappe", cancelPendingLine);
   await delayed("carreau", () => { now += 1100; });
   await delayed("victoire", () => { audioOn(false); audioOn(true); });
   await delayed("reprise", () => {
@@ -55,11 +56,17 @@ test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant",
     hide();
   });
   await speak("frappe");
-  assert.deepEqual(starts, [10.32]);
-  await speak("victoire", true);
-  assert.deepEqual(starts, [10.32, 10.65]);
+  assert.deepEqual(starts, [10.22]);
+  cancelPendingLine();
   assert.deepEqual(stops, [10.08]);
+  await speak("victoire", true);
+  assert.deepEqual(starts, [10.22, 10.48]);
+  assert.deepEqual(stops, [10.08]);
+  // Le prochain ordi joue 550 ms après la fin du coup.
+  clock = 10.55;
+  cancelPendingLine();
+  assert.deepEqual(stops, [10.08], "pas de coupure une fois la phrase commencée");
   quiet();
   quiet();
-  assert.deepEqual(stops, [10.08, 10.08]);
+  assert.deepEqual(stops, [10.08, clock + 0.08]);
 });

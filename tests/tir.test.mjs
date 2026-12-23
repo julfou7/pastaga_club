@@ -154,7 +154,7 @@ test("En solo, le commentateur distingue les réussites des tirs à 0 ou 1 point
   assert.equal(momentOf(g), "palet");
   g.last.call = null;
   g.result.points = 3;
-  assert.equal(momentOf(g), "frappe");
+  assert.equal(momentOf(g), "solo3");
   g.last.call = "casquette";
   g.result.points = 1;
   assert.equal(momentOf(g), null);
@@ -170,7 +170,8 @@ test("Sur les vingt tirs, aucune annonce de mène ni de victoire et des répéti
     perform(g, { action: "throw", aim: good(g) }, 0);
     const line = pick(g);
     if (line) {
-      assert.ok(["carreau", "palet", "frappe"].includes(line));
+      assert.match(line, /-(carreau|palet|solo3|solo5|solo-but)-/);
+      if (i >= 16) assert.match(line, /-solo/);
       spoken++;
     }
     perform(g, { action: "next" }, 0);
