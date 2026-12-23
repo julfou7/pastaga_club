@@ -168,10 +168,11 @@ test("Sur les vingt tirs, aucune annonce de mène ni de victoire et des répéti
   let spoken = 0;
   for (let i = 0; i < shots; i++) {
     perform(g, { action: "throw", aim: good(g) }, 0);
-    const line = pick(g);
-    if (line) {
-      assert.match(line, /-(carreau|palet|solo3|solo5|solo-but)-/);
-      if (i >= 16) assert.match(line, /-solo/);
+    const said = pick(g);
+    if (said) {
+      assert.equal(said.length, 1);
+      assert.match(said[0], /^(carreau|palet|solo3|solo5|solo-but)-/);
+      if (i >= 16) assert.match(said[0], /^solo/);
       spoken++;
     }
     perform(g, { action: "next" }, 0);
