@@ -1,0 +1,19 @@
+{
+  "telemetry": false,
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "app/board.css",
+          "app/globals.css"
+        ],
+        "createdAt": "2026-12-23T06:00:27.448Z",
+        "reason": "Agent : relief voulu des boutons et panneaux, liseré intérieur en haut ou en bas, pas une barre latérale"
+      }
+    ]
+  }
+}

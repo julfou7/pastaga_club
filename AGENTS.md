@@ -39,6 +39,17 @@ npm run deploy -- --dry-run  # après le build, ne contacte pas Cloudflare
 
 `npm test`, `npm run build` et le `--dry-run` tournent sur chaque pull request. `npm run lint` n'en fait pas partie : il signale déjà 2 erreurs au 22 décembre 2026. N'en ajoute pas.
 
+## Skill de design Impeccable
+
+[Impeccable](https://github.com/pbakaus/impeccable) 4.13.20 (Apache 2.0) est copié dans `.claude/`, avec ses agents et ses hooks. Claude Code le charge tout seul. Sers-t'en pour l'interface : `/impeccable polish`, `/impeccable audit`, `/impeccable adapt`, etc.
+
+- **Ce fichier et `docs/GAMEPLAY.md` passent avant ses conseils.** Le style du jeu est voulu : police Lilita One sur les titres et les boutons, ombres nettes, couleurs d'équipe. Le jaune, le crème et le blanc n'appartiennent à aucune équipe.
+- L'interface, la documentation et les fichiers qu'il crée (`PRODUCT.md`, `DESIGN.md`) sont en français. Une remarque de ses contrôles est un avis à vérifier, pas un ordre.
+- Il lit le HTML et le CSS, pas le terrain 3D. Pour le terrain, juge sur captures, sur téléphone (droit et couché) et sur ordinateur.
+- Ses hooks (`.claude/settings.json`) s'exécutent au début d'une session, après chaque modification de fichier et en fin de tour. Au premier lancement, ils téléchargent un programme depuis les releases GitHub du projet et vérifient son empreinte. Ce programme n'est pas isolé. Pour couper les contrôles : `"hook": { "enabled": false }` dans `.impeccable/config.json`.
+- Les statistiques d'usage sont désactivées dans `.impeccable/config.json`.
+- Ne modifie pas les fichiers copiés. Pour une mise à jour, recopie-les depuis une version publiée, relis les différences et change le numéro ci-dessus.
+
 ## Architecture
 
 - `lib/game.mjs` (règles) et `lib/physics.mjs` (physique) ne dépendent ni de React ni du réseau. Le navigateur et le serveur exécutent le même code.
