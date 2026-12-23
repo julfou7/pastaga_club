@@ -393,7 +393,9 @@ function Instructions({ g, close }) {
           </p>
           <p>
             Au tir, le vert montre la marge pour chasser la boule : plus elle est
-            loin, plus la ligne doit être précise.
+            loin, plus la ligne doit être précise. Vise-la sur un côté pour
+            l’envoyer de l’autre et t’ouvrir un passage : plus tu la prends fin,
+            plus le vert est étroit.
           </p>
           <p>
             <b>Chacun son geste</b> : au tir, le tireur a le vert le plus large

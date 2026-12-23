@@ -54,6 +54,7 @@ import {
   legalAim,
   sweetSpot,
   shotWindow,
+  contactOf,
   pointWindow,
   unease,
   tuning,
@@ -292,6 +293,19 @@ function Measure({ g, close }) {
     </div>
   );
 }
+// The two boules as the thrower sees them: the target in white, the thrown one in yellow over it.
+function ContactIcon({ side, thin }) {
+  const shift = Math.sign(side) * Math.min(thin, 1.15) * 7;
+  return (
+    <svg viewBox="0 0 32 16" width="32" height="16" aria-hidden>
+      <circle cx={16 + shift} cy="8" r="7" fill="#fff" />
+      <circle cx={16 - shift} cy="8" r="6.2" fill="#ffda22aa" stroke="#ffda22" strokeWidth="1.6" />
+    </svg>
+  );
+}
+// `margin`: half of the green of the line. Without any, even a perfect gesture fails.
+const contactName = ({ thin }, margin) =>
+  thin >= 1 ? "À côté" : !margin ? "Trop fin" : thin < 0.2 ? "Plein fer" : thin < 0.6 ? "Sur le côté" : "Tout fin";
 const ease = ["À sa main", "Se débrouille", "Pas son fort"];
 // Needle position from 0 to 1. `charge.step` is "line" then "force" for a shot, "force" otherwise.
 const needleAt = (charge, now) =>
@@ -365,17 +379,23 @@ export default function Board({
     rank = ranking(g),
     p = points(g);
   const ideal = sweetSpot(kit, aiming.style, dist(aiming));
+  const target = stage === "play" && foe(g);
   const shooting = stage === "play" && aiming.style === 2,
     lining = charging !== "force",
     length = dist(aiming);
+  // How full the shot meets the boule it aims at, to the millimetre. It narrows the green.
+  const contact = shooting
+      ? contactOf(aiming, kit, tir ? [target] : g.balls.filter((p) => p.k !== 3))
+      : null,
+    side = contact ? Math.round(contact.side * 1000) / 1000 : 0;
   const zones = useMemo(
     () =>
       tir
-        ? tirWindow(tir.shot)
+        ? tirWindow(tir.shot, side)
         : shooting
-          ? shotWindow(kit, length)
+          ? shotWindow(kit, length, side)
           : pointWindow(kit, aiming.style, length),
-    [tir?.shot, shooting, kit, aiming.style, length],
+    [tir?.shot, shooting, kit, aiming.style, length, side],
   );
   // Green zone of the gauge, narrower out of one's role. For a shot it is the real range that
   // drives the target away.
@@ -383,9 +403,8 @@ export default function Board({
   const zone = {
     left: 50 * (1 + lo) + "%",
     width: 50 * (hi - lo) + "%",
-    "--spot": (100 * ((lining ? 0 : ideal) - lo)) / (hi - lo) + "%",
+    "--spot": (100 * ((lining ? 0 : ideal) - lo)) / (hi - lo || 1) + "%",
   };
-  const target = stage === "play" && foe(g);
   // Online, a teammate can step in to make the other call.
   const stepIn =
     active &&
@@ -951,6 +970,12 @@ export default function Board({
               <Target size={17} />
               {fmtM(dist(aiming) - 0.25)}
               {stage === "jack" && <small>6 à 10 m</small>}
+              {contact && (
+                <small className="contact">
+                  <ContactIcon {...contact} />
+                  {contactName(contact, zones.line[1])}
+                </small>
+              )}
             </span>
           </div>
           {target && !tir && (
