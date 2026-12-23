@@ -31,6 +31,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - La flèche montre la ligne et s'arrête avant le but : le reste est à l'œil. La main tremble moins dans son rôle.
 - Choisis ton rôle avant la partie : pointeur ou tireur en doublette, avec un milieu en triplette. Avant chaque boule, le choix désigne qui joue : on pointe dans l’ordre pointeur, milieu, tireur, et on tire dans l’ordre inverse. Touche le nom du lanceur pour revoir cet ordre.
 - Sur téléphone, le jeu propose de s’installer sur l’écran d’accueil pour jouer en plein écran. Sur ordinateur, le plein écran est dans l’en-tête de l’accueil et dans le menu de la partie.
+- Quand une nouvelle version est en ligne, un bouton **Nouvelle version, recharger** apparaît à l’accueil, avant la partie et dans son menu, signalé par un point jaune. La partie en cours reprend après le rechargement.
 - Le mètre affiche les distances qui déterminent les points.
 
 Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule et les collisions. Leur comportement est une simulation de jeu. En ligne, après une minute, l’ordinateur joue le coup en attente. Si un joueur a fermé son onglet, l’ordinateur joue plus vite à sa place ; il la retrouve en rouvrant le lien du salon dans le même navigateur, ou le jeu installé.
@@ -41,6 +42,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | --- | --- |
 | [app/Club.jsx](app/Club.jsx) | Accueil, équipement, création de salon et invitations |
 | [app/Install.jsx](app/Install.jsx) | Suggestion d’installation sur mobile (règles dans [lib/install.mjs](lib/install.mjs), manifeste et icônes dans `public/`) |
+| [app/Update.jsx](app/Update.jsx) | Bouton « Nouvelle version, recharger » (détection dans [lib/update.mjs](lib/update.mjs), numéro de version dans [scripts/version.mjs](scripts/version.mjs)) |
 | [app/Board.jsx](app/Board.jsx) | Commandes, chronomètre et score |
 | [lib/game.mjs](lib/game.mjs) | Tours, points, mènes et joueurs virtuels |
 | [lib/calls.mjs](lib/calls.mjs) | Nom des beaux coups : carreau, palet, biberon… |

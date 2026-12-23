@@ -47,6 +47,7 @@ import {
 import { pull, pullFor, release, target as aimOf } from "../lib/gesture.mjs";
 import { fx } from "../lib/sound.mjs";
 import { calls } from "../lib/calls.mjs";
+import { UpdateButton } from "./Update";
 
 function Score({ g, mine }) {
   return (
@@ -208,6 +209,7 @@ export default function Board({
   expand,
   blocked,
   host,
+  update,
   pop,
 }) {
   const { game: g, me, local } = room,
@@ -481,9 +483,11 @@ export default function Board({
             {sound ? <Volume2 /> : <VolumeX />}
           </button>
           <button
-            className="round"
+            className={"round" + (update ? " news" : "")}
             onClick={() => setPanel("menu")}
-            aria-label="Menu de la partie"
+            aria-label={
+              "Menu de la partie" + (update ? ", nouvelle version du jeu" : "")
+            }
           >
             <Menu />
           </button>
@@ -728,6 +732,7 @@ export default function Board({
                 Mène suivante
               </button>
             )}
+            {stage === "won" && update && <UpdateButton playing />}
             <button className="link" onClick={() => open("exit")}>
               Quitter la partie
             </button>
@@ -758,6 +763,7 @@ export default function Board({
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre
             </button>
+            {update && <UpdateButton playing />}
             <button
               className="link"
               onClick={() => {

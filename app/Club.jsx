@@ -50,6 +50,7 @@ import { audioOn, fx } from "../lib/sound.mjs";
 import { freshSession, isInstalled } from "../lib/install.mjs";
 import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
+import { UpdateButton, useUpdate } from "./Update";
 import Board from "./Board";
 const names = ["Marcel", "Fanette", "Jeannot", "Magali", "Loulou", "Mireille"];
 const titles = ["Pointeur", "Milieu", "Tireur"];
@@ -411,6 +412,7 @@ export default function Club() {
     me = room?.me,
     local = room?.local,
     host = local || me === g?.host;
+  const update = useUpdate(g?.phase);
   const pop = (s) => {
     noticeSet(s);
     clearTimeout(noticeTimer.current);
@@ -815,7 +817,12 @@ export default function Club() {
           </div>
         </main>
       )}
-      {!room && !dialog && !resume && app.suggest && (
+      {!room && !dialog && !resume && update && (
+        <div className="updatecard">
+          <UpdateButton />
+        </div>
+      )}
+      {!room && !dialog && !resume && !update && app.suggest && (
         <InstallCard install={install} close={app.later} />
       )}
       {room && !live && (
@@ -877,6 +884,7 @@ export default function Club() {
                 {g.players[g.host]?.name} lance la partie.
               </div>
             )}
+            {update && <UpdateButton />}
           </div>
         </main>
       )}
@@ -894,6 +902,7 @@ export default function Club() {
           blocked={!!dialog}
           invite={invite}
           host={host}
+          update={update}
         />
       )}
       {resume && (

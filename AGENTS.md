@@ -58,6 +58,7 @@ npm run deploy -- --dry-run  # après le build, ne contacte pas Cloudflare
 - Un salon a son Durable Object ([`lib/salon.mjs`](lib/salon.mjs)). Il traite un événement à la fois, prévient les joueurs et se réveille par une alarme pour le tour de l'ordi, la fin d'un tour ou une absence. Le reste du temps, il dort. **N'y mets ni `setInterval` ni `setTimeout`** : ils l'empêchent de dormir et consomment l'offre gratuite.
 - Toutes les 10 s, le jeu envoie `ping`. Cloudflare répond `pong` sans réveiller le salon, et l'heure du dernier `ping` sert de preuve de présence.
 - Si le WebSocket est impossible, le jeu interroge le serveur toutes les 2 s en attendant de se reconnecter.
+- Un jeu ouvert compare sa version à `/version.json`, écrit à la compilation ([`scripts/version.mjs`](scripts/version.mjs)). Il regarde au démarrage, au retour sur le jeu et à un changement d'écran, au plus une fois par minute, jamais en boucle. Ce fichier statique est servi par Cloudflare sans réveiller le Worker, donc sans entamer l'offre gratuite.
 - Un salon est une ligne de la table `rooms` : l'état complet en JSON, plus une `version` qui empêche deux écritures simultanées de s'écraser.
 
 ## Mise en ligne
