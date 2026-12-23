@@ -46,7 +46,7 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 
 ## Beaux coups
 
-Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène est finie, le nom s'affiche dans le panneau du résultat. Un coup ordinaire ne déclenche rien. L'annonce ne change ni les points ni le tour. Un seul nom par lancer, le premier qui convient dans l'ordre du tableau.
+Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène est finie, le nom s'affiche dans le panneau du résultat. Un coup ordinaire ne déclenche rien. L'annonce ne change ni les points ni le tour. L'annonce reste 4,6 s à l'écran, sans couvrir les bandeaux. Un seul nom par lancer, le premier qui convient dans l'ordre du tableau.
 
 | Coup | Condition |
 | --- | --- |
@@ -154,7 +154,7 @@ Les bruits de boules sont de vrais enregistrements (`public/sons`), pas des sons
 ## Voir qui a le point
 
 - La caméra est en hauteur, à distance constante du cochonnet, pour distinguer les boules qui l'entourent. Le bouton loupe donne une vue presque à la verticale.
-- Les boules qui marqueraient si la mène s'arrêtait là ont un anneau épais, les autres un anneau fin. Le cochonnet se dessine par-dessus les anneaux. Un bandeau dit quelle équipe a le point, à quelle distance et pour combien de points.
+- Les boules qui marqueraient si la mène s'arrêtait là ont un anneau épais, les autres un anneau fin. Le cochonnet se dessine par-dessus les anneaux, à sa vraie taille : 30 mm contre 73 à 75 mm pour les boules. Une flèche blanche aide à le trouver. Un bandeau dit quelle équipe a le point, à quelle distance et pour combien de points.
 - Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer. C'est au joueur de le deviner.
 
 ## Où sont les réglages
@@ -196,3 +196,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | L'équipe du joueur est marquée et les commandes prennent la couleur de l'équipe qui joue (#22). |
 | 2026-12-23 | Les coups en ligne arrivent dès qu'ils sont joués, et non plus à la seconde suivante (#28). |
 | 2026-12-23 | Vue plus haute et boules qui ont le point marquées sur le terrain (#24). |
+| 2026-12-23 | Cochonnet affiché à ses proportions officielles, annonce des beaux coups plus longue et sous les bandeaux (#31). |

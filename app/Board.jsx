@@ -373,7 +373,7 @@ export default function Board({
   }, [anim, g, loaded]);
   useEffect(() => {
     if (!shout) return;
-    const t = setTimeout(() => setShout(null), 2600);
+    const t = setTimeout(() => setShout(null), 4600);
     return () => clearTimeout(t);
   }, [shout]);
   useEffect(() => {

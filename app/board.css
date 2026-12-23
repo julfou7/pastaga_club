@@ -294,13 +294,14 @@
   border: var(--line);
   border-radius: 22px;
   box-shadow: 0 5px 0 var(--ink);
-  animation: shout 2.6s both;
+  animation: shout 4.6s both;
 }
 .shout b {
   font: 400 2.3rem/1 var(--display);
   color: var(--team);
 }
 .shout span {
+  text-wrap: balance;
   font-weight: 800;
 }
 .lastcall b {
@@ -311,12 +312,12 @@
     opacity: 0;
     transform: scale(0.6) rotate(-4deg);
   }
-  9% {
+  5% {
     opacity: 1;
     transform: scale(1.08) rotate(-2deg);
   }
-  15%,
-  88% {
+  8.5%,
+  93% {
     opacity: 1;
     transform: rotate(-2deg);
   }
@@ -716,6 +717,17 @@
     translate: -50% 0;
     white-space: nowrap;
   }
+  /* Under the banner that says who holds the point. */
+  .shoutzone {
+    top: max(184px, calc(env(safe-area-inset-top) + 176px));
+  }
+  .shout {
+    padding: 8px 16px 10px;
+    font-size: 0.92rem;
+  }
+  .shout b {
+    font-size: 1.9rem;
+  }
   .pluspt {
     font-size: 0.82rem;
     padding: 3px 7px;
@@ -855,6 +867,12 @@
     font-size: 0.83rem;
     padding: 3px 5px 3px 9px;
     translate: none;
+  }
+  .shoutzone {
+    top: 78px;
+  }
+  .shout b {
+    font-size: 1.7rem;
   }
   .controls,
   .watch {
