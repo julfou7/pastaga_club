@@ -85,6 +85,44 @@ Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène e
 - « Chassée » veut dire déplacée de plus de 20 cm, ou sortie. « Point » couvre aussi la portée.
 - Les noms viennent des lexiques d'[Obut](https://www.obut.com/en/blog/petanque/le-lexique-de-la-petanque) et de [Decathlon](https://conseilsport.decathlon.fr/petanque-notre-lexique-ensoleille). Les seuils sont des choix du jeu.
 
+## Tir de précision
+
+Une épreuve à jouer seul, depuis l'accueil, d'après le [règlement FIPJP 2025](https://www.fipjp.org/images/pdf/2025/tir-de-precision2025.pdf). Elle se joue sans appel au serveur, sur les deux maps, avec les deux jauges habituelles. Le joueur tire toujours avec le rôle et les boules de **Tireur**, pour que tous les records se comparent.
+
+- **20 tirs** : 5 ateliers, chacun à 6, 7, 8 puis 9 m. 100 points au plus.
+- La cible est dans un **cercle de 1 m de diamètre**. Les distances vont du bord du rond de lancer au bord du cercle le plus proche.
+
+| Atelier | Cible | Obstacles |
+| --- | --- | --- |
+| **1. Boule seule** | Boule au centre | Aucun |
+| **2. Boule derrière le but** | Boule au centre | Le but, 10 cm devant |
+| **3. Boule entre deux boules** | Boule au centre | Une boule de chaque côté, à 3 cm |
+| **4. Boule derrière une boule** | Boule au centre | Une boule, 10 cm devant |
+| **5. But seul** | But à 20 cm du bord, côté lanceur | Aucun |
+
+| Points | Sur une boule | Sur le but |
+| --- | --- | --- |
+| **5** | Elle sort du cercle, la boule tirée y reste | Il sort du cercle |
+| **3** | Les deux sortent | Il est touché et reste |
+| **1** | Elle est touchée et reste, ou un obstacle est touché après elle | |
+| **0** | Rien touché, ou obstacle touché en premier | Rien touché |
+
+- **Impact valable** : si la boule tirée touche le sol avant la cible, l'impact doit être dans le cercle, sans toucher la ligne (marge de 3 cm), et derrière l'obstacle de devant. Sinon, 0.
+- **Atelier 3** : si la cible et un obstacle sortent tous les deux, 0.
+- Une boule est sortie du cercle quand son point d'appui passe la ligne, comme pour les limites du terrain.
+- **Le vert** montre ce qui rapporte au moins 1 point sur cet atelier, en visant la cible. Entre deux boules, il est donc très étroit.
+- Les points et leur raison s'affichent après chaque tir, puis le tir suivant arrive seul au bout de 3,4 s, ou tout de suite avec le bouton ou la barre d'espace. Toucher le nom de l'atelier ouvre la feuille de marque.
+- Le **record** est gardé sur l'appareil. Une série quittée en route ne compte pas.
+- La cible a un anneau jaune, la boule tirée un anneau bleu, les obstacles aucun.
+- Écarts avec le règlement : pas de limite de temps, et les boules obstacles sont celles du Tireur, sombres comme demandé mais de 75 mm au lieu de 74.
+- Les schémas officiels n'ont pas pu être ouverts. La place des obstacles vient du texte du règlement et de [Pétanque Academy](https://petanqueacademy.fr/en/precision-shooting/), qui donne aussi la règle de l'impact devant l'obstacle.
+
+Score médian d'un joueur simulé, sur 40 séries. L'écart est l'erreur type sur chaque jauge. À confirmer en jouant.
+
+| Erreur | 15 ms | 25 ms | 35 ms | 50 ms |
+| --- | --- | --- | --- | --- |
+| **Score sur 100** | 66 | 45 | 30 | 18 |
+
 ## Commentateur
 
 Une voix d'homme à l'accent marseillais commente la partie, sur les deux maps. Elle parle une fois les boules arrêtées et ne change rien au jeu.
@@ -279,6 +317,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 | Place de l'étiquette « Le point » | `lib/tag.mjs` |
 | Astuces pour débutants : textes, ordre et conditions | `lib/tips.mjs` |
 | **Difficulté** : vitesse des jauges, écarts entre rôles, longueur du guide, erreurs de lancer, effet d'un tir raté, tir des ordis | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
+| Tir de précision : ateliers, distances, barème | `lib/tir.mjs`, écrans dans `app/Tir.jsx` |
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Commentateur : répliques et fréquence | `lib/commentary.mjs`, voix dans `public/sons/voix` |
 | Bruits et foule | `lib/sound.mjs`, enregistrements dans `public/sons` |
@@ -335,3 +374,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Les boules laissent un trou là où elles tombent, sans effet sur le jeu. L'ombre des arbres bouge au Vieux-Port (#26). |
 | 2026-12-23 | Trous des boules moins profonds, allongés sur un tir (#77). |
 | 2026-12-23 | Tête-à-tête à 3 boules chacun, et partie courte en 7 points (#64). |
+| 2026-12-23 | Tir de précision à jouer seul : 5 ateliers, 20 tirs sur 100 points, record gardé sur l'appareil (#63). |

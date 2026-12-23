@@ -1,0 +1,323 @@
+/* Solo precision shooting. The base styles are in board.css. */
+.btn.red {
+  background: linear-gradient(#f2663a, #cf3f14);
+  color: #fff7dc;
+  text-shadow: 0 2px #7d2208;
+  --edge: #9c2c0a;
+}
+.tirsetup {
+  display: grid;
+  gap: 14px;
+  text-align: center;
+}
+/* The button stays in sight on a short screen. */
+.tirsetup > .btn {
+  position: sticky;
+  bottom: 0;
+}
+.stations {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.stations li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 5px;
+}
+.stations small {
+  font-weight: 800;
+  font-size: 0.8rem;
+  line-height: 1.15;
+}
+.plan {
+  width: min(100%, 74px);
+}
+.plan .edge {
+  fill: #e2b67c;
+  stroke: white;
+  stroke-width: 5;
+}
+.plan .k1 {
+  fill: #e6ecf2;
+}
+.plan .k2 {
+  fill: #2b3040;
+}
+.plan .k3 {
+  fill: #e8401a;
+}
+.plan .target {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.tip.tirnote {
+  align-items: center;
+  padding-right: 13px;
+}
+.tip.tirnote .plan {
+  flex: none;
+  width: 52px;
+  fill: none;
+}
+.scale {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.scale li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.scale b {
+  flex: none;
+  width: 1.7em;
+  text-align: center;
+  font: 400 1.3rem/1.3 var(--display);
+}
+.tirscore {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 7px 18px 9px;
+  color: white;
+  background: var(--ink);
+  border: var(--line);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  font: 900 0.86rem/1.1 var(--font);
+}
+.tirscore strong {
+  font: 400 2.55rem/1 var(--display);
+  color: var(--sun);
+}
+.tirscore strong small {
+  font-size: 1.05rem;
+  color: white;
+}
+.tirscore > div {
+  display: grid;
+  gap: 5px;
+}
+.tirscore .best {
+  justify-items: center;
+  padding-left: 14px;
+  border-left: 2px solid #fff4;
+}
+.best b {
+  font: 400 1.35rem/1 var(--display);
+}
+.marks {
+  display: flex;
+  gap: 4px;
+}
+.marks i {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  font: 400 0.95rem/1 var(--display);
+  box-shadow: inset 0 0 0 1.5px #fff8;
+}
+/* Points of a shot: gold, cream, outlined, then plain. */
+.marks .p5,
+.sheet .p5,
+.tirshot .p5 {
+  color: var(--ink);
+  background: var(--sun);
+}
+.marks .p3,
+.marks .p1,
+.tirshot .p3,
+.tirshot .p1 {
+  color: var(--ink);
+  background: #fff3d4;
+}
+.marks .p0 {
+  opacity: 0.65;
+}
+.board .tirbar,
+.board.finale .tirbar {
+  z-index: 1;
+  top: max(100px, calc(env(safe-area-inset-top) + 82px));
+}
+.tirbar .player b {
+  max-width: none;
+}
+.tirbar .activeinfo {
+  display: block;
+  padding-inline: 6px 12px;
+}
+.tirshot {
+  position: absolute;
+  z-index: 10;
+  left: 50%;
+  bottom: max(4.4vh, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(94%, 600px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  color: var(--ink);
+  background: var(--w);
+  border: var(--line);
+  border-radius: 26px;
+  box-shadow: 0 5px 0 var(--ink);
+}
+.tirshot strong {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  font: 400 2.2rem/1 var(--display);
+}
+.tirshot div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.tirshot div b {
+  font: 400 1.6rem/1 var(--display);
+}
+.tirshot div span {
+  font-weight: 800;
+  line-height: 1.2;
+}
+.tirshot .btn {
+  width: auto;
+  flex: none;
+}
+.sheet {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-weight: 800;
+}
+.sheet th {
+  font: 850 0.82rem/1.15 var(--font);
+}
+.sheet tbody th {
+  text-align: left;
+}
+.sheet td {
+  width: 13%;
+  padding: 5px 0;
+  text-align: center;
+  border-radius: 8px;
+  background: #0000000d;
+  font: 400 1.1rem/1.1 var(--display);
+}
+.sheet .sum {
+  background: none;
+}
+.panel.small .tirtotal {
+  font: 400 4.2rem/1 var(--display);
+}
+.tirtotal small {
+  font-size: 1.6rem;
+}
+@media (max-width: 705px) {
+  .board .tirbar,
+  .board.finale .tirbar {
+    top: max(80px, calc(env(safe-area-inset-top) + 72px));
+  }
+  .tirscore {
+    gap: 11px;
+    padding: 6px 12px;
+    border-radius: 17px;
+    border-width: 2px;
+    box-shadow: 0 2px var(--ink);
+    font-size: 0.78rem;
+  }
+  .tirscore strong {
+    font-size: 1.92rem;
+  }
+  .tirscore strong small {
+    font-size: 0.9rem;
+  }
+  .tirscore .best {
+    padding-left: 10px;
+  }
+  .marks i {
+    width: 20px;
+    height: 20px;
+    font-size: 0.85rem;
+  }
+  .tirshot {
+    flex-wrap: wrap;
+    gap: 9px 12px;
+    padding: 11px 12px 13px;
+    border-radius: 22px;
+    bottom: max(19px, env(safe-area-inset-bottom));
+  }
+  .tirshot strong {
+    width: 50px;
+    height: 50px;
+    font-size: 1.8rem;
+  }
+  .tirshot div b {
+    font-size: 1.35rem;
+  }
+  .tirshot .btn {
+    width: 100%;
+    min-height: 48px;
+  }
+  .board .tip.tirnote {
+    top: max(128px, calc(env(safe-area-inset-top) + 120px));
+    max-width: 300px;
+  }
+  .stations small {
+    font-size: 0.7rem;
+  }
+}
+@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .tirscore {
+    transform: scale(0.8);
+    transform-origin: top center;
+  }
+  .board .tirbar,
+  .board.finale .tirbar {
+    left: max(10px, env(safe-area-inset-left));
+    top: 12px;
+    transform: none;
+  }
+  .board .tip.tirnote {
+    top: 62px;
+  }
+  .board .tirbar .activeinfo {
+    display: block !important;
+    padding-inline: 4px 10px;
+  }
+  .board .tirbar .player b {
+    max-width: none;
+  }
+  .tirshot {
+    bottom: max(9px, env(safe-area-inset-bottom));
+    padding: 6px 12px 8px;
+    border-radius: 19px;
+  }
+  .tirshot strong {
+    width: 42px;
+    height: 42px;
+    font-size: 1.5rem;
+  }
+  .tirshot div b {
+    font-size: 1.2rem;
+  }
+}

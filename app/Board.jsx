@@ -64,6 +64,8 @@ import { fx, hush, quiet, setPlace, speak } from "../lib/sound.mjs";
 import { createCommentator, momentsOf } from "../lib/commentary.mjs";
 import { calls } from "../lib/calls.mjs";
 import { tipFor, resultTip } from "../lib/tips.mjs";
+import { distances, tirWindow } from "../lib/tir.mjs";
+import { TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
 import { UpdateButton } from "./Update";
 
 function PortScore({ g, mine }) {
@@ -311,6 +313,8 @@ export default function Board({
   toggleTips,
 }) {
   const { game: g, me, local } = room,
+    // Solo precision shooting. See lib/tir.mjs.
+    tir = g.tir,
     // The finale has its own score, banner and sounds.
     finale = g.map === "finale",
     turn = g.turn,
@@ -359,8 +363,13 @@ export default function Board({
     lining = charging !== "force",
     length = dist(aiming);
   const zones = useMemo(
-    () => (shooting ? shotWindow(kit, length) : pointWindow(kit, aiming.style, length)),
-    [shooting, kit, aiming.style, length],
+    () =>
+      tir
+        ? tirWindow(tir.shot)
+        : shooting
+          ? shotWindow(kit, length)
+          : pointWindow(kit, aiming.style, length),
+    [tir?.shot, shooting, kit, aiming.style, length],
   );
   // Green zone of the gauge, narrower out of one's role. For a shot it is the real range that
   // drives the target away.
@@ -407,7 +416,7 @@ export default function Board({
     setCharging(step);
   }
   function setType(i) {
-    if (charging || !may) return;
+    if (charging || !may || tir) return;
     const shoot = i === 2;
     if (shoot && !target) return;
     // The team changes its mind, and someone else steps into the circle.
@@ -464,14 +473,15 @@ export default function Board({
     if (g.seq !== prev.seq) {
       setZoom(false);
       setPanel("");
-      setHint(g.round === 1 && g.phase === "play" && g.balls.length === 1);
+      setHint(!g.tir && g.round === 1 && g.phase === "play" && g.balls.length === 1);
     }
     if (prev.turn !== g.turn) setPanel("");
     lastGame.current = g;
   }, [g]);
   // Names a notable throw once the boules have stopped, even if the next one starts meanwhile.
   useEffect(() => {
-    if (!loaded || anim || !g.last || announced.current === g.last.id) return;
+    // A precision shot has its own banner, with its points.
+    if (!loaded || anim || !g.last || tir || announced.current === g.last.id) return;
     const { id, call, actor } = g.last;
     const t = setTimeout(() => {
       announced.current = id;
@@ -503,7 +513,7 @@ export default function Board({
   useEffect(() => quiet, []);
   // One beginner tip per turn, each once per game. Computers play too fast to leave time to read.
   useEffect(() => {
-    if (!tips || !loaded || !active || player.bot || tip?.seq === g.seq) return;
+    if (!tips || tir || !loaded || !active || player.bot || tip?.seq === g.seq) return;
     const t = setTimeout(() => {
       const next = tipFor(g, { playing: canPlay, seen: tipsSeen.current });
       if (next) tipsSeen.current.add(next.id);
@@ -525,8 +535,17 @@ export default function Board({
     hush(!!charging || anim);
   }, [charging, anim]);
   useEffect(() => {
-    if (stopped) fx(g.phase === "won" ? "win" : "score");
-  }, [stopped]);
+    if (!stopped) return;
+    if (g.phase === "won") fx("win");
+    else if (!tir || g.result.points) fx("score");
+  }, [stopped, stage === "won"]);
+  // Twenty shots in a row: the next one comes by itself, unless a window is open.
+  const tirDone = tir && stopped && stage === "end";
+  useEffect(() => {
+    if (!tirDone || blocked || panel) return;
+    const t = setTimeout(() => send({ action: "next" }), 3400);
+    return () => clearTimeout(t);
+  }, [tirDone, blocked, panel]);
   useEffect(() => {
     if (local || !isLive(g)) return;
     const tick = () =>
@@ -617,7 +636,7 @@ export default function Board({
     if (!drag.current.moved && may && !charging) {
       const pick = court.current.pick(e.clientX, e.clientY);
       if (pick) {
-        let near = rank
+        let near = (tir ? [target] : rank)
           .slice()
           .sort((a, b) => dist(pick, a) - dist(pick, b))[0];
         if (
@@ -640,6 +659,11 @@ export default function Board({
       if (e.key === "Escape") {
         if (charging) releaseGate();
         else setPanel("menu");
+        return;
+      }
+      if (tirDone && e.code === "Space") {
+        e.preventDefault();
+        if (!e.repeat) send({ action: "next" });
         return;
       }
       if (e.key.toLowerCase() === "z" && active) {
@@ -733,7 +757,7 @@ export default function Board({
       />
       <div className="matchbar">
         <img className="mini" src="/logo.webp" alt="Pastaga Club" />
-        {finale ? <FinaleScore g={g} mine={mine} /> : <PortScore g={g} mine={mine} />}
+        {tir ? <TirScore g={g} anim={anim} /> : finale ? <FinaleScore g={g} mine={mine} /> : <PortScore g={g} mine={mine} />}
         <div className="toolset">
           <button
             className="round aud"
@@ -764,7 +788,10 @@ export default function Board({
           )}
         </div>
       )}
-      {!stopped && (
+      {tir && stage !== "won" && (
+        <TirBar g={g} disabled={!!charging} open={() => setPanel("turn")} />
+      )}
+      {!stopped && !tir && (
         <div className={"turnbar t" + (actor % 2)}>
           <button
             className="player"
@@ -847,7 +874,10 @@ export default function Board({
           <span className="pluspt">+{p.n}</span>
         </button>
       )}
-      {tips && active && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
+      {tir && canPlay && !charging && !zoom && tir.shot % distances.length === 0 && (
+        <TirNote shot={tir.shot} />
+      )}
+      {tips && !tir && active && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
         <aside className="tip" aria-live="polite">
           <Lightbulb size={20} />
           <div>
@@ -918,7 +948,7 @@ export default function Board({
               {stage === "jack" && <small>6 à 10 m</small>}
             </span>
           </div>
-          {target && (
+          {target && !tir && (
             <div className="call" role="group" aria-label="On pointe ou on tire ?">
               {[false, true].map((shoot) => (
                 <button
@@ -940,8 +970,8 @@ export default function Board({
           {stage === "jack" ? (
             control
           ) : (
-            <div className="console">
-              <div className="styles">
+            <div className={"console" + (tir ? " single" : "")}>
+              {!tir && <div className="styles">
                 {(shooting ? [2] : [0, 1]).map((i) => [types[i], i]).map(([s, i]) => (
                   <button
                     disabled={charging}
@@ -955,7 +985,7 @@ export default function Board({
                     {s}
                   </button>
                 ))}
-              </div>
+              </div>}
               <div className="power">
                 <div className="meterlabel">
                   <span>
@@ -980,7 +1010,13 @@ export default function Board({
           )}
         </div>
       )}
-      {stopped && finale && stage !== "won" && (
+      {tirDone && <TirShot g={g} next={() => send({ action: "next" })} />}
+      {tir && stage === "won" && (
+        <TirEnd g={g} again={() => send({ action: "again" })} exit={() => open("exit")}>
+          {update && <UpdateButton playing />}
+        </TirEnd>
+      )}
+      {stopped && !tir && finale && stage !== "won" && (
         <Interlude
           g={g}
           mine={mine}
@@ -991,7 +1027,7 @@ export default function Board({
           exit={() => open("exit")}
         />
       )}
-      {stopped && (!finale || stage === "won") && (
+      {stopped && !tir && (!finale || stage === "won") && (
         <div className="veil resultveil">
           <div className="panel small">
             <div className="eyebrow">
@@ -1077,7 +1113,8 @@ export default function Board({
         </div>
       )}
       {panel === "measure" && <Measure g={g} close={() => setPanel("")} />}
-      {panel === "turn" && (
+      {panel === "turn" && tir && <TirSheet g={g} close={() => setPanel("")} />}
+      {panel === "turn" && !tir && (
         <LineupPopup
           g={g}
           shoot={aiming.style === 2}
@@ -1094,10 +1131,10 @@ export default function Board({
               <X />
             </button>
             <div className="eyebrow">
-              {local ? "Même écran" : "Salon " + room.code}
+              {tir ? "En solo" : local ? "Même écran" : "Salon " + room.code}
             </div>
             <h2>
-              {formats[g.size].name} en {goalOf(g.goal)}
+              {tir ? "Tir de précision" : `${formats[g.size].name} en ${goalOf(g.goal)}`}
             </h2>
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre
@@ -1122,10 +1159,12 @@ export default function Board({
                 {comments ? "Couper le commentateur" : "Activer le commentateur"}
               </button>
             )}
-            <button className="link" onClick={switchTips}>
-              <Lightbulb />
-              {tips ? "Couper les astuces" : "Activer les astuces"}
-            </button>
+            {!tir && (
+              <button className="link" onClick={switchTips}>
+                <Lightbulb />
+                {tips ? "Couper les astuces" : "Activer les astuces"}
+              </button>
+            )}
             {expand && (
               <button className="link" onClick={expand}>
                 {full ? <Minimize /> : <Maximize />}
@@ -1139,7 +1178,7 @@ export default function Board({
                 open("exit");
               }}
             >
-              <LogOut /> Quitter la partie
+              <LogOut /> {tir ? "Quitter l’épreuve" : "Quitter la partie"}
             </button>
           </div>
         </div>

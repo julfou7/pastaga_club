@@ -33,6 +33,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Au tir, le vert montre la marge réelle pour chasser la boule visée. Plus elle est loin, plus la ligne doit être précise. Le vert dépend aussi du rôle : le tireur est à l’aise au tir, le pointeur au point, le milieu se débrouille partout.
 - Avant la partie, choisis le format (1, 2 ou 3 joueurs par équipe) et le score à atteindre : 13 points, ou 7 pour faire court. En tête-à-tête, chacun pointe et tire avec les mêmes boules.
 - Choisis ton rôle avant la partie : pointeur ou tireur en doublette, avec un milieu en triplette. Avant chaque boule, choisis **On pointe** ou **On tire** : on pointe dans l’ordre pointeur, milieu, tireur, et on tire dans l’ordre inverse. Touche le nom du lanceur pour revoir cet ordre.
+- Seul, essaie le **Tir de précision** depuis l’accueil : 5 ateliers à 6, 7, 8 et 9 m, 20 tirs sur 100 points. Ton record reste sur l’appareil.
 - Tu débutes ? Laisse cochée la case **Astuces pour débutants** avant la partie : les règles s’expliquent au fil du jeu. Le menu permet de les couper ou de les remettre.
 - Sur téléphone, le jeu propose de s’installer sur l’écran d’accueil pour jouer en plein écran. Sur ordinateur, le plein écran est dans l’en-tête de l’accueil et dans le menu de la partie.
 - Quand une nouvelle version est en ligne, un bouton **Nouvelle version, recharger** apparaît à l’accueil, avant la partie et dans son menu, signalé par un point jaune. La partie en cours reprend après le rechargement.
@@ -49,6 +50,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [app/Update.jsx](app/Update.jsx) | Bouton « Nouvelle version, recharger » (détection dans [lib/update.mjs](lib/update.mjs), numéro de version dans [scripts/version.mjs](scripts/version.mjs)) |
 | [app/Board.jsx](app/Board.jsx) | Commandes, chronomètre, jauge et score |
 | [lib/game.mjs](lib/game.mjs) | Tours, points, mènes et joueurs virtuels |
+| [lib/tir.mjs](lib/tir.mjs) | Tir de précision : ateliers et barème, écrans dans [app/Tir.jsx](app/Tir.jsx) |
 | [lib/calls.mjs](lib/calls.mjs) | Nom des beaux coups : carreau, palet, biberon… |
 | [lib/tag.mjs](lib/tag.mjs) | Place de l’étiquette « Le point » autour de la meilleure boule |
 | [lib/physics.mjs](lib/physics.mjs) | Trajectoires, masses, rebonds, impacts et réglages de difficulté (`tuning`) |

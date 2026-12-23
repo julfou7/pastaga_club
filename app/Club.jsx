@@ -57,6 +57,8 @@ import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
 import Board from "./Board";
+import { startTir, total } from "../lib/tir.mjs";
+import { TirRules, TirSetup } from "./Tir";
 const names = ["Marcel", "Fanette", "Jeannot", "Magali", "Loulou", "Mireille"];
 const titles = ["Pointeur", "Milieu", "Tireur"];
 const prefs = (key, fallback) => {
@@ -394,6 +396,10 @@ function Instructions({ g, close }) {
         </div>
       </div>
       <p className="note">
+        Seul ? Le <b>tir de précision</b>, à l’accueil, se joue en 20 tirs sur
+        100 points, avec le geste du tireur.
+      </p>
+      <p className="note">
         En ligne, après une minute, l’ordi joue le coup. En local, prends le
         temps de finir ta sieste. Les modèles Obut sont simulés pour le jeu.
       </p>
@@ -468,7 +474,8 @@ export default function Club() {
     [map, setMap] = useState("port"),
     [goal, setGoal] = useState(goals[0]),
     [user, setUser] = useState({ name: "", kit: 0 }),
-    [code, setCode] = useState("");
+    [code, setCode] = useState(""),
+    [record, setRecord] = useState(0);
   const [room, setRoom] = useState(null),
     [busy, setBusy] = useState(false),
     [notice, noticeSet] = useState(""),
@@ -513,6 +520,7 @@ export default function Club() {
     setUser(prefs("user", { name: "", kit: 0 }));
     setMap(mapOf(prefs("map", "port")));
     setGoal(goalOf(prefs("goal")));
+    setRecord(Number(prefs("tir", 0)) || 0);
     const invite = new URL(location.href).searchParams
       .get("salon")
       ?.toUpperCase()
@@ -621,6 +629,11 @@ export default function Club() {
     commit({ local: true, game: fresh, me: -1, version: 1 });
     setDialog(null);
   }
+  function playTir() {
+    const name = user.name.trim() || names[0];
+    commit({ local: true, game: startTir(name, map, record), me: -1, version: 1 });
+    setDialog(null);
+  }
   async function connect(e) {
     e.preventDefault();
     if (lock.current) return;
@@ -697,6 +710,11 @@ export default function Club() {
           op,
           ["start", "again"].includes(op.action) ? g.host : g.turn,
         );
+        // The record of precision shooting stays on this device.
+        if (game.tir && game.phase === "won" && total(game) > record) {
+          setRecord(total(game));
+          save("tir", total(game));
+        }
         commit({
           ...prev,
           game,
@@ -909,6 +927,10 @@ export default function Club() {
             <button className="btn blue" onClick={() => localSetup(size)}>
               <Gamepad2 />
               Jouer en local
+            </button>
+            <button className="btn red" onClick={() => open("tir")}>
+              <Target />
+              Tir de précision
             </button>
           </div>
         </main>
@@ -1149,18 +1171,34 @@ export default function Club() {
           </button>
         </Panel>
       )}
-      {dialog === "rules" && <Instructions g={g} close={() => open(null)} />}
+      {dialog === "tir" && (
+        <Panel title="Tir de précision" kicker="Épreuve en solo" close={() => open(null)}>
+          <TirSetup record={record} play={playTir}>
+            <MapChoice map={map} change={chooseMap} />
+          </TirSetup>
+        </Panel>
+      )}
+      {dialog === "rules" && g?.tir && (
+        <Panel title="Le tir de précision" kicker="Règle du jeu" close={() => open(null)}>
+          <TirRules close={() => open(null)} />
+        </Panel>
+      )}
+      {dialog === "rules" && !g?.tir && <Instructions g={g} close={() => open(null)} />}
       {dialog === "exit" && (
         <Panel title="Tu files déjà ?" small close={() => open(null)}>
           <p>
-            {local
+            {g?.tir
+              ? g.phase === "won"
+                ? "Ton record est gardé sur cet appareil."
+                : "Si tu quittes, cette série sera perdue. Ton record reste."
+              : local
               ? "Si tu quittes, cette partie sera perdue."
               : live
                 ? "L’ordi reprendra ta place si tes amis restent."
                 : "Ta place dans le salon sera libérée."}
           </p>
           <button className="btn gold" onClick={exitRoom}>
-            Quitter la partie
+            {g?.tir ? "Quitter l’épreuve" : "Quitter la partie"}
           </button>
           <button className="link" onClick={() => open(null)}>
             Rester

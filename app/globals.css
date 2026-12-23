@@ -1,5 +1,6 @@
 @import "./board.css";
 @import "./finale.css";
+@import "./tir.css";
 :root {
   --ink: #071c43;
   --deep: #061737;
@@ -1080,15 +1081,15 @@ form .options + .options {
 }
 @media (max-height: 530px) and (min-aspect-ratio: 4/5) {
   .landing {
-    padding-top: 6vh;
-    gap: 3vh;
+    padding-top: 3vh;
+    gap: 2vh;
   }
   .logo {
-    width: min(38vw, 69vh);
+    width: min(38vw, 60vh);
   }
   .menu {
     width: min(36vw, 57vh);
-    gap: 2.8vh;
+    gap: 2.2vh;
   }
   .installcard {
     left: auto;
