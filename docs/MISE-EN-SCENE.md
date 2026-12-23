@@ -1,6 +1,6 @@
 # Spec de mise en scène
 
-La map « La finale » se regarde comme une finale filmée pour la télévision. Ce document dit ce que la référence montre, puis ce que le jeu en fait. Rien de ce qui suit ne s'applique au Vieux-Port, qui garde son décor, sa caméra, son affichage et ses bruits, sans public (décision de Julian, 23 décembre 2026). Les règles restent dans [GAMEPLAY.md](GAMEPLAY.md).
+La map « La finale » se regarde comme une finale filmée pour la télévision. Ce document dit ce que la référence montre, puis ce que le jeu en fait. Le Vieux-Port accueille aussi des spectateurs. Il conserve son décor de jour, sa caméra, son affichage et ses bruits. Les règles restent dans [GAMEPLAY.md](GAMEPLAY.md).
 
 ## La référence
 
@@ -54,9 +54,20 @@ La map « La finale » se regarde comme une finale filmée pour la télévision.
 
 ## Public
 
-- 16 personnes différentes, hommes et femmes, de 20 à 70 ans, en tenue d'été. Jamais deux fois la même à côté d'elle-même.
-- Au repos, elles regardent le terrain. Un carreau les fait lever les bras ou applaudir, une boule qui prend le point fait applaudir une partie du public. Si l'appareil demande de réduire les animations, elles changent de pose sans sauter.
-- Ce sont des images calculées à l'avance depuis des modèles 3D, sous cinq angles et en deux poses : `public/finale/assis.webp` et `public/finale/ovation.webp`. `lib/crowd.js` choisit l'angle selon la caméra et dessine toute la foule en une seule fois, pour rester léger sur téléphone.
+### Les tontons du club
+
+![Les tontons en bob et sabots, aperçu des modèles 3D hors du terrain](tontons.jpg)
+
+- Au Vieux-Port, douze habitués se partagent les bancs, les abords des parasols et le fond de piste. Pour la finale, six s’installent au premier rang et quatre se tiennent derrière les barrières, de part et d’autre de la coupe et du tableau de score.
+- Entre les lancers, chacun respire, se tourne vers ses voisins, salue ou boit une gorgée. Sur un carreau, ils lèvent le bras et trinquent. Pour un point, ils acquiescent et soulèvent leur chope. Sur un raté, ils se prennent la tête.
+- Les personnages de `lib/supporters.js` sont créés en 3D pour le jeu. Les trois formes de base sont réutilisées pour tout le groupe. Chaque terrain indique les places en mètres, l’orientation en radians et la hauteur des bancs. Sans WebGL, des silhouettes simplifiées reprennent les gestes.
+- Le temps écoulé détermine les poses. En mode de réduction des animations, elles restent fixes entre les coups et pendant chaque réaction. Le zoom suspend les mouvements de repos. Les réactions sonores du public restent propres à la finale.
+
+### Les gradins de la finale
+
+- Seize personnes différentes, hommes et femmes, de 20 à 70 ans, en tenue d'été. Jamais deux fois la même à côté d'elle-même.
+- Au repos, les bustes bougent à des rythmes différents. Un carreau fait lever les bras ou applaudir, une boule qui prend le point fait applaudir une partie du public. Les spectateurs se tassent sur leur banc après un raté.
+- Les images sont calculées à l'avance depuis des modèles 3D, sous cinq angles et en deux poses (`public/finale/assis.webp` et `public/finale/ovation.webp`). `lib/crowd.js` choisit l'angle selon la caméra et dessine ces gradins en une seule fois.
 - Les modèles, vêtements, cheveux et peaux viennent de [MakeHuman](https://static.makehumancommunity.org/oldsite/faq/what_changed_regarding_the_license_in_2020.html), en licence CC0. N'ajoute que des éléments dont la licence est vérifiée.
 
 ## Caméras
