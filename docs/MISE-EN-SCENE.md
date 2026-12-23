@@ -1,6 +1,6 @@
 # Spec de mise en scène
 
-La map « La finale » se regarde comme une finale filmée pour la télévision. Ce document dit ce que la référence montre, puis ce que le jeu en fait. Le Vieux-Port accueille aussi des spectateurs. Il conserve son décor de jour, sa caméra, son affichage et ses bruits. Les règles restent dans [GAMEPLAY.md](GAMEPLAY.md).
+La map « La finale » se regarde comme une finale filmée pour la télévision. Ce document dit ce que la référence montre, puis ce que le jeu en fait. Le Vieux-Port accueille aussi des spectateurs. Il conserve son décor de jour, sa caméra, son affichage et son ambiance. Les règles restent dans [GAMEPLAY.md](GAMEPLAY.md).
 
 ## La référence
 
@@ -105,7 +105,7 @@ Le son de la référence n'a pas pu être écouté. L'ambiance suit les demandes
 | Beau coup (carreau, palet, biberon, bec…) | Clameur et applaudissements |
 | Boule qui prend le point | Quelques applaudissements |
 | Coup manqué (trou, nari, boule nulle…) | « Oh » de la foule |
-| Carreau | Deux chocs réels superposés et un grave, au moment du ralenti |
+| Carreau | Un claquement à part, au moment du ralenti, pendant que la foule se tait ([détail](GAMEPLAY.md#bruits-et-aspect-des-boules)) |
 | Fin de mène, victoire | Applaudissements, puis ovation |
 
 La réaction à chaque coup est dans `moodFor` (`lib/calls.mjs`).

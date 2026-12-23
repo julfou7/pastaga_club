@@ -83,8 +83,7 @@ test("Le tour suivant attend la fin du ralenti", () => {
   const extra = (map) =>
     durationFor({ map, last: { ...last, call: "carreau" } }) - durationFor({ map, last });
   assert.equal(extra("finale"), slowExtra);
-  // The Vieux-Port has no slow motion.
-  assert.equal(extra("port"), 0);
+  assert.equal(extra("port"), slowExtra);
   assert.equal(durationFor({ last: null }), 0);
 });
 

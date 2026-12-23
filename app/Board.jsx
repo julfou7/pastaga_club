@@ -54,7 +54,7 @@ import {
   kits,
   types,
 } from "../lib/physics.mjs";
-import { fx, crowd, hush } from "../lib/sound.mjs";
+import { fx, hush, setPlace } from "../lib/sound.mjs";
 import { calls } from "../lib/calls.mjs";
 import { UpdateButton } from "./Update";
 
@@ -469,8 +469,8 @@ export default function Board({
   }, [shout]);
   useEffect(() => {
     if (!finale) return;
-    crowd(true);
-    return () => crowd(false);
+    setPlace("finale");
+    return () => setPlace("port");
   }, [finale]);
   useEffect(() => {
     hush(!!charging || anim);

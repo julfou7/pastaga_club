@@ -152,18 +152,36 @@ Les bruits du jeu et l'aspect des boules suivent de vrais modèles. Ils ne chang
 
 **Bruits**
 
-Les bruits de boules sont de vrais enregistrements (`public/sons`), pas des sons fabriqués.
+Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fabriqués. Boutons, points marqués et ambiance compris.
 
-| Bruit | Enregistrement |
-| --- | --- |
-| Boule contre boule, et boules en main | Quatre chocs de la partie [Pétanque, 7 rue Guynemer, Paris](https://archive.org/details/aporee_62256_71654), par thomasmartinnutt |
-| Boule qui tombe au sol | Trois chutes de la même partie. Une portée tombe lourd et sourd, une boule pointée se pose plus légèrement |
-| Boule contre but | Une boule sur un madrier de bois, [Boulogne-sur-Mer](https://archive.org/details/aporee_67001_77525), par Jean-François Cavro. Joué plus aigu, car le but est plus petit : c'est une approximation |
+| Bruit | Quand | Prises |
+| --- | --- | --- |
+| Choc (`choc`) | Boule contre boule, boules en main | Cinq chocs de Paris, avec le poids d'une chute de Royan |
+| Carreau (`carreau`) | La boule prend la place de l'autre | Deux chocs de Paris et un de Royan au même instant, une chute de Royan jouée plus grave, une pierre de BigSoundBank dans le grave |
+| Portée (`…-portee`) | Une boule tombe de haut, ou un tir tombe à terre | Chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle |
+| Pointage (`…-pointage`) | Une boule se pose bas, rebondit ou retombe après un choc | Chutes légères de Paris, puis la boule qui frotte le sol |
+| But, boutons, point marqué (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
+| Fond du Vieux-Port (`cigales`) | En boucle de 36 s, plus bas pendant un lancer | Cigales aux Docks de Marseille |
 
-- Les deux prises sont indiquées comme appartenant au domaine public par leur auteur sur Radio Aporee.
-- Un choc lent est moins fort et plus sourd qu'un choc rapide. Les sons ont été coupés et mis à niveau, rien n'y a été ajouté.
+**Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port, stabilisé dans la finale. Le gravier vient de pas sur des graviers, le stabilisé de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
+
+**Sources**
+
+| Prise | Auteur | Licence | Instants utilisés |
+| --- | --- | --- | --- |
+| [Pétanque, 7 rue Guynemer, Paris](https://archive.org/details/aporee_62256_71654) | thomasmartinnutt | Domaine public | Chocs 6:21,2, 6:57,6, 5:25,4, 5:09,0, 0:21,3 ; chutes 6:22,4, 3:08,7, 7:13,2 |
+| [Partie de pétanque à Royan](https://freesound.org/people/felix.blume/sounds/135861/) | felix.blume | CC0 | Chutes 0:48,9, 0:28,9, 1:53,0 ; choc 1:34,1 |
+| [Boulogne-sur-Mer](https://archive.org/details/aporee_67001_77525) | Jean-François Cavro | Domaine public | 5:35,4 |
+| [Cigales, Docks de Marseille](https://archive.org/details/aporee_73055_85286) | Jean-François Cavro | Domaine public | 4:22 à 4:59 |
+| BigSoundBank : [chute de pierres](https://bigsoundbank.com/fall-of-stone-s1022.html), [pas sur graviers](https://bigsoundbank.com/footsteps-on-gravels-2-s1117.html), [pelle](https://bigsoundbank.com/sound-1305-dig-with-a-shovel.html) | Joseph Sardin | CC0 | |
+
+- Les prises ont été débarrassées du bruit de fond, accordées entre elles (timbre et niveau) et superposées.
+- Tous les sons passent par le même écho léger de plein air, plus marqué dans la finale, et par un limiteur. C'est ce qui les place au même endroit.
+- Un choc lent est moins fort et plus sourd qu'un choc rapide.
+- **Un choc est sec et plein, il ne tinte pas** : 9/10 de son énergie passe dans les 15 premières millisecondes. Une version avec un tintement ajouté sonnait « casserole » (Julian, 23 décembre 2026). La vraie boule résonne vers 18 kHz, presque hors de portée de l'oreille.
+- N'ajoute pas de gravier fabriqué, il sonnait faux. Le frottement de la boule qui roule reste très discret.
+- **Image du carreau, sur les deux maps** : ralenti bref, éclair, anneau au sol et étincelles en moins d'une demi-seconde, légère secousse de la caméra, ambiance qui se tait et vibration du téléphone s'il le permet. Pas de secousse ni d'étincelles si les animations sont réduites.
 - La foule et ses réactions sont décrites dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#son).
-- **Rouler ne fait pas de bruit** : dans ces prises, on n'entend pas les boules rouler. N'ajoute pas de gravier fabriqué, il sonnait faux.
 - Une boule lancée tourne vers l'arrière jusqu'au sol, puis roule. Cet effet est seulement visuel.
 
 ## Ordis
@@ -206,9 +224,9 @@ Les bruits de boules sont de vrais enregistrements (`public/sons`), pas des sons
 | Beaux coups : noms et seuils | `lib/calls.mjs` |
 | Place de l'étiquette « Le point » | `lib/tag.mjs` |
 | **Difficulté** : vitesse des jauges, écarts entre rôles, longueur du guide, erreurs de lancer, effet d'un tir raté, tir des ordis | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
-| Maps au choix : noms et map par défaut | `lib/maps.mjs` |
+| Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Bruits et foule | `lib/sound.mjs`, enregistrements dans `public/sons` |
-| Caméras et ralenti de la finale | `lib/cameras.mjs` |
+| Caméras de la finale, ralenti du carreau | `lib/cameras.mjs` |
 | Décor de la finale, tribunes, marques parodiques | `lib/arena.js`, public dans `lib/crowd.js` |
 | Décor du Vieux-Port | `lib/port.js` |
 | Aspect des boules | `skin` dans `lib/court.js` |
@@ -253,3 +271,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Tirs plus puissants : la boule tirée recule plus, un trou sort du terrain (#53). |
 | 2026-12-23 | Les boules avancent à chaque image sur un écran 120 Hz, sans changer la vitesse ni le résultat (#55). |
 | 2026-12-23 | Boules nettes à toute distance, anneau d'équipe peint au sol (#57). |
+| 2026-12-23 | Bruits refaits et accordés entre eux, différents selon le sol et le lancer. Carreau marqué par le son et l'image sur les deux maps. Vraies cigales au Vieux-Port (#25). |

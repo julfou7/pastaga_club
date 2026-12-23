@@ -1,3 +1,5 @@
+import { grounds } from "../lib/sound.mjs";
+import { maps } from "../lib/maps.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -14,10 +16,15 @@ test("Les boules et le but respectent le règlement de la FIPJP", () => {
 
 test("Chaque bruit du jeu a son enregistrement", () => {
   const code = readFileSync(new URL("../lib/sound.mjs", import.meta.url), "utf8");
-  const names = code.match(/"[a-z]+(-[a-z\d]+)?\.(wav|mp3)"/g).map((n) => n.slice(1, -1));
-  assert.equal(names.length, 13);
+  const names = code.match(/"[a-z]+(-[a-z\d]+)*\.(wav|mp3)"/g).map((n) => n.slice(1, -1));
+  assert.equal(names.length, 25);
   for (const name of names)
     assert.ok(existsSync(new URL(`../public/sons/${name}`, import.meta.url)), name);
+});
+
+test("Chaque map a les bruits de son sol, en portée et en pointage", () => {
+  for (const [id, { surface }] of Object.entries(maps))
+    for (const kind of ["lob", "soft"]) assert.ok(grounds[surface]?.[kind].length > 1, `${id} ${kind}`);
 });
 
 test("Chaque contact simulé porte sa vitesse", () => {
