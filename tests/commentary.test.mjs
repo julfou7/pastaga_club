@@ -146,9 +146,9 @@ test("Les ratés ordinaires ne se commentent pas coup sur coup, le même tireur 
   const pick = createCommentator();
   const miss = (id, actor = 0) => play(null, { id, actor, before: [boule(2, 1 - (actor % 2), 0.3)], shot: true, call: "trou" });
   assert.match(pick(miss(3))[0], /^trou-\d/);
-  assert.equal(pick(miss(4)), null);
-  assert.match(pick(miss(9))[0], /^trou-encore-/);
-  assert.match(pick(miss(15, 1))[0], /^trou-\d/);
+  assert.equal(pick(miss(4, 1)), null);
+  assert.match(pick(miss(9))[0], /^(trou-encore|gag-trou)-/);
+  assert.match(pick(miss(15, 2))[0], /^(trou|gag-trou)-\d/);
 });
 
 test("Le premier bouchon lance la partie, pas les suivants", () => {
@@ -163,7 +163,7 @@ test("Le premier bouchon lance la partie, pas les suivants", () => {
 });
 
 test("La marque suit la phrase de la mène, avec ou sans le nom de l'équipe", () => {
-  const after = (g) => createCommentator()(g).at(-1);
+  const after = (g) => createCommentator()(g).find((id) => id.startsWith("score-"));
   for (let high = 1; high <= 12; high++)
     for (let low = 0; low <= 12; low++) {
       if (high === 12 && low === 12) continue;
@@ -318,4 +318,61 @@ test("Un indice est vrai, rare, et réservé aux joueurs", () => {
   assert.equal(hints([zoe, zoe, bot, zoe]).length, 0);
   const pick = createCommentator(), mene = all(Array.from({ length: 30 }, (_, i) => pick({ ...g, players: [zoe, zoe, zoe, zoe], last: { ...g.last, id: 5 + 3 * i } })));
   assert.equal(mene.filter((id) => id.startsWith("indice-")).length, 1);
+});
+
+test("Le pastis se raconte en épisodes, et une remontée ramène Gronk", () => {
+  const pick = createCommentator();
+  const after = (id, score) => {
+    const g = over(1, score);
+    g.last.id = id;
+    return pick(g).at(-1);
+  };
+  assert.match(after(10, [3, 0]), /^score-/);
+  assert.equal(after(20, [5, 0]), "gag-pastis-1");
+  assert.equal(after(30, [6, 0]), "gag-pastis-2");
+  assert.equal(after(40, [6, 4]), "gag-pastis-retour-1");
+  assert.doesNotMatch(after(50, [12, 4]), /pastis/);
+  assert.equal(createCommentator()({ ...over(1, [5, 0]), defi: { n: 1, most: 4 } }).length, 1);
+});
+
+test("La phrase répétée exprès avance dans l'ordre, jamais deux fois la même", () => {
+  const heard = [];
+  for (let seed = 0; seed < 20; seed++) {
+    const pick = createCommentator();
+    const said = all(Array.from({ length: 20 }, (_, i) =>
+      pick({ ...play(null, { id: 3 + 6 * i, shot: true, call: "trou" }), soil: { seed } }),
+    )).filter((id) => id.startsWith("gag-trou"));
+    assert.deepEqual(said, [1, 2, 3, 4].map((n) => `gag-trou-${n}`).slice(0, said.length));
+    heard.push(said.length);
+  }
+  assert.ok(Math.max(...heard) === 4);
+});
+
+test("Gronk se souvient du coup d'avant", () => {
+  const miss = (id) => play(null, { id, shot: true, call: "trou" });
+  const carreau = (id) => play(0.3, { id, shot: true, call: "carreau", before: [target], balls: [] });
+  let pick = createCommentator();
+  pick(miss(3));
+  assert.match(pick(carreau(9))[0], /^suite-rattrape-/);
+  assert.match(pick(miss(15))[0], /^suite-retombe-/);
+  const short = (id, actor) => {
+    const g = play(0, { id, actor, before: [boule(2, 1 - (actor % 2), 0.3)] });
+    g.balls.at(-1).z = 7.5;
+    return g;
+  };
+  pick = createCommentator();
+  assert.match(pick(short(3, 0))[0], /^court-/);
+  assert.match(pick(short(4, 1))[0], /^suite-court-/);
+  // Pas d'enchaînement si un autre lancer est passé entre les deux.
+  assert.match(pick(short(9, 0))[0], /^court-/);
+});
+
+test("La raspaille a ses moqueries, le tir au fer ne les entend pas", () => {
+  const miss = (style) => samples((s) => {
+    const g = { ...play(null, { shot: true, call: "trou" }), ...s };
+    g.last = { ...g.last, aim: { style } };
+    return g;
+  });
+  assert.ok(miss(3).some((id) => id.startsWith("raspe-mal-")));
+  assert.ok(!miss(2).some((id) => id.startsWith("raspe-")));
 });
