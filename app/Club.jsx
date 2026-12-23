@@ -300,6 +300,11 @@ function Instructions({ close }) {
             force. Le vert montre la marge pour chasser la boule : plus elle est
             loin, plus la ligne doit être précise.
           </p>
+          <p>
+            <b>Chacun son geste</b> : au tir, le tireur a le vert le plus large
+            et le pointeur le plus étroit. Au point, c’est l’inverse. Le milieu
+            se débrouille partout.
+          </p>
           <h3>
             <BookOpen />
             La mesure

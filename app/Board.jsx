@@ -47,6 +47,8 @@ import {
   legalAim,
   sweetSpot,
   shotWindow,
+  pointWindow,
+  unease,
   tuning,
   clamp,
   kits,
@@ -201,6 +203,7 @@ function Measure({ g, close }) {
     </div>
   );
 }
+const ease = ["À sa main", "Se débrouille", "Pas son fort"];
 // Needle position from 0 to 1. `charge.step` is "line" then "force" for a shot, "force" otherwise.
 const needleAt = (charge, now) =>
   1 - Math.abs(1 - (((now - charge.start) / charge.sweep) % 2));
@@ -263,10 +266,11 @@ export default function Board({
     () => (shooting ? shotWindow(kit, length) : null),
     [shooting, kit, length],
   );
-  // Green zone of the gauge. For a shot it is the real range that drives the target away.
+  // Green zone of the gauge, narrower out of one's role. For a shot it is the real range that
+  // drives the target away.
   const [lo, hi] = shooting
     ? shotZones[lining ? "line" : "force"]
-    : [ideal - 0.13, ideal + 0.13];
+    : pointWindow(kit, aiming.style, length);
   const zone = {
     left: 50 * (1 + lo) + "%",
     width: 50 * (hi - lo) + "%",
@@ -802,7 +806,7 @@ export default function Board({
                         ? "Vise le vert !"
                         : "Maintiens puis relâche"}
                   </span>
-                  <b>{kits[kit].gram} g</b>
+                  <b>{ease[unease(kit, aiming.style)]}</b>
                 </div>
                 <div className="gauge">
                   <div

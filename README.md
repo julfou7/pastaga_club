@@ -29,7 +29,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Vise au doigt, à la souris ou avec les flèches du clavier. **Z** rapproche la caméra.
 - Lance le cochonnet entre 6 et 10 m. Pour les boules, choisis **Pointer**, **Portée** ou **Tirer**.
 - Maintiens **Lancer** ou la barre d’espace et relâche dans le vert. Tu peux aussi appuyer une première fois pour démarrer la jauge et une deuxième fois pour arrêter le curseur.
-- Le tir se joue en deux temps : une première jauge cale la ligne, une seconde dose la force. Le vert montre la marge réelle pour chasser la boule visée. Plus elle est loin, plus la ligne doit être précise.
+- Le tir se joue en deux temps : une première jauge cale la ligne, une seconde dose la force. Le vert montre la marge réelle pour chasser la boule visée. Plus elle est loin, plus la ligne doit être précise. Le vert dépend aussi du rôle : le tireur est à l’aise au tir, le pointeur au point, le milieu se débrouille partout.
 - Choisis ton rôle avant la partie : pointeur ou tireur en doublette, avec un milieu en triplette. Avant chaque boule, choisis **On pointe** ou **On tire** : on pointe dans l’ordre pointeur, milieu, tireur, et on tire dans l’ordre inverse. Touche le nom du lanceur pour revoir cet ordre.
 - Sur téléphone, le jeu propose de s’installer sur l’écran d’accueil pour jouer en plein écran. Sur ordinateur, le plein écran est dans l’en-tête de l’accueil et dans le menu de la partie.
 - Le mètre affiche les distances qui déterminent les points.

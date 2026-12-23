@@ -4,7 +4,7 @@ import {
   lobby, start, begin, bot, remaining, jack, throwBall,
   automatic, points, adjudicate, perform, assignRoles, lineup, autoplay, myTeam
 } from "../lib/game.mjs";
-import { dist, simulate, sweetSpot, shotWindow, tuning } from "../lib/physics.mjs";
+import { dist, simulate, sweetSpot, shotWindow, pointWindow, guideShare, tuning } from "../lib/physics.mjs";
 
 function match(size = 2) {
   const g = lobby(size);
@@ -141,6 +141,27 @@ test("À 45 ms d'erreur sur chaque jauge, un tir à 8 m reste incertain", () => 
   for (const a of slices) for (const b of slices)
     if (clears(2, 8, a * step, middle + b * step)) hits++;
   assert.ok(hits >= 20 && hits <= 60, `${hits} sur 100`);
+});
+
+test("Chacun son geste : le vert et le guide suivent le rôle, le milieu est entre les deux", () => {
+  const width = ([lo, hi]) => hi - lo;
+  const point = [0, 1, 2].map((k) => width(pointWindow(k, 0, 8)));
+  const line = [0, 1, 2].map((k) => width(shotWindow(k, 8).line));
+  const force = [0, 1, 2].map((k) => width(shotWindow(k, 8).force));
+  const guide = (style) => [0, 1, 2].map((k) => guideShare(k, style));
+  for (const [a, b, c] of [point, line.reverse(), force.reverse(), guide(0), guide(2).reverse()])
+    assert.ok(a > b && b > c, `${a} ${b} ${c}`);
+});
+
+test("Au point, le vert garde la boule à moins de 30 cm de la visée pour tous les rôles", () => {
+  for (const k of [0, 1, 2]) for (const style of [0, 1]) for (const z of [6, 8, 10])
+    for (const error of pointWindow(k, style, z)) {
+      const [ball] = simulate({
+        k, actor: 0, id: 1, before: [], origin: { x: 0, z: 1 },
+        aim: { x: 0, z, style, error },
+      }).end;
+      assert.ok(dist(ball, { x: 0, z }) < 0.3);
+    }
 });
 
 test("Une ligne de tir invalide est refusée", () => {

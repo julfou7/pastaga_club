@@ -76,16 +76,36 @@ Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène e
 - On vise d'abord un point, puis on dose avec une **jauge** : maintenir et relâcher, ou appuyer une fois pour démarrer et une fois pour arrêter. Échap annule.
 - À visée et dosage identiques, le résultat est toujours le même. Il n'y a pas de hasard caché dans le lancer d'un joueur.
 
+### À chacun son geste
+
+Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est moyen partout. La jauge l'écrit : « À sa main », « Se débrouille » ou « Pas son fort ».
+
+| Rôle | Au point : effet d'un écart de jauge | Au tir : effet d'un écart (ligne, force) | Guide au point | Guide au tir |
+| --- | --- | --- | --- | --- |
+| **Pointeur** | ±19,5 % de vitesse | ±0,12 rad, ±27 % | Tout, jusqu'à la donnée | 20 % |
+| **Milieu** | ±36,6 % | ±0,088 rad, ±20 % | 50 % | 40 % |
+| **Tireur** | ±55 % | ±0,068 rad, ±15,3 % | 25 % | 60 % |
+
+- La difficulté vient de la main du joueur, jamais d'un tirage au sort : un même écart de jauge coûte plus cher hors de son rôle, et le vert rétrécit d'autant. Un lancer dans le vert est bon pour tout le monde.
+- Le **guide** en pointillés montre une part du vol visible à l'écran, jamais la roulade. La donnée est l'endroit où la boule touche le sol. L'anneau marque le point visé et ne bouge pas pendant la jauge de ligne.
+- **Repère d'équilibre**, mesuré avec un joueur simulé qui se trompe de 35 ms en moyenne (écart type), à 8 m. Il reste à confirmer en jouant.
+
+| Rôle | Boule adverse chassée au tir | Écart médian au but en pointant |
+| --- | --- | --- |
+| **Pointeur** | 34 % | 9 cm |
+| **Milieu** | 51 % | 13 cm |
+| **Tireur** | 68 % | 18 cm |
+
 ### Pointer et portée
 
-- L'aiguille met 1,13 s à traverser la jauge, puis revient. D'un bout à l'autre, la vitesse de la boule varie de −12,2 % à +12,2 %.
-- Le vert occupe 13 % de la jauge, soit environ ±1,6 % de vitesse. Son centre donne exactement la distance visée. Il se déplace selon la boule, le type de lancer et la distance.
-- S'écarter du centre du vert dévie aussi la boule sur le côté : au plus 0,025 radian par demi-jauge d'écart (0,02 pour le Tireur), soit environ 20 cm à 8 m.
+- L'aiguille met 1,13 s à traverser la jauge, puis revient. D'un bout à l'autre, l'écart de vitesse dépend du [rôle](#à-chacun-son-geste).
+- Le vert vaut ±2,5 % de vitesse pour tous, soit environ ±22 cm à 8 m. Il occupe 13 % de la jauge pour le Pointeur, 7 % pour le Milieu et 4,5 % pour le Tireur. Son centre donne exactement la distance visée. Il se déplace selon la boule, le type de lancer et la distance.
+- S'écarter du centre du vert dévie aussi la boule sur le côté : par demi-jauge d'écart, 0,04 radian pour le Pointeur, 0,075 pour le Milieu et 0,112 pour le Tireur. Dans le vert, cela reste sous 5 cm à 8 m.
 
 ### Tirer
 
 - Le tir se joue en **deux jauges** : la première cale la **ligne** (le guide balaie le terrain), la seconde dose la **force**. L'aiguille est plus rapide qu'au point : 0,9 s par traversée.
-- D'un bout à l'autre, la ligne dévie de ±0,08 radian (±0,068 pour le Tireur) et la force de ±18 %. La force n'a pas d'effet sur la ligne.
+- L'effet d'un écart de ligne ou de force dépend du [rôle](#à-chacun-son-geste). La force n'a pas d'effet sur la ligne.
 - **Le vert est honnête** : il montre la marge réelle qui déplace de plus de 20 cm une boule isolée, calculée avec la physique du jeu. La marge de ligne rétrécit avec la distance.
 - **Rater coûte cher** : une boule trop courte saute par-dessus la cible au lieu de glisser dedans, et un tir raté finit loin du but. Un tir très court peut encore toucher au rebond.
 - **Intention d'équilibre** : tirer doit payer pour un joueur précis qui choisit bien sa cible, et perdre pour qui tire sur tout. Cet équilibre n'a été mesuré qu'avec des joueurs simulés. Il reste à confirmer en jouant.
@@ -164,7 +184,7 @@ Les bruits de boules sont de vrais enregistrements (`public/sons`), pas des sons
 | Rôles, tours, points, choix des ordis | `lib/game.mjs` |
 | Boules, trajectoires, chocs | `lib/physics.mjs` |
 | Beaux coups : noms et seuils | `lib/calls.mjs` |
-| **Difficulté** : vitesse des jauges, erreurs de lancer, effet d'un tir raté, tir des ordis | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
+| **Difficulté** : vitesse des jauges, écarts entre rôles, longueur du guide, erreurs de lancer, effet d'un tir raté, tir des ordis | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
 | Bruits | `lib/sound.mjs`, enregistrements dans `public/sons` |
 | Aspect des boules | `skin` dans `lib/court.js` |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
@@ -193,6 +213,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-22 | Annonce des beaux coups : carreau, palet, biberon et autres (#17). |
 | 2026-12-22 | Règle 2027 : boule ou cochonnet nul dès que son point d'appui sort (#18). |
 | 2026-12-22 | Choix « on pointe ou on tire » avant chaque boule : le tireur passe en premier quand l'équipe tire (#16). |
+| 2026-12-23 | Jauge et guide différents selon le rôle. Le guide ne montre plus la roulade (#27). |
 | 2026-12-23 | L'équipe du joueur est marquée et les commandes prennent la couleur de l'équipe qui joue (#22). |
 | 2026-12-23 | Les coups en ligne arrivent dès qu'ils sont joués, et non plus à la seconde suivante (#28). |
 | 2026-12-23 | Vue plus haute et boules qui ont le point marquées sur le terrain (#24). |
