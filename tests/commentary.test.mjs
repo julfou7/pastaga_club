@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
-import { recordings } from "../lib/commentary-lines.mjs";
-import { createCommentator, lines, momentOf } from "../lib/commentary.mjs";
+import { recordings, serious } from "../lib/commentary-lines.mjs";
+import { createCommentator, hintsOf, lines, momentOf } from "../lib/commentary.mjs";
 
 const jack = { id: 1, k: 3, player: 0, x: 0, z: 8 };
 const boule = (id, player, x, z = 8) => ({ id, k: 1, player, x, z });
@@ -233,9 +233,11 @@ test("Perdre contre les ordis, revenir de loin et rester à zéro se font remarq
 test("Dans le défi du jour, on ne crédite pas le joueur des points adverses", () => {
   const defi = { n: 1, most: 4 };
   assert.equal(momentOf({ ...over(2), defi }), "deux");
-  assert.equal(momentOf({ ...over(0), defi }), null);
+  assert.equal(momentOf({ ...over(0), defi }), "defi-zero");
+  assert.equal(momentOf({ ...over(4), defi }), "defi-max");
   const lost = { ...over(2, [0, 2]), result: { n: 2, team: 1 }, defi };
-  assert.equal(momentOf(lost), null);
+  assert.equal(momentOf(lost), "defi-zero");
+  assert.equal(createCommentator()(lost).length, 1);
 });
 
 test("À douze partout, la gagne peut passer en face sans que la partie soit finie", () => {
@@ -256,4 +258,64 @@ test("Le carreau de la gagne doit retourner le point et conclure la partie à la
   assert.equal(momentOf({ ...g, last: { ...g.last, call: "palet" } }), "victoire");
   g.last.before.push(boule(4, 2, 0.15));
   assert.equal(momentOf(g), "victoire");
+});
+
+test("Chaque réplique sérieuse existe", () => {
+  for (const [key, takes] of Object.entries(serious))
+    for (const n of takes) assert.ok(lines[`${key}-${n}`], `${key}-${n}`);
+});
+
+test("Dans une fin serrée, plus de vannes. Quand c'est plié, elles reviennent", () => {
+  const players = people("Victorien", "Ludo", "Théo", "William");
+  const missed = (score) =>
+    samples((g) => ({ ...play(null, { shot: true, call: "trou" }), players, score, ...g }));
+  assert.ok(missed([11, 10]).every((id) => id === "trou-3" || id === "appel-victorien-mal"));
+  assert.ok(missed([11, 2]).some((id) => id.startsWith("victorien-mal-")));
+  assert.ok(!missed([11, 2]).includes("trou-3"));
+  const after = (score) => samples((g) => ({ ...over(1, score), ...g }));
+  assert.ok(after([11, 10]).some((id) => id.startsWith("tension-")));
+  assert.ok(!after([11, 2]).some((id) => id.startsWith("tension-")));
+  assert.ok(!after([5, 4]).some((id) => id.startsWith("tension-")));
+});
+
+test("Après une blague, une phrase sérieuse, et inversement", () => {
+  const pick = createCommentator(), n = serious.reprise.length;
+  const said = all(Array.from({ length: 6 }, (_, i) => pick(play(0.2, { id: 3 + 2 * i }))));
+  const tones = said.map((id) => serious.reprise.includes(+id.split("-").at(-1)));
+  assert.ok(n >= 3);
+  assert.deepEqual(tones, [false, true, false, true, false, true]);
+});
+
+test("L'accueil et la fin s'adaptent aux ordis, aux amis et au tête-à-tête", () => {
+  const bot = { name: "Nine", bot: true, kit: 1 }, zoe = { name: "Zoé", kit: 1, bot: false };
+  const hello = (players, size) => {
+    const g = play(0.2);
+    g.last.k = 3;
+    return new Set(samples((s) => ({ ...g, players, size, ...s })).map((id) => id.replace(/-\d+$/, "")));
+  };
+  assert.deepEqual(hello([zoe, bot], 1), new Set(["accueil", "accueil-duel", "accueil-ordis"]));
+  assert.deepEqual(hello([zoe, zoe], 1), new Set(["accueil", "accueil-duel"]));
+  assert.deepEqual(hello([zoe, zoe, zoe, bot], 2), new Set(["accueil", "accueil-amis"]));
+  assert.deepEqual(hello([zoe, bot, bot, bot], 2), new Set(["accueil"]));
+  const won = samples((s) => ({ ...over(1, [13, 8]), players: [zoe, bot], size: 1, ...s }));
+  assert.ok(won.some((id) => id.startsWith("bat-ordis-")));
+});
+
+test("Un indice est vrai, rare, et réservé aux joueurs", () => {
+  const tight = [boule(2, 1, 0.3), boule(4, 3, 0.4)];
+  const g = { ...play(1, { before: tight }), turn: 2 };
+  assert.deepEqual(hintsOf(g), ["indice-double"]);
+  assert.deepEqual(hintsOf({ ...g, turn: 1 }), []);
+  assert.deepEqual(hintsOf({ ...g, left: [2, 0, 1, 0] }), ["indice-double", "indice-but"]);
+  assert.deepEqual(hintsOf({ ...play(0.1, { before: [boule(2, 1, 0.9)] }), turn: 2, left: [2, 0, 1, 0] }), ["indice-garnir"]);
+  assert.deepEqual(hintsOf({ ...play(1, { before: [boule(2, 1, 0, 8.15)] }), turn: 2 }), ["indice-appui"]);
+  assert.deepEqual(hintsOf({ ...play(1, { before: [boule(2, 1, 0, 7.5)] }), turn: 2 }), ["indice-devant"]);
+  assert.deepEqual(hintsOf({ ...g, defi: { n: 1, most: 4 } }), []);
+  const hints = (players) => samples((s) => ({ ...g, players, ...s })).filter((id) => id.startsWith("indice-"));
+  const zoe = { name: "Zoé", kit: 1, bot: false }, bot = { ...zoe, bot: true };
+  const heard = hints([zoe, zoe, zoe, zoe]).length;
+  assert.ok(heard > 5 && heard < 40, heard);
+  assert.equal(hints([zoe, zoe, bot, zoe]).length, 0);
+  const pick = createCommentator(), mene = all(Array.from({ length: 30 }, (_, i) => pick({ ...g, players: [zoe, zoe, zoe, zoe], last: { ...g.last, id: 5 + 3 * i } })));
+  assert.equal(mene.filter((id) => id.startsWith("indice-")).length, 1);
 });

@@ -160,7 +160,7 @@ test("En solo, le commentateur distingue les réussites des tirs à 0 ou 1 point
   assert.equal(momentOf(g), null);
   g.last.call = "trou";
   g.result.points = 0;
-  assert.equal(momentOf(g), null);
+  assert.equal(momentOf(g), "trou");
 });
 
 test("Sur les vingt tirs, aucune annonce de mène ni de victoire et des répétitions espacées", () => {
@@ -170,11 +170,12 @@ test("Sur les vingt tirs, aucune annonce de mène ni de victoire et des répéti
     perform(g, { action: "throw", aim: good(g) }, 0);
     const said = pick(g);
     if (said) {
-      assert.equal(said.length, 1);
-      assert.match(said[0], /^(carreau|palet|solo3|solo5|solo-but)-/);
-      if (i >= 16) assert.match(said[0], /^solo/);
+      assert.ok(said.length === 1 || said[0] === "appel-marcel-bien");
+      assert.match(said.at(-1), /^(carreau|palet|solo3|solo5|solo-but|gang-bien|tir-fin-haut)-/);
+      if (i >= 16 && i < shots - 1) assert.match(said.at(-1), /^(solo|gang-bien)/);
       spoken++;
     }
+    if (i === shots - 1) assert.match(said[0], /^tir-fin-haut-/);
     perform(g, { action: "next" }, 0);
   }
   assert.ok(spoken > 0 && spoken < shots);
