@@ -2,7 +2,7 @@
 
 # Pastaga Club
 
-Parties de pétanque en 3D sur le Vieux-Port, en doublette ou en triplette. La première équipe à 13 points a gagné. On peut jouer à plusieurs sur le même écran ou se retrouver dans un salon à six caractères.
+Parties de pétanque en 3D sur le Vieux-Port, en tête-à-tête, en doublette ou en triplette. La première équipe à 13 points a gagné, ou à 7 dans une partie courte. On peut jouer à plusieurs sur le même écran ou se retrouver dans un salon à six caractères.
 
 **[Jouer en ligne](https://pastaga-club.julianfouillade.workers.dev)** · [Contribuer](CONTRIBUTING.md)
 
@@ -31,6 +31,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Chaque lancer se joue en deux temps : une première jauge cale la ligne, une seconde dose la force. Pour chacune, maintiens **Lancer** ou la barre d’espace et relâche dans le vert. Tu peux aussi appuyer une fois pour démarrer la jauge et une fois pour arrêter le curseur.
 - Reprendre le point en pointant est difficile quand la boule adverse est tout près du but : c’est souvent le moment de tirer.
 - Au tir, le vert montre la marge réelle pour chasser la boule visée. Plus elle est loin, plus la ligne doit être précise. Le vert dépend aussi du rôle : le tireur est à l’aise au tir, le pointeur au point, le milieu se débrouille partout.
+- Avant la partie, choisis le format (1, 2 ou 3 joueurs par équipe) et le score à atteindre : 13 points, ou 7 pour faire court. En tête-à-tête, chacun pointe et tire avec les mêmes boules.
 - Choisis ton rôle avant la partie : pointeur ou tireur en doublette, avec un milieu en triplette. Avant chaque boule, choisis **On pointe** ou **On tire** : on pointe dans l’ordre pointeur, milieu, tireur, et on tire dans l’ordre inverse. Touche le nom du lanceur pour revoir cet ordre.
 - Tu débutes ? Laisse cochée la case **Astuces pour débutants** avant la partie : les règles s’expliquent au fil du jeu. Le menu permet de les couper ou de les remettre.
 - Sur téléphone, le jeu propose de s’installer sur l’écran d’accueil pour jouer en plein écran. Sur ordinateur, le plein écran est dans l’en-tête de l’accueil et dans le menu de la partie.

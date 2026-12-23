@@ -569,7 +569,8 @@ input.code:not([type="checkbox"]) {
 form .options + .options {
   margin-top: 0;
 }
-.kits {
+.kits,
+.sizes {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }

@@ -36,6 +36,9 @@ import {
 } from "lucide-react";
 import {
   lobby,
+  formats,
+  goals,
+  goalOf,
   teams,
   perform,
   bot,
@@ -120,6 +123,16 @@ function Ball({ k = 0 }) {
 }
 function KitChoice({ value, onChange, size = 3, holders = {}, children }) {
   const roles = rolesFor(size);
+  if (roles.length < 2)
+    return (
+      <p className="note kitnote">
+        <b>
+          Boules Obut {kits[roles[0]].model} · {kits[roles[0]].gram} g
+        </b>
+        <br />
+        En tête-à-tête, tu pointes et tu tires. Tout le monde a les mêmes boules.
+      </p>
+    );
   return (
     <div>
       <div className="label">Ton rôle et tes boules Obut</div>
@@ -160,8 +173,8 @@ function KitChoice({ value, onChange, size = 3, holders = {}, children }) {
 }
 function SizeChoice({ size, change }) {
   return (
-    <div className="options">
-      {[2, 3].map((n) => (
+    <div className="options sizes" role="group" aria-label="Le format">
+      {Object.keys(formats).map(Number).map((n) => (
         <button
           type="button"
           key={n}
@@ -169,10 +182,29 @@ function SizeChoice({ size, change }) {
           aria-pressed={size === n}
           className={"choice format " + (n === size ? "on" : "")}
         >
-          <span>{n === 2 ? "Doublette" : "Triplette"}</span>
+          <span>{formats[n].name}</span>
           <small>
-            {n} contre {n} · {n === 2 ? 3 : 2} boules chacun
+            {n} contre {n}
           </small>
+          <small>{formats[n].boules} boules chacun</small>
+        </button>
+      ))}
+    </div>
+  );
+}
+function GoalChoice({ goal, change }) {
+  return (
+    <div className="options" role="group" aria-label="Le score à atteindre">
+      {goals.map((n) => (
+        <button
+          type="button"
+          key={n}
+          onClick={() => change(n)}
+          aria-pressed={goal === n}
+          className={"choice format " + (goal === n ? "on" : "")}
+        >
+          <span>En {n} points</span>
+          <small>{n === goals[0] ? "La partie classique" : "La partie courte"}</small>
         </button>
       ))}
     </div>
@@ -196,7 +228,7 @@ function MapChoice({ map, change }) {
     </div>
   );
 }
-function Seat({ i, p, me, host, edit, remove, seat }) {
+function Seat({ p, alone, me, host, edit, remove, seat }) {
   return (
     <div className="seat">
       <button
@@ -214,7 +246,8 @@ function Seat({ i, p, me, host, edit, remove, seat }) {
               </b>
               <small>
                 {p.bot ? "Ordi · " : ""}
-                {titles[p.kit]} · {kits[p.kit].gram} g
+                {alone ? "" : titles[p.kit] + " · "}
+                {kits[p.kit].gram} g
               </small>
             </span>
             {host && <Crown size={18} />} {edit && <Pencil size={15} />}
@@ -252,8 +285,8 @@ function Teams({ g, local, me, edit, send }) {
               i % 2 === t && (
                 <Seat
                   key={i}
-                  i={i}
                   p={p}
+                  alone={g.size === 1}
                   host={!local && g.host === i}
                   me={!local && me === i}
                   edit={local || me === i ? () => edit(i) : null}
@@ -271,18 +304,20 @@ function Teams({ g, local, me, edit, send }) {
     </div>
   );
 }
-function Instructions({ close }) {
+// Before a game is chosen, `g` is absent: the rules then describe every format.
+function Instructions({ g, close }) {
   return (
     <Panel title="La règle du jeu" kicker="Pastaga Club" close={close} wide>
       <div className="rules">
         <div>
           <h3>
             <Trophy />
-            La première à 13
+            La première à {goalOf(g?.goal)}
           </h3>
           <p>
-            En doublette, chacun joue 3 boules. En triplette, chacun en joue 2.
-            Ça fait toujours 6 boules par équipe.
+            La partie se joue en 13 points, ou en 7 pour faire court. En
+            tête-à-tête et en doublette, chacun joue 3 boules. En triplette,
+            chacun en joue 2.
           </p>
           <h3>
             <Sun />
@@ -301,7 +336,8 @@ function Instructions({ close }) {
             finit ses boules. Avant chaque boule, l’équipe se décide.{" "}
             <b>On pointe</b> : le pointeur joue, puis le milieu et le tireur
             quand il n’a plus de boules. <b>On tire</b> : c’est l’ordre inverse.
-            Les rôles se choisissent avant la partie et ne changent plus.
+            Les rôles se choisissent avant la partie et ne changent plus. En
+            tête-à-tête, pas de rôle : tu pointes et tu tires toi-même.
           </p>
         </div>
         <div>
@@ -430,6 +466,7 @@ export default function Club() {
   const app = useInstall();
   const [size, setSize] = useState(2),
     [map, setMap] = useState("port"),
+    [goal, setGoal] = useState(goals[0]),
     [user, setUser] = useState({ name: "", kit: 0 }),
     [code, setCode] = useState("");
   const [room, setRoom] = useState(null),
@@ -475,6 +512,7 @@ export default function Club() {
     setTips(prefs("tips", true));
     setUser(prefs("user", { name: "", kit: 0 }));
     setMap(mapOf(prefs("map", "port")));
+    setGoal(goalOf(prefs("goal")));
     const invite = new URL(location.href).searchParams
       .get("salon")
       ?.toUpperCase()
@@ -561,12 +599,18 @@ export default function Club() {
     save("map", id);
     if (local) commit({ ...room, game: { ...g, map: id } });
   }
+  function chooseGoal(n) {
+    setGoal(n);
+    save("goal", n);
+    if (local) commit({ ...room, game: { ...g, goal: n } });
+  }
   function localSetup(n) {
     setSize(n);
-    const fresh = lobby(n, map);
+    const fresh = lobby(n, map, goal);
     fresh.players = fresh.players.map((_, i) =>
       local && g?.players[i]
-        ? g.players[i]
+        ? // After a tête-à-tête, where nobody has a role, everyone gets theirs back.
+          { ...g.players[i], kit: g.size > 1 ? g.players[i].kit : i ? bot(i).kit : user.kit }
         : {
             name: i === 0 && user.name ? user.name : names[i],
             bot: false,
@@ -595,6 +639,7 @@ export default function Club() {
         code,
         size,
         map,
+        goal,
         token,
         ...user,
         name: user.name.trim() || names[Math.floor(Math.random() * 6)],
@@ -731,7 +776,7 @@ export default function Club() {
       commit({ ...room, game });
     } else if (!(await send({ ...p, action: "kit" }))) return;
     if (!p.bot && (!local || edit.i === 0)) {
-      const u = { name: p.name, kit: p.kit };
+      const u = { name: p.name, kit: g.size > 1 ? p.kit : user.kit };
       setUser(u);
       save("user", u);
     }
@@ -887,16 +932,17 @@ export default function Club() {
               <X />
             </button>
             <div className="eyebrow">
-              {local ? "Même écran" : "Salon en ligne · " + maps[mapOf(g.map)].name} · 13 points
+              {local ? "Même écran" : "Salon en ligne · " + maps[mapOf(g.map)].name} · {goalOf(g.goal)}&nbsp;points
             </div>
             <h2>
               {local
                 ? "Formez vos équipes"
-                : (g.size === 2 ? "Doublette" : "Triplette") + " entre amis"}
+                : formats[g.size].name + " entre amis"}
             </h2>
             {local ? (
               <>
                 <SizeChoice size={g.size} change={localSetup} />
+                <GoalChoice goal={goalOf(g.goal)} change={chooseGoal} />
                 <MapChoice map={mapOf(g.map)} change={chooseMap} />
               </>
             ) : (
@@ -914,7 +960,9 @@ export default function Club() {
             <Teams g={g} local={local} me={me} edit={editSeat} send={send} />
             <p className="note">
               {local
-                ? "Touche un joueur pour changer son nom, son rôle ou le confier à l’ordi. Les rôles tiennent toute la partie."
+                ? g.size > 1
+                  ? "Touche un joueur pour changer son nom, son rôle ou le confier à l’ordi. Les rôles tiennent toute la partie."
+                  : "Touche un joueur pour changer son nom ou le confier à l’ordi. Chacun pointe et tire."
                 : slots
                   ? (slots === 1
                       ? "Il reste une place."
@@ -995,6 +1043,7 @@ export default function Club() {
             {dialog === "create" ? (
               <>
                 <SizeChoice size={size} change={setSize} />
+                <GoalChoice goal={goal} change={chooseGoal} />
                 <MapChoice map={map} change={chooseMap} />
               </>
             ) : (
@@ -1100,7 +1149,7 @@ export default function Club() {
           </button>
         </Panel>
       )}
-      {dialog === "rules" && <Instructions close={() => open(null)} />}
+      {dialog === "rules" && <Instructions g={g} close={() => open(null)} />}
       {dialog === "exit" && (
         <Panel title="Tu files déjà ?" small close={() => open(null)}>
           <p>

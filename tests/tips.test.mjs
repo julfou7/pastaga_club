@@ -91,4 +91,7 @@ test("Une mène nulle ne dit pas que l’équipe a marqué", () => {
   const g = game([jack, boule(1, 0, 0.5), boule(2, 1, -0.5)], 1, [0, 0, 0, 0]);
   begin(g);
   assert.match(tipFor(g).text, /Personne n’a marqué/);
+  assert.match(tipFor(g).text, /arriver à 13 points/);
+  g.goal = 7;
+  assert.match(tipFor(g).text, /arriver à 7 points/);
 });

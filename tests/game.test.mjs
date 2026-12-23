@@ -2,12 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   lobby, start, begin, bot, remaining, jack, throwBall,
-  automatic, points, adjudicate, perform, assignRoles, lineup, autoplay, myTeam
+  automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam
 } from "../lib/game.mjs";
 import { dist, simulate, sweetSpot, shotWindow, pointWindow, guideShare, tuning } from "../lib/physics.mjs";
 
-function match(size = 2) {
-  const g = lobby(size);
+function match(size = 2, goal) {
+  const g = lobby(size, "port", goal);
   g.players = g.players.map((_, i) => bot(i));
   return start(g, 0);
 }
@@ -16,25 +16,89 @@ const shot = { x: 0, z: 8, style: 0, error: 0 };
 const boule = (player, x) => ({ player, x, z: 8, k: 1 });
 const target = { x: 0, z: 8, k: 3 };
 
-for (const size of [2, 3]) {
-  test(size + " contre " + size + " · une partie complète atteint 13 points", () => {
-    const g = match(size);
+for (const [size, goal, each] of [[1, 13, 3], [1, 7, 3], [2, 13, 3], [2, 7, 3], [3, 13, 2], [3, 7, 2]]) {
+  test(`${size} contre ${size} · une partie complète atteint ${goal} points`, () => {
+    const g = match(size, goal);
     let seed = 13;
     const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
     for (let n = 0; n < 800 && g.phase !== "won"; n++) {
       if (g.phase === "end") begin(g);
       if (g.phase === "jack") {
-        assert.ok(g.left.every(count => count === 6 / size));
-        assert.equal(remaining(g, 0), 6);
-        assert.equal(remaining(g, 1), 6);
+        assert.ok(g.left.every(count => count === each));
+        assert.equal(remaining(g, 0), size * each);
+        assert.equal(remaining(g, 1), size * each);
       }
       assert.ok(g.left[g.turn] > 0);
       throwBall(g, automatic(g, random), random);
     }
     assert.equal(g.phase, "won");
-    assert.equal(Math.max(...g.score), 13);
+    assert.equal(Math.max(...g.score), goal);
   });
 }
+
+test("En 7 points, le score est plafonné à 7, revanche comprise", () => {
+  const g = match(2, 7);
+  const win = () => {
+    g.phase = "play";
+    g.balls = [target, boule(0, 0.1), boule(2, -0.2), boule(1, 0.3)];
+    g.left.fill(0);
+    g.score[0] = 6;
+    adjudicate(g, 1);
+    assert.deepEqual(g.score, [7, 0]);
+    assert.equal(g.phase, "won");
+  };
+  win();
+  perform(g, { action: "again" }, g.host);
+  assert.deepEqual(g.score, [0, 0]);
+  win();
+});
+
+test("Une partie commencée avant le choix du score continue en 13", () => {
+  const g = match();
+  delete g.goal;
+  g.balls = [target, boule(0, 0.1), boule(1, 0.3)];
+  g.left.fill(0);
+  g.score[0] = 7;
+  adjudicate(g, 1);
+  assert.equal(g.phase, "end");
+  g.score[0] = 12;
+  adjudicate(g, 1);
+  assert.deepEqual(g.score, [13, 0]);
+  assert.equal(g.phase, "won");
+});
+
+test("Un format ou un score inconnu revient à la doublette en 13", () => {
+  for (const n of [undefined, null, 0, 4, "toString", {}]) {
+    assert.equal(sizeOf(n), 2);
+    assert.equal(goalOf(n), 13);
+  }
+});
+
+test("En tête-à-tête, le même joueur pointe et tire", () => {
+  const g = match(1);
+  for (const p of g.players) p.bot = false;
+  assert.deepEqual(g.players.map((p) => p.kit), [1, 1]);
+  g.phase = "play";
+  g.balls = [target, { ...boule(1, 0.1), id: 1 }];
+  g.left = [3, 2];
+  adjudicate(g, 1);
+  assert.equal(g.turn, 0);
+  perform(g, { action: "call", shoot: true }, 0);
+  assert.equal(g.turn, 0);
+  const near = foe(g);
+  perform(g, { action: "throw", aim: { x: near.x, z: near.z, style: 2, error: 0 } }, 0);
+  assert.equal(g.left[0], 2);
+});
+
+for (const size of [1, 2, 3])
+  test(`${size} contre ${size} · si la première boule sort, l’adversaire joue`, () => {
+    const g = match(size);
+    g.phase = "play";
+    g.balls = [target];
+    g.left[0]--;
+    adjudicate(g, 0);
+    assert.equal(g.turn % 2, 1);
+  });
 
 test("Le cochonnet reste dans la zone de 6 à 10 mètres", () => {
   for (const z of [1, 8, 15]) {
@@ -257,7 +321,7 @@ test("Une ligne de tir invalide est refusée", () => {
   assert.throws(() => throwBall(g, { ...shot, style: 2, line: NaN }), /impossible/);
 });
 
-for (const size of [2, 3])
+for (const size of [1, 2, 3])
   test(size + " contre " + size + " · on pointe dans l’ordre des rôles, on tire dans l’ordre inverse", () => {
     const g = match(size);
     let seed = 7, shots = 0;

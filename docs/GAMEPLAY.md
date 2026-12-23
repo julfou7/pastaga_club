@@ -6,13 +6,25 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 
 ## Partie
 
-- Deux équipes, **Les Cigales** et **Les Fadas**. La première à **13 points** gagne. Le score est plafonné à 13.
-- **Doublette** : 2 contre 2, 3 boules chacun. **Triplette** : 3 contre 3, 2 boules chacun. Il y a toujours 6 boules par équipe.
+- Deux équipes, **Les Cigales** et **Les Fadas**. La première au score choisi gagne : **13 points** par défaut, ou **7** pour une partie courte. Le score est plafonné à cette valeur.
+- **Tête-à-tête** : 1 contre 1, 3 boules chacun. **Doublette** : 2 contre 2, 3 boules chacun, par défaut. **Triplette** : 3 contre 3, 2 boules chacun. Il y a donc 3 boules par équipe en tête-à-tête, 6 dans les autres formats.
+- Le format et le score se choisissent avant la partie, sur le même écran ou à la création du salon. Ils tiennent jusqu'à la fin, revanche comprise. L'appareil retient le dernier score choisi. Une partie commencée avant ce choix continue en 13.
+- Une équipe qui perd sans marquer est **Fanny**, en 13 comme en 7. Le commentateur ne le dit qu'en 13, car ses enregistrements disent « treize à zéro ».
+
+Longueur moyenne d'une partie entre ordis, cochonnets compris (30 parties par case) :
+
+| Format | En 13 | En 7 |
+| --- | --- | --- |
+| **Tête-à-tête** | 89 lancers, 13 mènes | 47 lancers, 7 mènes |
+| **Doublette** | 139 lancers, 11 mènes | 78 lancers, 6 mènes |
+| **Triplette** | 139 lancers, 11 mènes | 81 lancers, 6 mènes |
+
 - Le tirage au sort désigne l'équipe qui ouvre la première mène. Ensuite, c'est l'équipe qui a marqué. Après une mène nulle, la même équipe ouvre à nouveau.
 
 ## Rôles
 
 - En doublette, chaque équipe a un **pointeur** et un **tireur**. En triplette, un **pointeur**, un **milieu** et un **tireur**. Jamais deux fois le même rôle dans une équipe.
+- **En tête-à-tête, personne n'a de rôle** : chacun pointe et tire, avec les boules et la jauge du profil **Milieu**, les mêmes pour les deux joueurs. Le jeu n'affiche pas de rôle.
 - Les rôles se choisissent avant la partie et tiennent jusqu'à la fin, revanche comprise. Chaque rôle vient avec ses [boules](#boules).
 - Avant la partie, prendre le rôle d'un coéquipier lui donne celui qui reste. Un joueur qui rejoint une équipe où son rôle est pris en reçoit un libre.
 - L'ordi qui remplace un joueur parti garde son rôle.
@@ -80,6 +92,7 @@ Une voix d'homme à l'accent marseillais commente la partie, sur les deux maps. 
 - **Elle ne conseille jamais le joueur** : ni pointer, ni porter, ni tirer. Une réplique parle seulement de ce qui vient de se passer.
 - Chaque beau coup, chaque fin de mène et la fin de partie ont leur réplique. L'ouverture aussi.
 - Un coup ordinaire (point repris, boule frappée, point manqué à moins de 60 cm, deux équipes à moins de 2 cm) est commenté environ une fois sur deux (`chatty`, 45 %).
+- Une réplique ne contredit pas la partie : celles qui disent « treize » sont réservées aux parties en 13, celles qui parlent d'un collègue sont écartées en tête-à-tête.
 - Toutes les répliques d'un moment passent avant qu'une revienne, et jamais la même deux fois de suite. Un nouveau commentaire coupe celui en cours.
 - **Couper le commentateur** se fait dans le menu de la partie, sans couper les autres sons. Le choix est gardé sur l'appareil. En ligne, chaque joueur entend ses propres répliques.
 - Les répliques sont dans `lib/commentary.mjs`, les enregistrements dans `public/sons/voix`. Une réplique ajoutée ou modifiée demande un nouvel enregistrement, et un test vérifie qu'il n'en manque pas. Chaque fichier est chargé à sa première utilisation (1,9 Mo en tout).
@@ -260,7 +273,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 
 | Sujet | Code |
 | --- | --- |
-| Rôles, tours, points, choix des ordis | `lib/game.mjs` |
+| Formats (`formats`), scores au choix (`goals`), rôles, tours, points, choix des ordis | `lib/game.mjs` |
 | Boules, trajectoires, chocs | `lib/physics.mjs` |
 | Beaux coups : noms et seuils | `lib/calls.mjs` |
 | Place de l'étiquette « Le point » | `lib/tag.mjs` |
@@ -321,3 +334,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Un commentateur marseillais, que l'on peut couper (#74). |
 | 2026-12-23 | Les boules laissent un trou là où elles tombent, sans effet sur le jeu. L'ombre des arbres bouge au Vieux-Port (#26). |
 | 2026-12-23 | Trous des boules moins profonds, allongés sur un tir (#77). |
+| 2026-12-23 | Tête-à-tête à 3 boules chacun, et partie courte en 7 points (#64). |

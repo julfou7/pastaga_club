@@ -57,6 +57,7 @@ test("La fin de mène dépend des points, la fin de partie du score", () => {
   assert.deepEqual(over(0), ["nulle"]);
   assert.deepEqual(over(2, { phase: "won", score: [13, 8] }), ["victoire"]);
   assert.deepEqual(over(2, { phase: "won", score: [13, 0] }), ["fanny"]);
+  assert.deepEqual(over(2, { phase: "won", score: [7, 0], goal: 7 }), ["victoire"]);
 });
 
 test("Toutes les répliques d'un moment passent avant qu'une revienne, et jamais deux fois de suite", () => {
@@ -69,4 +70,17 @@ test("Toutes les répliques d'un moment passent avant qu'une revienne, et jamais
     assert.notEqual(drawn[0], previous);
     previous = drawn.at(-1);
   }
+});
+
+test("Aucune réplique ne contredit le format de la partie", () => {
+  const said = (moment, g) => {
+    const pick = createCommentator(g);
+    return Array.from({ length: 12 }, () => lines[moment][pick(moment).split("-")[1] - 1]).join();
+  };
+  assert.doesNotMatch(said("victoire", { size: 2, goal: 7 }), /treize/i);
+  assert.match(said("victoire", { size: 2, goal: 13 }), /treize/i);
+  assert.doesNotMatch(said("chien", { size: 1 }), /collègue/i);
+  assert.match(said("chien", { size: 2 }), /collègue/i);
+  for (const moment of Object.keys(lines).filter((m) => m !== "fanny"))
+    assert.doesNotMatch(said(moment, { size: 1, goal: 7 }), /undefined/, moment);
 });

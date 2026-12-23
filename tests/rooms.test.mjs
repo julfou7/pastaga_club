@@ -5,7 +5,7 @@ import { database } from "./helpers.mjs";
 
 const ana = "a".repeat(32), ben = "b".repeat(32), eve = "e".repeat(32);
 
-async function table(t) {
+async function table(t, options = {}) {
   t.mock.timers.enable({ apis: ["Date"], now: 1_800_000_000_000 });
   const db = database();
   const call = async (token, op) => {
@@ -19,7 +19,7 @@ async function table(t) {
     );
     return { status: res.status, ...(await res.json()) };
   };
-  const { code } = await call(ana, { action: "create", size: 2, name: "Ana" });
+  const { code } = await call(ana, { action: "create", size: 2, name: "Ana", ...options });
   await call(ben, { action: "join", code, name: "Ben" });
   const poll = (token) => call(token, { action: "poll", code });
   // Seconds go by while only the given players keep polling.
@@ -151,4 +151,33 @@ test("En ligne, un coéquipier annonce le tir et prend la main une fois", async 
   s = await call(ben, { action: "call", shoot: false, code, version: s.version });
   assert.equal(s.game.turn, 0);
   assert.ok(s.timeLeft <= 11000);
+});
+
+test("En ligne, un tête-à-tête en 7 garde son format au retour et pour la revanche", async (t) => {
+  const { call, poll, start, wait, turnOf, code } = await table(t, { size: 1, goal: 7 });
+  const full = await call(eve, { action: "join", code, name: "Eve" });
+  assert.equal(full.status, 400);
+  await start();
+  await turnOf(ben);
+  await wait(40, ana);
+  let s = await call(ben, { action: "join", code, name: "Ben" });
+  assert.equal(s.me, 1);
+  assert.deepEqual([s.game.size, s.game.goal, s.game.players.length], [1, 7, 2]);
+  assert.deepEqual(s.game.players.map((p) => p.kit), [1, 1]);
+  // Everyone goes away: the computer finishes the game.
+  for (let i = 0; i < 4000 && s.game.phase !== "won"; i++) {
+    s = await poll(ana);
+    if (s.game.phase === "end")
+      s = await call(ana, { action: "next", code, version: s.version });
+    await wait(5);
+  }
+  assert.equal(Math.max(...s.game.score), 7);
+  s = await call(ana, { action: "again", code, version: s.version });
+  assert.deepEqual([s.game.size, s.game.goal, s.game.score], [1, 7, [0, 0]]);
+});
+
+test("En ligne, un ancien jeu ouvert crée une doublette en 13", async (t) => {
+  const { poll } = await table(t);
+  const { game } = await poll(ana);
+  assert.deepEqual([game.size, game.goal], [2, 13]);
 });

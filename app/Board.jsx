@@ -31,6 +31,9 @@ import {
 } from "lucide-react";
 import {
   teams,
+  formats,
+  goalOf,
+  boulesOf,
   remaining,
   lineup,
   caller,
@@ -75,7 +78,7 @@ function PortScore({ g, mine }) {
               className="pips"
               aria-label={remaining(g, t) + " boules restantes"}
             >
-              {Array.from({ length: 6 }, (_, i) => (
+              {Array.from({ length: boulesOf(g) }, (_, i) => (
                 <i key={i} className={remaining(g, t) > i ? "ready" : ""} />
               ))}
             </span>
@@ -85,7 +88,7 @@ function PortScore({ g, mine }) {
       ))}
       <div className="inning">
         Mène {g.round}
-        <small>sur 13 pts</small>
+        <small>sur {goalOf(g.goal)} pts</small>
       </div>
     </div>
   );
@@ -93,7 +96,7 @@ function PortScore({ g, mine }) {
 function Pips({ g, t }) {
   return (
     <span className="pips" aria-label={remaining(g, t) + " boules restantes"}>
-      {Array.from({ length: 6 }, (_, i) => (
+      {Array.from({ length: boulesOf(g) }, (_, i) => (
         <i key={i} className={remaining(g, t) > i ? "ready" : ""} />
       ))}
     </span>
@@ -112,7 +115,7 @@ function FinaleScore({ g, mine }) {
         </div>
       ))}
       <div className="inning">
-        <span>Finale en 13</span>
+        <span>Finale en {goalOf(g.goal)}</span>
         <span>Mène {g.round}</span>
       </div>
     </div>
@@ -228,7 +231,7 @@ function LineupPopup({ g, shoot, close }) {
                 }
               >
                 <span>
-                  {kits[p.kit].role}
+                  {g.size > 1 ? kits[p.kit].role : formats[1].name}
                   <small>
                     {p.name}
                     {p.bot ? " · Ordi" : ""} · {kits[p.kit].gram} g
@@ -243,9 +246,11 @@ function LineupPopup({ g, shoot, close }) {
           })}
         </div>
         <p>
-          {shoot
-            ? "Pour pointer, c’est l’ordre inverse."
-            : "Pour tirer, c’est l’ordre inverse."}
+          {order.length < 2
+            ? "En tête-à-tête, chacun pointe et tire lui-même."
+            : shoot
+              ? "Pour pointer, c’est l’ordre inverse."
+              : "Pour tirer, c’est l’ordre inverse."}
         </p>
       </div>
     </div>
@@ -487,7 +492,7 @@ export default function Board({
     const t = setTimeout(() => {
       const moments = opening ? ["debut"] : momentsOf(g);
       if (!opening) commented.current = g.last.id;
-      pickLine.current ??= createCommentator();
+      pickLine.current ??= createCommentator(g);
       if (moments.length) speak(moments.map(pickLine.current));
     }, 350);
     return () => clearTimeout(t);
@@ -773,8 +778,7 @@ export default function Board({
             <span className="playerkit">
               {(flying ? g.last.k : kit) === 3
                 ? "Cochonnet"
-                : kits[g.players[actor].kit].role +
-                  " · " +
+                : (g.size > 1 ? kits[g.players[actor].kit].role + " · " : "") +
                   kits[g.players[actor].kit].gram +
                   " g"}
             </span>
@@ -926,7 +930,9 @@ export default function Board({
                   onClick={() => shooting !== shoot && setType(shoot ? 2 : 0)}
                 >
                   {shoot ? "On tire" : "On pointe"}
-                  <small>{g.players[caller(g, shoot)].name}</small>
+                  {g.size > 1 && (
+                    <small>{g.players[caller(g, shoot)].name}</small>
+                  )}
                 </button>
               ))}
             </div>
@@ -1090,7 +1096,9 @@ export default function Board({
             <div className="eyebrow">
               {local ? "Même écran" : "Salon " + room.code}
             </div>
-            <h2>{g.size === 2 ? "Doublette" : "Triplette"}</h2>
+            <h2>
+              {formats[g.size].name} en {goalOf(g.goal)}
+            </h2>
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre
             </button>
