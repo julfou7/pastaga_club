@@ -27,8 +27,9 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 ## Jouer
 
 - Vise au doigt, à la souris ou avec les flèches du clavier. **Z** rapproche la caméra.
-- Lance le cochonnet entre 6 et 10 m. Pour les boules, choisis **Pointer**, **Portée** ou **Tirer**.
+- Lance le cochonnet entre 6 et 10 m. Pour les boules, choisis **Pointer** ou **Portée** pour pointer, **Au fer** ou **Raspaille** pour tirer. La raspaille roule au ras du sol : sa force est plus facile à doser, mais une boule devant l’arrête et le sol la dévie.
 - Chaque lancer se joue en deux temps : une première jauge cale la ligne, une seconde dose la force. Pour chacune, maintiens **Lancer** ou la barre d’espace et relâche dans le vert. Tu peux aussi appuyer une fois pour démarrer la jauge et une fois pour arrêter le curseur.
+- Le terrain compte : il penche un peu, ses cailloux gris et les trous des boules précédentes peuvent dévier la tienne. Il reste le même toute la partie, alors regarde rouler les boules. Au fer, un tir passe au-dessus de tout ça.
 - Reprendre le point en pointant est difficile quand la boule adverse est tout près du but : c’est souvent le moment de tirer.
 - Au tir, le vert montre la marge réelle pour chasser la boule visée. Plus elle est loin, plus la ligne doit être précise. Prise sur un côté, elle part de l’autre et peut ouvrir un passage, mais plus la touche est fine, plus le vert est étroit. Le vert dépend aussi du rôle : le tireur est à l’aise au tir, le pointeur au point, le milieu se débrouille partout.
 - Avant la partie, choisis le format (1, 2 ou 3 joueurs par équipe) et le score à atteindre : 13 points, ou 7 pour faire court. En tête-à-tête, chacun pointe et tire avec les mêmes boules.
@@ -57,6 +58,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/calls.mjs](lib/calls.mjs) | Nom des beaux coups : carreau, palet, biberon… |
 | [lib/tag.mjs](lib/tag.mjs) | Place de l’étiquette « Le point » autour de la meilleure boule |
 | [lib/physics.mjs](lib/physics.mjs) | Trajectoires, masses, rebonds, impacts et réglages de difficulté (`tuning`) |
+| [lib/ground.mjs](lib/ground.mjs) | Sol de la partie : pente, cailloux, gravier et effet des trous sur les boules |
 | [lib/film.mjs](lib/film.mjs) | Lecture du lancer à l’écran, à la fréquence de l’écran |
 | [lib/sound.mjs](lib/sound.mjs) | Bruits du jeu, avec de vrais enregistrements de boules et de foule dans `public/sons` |
 | [lib/court.js](lib/court.js) | Scène Three.js et rendu de secours |

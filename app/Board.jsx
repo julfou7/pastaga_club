@@ -61,8 +61,9 @@ import {
   clamp,
   kits,
   types,
+  isShot,
 } from "../lib/physics.mjs";
-import { fx, hush, quiet, setPlace, speak } from "../lib/sound.mjs";
+import { cancelPendingLine, fx, hush, quiet, setPlace, speak } from "../lib/sound.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
 import { calls } from "../lib/calls.mjs";
 import { tipFor, resultTip } from "../lib/tips.mjs";
@@ -194,6 +195,7 @@ function StyleIcon({ i }) {
             "M3 16Q12 -4 23 18Q27 12 30 18H36",
             "M4 17Q18 -13 31 17L35 18",
             "M3 15Q15 1 32 16",
+            "M3 11Q8 13 11 18H28",
           ][i]
         }
         strokeWidth="2"
@@ -203,7 +205,7 @@ function StyleIcon({ i }) {
       <circle
         cx="34"
         cy="16"
-        r={i === 2 ? 4 : 3}
+        r={isShot(i) ? 4 : 3}
         strokeWidth="1"
         fill="currentColor"
       />
@@ -380,7 +382,7 @@ export default function Board({
     p = points(g);
   const ideal = sweetSpot(kit, aiming.style, dist(aiming));
   const target = stage === "play" && foe(g);
-  const shooting = stage === "play" && aiming.style === 2,
+  const shooting = stage === "play" && isShot(aiming.style),
     lining = charging !== "force",
     length = dist(aiming);
   // How full the shot meets the boule it aims at, to the millimetre. It narrows the green.
@@ -393,7 +395,7 @@ export default function Board({
       tir
         ? tirWindow(tir.shot, side)
         : shooting
-          ? shotWindow(kit, length, side)
+          ? shotWindow(kit, length, aiming.style, side)
           : pointWindow(kit, aiming.style, length),
     [tir?.shot, shooting, kit, aiming.style, length, side],
   );
@@ -442,7 +444,7 @@ export default function Board({
   }
   function setType(i) {
     if (charging || !may || tir) return;
-    const shoot = i === 2;
+    const shoot = isShot(i);
     if (shoot && !target) return;
     // The team changes its mind, and someone else steps into the circle.
     if (caller(g, shoot) !== turn) {
@@ -450,7 +452,7 @@ export default function Board({
       return;
     }
     setAim({
-      ...(shoot !== (aiming.style === 2) ? defaultAim(g, shoot) : {}),
+      ...(shoot !== isShot(aiming.style) ? defaultAim(g, shoot) : {}),
       style: i,
     });
   }
@@ -521,7 +523,8 @@ export default function Board({
   }, [shout]);
   // Consume each settled throw once, even when muted or reconnecting mid-game.
   useEffect(() => {
-    if (!comments || charging || anim || !g.last) quiet();
+    if (!comments) quiet();
+    else if (charging || anim || !g.last) cancelPendingLine();
     if (!g.last) {
       if (g.round === 1) pickLine.current = null;
       return;
@@ -664,7 +667,7 @@ export default function Board({
           .sort((a, b) => dist(pick, a) - dist(pick, b))[0];
         if (
           near &&
-          aiming.style === 2 &&
+          isShot(aiming.style) &&
           dist(pick, near) < (zoom ? 0.12 : 0.29)
         )
           setAim({ x: near.x, z: near.z });
@@ -700,7 +703,7 @@ export default function Board({
         return;
       }
       if (charging) return;
-      if (["1", "2", "3"].includes(e.key) && stage === "play")
+      if (["1", "2", "3", "4"].includes(e.key) && stage === "play")
         setType(Number(e.key) - 1);
       const step = e.shiftKey ? 0.005 : zoom ? 0.01 : 0.035;
       if (e.key.startsWith("Arrow")) {
@@ -942,8 +945,8 @@ export default function Board({
         <div className="watch flight">
           {flying.k === 3
             ? "Envoie le bouchon !"
-            : flying.aim.style === 2
-              ? "Au fer !"
+            : isShot(flying.aim.style)
+              ? flying.aim.style === 3 ? "À la raspaille !" : "Au fer !"
               : flying.aim.style === 1
                 ? "En portée !"
                 : "Ça roule…"}
@@ -1002,7 +1005,7 @@ export default function Board({
           ) : (
             <div className={"console" + (tir ? " single" : "")}>
               {!tir && <div className="styles">
-                {(shooting ? [2] : [0, 1]).map((i) => [types[i], i]).map(([s, i]) => (
+                {(shooting ? [2, 3] : [0, 1]).map((i) => [types[i], i]).map(([s, i]) => (
                   <button
                     disabled={charging}
                     type="button"
@@ -1152,7 +1155,7 @@ export default function Board({
       {panel === "turn" && !tir && (
         <LineupPopup
           g={g}
-          shoot={aiming.style === 2}
+          shoot={isShot(aiming.style)}
           close={() => setPanel("")} />
       )}
       {panel === "menu" && (

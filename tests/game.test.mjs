@@ -5,12 +5,15 @@ import {
   automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam,
   levels, levelOf, levelName
 } from "../lib/game.mjs";
-import { dist, gap, simulate, sweetSpot, shotWindow, contactOf, pointWindow, guideShare, tuning } from "../lib/physics.mjs";
+import { dist, gap, simulate, sweetSpot, shotWindow, contactOf, pointWindow, guideShare, tuning, isShot } from "../lib/physics.mjs";
 
 function match(size = 2, goal) {
   const g = lobby(size, "port", goal);
   g.players = g.players.map((_, i) => bot(i));
-  return start(g, 0);
+  start(g, 0);
+  // Always the same ground, so that a test never depends on a draw.
+  g.soil = 1;
+  return g;
 }
 
 const shot = { x: 0, z: 8, style: 0, error: 0 };
@@ -333,8 +336,8 @@ for (const size of [1, 2, 3])
       const ready = lineup(g, turn % 2).filter((i) => g.left[i] > 0);
       const aim = automatic(g, random);
       if (phase === "play") {
-        assert.equal(turn, aim.style === 2 ? ready.at(-1) : ready[0]);
-        if (aim.style === 2) shots++;
+        assert.equal(turn, isShot(aim.style) ? ready.at(-1) : ready[0]);
+        if (isShot(aim.style)) shots++;
       }
       throwBall(g, aim, random);
     }
@@ -381,7 +384,7 @@ test("Un tireur humain garde le choix face à un pointeur ordi, qui suit son ann
   assert.equal(g.turn, 2);
   perform(g, { action: "call", shoot: false }, 2);
   assert.equal(g.turn, 0);
-  assert.notEqual(automatic(g, () => 0).style, 2);
+  assert.ok(!isShot(automatic(g, () => 0).style));
   const h = choice(0);
   perform(h, { action: "call", shoot: true }, 0);
   assert.equal(h.turn, 2);
@@ -437,7 +440,7 @@ test("Les ordis tirent une boule collée, sauf s’il ne reste que le pointeur",
   g.balls = [target, { ...boule(1, 0.1), id: 1 }];
   adjudicate(g, 1, () => 0);
   assert.equal(g.turn, 2);
-  assert.equal(automatic(g, () => 0).style, 2);
+  assert.ok(isShot(automatic(g, () => 0).style));
   g.left[2] = 0;
   adjudicate(g, 1, () => 0);
   assert.equal(g.turn, 0);
@@ -461,7 +464,8 @@ test("Chaque niveau d’ordi pointe mieux que le précédent", () => {
     const random = dice(5), gaps = [];
     for (let n = 0; n < 150; n++) {
       const g = match();
-      Object.assign(g, { level, phase: "play", balls: [target], turn: 0 });
+      // As many grounds as throws, the same ones for each level.
+      Object.assign(g, { level, phase: "play", balls: [target], turn: 0, soil: 1 + n * 7919 });
       throwBall(g, automatic(g, random), random);
       const b = g.balls.find((p) => p.k !== 3), j = jack(g);
       gaps.push(b && j ? gap(b, j) : 9);
@@ -503,23 +507,23 @@ test("L’ordi qui remplace une personne joue au niveau Club", () => {
 });
 
 test("Plus une boule est prise sur le côté, plus le vert de la ligne est étroit", () => {
-  for (const k of [0, 1, 2]) {
-    const half = [0, 0.015, 0.03, 0.045, 0.06].map((side) => shotWindow(k, 8, side).line[1]);
+  for (const style of [2, 3]) for (const k of [0, 1, 2]) {
+    const half = [0, 0.015, 0.03, 0.045, 0.06].map((side) => shotWindow(k, 8, style, side).line[1]);
     for (let i = 1; i < half.length; i++) assert.ok(half[i] < half[i - 1], `${k} ${half}`);
     // The same from the left and from the right.
-    assert.ok(Math.abs(shotWindow(k, 8, -0.03).line[1] - half[2]) < 0.005);
+    assert.ok(Math.abs(shotWindow(k, 8, style, -0.03).line[1] - half[2]) < 0.005);
     // Next to the boule, nothing is green.
-    assert.equal(shotWindow(k, 8, 0.09).line[1], 0);
+    assert.equal(shotWindow(k, 8, style, 0.09).line[1], 0);
   }
 });
 
 test("Le vert d'un tir de côté chasse vraiment la boule", () => {
-  for (const k of [0, 1, 2]) for (const side of [-0.05, 0.03]) {
-    const { line } = shotWindow(k, 8, side);
+  for (const style of [2, 3]) for (const k of [0, 1, 2]) for (const side of [-0.05, 0.03]) {
+    const { line } = shotWindow(k, 8, style, side);
     for (const l of [line[0] * 0.95, 0, line[1] * 0.95]) {
       const target = simulate({
         k, actor: 0, id: 1, origin: { x: 0, z: 1.05 }, before: [{ id: 0, k: 1, player: 1, x: side, z: 8 }],
-        aim: { x: 0, z: 8, style: 2, line: l, error: sweetSpot(k, 2, 8) },
+        aim: { x: 0, z: 8, style, line: l, error: sweetSpot(k, style, 8) },
       }).end.find((p) => p.id === 0);
       assert.ok(!target || dist(target, { x: side, z: 8 }) > 0.2);
     }

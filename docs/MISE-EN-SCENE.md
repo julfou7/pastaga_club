@@ -101,7 +101,7 @@ Le [commentateur](GAMEPLAY.md#commentateur) utilise des prises courtes du jeu. L
 
 | Moment | Son |
 | --- | --- |
-| Au repos | Murmure de la foule, en boucle de 36 s |
+| Au repos | Murmure de la foule, en boucle de 72 s |
 | Un joueur dose ou lance | La foule se tait presque : le règlement demande le silence pendant un lancer |
 | Beau coup (carreau, palet, biberon, bec…) | Clameur et applaudissements |
 | Boule qui prend le point | Quelques applaudissements |
@@ -111,11 +111,11 @@ Le [commentateur](GAMEPLAY.md#commentateur) utilise des prises courtes du jeu. L
 
 La réaction à chaque coup est dans `moodFor` (`lib/calls.mjs`).
 
-La foule vient du Sud, parce que Julian veut une ambiance marseillaise (23 décembre 2026 ; la première foule parlait anglais). Ce sont de vraies prises de la collection Radio Aporee, indiquées comme appartenant au domaine public. Le lieu de chaque prise est vérifié, les paroles n'ont pas été transcrites.
+La foule vient du Sud, parce que Julian veut une ambiance marseillaise (23 décembre 2026 ; la première foule parlait anglais). Sauf la partie de pétanque, ce sont de vraies prises de la collection Radio Aporee, indiquées comme appartenant au domaine public. Le lieu de chaque prise est vérifié, les paroles n'ont pas été transcrites.
 
 | Son | Prises |
 | --- | --- |
-| Murmure (`sud-fond`) | Trois prises de JF Cavro à Marseille, mélangées : [marché de producteurs](https://archive.org/details/aporee_72998_85221), [volley au Club des Catalans](https://archive.org/details/aporee_73195_85476), et tout bas les [cigales du soir à La Panouse](https://archive.org/details/aporee_73001_85226) |
+| Murmure (`petanque-fond`) | Une partie de pétanque en France avec les joueurs qui discutent, par Félix Blume, fournie par Julian le 23 décembre 2026 à la place du marché. Elle vient de [ZapSplat](https://www.zapsplat.com/license-agreement), compte gratuit : le crédit en bas des règles du jeu est obligatoire, et le fichier ne doit pas être redistribué seul. Tout bas, les [cigales du soir à La Panouse](https://archive.org/details/aporee_73001_85226), à Marseille, par JF Cavro |
 | Clameur (`sud-ole`), déception (`sud-aie`) | [Abords du stade Vélodrome](https://archive.org/details/aporee_56066_64101) pendant la demi-finale France-Allemagne de l'Euro 2016, par JF Cavro |
 | Applaudissements (`sud-clap`, `sud-bravo`) | [Fin de spectacle à Sauve](https://archive.org/details/aporee_69882_81370), dans le Gard |
 
