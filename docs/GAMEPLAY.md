@@ -100,6 +100,33 @@ Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène e
 
 Les valeurs physiques sont dans `kits` (`lib/physics.mjs`).
 
+## Bruits et aspect des boules
+
+Les bruits du jeu et l'aspect des boules suivent de vrais modèles. Ils ne changent ni les règles ni les trajectoires.
+
+**Références**
+
+- Règlement FIPJP : boule de 70,5 à 80 mm et de 650 à 800 g, avec la marque, le modèle, le poids et un numéro de jeu gravés, et des stries de 1 mm de profondeur au plus. But de 30 ± 1 mm et de 10 à 18 g. Sources : [agrément des boules](https://fipjp.org/images/pdf/2023/reglement_agrement_boulesF.pdf), [boules et buts](https://petanque-lavernose-lacasse.kalisport.com/public/6804/upload/files/bloc-lien/118/reglement-boules-buts-cercles-de-jeu-tenues_1.pdf).
+- **Pointeur** et **Milieu** : [Obut Match IT](https://www.obut.com/en/match-it-striation-0.html), inox satiné, demi-tendre. Strié pour le Pointeur, lisse pour le Milieu.
+- **Tireur** : [Obut Match+](https://www.obut.com/en/match-plus-striation-0.html), acier au carbone, « Amorti + ». Son noir satiné s'use et laisse voir le métal.
+
+- Les stries et le marquage suivent les photos d'Obut : quatre faces marquées, chacune entourée d'un cercle creusé sur la boule striée.
+
+**Bruits**
+
+Les bruits de boules sont de vrais enregistrements (`public/sons`), pas des sons fabriqués.
+
+| Bruit | Enregistrement |
+| --- | --- |
+| Boule contre boule, et boules en main | Quatre chocs de la partie [Pétanque, 7 rue Guynemer, Paris](https://archive.org/details/aporee_62256_71654), par thomasmartinnutt |
+| Boule qui tombe au sol | Trois chutes de la même partie |
+| Boule contre but | Une boule sur un madrier de bois, [Boulogne-sur-Mer](https://archive.org/details/aporee_67001_77525), par Jean-François Cavro. Joué plus aigu, car le but est plus petit : c'est une approximation |
+
+- Les deux prises sont indiquées comme appartenant au domaine public par leur auteur sur Radio Aporee.
+- Un choc lent est moins fort et plus sourd qu'un choc rapide. Les sons ont été coupés et mis à niveau, rien n'y a été ajouté.
+- **Rouler ne fait pas de bruit** : dans ces prises, on n'entend pas les boules rouler. N'ajoute pas de gravier fabriqué, il sonnait faux.
+- Une boule lancée tourne vers l'arrière jusqu'au sol, puis roule. Cet effet est seulement visuel.
+
 ## Ordis
 
 - Un ordi suit les mêmes règles et la même physique qu'un joueur, avec une erreur aléatoire de visée et de jauge.
@@ -124,6 +151,8 @@ Les valeurs physiques sont dans `kits` (`lib/physics.mjs`).
 | Boules, trajectoires, chocs | `lib/physics.mjs` |
 | Beaux coups : noms et seuils | `lib/calls.mjs` |
 | **Difficulté** : vitesse des jauges, erreurs de lancer, effet d'un tir raté, tir des ordis | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
+| Bruits | `lib/sound.mjs`, enregistrements dans `public/sons` |
+| Aspect des boules | `skin` dans `lib/court.js` |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
 | Temps de tour, salons | `lib/service.mjs` |
 | Aide affichée dans le jeu | `Instructions` dans `app/Club.jsx` |
@@ -145,6 +174,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-22 | Première version, écrite à partir du code en ligne. |
 | 2026-12-22 | Un joueur garde sa place en ligne et la retrouve. Tour raccourci pour un absent (#1). |
 | 2026-12-22 | Tir en deux jauges, ligne puis force. Ratés plus coûteux. Les ordis tirent à moins de 20 cm au lieu de 38 (#2). |
+| 2026-12-22 | Vrais bruits de boules enregistrés et aspect fidèle aux modèles Obut (#12). |
 | 2026-12-22 | Un rôle par joueur, gardé toute la partie. Ordre fixe : pointeur, milieu, tireur. On ne passe plus la main. L'ordi Pointeur ne tire plus (#11). |
 | 2026-12-22 | Annonce des beaux coups : carreau, palet, biberon et autres (#17). |
 | 2026-12-22 | Règle 2027 : boule ou cochonnet nul dès que son point d'appui sort (#18). |

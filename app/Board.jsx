@@ -435,6 +435,7 @@ export default function Board({
       return;
     }
     startGauge(shooting ? "line" : "force");
+    if (g.left[turn] > 1) fx("hand", { k: kit });
   }
   function release() {
     if (charge.current && performance.now() - charge.current.start > 235) shoot();
