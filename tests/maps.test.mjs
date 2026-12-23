@@ -18,3 +18,8 @@ test("Une partie garde sa map, et le Vieux-Port reste celle par défaut", () => 
 test("Les deux terrains partagent la planche des portraits", () => {
   assert.ok(existsSync(new URL("../public/visages.webp", import.meta.url)));
 });
+
+test("Chaque terrain proposé au menu a sa vignette", () => {
+  for (const id of Object.keys(maps))
+    assert.ok(existsSync(new URL(`../public/terrain-${id}.webp`, import.meta.url)));
+});

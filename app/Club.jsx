@@ -10,6 +10,8 @@ import {
   VolumeX,
   BookOpen,
   MapPin,
+  Moon,
+  SlidersHorizontal,
   X,
   Check,
   Copy,
@@ -85,6 +87,7 @@ function Panel({
   children,
   wide = false,
   small = false,
+  className = "",
 }) {
   useEffect(() => {
     function key(e) {
@@ -107,7 +110,7 @@ function Panel({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={"panel " + (wide ? "wide " : "") + (small ? "small" : "")}
+        className={"panel " + (wide ? "wide " : "") + (small ? "small " : "") + className}
       >
         <button className="round close" aria-label="Fermer" onClick={close}>
           <X />
@@ -178,42 +181,45 @@ function KitChoice({ value, onChange, size = 3, holders = {}, children }) {
     </div>
   );
 }
-function SizeChoice({ size, change }) {
+function MatchOptions({ size, goal, map, onSize, onGoal, onMap }) {
   return (
-    <div className="options sizes" role="group" aria-label="Le format">
-      {Object.keys(formats).map(Number).map((n) => (
-        <button
-          type="button"
-          key={n}
-          onClick={() => change(n)}
-          aria-pressed={size === n}
-          className={"choice format " + (n === size ? "on" : "")}
-        >
-          <span>{formats[n].name}</span>
-          <small>
-            {n} contre {n}
+    <div className="match-settings">
+      <section className="prep-section">
+        <h3>
+          <MapPin />Terrain
+        </h3>
+        <MapChoice map={map} change={onMap} />
+      </section>
+      <section className="prep-section">
+        <h3>
+          <SlidersHorizontal />Format
+          <small aria-live="polite">
+            {size} contre {size} · {formats[size].boules} boules chacun
           </small>
-          <small>{formats[n].boules} boules chacun</small>
-        </button>
-      ))}
-    </div>
-  );
-}
-function GoalChoice({ goal, change }) {
-  return (
-    <div className="options" role="group" aria-label="Le score à atteindre">
-      {goals.map((n) => (
-        <button
-          type="button"
-          key={n}
-          onClick={() => change(n)}
-          aria-pressed={goal === n}
-          className={"choice format " + (goal === n ? "on" : "")}
-        >
-          <span>En {n} points</span>
-          <small>{n === goals[0] ? "La partie classique" : "La partie courte"}</small>
-        </button>
-      ))}
+        </h3>
+        <div className="match-options" role="group" aria-label="Le format">
+          {Object.keys(formats).map(Number).map((n) => (
+            <button
+              type="button"
+              key={n}
+              onClick={() => onSize(n)}
+              aria-pressed={size === n}
+            >
+              {formats[n].name}
+            </button>
+          ))}
+        </div>
+        <div className="match-goal">
+          <span>Victoire à</span>
+          <div className="match-options" role="group" aria-label="Le score à atteindre">
+            {goals.map((n) => (
+              <button type="button" key={n} onClick={() => onGoal(n)} aria-pressed={goal === n}>
+                {n} points
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
@@ -240,23 +246,31 @@ function LevelChoice({ level, change }) {
 }
 function MapChoice({ map, change }) {
   return (
-    <div className="options" role="group" aria-label="Le terrain">
+    <div className="options places" role="group" aria-label="Le terrain">
       {Object.entries(maps).map(([id, { name, note }]) => (
         <button
           type="button"
           key={id}
           onClick={() => change(id)}
           aria-pressed={map === id}
-          className={"choice format " + (map === id ? "on" : "")}
+          className={"choice place " + (map === id ? "on" : "")}
+          title={note}
         >
-          <span>{name}</span>
-          <small>{note}</small>
+          <i
+            aria-hidden="true"
+            style={{ backgroundImage: `url(/terrain-${id}.webp)` }}
+          />
+          {map === id && <Check className="place-check" />}
+          <span>
+            {id === "port" ? <Sun /> : <Moon />}
+            {name}
+          </span>
         </button>
       ))}
     </div>
   );
 }
-function Seat({ p, alone, me, host, edit, remove, seat }) {
+function Seat({ p, alone, me, host, edit, remove, seat, local }) {
   return (
     <div className="seat">
       <button
@@ -266,16 +280,17 @@ function Seat({ p, alone, me, host, edit, remove, seat }) {
       >
         {p ? (
           <>
-            <Ball k={p.kit} />
+            {!local && <Ball k={p.kit} />}
             <span>
               <b>
                 {p.name}
                 {me ? " (toi)" : ""}
               </b>
               <small>
-                {p.bot ? "Ordi · " : ""}
-                {alone ? "" : titles[p.kit] + " · "}
-                {kits[p.kit].gram} g
+                {p.bot && "Ordi · "}
+                {local
+                  ? (alone ? "Polyvalent" : titles[p.kit])
+                  : `${alone ? "" : titles[p.kit] + " · "}${kits[p.kit].gram} g`}
               </small>
             </span>
             {host && <Crown size={18} />} {edit && <Pencil size={15} />}
@@ -314,6 +329,7 @@ function Teams({ g, local, me, edit, send }) {
                 <Seat
                   key={i}
                   p={p}
+                  local={local}
                   alone={g.size === 1}
                   host={!local && g.host === i}
                   me={!local && me === i}
@@ -1006,7 +1022,7 @@ export default function Club() {
       )}
       {room && !live && (
         <main className="lobby">
-          <div className="panel wide">
+          <div className={local ? "panel match-prep" : "panel wide"}>
             <button
               className="round close"
               onClick={() => (local ? exitRoom() : open("exit"))}
@@ -1015,19 +1031,20 @@ export default function Club() {
               <X />
             </button>
             <div className="eyebrow">
-              {local ? "Même écran" : "Salon en ligne · " + maps[mapOf(g.map)].name} · {goalOf(g.goal)}&nbsp;points
-            </div>
-            <h2>
               {local
-                ? "Formez vos équipes"
-                : formats[g.size].name + " entre amis"}
-            </h2>
+                ? "Partie locale"
+                : `Salon en ligne · ${maps[mapOf(g.map)].name} · ${goalOf(g.goal)} points`}
+            </div>
+            <h2>{local ? "Préparer la partie" : formats[g.size].name + " entre amis"}</h2>
             {local ? (
-              <>
-                <SizeChoice size={g.size} change={localSetup} />
-                <GoalChoice goal={goalOf(g.goal)} change={chooseGoal} />
-                <MapChoice map={mapOf(g.map)} change={chooseMap} />
-              </>
+              <MatchOptions
+                size={g.size}
+                goal={goalOf(g.goal)}
+                map={mapOf(g.map)}
+                onSize={localSetup}
+                onGoal={chooseGoal}
+                onMap={chooseMap}
+              />
             ) : (
               <div className="share">
                 <div>
@@ -1040,50 +1057,50 @@ export default function Club() {
                 </button>
               </div>
             )}
-            <Teams g={g} local={local} me={me} edit={editSeat} send={send} />
-            <p className="note">
-              {local
-                ? g.size > 1
-                  ? "Touche un joueur pour changer son nom, son rôle ou le confier à l’ordi. Les rôles tiennent toute la partie."
-                  : "Touche un joueur pour changer son nom ou le confier à l’ordi. Chacun pointe et tire."
-                : slots
-                  ? (slots === 1
-                      ? "Il reste une place."
-                      : slots + " places libres.") +
-                    " Partage le lien ou le code du salon."
-                  : "Au complet, les collègues !"}
-            </p>
-            {local && levelName(g) && (
-              <LevelChoice level={levelOf(g.level)} change={chooseLevel} />
-            )}
-            <label className="botcheck tipcheck">
-              <input type="checkbox" checked={tips} onChange={toggleTips} />
-              <Lightbulb />
-              <span>
-                Astuces pour débutants
-                <small>
-                  {local
-                    ? "Les règles expliquées pendant la partie"
-                    : "Les règles expliquées pendant la partie, sur ton écran seulement"}
-                </small>
-              </span>
-            </label>
-            {host ? (
-              <button
-                disabled={busy}
-                className="btn gold"
-                onClick={() =>
-                  slots ? open("fill") : send({ action: "start" })
-                }
-              >
-                <Play fill="currentColor" />
-                {slots ? "Jouer avec des ordis" : "Lancer la partie"}
-              </button>
-            ) : (
-              <div className="waiting">
-                {g.players[g.host]?.name} lance la partie.
-              </div>
-            )}
+            <div className={local ? "match-roster" : undefined}>
+              {local && (
+                <h3 className="roster-title">
+                  <UsersRound />Équipes
+                  <small>Joueurs et ordis</small>
+                </h3>
+              )}
+              <Teams g={g} local={local} me={me} edit={editSeat} send={send} />
+              {!local && (
+                <p className="note">
+                  {slots
+                    ? (slots === 1 ? "Il reste une place." : slots + " places libres.") +
+                      " Partage le lien ou le code du salon."
+                    : "Au complet, les collègues !"}
+                </p>
+              )}
+              {local && levelName(g) && (
+                <LevelChoice level={levelOf(g.level)} change={chooseLevel} />
+              )}
+              <label className="botcheck tipcheck">
+                <Lightbulb />
+                <span>
+                  Astuces pour débutants
+                  {!local && <small>Sur ton écran seulement</small>}
+                </span>
+                <input type="checkbox" checked={tips} onChange={toggleTips} />
+              </label>
+              {host ? (
+                <button
+                  disabled={busy}
+                  className="btn gold"
+                  onClick={() =>
+                    slots ? open("fill") : send({ action: "start" })
+                  }
+                >
+                  <Play fill="currentColor" />
+                  {slots ? "Jouer avec des ordis" : "Lancer la partie"}
+                </button>
+              ) : (
+                <div className="waiting">
+                  {g.players[g.host]?.name} lance la partie.
+                </div>
+              )}
+            </div>
             {update && <UpdateButton />}
           </div>
         </main>
@@ -1124,15 +1141,22 @@ export default function Club() {
         <Panel
           title={dialog === "create" ? "Créer un salon" : "Rejoindre un salon"}
           kicker="Pétanque en ligne"
+          className={dialog === "create" ? "match-prep" : ""}
           close={() => open(null)}
         >
-          <form onSubmit={connect}>
+          <form
+            onSubmit={connect}
+            className={dialog === "create" ? "create-match" : ""}
+          >
             {dialog === "create" ? (
-              <>
-                <SizeChoice size={size} change={setSize} />
-                <GoalChoice goal={goal} change={chooseGoal} />
-                <MapChoice map={map} change={chooseMap} />
-              </>
+              <MatchOptions
+                size={size}
+                goal={goal}
+                map={map}
+                onSize={setSize}
+                onGoal={chooseGoal}
+                onMap={chooseMap}
+              />
             ) : (
               <label className="label">
                 Code du salon
@@ -1155,22 +1179,29 @@ export default function Club() {
                 />
               </label>
             )}
-            {nameInput(user.name, (name) => setUser({ ...user, name }))}
-            <KitChoice
-              value={
-                dialog === "create" && !rolesFor(size).includes(user.kit)
-                  ? 0
-                  : user.kit
-              }
-              size={dialog === "create" ? size : 3}
-              onChange={(kit) => setUser({ ...user, kit })}
-            >
-              {dialog === "join" &&
-                "Si le rôle est déjà pris dans ton équipe, tu en reçois un libre."}
-            </KitChoice>
-            <button className="btn gold" disabled={busy} type="submit">
-              {dialog === "create" ? "Créer le salon" : "Rejoindre la partie"}
-            </button>
+            <div className="player-setup">
+              {dialog === "create" && (
+                <h3 className="roster-title">
+                  <UserRound />Ton joueur
+                </h3>
+              )}
+              {nameInput(user.name, (name) => setUser({ ...user, name }))}
+              <KitChoice
+                value={
+                  dialog === "create" && !rolesFor(size).includes(user.kit)
+                    ? 0
+                    : user.kit
+                }
+                size={dialog === "create" ? size : 3}
+                onChange={(kit) => setUser({ ...user, kit })}
+              >
+                {dialog === "join" &&
+                  "Si le rôle est déjà pris dans ton équipe, tu en reçois un libre."}
+              </KitChoice>
+              <button className="btn gold" disabled={busy} type="submit">
+                {dialog === "create" ? "Créer le salon" : "Rejoindre la partie"}
+              </button>
+            </div>
           </form>
         </Panel>
       )}
