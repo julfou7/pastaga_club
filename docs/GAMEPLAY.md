@@ -229,3 +229,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Guide de visée dessiné au sol, toujours droit (#41). |
 | 2026-12-23 | Deuxième map au choix, « La finale », façon télé ; le Vieux-Port ne change pas : tribunes pleines, décor de nuit, caméras de retransmission, ralenti sur le carreau, foule réelle, score sur deux lignes et bandeau entre les mènes (#39). |
 | 2026-12-23 | Étiquette « Le point » sur la boule la mieux placée, en direct (#47). |
+| 2026-12-23 | Foule de « La finale » coupée : elle parlait anglais. Une ambiance marseillaise la remplacera (#25). |

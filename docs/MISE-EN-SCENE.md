@@ -99,7 +99,7 @@ Le son de la référence n'a pas pu être écouté. L'ambiance suit les demandes
 
 La réaction à chaque coup est dans `moodFor` (`lib/calls.mjs`).
 
-Toutes les foules viennent de la même collection, [SSE Library: CROWDS](https://archive.org/details/SSE_Library_CROWDS) (USC, licence CC0) : *Large walla at outdoor picnic event*, *Crowd reactions*, *Outdoor crowd reactions* et *Large group of men cheer clap and whistle*. Elles ont été coupées et mises à niveau. Dans la finale, il n'y a ni cigales, ni vent, ni musique de victoire fabriqués. Seul le bruit des boutons l'est encore.
+**La foule est coupée depuis le 23 décembre 2026** : les prises parlaient anglais. Julian veut une ambiance marseillaise. En attendant, on entend les boules, un peu de vent, et la petite musique de fin de mène et de victoire du Vieux-Port. Les nouvelles prises doivent venir du Sud, avec une licence vérifiée, et Julian les écoute avant leur mise en ligne.
 
 ## À faire
 
