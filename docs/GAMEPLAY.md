@@ -175,6 +175,7 @@ Les bruits de boules sont de vrais enregistrements (`public/sons`), pas des sons
 
 - La caméra est en hauteur, à distance constante du cochonnet, pour distinguer les boules qui l'entourent. Le bouton loupe donne une vue presque à la verticale.
 - Les boules qui marqueraient si la mène s'arrêtait là ont un anneau épais, les autres un anneau fin. Le cochonnet se dessine par-dessus les anneaux, à sa vraie taille : 30 mm contre 73 à 75 mm pour les boules. Une flèche blanche aide à le trouver. Un bandeau dit quelle équipe a le point, à quelle distance et pour combien de points.
+- L'étiquette « **Le point** », à la couleur de l'équipe, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni le guide, ni l'anneau : elle se décale autour de sa boule, reliée par un trait.
 - Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer. C'est au joueur de le deviner.
 
 ## Où sont les réglages
@@ -184,6 +185,7 @@ Les bruits de boules sont de vrais enregistrements (`public/sons`), pas des sons
 | Rôles, tours, points, choix des ordis | `lib/game.mjs` |
 | Boules, trajectoires, chocs | `lib/physics.mjs` |
 | Beaux coups : noms et seuils | `lib/calls.mjs` |
+| Place de l'étiquette « Le point » | `lib/tag.mjs` |
 | **Difficulté** : vitesse des jauges, écarts entre rôles, longueur du guide, erreurs de lancer, effet d'un tir raté, tir des ordis | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
 | Bruits | `lib/sound.mjs`, enregistrements dans `public/sons` |
 | Aspect des boules | `skin` dans `lib/court.js` |
@@ -220,3 +222,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Cochonnet affiché à ses proportions officielles, annonce des beaux coups plus longue et sous les bandeaux (#31). |
 | 2026-12-23 | Sur ordinateur, la boule en main et la distance libèrent le guide de pointage (#34). |
 | 2026-12-23 | Guide de visée dessiné au sol, toujours droit (#41). |
+| 2026-12-23 | Étiquette « Le point » sur la boule la mieux placée, en direct (#47). |

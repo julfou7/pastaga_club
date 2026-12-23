@@ -47,6 +47,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [app/Board.jsx](app/Board.jsx) | Commandes, chronomètre, jauge et score |
 | [lib/game.mjs](lib/game.mjs) | Tours, points, mènes et joueurs virtuels |
 | [lib/calls.mjs](lib/calls.mjs) | Nom des beaux coups : carreau, palet, biberon… |
+| [lib/tag.mjs](lib/tag.mjs) | Place de l’étiquette « Le point » autour de la meilleure boule |
 | [lib/physics.mjs](lib/physics.mjs) | Trajectoires, masses, rebonds, impacts et réglages de difficulté (`tuning`) |
 | [lib/sound.mjs](lib/sound.mjs) | Bruits du jeu, avec de vrais enregistrements de boules dans `public/sons` |
 | [lib/court.js](lib/court.js) | Scène Three.js, caméra et rendu de secours |
