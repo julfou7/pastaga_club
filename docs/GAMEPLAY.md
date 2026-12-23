@@ -149,6 +149,12 @@ Les bruits de boules sont de vrais enregistrements (`public/sons`), pas des sons
 - L'étiquette « Ton équipe » marque dans le score l'équipe du joueur. En ligne, c'est celle de sa place. Sur le même écran, c'est la seule équipe où joue une personne.
 - Quand des personnes jouent dans les deux équipes sur le même écran, l'étiquette disparaît et le bandeau du tour nomme l'équipe qui joue.
 
+## Voir qui a le point
+
+- La caméra est en hauteur, à distance constante du cochonnet, pour distinguer les boules qui l'entourent. Le bouton loupe donne une vue presque à la verticale.
+- Les boules qui marqueraient si la mène s'arrêtait là ont un anneau épais, les autres un anneau fin. Le cochonnet se dessine par-dessus les anneaux. Un bandeau dit quelle équipe a le point, à quelle distance et pour combien de points.
+- Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer. C'est au joueur de le deviner.
+
 ## Où sont les réglages
 
 | Sujet | Code |
@@ -186,3 +192,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-22 | Règle 2027 : boule ou cochonnet nul dès que son point d'appui sort (#18). |
 | 2026-12-22 | Choix « on pointe ou on tire » avant chaque boule : le tireur passe en premier quand l'équipe tire (#16). |
 | 2026-12-23 | L'équipe du joueur est marquée et les commandes prennent la couleur de l'équipe qui joue (#22). |
+| 2026-12-23 | Vue plus haute et boules qui ont le point marquées sur le terrain (#24). |

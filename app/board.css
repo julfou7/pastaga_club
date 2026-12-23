@@ -256,6 +256,9 @@
   border-radius: 26px;
   font-size: 1rem;
 }
+.leading i {
+  font-style: normal;
+}
 .pluspt {
   border-radius: 16px;
   background: var(--team);
@@ -833,6 +836,7 @@
     transform: none;
     padding: 4px;
   }
+  .leading i,
   .playerkit,
   .activeinfo,
   .tips {

@@ -693,7 +693,9 @@ export default function Board({
           onClick={() => setPanel("measure")}
         >
           <span className="chip" />
-          {teams[p.team]} · {fmtGap(rank[0].d)}
+          <span>
+            {teams[p.team]} <i>ont le point</i> · {fmtGap(rank[0].d)}
+          </span>
           <span className="pluspt">+{p.n}</span>
         </button>
       )}
