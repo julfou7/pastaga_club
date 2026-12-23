@@ -27,7 +27,7 @@ test("Une portée creuse plus qu'une boule pointée", () => {
   const [pointed, lobbed] = [0, 1].map((style) => {
     const g = match();
     throwBall(g, { ...aim, style });
-    return holeShape(g.holes[0].v);
+    return holeShape(g.holes[0]);
   });
   assert.ok(lobbed.r > pointed.r && lobbed.depth > pointed.depth * 1.3);
 });
@@ -55,4 +55,15 @@ test("Un trou ne change pas la trajectoire suivante", () => {
 
 test("Une boule qui se pose à peine ne marque pas le sol", () => {
   assert.deepEqual(holesOf([{ type: "ground", k: 0, x: 0, z: 8, v: 1.1 }, { type: "hit", x: 0, z: 8, v: 6 }], 1), []);
+});
+
+test("Un tir laisse une trace allongée dans le sens de la course, une portée un trou rond", () => {
+  const [pointed, lobbed, shot] = [0, 1, 2].map((style) =>
+    holeShape(holesOf(simulate({ k: 1, actor: 0, id: 1, origin: { x: 0, z: 1.05 }, before: [], aim: { ...aim, style } }).sounds, 1)[0]),
+  );
+  assert.ok(lobbed.stretch < 1.1);
+  assert.ok(shot.stretch > 2 && shot.stretch > pointed.stretch && pointed.stretch > lobbed.stretch);
+  assert.ok(Math.abs(shot.heading - Math.atan2(aim.z, aim.x)) < 1e-3);
+  // Hole of a game saved before the direction was kept.
+  assert.equal(holeShape({ v: 5 }).stretch, 1);
 });

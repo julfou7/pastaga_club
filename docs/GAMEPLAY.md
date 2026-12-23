@@ -40,7 +40,8 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 
 ## Trous des boules
 
-- Une boule qui tombe laisse un trou à l'endroit exact de l'impact, au moment où elle touche le sol. Plus la chute est rapide, plus il est large et marqué : une portée creuse plus qu'une boule pointée. Un petit rebond (moins de 1,5 m/s) ne marque pas le sol, le cochonnet non plus.
+- Une boule qui tombe laisse un trou à l'endroit exact de l'impact, au moment où elle touche le sol. Plus la chute est rapide, plus il est large et marqué : une portée creuse plus qu'une boule pointée. C'est une empreinte plate dans le gravier, jamais un cratère : la profondeur doit rester discrète (Julian, 23 décembre 2026). Un petit rebond (moins de 1,5 m/s) ne marque pas le sol, le cochonnet non plus.
+- **La forme suit la course** : une portée tombe de haut et laisse une trace ronde. Un tir arrive vite et rase le sol : sa trace est environ trois fois plus longue que large, dans le sens de la course. Une boule pointée est entre les deux.
 - Les trous restent toute la mène et s'effacent à la suivante. En ligne, tout le monde voit les mêmes, même après avoir rechargé la page.
 - **Un trou ne dévie jamais une boule** : il se voit, mais ne change ni les règles ni les trajectoires.
 - Il n'a ni contour ni couleur d'équipe, et passe sous les boules, les anneaux et la visée.
@@ -319,3 +320,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Bruits refaits et accordés entre eux, différents selon le sol et le lancer. Carreau marqué par le son et l'image sur les deux maps. Vraies cigales au Vieux-Port (#25). |
 | 2026-12-23 | Un commentateur marseillais, que l'on peut couper (#74). |
 | 2026-12-23 | Les boules laissent un trou là où elles tombent, sans effet sur le jeu. L'ombre des arbres bouge au Vieux-Port (#26). |
+| 2026-12-23 | Trous des boules moins profonds, allongés sur un tir (#77). |
