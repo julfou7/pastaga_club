@@ -213,7 +213,18 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 - Au Vieux-Port, et dans la finale quand on joue, la caméra est en hauteur, à distance constante du cochonnet, pour distinguer les boules qui l'entourent. Les autres plans de la finale sont décrits dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#caméras). Le bouton loupe donne une vue presque à la verticale.
 - Les boules qui marqueraient si la mène s'arrêtait là ont un anneau épais, les autres un anneau fin. L'anneau est peint au sol, à la couleur de l'équipe : les boules le cachent, jamais l'inverse. Au loin, une boule garde un rayon d'au moins 6,2 points à l'écran, et le cochonnet grandit d'autant : 30 mm contre 73 à 75 mm pour les boules. Les distances mesurées ne changent pas. Une flèche blanche aide à le trouver. Un bandeau dit quelle équipe a le point, à quelle distance et pour combien de points.
 - L'étiquette « **Le point** », à la couleur de l'équipe, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni le guide, ni l'anneau : elle se décale autour de sa boule, reliée par un trait.
-- Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer. C'est au joueur de le deviner.
+- Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer pour la boule en cours. C'est au joueur de le deviner. Les [astuces](#astuces-pour-débutants) suivent la même règle.
+
+## Astuces pour débutants
+
+- Des astuces courtes expliquent, pendant la partie, ce qui est évident quand on connaît la pétanque : à quoi sert le cochonnet, qui a le point, pourquoi la même équipe rejoue, ce que veulent dire pointer et tirer, comment se comptent les points.
+- **Au choix de chacun.** La case « Astuces pour débutants » est sous les équipes avant la partie, et le menu permet de les couper ou de les remettre en jouant. Elles sont activées par défaut. Le choix reste dans le navigateur : en ligne, chaque joueur a le sien et les autres ne le voient pas.
+- Une astuce au plus par tour, et chacune une seule fois par partie, revanche comprise. Les couper puis les remettre les fait toutes revenir.
+- Elles attendent le tour d'une personne : les ordis jouent trop vite pour laisser le temps de lire. Pointer et tirer ne sont expliqués qu'à la personne qui joue.
+- L'astuce s'efface pendant la jauge, pendant l'annonce d'un beau coup et avec la loupe. Une croix la ferme. Elle ne couvre ni le guide, ni l'anneau, ni les boutons.
+- À la fin de chaque mène, une phrase explique le nombre de points marqués.
+- **Elles expliquent, elles ne conseillent pas.** Une astuce ne dit jamais quoi jouer pour la boule en cours et ne cite aucun réglage de difficulté.
+- Un changement de règle met aussi à jour les textes de `lib/tips.mjs`.
 
 ## Où sont les réglages
 
@@ -223,6 +234,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 | Boules, trajectoires, chocs | `lib/physics.mjs` |
 | Beaux coups : noms et seuils | `lib/calls.mjs` |
 | Place de l'étiquette « Le point » | `lib/tag.mjs` |
+| Astuces pour débutants : textes, ordre et conditions | `lib/tips.mjs` |
 | **Difficulté** : vitesse des jauges, écarts entre rôles, longueur du guide, erreurs de lancer, effet d'un tir raté, tir des ordis | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Bruits et foule | `lib/sound.mjs`, enregistrements dans `public/sons` |
@@ -271,4 +283,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Tirs plus puissants : la boule tirée recule plus, un trou sort du terrain (#53). |
 | 2026-12-23 | Les boules avancent à chaque image sur un écran 120 Hz, sans changer la vitesse ni le résultat (#55). |
 | 2026-12-23 | Boules nettes à toute distance, anneau d'équipe peint au sol (#57). |
+| 2026-12-23 | Astuces pour débutants, au choix de chaque joueur (#69). |
 | 2026-12-23 | Bruits refaits et accordés entre eux, différents selon le sol et le lancer. Carreau marqué par le son et l'image sur les deux maps. Vraies cigales au Vieux-Port (#25). |

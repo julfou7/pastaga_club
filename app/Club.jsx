@@ -32,6 +32,7 @@ import {
   Minimize,
   CircleHelp,
   Download,
+  Lightbulb,
 } from "lucide-react";
 import {
   lobby,
@@ -417,6 +418,7 @@ function changeURL(c) {
 export default function Club() {
   const [dialog, setDialog] = useState(null),
     [sound, setSound] = useState(true),
+    [tips, setTips] = useState(true),
     [full, setFull] = useState(false),
     [canExpand, setCanExpand] = useState(false);
   const app = useInstall();
@@ -463,6 +465,7 @@ export default function Club() {
   useEffect(() => {
     setCanExpand(!!document.fullscreenEnabled && !isInstalled(window));
     setSound(prefs("audio", true));
+    setTips(prefs("tips", true));
     setUser(prefs("user", { name: "", kit: 0 }));
     setMap(mapOf(prefs("map", "port")));
     const invite = new URL(location.href).searchParams
@@ -526,6 +529,10 @@ export default function Club() {
     if (!sound) fx("tap");
     save("audio", !sound);
     setSound(!sound);
+  }
+  function toggleTips() {
+    save("tips", !tips);
+    setTips(!tips);
   }
   async function expand() {
     try {
@@ -904,6 +911,18 @@ export default function Club() {
                     " Partage le lien ou le code du salon."
                   : "Au complet, les collègues !"}
             </p>
+            <label className="botcheck tipcheck">
+              <input type="checkbox" checked={tips} onChange={toggleTips} />
+              <Lightbulb />
+              <span>
+                Astuces pour débutants
+                <small>
+                  {local
+                    ? "Les règles expliquées pendant la partie"
+                    : "Les règles expliquées pendant la partie, sur ton écran seulement"}
+                </small>
+              </span>
+            </label>
             {host ? (
               <button
                 disabled={busy}
@@ -939,6 +958,8 @@ export default function Club() {
           invite={invite}
           host={host}
           update={update}
+          tips={tips}
+          toggleTips={toggleTips}
         />
       )}
       {resume && (

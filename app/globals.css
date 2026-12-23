@@ -720,6 +720,14 @@ form .options + .options {
 .botcheck svg {
   width: 21px;
 }
+.tipcheck {
+  text-align: left;
+  margin-bottom: 14px;
+}
+.tipcheck small {
+  display: block;
+  font-weight: 750;
+}
 .share {
   border: 2px dashed #37749e;
   justify-content: space-around;

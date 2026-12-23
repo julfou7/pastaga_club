@@ -25,6 +25,7 @@ import {
   RotateCcw,
   Maximize,
   Minimize,
+  Lightbulb,
 } from "lucide-react";
 import {
   teams,
@@ -56,6 +57,7 @@ import {
 } from "../lib/physics.mjs";
 import { fx, hush, setPlace } from "../lib/sound.mjs";
 import { calls } from "../lib/calls.mjs";
+import { tipFor, resultTip } from "../lib/tips.mjs";
 import { UpdateButton } from "./Update";
 
 function PortScore({ g, mine }) {
@@ -114,7 +116,7 @@ function FinaleScore({ g, mine }) {
   );
 }
 // Banner at the bottom of the screen between two mènes, so that the boules stay in sight.
-function Interlude({ g, mine, busy, next, measure, exit }) {
+function Interlude({ g, mine, tips, busy, next, measure, exit }) {
   const { team, n, reason } = g.result,
     call = calls[g.last?.call];
   return (
@@ -144,6 +146,7 @@ function Interlude({ g, mine, busy, next, measure, exit }) {
           </div>
         ))}
       </div>
+      {tips && <p className="tipline">{resultTip(g)}</p>}
       <div className="after">
         <button className="link" onClick={measure}>
           Voir les mesures
@@ -294,6 +297,8 @@ export default function Board({
   host,
   update,
   pop,
+  tips,
+  toggleTips,
 }) {
   const { game: g, me, local } = room,
     // The finale has its own score, banner and sounds.
@@ -323,6 +328,8 @@ export default function Board({
     lastGame = useRef(g),
     announced = useRef(room.skip || -1);
   const [shout, setShout] = useState(null);
+  const [tip, setTip] = useState(null),
+    tipsSeen = useRef(new Set());
   const anim = !!g.last && played !== g.last.id,
     flying = anim && g.last;
   const active = isLive(g) && !anim,
@@ -467,6 +474,21 @@ export default function Board({
     const t = setTimeout(() => setShout(null), 4600);
     return () => clearTimeout(t);
   }, [shout]);
+  // One beginner tip per turn, each once per game. Computers play too fast to leave time to read.
+  useEffect(() => {
+    if (!tips || !loaded || !active || player.bot || tip?.seq === g.seq) return;
+    const t = setTimeout(() => {
+      const next = tipFor(g, { playing: canPlay, seen: tipsSeen.current });
+      if (next) tipsSeen.current.add(next.id);
+      setTip({ seq: g.seq, ...next });
+    }, 80);
+    return () => clearTimeout(t);
+  }, [tips, loaded, active, player.bot, tip?.seq, g, canPlay]);
+  function switchTips() {
+    tipsSeen.current.clear();
+    setTip(null);
+    toggleTips();
+  }
   useEffect(() => {
     if (!finale) return;
     setPlace("finale");
@@ -799,6 +821,21 @@ export default function Board({
           <span className="pluspt">+{p.n}</span>
         </button>
       )}
+      {tips && active && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
+        <aside className="tip" aria-live="polite">
+          <Lightbulb size={20} />
+          <div>
+            <b>{tip.title}</b>
+            <p>{tip.text}</p>
+          </div>
+          <button
+            aria-label="Fermer l’astuce"
+            onClick={() => setTip({ seq: g.seq })}
+          >
+            <X size={18} />
+          </button>
+        </aside>
+      )}
       {active && !canPlay && (
         <div className="watch">
           <span>
@@ -925,6 +962,7 @@ export default function Board({
         <Interlude
           g={g}
           mine={mine}
+          tips={tips}
           busy={busy}
           next={() => send({ action: "next" })}
           measure={() => setPanel("measure")}
@@ -979,6 +1017,9 @@ export default function Board({
                   : ""}
                 {teams[g.lead]} ouvrent la prochaine mène.
               </p>
+            )}
+            {tips && stage !== "won" && (
+              <p className="tipline">{resultTip(g)}</p>
             )}
             {rank.length > 0 && (
               <button className="link" onClick={() => setPanel("measure")}>
@@ -1050,6 +1091,10 @@ export default function Board({
             <button className="link" onClick={toggle}>
               {sound ? <Volume2 /> : <VolumeX />}
               {sound ? "Couper le son" : "Activer le son"}
+            </button>
+            <button className="link" onClick={switchTips}>
+              <Lightbulb />
+              {tips ? "Couper les astuces" : "Activer les astuces"}
             </button>
             {expand && (
               <button className="link" onClick={expand}>
