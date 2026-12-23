@@ -312,18 +312,23 @@ function Instructions({ close }) {
           <p>
             Glisse le doigt ou la souris sur le terrain pour viser.{" "}
             <b>Pointer</b> laisse rouler, la <b>portée</b> tombe de haut,{" "}
-            <b>tirer</b> vise une boule au fer. Zoome pour affiner. Maintiens{" "}
-            <b>Lancer</b> et relâche dans le vert, ou tape deux fois, au départ
-            puis au bon moment.
+            <b>tirer</b> vise une boule au fer. Zoome pour affiner.
           </p>
           <p>
-            Une boule qui roule dévie facilement : il lui faut le passage libre.
+            Chaque lancer se joue en deux temps : cale d’abord la <b>ligne</b>,
+            puis dose la <b>force</b>. À chaque fois, maintiens <b>Lancer</b> et
+            relâche dans le vert, ou tape une fois au départ et une fois au bon
+            moment.
+          </p>
+          <p>
+            Reprendre le point tout près du but est difficile : face à une boule
+            bien placée, pense à tirer. Une boule qui roule a besoin d’un passage
+            libre.
             Une portée saute par-dessus les boules, mais sa longueur est dure à
             doser. Lis le terrain avant de choisir.
           </p>
           <p>
-            Le tir se joue en deux temps : cale d’abord la ligne, puis dose la
-            force. Le vert montre la marge pour chasser la boule : plus elle est
+            Au tir, le vert montre la marge pour chasser la boule : plus elle est
             loin, plus la ligne doit être précise.
           </p>
           <p>

@@ -73,18 +73,19 @@ Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène e
 | **Portée** | La boule monte haut, tombe plus près du but et roule moins. |
 | **Tirer** | La boule vise directement une autre boule, « au fer ». |
 
-- On vise d'abord un point, puis on dose avec une **jauge** : maintenir et relâcher, ou appuyer une fois pour démarrer et une fois pour arrêter. Échap annule.
+- On vise d'abord un point, puis on joue **deux jauges**, au point comme au tir : la première cale la **ligne** (le guide balaie le terrain), la seconde dose la **force**. Pour chacune : maintenir et relâcher, ou appuyer pour démarrer et pour arrêter. Échap annule.
+- Les deux gestes sont séparés : réussir l'un ne rattrape pas l'autre. Une erreur de ligne coûte autant à gauche qu'à droite.
 - À visée et dosage identiques, le résultat est toujours le même. Il n'y a pas de hasard caché dans le lancer d'un joueur.
 
 ### À chacun son geste
 
 Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est moyen partout. La jauge l'écrit : « À sa main », « Se débrouille » ou « Pas son fort ».
 
-| Rôle | Au point, « Pointer » : effet d'un écart de jauge | Au tir : effet d'un écart (ligne, force) | Guide au point | Guide au tir |
+| Rôle | Au point, « Pointer » : effet d'un écart (ligne, force) | Au tir : effet d'un écart (ligne, force) | Guide au point | Guide au tir |
 | --- | --- | --- | --- | --- |
-| **Pointeur** | ±28 % de vitesse | ±0,138 rad, ±35 % | Tout, jusqu'à la donnée | 20 % |
-| **Milieu** | ±42 % | ±0,1 rad, ±26 % | 50 % | 40 % |
-| **Tireur** | ±54 % | ±0,076 rad, ±19,1 % | 25 % | 60 % |
+| **Pointeur** | ±0,42 rad, ±44 % | ±0,138 rad, ±35 % | Tout, jusqu'à la donnée | 20 % |
+| **Milieu** | ±0,5 rad, ±54 % | ±0,1 rad, ±26 % | 50 % | 40 % |
+| **Tireur** | ±0,58 rad, ±64 % | ±0,076 rad, ±19,1 % | 25 % | 60 % |
 
 - La difficulté vient de la main du joueur, jamais d'un tirage au sort : un même écart de jauge coûte plus cher hors de son rôle, et le vert rétrécit d'autant. Un lancer dans le vert est bon pour tout le monde.
 - Le **guide** en pointillés est la trace du vol au sol : une ligne droite du rond vers l'anneau, même quand le cochonnet est sur le côté. Il montre une part de ce qui tient à l'écran, jamais la vitesse ni l'arrêt de la roulade. Pour un pointeur, un trait léger relie la donnée à l'anneau. Rien ne doit le recouvrir, sur téléphone comme sur ordinateur. La donnée est l'endroit où la boule touche le sol. L'anneau marque le point visé et ne bouge pas pendant la jauge de ligne.
@@ -92,35 +93,44 @@ Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est mo
 
 | Rôle | Boule adverse chassée au tir | Écart médian au but avec « Pointer » |
 | --- | --- | --- |
-| **Pointeur** | 35 % | 13 cm |
-| **Milieu** | 47 % | 18 cm |
-| **Tireur** | 69 % | 22 cm |
+| **Pointeur** | 35 % | 21 cm |
+| **Milieu** | 47 % | 28 cm |
+| **Tireur** | 69 % | 33 cm |
 
 ### Pointer et portée
 
-- L'aiguille met 1,13 s à traverser la jauge, puis revient. D'un bout à l'autre, l'écart de vitesse dépend du [rôle](#à-chacun-son-geste).
-- Le vert vaut ±2 % de vitesse pour tous, soit environ ±18 cm à 8 m. Il occupe 7 %, 5 % et 4 % de la jauge en « Pointer » (Pointeur, Milieu, Tireur), et 3,3 %, 2,5 % et 2 % en « Portée ». Son centre donne exactement la distance visée. Il se déplace selon la boule, le type de lancer et la distance.
-- S'écarter du centre du vert dévie aussi la boule sur le côté.
+- L'aiguille met 1,13 s à traverser chaque jauge, puis revient. L'effet d'un écart dépend du [rôle](#à-chacun-son-geste).
+- Le vert de la **ligne** vaut ±15 cm au but pour tous. Il est toujours au centre et rétrécit avec la distance.
+- Le vert de la **force** vaut ±2 % de vitesse pour tous, soit environ ±18 cm à 8 m. Il occupe 4,5 %, 3,7 % et 3,1 % de la jauge en « Pointer » (Pointeur, Milieu, Tireur), et 2 à 2,4 % en « Portée ». Son centre donne exactement la distance visée. Il se déplace selon la boule, le type de lancer et la distance.
+- **Intention d'équilibre** : reprendre le point en pointant doit être dur quand la boule adverse est près du but, et facile quand elle en est loin. Près du but, le tir est souvent le meilleur choix. Tirer sur tout reste perdant.
+
+| Boule adverse à | 10 cm | 20 cm | 35 cm | 60 cm |
+| --- | --- | --- | --- | --- |
+| Le **Pointeur** reprend le point en pointant | 17 % | 38 % | 71 % | 96 % |
+| Le **Tireur** la chasse au tir | 67 % | 67 % | 67 % | 67 % |
+
+Mesure à 8 m avec la visée proposée, par le même joueur simulé (35 ms sur chaque jauge). Un tir réussi ne donne le point que si une autre boule de l'équipe est bien placée. Il reste à confirmer en jouant.
+
 - **Le choix compte** : un des deux gestes est toujours meilleur, selon le terrain. L'autre peut marcher s'il y a la place. Le jeu ne dit jamais lequel choisir.
-  - **Pointer** : la longueur est facile à doser, mais la boule dévie. Il lui faut un passage libre.
+  - **Pointer** : la longueur est plus facile à doser, mais la ligne est plus dure à tenir. Il lui faut un passage libre.
   - **Portée** : la boule tient sa ligne et passe par-dessus les boules de devant, mais sa longueur est dure à doser.
 
 | Par demi-jauge d'écart | Pointeur | Milieu | Tireur |
 | --- | --- | --- | --- |
-| **Pointer** : vitesse, ligne | 28 %, 0,2 rad | 42 %, 0,3 rad | 54 %, 0,36 rad |
-| **Portée** : vitesse, ligne | 60 %, 0,06 rad | 80 %, 0,1 rad | 95 %, 0,15 rad |
+| **Pointer** : vitesse, ligne | 44 %, 0,42 rad | 54 %, 0,5 rad | 64 %, 0,58 rad |
+| **Portée** : vitesse, ligne | 84 %, 0,3 rad | 95 %, 0,38 rad | 99 %, 0,52 rad |
 
 Points repris à 8 m sur un adversaire à 15 cm du but, avec la meilleure visée, par le même joueur simulé (35 ms) :
 
 | Situation | Pointeur : Pointer / Portée | Milieu | Tireur |
 | --- | --- | --- | --- |
-| Passage libre | 88 % / 69 % | 69 % / 59 % | 63 % / 59 % |
-| Une boule 50 cm devant le but | 50 % / 69 % | 41 % / 56 % | 44 % / 53 % |
-| Trois boules 80 cm devant | 38 % / 69 % | 28 % / 59 % | 19 % / 59 % |
+| Passage libre | 49 % / 35 % | 37 % / 27 % | 29 % / 22 % |
+| Une boule 50 cm devant le but | 22 % / 31 % | 22 % / 24 % | 16 % / 20 % |
+| Trois boules 80 cm devant | 20 % / 35 % | 20 % / 27 % | 16 % / 22 % |
 
 ### Tirer
 
-- Le tir se joue en **deux jauges** : la première cale la **ligne** (le guide balaie le terrain), la seconde dose la **force**. L'aiguille est plus rapide qu'au point : 0,9 s par traversée.
+- L'aiguille est plus rapide qu'au point : 0,9 s par traversée.
 - L'effet d'un écart de ligne ou de force dépend du [rôle](#à-chacun-son-geste). La force n'a pas d'effet sur la ligne.
 - **Le vert est honnête** : il montre la marge réelle qui déplace de plus de 20 cm une boule isolée, calculée avec la physique du jeu. La marge de ligne rétrécit avec la distance.
 - **Rater coûte cher** : une boule trop courte saute par-dessus la cible au lieu de glisser dedans, et un trou sort du terrain dans plus de neuf cas sur dix. Un tir court peut encore toucher au rebond.
@@ -186,8 +196,8 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 
 ## Ordis
 
-- Un ordi suit les mêmes règles et la même physique qu'un joueur, avec une erreur aléatoire de visée et de jauge.
-- Il envisage le tir si la meilleure boule est adverse et à **moins de 20 cm** du cochonnet. L'équipe annonce alors « on tire » 86 % du temps si c'est au Tireur de tirer, 54 % si c'est au Milieu, jamais si c'est au Pointeur. Si une personne a choisi pour lui, l'ordi suit ce choix. Sinon il pointe : en portée si une boule gêne le passage devant le but, en roulant sinon. Il se trompe de geste 15 % du temps.
+- Un ordi suit les mêmes règles et la même physique qu'un joueur, avec une erreur aléatoire de visée et sur chaque jauge.
+- Il envisage le tir si la meilleure boule est adverse et à **moins de 30 cm** du cochonnet. L'équipe annonce alors « on tire » 86 % du temps si c'est au Tireur de tirer, 54 % si c'est au Milieu, jamais si c'est au Pointeur. Si une personne a choisi pour lui, l'ordi suit ce choix. Sinon il pointe : en portée si une boule gêne le passage devant le but, en roulant sinon. Il se trompe de geste 15 % du temps.
 - Quand des ordis complètent les équipes, ils prennent les [rôles](#rôles) encore libres.
 
 ## Sur le même écran et en ligne
@@ -283,5 +293,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Tirs plus puissants : la boule tirée recule plus, un trou sort du terrain (#53). |
 | 2026-12-23 | Les boules avancent à chaque image sur un écran 120 Hz, sans changer la vitesse ni le résultat (#55). |
 | 2026-12-23 | Boules nettes à toute distance, anneau d'équipe peint au sol (#57). |
+| 2026-12-23 | Pointage en deux jauges, ligne puis force, comme au tir. Reprendre le point près du but devient dur. Fin d'un avantage de visée des Cigales. Les ordis tirent à moins de 30 cm au lieu de 20 (#70). |
 | 2026-12-23 | Astuces pour débutants, au choix de chaque joueur (#69). |
 | 2026-12-23 | Bruits refaits et accordés entre eux, différents selon le sol et le lancer. Carreau marqué par le son et l'image sur les deux maps. Vraies cigales au Vieux-Port (#25). |

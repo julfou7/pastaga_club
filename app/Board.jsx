@@ -344,17 +344,15 @@ export default function Board({
     p = points(g);
   const ideal = sweetSpot(kit, aiming.style, dist(aiming));
   const shooting = stage === "play" && aiming.style === 2,
-    lining = shooting && charging !== "force",
+    lining = charging !== "force",
     length = dist(aiming);
-  const shotZones = useMemo(
-    () => (shooting ? shotWindow(kit, length) : null),
-    [shooting, kit, length],
+  const zones = useMemo(
+    () => (shooting ? shotWindow(kit, length) : pointWindow(kit, aiming.style, length)),
+    [shooting, kit, aiming.style, length],
   );
   // Green zone of the gauge, narrower out of one's role. For a shot it is the real range that
   // drives the target away.
-  const [lo, hi] = shooting
-    ? shotZones[lining ? "line" : "force"]
-    : pointWindow(kit, aiming.style, length);
+  const [lo, hi] = zones[lining ? "line" : "force"];
   const zone = {
     left: 50 * (1 + lo) + "%",
     width: 50 * (hi - lo) + "%",
@@ -531,7 +529,7 @@ export default function Board({
     let pos = charge.current
       ? needleAt(charge.current, performance.now())
       : 0.5;
-    // First step of a shot: keep the line, then set the force.
+    // First step: keep the line, then set the force.
     if (charge.current?.step === "line") {
       const line = pos * 2 - 1;
       court.current?.swing(line);
@@ -558,7 +556,7 @@ export default function Board({
       shoot();
       return;
     }
-    startGauge(shooting ? "line" : "force");
+    startGauge("line");
     if (g.left[turn] > 1) fx("hand", { k: kit });
   }
   function release() {
@@ -682,11 +680,11 @@ export default function Board({
         : stage === "jack"
           ? "Lancer le cochonnet"
           : charging
-            ? shooting
-              ? lining
-                ? "Cale !"
-                : "Tire !"
-              : "Relâche !"
+            ? lining
+              ? "Cale !"
+              : shooting
+                ? "Tire !"
+                : "Pointe !"
             : "Lancer"}
     </button>
   );
@@ -931,20 +929,14 @@ export default function Board({
               <div className="power">
                 <div className="meterlabel">
                   <span>
-                    {shooting
-                      ? lining
-                        ? "1/2 · Ligne"
-                        : "2/2 · Force"
-                      : charging
-                        ? "Vise le vert !"
-                        : "Maintiens puis relâche"}
+                    {lining ? "1/2 · Ligne" : "2/2 · Force"}
                   </span>
                   <b>{ease[unease(kit, aiming.style)]}</b>
                 </div>
                 <div className="gauge">
                   <div
                     style={zone}
-                    className={"perfect " + (shooting ? "shot" : "")}
+                    className="perfect"
                   />
                   <div
                     ref={pin}

@@ -145,53 +145,75 @@ test("À 45 ms d'erreur sur chaque jauge, un tir à 8 m reste incertain", () => 
 
 test("Chacun son geste : le vert et le guide suivent le rôle, le milieu est entre les deux", () => {
   const width = ([lo, hi]) => hi - lo;
-  const point = [0, 1, 2].map((k) => width(pointWindow(k, 0, 8)));
+  const point = [0, 1, 2].map((k) => width(pointWindow(k, 0, 8).force));
+  const pointLine = [0, 1, 2].map((k) => width(pointWindow(k, 0, 8).line));
   const line = [0, 1, 2].map((k) => width(shotWindow(k, 8).line));
   const force = [0, 1, 2].map((k) => width(shotWindow(k, 8).force));
   const guide = (style) => [0, 1, 2].map((k) => guideShare(k, style));
-  for (const [a, b, c] of [point, line.reverse(), force.reverse(), guide(0), guide(2).reverse()])
+  for (const [a, b, c] of [point, pointLine, line.reverse(), force.reverse(), guide(0), guide(2).reverse()])
     assert.ok(a > b && b > c, `${a} ${b} ${c}`);
 });
 
 test("Au point, le vert garde la boule à moins de 30 cm de la visée pour tous les rôles", () => {
   for (const k of [0, 1, 2]) for (const style of [0, 1]) for (const z of [6, 8, 10])
-    for (const error of pointWindow(k, style, z)) {
+    for (const line of pointWindow(k, style, z).line) for (const error of pointWindow(k, style, z).force) {
       const [ball] = simulate({
         k, actor: 0, id: 1, before: [], origin: { x: 0, z: 1 },
-        aim: { x: 0, z, style, error },
+        aim: { x: 0, z, style, line, error },
       }).end;
       assert.ok(dist(ball, { x: 0, z }) < 0.3);
     }
 });
 
-test("Passage libre : mieux vaut pointer. Boules devant : mieux vaut porter", () => {
-  const slices = [-1.645, -1.036, -0.674, -0.385, -0.126, 0.126, 0.385, 0.674, 1.036, 1.645];
+// A simulated player who misses each gauge by 35 ms (standard deviation), at 8 m.
+// Mid-points of equal slices of a normal distribution, for the line and for the force.
+const slices = [-1.383, -0.765, -0.349, 0, 0.349, 0.765, 1.383];
+const but = { id: 0, k: 3, player: 1, x: 0, z: 8 };
+const adverse = (id, x, z) => ({ id, k: 1, player: 1, x, z });
+// Share of throws after which the thrown boule is the closest to the jack.
+function taken(k, style, others, aims) {
   const step = (2 * 35) / tuning.point.sweep;
-  const jack = { id: 0, k: 3, player: 1, x: 0, z: 8 };
-  const foe = (id, x, z) => ({ id, k: 1, player: 1, x, z });
-  // Points taken out of ten throws, with the best aim among a few.
-  function taken(k, style, others) {
-    let best = 0;
-    for (const x of [-0.15, -0.07, 0, 0.07, 0.15]) for (const z of [7.85, 8, 8.15, 8.3]) {
-      const won = slices.filter((slice) => {
-        const { end } = simulate({
-          k, actor: 0, id: 9, before: [jack, ...others], origin: { x: 0, z: 1 },
-          aim: { x, z, style, error: sweetSpot(k, style, Math.hypot(x, z)) + slice * step },
-        });
-        const to = (p) => dist(p, end.find((q) => q.id === 0));
-        const mine = end.find((p) => p.id === 9);
-        return mine && end.every((p) => p.k === 3 || p.id === 9 || to(p) > to(mine));
-      }).length;
-      best = Math.max(best, won);
+  return Math.max(...aims.map(([x, z]) => {
+    let won = 0;
+    for (const a of slices) for (const b of slices) {
+      const { end } = simulate({
+        k, actor: 0, id: 9, before: [but, ...others], origin: { x: 0, z: 1 },
+        aim: { x, z, style, line: a * step, error: sweetSpot(k, style, Math.hypot(x, z)) + b * step },
+      });
+      const to = (p) => dist(p, end.find((q) => q.id === 0));
+      const mine = end.find((p) => p.id === 9);
+      if (mine && end.every((p) => p.k === 3 || p.id === 9 || to(p) > to(mine))) won++;
     }
-    return best;
+    return won / slices.length ** 2;
+  }));
+}
+const around = [-0.12, 0, 0.12].flatMap((x) => [7.85, 8, 8.2].map((z) => [x, z]));
+
+test("Passage libre : mieux vaut pointer. Boules devant : mieux vaut porter", () => {
+  const beside = adverse(1, 0.16, 8.16);
+  const wall = [beside, adverse(2, -0.2, 7.2), adverse(3, 0, 7.15), adverse(4, 0.2, 7.2)];
+  for (const k of [0, 1, 2]) {
+    assert.ok(taken(k, 0, [beside], around) > taken(k, 1, [beside], around));
+    assert.ok(taken(k, 1, wall, around) > taken(k, 0, wall, around));
   }
-  const beside = foe(1, 0.16, 8.16);
-  const wall = [beside, foe(2, -0.2, 7.2), foe(3, 0, 7.15), foe(4, 0.2, 7.2)];
-  for (const k of [0, 1]) {
-    assert.ok(taken(k, 0, [beside]) > taken(k, 1, [beside]));
-    assert.ok(taken(k, 1, wall) > taken(k, 0, wall) + 1);
-  }
+});
+
+test("Reprendre le point en pointant est dur près du but et facile loin du but", () => {
+  // The aim the game suggests, for the boule of the pointeur.
+  const face = (d) => taken(0, 0, [adverse(1, d * 0.7, 8 + d * 0.7)], [[-0.085, 7.85]]);
+  assert.ok(face(0.15) < 0.4, `${face(0.15)}`);
+  assert.ok(face(0.7) > 0.8, `${face(0.7)}`);
+});
+
+test("La ligne et la force du pointage sont deux gestes séparés, sans avantage d'un côté", () => {
+  const end = (line, error) => simulate({
+    k: 0, actor: 0, id: 1, before: [], origin: { x: 0, z: 1 },
+    aim: { x: 0, z: 8, style: 0, line, error: sweetSpot(0, 0, 8) + error },
+  }).end[0];
+  for (const error of [-0.1, 0.1]) assert.ok(Math.abs(end(0, error).x) < 1e-9);
+  const [left, right] = [end(-0.1, 0), end(0.1, 0)];
+  assert.ok(right.x > 0.2);
+  assert.ok(Math.abs(left.x + right.x) < 1e-9 && Math.abs(left.z - right.z) < 1e-9);
 });
 
 test("L’ordi porte quand une boule gêne le passage, et roule sinon", () => {

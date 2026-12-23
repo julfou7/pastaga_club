@@ -555,7 +555,7 @@
   top: 0;
   bottom: 0;
   background: #66df7d;
-  border-inline: 2px solid #145b55;
+  border-inline: 1px solid #145b55;
 }
 .perfect::after {
   content: "";
@@ -565,12 +565,6 @@
   top: 0;
   bottom: 0;
   background: #347e53;
-  width: 8%;
-}
-.perfect.shot {
-  border-inline-width: 1px;
-}
-.perfect.shot::after {
   width: 3px;
 }
 .needle {
