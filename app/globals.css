@@ -701,10 +701,16 @@ input.code:not([type="checkbox"]) {
 }
 .t0 {
   --team: #0074d4;
+  --deep: #0062b8;
+  --edge: #003f82;
+  --shine: #6cbcff;
   --pale: #e2f4ff;
 }
 .t1 {
   --team: #e35322;
+  --deep: #c33d0f;
+  --edge: #842300;
+  --shine: #ffa078;
   --pale: #ffe5cf;
 }
 .team {

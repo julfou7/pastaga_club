@@ -40,6 +40,7 @@ import {
   fmtGap,
   defaultAim,
   isLive,
+  myTeam,
 } from "../lib/game.mjs";
 import {
   dist,
@@ -54,11 +55,12 @@ import {
 import { fx } from "../lib/sound.mjs";
 import { calls } from "../lib/calls.mjs";
 
-function Score({ g }) {
+function Score({ g, mine }) {
   return (
     <div className="score">
       {[0, 1].map((t) => (
         <div key={t} className={"scoreteam t" + t}>
+          {t === mine && <em className="mine">Ton équipe</em>}
           <div>
             <b>{teams[t]}</b>
             <span
@@ -218,6 +220,7 @@ export default function Board({
   const { game: g, me, local } = room,
     turn = g.turn,
     stage = g.phase,
+    mine = myTeam(room),
     player = g.players[turn],
     kit = stage === "jack" ? 3 : player.kit;
   const [aimChoice, setAimChoice] = useState(null),
@@ -540,7 +543,7 @@ export default function Board({
             ? "Relâcher"
             : "Lancer"
       }
-      className={"btn gold launch " + (charging ? "running" : "")}
+      className={"btn launch " + (charging ? "running" : "")}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         e.preventDefault();
@@ -583,7 +586,7 @@ export default function Board({
       />
       <div className="matchbar">
         <img className="mini" src="/logo.webp" alt="Pastaga Club" />
-        <Score g={g} />
+        <Score g={g} mine={mine} />
         <div className="toolset">
           <button
             className="round aud"
@@ -634,7 +637,15 @@ export default function Board({
           </button>
           {active && (
             <span className="activeinfo">
-              {canPlay ? (local ? "À toi de jouer" : "Ton tour") : "En piste"}
+              {mine < 0
+                ? teams[turn % 2]
+                : canPlay
+                  ? local
+                    ? "À toi de jouer"
+                    : "Ton tour"
+                  : turn % 2 === mine
+                    ? "Ton équipe"
+                    : "Adversaire"}
               {!local && !player.bot && (
                 <b className={secs < 11 ? "low" : ""}>
                   {" "}
@@ -728,7 +739,7 @@ export default function Board({
         )}
       </div>
       {canPlay && (
-        <div className={"controls " + (stage === "jack" ? "jack" : "")}>
+        <div className={"controls t" + (turn % 2) + " " + (stage === "jack" ? "jack" : "")}>
           <div className="aimer">
             {hint && (
               <span className="tips">
@@ -835,14 +846,13 @@ export default function Board({
               </p>
             )}
             <div className="results">
-              <span>
-                {teams[0]}
-                <b>{g.score[0]}</b>
-              </span>
-              <span>
-                {teams[1]}
-                <b>{g.score[1]}</b>
-              </span>
+              {[0, 1].map((t) => (
+                <span key={t} className={"t" + t}>
+                  {teams[t]}
+                  <b>{g.score[t]}</b>
+                  {t === mine && <em className="mine">Ton équipe</em>}
+                </span>
+              ))}
             </div>
             {stage === "won" ? (
               <p>

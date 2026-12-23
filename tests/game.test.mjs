@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   lobby, start, begin, bot, remaining, jack, throwBall,
-  automatic, points, adjudicate, perform, assignRoles, lineup, autoplay
+  automatic, points, adjudicate, perform, assignRoles, lineup, autoplay, myTeam
 } from "../lib/game.mjs";
 import { dist, simulate, sweetSpot, shotWindow, tuning } from "../lib/physics.mjs";
 
@@ -269,4 +269,14 @@ test("Les ordis tirent une boule collée, sauf s’il ne reste que le pointeur",
   adjudicate(g, 1, () => 0);
   assert.equal(g.turn, 0);
   assert.notEqual(automatic(g, () => 0).style, 2);
+});
+
+test("Le jeu sait quelle équipe est celle du joueur", () => {
+  const g = match();
+  assert.equal(myTeam({ game: g, me: 3, local: false }), 1);
+  assert.equal(myTeam({ game: g, me: 2, local: false }), 0);
+  g.players[1].bot = false;
+  assert.equal(myTeam({ game: g, me: -1, local: true }), 1);
+  g.players[2].bot = false;
+  assert.equal(myTeam({ game: g, me: -1, local: true }), -1);
 });
