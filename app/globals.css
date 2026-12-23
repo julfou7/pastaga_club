@@ -1,6 +1,7 @@
 @import "./board.css";
 @import "./finale.css";
 @import "./tir.css";
+@import "./defi.css";
 :root {
   --ink: #071c43;
   --deep: #061737;

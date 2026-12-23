@@ -62,6 +62,8 @@ import { UpdateButton, useUpdate } from "./Update";
 import Board from "./Board";
 import { startTir, total } from "../lib/tir.mjs";
 import { TirRules, TirSetup } from "./Tir";
+import { attemptOf, isDone, numberOf, startDefi } from "../lib/defi.mjs";
+import { DefiRules, DefiSetup } from "./Defi";
 const names = ["Marcel", "Fanette", "Jeannot", "Magali", "Loulou", "Mireille"];
 const titles = ["Pointeur", "Milieu", "Tireur"];
 const prefs = (key, fallback) => {
@@ -421,7 +423,8 @@ function Instructions({ g, close }) {
       </div>
       <p className="note">
         Seul ? Le <b>tir de précision</b>, à l’accueil, se joue en 20 tirs sur
-        100 points, avec le geste du tireur.
+        100 points, avec le geste du tireur. Le <b>défi du jour</b> donne à tous
+        la même situation : trois boules, un seul essai.
       </p>
       <p className="note">
         Les ordis ont trois niveaux, à choisir avant la partie : <b>Apéro</b>{" "}
@@ -505,7 +508,9 @@ export default function Club() {
     [level, setLevel] = useState(levelOf()),
     [user, setUser] = useState({ name: "", kit: 0 }),
     [code, setCode] = useState(""),
-    [record, setRecord] = useState(0);
+    [record, setRecord] = useState(0),
+    // Attempt at the daily challenge kept on this device, maybe from another day.
+    [defi, setDefi] = useState(null);
   const [room, setRoom] = useState(null),
     [busy, setBusy] = useState(false),
     [notice, noticeSet] = useState(""),
@@ -552,6 +557,7 @@ export default function Club() {
     setGoal(goalOf(prefs("goal")));
     setLevel(levelOf(prefs("level")));
     setRecord(Number(prefs("tir", 0)) || 0);
+    setDefi(prefs("defi", null));
     const invite = new URL(location.href).searchParams
       .get("salon")
       ?.toUpperCase()
@@ -592,7 +598,7 @@ export default function Club() {
     } else if (invite) {
       setCode(invite);
       setDialog("join");
-    }
+    } else if (new URL(location.href).searchParams.has("defi")) setDialog("defi");
     const fullscreen = () => setFull(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", fullscreen);
     return () => {
@@ -668,6 +674,20 @@ export default function Club() {
   function playTir() {
     const name = user.name.trim() || names[0];
     commit({ local: true, game: startTir(name, map, record), me: -1, version: 1 });
+    setDialog(null);
+  }
+  // The attempt is kept from the first look at the ground: leaving the game does not give another one.
+  function keepDefi(game) {
+    setDefi(game);
+    save("defi", game);
+  }
+  function playDefi() {
+    // An attempt made in another tab counts too.
+    const game =
+      attemptOf(prefs("defi", defi)) ?? startDefi(user.name.trim() || names[0], map);
+    keepDefi(game);
+    commit({ local: true, game, me: -1, version: 1, skip: game.last?.id });
+    changeURL(null);
     setDialog(null);
   }
   async function connect(e) {
@@ -751,6 +771,7 @@ export default function Club() {
           setRecord(total(game));
           save("tir", total(game));
         }
+        if (game.defi) keepDefi(game);
         commit({
           ...prev,
           game,
@@ -964,10 +985,14 @@ export default function Club() {
               <Gamepad2 />
               Jouer en local
             </button>
-            <button className="btn red" onClick={() => open("tir")}>
-              <Target />
-              Tir de précision
-            </button>
+            <div className="duo">
+              <button className="btn violet" onClick={() => open("defi")}>
+                Défi du jour
+              </button>
+              <button className="btn red" onClick={() => open("tir")}>
+                Tir de précision
+              </button>
+            </div>
           </div>
         </main>
       )}
@@ -1082,6 +1107,7 @@ export default function Club() {
           update={update}
           tips={tips}
           toggleTips={toggleTips}
+          leave={exitRoom}
         />
       )}
       {resume && (
@@ -1218,16 +1244,30 @@ export default function Club() {
           </TirSetup>
         </Panel>
       )}
+      {dialog === "defi" && (
+        <Panel title="Défi du jour" kicker={"N° " + numberOf()} close={() => open(null)} small>
+          <DefiSetup n={numberOf()} saved={attemptOf(defi)} play={playDefi} pop={pop} />
+        </Panel>
+      )}
+      {dialog === "rules" && g?.defi && (
+        <Panel title="Le défi du jour" kicker="Règle du jeu" close={() => open(null)}>
+          <DefiRules close={() => open(null)} />
+        </Panel>
+      )}
       {dialog === "rules" && g?.tir && (
         <Panel title="Le tir de précision" kicker="Règle du jeu" close={() => open(null)}>
           <TirRules close={() => open(null)} />
         </Panel>
       )}
-      {dialog === "rules" && !g?.tir && <Instructions g={g} close={() => open(null)} />}
+      {dialog === "rules" && !g?.tir && !g?.defi && <Instructions g={g} close={() => open(null)} />}
       {dialog === "exit" && (
         <Panel title="Tu files déjà ?" small close={() => open(null)}>
           <p>
-            {g?.tir
+            {g?.defi
+              ? isDone(g)
+                ? "Ton résultat est gardé sur cet appareil."
+                : "Ton essai t’attend à l’accueil jusqu’à minuit, heure de Paris."
+              : g?.tir
               ? g.phase === "won"
                 ? "Ton record est gardé sur cet appareil."
                 : "Si tu quittes, cette série sera perdue. Ton record reste."
@@ -1238,7 +1278,7 @@ export default function Club() {
                 : "Ta place dans le salon sera libérée."}
           </p>
           <button className="btn gold" onClick={exitRoom}>
-            {g?.tir ? "Quitter l’épreuve" : "Quitter la partie"}
+            {g?.tir ? "Quitter l’épreuve" : g?.defi ? "Quitter le défi" : "Quitter la partie"}
           </button>
           <button className="link" onClick={() => open(null)}>
             Rester

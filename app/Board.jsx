@@ -67,6 +67,7 @@ import { calls } from "../lib/calls.mjs";
 import { tipFor, resultTip } from "../lib/tips.mjs";
 import { distances, tirWindow } from "../lib/tir.mjs";
 import { TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
+import { DefiEnd, DefiNote, DefiScore } from "./Defi";
 import { UpdateButton } from "./Update";
 
 function PortScore({ g, mine }) {
@@ -312,10 +313,14 @@ export default function Board({
   pop,
   tips,
   toggleTips,
+  leave,
 }) {
   const { game: g, me, local } = room,
     // Solo precision shooting. See lib/tir.mjs.
     tir = g.tir,
+    // Daily challenge. See lib/defi.mjs.
+    defi = g.defi,
+    helped = tips && !tir && !defi,
     // The finale has its own score, banner and sounds.
     finale = g.map === "finale",
     turn = g.turn,
@@ -512,14 +517,14 @@ export default function Board({
   useEffect(() => quiet, []);
   // One beginner tip per turn, each once per game. Computers play too fast to leave time to read.
   useEffect(() => {
-    if (!tips || tir || !loaded || !active || player.bot || tip?.seq === g.seq) return;
+    if (!helped || !loaded || !active || player.bot || tip?.seq === g.seq) return;
     const t = setTimeout(() => {
       const next = tipFor(g, { playing: canPlay, seen: tipsSeen.current });
       if (next) tipsSeen.current.add(next.id);
       setTip({ seq: g.seq, ...next });
     }, 80);
     return () => clearTimeout(t);
-  }, [tips, loaded, active, player.bot, tip?.seq, g, canPlay]);
+  }, [helped, loaded, active, player.bot, tip?.seq, g, canPlay]);
   function switchTips() {
     tipsSeen.current.clear();
     setTip(null);
@@ -756,7 +761,7 @@ export default function Board({
       />
       <div className="matchbar">
         <img className="mini" src="/logo.webp" alt="Pastaga Club" />
-        {tir ? <TirScore g={g} anim={anim} /> : finale ? <FinaleScore g={g} mine={mine} /> : <PortScore g={g} mine={mine} />}
+        {tir ? <TirScore g={g} anim={anim} /> : defi ? <DefiScore g={g} anim={anim} /> : finale ? <FinaleScore g={g} mine={mine} /> : <PortScore g={g} mine={mine} />}
         <div className="toolset">
           <button
             className="round aud"
@@ -876,7 +881,8 @@ export default function Board({
       {tir && canPlay && !charging && !zoom && tir.shot % distances.length === 0 && (
         <TirNote shot={tir.shot} />
       )}
-      {tips && !tir && active && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
+      {defi && !g.last && canPlay && !charging && !zoom && <DefiNote g={g} />}
+      {helped && active && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
         <aside className="tip" aria-live="polite">
           <Lightbulb size={20} />
           <div>
@@ -1015,7 +1021,12 @@ export default function Board({
           {update && <UpdateButton playing />}
         </TirEnd>
       )}
-      {stopped && !tir && finale && stage !== "won" && (
+      {stopped && defi && (
+        <DefiEnd g={g} pop={pop} look={() => setPanel("measure")} exit={leave}>
+          {update && <UpdateButton playing />}
+        </DefiEnd>
+      )}
+      {stopped && !tir && !defi && finale && stage !== "won" && (
         <Interlude
           g={g}
           mine={mine}
@@ -1026,7 +1037,7 @@ export default function Board({
           exit={() => open("exit")}
         />
       )}
-      {stopped && !tir && (!finale || stage === "won") && (
+      {stopped && !tir && !defi && (!finale || stage === "won") && (
         <div className="veil resultveil">
           <div className="panel small">
             <div className="eyebrow">
@@ -1130,11 +1141,11 @@ export default function Board({
               <X />
             </button>
             <div className="eyebrow">
-              {tir ? "En solo" : local ? "Même écran" : "Salon " + room.code}
-              {!tir && levelName(g) && " · Ordis niveau " + levelName(g)}
+              {tir || defi ? "En solo" : local ? "Même écran" : "Salon " + room.code}
+              {!tir && !defi && levelName(g) && " · Ordis niveau " + levelName(g)}
             </div>
             <h2>
-              {tir ? "Tir de précision" : `${formats[g.size].name} en ${goalOf(g.goal)}`}
+              {tir ? "Tir de précision" : defi ? "Défi du jour" : `${formats[g.size].name} en ${goalOf(g.goal)}`}
             </h2>
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre
@@ -1159,7 +1170,7 @@ export default function Board({
                 {comments ? "Couper le commentateur" : "Activer le commentateur"}
               </button>
             )}
-            {!tir && (
+            {!tir && !defi && (
               <button className="link" onClick={switchTips}>
                 <Lightbulb />
                 {tips ? "Couper les astuces" : "Activer les astuces"}
@@ -1178,7 +1189,7 @@ export default function Board({
                 open("exit");
               }}
             >
-              <LogOut /> {tir ? "Quitter l’épreuve" : "Quitter la partie"}
+              <LogOut /> {tir ? "Quitter l’épreuve" : defi ? "Quitter le défi" : "Quitter la partie"}
             </button>
           </div>
         </div>

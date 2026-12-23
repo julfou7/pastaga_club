@@ -123,6 +123,32 @@ Score médian d'un joueur simulé, sur 40 séries. L'écart est l'erreur type su
 | --- | --- | --- | --- | --- |
 | **Score sur 100** | 66 | 45 | 30 | 18 |
 
+## Défi du jour
+
+Chaque jour, une situation déjà en place, la même pour tout le monde, à jouer seul depuis l'accueil. Elle se joue sans appel au serveur, sur la dernière map choisie.
+
+- **La situation vient de la date seule**, au millimètre près. Elle change à minuit, heure de Paris. Le défi n° 1 est celui du 23 décembre 2026.
+- Le joueur est aux Cigales. Il lui reste **3 boules**, l'adversaire n'en a plus. Il pointe ou tire, avec les boules et la jauge du **Milieu**, comme en tête-à-tête. Les règles sont celles d'une mène, but nul compris.
+- **Le score est le nombre de points marqués.** Si l'adversaire garde le point ou si la mène est nulle, c'est 0. Le maximum affiché compte les 3 boules et celles du joueur déjà au sol.
+- **Un seul essai.** Il est gardé sur l'appareil après chaque boule : recharger ou quitter ne rend pas une boule, et on reprend où on en était jusqu'à minuit. Effacer les données du navigateur permet de rejouer : c'est accepté entre amis.
+- **Le résultat s'envoie en texte** : numéro, points et écart de la meilleure boule, jamais la situation ni les coups joués. Le lien se termine par `?defi` et ouvre directement le défi.
+- Les astuces pour débutants n'apparaissent pas dans le défi.
+
+Un genre de situation par jour, toujours dans le même ordre. La place des boules change à chaque fois. Points marqués par un joueur simulé, selon son erreur type sur chaque jauge (28 jours, 48 essais par case à 35 ms, 32 à 70 ms). À confirmer en jouant.
+
+| Situation | Au départ | Sans erreur | 35 ms | 70 ms |
+| --- | --- | --- | --- | --- |
+| **La boule collée** | Une boule adverse à 4 à 9 cm du but | 3,8 | 2,0 | 0,3 |
+| **Le verrou** | Une boule adverse sur le passage, une autre près du but | 3,5 | 1,3 | 0,6 |
+| **Le point à garnir** | Le joueur a déjà le point | 4,0 | 2,4 | 1,5 |
+| **Les jumelles** | Une boule adverse de chaque côté du but | 3,0 | 1,1 | 0,6 |
+| **La longue** | But à plus de 9 m | 3,3 | 1,3 | 0,2 |
+| **Le bouchon au bord** | But à moins de 50 cm de la ligne de côté | 3,6 | 1,5 | 0,6 |
+| **Bien entouré** | Trois boules adverses autour du but | 3,0 | 1,8 | 0,8 |
+
+- Sur 400 jours, un geste sans erreur marque toujours au moins 2 points.
+- Modifier `situations` ou `layout` change aussi le défi du jour en cours. Deux joueurs dont le jeu n'a pas la même version n'auraient plus le même terrain ce jour-là.
+
 ## Commentateur
 
 Au Vieux-Port comme en finale, la voix intervient seulement une fois les boules arrêtées. Elle ne conseille jamais le joueur. Le choix dépend du déroulement de la partie, sans tirage au sort.
@@ -344,6 +370,7 @@ L'écart de jauge est une part de la demi-jauge.
 | Astuces pour débutants : textes, ordre et conditions | `lib/tips.mjs` |
 | **Difficulté** : vitesse des jauges, écarts entre rôles, longueur du guide, erreurs de lancer, effet d'un tir raté, niveaux des ordis (`bots`) | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
 | Tir de précision : ateliers, distances, barème | `lib/tir.mjs`, écrans dans `app/Tir.jsx` |
+| Défi du jour : situations, tirage, texte à partager | `lib/defi.mjs`, écrans dans `app/Defi.jsx` |
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Commentateur : répliques et fréquence | `lib/commentary.mjs`, voix dans `public/sons/voix` |
 | Bruits et foule | `lib/sound.mjs`, enregistrements dans `public/sons` |
@@ -403,3 +430,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Tir de précision à jouer seul : 5 ateliers, 20 tirs sur 100 points, record gardé sur l'appareil (#63). |
 | 2026-12-23 | Commentaires plus courts selon la reprise, le tir et le résultat de la mène (#80). |
 | 2026-12-23 | Trois niveaux d'ordis au choix : Apéro, Club (l'ancien niveau, par défaut) et National (#65). |
+| 2026-12-23 | Défi du jour : la même situation pour tous, trois boules, un seul essai et un résultat à partager (#68). |
