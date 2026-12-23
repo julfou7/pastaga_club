@@ -46,7 +46,8 @@ La map « La finale » se regarde comme une finale filmée pour la télévision.
 
 ## Décor
 
-- La partie est **la finale du Vieux-Port**, de nuit. Le port reste au fond, éteint.
+- Au Vieux-Port, l'ombre des arbres bouge comme sous une brise légère : les branches de 6 cm au plus, les feuilles de 1 cm. Elle est immobile avec la loupe et si l'appareil demande de réduire les animations. La finale se joue de nuit, sans ombre d'arbre.
+- La finale : la partie est **la finale du Vieux-Port**, de nuit. Le port reste au fond, éteint.
 - Le terrain est la seule zone très claire : les boules, les anneaux et la visée doivent s'y lire aussi bien que de jour.
 - Tribune de 5 rangs à droite, de 3 rangs à gauche, et de 5 rangs au fond : c'est celle qu'un téléphone montre pendant qu'on joue. Les places sont dans `seats` (`lib/arena.js`).
 - Le panneau à chiffres, visible des deux côtés, affiche le **vrai score**, aux couleurs des équipes.

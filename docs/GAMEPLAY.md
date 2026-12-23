@@ -38,6 +38,13 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 - Le règlement officiel n'impose aucun ordre entre coéquipiers : c'est une coutume, que le jeu rend obligatoire.
 - **Égalité** pendant la mène : l'équipe qui vient de jouer rejoue, puis on alterne tant que l'égalité tient. Exception : si la toute première boule sort et qu'il ne reste que le cochonnet, c'est à l'adversaire.
 
+## Trous des boules
+
+- Une boule qui tombe laisse un trou à l'endroit exact de l'impact, au moment où elle touche le sol. Plus la chute est rapide, plus il est large et marqué : une portée creuse plus qu'une boule pointée. Un petit rebond (moins de 1,5 m/s) ne marque pas le sol, le cochonnet non plus.
+- Les trous restent toute la mène et s'effacent à la suivante. En ligne, tout le monde voit les mêmes, même après avoir rechargé la page.
+- **Un trou ne dévie jamais une boule** : il se voit, mais ne change ni les règles ni les trajectoires.
+- Il n'a ni contour ni couleur d'équipe, et passe sous les boules, les anneaux et la visée.
+
 ## Points
 
 - Une fois toutes les boules jouées, chaque boule mieux placée que la meilleure boule adverse vaut 1 point. L'écart se mesure entre les bords de la boule et du cochonnet.
@@ -263,7 +270,8 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 | Bruits et foule | `lib/sound.mjs`, enregistrements dans `public/sons` |
 | Caméras de la finale, ralenti du carreau | `lib/cameras.mjs` |
 | Décor de la finale, tribunes, marques parodiques | `lib/arena.js`, public dans `lib/crowd.js` |
-| Décor du Vieux-Port | `lib/port.js` |
+| Trous des boules : seuil, taille et profondeur | `lib/holes.mjs`, dessin dans `holePaint` (`lib/court.js`) |
+| Décor du Vieux-Port, brise dans les arbres | `lib/port.js` |
 | Aspect des boules | `skin` dans `lib/court.js` |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
 | Temps de tour, salons | `lib/service.mjs` |
@@ -310,3 +318,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Astuces pour débutants, au choix de chaque joueur (#69). |
 | 2026-12-23 | Bruits refaits et accordés entre eux, différents selon le sol et le lancer. Carreau marqué par le son et l'image sur les deux maps. Vraies cigales au Vieux-Port (#25). |
 | 2026-12-23 | Un commentateur marseillais, que l'on peut couper (#74). |
+| 2026-12-23 | Les boules laissent un trou là où elles tombent, sans effet sur le jeu. L'ombre des arbres bouge au Vieux-Port (#26). |
