@@ -628,6 +628,19 @@
     display: none;
   }
 }
+/* Wide screens: the aiming labels leave the middle, where the boule lands. */
+@media (min-width: 851px) and (min-height: 551px) {
+  .controls:not(.jack) .aimer {
+    position: absolute;
+    left: 6px;
+    bottom: calc(100% + 11px);
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+  .controls:has(.call) .aimer {
+    bottom: calc(100% - 56px);
+  }
+}
 @media (max-width: 705px) {
   .matchbar {
     top: max(16px, calc(env(safe-area-inset-top) + 8px));

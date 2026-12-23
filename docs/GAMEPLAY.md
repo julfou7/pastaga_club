@@ -87,7 +87,7 @@ Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est mo
 | **Tireur** | ±55 % | ±0,068 rad, ±15,3 % | 25 % | 60 % |
 
 - La difficulté vient de la main du joueur, jamais d'un tirage au sort : un même écart de jauge coûte plus cher hors de son rôle, et le vert rétrécit d'autant. Un lancer dans le vert est bon pour tout le monde.
-- Le **guide** en pointillés montre une part du vol visible à l'écran, jamais la roulade. La donnée est l'endroit où la boule touche le sol. L'anneau marque le point visé et ne bouge pas pendant la jauge de ligne.
+- Le **guide** en pointillés est la trace du vol au sol : une ligne droite du rond vers l'anneau, même quand le cochonnet est sur le côté. Il montre une part de ce qui tient à l'écran, jamais la vitesse ni l'arrêt de la roulade. Pour un pointeur, un trait léger relie la donnée à l'anneau. Rien ne doit le recouvrir, sur téléphone comme sur ordinateur. La donnée est l'endroit où la boule touche le sol. L'anneau marque le point visé et ne bouge pas pendant la jauge de ligne.
 - **Repère d'équilibre**, mesuré avec un joueur simulé qui se trompe de 35 ms en moyenne (écart type), à 8 m. Il reste à confirmer en jouant.
 
 | Rôle | Boule adverse chassée au tir | Écart médian au but en pointant |
@@ -218,3 +218,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Les coups en ligne arrivent dès qu'ils sont joués, et non plus à la seconde suivante (#28). |
 | 2026-12-23 | Vue plus haute et boules qui ont le point marquées sur le terrain (#24). |
 | 2026-12-23 | Cochonnet affiché à ses proportions officielles, annonce des beaux coups plus longue et sous les bandeaux (#31). |
+| 2026-12-23 | Sur ordinateur, la boule en main et la distance libèrent le guide de pointage (#34). |
+| 2026-12-23 | Guide de visée dessiné au sol, toujours droit (#41). |
