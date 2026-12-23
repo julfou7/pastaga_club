@@ -125,16 +125,17 @@ Score médian d'un joueur simulé, sur 40 séries. L'écart est l'erreur type su
 
 ## Commentateur
 
-Une voix d'homme à l'accent marseillais commente la partie, sur les deux maps. Elle parle une fois les boules arrêtées et ne change rien au jeu.
+Au Vieux-Port comme en finale, la voix intervient seulement une fois les boules arrêtées. Elle ne conseille jamais le joueur. Le choix dépend du déroulement de la partie, sans tirage au sort.
 
-- **Elle ne conseille jamais le joueur** : ni pointer, ni porter, ni tirer. Une réplique parle seulement de ce qui vient de se passer.
-- Chaque beau coup, chaque fin de mène et la fin de partie ont leur réplique. L'ouverture aussi.
-- Un coup ordinaire (point repris, boule frappée, point manqué à moins de 60 cm, deux équipes à moins de 2 cm) est commenté environ une fois sur deux (`chatty`, 45 %).
-- Une réplique ne contredit pas la partie : celles qui disent « treize » sont réservées aux parties en 13, celles qui parlent d'un collègue sont écartées en tête-à-tête.
-- Toutes les répliques d'un moment passent avant qu'une revienne, et jamais la même deux fois de suite. Un nouveau commentaire coupe celui en cours.
-- **Couper le commentateur** se fait dans le menu de la partie, sans couper les autres sons. Le choix est gardé sur l'appareil. En ligne, chaque joueur entend ses propres répliques.
-- Les répliques sont dans `lib/commentary.mjs`, les enregistrements dans `public/sons/voix`. Une réplique ajoutée ou modifiée demande un nouvel enregistrement, et un test vérifie qu'il n'en manque pas. Chaque fichier est chargé à sa première utilisation (1,9 Mo en tout).
-- La voix est fabriquée par [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (licence Apache 2.0) à partir d'une description. Elle n'imite aucune personne réelle, et aucun son de la finale filmée n'est utilisé. Quelques tournures courantes (« Oh purée ! », « Oh là là », « ça se joue à un cheveu ») viennent de ses commentaires.
+- **Une seule annonce par lancer.** Le résultat de la mène ou de la partie passe avant le dernier geste, même sur un carreau ou un but nul. « Treize à zéro » est réservé au score exact. En sept points, la victoire garde une annonce sans chiffre.
+- **Pointage.** Pour annoncer une reprise, la nouvelle boule doit être la meilleure et le point doit passer de l'adversaire à l'équipe qui vient de jouer. À moins de 10 cm du but, le ton est plus chaleureux. Si la reprise donne ou enlève provisoirement la gagne, on souligne le point sans annoncer la victoire. Un écart de moins de 2 cm entre les meilleures boules des deux camps ne se commente que si la nouvelle boule en fait partie.
+- **Tir.** Une frappe peut laisser le point en face. La réaction la plus vive au carreau est réservée à une reprise qui donne ou enlève la gagne provisoire. Pour annoncer plusieurs sorties, on vérifie que deux boules adverses au moins ont quitté le jeu.
+- **Rythme.** Silence à l'ouverture, sur le lancer du bouchon et sur les coups sans enjeu. Une intervention ordinaire laisse passer deux lancers et ne se déclenche plus après deux interventions dans la mène. Un carreau, un biberon, une sortie multiple ou une reprise décisive peuvent déroger à cet espacement. Plafond de trois interventions avant le résultat. Une même phrase ne revient pas sur deux interventions de jeu rapprochées. Deux annonces différentes alternent pour les mènes d'un point.
+- **Tir de précision.** Seuls les tirs à 3 ou 5 points peuvent déclencher une annonce de frappe, de palet ou de carreau. Le commentateur ne parle ni de mène ni de victoire en solo.
+- **Lecture.** La voix démarre au plus tôt 320 ms après l'arrêt des boules, ou 650 ms pour le résultat. Si le chargement dépasse une seconde, la réplique est abandonnée. Doser, relancer, quitter la partie, masquer l'onglet ou couper le son interrompt la voix, même pendant le téléchargement.
+- **Couper le commentateur** dans le menu ne coupe pas les autres sons. La préférence reste sur l'appareil. Réactiver la voix ne rejoue pas le coup précédent.
+- Les 18 prises dans `public/sons/voix` sont des extraits raccourcis et rééquilibrés des enregistrements du jeu réalisés avec [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2). Chaque fichier est chargé à la demande puis gardé en mémoire. Les textes et les conditions sont dans `lib/commentary.mjs`.
+- Les transcriptions de [Martigues](https://www.dailymotion.com/video/x8rw0dl) (2 min 44 et 5 min 20), [Nyons](https://www.dailymotion.com/video/x8oc6wl) (3 min 46) et [Rumilly](https://www.dailymotion.com/video/x8lnxe7) (15 min 15) ont servi à vérifier le vocabulaire et les situations. Aucun extrait sonore de ces retransmissions n'est intégré.
 
 ## Lancer
 
@@ -375,3 +376,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Trous des boules moins profonds, allongés sur un tir (#77). |
 | 2026-12-23 | Tête-à-tête à 3 boules chacun, et partie courte en 7 points (#64). |
 | 2026-12-23 | Tir de précision à jouer seul : 5 ateliers, 20 tirs sur 100 points, record gardé sur l'appareil (#63). |
+| 2026-12-23 | Commentaires plus courts selon la reprise, le tir et le résultat de la mène (#80). |

@@ -61,7 +61,7 @@ import {
   types,
 } from "../lib/physics.mjs";
 import { fx, hush, quiet, setPlace, speak } from "../lib/sound.mjs";
-import { createCommentator, momentsOf } from "../lib/commentary.mjs";
+import { createCommentator } from "../lib/commentary.mjs";
 import { calls } from "../lib/calls.mjs";
 import { tipFor, resultTip } from "../lib/tips.mjs";
 import { distances, tirWindow } from "../lib/tir.mjs";
@@ -494,22 +494,20 @@ export default function Board({
     const t = setTimeout(() => setShout(null), 4600);
     return () => clearTimeout(t);
   }, [shout]);
-  // The commentator speaks once the boules have stopped, never before a throw.
+  // Consume each settled throw once, even when muted or reconnecting mid-game.
   useEffect(() => {
-    if (!loaded || anim || !comments) return;
-    const opening = !g.last && !g.history.length && g.phase === "jack";
-    if (!opening && (!g.last || commented.current === g.last.id)) return;
-    const t = setTimeout(() => {
-      const moments = opening ? ["debut"] : momentsOf(g);
-      if (!opening) commented.current = g.last.id;
-      pickLine.current ??= createCommentator(g);
-      if (moments.length) speak(moments.map(pickLine.current));
-    }, 350);
-    return () => clearTimeout(t);
-  }, [anim, g, loaded, comments]);
-  useEffect(() => {
-    if (!comments) quiet();
-  }, [comments]);
+    if (!comments || charging || anim || !g.last) quiet();
+    if (!g.last) {
+      if (g.round === 1) pickLine.current = null;
+      return;
+    }
+    if (!loaded || anim || commented.current === g.last.id) return;
+    commented.current = g.last.id;
+    if (!comments || charging || document.hidden) return;
+    pickLine.current ??= createCommentator();
+    const line = pickLine.current(g);
+    if (line) speak(line, !!g.result);
+  }, [anim, g, loaded, comments, charging]);
   useEffect(() => quiet, []);
   // One beginner tip per turn, each once per game. Computers play too fast to leave time to read.
   useEffect(() => {

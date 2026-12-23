@@ -1,86 +1,101 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readdirSync } from "node:fs";
-import { createCommentator, lines, momentsOf } from "../lib/commentary.mjs";
-import { calls } from "../lib/calls.mjs";
+import { readdirSync } from "node:fs";
+import { createCommentator, lines, momentOf } from "../lib/commentary.mjs";
 
-const jack = { id: 50, k: 3, player: 0, x: 0, z: 8 };
+const jack = { id: 1, k: 3, player: 0, x: 0, z: 8 };
 const boule = (id, player, x, z = 8) => ({ id, k: 1, player, x, z });
-// Player 0 has just thrown boule 1.
-const state = (style, balls, extra = {}) => ({
+const target = boule(2, 1, 0.3);
+const play = (x, { id = 3, round = 1, actor = 0, before = [target], balls = before, call, shot = false } = {}) => ({
   phase: "play",
+  round,
   score: [0, 0],
-  balls: [jack, ...balls],
-  last: { id: 1, k: 1, actor: 0, aim: { style }, before: [jack, boule(2, 1, 0.3)] },
-  ...extra,
+  balls: [jack, ...balls, ...(x == null ? [] : [boule(id, actor, x)])],
+  last: { id, k: 1, actor, aim: { style: shot ? 2 : 0 }, before: [jack, ...before], call, hit: shot ? "hit" : null },
 });
-const always = () => 0,
-  never = () => 0.99;
-
-test("Chaque réplique a son enregistrement, et chaque enregistrement sa réplique", () => {
-  const ids = Object.entries(lines).flatMap(([m, l]) => l.map((_, i) => `${m}-${i + 1}.mp3`));
-  for (const id of ids) assert.ok(existsSync(`public/sons/voix/${id}`), id);
-  assert.deepEqual(readdirSync("public/sons/voix").sort(), ids.sort());
+const over = (n, score = [n, 0], goal = 13) => ({
+  ...play(0.3, { call: "carreau", shot: true }),
+  score, goal, phase: score.includes(goal) ? "won" : "end",
+  result: { n, team: n ? 0 : -1 },
 });
 
-test("Chaque beau coup a ses répliques et se commente toujours", () => {
-  for (const call of Object.keys(calls)) {
-    assert.ok(lines[call]?.length > 1, call);
-    const g = state(0, [boule(1, 0, 0.1)]);
-    g.last.call = call;
-    assert.deepEqual(momentsOf(g, never), [call]);
-  }
+test("Chaque annonce a exactement une prise, sans fichier inutilisé", () => {
+  const files = Object.keys(lines).map((id) => id + ".mp3");
+  assert.deepEqual(readdirSync("public/sons/voix").sort(), files.sort());
 });
 
-test("Un coup ordinaire se commente de temps en temps", () => {
-  const point = state(0, [boule(1, 0, 0.1), boule(2, 1, 0.3)]);
-  assert.deepEqual(momentsOf(point, always), ["point"]);
-  assert.deepEqual(momentsOf(point, never), []);
-  assert.deepEqual(momentsOf(state(0, [boule(1, 0, 0.4), boule(2, 1, 0.3)]), always), ["manque"]);
-  assert.deepEqual(momentsOf(state(0, [boule(1, 0, 0.31), boule(2, 1, 0.3)]), always), ["serre"]);
-  assert.deepEqual(momentsOf(state(2, [boule(1, 0, 2), boule(2, 1, 1.5)]), always), ["frappe"]);
-  assert.deepEqual(momentsOf(state(2, [boule(1, 0, 2), boule(2, 1, 0.3)]), always), []);
-});
-
-test("Le lancer du cochonnet ne se commente pas", () => {
-  const g = state(0, []);
+test("Silence à l'ouverture, sur le bouchon, une boule banale ou une faute sans enjeu", () => {
+  assert.equal(momentOf({ last: null }), null);
+  const g = play(0.2);
   g.last.k = 3;
-  assert.deepEqual(momentsOf(g, always), []);
+  assert.equal(momentOf(g), null);
+  assert.equal(momentOf(play(0.1, { before: [] })), null);
+  assert.equal(momentOf(play(0.4)), null);
+  assert.equal(momentOf(play(null, { call: "dehors" })), null);
+  assert.equal(momentOf(play(2, { call: "nari" })), null);
+  assert.equal(momentOf(play(2, { shot: true, call: "trou" })), null);
 });
 
-test("La fin de mène dépend des points, la fin de partie du score", () => {
-  const over = (n, extra) =>
-    momentsOf(state(0, [boule(1, 0, 0.1)], { phase: "end", result: { team: n ? 0 : -1, n }, ...extra }), always);
-  assert.deepEqual(over(1), ["petite"]);
-  assert.deepEqual(over(3), ["mene"]);
-  assert.deepEqual(over(5), ["grosse"]);
-  assert.deepEqual(over(0), ["nulle"]);
-  assert.deepEqual(over(2, { phase: "won", score: [13, 8] }), ["victoire"]);
-  assert.deepEqual(over(2, { phase: "won", score: [13, 0] }), ["fanny"]);
-  assert.deepEqual(over(2, { phase: "won", score: [7, 0], goal: 7 }), ["victoire"]);
+test("Reprise seulement si le point était en face et si la nouvelle boule le prend", () => {
+  assert.equal(momentOf(play(0.2)), "reprise");
+  assert.equal(momentOf(play(0.2, { actor: 4 })), "reprise");
+  assert.equal(momentOf(play(0.12)), "belle");
+  assert.equal(momentOf(play(0.2, { call: "bec" })), "bec");
+  assert.equal(momentOf(play(0.05, { call: "biberon" })), "biberon");
+  assert.equal(momentOf(play(0.1, { before: [target, boule(4, 2, 0.2)] })), null);
+  assert.equal(momentOf(play(0.5, { before: [target, boule(4, 2, 0.35)], balls: [boule(4, 2, 0.35)] })), null);
 });
 
-test("Toutes les répliques d'un moment passent avant qu'une revienne, et jamais deux fois de suite", () => {
-  const pick = createCommentator(),
-    size = lines.carreau.length;
-  let previous;
-  for (let deck = 0; deck < 50; deck++) {
-    const drawn = Array.from({ length: size }, () => pick("carreau"));
-    assert.equal(new Set(drawn).size, size);
-    assert.notEqual(drawn[0], previous);
-    previous = drawn.at(-1);
+test("Une reprise pour la gagne reste provisoire dans les deux formats", () => {
+  for (const goal of [7, 13]) {
+    const g = { ...play(0.2), goal };
+    assert.equal(momentOf({ ...g, score: [goal - 1, 0] }), "enjeu");
+    assert.equal(momentOf({ ...g, score: [0, goal - 1] }), "enjeu");
+    assert.equal(momentOf({ ...g, score: [goal - 2, 0] }), "reprise");
   }
 });
 
-test("Aucune réplique ne contredit le format de la partie", () => {
-  const said = (moment, g) => {
-    const pick = createCommentator(g);
-    return Array.from({ length: 12 }, () => lines[moment][pick(moment).split("-")[1] - 1]).join();
-  };
-  assert.doesNotMatch(said("victoire", { size: 2, goal: 7 }), /treize/i);
-  assert.match(said("victoire", { size: 2, goal: 13 }), /treize/i);
-  assert.doesNotMatch(said("chien", { size: 1 }), /collègue/i);
-  assert.match(said("chien", { size: 2 }), /collègue/i);
-  for (const moment of Object.keys(lines).filter((m) => m !== "fanny"))
-    assert.doesNotMatch(said(moment, { size: 1, goal: 7 }), /undefined/, moment);
+test("Un point serré concerne la boule jouée et la meilleure adverse, même derrière", () => {
+  assert.equal(momentOf(play(-0.31)), "serre");
+  assert.equal(momentOf(play(-0.29)), "serre");
+  assert.equal(momentOf(play(-0.3)), "serre");
+  assert.equal(momentOf(play(-0.33)), null);
+  assert.equal(momentOf(play(0.9, { before: [target, boule(4, 0, -0.31)] })), null);
+});
+
+test("La frappe ne promet pas la reprise. Deux boules déplacées ne sont pas forcément sorties", () => {
+  const shot = { shot: true, balls: [boule(2, 1, 1.1)] };
+  assert.equal(momentOf(play(2, shot)), "frappe");
+  assert.equal(momentOf(play(2, { ...shot, balls: [target], call: "casquette" })), null);
+  const carreau = play(0.3, { ...shot, call: "carreau" });
+  assert.equal(momentOf(carreau), "carreau");
+  assert.equal(momentOf({ ...carreau, score: [12, 4] }), "place");
+  assert.equal(momentOf(play(0.3, { ...shot, call: "carreau", balls: [...shot.balls, boule(4, 1, 0.1)] })), "carreau");
+  assert.equal(momentOf(play(0.5, { ...shot, call: "palet" })), "palet");
+  const two = { ...shot, before: [target, boule(4, 1, 0.5)], call: "carambolage" };
+  assert.equal(momentOf(play(null, two)), "frappe");
+  assert.equal(momentOf(play(null, { ...two, balls: [] })), "double");
+});
+
+test("Un seul verdict, même après un carreau ou la sortie du but, en 7 et en 13", () => {
+  assert.equal(momentOf(over(1)), "un");
+  assert.equal(momentOf(over(3)), "mene");
+  assert.equal(momentOf(over(5)), "grosse");
+  assert.equal(momentOf({ ...over(0), balls: [] }), "nulle");
+  assert.equal(momentOf({ ...over(2), balls: [] }), "mene");
+  assert.equal(momentOf(over(2, [13, 8])), "victoire");
+  assert.equal(momentOf(over(2, [13, 0])), "fanny");
+  assert.equal(momentOf(over(2, [7, 0], 7)), "victoire");
+});
+
+test("Deux spectateurs suivant la même mène entendent les mêmes interventions espacées", () => {
+  const game = [
+    play(0.2), play(0.12, { id: 4 }), play(-0.31, { id: 6 }), play(0.12, { id: 9 }),
+    play(0.05, { id: 10, call: "biberon" }), play(0.05, { id: 11, call: "biberon" }),
+    over(1), over(1), over(1, [13, 8]),
+  ];
+  const expected = ["reprise", null, "serre", null, "biberon", null, "un", "seul", "victoire"];
+  assert.deepEqual(game.map(createCommentator()), expected);
+  assert.deepEqual(game.map(createCommentator()), expected);
+  for (const id of expected.filter(Boolean)) assert.ok(lines[id]);
 });

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { judge, layout, marksOf, perfect, placeOf, shots, startTir, targetOf, tirWindow, total } from "../lib/tir.mjs";
 import { durationFor, foe, isLive, perform, points, ranking } from "../lib/game.mjs";
 import { gap, sweetSpot } from "../lib/physics.mjs";
-import { momentsOf } from "../lib/commentary.mjs";
+import { createCommentator, momentOf } from "../lib/commentary.mjs";
 
 const good = (g) => {
   const { x, z } = targetOf(g);
@@ -146,11 +146,36 @@ test("Un tir au centre et aux bords des deux verts marque", () => {
   }
 });
 
-test("Le commentateur ne parle que du tir, et pas de chaque raté", () => {
+test("En solo, le commentateur distingue les réussites des tirs à 0 ou 1 point", () => {
   const g = startTir("Marcel");
   perform(g, { action: "throw", aim: good(g) }, 0);
-  assert.deepEqual(momentsOf(g, () => 0.99), ["carreau"]);
+  assert.equal(momentOf(g), "carreau");
+  g.last.call = "palet";
+  assert.equal(momentOf(g), "palet");
+  g.last.call = null;
+  g.result.points = 3;
+  assert.equal(momentOf(g), "frappe");
+  g.last.call = "casquette";
+  g.result.points = 1;
+  assert.equal(momentOf(g), null);
   g.last.call = "trou";
-  assert.deepEqual(momentsOf(g, () => 0.99), []);
-  assert.deepEqual(momentsOf(g, () => 0), ["trou"]);
+  g.result.points = 0;
+  assert.equal(momentOf(g), null);
+});
+
+test("Sur les vingt tirs, aucune annonce de mène ni de victoire et des répétitions espacées", () => {
+  const g = startTir("Marcel"), pick = createCommentator();
+  let spoken = 0;
+  for (let i = 0; i < shots; i++) {
+    perform(g, { action: "throw", aim: good(g) }, 0);
+    const line = pick(g);
+    if (line) {
+      assert.ok(["carreau", "palet", "frappe"].includes(line));
+      spoken++;
+    }
+    perform(g, { action: "next" }, 0);
+  }
+  assert.ok(spoken > 0 && spoken < shots);
+  assert.equal(g.phase, "won");
+  assert.equal(momentOf(g), null);
 });

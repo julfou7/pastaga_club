@@ -97,7 +97,7 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Rien ne 
 
 ## Son
 
-Le son de la référence n'a pas pu être écouté, mais la transcription de ses commentaires a été lue pour écrire le [commentateur](GAMEPLAY.md#commentateur). L'ambiance suit les demandes de Julian (#25) : de vrais enregistrements, homogènes, et un carreau satisfaisant.
+Le [commentateur](GAMEPLAY.md#commentateur) utilise des prises courtes du jeu. Les transcriptions de compétitions ont guidé le choix des interventions. L'ambiance suit les demandes de Julian (#25) : de vrais enregistrements, homogènes, et un carreau satisfaisant.
 
 | Moment | Son |
 | --- | --- |
@@ -107,7 +107,7 @@ Le son de la référence n'a pas pu être écouté, mais la transcription de ses
 | Boule qui prend le point | Quelques applaudissements |
 | Coup manqué (trou, nari, boule nulle…) | « Oh » de la foule |
 | Carreau | Un claquement à part, au moment du ralenti, pendant que la foule se tait ([détail](GAMEPLAY.md#bruits-et-aspect-des-boules)) |
-| Fin de mène, victoire | Applaudissements, puis ovation |
+| Fin de mène, victoire | Applaudissements, puis ovation. La voix laisse passer le début de la réaction avant d’annoncer le résultat. |
 
 La réaction à chaque coup est dans `moodFor` (`lib/calls.mjs`).
 
