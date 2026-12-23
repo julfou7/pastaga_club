@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { lobby, start, begin, bot, throwBall } from "../lib/game.mjs";
-import { simulate } from "../lib/physics.mjs";
+import { simulate, tuning } from "../lib/physics.mjs";
 import { holesOf, holeShape } from "../lib/holes.mjs";
 
 function match() {
@@ -43,14 +43,24 @@ test("Les trous restent pendant la mène et s'effacent à la suivante", () => {
   assert.deepEqual(g.holes, []);
 });
 
-test("Un trou ne change pas la trajectoire suivante", () => {
-  const [g, bare] = [match(), match()];
-  for (const x of [g, bare]) throwBall(x, { ...aim, style: 1 }, () => 0.5);
-  // A game started before the holes existed has no such field.
-  delete bare.holes;
-  for (const x of [g, bare]) throwBall(x, { ...aim, style: 1 }, () => 0.5);
-  assert.deepEqual(g.balls, bare.balls);
-  assert.equal(bare.holes.length, 1);
+test("Une boule qui tombe au bord d'un trou est ramenée vers son fond", () => {
+  const soil = { seed: 1, side: 1 },
+    { slope, stones, gravel } = tuning.ground;
+  Object.assign(tuning.ground, { slope: 0, stones: 0, gravel: 0 });
+  try {
+    const land = (x, holes) =>
+      simulate({ k: 1, actor: 0, id: 1, origin: { x: 0, z: 1.05 }, before: [], soil, holes, aim: { x, z: 8, style: 1, error: 0, line: 0 } });
+    const holes = holesOf(land(0, []).sounds, 1);
+    for (const x of [-0.05, 0.05]) {
+      const moved = (land(x, holes).end[0].x - land(x, []).end[0].x) * -Math.sign(x);
+      assert.ok(moved > 0.02 && moved < 0.1, `${moved}`);
+    }
+    // Far from the hole, nothing changes, and several throws on one spot do not dig a well.
+    assert.deepEqual(land(0.6, holes).end, land(0.6, []).end);
+    assert.deepEqual(land(0.05, [...holes, ...holes]).end, land(0.05, holes).end);
+  } finally {
+    Object.assign(tuning.ground, { slope, stones, gravel });
+  }
 });
 
 test("Une boule qui se pose à peine ne marque pas le sol", () => {

@@ -477,6 +477,7 @@ test("Un niveau absent ou inconnu vaut Club", () => {
   assert.deepEqual(Object.keys(levels), Object.keys(tuning.bots));
   const play = (level) => {
     const g = match(), random = dice(9);
+    g.soil = 1;
     g.level = level;
     for (let n = 0; n < 12 && ["jack", "play"].includes(g.phase); n++) throwBall(g, automatic(g, random), random);
     return g.balls;

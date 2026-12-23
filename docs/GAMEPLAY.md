@@ -50,12 +50,43 @@ Longueur moyenne d'une partie entre ordis, cochonnets compris (30 parties par ca
 - Le règlement officiel n'impose aucun ordre entre coéquipiers : c'est une coutume, que le jeu rend obligatoire.
 - **Égalité** pendant la mène : l'équipe qui vient de jouer rejoue, puis on alterne tant que l'égalité tient. Exception : si la toute première boule sort et qu'il ne reste que le cochonnet, c'est à l'adversaire.
 
+## Sol
+
+Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce qui compte le plus.
+
+- **Rien n'est tiré au sort pendant un lancer.** Le sol est tiré une fois, au début de la partie, et tout en découle. Le même geste au même endroit donne le même résultat.
+- Le sol reste le même toute la partie. Les équipes changent de côté à chaque mène, le sol ne bouge pas. La revanche en a un nouveau.
+
+| Ce qui dévie | Ce qu'on en voit | Effet |
+| --- | --- | --- |
+| **Pente** | Presque rien, comme en vrai : elle se lit en regardant rouler les boules | 3,5 % au plus. Une boule qui roule dérive doucement |
+| **Cailloux** | 140 cailloux gris à moitié enterrés, de 1,4 à 3,6 cm | Une boule sur cinq en touche un en roulant, une portée sur seize. Le plus souvent 2 cm d'écart, rarement plus de 30 |
+| **Trous** des boules de la mène | L'[empreinte](#trous-des-boules) | Une boule qui tombe au bord est ramenée vers le fond, de 5 cm au plus environ |
+| **Gravier** | Le grain du sol | À chaque rebond, le sol renvoie un peu de travers, jamais pareil d'un centimètre à l'autre |
+
+- Une boule lente est plus déviée qu'une boule rapide. Rien ne la dévie en vol : **un tir au fer ne dépend pas du sol**. Un tir trop court qui rebondit, si.
+- Les petites pierres claires peintes dans le sable font partie du décor et ne comptent pas.
+- Le **cochonnet** s'arrête toujours où on l'envoie. Une fois touché par une boule, il suit le sol.
+- **En ligne**, tout le monde a le même sol et voit le même lancer, même après avoir rechargé la page.
+- Le **défi du jour** a le même sol pour tous, tiré de la date, à partir du défi n° 4. Le **tir de précision** se joue sur un sol plat, pour que les records se comparent.
+- Le guide et le vert ne tiennent pas compte du sol : au joueur de le lire.
+- Une partie commencée avant l'arrivée du sol finit sa mène sur un sol plat.
+
+Écart entre le point visé et l'arrêt de la boule pour un geste **sans erreur**, à 8 m (400 sols) :
+
+| | Un lancer sur deux | Neuf sur dix |
+| --- | --- | --- |
+| **Pointer** | moins de 6 cm | moins de 11 cm |
+| **Portée** | moins de 4 cm | moins de 7 cm |
+
+L'erreur du joueur pèse bien plus : 23 à 34 cm d'écart médian au but à 35 ms. Avec les mêmes joueurs simulés, l'équilibre entre pointer et tirer et les parties gagnées contre les ordis n'ont pas bougé de façon mesurable.
+
 ## Trous des boules
 
 - Une boule qui tombe laisse un trou à l'endroit exact de l'impact, au moment où elle touche le sol. Plus la chute est rapide, plus il est large et marqué : une portée creuse plus qu'une boule pointée. C'est une empreinte plate dans le gravier, jamais un cratère : la profondeur doit rester discrète (Julian, 23 décembre 2026). Un petit rebond (moins de 1,5 m/s) ne marque pas le sol, le cochonnet non plus.
 - **La forme suit la course** : une portée tombe de haut et laisse une trace ronde. Un tir arrive vite et rase le sol : sa trace est environ trois fois plus longue que large, dans le sens de la course. Une boule pointée est entre les deux.
 - Les trous restent toute la mène et s'effacent à la suivante. En ligne, tout le monde voit les mêmes, même après avoir rechargé la page.
-- **Un trou ne dévie jamais une boule** : il se voit, mais ne change ni les règles ni les trajectoires.
+- Un trou dévie un peu la boule qui tombe ou roule dedans : voir [Sol](#sol). Plusieurs boules au même endroit ne creusent pas plus profond.
 - Il n'a ni contour ni couleur d'équipe, et passe sous les boules, les anneaux et la visée.
 
 ## Points
@@ -176,7 +207,7 @@ Au Vieux-Port comme en finale, un commentateur et un consultant se relaient une 
 
 - On vise d'abord un point, puis on joue **deux jauges**, au point comme au tir : la première cale la **ligne** (le guide balaie le terrain), la seconde dose la **force**. Pour chacune : maintenir et relâcher, ou appuyer pour démarrer et pour arrêter. Échap annule.
 - Les deux gestes sont séparés : réussir l'un ne rattrape pas l'autre. Une erreur de ligne coûte autant à gauche qu'à droite.
-- À visée et dosage identiques, le résultat est toujours le même. Il n'y a pas de hasard caché dans le lancer d'un joueur.
+- Il n'y a pas de tirage au sort caché dans le lancer : à visée, dosage et sol identiques, le résultat est le même. La chance vient du [sol](#sol).
 
 ### À chacun son geste
 
@@ -188,26 +219,26 @@ Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est mo
 | **Milieu** | ±0,5 rad, ±54 % | ±0,1 rad, ±26 % | 50 % | 40 % |
 | **Tireur** | ±0,58 rad, ±64 % | ±0,076 rad, ±19,1 % | 25 % | 60 % |
 
-- La difficulté vient de la main du joueur, jamais d'un tirage au sort : un même écart de jauge coûte plus cher hors de son rôle, et le vert rétrécit d'autant. Un lancer dans le vert est bon pour tout le monde.
+- La difficulté vient de la main du joueur et du [sol](#sol), jamais d'un tirage au sort pendant le lancer : un même écart de jauge coûte plus cher hors de son rôle, et le vert rétrécit d'autant. Un lancer dans le vert est bon pour tout le monde.
 - Le **guide** en pointillés est la trace du vol au sol : une ligne droite du rond vers l'anneau, même quand le cochonnet est sur le côté. Il montre une part de ce qui tient à l'écran, jamais la vitesse ni l'arrêt de la roulade. Pour un pointeur, un trait léger relie la donnée à l'anneau. Rien ne doit le recouvrir, sur téléphone comme sur ordinateur. La donnée est l'endroit où la boule touche le sol. L'anneau marque le point visé et ne bouge pas pendant la jauge de ligne.
 - **Repère d'équilibre**, mesuré avec un joueur simulé qui se trompe de 35 ms en moyenne (écart type), à 8 m. Il reste à confirmer en jouant.
 
 | Rôle | Boule adverse chassée au tir | Écart médian au but avec « Pointer » |
 | --- | --- | --- |
-| **Pointeur** | 35 % | 21 cm |
+| **Pointeur** | 35 % | 23 cm |
 | **Milieu** | 47 % | 28 cm |
-| **Tireur** | 69 % | 33 cm |
+| **Tireur** | 69 % | 34 cm |
 
 ### Pointer et portée
 
 - L'aiguille met 1,13 s à traverser chaque jauge, puis revient. L'effet d'un écart dépend du [rôle](#à-chacun-son-geste).
 - Le vert de la **ligne** vaut ±15 cm au but pour tous. Il est toujours au centre et rétrécit avec la distance.
-- Le vert de la **force** vaut ±2 % de vitesse pour tous, soit environ ±18 cm à 8 m. Il occupe 4,5 %, 3,7 % et 3,1 % de la jauge en « Pointer » (Pointeur, Milieu, Tireur), et 2 à 2,4 % en « Portée ». Son centre donne exactement la distance visée. Il se déplace selon la boule, le type de lancer et la distance.
+- Le vert de la **force** vaut ±2 % de vitesse pour tous, soit environ ±18 cm à 8 m. Il occupe 4,5 %, 3,7 % et 3,1 % de la jauge en « Pointer » (Pointeur, Milieu, Tireur), et 2 à 2,4 % en « Portée ». Son centre donne exactement la distance visée sur un sol plat. Il se déplace selon la boule, le type de lancer et la distance.
 - **Intention d'équilibre** : reprendre le point en pointant doit être dur quand la boule adverse est près du but, et facile quand elle en est loin. Près du but, le tir est souvent le meilleur choix. Tirer sur tout reste perdant.
 
 | Boule adverse à | 10 cm | 20 cm | 35 cm | 60 cm |
 | --- | --- | --- | --- | --- |
-| Le **Pointeur** reprend le point en pointant | 17 % | 38 % | 71 % | 96 % |
+| Le **Pointeur** reprend le point en pointant | 16 % | 37 % | 69 % | 96 % |
 | Le **Tireur** la chasse au tir | 67 % | 67 % | 67 % | 67 % |
 
 Mesure à 8 m avec la visée proposée, par le même joueur simulé (35 ms sur chaque jauge). Un tir réussi ne donne le point que si une autre boule de l'équipe est bien placée. Il reste à confirmer en jouant.
@@ -225,9 +256,9 @@ Points repris à 8 m sur un adversaire à 15 cm du but, avec la meilleure visée
 
 | Situation | Pointeur : Pointer / Portée | Milieu | Tireur |
 | --- | --- | --- | --- |
-| Passage libre | 49 % / 35 % | 37 % / 27 % | 29 % / 22 % |
-| Une boule 50 cm devant le but | 22 % / 31 % | 22 % / 24 % | 16 % / 20 % |
-| Trois boules 80 cm devant | 20 % / 35 % | 20 % / 27 % | 16 % / 22 % |
+| Passage libre | 47 % / 41 % | 39 % / 27 % | 29 % / 22 % |
+| Une boule 50 cm devant le but | 24 % / 33 % | 22 % / 22 % | 22 % / 22 % |
+| Trois boules 80 cm devant | 22 % / 35 % | 20 % / 27 % | 18 % / 20 % |
 
 ### Tirer
 
@@ -379,6 +410,7 @@ L'écart de jauge est une part de la demi-jauge.
 | Bruits et foule | `lib/sound.mjs`, enregistrements dans `public/sons` |
 | Caméras de la finale, ralenti du carreau | `lib/cameras.mjs` |
 | Décor de la finale, tribunes, marques parodiques | `lib/arena.js`, public dans `lib/crowd.js` |
+| Sol : tirage, pente, cailloux | `lib/ground.mjs`, valeurs dans `tuning.ground` (`lib/physics.mjs`) |
 | Trous des boules : seuil, taille et profondeur | `lib/holes.mjs`, dessin dans `holePaint` (`lib/court.js`) |
 | Décor du Vieux-Port, brise dans les arbres | `lib/port.js` |
 | Aspect des boules | `skin` dans `lib/court.js` |
@@ -435,3 +467,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Trois niveaux d'ordis au choix : Apéro, Club (l'ancien niveau, par défaut) et National (#65). |
 | 2026-12-23 | Défi du jour : la même situation pour tous, trois boules, un seul essai et un résultat à partager (#68). |
 | 2026-12-23 | Deux voix originales et davantage de commentaires selon le déroulement du jeu, y compris face aux ordis (#84). |
+| 2026-12-23 | Le sol compte : pente, cailloux visibles, trous et gravier dévient un peu les boules. Même sol toute la partie et pour tous les joueurs (#88). |

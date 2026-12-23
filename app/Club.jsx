@@ -392,6 +392,11 @@ function Instructions({ g, close }) {
             doser. Lis le terrain avant de choisir.
           </p>
           <p>
+            <b>Le sol compte</b> : il penche un peu, et ses cailloux gris ou les
+            trous des boules peuvent dévier la tienne. Il reste le même toute la
+            partie : regarde rouler les boules.
+          </p>
+          <p>
             Au tir, le vert montre la marge pour chasser la boule : plus elle est
             loin, plus la ligne doit être précise.
           </p>
