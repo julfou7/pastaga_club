@@ -89,7 +89,7 @@ Le son de la référence n'a pas pu être écouté. L'ambiance suit les demandes
 
 | Moment | Son |
 | --- | --- |
-| Au repos | Murmure de la foule, en boucle de 24 s |
+| Au repos | Murmure de la foule, en boucle de 36 s |
 | Un joueur dose ou lance | La foule se tait presque : le règlement demande le silence pendant un lancer |
 | Beau coup (carreau, palet, biberon, bec…) | Clameur et applaudissements |
 | Boule qui prend le point | Quelques applaudissements |
@@ -99,7 +99,15 @@ Le son de la référence n'a pas pu être écouté. L'ambiance suit les demandes
 
 La réaction à chaque coup est dans `moodFor` (`lib/calls.mjs`).
 
-**La foule est coupée depuis le 23 décembre 2026** : les prises parlaient anglais. Julian veut une ambiance marseillaise. En attendant, on entend les boules, un peu de vent, et la petite musique de fin de mène et de victoire du Vieux-Port. Les nouvelles prises doivent venir du Sud, avec une licence vérifiée, et Julian les écoute avant leur mise en ligne.
+La foule vient du Sud, parce que Julian veut une ambiance marseillaise (23 décembre 2026 ; la première foule parlait anglais). Ce sont de vraies prises de la collection Radio Aporee, indiquées comme appartenant au domaine public. Le lieu de chaque prise est vérifié, les paroles n'ont pas été transcrites.
+
+| Son | Prises |
+| --- | --- |
+| Murmure (`sud-fond`) | Trois prises de JF Cavro à Marseille, mélangées : [marché de producteurs](https://archive.org/details/aporee_72998_85221), [volley au Club des Catalans](https://archive.org/details/aporee_73195_85476), et tout bas les [cigales du soir à La Panouse](https://archive.org/details/aporee_73001_85226) |
+| Clameur (`sud-ole`), déception (`sud-aie`) | [Abords du stade Vélodrome](https://archive.org/details/aporee_56066_64101) pendant la demi-finale France-Allemagne de l'Euro 2016, par JF Cavro |
+| Applaudissements (`sud-clap`, `sud-bravo`) | [Fin de spectacle à Sauve](https://archive.org/details/aporee_69882_81370), dans le Gard |
+
+Elles ont été coupées, mises à niveau et débarrassées des graves. Toute nouvelle prise doit venir du Sud, avec une licence vérifiée, et Julian l'écoute avant sa mise en ligne.
 
 ## À faire
 
