@@ -80,27 +80,43 @@ Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène e
 
 Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est moyen partout. La jauge l'écrit : « À sa main », « Se débrouille » ou « Pas son fort ».
 
-| Rôle | Au point : effet d'un écart de jauge | Au tir : effet d'un écart (ligne, force) | Guide au point | Guide au tir |
+| Rôle | Au point, « Pointer » : effet d'un écart de jauge | Au tir : effet d'un écart (ligne, force) | Guide au point | Guide au tir |
 | --- | --- | --- | --- | --- |
-| **Pointeur** | ±19,5 % de vitesse | ±0,12 rad, ±27 % | Tout, jusqu'à la donnée | 20 % |
-| **Milieu** | ±36,6 % | ±0,088 rad, ±20 % | 50 % | 40 % |
-| **Tireur** | ±55 % | ±0,068 rad, ±15,3 % | 25 % | 60 % |
+| **Pointeur** | ±28 % de vitesse | ±0,12 rad, ±27 % | Tout, jusqu'à la donnée | 20 % |
+| **Milieu** | ±42 % | ±0,088 rad, ±20 % | 50 % | 40 % |
+| **Tireur** | ±54 % | ±0,068 rad, ±15,3 % | 25 % | 60 % |
 
 - La difficulté vient de la main du joueur, jamais d'un tirage au sort : un même écart de jauge coûte plus cher hors de son rôle, et le vert rétrécit d'autant. Un lancer dans le vert est bon pour tout le monde.
 - Le **guide** en pointillés est la trace du vol au sol : une ligne droite du rond vers l'anneau, même quand le cochonnet est sur le côté. Il montre une part de ce qui tient à l'écran, jamais la vitesse ni l'arrêt de la roulade. Pour un pointeur, un trait léger relie la donnée à l'anneau. Rien ne doit le recouvrir, sur téléphone comme sur ordinateur. La donnée est l'endroit où la boule touche le sol. L'anneau marque le point visé et ne bouge pas pendant la jauge de ligne.
 - **Repère d'équilibre**, mesuré avec un joueur simulé qui se trompe de 35 ms en moyenne (écart type), à 8 m. Il reste à confirmer en jouant.
 
-| Rôle | Boule adverse chassée au tir | Écart médian au but en pointant |
+| Rôle | Boule adverse chassée au tir | Écart médian au but avec « Pointer » |
 | --- | --- | --- |
-| **Pointeur** | 34 % | 9 cm |
-| **Milieu** | 51 % | 13 cm |
-| **Tireur** | 68 % | 18 cm |
+| **Pointeur** | 34 % | 13 cm |
+| **Milieu** | 51 % | 18 cm |
+| **Tireur** | 68 % | 22 cm |
 
 ### Pointer et portée
 
 - L'aiguille met 1,13 s à traverser la jauge, puis revient. D'un bout à l'autre, l'écart de vitesse dépend du [rôle](#à-chacun-son-geste).
-- Le vert vaut ±2,5 % de vitesse pour tous, soit environ ±22 cm à 8 m. Il occupe 13 % de la jauge pour le Pointeur, 7 % pour le Milieu et 4,5 % pour le Tireur. Son centre donne exactement la distance visée. Il se déplace selon la boule, le type de lancer et la distance.
-- S'écarter du centre du vert dévie aussi la boule sur le côté : par demi-jauge d'écart, 0,04 radian pour le Pointeur, 0,075 pour le Milieu et 0,112 pour le Tireur. Dans le vert, cela reste sous 5 cm à 8 m.
+- Le vert vaut ±2 % de vitesse pour tous, soit environ ±18 cm à 8 m. Il occupe 7 %, 5 % et 4 % de la jauge en « Pointer » (Pointeur, Milieu, Tireur), et 3,3 %, 2,5 % et 2 % en « Portée ». Son centre donne exactement la distance visée. Il se déplace selon la boule, le type de lancer et la distance.
+- S'écarter du centre du vert dévie aussi la boule sur le côté.
+- **Le choix compte** : un des deux gestes est toujours meilleur, selon le terrain. L'autre peut marcher s'il y a la place. Le jeu ne dit jamais lequel choisir.
+  - **Pointer** : la longueur est facile à doser, mais la boule dévie. Il lui faut un passage libre.
+  - **Portée** : la boule tient sa ligne et passe par-dessus les boules de devant, mais sa longueur est dure à doser.
+
+| Par demi-jauge d'écart | Pointeur | Milieu | Tireur |
+| --- | --- | --- | --- |
+| **Pointer** : vitesse, ligne | 28 %, 0,2 rad | 42 %, 0,3 rad | 54 %, 0,36 rad |
+| **Portée** : vitesse, ligne | 60 %, 0,06 rad | 80 %, 0,1 rad | 95 %, 0,15 rad |
+
+Points repris à 8 m sur un adversaire à 15 cm du but, avec la meilleure visée, par le même joueur simulé (35 ms) :
+
+| Situation | Pointeur : Pointer / Portée | Milieu | Tireur |
+| --- | --- | --- | --- |
+| Passage libre | 88 % / 69 % | 69 % / 59 % | 63 % / 59 % |
+| Une boule 50 cm devant le but | 50 % / 69 % | 41 % / 56 % | 44 % / 53 % |
+| Trois boules 80 cm devant | 38 % / 69 % | 28 % / 59 % | 19 % / 59 % |
 
 ### Tirer
 
@@ -151,7 +167,7 @@ Les bruits de boules sont de vrais enregistrements (`public/sons`), pas des sons
 ## Ordis
 
 - Un ordi suit les mêmes règles et la même physique qu'un joueur, avec une erreur aléatoire de visée et de jauge.
-- Il envisage le tir si la meilleure boule est adverse et à **moins de 20 cm** du cochonnet. L'équipe annonce alors « on tire » 86 % du temps si c'est au Tireur de tirer, 54 % si c'est au Milieu, jamais si c'est au Pointeur. Si une personne a choisi pour lui, l'ordi suit ce choix. Sinon il pointe, en portée une fois sur trois.
+- Il envisage le tir si la meilleure boule est adverse et à **moins de 20 cm** du cochonnet. L'équipe annonce alors « on tire » 86 % du temps si c'est au Tireur de tirer, 54 % si c'est au Milieu, jamais si c'est au Pointeur. Si une personne a choisi pour lui, l'ordi suit ce choix. Sinon il pointe : en portée si une boule gêne le passage devant le but, en roulant sinon. Il se trompe de geste 15 % du temps.
 - Quand des ordis complètent les équipes, ils prennent les [rôles](#rôles) encore libres.
 
 ## Sur le même écran et en ligne
@@ -231,3 +247,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Étiquette « Le point » sur la boule la mieux placée, en direct (#47). |
 | 2026-12-23 | Foule de « La finale » coupée : elle parlait anglais. Une ambiance marseillaise la remplacera (#25). |
 | 2026-12-23 | Ambiance marseillaise dans « La finale » : marché, volley des Catalans, cigales du soir, clameur du Vélodrome (#25). |
+| 2026-12-23 | Pointer et porter ont chacun leur situation. Pointage plus exigeant (#49). |

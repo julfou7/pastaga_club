@@ -164,6 +164,45 @@ test("Au point, le vert garde la boule à moins de 30 cm de la visée pour tous 
     }
 });
 
+test("Passage libre : mieux vaut pointer. Boules devant : mieux vaut porter", () => {
+  const slices = [-1.645, -1.036, -0.674, -0.385, -0.126, 0.126, 0.385, 0.674, 1.036, 1.645];
+  const step = (2 * 35) / tuning.point.sweep;
+  const jack = { id: 0, k: 3, player: 1, x: 0, z: 8 };
+  const foe = (id, x, z) => ({ id, k: 1, player: 1, x, z });
+  // Points taken out of ten throws, with the best aim among a few.
+  function taken(k, style, others) {
+    let best = 0;
+    for (const x of [-0.15, -0.07, 0, 0.07, 0.15]) for (const z of [7.85, 8, 8.15, 8.3]) {
+      const won = slices.filter((slice) => {
+        const { end } = simulate({
+          k, actor: 0, id: 9, before: [jack, ...others], origin: { x: 0, z: 1 },
+          aim: { x, z, style, error: sweetSpot(k, style, Math.hypot(x, z)) + slice * step },
+        });
+        const to = (p) => dist(p, end.find((q) => q.id === 0));
+        const mine = end.find((p) => p.id === 9);
+        return mine && end.every((p) => p.k === 3 || p.id === 9 || to(p) > to(mine));
+      }).length;
+      best = Math.max(best, won);
+    }
+    return best;
+  }
+  const beside = foe(1, 0.16, 8.16);
+  const wall = [beside, foe(2, -0.2, 7.2), foe(3, 0, 7.15), foe(4, 0.2, 7.2)];
+  for (const k of [0, 1]) {
+    assert.ok(taken(k, 0, [beside]) > taken(k, 1, [beside]));
+    assert.ok(taken(k, 1, wall) > taken(k, 0, wall) + 1);
+  }
+});
+
+test("L’ordi porte quand une boule gêne le passage, et roule sinon", () => {
+  const g = match();
+  g.phase = "play";
+  g.balls = [target, boule(1, 0.5)];
+  assert.equal(automatic(g, () => 0.5).style, 0);
+  g.balls.push({ ...boule(1, 0), z: 7.4 });
+  assert.equal(automatic(g, () => 0.5).style, 1);
+});
+
 test("Une ligne de tir invalide est refusée", () => {
   const g = match();
   throwBall(g, shot);

@@ -316,6 +316,11 @@ function Instructions({ close }) {
             puis au bon moment.
           </p>
           <p>
+            Une boule qui roule dévie facilement : il lui faut le passage libre.
+            Une portée saute par-dessus les boules, mais sa longueur est dure à
+            doser. Lis le terrain avant de choisir.
+          </p>
+          <p>
             Le tir se joue en deux temps : cale d’abord la ligne, puis dose la
             force. Le vert montre la marge pour chasser la boule : plus elle est
             loin, plus la ligne doit être précise.
