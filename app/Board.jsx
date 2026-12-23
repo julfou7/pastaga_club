@@ -61,7 +61,7 @@ import {
   kits,
   types,
 } from "../lib/physics.mjs";
-import { fx, hush, quiet, setPlace, speak } from "../lib/sound.mjs";
+import { cancelPendingLine, fx, hush, quiet, setPlace, speak } from "../lib/sound.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
 import { calls } from "../lib/calls.mjs";
 import { tipFor, resultTip } from "../lib/tips.mjs";
@@ -502,7 +502,8 @@ export default function Board({
   }, [shout]);
   // Consume each settled throw once, even when muted or reconnecting mid-game.
   useEffect(() => {
-    if (!comments || charging || anim || !g.last) quiet();
+    if (!comments) quiet();
+    else if (charging || anim || !g.last) cancelPendingLine();
     if (!g.last) {
       if (g.round === 1) pickLine.current = null;
       return;

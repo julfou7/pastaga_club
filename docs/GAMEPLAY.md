@@ -151,16 +151,19 @@ Un genre de situation par jour, toujours dans le même ordre. La place des boule
 
 ## Commentateur
 
-Au Vieux-Port comme en finale, la voix intervient seulement une fois les boules arrêtées. Elle ne conseille jamais le joueur. Le choix dépend du déroulement de la partie, sans tirage au sort.
+Au Vieux-Port comme en finale, un commentateur et un consultant se relaient une fois les boules arrêtées. Ils réagissent au jeu sans conseiller le joueur. Les deux voix sont originales et synthétiques.
 
-- **Une seule annonce par lancer.** Le résultat de la mène ou de la partie passe avant le dernier geste, même sur un carreau ou un but nul. « Treize à zéro » est réservé au score exact. En sept points, la victoire garde une annonce sans chiffre.
-- **Pointage.** Pour annoncer une reprise, la nouvelle boule doit être la meilleure et le point doit passer de l'adversaire à l'équipe qui vient de jouer. À moins de 10 cm du but, le ton est plus chaleureux. Si la reprise donne ou enlève provisoirement la gagne, on souligne le point sans annoncer la victoire. Un écart de moins de 2 cm entre les meilleures boules des deux camps ne se commente que si la nouvelle boule en fait partie.
-- **Tir.** Une frappe peut laisser le point en face. La réaction la plus vive au carreau est réservée à une reprise qui donne ou enlève la gagne provisoire. Pour annoncer plusieurs sorties, on vérifie que deux boules adverses au moins ont quitté le jeu.
-- **Rythme.** Silence à l'ouverture, sur le lancer du bouchon et sur les coups sans enjeu. Une intervention ordinaire laisse passer deux lancers et ne se déclenche plus après deux interventions dans la mène. Un carreau, un biberon, une sortie multiple ou une reprise décisive peuvent déroger à cet espacement. Plafond de trois interventions avant le résultat. Une même phrase ne revient pas sur deux interventions de jeu rapprochées. Deux annonces différentes alternent pour les mènes d'un point.
-- **Tir de précision.** Seuls les tirs à 3 ou 5 points peuvent déclencher une annonce de frappe, de palet ou de carreau. Le commentateur ne parle ni de mène ni de victoire en solo.
-- **Lecture.** La voix démarre au plus tôt 320 ms après l'arrêt des boules, ou 650 ms pour le résultat. Si le chargement dépasse une seconde, la réplique est abandonnée. Doser, relancer, quitter la partie, masquer l'onglet ou couper le son interrompt la voix, même pendant le téléchargement.
-- **Couper le commentateur** dans le menu ne coupe pas les autres sons. La préférence reste sur l'appareil. Réactiver la voix ne rejoue pas le coup précédent.
-- Les 18 prises dans `public/sons/voix` sont des extraits raccourcis et rééquilibrés des enregistrements du jeu réalisés avec [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2). Chaque fichier est chargé à la demande puis gardé en mémoire. Les textes et les conditions sont dans `lib/commentary.mjs`.
+- **Une intervention par lancer au maximum.** Le résultat de la mène ou de la partie prime sur le dernier geste. La marque permet d'annoncer le nombre de points gagnés, l'égalité, le sixième point en partie courte, le douzième en partie longue et la victoire. Le passage à 12 partout a sa propre annonce. Le carreau de la gagne doit retourner le point sur le dernier tir et donner la victoire à la mesure. Seul un 13 à 0 déclenche « Treize à zéro ».
+- **Pointage.** La première boule à moins de 18 cm du but peut donner le ton. Une reprise exige un changement de camp, un rajout exige un point supplémentaire pour l'équipe qui tenait déjà le point. Un écart inférieur à 2 cm ne se commente que si la nouvelle boule fait partie des meilleures boules de chaque camp. Une boule courte ou longue est jugée par rapport au rond et au bouchon.
+- **Tir.** On distingue une frappe qui reprend le point d'une frappe qui le laisse en face, un contre, un palet, un carreau et un tir manqué. Deux boules chassées peuvent rester sur le terrain. Un déplacement du bouchon de 35 cm ou plus peut faire l'objet d'une remarque.
+- **Enjeu.** La gagne est provisoire quand la marque cumulée avec les points au sol atteint le score cible. Une défense peut enlever cette possibilité à l'adversaire sans pour autant reprendre le point.
+- **Rythme.** Les remarques ordinaires laissent passer au moins un lancer. Un coup marquant peut suivre une première réaction. Après deux interventions consécutives, on laisse respirer le jeu, sauf pour le résultat. Cette cadence vaut jusqu'à la dernière boule, sans plafond par mène.
+- **Variété.** Les formulations d'une même situation tournent dans un ordre déterministe. Une prise des quatre dernières interventions est écartée en cours de jeu. Quand une autre observation reste exacte, on peut la préférer au silence. Une même phrase ne passe jamais deux fois de suite.
+- **Tir de précision.** Seuls les tirs à 3 ou 5 points peuvent déclencher une annonce. Les voix distinguent le score du tir, le carreau, le palet et la sortie du but. Aucune annonce de mène ni de victoire en solo.
+- **Défi du jour.** Le résultat annoncé est celui du joueur. Sur un zéro, la voix laisse parler l'écran, sans annoncer les points de l'adversaire ni proposer de recommencer.
+- **Lecture.** Après l'arrêt des boules, compter au minimum 80 ms pour un carreau ou un biberon, 400 ms pour un point serré, une boule courte ou un raté, 220 ms pour les autres gestes et 480 ms pour le résultat hors carreau décisif. Les téléchargements tardifs sont abandonnés après une seconde. Doser ou relancer annule les prises encore en attente. Une phrase commencée peut finir pendant le geste suivant, même si un ordi enchaîne. Masquer l'onglet, couper le son ou quitter la partie interrompt la voix.
+- **Couper le commentateur** dans le menu coupe les deux voix et garde les autres sons. La préférence reste sur l'appareil. Réactiver les voix ne rejoue pas le coup précédent.
+- Les 85 répliques de `lib/commentary-lines.mjs` ont chacune un MP3 dans `public/sons/voix`, chargé à la demande. Les 49 prises du commentateur (`direct`) et les 36 du consultant (`terrain`) ont été générées avec Sound, découpées et équilibrées pour le jeu. Les conditions sont dans `lib/commentary.mjs`.
 - Les transcriptions de [Martigues](https://www.dailymotion.com/video/x8rw0dl) (2 min 44 et 5 min 20), [Nyons](https://www.dailymotion.com/video/x8oc6wl) (3 min 46) et [Rumilly](https://www.dailymotion.com/video/x8lnxe7) (15 min 15) ont servi à vérifier le vocabulaire et les situations. Aucun extrait sonore de ces retransmissions n'est intégré.
 
 ## Lancer
@@ -372,7 +375,7 @@ L'écart de jauge est une part de la demi-jauge.
 | Tir de précision : ateliers, distances, barème | `lib/tir.mjs`, écrans dans `app/Tir.jsx` |
 | Défi du jour : situations, tirage, texte à partager | `lib/defi.mjs`, écrans dans `app/Defi.jsx` |
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
-| Commentateur : répliques et fréquence | `lib/commentary.mjs`, voix dans `public/sons/voix` |
+| Commentaires, répliques et fréquence | `lib/commentary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
 | Bruits et foule | `lib/sound.mjs`, enregistrements dans `public/sons` |
 | Caméras de la finale, ralenti du carreau | `lib/cameras.mjs` |
 | Décor de la finale, tribunes, marques parodiques | `lib/arena.js`, public dans `lib/crowd.js` |
@@ -431,3 +434,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Commentaires plus courts selon la reprise, le tir et le résultat de la mène (#80). |
 | 2026-12-23 | Trois niveaux d'ordis au choix : Apéro, Club (l'ancien niveau, par défaut) et National (#65). |
 | 2026-12-23 | Défi du jour : la même situation pour tous, trois boules, un seul essai et un résultat à partager (#68). |
+| 2026-12-23 | Deux voix originales et davantage de commentaires selon le déroulement du jeu, y compris face aux ordis (#84). |
