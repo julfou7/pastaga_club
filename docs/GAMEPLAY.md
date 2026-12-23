@@ -21,7 +21,7 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 
 - Le terrain mesure 4 × 15 m. On joue depuis un rond de 50 cm. Les distances de lancer se mesurent depuis le bord du rond.
 - L'équipe qui ouvre lance le cochonnet, puis la première boule.
-- Le cochonnet s'arrête toujours **entre 6 et 10 m**, dans le terrain : la visée est limitée à cette zone. Il se lance sans jauge et sans erreur.
+- Le cochonnet s'arrête toujours **entre 6 et 10 m**, dans le terrain : la visée est limitée à cette zone. Il se lance sans tremblement et sans erreur.
 - À la mène suivante, on joue dans l'autre sens depuis l'endroit où était le cochonnet. Le rond est déplacé si besoin pour garder la place d'un lancer de 10 m. Si le cochonnet est sorti, on repart du rond de départ.
 - **Sortie (règlement FIPJP 2027, art. 9 et 19)** : une boule ou un cochonnet est nul dès que son point d'appui au sol passe la ligne, même s'il pouvait revenir. À cheval sur la ligne avec l'appui dedans, il reste bon. En l'air, il n'est pas encore sorti. [Texte du règlement](https://www.ffpjp06.fr/wp-content/uploads/2026/12/FIPJP-Reglement-officiel-du-jeu-de-petanque-version-2027-FR.pdf).
 
@@ -73,40 +73,35 @@ Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène e
 | **Portée** | La boule monte haut, tombe plus près du but et roule moins. |
 | **Tirer** | La boule vise directement une autre boule, « au fer ». |
 
-- On vise d'abord un point, puis on dose avec une **jauge** : maintenir et relâcher, ou appuyer une fois pour démarrer et une fois pour arrêter. Échap annule.
-- À visée et dosage identiques, le résultat est toujours le même. Il n'y a pas de hasard caché dans le lancer d'un joueur.
+- **Un seul geste** : poser le doigt n'importe où sur le terrain, tirer en arrière, relâcher. La boule part du côté opposé. Plus on tire loin, plus elle va loin, de 3,5 à 12,5 m. Relâcher près du départ annule, Échap aussi.
+- Au clavier, les flèches règlent la ligne et la longueur, Maj les affine, Espace commence puis lance.
+- **Simple à jouer, pas facile à réussir.** Pas de jauge, pas de vert. La difficulté vient du doigt, de l'œil et du tremblement de la main.
+- La **flèche** au sol montre la ligne et la longueur, mais s'arrête avant le but. Elle ne ment jamais : la boule part comme la flèche au moment du relâché. À flèche identique, le résultat est toujours le même. Il n'y a pas de hasard caché dans le lancer d'un joueur.
+- Un cercle en pointillés rappelle où s'est arrêté le dernier geste du même joueur, pour corriger la boule suivante.
+- Le cochonnet se lance du même geste, sans tremblement, avec son point d'arrivée affiché.
 
 ### À chacun son geste
 
-Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est moyen partout. La jauge l'écrit : « À sa main », « Se débrouille » ou « Pas son fort ».
+Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est moyen partout. Les boutons l'écrivent : « À sa main », « Se débrouille » ou « Pas son fort ».
 
-| Rôle | Au point : effet d'un écart de jauge | Au tir : effet d'un écart (ligne, force) | Guide au point | Guide au tir |
-| --- | --- | --- | --- | --- |
-| **Pointeur** | ±19,5 % de vitesse | ±0,12 rad, ±27 % | Tout, jusqu'à la donnée | 20 % |
-| **Milieu** | ±36,6 % | ±0,088 rad, ±20 % | 50 % | 40 % |
-| **Tireur** | ±55 % | ±0,068 rad, ±15,3 % | 25 % | 60 % |
+| Rôle | Tremblement au point | Tremblement au tir | Flèche au point | Flèche au tir | Longueur du tir rattrapée |
+| --- | --- | --- | --- | --- | --- |
+| **Pointeur** | 0,002 rad | 0,0115 rad | 92 % de la distance | 80 % | 62 % |
+| **Milieu** | 0,013 rad | 0,0085 rad | 86 % | 86 % | 70 % |
+| **Tireur** | 0,022 rad | 0,005 rad | 80 % | 92 % | 78 % |
 
-- La difficulté vient de la main du joueur, jamais d'un tirage au sort : un même écart de jauge coûte plus cher hors de son rôle, et le vert rétrécit d'autant. Un lancer dans le vert est bon pour tout le monde.
-- Le **guide** en pointillés est la trace du vol au sol : une ligne droite du rond vers l'anneau, même quand le cochonnet est sur le côté. Il montre une part de ce qui tient à l'écran, jamais la vitesse ni l'arrêt de la roulade. Pour un pointeur, un trait léger relie la donnée à l'anneau. Rien ne doit le recouvrir, sur téléphone comme sur ordinateur. La donnée est l'endroit où la boule touche le sol. L'anneau marque le point visé et ne bouge pas pendant la jauge de ligne.
-- **Repère d'équilibre**, mesuré avec un joueur simulé qui se trompe de 35 ms en moyenne (écart type), à 8 m. Il reste à confirmer en jouant.
+- Le tremblement se voit : la flèche bouge avec la main. Il joue aussi sur la longueur, du double en proportion. Après 2,5 s, le bras fatigue et tremble davantage.
+- **Au tir, l'œil tient la cible** : si une boule est sur la ligne, à moins de 1,40 m de la longueur visée, la longueur s'en rapproche. Cela vaut pour toutes les boules, les siennes comprises. La ligne n'est jamais aidée.
+- **Repère d'équilibre**, mesuré avec un doigt simulé (écart type de 3 px sur le côté et 5 px en longueur, plus 2 % d'erreur d'œil), à 8 m. Il reste à confirmer en jouant.
 
 | Rôle | Boule adverse chassée au tir | Écart médian au but en pointant |
 | --- | --- | --- |
-| **Pointeur** | 34 % | 9 cm |
-| **Milieu** | 51 % | 13 cm |
-| **Tireur** | 68 % | 18 cm |
-
-### Pointer et portée
-
-- L'aiguille met 1,13 s à traverser la jauge, puis revient. D'un bout à l'autre, l'écart de vitesse dépend du [rôle](#à-chacun-son-geste).
-- Le vert vaut ±2,5 % de vitesse pour tous, soit environ ±22 cm à 8 m. Il occupe 13 % de la jauge pour le Pointeur, 7 % pour le Milieu et 4,5 % pour le Tireur. Son centre donne exactement la distance visée. Il se déplace selon la boule, le type de lancer et la distance.
-- S'écarter du centre du vert dévie aussi la boule sur le côté : par demi-jauge d'écart, 0,04 radian pour le Pointeur, 0,075 pour le Milieu et 0,112 pour le Tireur. Dans le vert, cela reste sous 5 cm à 8 m.
+| **Pointeur** | 33 % | 12 cm |
+| **Milieu** | 51 % | 15 cm |
+| **Tireur** | 70 % | 17 cm |
 
 ### Tirer
 
-- Le tir se joue en **deux jauges** : la première cale la **ligne** (le guide balaie le terrain), la seconde dose la **force**. L'aiguille est plus rapide qu'au point : 0,9 s par traversée.
-- L'effet d'un écart de ligne ou de force dépend du [rôle](#à-chacun-son-geste). La force n'a pas d'effet sur la ligne.
-- **Le vert est honnête** : il montre la marge réelle qui déplace de plus de 20 cm une boule isolée, calculée avec la physique du jeu. La marge de ligne rétrécit avec la distance.
 - **Rater coûte cher** : une boule trop courte saute par-dessus la cible au lieu de glisser dedans, et un tir raté finit loin du but. Un tir très court peut encore toucher au rebond.
 - **Intention d'équilibre** : tirer doit payer pour un joueur précis qui choisit bien sa cible, et perdre pour qui tire sur tout. Cet équilibre n'a été mesuré qu'avec des joueurs simulés. Il reste à confirmer en jouant.
 
@@ -171,10 +166,18 @@ Les bruits de boules sont de vrais enregistrements (`public/sons`), pas des sons
 - L'étiquette « Ton équipe » marque dans le score l'équipe du joueur. En ligne, c'est celle de sa place. Sur le même écran, c'est la seule équipe où joue une personne.
 - Quand des personnes jouent dans les deux équipes sur le même écran, l'étiquette disparaît et le bandeau du tour nomme l'équipe qui joue.
 
+## Le joueur et le public
+
+- **Le joueur dans le rond** se voit de dos, en bas de l'écran, à chaque tour, ordis compris. Chaque place a son allure, le maillot a la couleur de l'équipe. Il s'accroupit pour pointer et reste debout pour la portée et le tir. Son bras recule avec le doigt, puis lance.
+- Il est dessiné par-dessus le terrain, à une taille fixe : la caméra peut ainsi rester près du cochonnet. Il se place sur la ligne qui va du rond au cochonnet : la flèche part toujours de lui, même avec un cochonnet près d'un bord.
+- **Le public** entoure le terrain et suit la boule du regard. Il saute à un beau coup, se prend la tête à un raté et applaudit une boule qui prend le point. Le choix est dans `moodFor` (`lib/calls.mjs`).
+- Avec le réglage système « réduire les animations », le public ne saute pas.
+
 ## Voir qui a le point
 
 - La caméra est en hauteur, à distance constante du cochonnet, pour distinguer les boules qui l'entourent. Le bouton loupe donne une vue presque à la verticale.
 - Les boules qui marqueraient si la mène s'arrêtait là ont un anneau épais, les autres un anneau fin. Le cochonnet se dessine par-dessus les anneaux, à sa vraie taille : 30 mm contre 73 à 75 mm pour les boules. Une flèche blanche aide à le trouver. Un bandeau dit quelle équipe a le point, à quelle distance et pour combien de points.
+- L'étiquette « Le point » suit la boule la mieux placée, **même pendant que les boules roulent**. Elle change de boule et de couleur en direct.
 - Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer. C'est au joueur de le deviner.
 
 ## Où sont les réglages
@@ -184,10 +187,11 @@ Les bruits de boules sont de vrais enregistrements (`public/sons`), pas des sons
 | Rôles, tours, points, choix des ordis | `lib/game.mjs` |
 | Boules, trajectoires, chocs | `lib/physics.mjs` |
 | Beaux coups : noms et seuils | `lib/calls.mjs` |
-| **Difficulté** : vitesse des jauges, écarts entre rôles, longueur du guide, erreurs de lancer, effet d'un tir raté, tir des ordis | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
+| **Difficulté** : geste, tremblement et flèche par rôle (`tuning.hand`), effet d'un tir raté, tir des ordis | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
 | Bruits | `lib/sound.mjs`, enregistrements dans `public/sons` |
 | Aspect des boules | `skin` dans `lib/court.js` |
-| Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
+| Geste de lancer | `lib/gesture.mjs` |
+| Joueur et public en 3D | `lib/figures.js` |
 | Temps de tour, salons | `lib/service.mjs` |
 | Aide affichée dans le jeu | `Instructions` dans `app/Club.jsx` |
 
@@ -220,3 +224,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Cochonnet affiché à ses proportions officielles, annonce des beaux coups plus longue et sous les bandeaux (#31). |
 | 2026-12-23 | Sur ordinateur, la boule en main et la distance libèrent le guide de pointage (#34). |
 | 2026-12-23 | Guide de visée dessiné au sol, toujours droit (#41). |
+| 2026-12-23 | Lancer d'un seul geste, à la place des jauges. Joueur visible de dos, public qui réagit, étiquette « Le point » en direct (#35). |

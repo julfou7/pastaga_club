@@ -289,21 +289,20 @@ function Instructions({ close }) {
             Le geste
           </h3>
           <p>
-            Glisse le doigt ou la souris sur le terrain pour viser.{" "}
-            <b>Pointer</b> laisse rouler, la <b>portée</b> tombe de haut,{" "}
-            <b>tirer</b> vise une boule au fer. Zoome pour affiner. Maintiens{" "}
-            <b>Lancer</b> et relâche dans le vert, ou tape deux fois, au départ
-            puis au bon moment.
+            Pose le doigt sur le terrain, <b>tire en arrière, puis relâche</b>.
+            Plus tu tires, plus la boule va loin. La flèche montre la ligne et
+            s’arrête avant le but : le reste se fait à l’œil. Reviens au départ
+            pour annuler.
           </p>
           <p>
-            Le tir se joue en deux temps : cale d’abord la ligne, puis dose la
-            force. Le vert montre la marge pour chasser la boule : plus elle est
-            loin, plus la ligne doit être précise.
+            <b>On pointe</b> laisse rouler, <b>en portée</b> tombe de haut,{" "}
+            <b>on tire</b> vise une boule au fer. Au tir, la longueur se cale
+            sur la boule visée, mais la ligne ne pardonne pas.
           </p>
           <p>
-            <b>Chacun son geste</b> : au tir, le tireur a le vert le plus large
-            et le pointeur le plus étroit. Au point, c’est l’inverse. Le milieu
-            se débrouille partout.
+            <b>Chacun son geste</b> : la main du tireur est sûre au tir et
+            tremble au point. Pour le pointeur, c’est l’inverse. Le milieu se
+            débrouille partout. N’attends pas trop, le bras fatigue.
           </p>
           <h3>
             <BookOpen />
