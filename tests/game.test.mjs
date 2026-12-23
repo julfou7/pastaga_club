@@ -203,6 +203,32 @@ test("L’ordi porte quand une boule gêne le passage, et roule sinon", () => {
   assert.equal(automatic(g, () => 0.5).style, 1);
 });
 
+test("Un tir plein fer chasse la boule loin, un trou sort du terrain", () => {
+  for (const k of [0, 1, 2]) for (const z of [7, 8, 9.5]) {
+    const target = { id: 0, k: 1, player: 1, x: 0, z };
+    const fire = (before) => simulate({
+      k, actor: 0, id: 9, before, origin: { x: 0, z: 1.05 },
+      aim: { x: 0, z, style: 2, line: 0, error: sweetSpot(k, 2, z) },
+    });
+    const moved = fire([target]).end.find((p) => p.id === 0);
+    assert.ok(!moved || dist(moved, target) > 5);
+    assert.ok(fire([]).out);
+  }
+});
+
+test("Une boule sortie roule jusqu'aux bordures à l'image, sans changer le résultat", () => {
+  const move = {
+    k: 2, actor: 0, id: 9, origin: { x: 0, z: 1.05 },
+    before: [{ id: 0, k: 3, player: 1, x: 0.2, z: 7 }, { id: 1, k: 1, player: 1, x: 0, z: 7.5 }],
+    aim: { x: 0, z: 7.5, style: 2, line: 0.3, error: sweetSpot(2, 2, 7.5) },
+  };
+  const filmed = simulate(move, true);
+  assert.deepEqual(filmed.end, simulate(move).end);
+  const gone = filmed.frames.flat().filter((p) => p.out);
+  assert.ok(gone.length > 5);
+  assert.ok(gone.every((p) => p.z <= 13.95 + 0.43 && Math.abs(p.x) <= 2.5));
+});
+
 test("Une ligne de tir invalide est refusée", () => {
   const g = match();
   throwBall(g, shot);

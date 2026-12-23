@@ -43,6 +43,7 @@ test("Chaque caméra garde le cochonnet à l’image, sur ordinateur et sur tél
         reverse: reverseView(jack, b, narrow),
         close: closeView(jack, 1, narrow),
         shot: shotView(jack, b, narrow),
+        followed: shotView(jack, b, narrow, 1),
         result: resultView(jack, narrow),
         play: playView(jack, narrow),
       };

@@ -82,9 +82,9 @@ Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est mo
 
 | Rôle | Au point, « Pointer » : effet d'un écart de jauge | Au tir : effet d'un écart (ligne, force) | Guide au point | Guide au tir |
 | --- | --- | --- | --- | --- |
-| **Pointeur** | ±28 % de vitesse | ±0,12 rad, ±27 % | Tout, jusqu'à la donnée | 20 % |
-| **Milieu** | ±42 % | ±0,088 rad, ±20 % | 50 % | 40 % |
-| **Tireur** | ±54 % | ±0,068 rad, ±15,3 % | 25 % | 60 % |
+| **Pointeur** | ±28 % de vitesse | ±0,138 rad, ±35 % | Tout, jusqu'à la donnée | 20 % |
+| **Milieu** | ±42 % | ±0,1 rad, ±26 % | 50 % | 40 % |
+| **Tireur** | ±54 % | ±0,076 rad, ±19,1 % | 25 % | 60 % |
 
 - La difficulté vient de la main du joueur, jamais d'un tirage au sort : un même écart de jauge coûte plus cher hors de son rôle, et le vert rétrécit d'autant. Un lancer dans le vert est bon pour tout le monde.
 - Le **guide** en pointillés est la trace du vol au sol : une ligne droite du rond vers l'anneau, même quand le cochonnet est sur le côté. Il montre une part de ce qui tient à l'écran, jamais la vitesse ni l'arrêt de la roulade. Pour un pointeur, un trait léger relie la donnée à l'anneau. Rien ne doit le recouvrir, sur téléphone comme sur ordinateur. La donnée est l'endroit où la boule touche le sol. L'anneau marque le point visé et ne bouge pas pendant la jauge de ligne.
@@ -92,9 +92,9 @@ Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est mo
 
 | Rôle | Boule adverse chassée au tir | Écart médian au but avec « Pointer » |
 | --- | --- | --- |
-| **Pointeur** | 34 % | 13 cm |
-| **Milieu** | 51 % | 18 cm |
-| **Tireur** | 68 % | 22 cm |
+| **Pointeur** | 35 % | 13 cm |
+| **Milieu** | 47 % | 18 cm |
+| **Tireur** | 69 % | 22 cm |
 
 ### Pointer et portée
 
@@ -123,7 +123,9 @@ Points repris à 8 m sur un adversaire à 15 cm du but, avec la meilleure visée
 - Le tir se joue en **deux jauges** : la première cale la **ligne** (le guide balaie le terrain), la seconde dose la **force**. L'aiguille est plus rapide qu'au point : 0,9 s par traversée.
 - L'effet d'un écart de ligne ou de force dépend du [rôle](#à-chacun-son-geste). La force n'a pas d'effet sur la ligne.
 - **Le vert est honnête** : il montre la marge réelle qui déplace de plus de 20 cm une boule isolée, calculée avec la physique du jeu. La marge de ligne rétrécit avec la distance.
-- **Rater coûte cher** : une boule trop courte saute par-dessus la cible au lieu de glisser dedans, et un tir raté finit loin du but. Un tir très court peut encore toucher au rebond.
+- **Rater coûte cher** : une boule trop courte saute par-dessus la cible au lieu de glisser dedans, et un trou sort du terrain dans plus de neuf cas sur dix. Un tir court peut encore toucher au rebond.
+- **L'impact porte** : plein fer, la boule tirée sort du terrain ou recule de plus de 5 m. Tous tirs réussis confondus, à 7, 8 et 9 m, elle recule de plus de 3 m ou sort 7 fois sur 10. Une boule touchée de haut ou de biais recule moins. La tireuse est freinée par son effet rétro.
+- Une boule sortie se voit rouler jusqu'aux bordures, puis disparaît. Elle ne touche plus rien.
 - **Intention d'équilibre** : tirer doit payer pour un joueur précis qui choisit bien sa cible, et perdre pour qui tire sur tout. Cet équilibre n'a été mesuré qu'avec des joueurs simulés. Il reste à confirmer en jouant.
 
 ## Boules
@@ -248,3 +250,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Foule de « La finale » coupée : elle parlait anglais. Une ambiance marseillaise la remplacera (#25). |
 | 2026-12-23 | Ambiance marseillaise dans « La finale » : marché, volley des Catalans, cigales du soir, clameur du Vélodrome (#25). |
 | 2026-12-23 | Pointer et porter ont chacun leur situation. Pointage plus exigeant (#49). |
+| 2026-12-23 | Tirs plus puissants : la boule tirée recule plus, un trou sort du terrain (#53). |

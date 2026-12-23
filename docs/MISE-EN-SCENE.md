@@ -69,7 +69,7 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Rien ne 
 | On joue | Vue du rond, en hauteur. C'est la seule vue où l'on vise |
 | Un autre joue | Contrechamp : la caméra est derrière le cochonnet, les boules devant, le rond au fond. Elle y reste pendant son lancer |
 | Notre boule pointée | Vue du rond, puis gros plan sur le cochonnet juste avant que la boule touche le sol |
-| Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact |
+| Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact, qui se relève pour suivre la boule chassée |
 | Fin de mène | Vue plongeante sur les boules, au-dessus du bandeau |
 
 - Sur le même écran, le contrechamp ne sert que pour les ordis : entre personnes, la vue reste celle du rond.
