@@ -423,6 +423,7 @@ function changeURL(c) {
 export default function Club() {
   const [dialog, setDialog] = useState(null),
     [sound, setSound] = useState(true),
+    [comments, setComments] = useState(true),
     [tips, setTips] = useState(true),
     [full, setFull] = useState(false),
     [canExpand, setCanExpand] = useState(false);
@@ -470,6 +471,7 @@ export default function Club() {
   useEffect(() => {
     setCanExpand(!!document.fullscreenEnabled && !isInstalled(window));
     setSound(prefs("audio", true));
+    setComments(prefs("comments", true));
     setTips(prefs("tips", true));
     setUser(prefs("user", { name: "", kit: 0 }));
     setMap(mapOf(prefs("map", "port")));
@@ -534,6 +536,10 @@ export default function Club() {
     if (!sound) fx("tap");
     save("audio", !sound);
     setSound(!sound);
+  }
+  function toggleComments() {
+    save("comments", !comments);
+    setComments(!comments);
   }
   function toggleTips() {
     save("tips", !tips);
@@ -957,6 +963,8 @@ export default function Club() {
           open={open}
           sound={sound}
           toggle={toggle}
+          comments={comments}
+          toggleComments={toggleComments}
           full={full}
           expand={canExpand ? expand : null}
           blocked={!!dialog}

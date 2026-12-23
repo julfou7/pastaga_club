@@ -65,6 +65,18 @@ Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène e
 - « Chassée » veut dire déplacée de plus de 20 cm, ou sortie. « Point » couvre aussi la portée.
 - Les noms viennent des lexiques d'[Obut](https://www.obut.com/en/blog/petanque/le-lexique-de-la-petanque) et de [Decathlon](https://conseilsport.decathlon.fr/petanque-notre-lexique-ensoleille). Les seuils sont des choix du jeu.
 
+## Commentateur
+
+Une voix d'homme à l'accent marseillais commente la partie, sur les deux maps. Elle parle une fois les boules arrêtées et ne change rien au jeu.
+
+- **Elle ne conseille jamais le joueur** : ni pointer, ni porter, ni tirer. Une réplique parle seulement de ce qui vient de se passer.
+- Chaque beau coup, chaque fin de mène et la fin de partie ont leur réplique. L'ouverture aussi.
+- Un coup ordinaire (point repris, boule frappée, point manqué à moins de 60 cm, deux équipes à moins de 2 cm) est commenté environ une fois sur deux (`chatty`, 45 %).
+- Toutes les répliques d'un moment passent avant qu'une revienne, et jamais la même deux fois de suite. Un nouveau commentaire coupe celui en cours.
+- **Couper le commentateur** se fait dans le menu de la partie, sans couper les autres sons. Le choix est gardé sur l'appareil. En ligne, chaque joueur entend ses propres répliques.
+- Les répliques sont dans `lib/commentary.mjs`, les enregistrements dans `public/sons/voix`. Une réplique ajoutée ou modifiée demande un nouvel enregistrement, et un test vérifie qu'il n'en manque pas. Chaque fichier est chargé à sa première utilisation (1,9 Mo en tout).
+- La voix est fabriquée par [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (licence Apache 2.0) à partir d'une description. Elle n'imite aucune personne réelle, et aucun son de la finale filmée n'est utilisé. Quelques tournures courantes (« Oh purée ! », « Oh là là », « ça se joue à un cheveu ») viennent de ses commentaires.
+
 ## Lancer
 
 | Type | Geste |
@@ -247,6 +259,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 | Astuces pour débutants : textes, ordre et conditions | `lib/tips.mjs` |
 | **Difficulté** : vitesse des jauges, écarts entre rôles, longueur du guide, erreurs de lancer, effet d'un tir raté, tir des ordis | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
+| Commentateur : répliques et fréquence | `lib/commentary.mjs`, voix dans `public/sons/voix` |
 | Bruits et foule | `lib/sound.mjs`, enregistrements dans `public/sons` |
 | Caméras de la finale, ralenti du carreau | `lib/cameras.mjs` |
 | Décor de la finale, tribunes, marques parodiques | `lib/arena.js`, public dans `lib/crowd.js` |
@@ -296,3 +309,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Pointage en deux jauges, ligne puis force, comme au tir. Reprendre le point près du but devient dur. Fin d'un avantage de visée des Cigales. Les ordis tirent à moins de 30 cm au lieu de 20 (#70). |
 | 2026-12-23 | Astuces pour débutants, au choix de chaque joueur (#69). |
 | 2026-12-23 | Bruits refaits et accordés entre eux, différents selon le sol et le lancer. Carreau marqué par le son et l'image sur les deux maps. Vraies cigales au Vieux-Port (#25). |
+| 2026-12-23 | Un commentateur marseillais, que l'on peut couper (#74). |

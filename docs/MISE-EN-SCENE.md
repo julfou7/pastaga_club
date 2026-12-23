@@ -96,7 +96,7 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Rien ne 
 
 ## Son
 
-Le son de la référence n'a pas pu être écouté. L'ambiance suit les demandes de Julian (#25) : de vrais enregistrements, homogènes, et un carreau satisfaisant.
+Le son de la référence n'a pas pu être écouté, mais la transcription de ses commentaires a été lue pour écrire le [commentateur](GAMEPLAY.md#commentateur). L'ambiance suit les demandes de Julian (#25) : de vrais enregistrements, homogènes, et un carreau satisfaisant.
 
 | Moment | Son |
 | --- | --- |

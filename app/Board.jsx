@@ -4,6 +4,8 @@ import {
   Plus,
   Minus,
   UsersRound,
+  Mic,
+  MicOff,
   Volume2,
   VolumeX,
   BookOpen,
@@ -55,7 +57,8 @@ import {
   kits,
   types,
 } from "../lib/physics.mjs";
-import { fx, hush, setPlace } from "../lib/sound.mjs";
+import { fx, hush, quiet, setPlace, speak } from "../lib/sound.mjs";
+import { createCommentator, momentsOf } from "../lib/commentary.mjs";
 import { calls } from "../lib/calls.mjs";
 import { tipFor, resultTip } from "../lib/tips.mjs";
 import { UpdateButton } from "./Update";
@@ -291,6 +294,8 @@ export default function Board({
   open,
   sound,
   toggle,
+  comments,
+  toggleComments,
   full,
   expand,
   blocked,
@@ -326,7 +331,9 @@ export default function Board({
     pin = useRef(),
     charge = useRef(null),
     lastGame = useRef(g),
-    announced = useRef(room.skip || -1);
+    announced = useRef(room.skip || -1),
+    pickLine = useRef(null),
+    commented = useRef(room.skip || -1);
   const [shout, setShout] = useState(null);
   const [tip, setTip] = useState(null),
     tipsSeen = useRef(new Set());
@@ -472,6 +479,23 @@ export default function Board({
     const t = setTimeout(() => setShout(null), 4600);
     return () => clearTimeout(t);
   }, [shout]);
+  // The commentator speaks once the boules have stopped, never before a throw.
+  useEffect(() => {
+    if (!loaded || anim || !comments) return;
+    const opening = !g.last && !g.history.length && g.phase === "jack";
+    if (!opening && (!g.last || commented.current === g.last.id)) return;
+    const t = setTimeout(() => {
+      const moments = opening ? ["debut"] : momentsOf(g);
+      if (!opening) commented.current = g.last.id;
+      pickLine.current ??= createCommentator();
+      if (moments.length) speak(moments.map(pickLine.current));
+    }, 350);
+    return () => clearTimeout(t);
+  }, [anim, g, loaded, comments]);
+  useEffect(() => {
+    if (!comments) quiet();
+  }, [comments]);
+  useEffect(() => quiet, []);
   // One beginner tip per turn, each once per game. Computers play too fast to leave time to read.
   useEffect(() => {
     if (!tips || !loaded || !active || player.bot || tip?.seq === g.seq) return;
@@ -1084,6 +1108,12 @@ export default function Board({
               {sound ? <Volume2 /> : <VolumeX />}
               {sound ? "Couper le son" : "Activer le son"}
             </button>
+            {sound && (
+              <button className="link" onClick={toggleComments}>
+                {comments ? <Mic /> : <MicOff />}
+                {comments ? "Couper le commentateur" : "Activer le commentateur"}
+              </button>
+            )}
             <button className="link" onClick={switchTips}>
               <Lightbulb />
               {tips ? "Couper les astuces" : "Activer les astuces"}
