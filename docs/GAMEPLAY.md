@@ -193,7 +193,7 @@ Les bruits de boules sont de vrais enregistrements (`public/sons`), pas des sons
 ## Voir qui a le point
 
 - Au Vieux-Port, et dans la finale quand on joue, la caméra est en hauteur, à distance constante du cochonnet, pour distinguer les boules qui l'entourent. Les autres plans de la finale sont décrits dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#caméras). Le bouton loupe donne une vue presque à la verticale.
-- Les boules qui marqueraient si la mène s'arrêtait là ont un anneau épais, les autres un anneau fin. Le cochonnet se dessine par-dessus les anneaux, à sa vraie taille : 30 mm contre 73 à 75 mm pour les boules. Une flèche blanche aide à le trouver. Un bandeau dit quelle équipe a le point, à quelle distance et pour combien de points.
+- Les boules qui marqueraient si la mène s'arrêtait là ont un anneau épais, les autres un anneau fin. L'anneau est peint au sol, à la couleur de l'équipe : les boules le cachent, jamais l'inverse. Au loin, une boule garde un rayon d'au moins 6,2 points à l'écran, et le cochonnet grandit d'autant : 30 mm contre 73 à 75 mm pour les boules. Les distances mesurées ne changent pas. Une flèche blanche aide à le trouver. Un bandeau dit quelle équipe a le point, à quelle distance et pour combien de points.
 - L'étiquette « **Le point** », à la couleur de l'équipe, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni le guide, ni l'anneau : elle se décale autour de sa boule, reliée par un trait.
 - Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer. C'est au joueur de le deviner.
 
@@ -252,3 +252,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Pointer et porter ont chacun leur situation. Pointage plus exigeant (#49). |
 | 2026-12-23 | Tirs plus puissants : la boule tirée recule plus, un trou sort du terrain (#53). |
 | 2026-12-23 | Les boules avancent à chaque image sur un écran 120 Hz, sans changer la vitesse ni le résultat (#55). |
+| 2026-12-23 | Boules nettes à toute distance, anneau d'équipe peint au sol (#57). |
