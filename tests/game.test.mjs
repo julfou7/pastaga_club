@@ -10,7 +10,10 @@ import { dist, gap, simulate, sweetSpot, shotWindow, pointWindow, guideShare, tu
 function match(size = 2, goal) {
   const g = lobby(size, "port", goal);
   g.players = g.players.map((_, i) => bot(i));
-  return start(g, 0);
+  start(g, 0);
+  // Always the same ground, so that a test never depends on a draw.
+  g.soil = 1;
+  return g;
 }
 
 const shot = { x: 0, z: 8, style: 0, error: 0 };
@@ -461,7 +464,8 @@ test("Chaque niveau d’ordi pointe mieux que le précédent", () => {
     const random = dice(5), gaps = [];
     for (let n = 0; n < 150; n++) {
       const g = match();
-      Object.assign(g, { level, phase: "play", balls: [target], turn: 0 });
+      // As many grounds as throws, the same ones for each level.
+      Object.assign(g, { level, phase: "play", balls: [target], turn: 0, soil: 1 + n * 7919 });
       throwBall(g, automatic(g, random), random);
       const b = g.balls.find((p) => p.k !== 3), j = jack(g);
       gaps.push(b && j ? gap(b, j) : 9);
@@ -477,7 +481,6 @@ test("Un niveau absent ou inconnu vaut Club", () => {
   assert.deepEqual(Object.keys(levels), Object.keys(tuning.bots));
   const play = (level) => {
     const g = match(), random = dice(9);
-    g.soil = 1;
     g.level = level;
     for (let n = 0; n < 12 && ["jack", "play"].includes(g.phase); n++) throwBall(g, automatic(g, random), random);
     return g.balls;
