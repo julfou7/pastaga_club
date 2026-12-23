@@ -699,6 +699,9 @@ input.code:not([type="checkbox"]) {
   color: #37445b;
   margin: 18px auto;
 }
+.note a {
+  color: inherit;
+}
 .kitnote {
   font-size: 0.92rem;
   margin: 14px auto 0;

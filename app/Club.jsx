@@ -456,6 +456,11 @@ function Instructions({ g, close }) {
         En ligne, après une minute, l’ordi joue le coup. En local, prends le
         temps de finir ta sieste. Les modèles Obut sont simulés pour le jeu.
       </p>
+      {/* Asked by ZapSplat's free licence. */}
+      <p className="note">
+        Fond sonore de « La finale » : Félix Blume, sur{" "}
+        <a href="https://www.zapsplat.com" target="_blank" rel="noreferrer">ZapSplat</a>.
+      </p>
       <button className="btn gold" onClick={close}>
         Ça roule !
       </button>
