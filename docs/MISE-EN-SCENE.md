@@ -54,21 +54,21 @@ La map « La finale » se regarde comme une finale filmée pour la télévision.
 
 ## Public
 
-### Les tontons du club
+![Les habitués et le reste du public en tribune, rendu de contrôle avec éclairage simplifié](tontons.jpg)
 
-![Les tontons en bob et sabots, aperçu des modèles 3D hors du terrain](tontons.jpg)
+### Silhouettes et gestes
 
-- Au Vieux-Port, douze habitués se partagent les bancs, les abords des parasols et le fond de piste. Pour la finale, six s’installent au premier rang et quatre se tiennent derrière les barrières, de part et d’autre de la coupe et du tableau de score.
-- Entre les lancers, chacun respire, se tourne vers ses voisins, salue ou boit une gorgée. Sur un carreau, ils lèvent le bras et trinquent. Pour un point, ils acquiescent et soulèvent leur chope. Sur un raté, ils se prennent la tête.
-- Les personnages de `lib/supporters.js` sont créés en 3D pour le jeu. Les trois formes de base sont réutilisées pour tout le groupe. Chaque terrain indique les places en mètres, l’orientation en radians et la hauteur des bancs. Sans WebGL, des silhouettes simplifiées reprennent les gestes.
-- Le temps écoulé détermine les poses. En mode de réduction des animations, elles restent fixes entre les coups et pendant chaque réaction. Le zoom suspend les mouvements de repos. Les réactions sonores du public restent propres à la finale.
+Les deux terrains utilisent les mêmes personnages. Au Vieux-Port, douze habitués se partagent les bancs, les abords des parasols et le fond de piste. En finale, les tontons en sabots et en marinière se mêlent au reste du public. La distribution reste stable quand la caméra change ou qu’un joueur se reconnecte.
 
-### Les gradins de la finale
+- Les tailles, les carrures et les tenues varient. Deux voisins proches ont des visages différents. La majorité des spectateurs gardent les mains libres. Certains tiennent une bière, une bouteille d’eau ou un sandwich.
+- Au repos, ils respirent, se penchent, discutent, boivent ou mangent. Pendant le lancer, les regards suivent la boule et les bustes se penchent vers la piste. Un carreau déclenche des applaudissements, des bras levés et des verres levés. Un point suscite une réaction plus discrète. Un raté fait baisser la tête ou porter la main à la tempe.
+- Le temps écoulé détermine les gestes. Chaque spectateur a son propre délai de réaction. En mode de réduction des animations, une pose fixe remplace chaque mouvement. Le zoom suspend les mouvements de repos. Les réactions sonores restent propres à la finale.
 
-- Seize personnes différentes, hommes et femmes, de 20 à 70 ans, en tenue d'été. Jamais deux fois la même à côté d'elle-même.
-- Au repos, les bustes bougent à des rythmes différents. Un carreau fait lever les bras ou applaudir, une boule qui prend le point fait applaudir une partie du public. Les spectateurs se tassent sur leur banc après un raté.
-- Les images sont calculées à l'avance depuis des modèles 3D, sous cinq angles et en deux poses (`public/finale/assis.webp` et `public/finale/ovation.webp`). `lib/crowd.js` choisit l'angle selon la caméra et dessine ces gradins en une seule fois.
-- Les modèles, vêtements, cheveux et peaux viennent de [MakeHuman](https://static.makehumancommunity.org/oldsite/faq/what_changed_regarding_the_license_in_2020.html), en licence CC0. N'ajoute que des éléments dont la licence est vérifiée.
+### Rendu
+
+- `lib/port.js` et `lib/arena.js` indiquent les places en mètres, leur orientation en radians, la hauteur du banc et le rang. `lib/supporters.js` distribue les personnages et calcule les gestes. La vue de secours sans WebGL reprend les portraits et les gestes des premiers rangs sur le terrain simplifié.
+- `lib/wardrobe.js` définit les volumes du corps, des vêtements et des accessoires. `lib/crowd.js` articule les bras et regroupe les pièces identiques pour les dessiner ensemble. Il ignore les personnages hors champ et simplifie les doigts, semelles et plis des rangs éloignés.
+- `public/visages.webp` contient seize portraits vus sous cinq angles. Ils proviennent des deux planches du jeu (`public/finale/assis.webp` et `public/finale/ovation.webp`) rendues à partir de modèles [MakeHuman](https://static.makehumancommunity.org/oldsite/faq/what_changed_regarding_the_license_in_2020.html) sous licence CC0. Les visages sont orientés en fonction de la caméra et du regard. Ne pas ajouter de modèle sans vérifier sa licence.
 
 ## Caméras
 

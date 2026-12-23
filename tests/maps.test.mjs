@@ -15,7 +15,6 @@ test("Une partie garde sa map, et le Vieux-Port reste celle par défaut", () => 
   for (const odd of [undefined, null, "", "lune", "toString", 3, {}]) assert.equal(mapOf(odd), "port");
 });
 
-test("Le public de la finale a ses images", () => {
-  for (const file of ["assis", "ovation"])
-    assert.ok(existsSync(new URL(`../public/finale/${file}.webp`, import.meta.url)), file);
+test("Les deux terrains partagent la planche des portraits", () => {
+  assert.ok(existsSync(new URL("../public/visages.webp", import.meta.url)));
 });
