@@ -251,3 +251,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Ambiance marseillaise dans « La finale » : marché, volley des Catalans, cigales du soir, clameur du Vélodrome (#25). |
 | 2026-12-23 | Pointer et porter ont chacun leur situation. Pointage plus exigeant (#49). |
 | 2026-12-23 | Tirs plus puissants : la boule tirée recule plus, un trou sort du terrain (#53). |
+| 2026-12-23 | Les boules avancent à chaque image sur un écran 120 Hz, sans changer la vitesse ni le résultat (#55). |

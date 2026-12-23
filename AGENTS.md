@@ -55,6 +55,7 @@ npm run deploy -- --dry-run  # après le build, ne contacte pas Cloudflare
 
 - `lib/game.mjs` (règles) et `lib/physics.mjs` (physique) ne dépendent ni de React ni du réseau. Le navigateur et le serveur exécutent le même code.
 - En local, le navigateur applique les coups avec `perform`. En ligne, il les envoie à `POST /api/club` et le serveur (`lib/service.mjs`) les valide et les simule. Une règle ne doit donc jamais vivre seulement dans l'interface.
+- **Le jeu suit la fréquence de l'écran** (60, 90, 120 Hz ou plus) : `lib/court.js` dessine à chaque `requestAnimationFrame`, sans limite. La physique avance à pas fixe (1/360 s) et le lancer est filmé 120 fois par seconde, puis lu selon l'heure ([`lib/film.mjs`](lib/film.mjs)). N'ajoute jamais un mouvement ou une règle qui dépend du nombre d'images.
 - Le serveur parle seulement quand le jeu change. Chaque joueur garde un WebSocket ouvert vers son salon ([`lib/live.mjs`](lib/live.mjs)) et reçoit l'état après un coup, une annonce, une arrivée ou une absence. Ses propres actions passent toujours par `POST /api/club`.
 - Un salon a son Durable Object ([`lib/salon.mjs`](lib/salon.mjs)). Il traite un événement à la fois, prévient les joueurs et se réveille par une alarme pour le tour de l'ordi, la fin d'un tour ou une absence. Le reste du temps, il dort. **N'y mets ni `setInterval` ni `setTimeout`** : ils l'empêchent de dormir et consomment l'offre gratuite.
 - Toutes les 10 s, le jeu envoie `ping`. Cloudflare répond `pong` sans réveiller le salon, et l'heure du dernier `ping` sert de preuve de présence.
