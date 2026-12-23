@@ -1,0 +1,121 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { follow } from "../lib/live.mjs";
+
+function page(t, { up = true, poll = async () => ({ version: 1 }) } = {}) {
+  t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
+  t.mock.method(Math, "random", () => 0.5);
+  const events = {}, sockets = [], log = { polls: 0, got: [], gone: null, trouble: 0 };
+  const net = { up, answers: true };
+  globalThis.document = {
+    hidden: false,
+    addEventListener: (n, f) => { events[n] = f; },
+    removeEventListener: (n) => { delete events[n]; },
+  };
+  globalThis.addEventListener = (n, f) => { events[n] = f; };
+  globalThis.removeEventListener = (n) => { delete events[n]; };
+  globalThis.location = { origin: "https://jeu.test" };
+  globalThis.WebSocket = class {
+    constructor(url) {
+      Object.assign(this, { url, sent: [] });
+      sockets.push(this);
+      setTimeout(() => (net.up ? this.onopen?.() : this.onclose?.()), 10);
+    }
+    send(m) {
+      this.sent.push(m);
+      if (net.answers)
+        setTimeout(() => this.onmessage?.({ data: m === "ping" ? "pong" : JSON.stringify(net.state ?? { version: 1 }) }), 10);
+    }
+    close() { this.closed = true; }
+  };
+  const room = { code: "ABCDEF", token: "a".repeat(32), version: 1 };
+  const stop = follow({
+    current: () => room,
+    poll: async () => { log.polls++; return poll(); },
+    receive: (s) => log.got.push(s),
+    gone: (m) => { log.gone = m; },
+    trouble: () => { log.trouble++; },
+  });
+  const wait = async (ms) => {
+    for (let i = 0; i < ms; i += 10) {
+      t.mock.timers.tick(10);
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+    }
+  };
+  return { net, events, sockets, log, wait, stop };
+}
+const hellos = (ws) => ws.sent.filter((m) => m !== "ping").length;
+
+test("Connecté, le jeu ne demande plus rien au serveur", async (t) => {
+  const { sockets, log, wait, stop } = page(t);
+  await wait(120000);
+  assert.equal(sockets.length, 1);
+  assert.equal(sockets[0].url, "wss://jeu.test/api/club?salon=ABCDEF");
+  assert.equal(hellos(sockets[0]), 1);
+  assert.equal(log.polls, 0);
+  stop();
+  assert.ok(sockets[0].closed);
+});
+
+test("Une connexion morte est remplacée sans attendre sa fermeture", async (t) => {
+  const { net, sockets, wait, stop } = page(t);
+  await wait(1000);
+  net.answers = false;
+  await wait(15000);
+  net.answers = true;
+  await wait(3000);
+  assert.ok(sockets.length >= 2);
+  assert.equal(hellos(sockets.at(-1)), 1);
+  stop();
+});
+
+test("Sans connexion possible, le jeu redemande l’état puis se tait au retour", async (t) => {
+  const { net, log, wait, stop } = page(t, { up: false });
+  await wait(20000);
+  assert.ok(log.polls >= 5);
+  net.up = true;
+  await wait(31000);
+  const { polls } = log;
+  await wait(20000);
+  assert.equal(log.polls, polls);
+  stop();
+});
+
+test("Hors ligne, les essais s’espacent et le joueur est prévenu une fois", async (t) => {
+  const { log, wait, stop } = page(t, { up: false, poll: async () => { throw new Error("réseau"); } });
+  await wait(300000);
+  assert.ok(log.polls < 20);
+  assert.equal(log.trouble, 1);
+  stop();
+});
+
+test("Si un tour finit sans nouvelle, le jeu demande ce qui se passe", async (t) => {
+  const { net, sockets, wait, stop } = page(t);
+  net.state = {
+    version: 1, readyIn: 2000, timeLeft: 62000,
+    game: { phase: "play", turn: 0, players: [{ bot: true }] },
+  };
+  await wait(4000);
+  assert.equal(hellos(sockets[0]), 1);
+  await wait(2000);
+  assert.equal(hellos(sockets[0]), 2);
+  stop();
+});
+
+test("Un téléphone qui se rallume vérifie aussitôt sa connexion", async (t) => {
+  const { events, sockets, wait, stop } = page(t);
+  await wait(1000);
+  events.visibilitychange();
+  assert.equal(hellos(sockets[0]), 2);
+  stop();
+});
+
+test("Un joueur retiré du salon ne se reconnecte pas", async (t) => {
+  const { net, log, sockets, wait } = page(t);
+  net.state = { status: 403, error: "Tu as quitté le salon." };
+  await wait(60000);
+  assert.equal(log.gone, "Tu as quitté le salon.");
+  assert.equal(sockets.length, 1);
+});

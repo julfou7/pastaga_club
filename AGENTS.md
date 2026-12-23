@@ -43,7 +43,10 @@ npm run deploy -- --dry-run  # après le build, ne contacte pas Cloudflare
 
 - `lib/game.mjs` (règles) et `lib/physics.mjs` (physique) ne dépendent ni de React ni du réseau. Le navigateur et le serveur exécutent le même code.
 - En local, le navigateur applique les coups avec `perform`. En ligne, il les envoie à `POST /api/club` et le serveur (`lib/service.mjs`) les valide et les simule. Une règle ne doit donc jamais vivre seulement dans l'interface.
-- Il n'y a pas de WebSocket. Chaque joueur en ligne interroge le serveur environ une fois par seconde.
+- Le serveur parle seulement quand le jeu change. Chaque joueur garde un WebSocket ouvert vers son salon ([`lib/live.mjs`](lib/live.mjs)) et reçoit l'état après un coup, une annonce, une arrivée ou une absence. Ses propres actions passent toujours par `POST /api/club`.
+- Un salon a son Durable Object ([`lib/salon.mjs`](lib/salon.mjs)). Il traite un événement à la fois, prévient les joueurs et se réveille par une alarme pour le tour de l'ordi, la fin d'un tour ou une absence. Le reste du temps, il dort. **N'y mets ni `setInterval` ni `setTimeout`** : ils l'empêchent de dormir et consomment l'offre gratuite.
+- Toutes les 10 s, le jeu envoie `ping`. Cloudflare répond `pong` sans réveiller le salon, et l'heure du dernier `ping` sert de preuve de présence.
+- Si le WebSocket est impossible, le jeu interroge le serveur toutes les 2 s en attendant de se reconnecter.
 - Un salon est une ligne de la table `rooms` : l'état complet en JSON, plus une `version` qui empêche deux écritures simultanées de s'écraser.
 
 ## Mise en ligne
@@ -60,7 +63,8 @@ Pour publier, fusionne la pull request et vérifie que l'étape **Mise en ligne*
 
 Points à connaître :
 
+- **Ne retire pas la classe `Salon` ni sa migration de `vite.config.ts`**, même en annulant une pull request : Cloudflare refuse une publication qui fait disparaître une classe de Durable Object. Pour revenir à l'ancienne synchronisation, garde l'export dans `worker/index.ts` et retire seulement son usage.
 - Une annulation ne défait pas les migrations D1. Préfère des migrations qui ajoutent sans supprimer, et ne modifie jamais une migration déjà appliquée.
 - Un salon vit jusqu'à 8 h après son dernier changement. Des parties commencées avant une publication continuent donc avec le nouveau code : si tu ajoutes un champ à l'état du jeu, accepte qu'il soit absent.
-- L'offre gratuite de Cloudflare (100 000 requêtes par jour) ne tient qu'une demi-heure environ à 50 joueurs simultanés. Le passage à Workers Paid n'est pas décidé.
+- Julian veut rester dans l'offre gratuite de Cloudflare. Une partie de 24 minutes à quatre joueurs coûte environ 100 requêtes Workers et 160 requêtes Durable Objects, sur 100 000 de chaque par jour. Avant d'ajouter un appel répété, compte ce qu'il coûte à cette échelle.
 - L'ancien site en `chatgpt.site`, géré par Théo, est séparé. Les fusions ne le mettent pas à jour.

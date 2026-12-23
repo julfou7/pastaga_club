@@ -1,24 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
 import { serve } from "../lib/service.mjs";
-
-// Minimal D1 adapter over an in-memory SQLite database, with the real migration.
-function database() {
-  const sql = new DatabaseSync(":memory:");
-  sql.exec(
-    readFileSync(new URL("../drizzle/0000_safe_mephistopheles.sql", import.meta.url), "utf8"),
-  );
-  return {
-    prepare: (text) => ({
-      bind: (...args) => ({
-        run: async () => ({ meta: { changes: Number(sql.prepare(text).run(...args).changes) } }),
-        first: async () => sql.prepare(text).get(...args) ?? null,
-      }),
-    }),
-  };
-}
+import { database } from "./helpers.mjs";
 
 const ana = "a".repeat(32), ben = "b".repeat(32), eve = "e".repeat(32);
 

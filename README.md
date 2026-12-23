@@ -48,7 +48,9 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/physics.mjs](lib/physics.mjs) | Trajectoires, masses, rebonds, impacts et réglages de difficulté (`tuning`) |
 | [lib/sound.mjs](lib/sound.mjs) | Bruits du jeu, avec de vrais enregistrements de boules dans `public/sons` |
 | [lib/court.js](lib/court.js) | Scène Three.js, caméra et rendu de secours |
-| [lib/service.mjs](lib/service.mjs) | Validation et synchronisation des actions |
+| [lib/service.mjs](lib/service.mjs) | Validation et enregistrement des actions en ligne |
+| [lib/salon.mjs](lib/salon.mjs) | Salon en ligne : prévient les joueurs quand le jeu change (Durable Object) |
+| [lib/live.mjs](lib/live.mjs) | Connexion du joueur à son salon, reconnexion et secours |
 | [db/schema.ts](db/schema.ts) | Schéma D1 et migrations dans `drizzle/` |
 
 ## Vérifications

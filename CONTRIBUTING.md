@@ -40,7 +40,7 @@ Fusionne ta pull request sur `main`. GitHub lance les tests, compile, applique l
 
 La base `pastaga-club` est créée à la première publication. Tant que les secrets manquent, la fusion fonctionne mais rien n’est publié.
 
-L’offre gratuite de Cloudflare accepte 100 000 requêtes par jour, et chaque joueur en ligne en envoie presque une par seconde. À 50 joueurs simultanés, le quota part en une demi-heure environ. Passe le compte sur **Workers Paid** avant d’ouvrir le jeu à ce niveau. Le déploiement reste le même.
+L’offre gratuite de Cloudflare accepte 100 000 requêtes par jour, et le jeu n’en envoie que lorsqu’il se passe quelque chose : environ 160 pour une partie de 24 minutes à quatre joueurs. Le quota se remet à zéro chaque jour à 0 h UTC. Pour le dépasser, passe le compte sur **Workers Paid**. Le déploiement reste le même.
 
 ## Points de vigilance
 

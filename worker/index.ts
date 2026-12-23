@@ -1,9 +1,15 @@
 import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
+import { Salon, route } from "../lib/salon.mjs";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
 const worker = {
   fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
+    if (request.headers.get("Upgrade") === "websocket") {
+      const url = new URL(request.url);
+      const code = url.pathname === "/api/club" && url.searchParams.get("salon");
+      return route(request, env, code) ?? new Response("Salon introuvable.", { status: 404 });
+    }
     let binding = ctx.props?.CONNECTORS;
     // Local preview emulates the same request-scoped capability. This branch and
     // the auxiliary service binding are absent from production builds.
@@ -27,4 +33,5 @@ const worker = {
   },
 };
 
+export { Salon };
 export default worker;

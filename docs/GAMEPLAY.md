@@ -141,6 +141,8 @@ Les bruits de boules sont de vrais enregistrements (`public/sons`), pas des sons
 - **Absence** : un joueur dont le jeu ne répond plus depuis 25 s (onglet fermé, téléphone en veille) est absent. Son tour ne dure plus que 6 s avant que l'ordi joue. Les autres voient qu'il est absent. Il garde sa place et reprend la main dès son retour.
 - **Retour** : rouvrir le lien ou retaper le code dans le même navigateur rend la même place, jusqu'à 8 h après. Deux onglets du même navigateur sont le même joueur.
 - Un joueur qui quitte la partie avec le bouton libère sa place et est remplacé par un ordi. Si c'est le capitaine, un autre joueur le devient.
+- Un coup, une annonce ou une arrivée s'affiche chez les autres dès que le serveur l'a validé.
+- Si plus personne n'est présent dans le salon, la partie se fige et reprend au premier retour.
 - Tous les joueurs d'un salon voient les mêmes positions et le même score : c'est le serveur qui simule.
 
 ## Reconnaître son équipe
@@ -192,4 +194,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-22 | Règle 2027 : boule ou cochonnet nul dès que son point d'appui sort (#18). |
 | 2026-12-22 | Choix « on pointe ou on tire » avant chaque boule : le tireur passe en premier quand l'équipe tire (#16). |
 | 2026-12-23 | L'équipe du joueur est marquée et les commandes prennent la couleur de l'équipe qui joue (#22). |
+| 2026-12-23 | Les coups en ligne arrivent dès qu'ils sont joués, et non plus à la seconde suivante (#28). |
 | 2026-12-23 | Vue plus haute et boules qui ont le point marquées sur le terrain (#24). |

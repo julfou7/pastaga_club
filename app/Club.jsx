@@ -48,6 +48,7 @@ import {
 import { kits } from "../lib/physics.mjs";
 import { audioOn, fx } from "../lib/sound.mjs";
 import { freshSession, isInstalled } from "../lib/install.mjs";
+import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import Board from "./Board";
 const names = ["Marcel", "Fanette", "Jeannot", "Magali", "Loulou", "Mireille"];
@@ -623,43 +624,24 @@ export default function Club() {
   }
   useEffect(() => {
     if (!room || local) return;
-    let active = true,
-      timer,
-      fails = 0;
-    async function sync() {
-      const c = current.current;
-      if (!active || !c || c.local) return;
-      if (!lock.current) {
-        try {
-          const data = await request({
-            action: "poll",
-            token: c.token,
-            code: c.code,
-            version: c.version,
-          });
-          if (!active) return;
-          fails = 0;
-          updateNet(data, c);
-        } catch (e) {
-          if (!active) return;
-          if (e.status === 403 || e.status === 404) {
-            commit(null);
-            changeURL(null);
-            setDialog(null);
-            pop(e.message);
-            return;
-          }
-          if (++fails === 3) pop("Réseau en balade… reconnexion en cours.");
-        }
-      }
-      if (active)
-        timer = setTimeout(sync, document.hidden ? 4200 : fails ? 2600 : 1050);
-    }
-    timer = setTimeout(sync, 900);
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
+    return follow({
+      current: () => current.current,
+      poll: (c) =>
+        request({
+          action: "poll",
+          token: c.token,
+          code: c.code,
+          version: c.version,
+        }),
+      receive: updateNet,
+      gone(message) {
+        commit(null);
+        changeURL(null);
+        setDialog(null);
+        pop(message);
+      },
+      trouble: () => pop("Réseau en balade… reconnexion en cours."),
+    });
   }, [room?.code, local]);
   useEffect(() => {
     if (!local || !isLive(g) || !g.players[g.turn].bot || dialog) return;

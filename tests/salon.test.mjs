@@ -1,0 +1,179 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { serve } from "../lib/service.mjs";
+import { Salon } from "../lib/salon.mjs";
+import { database } from "./helpers.mjs";
+
+globalThis.WebSocketRequestResponsePair ??= class {};
+const ana = "a".repeat(32), ben = "b".repeat(32);
+
+// A room on a fake Durable Object: sockets, alarm and clock are driven by the test.
+async function table(t) {
+  t.mock.timers.enable({ apis: ["Date"], now: 1_800_000_000_000 });
+  const db = database();
+  const sockets = new Set();
+  let alarm = null, wakes = 0;
+  const salon = new Salon(
+    {
+      setWebSocketAutoResponse() {},
+      getWebSockets: () => [...sockets],
+      getWebSocketAutoResponseTimestamp: (ws) => ws.ping,
+      storage: {
+        setAlarm: async (at) => { alarm = at; },
+        deleteAlarm: async () => { alarm = null; },
+      },
+    },
+    { DB: db },
+  );
+  const post = (token, op) =>
+    new Request("http://localhost/api/club", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, ...op }),
+    });
+  const { code } = await (await serve(post(ana, { action: "create", size: 2, name: "Ana" }), db)).json();
+  const call = async (token, op) => {
+    const res = await salon.fetch(post(token, { code, ...op }));
+    return { status: res.status, ...(await res.json()) };
+  };
+  const connect = async (token) => {
+    let note = { code };
+    const ws = {
+      ping: null, got: [], state: {}, alive: true,
+      serializeAttachment: (v) => { note = structuredClone(v); },
+      deserializeAttachment: () => structuredClone(note),
+      send: (text) => {
+        const m = JSON.parse(text);
+        ws.got.push(m);
+        ws.state = { ...ws.state, ...m };
+      },
+      close: () => sockets.delete(ws),
+      hello: () => salon.webSocketMessage(ws, JSON.stringify({ token, version: ws.state.version })),
+      cut: async () => { sockets.delete(ws); await salon.webSocketClose(ws); },
+    };
+    sockets.add(ws);
+    await ws.hello();
+    return ws;
+  };
+  // Seconds go by. Players only send their free ping, and the alarm rings when it is due.
+  const wait = async (seconds) => {
+    for (let i = 0; i < seconds * 10; i++) {
+      t.mock.timers.tick(100);
+      if (i % 100 === 99) for (const ws of sockets) if (ws.alive) ws.ping = new Date();
+      if (alarm && Date.now() >= alarm) {
+        alarm = null;
+        wakes++;
+        await salon.alarm();
+      }
+    }
+  };
+  await call(ben, { action: "join", name: "Ben" });
+  const a = await connect(ana), b = await connect(ben);
+  const start = () => call(ana, { action: "start", fill: true, version: a.state.version });
+  const aim = { x: 0, z: 8, style: 0, error: 0 };
+  // Reach a turn that belongs to `ws`, everyone playing at once.
+  const turnOf = async (ws) => {
+    for (let i = 0; i < 600; i++) {
+      const s = a.state;
+      if (s.game.phase === "end") await call(ana, { action: "next", version: s.version });
+      else if (["jack", "play"].includes(s.game.phase)) {
+        if (s.game.turn === ws.state.me) return;
+        const who = [a, b].find((x) => x.state.me === s.game.turn);
+        if (who) await call(who === a ? ana : ben, { action: "throw", version: s.version, aim });
+      }
+      await wait(1);
+    }
+    assert.fail("Le tour attendu n’arrive jamais.");
+  };
+  return { a, b, call, connect, wait, start, turnOf, aim, code, sockets, alarm: () => alarm, wakes: () => wakes };
+}
+
+test("Un coup arrive aussitôt chez les autres, sans qu’ils demandent", async (t) => {
+  const { a, b, call, start, turnOf, wait, aim } = await table(t);
+  await start();
+  assert.equal(b.state.game.phase, "jack");
+  await turnOf(b);
+  await wait(6);
+  const played = await call(ben, { action: "throw", version: b.state.version, aim });
+  assert.equal(played.status, 200);
+  assert.equal(a.state.version, played.version);
+  assert.deepEqual(a.state.game, played.game);
+  assert.notEqual(a.state.me, b.state.me);
+});
+
+test("Rien ne circule quand personne ne joue", async (t) => {
+  const { a, b, start, turnOf, wait, wakes } = await table(t);
+  await wait(600);
+  assert.equal(wakes(), 0);
+  await start();
+  await turnOf(b);
+  await wait(6);
+  const before = [a.got.length, b.got.length, wakes()];
+  await wait(40);
+  assert.deepEqual([a.got.length, b.got.length], before.slice(0, 2));
+  assert.ok(wakes() - before[2] <= 4);
+});
+
+test("L’ordi joue son tour sans qu’aucun joueur demande", async (t) => {
+  const { a, start, turnOf, wait } = await table(t);
+  await start();
+  await turnOf(a);
+  const seq = a.state.game.seq;
+  // Ana never plays: her minute ends, then the game goes on.
+  await wait(75);
+  assert.ok(a.state.game.seq > seq);
+});
+
+test("Un joueur connecté mais immobile garde sa minute", async (t) => {
+  const { b, start, turnOf, wait } = await table(t);
+  await start();
+  await turnOf(b);
+  const { version, timeLeft } = b.state;
+  await wait(Math.floor(timeLeft / 1000) - 1);
+  assert.equal(b.state.version, version);
+  await wait(3);
+  assert.ok(b.state.version > version);
+});
+
+for (const [name, vanish] of [
+  ["qui ferme son onglet", (ws) => ws.cut()],
+  ["dont le téléphone s’endort", (ws) => { ws.alive = false; }],
+])
+  test(`Un joueur ${name} est absent, puis reprend sa place`, async (t) => {
+    const { a, b, start, turnOf, wait, connect } = await table(t);
+    await start();
+    await turnOf(b);
+    await wait(6);
+    const { version } = b.state;
+    await vanish(b);
+    await wait(14);
+    assert.equal(a.state.version, version, "pas encore absent");
+    await wait(14);
+    assert.ok(a.state.version > version, "l’ordi a joué");
+    assert.equal(a.state.away[1], true);
+    const back = await connect(ben);
+    assert.equal(back.state.me, 1);
+    assert.equal(back.state.away[1], false);
+    assert.equal(a.state.away[1], false);
+  });
+
+test("Une partie que personne ne regarde s’arrête, puis reprend", async (t) => {
+  const { a, b, start, wait, connect, alarm } = await table(t);
+  await start();
+  await a.cut();
+  await b.cut();
+  await wait(120);
+  assert.equal(alarm(), null);
+  const back = await connect(ana);
+  const { version } = back.state;
+  await wait(90);
+  assert.ok(back.state.version > version);
+});
+
+test("Un joueur retiré par le capitaine est prévenu et déconnecté", async (t) => {
+  const { a, b, call, sockets } = await table(t);
+  await call(ana, { action: "remove", index: 1, version: a.state.version });
+  assert.equal(b.got.at(-1).status, 403);
+  assert.ok(!sockets.has(b));
+  assert.equal(a.state.game.players[1], null);
+});

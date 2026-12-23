@@ -27,6 +27,9 @@ const localBindingConfig = {
         },
       ]
     : [],
+  // One object per online room. Removing the class would need its own migration.
+  durable_objects: { bindings: [{ name: "SALON", class_name: "Salon" }] },
+  migrations: [{ tag: "v1", new_sqlite_classes: ["Salon"] }],
   r2_buckets: r2
     ? [
         {
