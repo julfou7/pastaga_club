@@ -370,6 +370,66 @@ button:active:not(:disabled) {
   top: -15px;
   right: -5px;
 }
+.opencard {
+  padding-left: 18px;
+}
+.opencard .link {
+  min-height: 32px;
+  padding: 0;
+  font-size: 0.9rem;
+}
+.menu .btn .count {
+  position: absolute;
+  top: -0.6em;
+  right: 0.3em;
+  min-width: 1.7em;
+  padding: 0.2em 0.35em;
+  border: 2px solid var(--ink);
+  border-radius: 100px;
+  background: var(--sun);
+  font-size: 0.72em;
+}
+.opengames {
+  margin-bottom: 20px;
+}
+.opengames ul {
+  display: grid;
+  gap: 8px;
+  max-height: 216px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.opengames li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px 9px 13px;
+  border: 2px solid #d5bb94;
+  border-radius: 15px;
+  background: #fff;
+}
+.opengames span {
+  flex: 1;
+  min-width: 0;
+}
+.opengames b {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.opengames small {
+  display: block;
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+.opengames .btn {
+  width: auto;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  font-size: 1.05rem;
+  border-radius: 14px;
+}
 .installsteps {
   list-style: none;
   margin: 0;
@@ -554,6 +614,13 @@ button:active:not(:disabled) {
 @media (min-aspect-ratio: 5/4) {
   .updatecard {
     inset-inline: auto max(2.5vw, env(safe-area-inset-right));
+  }
+}
+@media (min-aspect-ratio: 5/4) {
+  .opencard {
+    left: auto;
+    right: max(2.5vw, env(safe-area-inset-right));
+    translate: none;
   }
 }
 .round.news {
