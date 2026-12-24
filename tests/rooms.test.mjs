@@ -207,3 +207,24 @@ test("Un niveau d’ordi inconnu envoyé au serveur vaut Club", async (t) => {
   const s = await call(ana, { action: "start", fill: true, level: "__proto__", code, version });
   assert.deepEqual([s.status, s.game.level], [200, "club"]);
 });
+
+test("En ligne, celui que le sort désigne pose le rond et tout le monde voit le même", async (t) => {
+  const { call, poll, start, wait, code } = await table(t, { size: 1 });
+  await start();
+  const s = await poll(ana),
+    [mine, other] = s.game.turn === s.me ? [ana, ben] : [ben, ana],
+    spot = { x: -1, z: 3 };
+  const put = (token, version) => call(token, { action: "circle", code, version, spot });
+  assert.equal((await put(other, s.version)).status, 400);
+  assert.equal((await put(mine, s.version)).status, 200);
+  const seen = await poll(other);
+  assert.deepEqual(seen.game.origin, spot);
+  assert.equal(seen.game.phase, "jack");
+  assert.ok(seen.timeLeft >= 60000);
+  assert.equal((await put(mine, seen.version)).status, 400);
+  // Out of time: the jack goes from there.
+  await wait(65, ana, ben);
+  const { game } = await poll(ana);
+  assert.deepEqual(game.origin, spot);
+  assert.ok(game.last);
+});

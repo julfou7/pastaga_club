@@ -66,11 +66,28 @@ Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-
 ## Terrain et cochonnet
 
 - Le terrain mesure 4 × 15 m. On joue depuis un [rond](#rond-de-lancer) de 50 cm. Les distances de lancer se mesurent depuis le bord du rond.
-- L'équipe qui ouvre [lance le cochonnet](#lancer-du-cochonnet), puis la première boule.
+- L'équipe qui ouvre [lance le cochonnet](#lancer-du-cochonnet), puis la première boule. À la première mène, elle [pose d'abord le rond](#place-du-rond).
 - Le cochonnet doit s'arrêter **entre 6 et 10 m**, à 50 cm au moins de la ligne du fond et dans le terrain. Sinon, il est raté et passe à l'équipe adverse.
 - On vise ensuite n'importe où dans le terrain, à partir de 1,30 m du centre du rond.
-- À la mène suivante, on joue dans l'autre sens depuis l'endroit où était le cochonnet. Le rond est déplacé si besoin pour garder la place d'un lancer de 10 m. Si le cochonnet est sorti, on repart du rond de départ.
+- À la mène suivante, on joue dans l'autre sens, depuis [l'endroit où était le cochonnet](#place-du-rond).
 - **Sortie (règlement FIPJP 2027, art. 9 et 19)** : une boule ou un cochonnet est nul dès que son point d'appui au sol passe la ligne, même s'il pouvait revenir. À cheval sur la ligne avec l'appui dedans, il reste bon. En l'air, il n'est pas encore sorti. [Texte du règlement](https://www.ffpjp06.fr/wp-content/uploads/2026/12/FIPJP-Reglement-officiel-du-jeu-de-petanque-version-2027-FR.pdf).
+
+### Place du rond
+
+D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/2026/12/FIPJP-Reglement-officiel-du-jeu-de-petanque-version-2027-FR.pdf), art. 6 et 7. Le code est dans `lib/circle.mjs`.
+
+- **Première mène, revanche comprise : l'équipe tirée au sort choisit.** Son pointeur glisse le rond ou touche le terrain, puis appuie sur « Poser le rond ». Au clavier : flèches, puis espace. C'est ensuite lui qui lance le cochonnet. Une fois posé, le rond ne bouge plus de la mène.
+  - Le centre du rond va de 0,80 à 4,20 m de la ligne derrière lui, et jusqu'à 1,60 m de l'axe du terrain. Un cadre en pointillé montre la zone. Un lancer de 10 m y a toujours la place, à 50 cm de la ligne du fond.
+  - Sans rien toucher, il est dans l'axe, à 1,05 m de la ligne.
+  - La vue est fixe, derrière et au-dessus du bout du terrain : le rond bouge, pas le sol. La loupe est coupée.
+- **Mènes suivantes : il se place tout seul là où était le cochonnet**, et on joue dans l'autre sens.
+  - **Recul** : s'il est à plus de 4,20 m de la ligne derrière lui, un lancer de 10 m n'a plus la place. Il recule à 4,20 m, dans l'alignement de la mène précédente. C'est le cas le plus courant sur un terrain de 15 m.
+  - **Bord** : trop près d'une ligne, il s'en écarte jusqu'à la zone ci-dessus.
+  - **Cochonnet sorti** : on repart de l'endroit où il était avant le lancer qui l'a sorti. Le règlement parle du point où il était « à la mène précédente » sans décrire ce cas : c'est une lecture du jeu.
+- **En ligne**, celui qui choisit est seul à voir le rond bouger. Les autres le voient une fois posé. Il a 60 s, puis de nouveau 60 s pour le cochonnet. Hors délai ou absent, le rond reste où il était au départ et le cochonnet part aussitôt.
+- **Un ordi** pose le sien au hasard dans la zone, à 1,20 m de l'axe au plus, plus souvent près de la ligne.
+- Le tir de précision et le défi du jour gardent leur rond, dans l'axe à 1,05 m, pour que les scores se comparent.
+- Écarts avec le règlement : reculer le rond y est un droit, ici le jeu recule toujours. Le cochonnet pourrait partir dans toutes les directions, ici on change de sens à chaque mène.
 
 ### Lancer du cochonnet
 
@@ -99,7 +116,7 @@ Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-
 - **Sur le même écran**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision et au défi du jour.
 - **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet en premier, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
 - Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
-- Au début de chaque mène, la caméra montre le rond pendant 1,3 s, puis revient à la vue de jeu. Il suit un plan large du lieu, sur tous les terrains. Au tir de précision, il n'apparaît qu'avant le premier tir. Viser ou lancer le termine tout de suite. Celui qui attend ne voit pas ce plan : il a déjà la [vue du dessus](#quand-un-autre-joue).
+- Au début de chaque mène, sauf quand on choisit [sa place](#place-du-rond), la caméra montre le rond pendant 1,3 s, puis revient à la vue de jeu. Il suit un plan large du lieu, sur tous les terrains. Au tir de précision, il n'apparaît qu'avant le premier tir. Viser ou lancer le termine tout de suite. Celui qui attend ne voit pas ce plan : il a déjà la [vue du dessus](#quand-un-autre-joue).
 - **Pendant le lancer du cochonnet**, la caméra recule : on voit le rond en bas et le terrain jusqu'à 12 m. Une fois le cochonnet posé, le rond reste à l'image à chaque lancer : sa distance au cochonnet aide à juger la force.
 
 ## Tours
@@ -851,7 +868,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, chacun voit 
 - Des astuces courtes expliquent, pendant la partie, ce qui est évident quand on connaît la pétanque : à quoi sert le cochonnet, qui a le point, pourquoi la même équipe rejoue, ce que veulent dire pointer et tirer, comment se comptent les points.
 - **Au choix de chacun.** La case « Astuces pour débutants » est sous les équipes avant la partie, et le menu permet de les couper ou de les remettre en jouant. Elles sont activées par défaut. Le choix reste dans le navigateur : en ligne, chaque joueur a le sien et les autres ne le voient pas.
 - Une astuce au plus par tour, et chacune une seule fois par partie, revanche comprise. Les couper puis les remettre les fait toutes revenir.
-- Un cochonnet raté, puis un cochonnet à poser, ont chacun leur astuce. Sur téléphone debout, toutes les astuces et la consigne du défi du jour sont en bas, juste au-dessus des commandes : elles laissent voir le cochonnet et les boules, et la zone de 6 à 10 m pendant le lancer du cochonnet.
+- La place du rond a la sienne à la première mène, puis au changement de sens, avec la raison s'il a reculé ou s'est écarté du bord. Un cochonnet raté, puis un cochonnet à poser, ont chacun leur astuce. Sur téléphone debout, toutes les astuces et la consigne du défi du jour sont en bas, juste au-dessus des commandes : elles laissent voir le cochonnet et les boules, et la zone de 6 à 10 m pendant le lancer du cochonnet.
 - Elles attendent le tour d'une personne : les ordis jouent trop vite pour laisser le temps de lire. Pointer et tirer ne sont expliqués qu'à la personne qui joue.
 - L'astuce s'efface pendant la jauge, pendant l'annonce d'un beau coup et avec la loupe. Une croix la ferme. Elle ne couvre ni la visée ni les boutons.
 - À la fin de chaque mène, une phrase explique le nombre de points marqués.
@@ -861,7 +878,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, chacun voit 
 ## Comment jouer
 
 - L'aide du jeu s'appelle « Comment jouer ». On l'ouvre depuis l'accueil, le salon et le menu de la partie. Pendant le défi du jour et le tir de précision, le même bouton du menu montre les règles de l'épreuve.
-- Elle a six chapitres courts : le but, le lancer, les tours, les points, les modes et les mots. On les lit dans l'ordre avec le bouton du bas, ou on touche leur nom.
+- Elle a sept chapitres courts : le but, le rond, le lancer, les tours, les points, les modes et les mots. On les lit dans l'ordre avec le bouton du bas, ou on touche leur nom.
 - **Elle résume cette spec** pour quelqu'un qui n'a jamais joué. Elle explique les règles, les gestes et les commandes, sans pourcentage ni réglage de difficulté.
 - Un changement de règle, de geste ou de mode met aussi à jour `lib/howto.mjs`. Les nombres de boules, les scores, les niveaux, les terrains et les beaux coups y viennent du code du jeu.
 
@@ -871,6 +888,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, chacun voit 
 | --- | --- |
 | Formats (`formats`), partage des boules (`shareOf`), tirage des équipes (`drawTeams`), partie sans ordis (`gather`), scores au choix (`goals`), rôles, tours, points, noms des niveaux d'ordis (`levels`) | `lib/game.mjs` |
 | Boules, trajectoires, chocs | `lib/physics.mjs` |
+| Place du rond : zone permise (`room`), mène suivante (`nextCircle`) | `lib/circle.mjs`, choix d'un ordi dans `automaticCircle` (`lib/game.mjs`), vue dans `traceView` (`lib/cameras.mjs`) |
 | Lancer du cochonnet : zone valable, jet raté, geste en arrière, course au clavier | `lib/jack.mjs`, direction du geste dans `opposite` (`lib/cameras.mjs`), longueur du geste et vitesse dans `tuning.jack` et erreur des ordis dans `tuning.bots` (`lib/physics.mjs`) |
 | Beaux coups : noms et seuils | `lib/calls.mjs` |
 | Place de l'étiquette « Le point » | `lib/tag.mjs` |
@@ -1019,6 +1037,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | « La finale » devient La Ciotat, sur le modèle du boulodrome Jules Le Noir, où la pétanque est née : mur de pierre d'un côté, bar de l'autre, sous les platanes. Un lieu calme, sans tribunes ni caméras télé : la grande finale est au Vieux-Port. Le sol ne change pas, les parties en cours continuent (#250). |
 | 2026-12-24 | On voit le décor en jouant : la caméra vise plus haut quand on joue, quand la boule roule et au lancer du cochonnet. Sur téléphone, « On pointe / On tire » rejoint la ligne des lancers, l'annonce d'un coup tient sur une ligne et le score perd sa troisième ligne une fois le cochonnet posé (#248). |
 | 2026-12-24 | En fin de partie, une image à partager : score, joueurs, plus beau coup, pire boule et une phrase de Dédé (#102). |
+| 2026-12-24 | L'équipe tirée au sort choisit où poser le rond à la première mène. Ensuite il recule dans l'alignement de la mène précédente, et un cochonnet sorti compte là où il était. Expliqué dans les astuces et dans un chapitre de « Comment jouer » (#264). |
 | 2026-12-24 | Le menu ne montre plus qu'un Vieux-Port, avec le choix jour ou nuit. La nuit est grisée sur les autres terrains. « Au hasard » compte le Vieux-Port une seule fois. Les parties et les choix enregistrés de nuit continuent (#269). |
 | 2026-12-24 | Plans larges du lieu, comme à la télé : pendant environ un lancer sur deux des autres joueurs, puis retour à la vue du dessus avant que la boule arrive. À la fin d'une mène, sur les terrains filmés façon télé, le plan large suit 3 s de vue sur les boules (#262). |
 | 2026-12-24 | Les parties en ligne qui attendent des joueurs se voient à l'accueil et se rejoignent sans lien ni code (#271). |
