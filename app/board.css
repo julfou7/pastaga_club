@@ -1191,19 +1191,6 @@
     margin-top: calc(var(--listed) * 27px);
   }
 }
-/* How the shot meets the boule: a small drawing, then a word. */
-.aimer .contact {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-}
-/* Small phones: no room for the hint next to it, and it would cover the round buttons. */
-@media (max-width: 380px) {
-  .aimer:has(.contact) .tips {
-    display: none;
-  }
-}
 /* Chat, on a computer: the latest lines, the reactions and the field, always in sight in the bottom
    left corner. On a low screen, a beginner tip may cover the latest lines, never the rest. It stays
    reachable over the result of a mène, but under the windows. Elsewhere, only the field stays. */

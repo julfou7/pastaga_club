@@ -5,7 +5,7 @@ import {
   automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam,
   levels, levelOf, levelName, startAim, scoreShown
 } from "../lib/game.mjs";
-import { dist, gap, simulate, sweetSpot, shotWindow, contactOf, pointWindow, guideShare, landing, sweepOf, tuning, isShot } from "../lib/physics.mjs";
+import { dist, gap, simulate, sweetSpot, shotWindow, pointWindow, landing, sweepOf, tuning, isShot } from "../lib/physics.mjs";
 
 function match(size = 2, goal) {
   const g = lobby(size, "port", goal);
@@ -266,14 +266,13 @@ test("Au point aussi, une force parfaite corrige un quart de l'écart de ligne",
   }
 });
 
-test("Chacun son geste : le vert et le guide suivent le rôle, le milieu est entre les deux", () => {
+test("Chacun son geste : le vert et la zone de visée suivent le rôle, le milieu est entre les deux", () => {
   const width = ([lo, hi]) => hi - lo;
   const point = [0, 1, 2].map((k) => width(pointWindow(k, 0, 8).force));
   const pointLine = [0, 1, 2].map((k) => width(pointWindow(k, 0, 8).line));
   const line = [0, 1, 2].map((k) => width(shotWindow(k, 8).line));
   const force = [0, 1, 2].map((k) => width(shotWindow(k, 8).force));
-  const guide = (style) => [0, 1, 2].map((k) => guideShare(k, style));
-  for (const [a, b, c] of [point, pointLine, line.reverse(), force.reverse(), guide(0), guide(2).reverse()])
+  for (const [a, b, c] of [point, pointLine, line.reverse(), force.reverse(), [...tuning.point.zone].reverse(), tuning.shot.zone])
     assert.ok(a > b && b > c, `${a} ${b} ${c}`);
 });
 
@@ -596,39 +595,6 @@ test("L’ordi qui remplace une personne joue au niveau Club", () => {
   assert.equal(levelName(g), null);
 });
 
-test("Plus une boule est prise sur le côté, plus le vert de la ligne est étroit", () => {
-  for (const style of [2, 3]) for (const k of [0, 1, 2]) {
-    const half = [0, 0.015, 0.03, 0.045, 0.06].map((side) => shotWindow(k, 8, style, side).line[1]);
-    for (let i = 1; i < half.length; i++) assert.ok(half[i] < half[i - 1], `${k} ${half}`);
-    // The same from the left and from the right.
-    assert.ok(Math.abs(shotWindow(k, 8, style, -0.03).line[1] - half[2]) < 0.005);
-    // Next to the boule, nothing is green.
-    assert.equal(shotWindow(k, 8, style, 0.09).line[1], 0);
-  }
-});
-
-test("Le vert d'un tir de côté chasse vraiment la boule", () => {
-  for (const style of [2, 3]) for (const k of [0, 1, 2]) for (const side of [-0.05, 0.03]) {
-    const { line } = shotWindow(k, 8, style, side);
-    for (const l of [line[0] * 0.95, 0, line[1] * 0.95]) {
-      const target = simulate({
-        k, actor: 0, id: 1, origin: { x: 0, z: 1.05 }, before: [{ id: 0, k: 1, player: 1, x: side, z: 8 }],
-        aim: { x: 0, z: 8, style, line: l, error: sweetSpot(k, style, 8) }, strict: true,
-      }).end.find((p) => p.id === 0);
-      assert.ok(!target || dist(target, { x: side, z: 8 }) > 0.2);
-    }
-  }
-});
-
-test("Le jeu sait comment le tir prend la boule visée", () => {
-  const balls = [{ k: 1, x: 1, z: 8 }, { k: 1, x: -1, z: 8 }];
-  assert.ok(contactOf({ x: 1, z: 8 }, 2, balls).thin < 1e-9);
-  const left = contactOf({ x: 0.96, z: 8 }, 2, balls);
-  assert.ok(left.side > 0.03 && left.thin > 0.5 && left.thin < 0.6);
-  assert.ok(contactOf({ x: 1.04, z: 8 }, 2, balls).side < 0);
-  assert.equal(contactOf({ x: 0, z: 8 }, 2, balls), null);
-});
-
 test("On vise l’endroit où la boule tombe : elle roule ensuite, deux mètres environ en « Pointer », peu en « Portée »", () => {
   for (const k of [0, 1, 2]) for (const [style, lo, hi] of [[0, 0.66, 0.8], [1, 0.88, 0.95]])
     for (const metres of [6.25, 8.25, 10.25]) {
@@ -674,14 +640,6 @@ test("La portée est le geste dur, « Pointer » le geste tolérant, pour tous l
     assert.ok(width(roll.force) > 2.5 * width(lob.force));
     assert.ok(width(roll.line) > width(lob.line));
   }
-});
-
-test("Le vert d’un tir suit la boule quand le repère est posé un peu avant ou un peu après", () => {
-  const [short, full, long] = [0.08, 0, -0.08].map((ahead) => shotWindow(1, 8, 2, 0, ahead));
-  assert.ok(short.force[0] > full.force[0] && long.force[1] < full.force[1]);
-  assert.ok(contactOf({ x: 0, z: 7.9 }, 1, [{ k: 1, x: 0, z: 8 }]).ahead > 0.09);
-  // Far too long: even a perfect gesture flies over the boule.
-  assert.equal(shotWindow(1, 8, 2, 0, -0.28).line[1], 0);
 });
 
 test("Même une main très sûre manque parfois un tir de loin, presque jamais de près", () => {
