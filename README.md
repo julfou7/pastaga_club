@@ -40,6 +40,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Tu débutes ? Laisse cochée la case **Astuces pour débutants** avant la partie : les règles s’expliquent au fil du jeu. Le menu permet de les couper ou de les remettre.
 - Sur téléphone, le jeu propose de s’installer sur l’écran d’accueil pour jouer en plein écran. Sur ordinateur, le plein écran est dans l’en-tête de l’accueil et dans le menu de la partie.
 - Quand une nouvelle version est en ligne, un bouton **Nouvelle version, recharger** apparaît à l’accueil, avant la partie et dans son menu, signalé par un point jaune. La partie en cours reprend après le rechargement.
+- Pour inviter un ami par notification, touche **Amis** à l’accueil, choisis un pseudo et ajoute le sien. Quand il a accepté, son nom apparaît dans ton salon : touche-le, et il te rejoint en touchant la notification. Sur iPhone, il faut d’abord installer le jeu sur l’écran d’accueil.
 - Le mètre affiche les distances qui déterminent les points.
 
 Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule et les collisions. Leur comportement est une simulation de jeu. En ligne, après une minute, l’ordinateur joue le coup en attente. Si un joueur a fermé son onglet, l’ordinateur joue plus vite à sa place ; il la retrouve en rouvrant le lien du salon dans le même navigateur, ou le jeu installé.
@@ -70,6 +71,8 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/service.mjs](lib/service.mjs) | Validation et enregistrement des actions en ligne |
 | [lib/salon.mjs](lib/salon.mjs) | Salon en ligne : prévient les joueurs quand le jeu change (Durable Object) |
 | [lib/live.mjs](lib/live.mjs) | Connexion du joueur à son salon, reconnexion et secours |
+| [lib/friends.mjs](lib/friends.mjs) | Pseudos, amis et invitations, écrans dans [app/Friends.jsx](app/Friends.jsx) |
+| [lib/push.mjs](lib/push.mjs) | Notifications : chiffrement, signature et envoi, réception dans [public/sw.js](public/sw.js) |
 | [db/schema.ts](db/schema.ts) | Schéma D1 et migrations dans `drizzle/` |
 
 ## Vérifications

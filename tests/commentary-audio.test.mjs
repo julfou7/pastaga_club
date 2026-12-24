@@ -40,7 +40,7 @@ test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant",
   );
   audioOn(true);
   async function delayed(id, interrupt) {
-    const done = speak(id);
+    const done = speak([id]);
     interrupt();
     waiting.get(`/sons/voix/${id}.mp3`)();
     await done;
@@ -55,11 +55,11 @@ test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant",
     document.hidden = false;
     hide();
   });
-  await speak("frappe");
+  await speak(["frappe"]);
   assert.deepEqual(starts, [10.22]);
   cancelPendingLine();
   assert.deepEqual(stops, [10.08]);
-  await speak("victoire", true);
+  await speak(["victoire"], true);
   assert.deepEqual(starts, [10.22, 10.48]);
   assert.deepEqual(stops, [10.08]);
   // Le prochain ordi joue 550 ms après la fin du coup.
@@ -69,13 +69,23 @@ test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant",
   quiet();
   quiet();
   assert.deepEqual(stops, [10.08, clock + 0.08]);
+  // La marque suit la phrase. Relancer entre les deux la retire, sans couper la phrase.
+  clock = 20;
+  starts.length = stops.length = 0;
+  await speak(["victoire", "reprise"], true);
+  assert.deepEqual(starts, [20.48, 20.48 + 1.18]);
+  clock = 21;
+  cancelPendingLine();
+  assert.deepEqual(stops, [undefined]);
+  quiet();
+  assert.deepEqual(stops, [undefined, clock + 0.08]);
 });
 
 test("Le carreau fait réagir à chaud, le point litigieux laisse le temps de regarder", () => {
-  assert.equal(reactionDelay("direct-balle-match-1", true), 0.08);
-  assert.equal(reactionDelay("terrain-carreau-2", false), 0.08);
-  assert.equal(reactionDelay("direct-reprise-1", false), 0.22);
-  assert.equal(reactionDelay("direct-serre-1", false), 0.4);
-  assert.equal(reactionDelay("terrain-trou-1", false), 0.4);
-  assert.equal(reactionDelay("direct-douze-partout-1", true), 0.48);
+  assert.equal(reactionDelay("balle-match-1", true), 0.08);
+  assert.equal(reactionDelay("carreau-2", false), 0.08);
+  assert.equal(reactionDelay("reprise-1", false), 0.22);
+  assert.equal(reactionDelay("serre-1", false), 0.4);
+  assert.equal(reactionDelay("trou-1", false), 0.4);
+  assert.equal(reactionDelay("douze-partout-1", true), 0.48);
 });

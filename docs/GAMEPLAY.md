@@ -182,19 +182,38 @@ Un genre de situation par jour, toujours dans le même ordre. La place des boule
 
 ## Commentateur
 
-Au Vieux-Port comme en finale, un commentateur et un consultant se relaient une fois les boules arrêtées. Ils réagissent au jeu sans conseiller le joueur. Les deux voix sont originales et synthétiques.
+Au Vieux-Port comme en finale, **Dédé la Mesure**, un vieux râleur à la voix rocailleuse, commente une fois les boules arrêtées. Il chambre, il félicite, il annonce la marque. Il lâche parfois un indice sur le jeu. Sa voix est synthétique.
 
-- **Une intervention par lancer au maximum.** Le résultat de la mène ou de la partie prime sur le dernier geste. La marque permet d'annoncer le nombre de points gagnés, l'égalité, le sixième point en partie courte, le douzième en partie longue et la victoire. Le passage à 12 partout a sa propre annonce. Le carreau de la gagne doit retourner le point sur le dernier tir et donner la victoire à la mesure. Seul un 13 à 0 déclenche « Treize à zéro ».
-- **Pointage.** La première boule à moins de 18 cm du but peut donner le ton. Une reprise exige un changement de camp, un rajout exige un point supplémentaire pour l'équipe qui tenait déjà le point. Un écart inférieur à 2 cm ne se commente que si la nouvelle boule fait partie des meilleures boules de chaque camp. Une boule courte ou longue est jugée par rapport au rond et au bouchon.
-- **Tir.** On distingue une frappe qui reprend le point d'une frappe qui le laisse en face, un contre, un palet, un carreau et un tir manqué. Deux boules chassées peuvent rester sur le terrain. Un déplacement du bouchon de 35 cm ou plus peut faire l'objet d'une remarque.
+- **Un seul moment commenté par lancer.** Le résultat de la mène ou de la partie prime sur le dernier geste. Dédé peut enchaîner deux phrases : un prénom puis une réplique, ou une réplique puis la marque.
+- **Marque.** Après chaque mène, il donne le score : « Sept à quatre ! » ou « Sept à quatre, pour les Fadas. », une fois sur deux. Tous les scores jusqu'à 13 existent dans les deux versions. Une équipe qui ne s'appelle ni Les Cigales ni Les Fadas n'a que la version sans nom. La marque n'est pas répétée quand la réplique la donne déjà (fanny, douze partout), ni annoncée à 0 partout.
+- **Résultat.** Le nombre de points, l'égalité, le sixième point en partie courte, le douzième en partie longue, 12 partout et la victoire ont leurs phrases. Le carreau de la gagne doit retourner le point sur le dernier tir et donner la victoire à la mesure. Seul un 13 à 0 déclenche la fanny. Un but nul est annoncé comme tel, avec ou sans points pour les boules restantes.
+- **Pointage.** La première boule à moins de 18 cm du but peut donner le ton. Une reprise exige un changement de camp, un rajout exige un point supplémentaire pour l'équipe qui tenait déjà le point. Un écart inférieur à 2 cm ne se commente que si la nouvelle boule fait partie des meilleures boules de chaque camp. Une boule courte ou longue est jugée par rapport au rond et au bouchon. Une boule à plus de 1,50 m du bouchon et une boule sortie du terrain ont leurs moqueries.
+- **Tir.** On distingue une frappe qui reprend le point d'une frappe qui le laisse en face, un contre, un palet, un carreau, un tir manqué et une boule de son équipe chassée. Deux boules chassées peuvent rester sur le terrain. Un déplacement du bouchon de 35 cm ou plus peut faire l'objet d'une remarque.
 - **Enjeu.** La gagne est provisoire quand la marque cumulée avec les points au sol atteint le score cible. Une défense peut enlever cette possibilité à l'adversaire sans pour autant reprendre le point.
+- **Joueur.** Après un beau coup ou un raté, Dédé s'adresse à celui qui vient de jouer :
+  - une vanne à son prénom, si `roasts` en contient (une fois sur deux, une fois sur quatre s'il y en a moins de cinq), chacune une seule fois par partie ;
+  - sinon son prénom devant la réplique (« Aïe, Kévin… »), une fois sur quatre, si le prénom est dans `callable`. Un pseudo de plusieurs mots est reconnu à son premier mot. Un prénom inconnu ne change rien ;
+  - une remarque sur le pointeur qui rate son tir ou le tireur qui pointe mal, une fois sur deux, hors tête-à-tête ;
+  - une phrase au nom du Pastaga Gang, une fois sur neuf ;
+  - une moquerie propre au joueur qui rate deux tirs de suite.
+- **Partie.** Le premier bouchon déclenche un mot d'accueil. Une mène sur deux peut attirer une moquerie sur l'équipe encore à zéro quand l'autre a 7 points (4 en partie courte), ou sur trois mènes gagnées d'affilée. À la fin, il relève une défaite contre une équipe d'ordis et une victoire après cinq points de retard ou plus. L'accueil peut dépendre de la partie : tête-à-tête, équipe d'ordis en face en doublette ou en triplette, ou des joueurs dans les deux camps. Une victoire contre une équipe d'ordis a aussi ses phrases.
+- **À un contre un.** Aucune phrase ne dit « ils » ni ne nomme une équipe : elles sont listées dans `several`, et la marque est donnée sans nom. Au tir de précision et dans le défi du jour, celles de `opponent` se taisent aussi, puisque personne ne joue en face.
+- **Blagues et sérieux.** Les phrases sans blague sont listées dans `serious`. Dédé alterne : après une blague, une phrase sérieuse, et inversement, tant que la situation le permet.
+- **Tension.** Quand une équipe a au moins 10 points et que l'écart est de 3 au plus (5 points et 2 d'écart en partie courte), les vannes s'arrêtent et les phrases sérieuses passent devant. Après la marque, il peut le dire : « Là, plus personne rigole. » Quand l'écart atteint 6 points, il plaisante plus souvent.
+- **Mémoire et gags.** Dédé se souvient de la partie. Ces blagues se taisent dans une fin serrée :
+  - il répond au coup d'avant : deux boules courtes, longues ou dehors d'affilée, trois reprises de suite, un tireur qui se rattrape ou qui retombe. Ces réponses peuvent suivre une intervention sans attendre un lancer ;
+  - il répète exprès « À côté. » en quatre épisodes joués dans l'ordre, à partir du deuxième raté d'affilée d'un joueur (« À côté. Je l'ai déjà dit, non ? »). C'est la seule répétition voulue ;
+  - à partir de 5 points d'écart (4 en partie courte), il s'ennuie et part prendre un pastis, un épisode par mène. Il revient si l'écart retombe à 2, ou s'étonne que la partie soit déjà finie ;
+  - une raspaille réussie ou ratée est chambrée une fois sur deux.
+- **Indices.** Avant le lancer d'un joueur, jamais d'un ordi, Dédé peut faire remarquer ce que l'écran n'explique pas : deux boules adverses serrées à moins de 10 cm (« Y a un tir à deux, là, non ? »), un bouchon qui vaudrait des points s'il sortait, un passage bouché, une boule d'appui derrière le bouchon, un adversaire sans boule. L'indice est toujours vrai, dit une fois sur trois au plus, une seule fois par mène, et chaque phrase une fois par partie. En réseau, tout le monde l'entend. Aucun indice dans le défi du jour ni au tir de précision.
+- **Ton.** On se moque du jeu, jamais de la famille, du physique ou de l'origine d'un joueur.
 - **Rythme.** Les remarques ordinaires laissent passer au moins un lancer. Un coup marquant peut suivre une première réaction. Après deux interventions consécutives, on laisse respirer le jeu, sauf pour le résultat. Cette cadence vaut jusqu'à la dernière boule, sans plafond par mène.
-- **Variété.** Les formulations d'une même situation tournent dans un ordre déterministe. Une prise des quatre dernières interventions est écartée en cours de jeu. Quand une autre observation reste exacte, on peut la préférer au silence. Une même phrase ne passe jamais deux fois de suite.
-- **Tir de précision.** Seuls les tirs à 3 ou 5 points peuvent déclencher une annonce. Les voix distinguent le score du tir, le carreau, le palet et la sortie du but. Aucune annonce de mène ni de victoire en solo.
-- **Défi du jour.** Le résultat annoncé est celui du joueur. Sur un zéro, la voix laisse parler l'écran, sans annoncer les points de l'adversaire ni proposer de recommencer.
-- **Lecture.** Après l'arrêt des boules, compter au minimum 80 ms pour un carreau ou un biberon, 400 ms pour un point serré, une boule courte ou un raté, 220 ms pour les autres gestes et 480 ms pour le résultat hors carreau décisif. Les téléchargements tardifs sont abandonnés après une seconde. Doser ou relancer annule les prises encore en attente. Une phrase commencée peut finir pendant le geste suivant, même si un ordi enchaîne. Masquer l'onglet, couper le son ou quitter la partie interrompt la voix.
-- **Couper le commentateur** dans le menu coupe les deux voix et garde les autres sons. La préférence reste sur l'appareil. Réactiver les voix ne rejoue pas le coup précédent.
-- Les 85 répliques de `lib/commentary-lines.mjs` ont chacune un MP3 dans `public/sons/voix`, chargé à la demande. Les 49 prises du commentateur (`direct`) et les 36 du consultant (`terrain`) ont été générées avec Sound, découpées et équilibrées pour le jeu. Les conditions sont dans `lib/commentary.mjs`.
+- **Variété.** L'ordre des phrases est tiré à chaque partie, à partir du sol. Une phrase ne revient qu'après toutes les autres de la même situation. En réseau, le tirage est le même sur tous les appareils : tout le monde entend la même chose. Quand une autre observation reste exacte, on peut la préférer au silence.
+- **Tir de précision.** Dédé commente les tirs à 3 ou 5 points et les tirs dans le vide, avec les vannes au prénom du joueur. Il distingue le score du tir, le carreau, le palet et la sortie du but. Le vingtième tir conclut la série : belle à partir de 50 points, ratée sous 20. Aucune annonce de mène, de marque ni de victoire en solo.
+- **Défi du jour.** Le résultat annoncé est celui du joueur, avec des phrases pour un zéro et pour le maximum. Les points de l'adversaire ne sont jamais annoncés, et Dédé ne propose pas de recommencer le même jour.
+- **Lecture.** Après l'arrêt des boules, compter au minimum 80 ms pour un carreau ou un biberon, 400 ms pour un point serré, une boule courte ou un raté, 220 ms pour les autres gestes et 480 ms pour le résultat hors carreau décisif. Les téléchargements tardifs sont abandonnés après une seconde. Doser ou relancer annule les phrases encore en attente, y compris la marque. Une phrase commencée peut finir pendant le geste suivant, même si un ordi enchaîne. Masquer l'onglet, couper le son ou quitter la partie interrompt la voix.
+- **Couper le commentateur** dans le menu coupe la voix et garde les autres sons. La préférence reste sur l'appareil. Réactiver la voix ne rejoue pas le coup précédent.
+- Les répliques de `lib/commentary-lines.mjs`, les scores et les prénoms ont chacun un MP3 dans `public/sons/voix`, chargé à la demande. Elles ont été générées avec la voix « Gronk - The Cave-Dwelling Elf » d'ElevenLabs, découpées, relues par reconnaissance vocale et équilibrées pour le jeu. Les conditions sont dans `lib/commentary.mjs`.
 - Les transcriptions de [Martigues](https://www.dailymotion.com/video/x8rw0dl) (2 min 44 et 5 min 20), [Nyons](https://www.dailymotion.com/video/x8oc6wl) (3 min 46) et [Rumilly](https://www.dailymotion.com/video/x8lnxe7) (15 min 15) ont servi à vérifier le vocabulaire et les situations. Aucun extrait sonore de ces retransmissions n'est intégré.
 
 ## Lancer
@@ -267,7 +286,13 @@ Points repris à 8 m sur un adversaire à 15 cm du but, avec la meilleure visée
 - L'effet d'un écart de ligne ou de force dépend du [rôle](#à-chacun-son-geste). La force n'a pas d'effet sur la ligne.
 - **Le vert est honnête** : il montre la marge réelle qui déplace de plus de 20 cm une boule isolée, calculée avec la physique du jeu. La marge de ligne rétrécit avec la distance.
 - **Prendre une boule sur le côté est plus dur que plein fer.** Touchée à droite, elle part à gauche : c'est le moyen de s'ouvrir un passage. Plus la touche est fine, plus le vert de la ligne est étroit. Il montre la marge qui chasse encore la boule, la même des deux côtés de la ligne visée. Plein fer, rien ne change.
-  - Près de la distance, un dessin et un mot disent comment la boule sera prise : « Plein fer », « Sur le côté », « Tout fin », « Trop fin » (elle serait touchée sans être chassée) ou « À côté ». Dans ces deux derniers cas, la ligne n'a plus de vert. La boule considérée est la plus proche du point visé, à moins de 30 cm.
+  - Près de la distance, un dessin et un mot disent comment la boule sera prise. Le mot dépend du décalage entre la ligne visée et le centre de la boule, en part de la somme des deux rayons (7,45 cm entre une boule du Milieu et une du Tireur) :
+    - **Plein fer** : moins de 20 %.
+    - **Sur le côté** : de 20 à 60 %.
+    - **Tout fin** : 60 % et plus, tant qu'un geste parfait chasse la boule de plus de 20 cm.
+    - **Trop fin** : elle serait touchée sans être chassée. La ligne n'a plus de vert.
+    - **À côté** : 100 % et plus, rien n'est touché. La ligne n'a plus de vert.
+  - La boule considérée est la plus proche du point visé, à moins de 30 cm, de n'importe quelle équipe. Sans boule aussi près, le mot disparaît et le vert est celui d'un tir plein fer. Au tir de précision, seule la cible compte, jamais un obstacle.
   - La difficulté vient seulement de la géométrie du choc. L'aiguille n'accélère pas et aucune erreur n'est ajoutée : sortir du vert du côté plein chasse encore la boule, mais dans une autre direction. Les ordis visent toujours plein fer.
   - La boule touchée part sur la ligne qui joint les deux centres. Pour un décalage `d` entre centres et des rayons `r1` et `r2`, l'angle de départ suit `sin(angle) = d / (r1 + r2)`. Il change donc de plus en plus vite quand la touche s'affine. Au billard, une boule prise à 60° demande [environ deux fois plus de précision](https://billiards.colostate.edu/technical_proofs/TP_3-4.pdf) que de face.
 
@@ -353,7 +378,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 | Portée (`…-portee`) | Une boule tombe de haut, ou un tir tombe à terre | Chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle |
 | Pointage (`…-pointage`) | Une boule se pose bas, rebondit ou retombe après un choc | Chutes légères de Paris, puis la boule qui frotte le sol |
 | But, boutons, point marqué (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
-| Fond du Vieux-Port (`cigales`) | En boucle de 36 s, plus bas pendant un lancer | Cigales aux Docks de Marseille |
+| Fond du Vieux-Port (`cigales`) | En boucle de 36 s, discret, encore plus bas pendant un lancer | Cigales aux Docks de Marseille |
 
 **Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port, stabilisé dans la finale. Le gravier vient de pas sur des graviers, le stabilisé de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
 
@@ -420,6 +445,16 @@ L'écart de jauge est une part de la demi-jauge.
 - Si plus personne n'est présent dans le salon, la partie se fige et reprend au premier retour.
 - Tous les joueurs d'un salon voient les mêmes positions et le même score : c'est le serveur qui simule.
 
+### Amis et invitations
+
+- **Un pseudo, facultatif.** On joue toujours sans. Pour avoir des amis, on choisit un pseudo de 2 à 16 caractères, sans e-mail ni mot de passe. Les accents, les majuscules, les espaces et la ponctuation ne comptent pas : « Théo » et « T-H-E-O » sont le même pseudo, et il n'appartient qu'à un joueur.
+- **Lié à l'appareil.** Il est perdu si le joueur change d'appareil ou efface les données du navigateur. Un pseudo inutilisé depuis un an redevient libre. Le joueur peut supprimer le sien, avec sa liste d'amis.
+- **Amis d'un commun accord.** On ajoute un ami avec son pseudo ou son lien. Il accepte ou refuse, sans que le refus soit annoncé. Une demande ne déclenche aucune notification : un point jaune sur « Amis » la signale. 50 amis au plus.
+- **Inviter** : dans un salon où il reste une place, avant la partie, toucher un ami lui envoie une notification, au plus une par minute. Seul un joueur assis dans le salon peut inviter, et seulement un ami qui a accepté.
+- **Répondre** : toucher la notification installe le joueur dans le salon, avec son pseudo et son dernier rôle. S'il joue déjà, le jeu demande avant de quitter sa partie.
+- L'invitation s'affiche aussi à l'accueil pendant 30 minutes, tant que la partie n'a pas commencé. Un ami sans notifications la voit donc en ouvrant le jeu.
+- **iPhone et iPad** : les notifications ne marchent que dans le jeu installé sur l'écran d'accueil (iOS 16.4 ou plus). Le jeu l'explique et ne propose le pseudo qu'une fois installé, car Safari et le jeu installé ne partagent pas leurs données.
+
 ## Reconnaître son équipe
 
 - Les Cigales sont en **bleu**, Les Fadas en **orange**. Le score, le bandeau du tour, le bouton de lancer et l'anneau des boules au sol prennent la couleur de l'équipe. Le jaune, le crème et le blanc n'appartiennent à personne.
@@ -465,9 +500,10 @@ L'écart de jauge est une part de la demi-jauge.
 | Trous des boules : seuil, taille et profondeur | `lib/holes.mjs`, dessin dans `holePaint` (`lib/court.js`) |
 | Décor du Vieux-Port, brise dans les arbres | `lib/port.js` |
 | Aspect des boules | `skin` dans `lib/court.js` |
-| Tir sur le côté : prise de la boule et marge de ligne | `contactOf` et `shotWindow` dans `lib/physics.mjs` |
+| Tir sur le côté : prise de la boule et marge de ligne | `contactOf`, `lineMargin` et `shotWindow` dans `lib/physics.mjs`, mots dans `contactName` (`app/Board.jsx`) |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
 | Temps de tour, salons | `lib/service.mjs` |
+| Pseudos, amis, durée d'une invitation | `lib/friends.mjs`, écran dans `app/Friends.jsx` |
 | Aide affichée dans le jeu | `Instructions` dans `app/Club.jsx` |
 
 Tout changement de règle ou de physique s'accompagne d'un test dans `tests/`.
@@ -522,4 +558,8 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Le sol compte : pente, cailloux visibles, trous et gravier dévient un peu les boules. Même sol toute la partie et pour tous les joueurs (#88). |
 | 2026-12-23 | Deuxième façon de tirer, la raspaille : elle roule au ras du sol, force plus facile à doser, ligne plus dure, arrêtée par une boule devant. « Tirer » s'appelle maintenant « Au fer » (#94). |
 | 2026-12-23 | Fond sonore de « La finale » : une vraie partie de pétanque à la place du marché (#25). |
-| 2026-12-23 | Au tir, le vert de la ligne rétrécit quand on prend une boule sur le côté, et le jeu montre comment elle sera touchée (#87). |
+| 2026-12-23 | Nouveau commentateur, Dédé la Mesure, seul au micro : près de 850 répliques, tous les scores annoncés, vannes selon le joueur et son prénom, tension en fin de partie, gags à épisodes, indices, phrases propres à chaque mode (#98). |
+| 2026-12-24 | Cigales du Vieux-Port un peu moins fortes, au repos comme pendant un lancer (#130). |
+| 2026-12-24 | À un contre un, le commentateur ne dit plus « ils » et ne nomme plus d'équipe (#136). |
+| 2026-12-24 | Pseudo facultatif, liste d'amis et invitation par notification, qui installe l'ami dans le salon (#133). |
+| 2026-12-24 | Au tir, le vert de la ligne rétrécit quand on prend une boule sur le côté, et le jeu montre comment elle sera touchée (#87). |

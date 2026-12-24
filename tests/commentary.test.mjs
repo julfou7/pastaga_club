@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
-import { createCommentator, lines, momentOf } from "../lib/commentary.mjs";
+import { opponent, recordings, serious, several } from "../lib/commentary-lines.mjs";
+import { createCommentator, hintsOf, lines, momentOf } from "../lib/commentary.mjs";
 
 const jack = { id: 1, k: 3, player: 0, x: 0, z: 8 };
 const boule = (id, player, x, z = 8) => ({ id, k: 1, player, x, z });
@@ -19,13 +20,12 @@ const over = (n, score = [n, 0], goal = 13) => ({
   result: { n, team: n ? 0 : -1 },
 });
 
-test("Chaque réplique a sa prise et les deux rôles ont des textes distincts", () => {
+test("Chaque réplique a sa prise, son texte et assez de variantes pour ne pas lasser", () => {
   const files = Object.keys(lines).map((id) => id + ".mp3");
-  assert.ok(files.length > 56);
   assert.equal(new Set(Object.values(lines)).size, files.length);
-  for (const role of ["direct", "terrain"])
-    assert.ok(files.filter((file) => file.startsWith(role + "-")).length >= 30);
   assert.deepEqual(readdirSync("public/sons/voix").sort(), files.sort());
+  for (const moment of ["reprise", "manque", "trou", "carreau", "frappe", "un", "deux", "nari", "court"])
+    assert.ok(recordings[moment].length >= 4, moment);
 });
 
 test("Ouverture, point de départ, sortie et tir manqué", () => {
@@ -38,7 +38,8 @@ test("Ouverture, point de départ, sortie et tir manqué", () => {
   assert.equal(momentOf({ ...first, left: [2, 2, 2, 3] }), null);
   assert.equal(momentOf(play(0.6)), null);
   assert.equal(momentOf(play(null, { call: "dehors" })), "dehors");
-  assert.equal(momentOf(play(2, { call: "nari" })), null);
+  assert.equal(momentOf(play(2, { call: "nari" })), "nari");
+  assert.equal(momentOf(play(2, { shot: true, call: "chien" })), "chien");
   assert.equal(momentOf(play(2, { shot: true, call: "trou" })), "trou");
 });
 
@@ -117,47 +118,126 @@ test("Direction du raté et déplacement du but", () => {
   assert.equal(momentOf(g), "bouchon");
 });
 
-test("La rotation couvre cinq reprises et les deux voix, sans plafond en fin de mène", () => {
-  const game = Array.from({ length: 5 }, (_, i) => play(0.2, { id: 3 + 2 * i }));
+const all = (said) => said.filter(Boolean).flat();
+
+test("Les reprises se suivent sans répétition, dans le même ordre sur tous les appareils", () => {
+  const n = recordings.reprise.length;
+  const game = Array.from({ length: n }, (_, i) => play(0.2, { id: 3 + 2 * i }));
   const spoken = game.map(createCommentator());
   assert.deepEqual(game.map(createCommentator()), spoken);
-  assert.equal(new Set(spoken).size, 5);
-  assert.ok(spoken.every((id) => lines[id] && id.includes("-reprise-")));
-  assert.ok(spoken.some((id) => id.startsWith("terrain-")));
-  assert.ok(spoken.some((id) => id.startsWith("direct-")));
+  assert.equal(new Set(all(spoken)).size, n);
+  assert.ok(all(spoken).every((id) => lines[id] && id.startsWith("reprise-")));
+  // Une autre partie, donc un autre sol, ne commence pas toujours par la même phrase.
+  const first = Array.from({ length: 12 }, (_, i) => createCommentator()({ ...play(0.2), soil: { seed: i } })[0]);
+  assert.ok(new Set(first).size > 2);
 });
 
 test("Une réaction forte peut suivre une reprise. La troisième attend, le verdict reste prioritaire", () => {
   const pick = createCommentator();
   assert.ok(pick(play(0.2)));
-  assert.match(pick(play(0.05, { id: 4, call: "biberon" })), /^terrain-biberon-/);
+  assert.match(pick(play(0.05, { id: 4, call: "biberon" }))[0], /^biberon-/);
   assert.equal(pick(play(0.3, { id: 5, call: "carreau", shot: true })), null);
   const win = over(1, [13, 8]);
   win.last.id = 6;
-  assert.match(pick(win), /-treize-/);
+  assert.match(pick(win)[0], /^treize-/);
 });
 
-test("Les ratés ordinaires et les prises identiques ne se répètent pas coup sur coup", () => {
+test("Les ratés ordinaires ne se commentent pas coup sur coup, le même tireur se fait chambrer", () => {
   const pick = createCommentator();
-  const miss = (id) => play(null, { id, shot: true, call: "trou" });
-  assert.ok(pick(miss(3)));
-  assert.equal(pick(miss(4)), null);
-  assert.equal(pick(miss(5)), null);
-  assert.ok(pick(miss(9)));
-  assert.equal(pick(miss(15)), null);
+  const miss = (id, actor = 0) => play(null, { id, actor, before: [boule(2, 1 - (actor % 2), 0.3)], shot: true, call: "trou" });
+  assert.match(pick(miss(3))[0], /^trou-\d/);
+  assert.equal(pick(miss(4, 1)), null);
+  assert.match(pick(miss(9))[0], /^(trou-encore|gag-trou)-/);
+  assert.match(pick(miss(15, 2))[0], /^(trou|gag-trou)-\d/);
+});
+
+test("Le premier bouchon lance la partie, pas les suivants", () => {
+  const thrown = (round) => {
+    const g = play(0.2, { round });
+    g.last.k = 3;
+    return g;
+  };
+  assert.match(createCommentator()(thrown(1))[0], /^accueil-/);
+  assert.equal(createCommentator()(thrown(2)), null);
+  assert.equal(createCommentator()({ ...thrown(1), defi: { n: 1, most: 4 } }), null);
+});
+
+test("La marque suit la phrase de la mène, avec ou sans le nom de l'équipe", () => {
+  const after = (g) => createCommentator()(g).find((id) => id.startsWith("score-"));
+  for (let high = 1; high <= 12; high++)
+    for (let low = 0; low <= 12; low++) {
+      if (high === 12 && low === 12) continue;
+      const id = after(over(1, [high, low]));
+      const [a, b] = [Math.max(high, low), Math.min(high, low)];
+      const team = high > low ? "cigales" : "fadas";
+      assert.ok(lines[id], id);
+      assert.ok([`score-${a}-${b}`, ...(a === b ? [] : [`score-${team}-${a}-${b}`])].includes(id), `${high}-${low} : ${id}`);
+    }
+  const drawn = (score) => createCommentator()({ ...over(0, score) });
+  assert.equal(drawn([0, 0]).length, 1);
+  assert.match(drawn([3, 5])[1], /^score-(fadas-)?5-3$/);
+  // Une victoire en sept n'est pas un simple sept à trois.
+  const seven = createCommentator()(over(1, [7, 3], 7));
+  assert.match(seven[1], /^score-(cigales-7-3-fin|7-3)$/);
+  // La fanny et le douze partout donnent déjà la marque.
+  assert.ok(!createCommentator()(over(2, [13, 0])).some((id) => id.startsWith("score")));
+  assert.equal(createCommentator()(over(1, [12, 12])).length, 1);
+});
+
+test("Le but nul se distingue d'une égalité", () => {
+  const nul = (n) => ({ ...over(n, [2, 1]), result: { n, team: n ? 0 : -1, reason: "But nul" } });
+  assert.equal(momentOf(nul(0)), "but-nul");
+  assert.equal(momentOf(nul(3)), "but-nul-points");
+});
+
+const people = (...names) => names.map((name, i) => ({ name, kit: i < 2 ? 0 : 2, bot: false }));
+const samples = (make) =>
+  all(Array.from({ length: 60 }, (_, i) => createCommentator()(make({ soil: { seed: i } }))));
+
+test("Dédé chambre le joueur par son prénom, et félicite sur un beau coup", () => {
+  const players = people("Victorien", "Kévin", "Zoé", "Marius");
+  const missed = samples((g) => ({ ...play(null, { shot: true, call: "trou" }), players, ...g }));
+  assert.ok(missed.some((id) => id.startsWith("victorien-mal-")));
+  assert.ok(!missed.some((id) => id.includes("bien")));
+  const good = samples((g) => ({ ...play(0.2), players, ...g }));
+  assert.ok(good.some((id) => id.startsWith("victorien-bien-")));
+  assert.ok(!good.some((id) => id.includes("-mal")));
+  // Un prénom sans vanne à lui est interpellé, un prénom inconnu reste anonyme.
+  const kevin = samples((g) => ({ ...play(0.12, { actor: 1, before: [boule(2, 0, 0.3)] }), players, ...g }));
+  assert.ok(kevin.includes("appel-kevin-bien"));
+  const zoe = samples((g) => ({ ...play(0.12, { actor: 2 }), players, ...g }));
+  assert.ok(zoe.every((id) => /^(belle|gang-bien)-/.test(id)));
+});
+
+test("Une vanne à un prénom ne sert qu'une fois par partie", () => {
+  const players = people("Victorien", "Ludo", "Théo", "William"), pick = createCommentator(), heard = [];
+  for (let i = 0; i < 80; i++) heard.push(pick({ ...play(0.2, { id: 3 + 2 * i }), players }));
+  const roasts = all(heard).filter((id) => id.startsWith("victorien-"));
+  assert.ok(roasts.length > 3);
+  assert.equal(new Set(roasts).size, roasts.length);
+});
+
+test("Perdre contre les ordis, revenir de loin et rester à zéro se font remarquer", () => {
+  const bot = { bot: true, kit: 1 }, lone = { name: "Zoé", kit: 1 };
+  const lost = { ...over(1, [4, 13]), result: { n: 1, team: 1 }, players: [lone, bot], size: 1 };
+  assert.match(createCommentator()(lost)[0], /^defaite-\d/);
+  assert.match(createCommentator()({ ...lost, level: "apero" })[0], /^defaite-apero-/);
+  const history = [{ n: 6, team: 1 }, { n: 6, team: 0 }, { n: 7, team: 0 }];
+  assert.match(createCommentator()({ ...over(1, [13, 6]), history })[0], /^remontee-/);
+  const zero = samples((g) => ({ ...over(1, [8, 0]), history: [{ n: 8, team: 0 }], ...g }));
+  assert.ok(zero.some((id) => id.startsWith("zero-")));
+  const run = [1, 2, 1].map((n) => ({ n, team: 0 }));
+  assert.ok(samples((g) => ({ ...over(1, [4, 2]), history: run, ...g })).some((id) => id.startsWith("serie-")));
 });
 
 test("Dans le défi du jour, on ne crédite pas le joueur des points adverses", () => {
   const defi = { n: 1, most: 4 };
   assert.equal(momentOf({ ...over(2), defi }), "deux");
-  assert.equal(momentOf({ ...over(0), defi }), null);
+  assert.equal(momentOf({ ...over(0), defi }), "defi-zero");
+  assert.equal(momentOf({ ...over(4), defi }), "defi-max");
   const lost = { ...over(2, [0, 2]), result: { n: 2, team: 1 }, defi };
-  assert.equal(momentOf(lost), null);
-});
-
-test("En cas de victoire serrée, le format détermine qui conclut", () => {
-  assert.match(createCommentator()(over(1, [7, 6], 7)), /^terrain-victoire-/);
-  assert.match(createCommentator()(over(1, [13, 12])), /^direct-victoire-/);
+  assert.equal(momentOf(lost), "defi-zero");
+  assert.equal(createCommentator()(lost).length, 1);
 });
 
 test("À douze partout, la gagne peut passer en face sans que la partie soit finie", () => {
@@ -171,11 +251,147 @@ test("Le carreau de la gagne doit retourner le point et conclure la partie à la
   const g = over(1, [13, 12]);
   g.balls[1] = boule(2, 1, 1.1);
   g.result.reason = "Mesure";
-  assert.equal(createCommentator()(g), "direct-balle-match-1");
+  assert.equal(createCommentator()(g)[0], "balle-match-1");
   assert.equal(momentOf({ ...g, score: [13, 0] }), "fanny");
   assert.equal(momentOf({ ...g, result: { ...g.result, reason: "But nul" } }), "victoire");
   assert.equal(momentOf({ ...g, last: { ...g.last, actor: 1 } }), "victoire");
   assert.equal(momentOf({ ...g, last: { ...g.last, call: "palet" } }), "victoire");
   g.last.before.push(boule(4, 2, 0.15));
   assert.equal(momentOf(g), "victoire");
+});
+
+test("Chaque réplique classée existe", () => {
+  for (const list of [serious, several, opponent])
+    for (const [key, takes] of Object.entries(list))
+      for (const n of takes) assert.ok(lines[`${key}-${n}`], `${key}-${n}`);
+});
+
+test("À un contre un, jamais « ils » ni le nom d'une équipe", () => {
+  const zoe = { name: "Zoé", kit: 1, bot: false }, bot = { ...zoe, name: "Nine", bot: true };
+  const history = [1, 2, 1].map((n) => ({ n, team: 0 }));
+  const heard = (players, size) => new Set([[1, 0], [2, 1], [4, 2], [6, 0], [8, 0], [10, 9], [12, 11], [13, 2], [13, 12], [2, 13]].flatMap((score) =>
+    [1, 2, 4, 5].flatMap((n) => samples((s) => {
+      const g = over(n, score);
+      g.result.team = score[0] > score[1] ? 0 : 1;
+      g.last.call = null;
+      return { ...g, players, size, history, ...s };
+    })),
+  ));
+  const plural = /\b(ils|eux|leur|ordis|équipe)\b|(pour les|des) (Cigales|Fadas)|Y en a qui/i;
+  for (const players of [[zoe, bot], [zoe, zoe]])
+    for (const id of heard(players, 1)) assert.doesNotMatch(lines[id], plural);
+  assert.ok([...heard([zoe, bot, zoe, bot], 2)].some((id) => plural.test(lines[id])));
+});
+
+test("Dans une fin serrée, plus de vannes. Quand c'est plié, elles reviennent", () => {
+  const players = people("Victorien", "Ludo", "Théo", "William");
+  const missed = (score) =>
+    samples((g) => ({ ...play(null, { shot: true, call: "trou" }), players, score, ...g }));
+  assert.ok(missed([11, 10]).every((id) => id === "trou-3" || id === "appel-victorien-mal"));
+  assert.ok(missed([11, 2]).some((id) => id.startsWith("victorien-mal-")));
+  assert.ok(!missed([11, 2]).includes("trou-3"));
+  const after = (score) => samples((g) => ({ ...over(1, score), ...g }));
+  assert.ok(after([11, 10]).some((id) => id.startsWith("tension-")));
+  assert.ok(!after([11, 2]).some((id) => id.startsWith("tension-")));
+  assert.ok(!after([5, 4]).some((id) => id.startsWith("tension-")));
+});
+
+test("Après une blague, une phrase sérieuse, et inversement", () => {
+  const pick = createCommentator(), n = serious.reprise.length;
+  const said = all(Array.from({ length: 6 }, (_, i) => pick(play(0.2, { id: 3 + 2 * i }))));
+  const tones = said.map((id) => serious.reprise.includes(+id.split("-").at(-1)));
+  assert.ok(n >= 3);
+  assert.deepEqual(tones, [false, true, false, true, false, true]);
+});
+
+test("L'accueil et la fin s'adaptent aux ordis, aux amis et au tête-à-tête", () => {
+  const bot = { name: "Nine", bot: true, kit: 1 }, zoe = { name: "Zoé", kit: 1, bot: false };
+  const hello = (players, size) => {
+    const g = play(0.2);
+    g.last.k = 3;
+    return new Set(samples((s) => ({ ...g, players, size, ...s })).map((id) => id.replace(/-\d+$/, "")));
+  };
+  assert.deepEqual(hello([zoe, bot], 1), new Set(["accueil", "accueil-duel"]));
+  assert.deepEqual(hello([zoe, zoe], 1), new Set(["accueil", "accueil-duel"]));
+  assert.deepEqual(hello([zoe, zoe, zoe, bot], 2), new Set(["accueil", "accueil-amis"]));
+  assert.deepEqual(hello([zoe, bot, bot, bot], 2), new Set(["accueil"]));
+  assert.deepEqual(hello([zoe, bot, zoe, bot], 2), new Set(["accueil", "accueil-ordis"]));
+  const won = samples((s) => ({ ...over(1, [13, 8]), players: [zoe, bot, zoe, bot], ...s }));
+  assert.ok(won.some((id) => id.startsWith("bat-ordis-")));
+});
+
+test("Un indice est vrai, rare, et réservé aux joueurs", () => {
+  const tight = [boule(2, 1, 0.3), boule(4, 3, 0.4)];
+  const g = { ...play(1, { before: tight }), turn: 2 };
+  assert.deepEqual(hintsOf(g), ["indice-double"]);
+  assert.deepEqual(hintsOf({ ...g, turn: 1 }), []);
+  assert.deepEqual(hintsOf({ ...g, left: [2, 0, 1, 0] }), ["indice-double", "indice-but"]);
+  assert.deepEqual(hintsOf({ ...play(0.1, { before: [boule(2, 1, 0.9)] }), turn: 2, left: [2, 0, 1, 0] }), ["indice-garnir"]);
+  assert.deepEqual(hintsOf({ ...play(1, { before: [boule(2, 1, 0, 8.15)] }), turn: 2 }), ["indice-appui"]);
+  assert.deepEqual(hintsOf({ ...play(1, { before: [boule(2, 1, 0, 7.5)] }), turn: 2 }), ["indice-devant"]);
+  assert.deepEqual(hintsOf({ ...g, defi: { n: 1, most: 4 } }), []);
+  const hints = (players) => samples((s) => ({ ...g, players, ...s })).filter((id) => id.startsWith("indice-"));
+  const zoe = { name: "Zoé", kit: 1, bot: false }, bot = { ...zoe, bot: true };
+  const heard = hints([zoe, zoe, zoe, zoe]).length;
+  assert.ok(heard > 5 && heard < 40, heard);
+  assert.equal(hints([zoe, zoe, bot, zoe]).length, 0);
+  const pick = createCommentator(), mene = all(Array.from({ length: 30 }, (_, i) => pick({ ...g, players: [zoe, zoe, zoe, zoe], last: { ...g.last, id: 5 + 3 * i } })));
+  assert.equal(mene.filter((id) => id.startsWith("indice-")).length, 1);
+});
+
+test("Le pastis se raconte en épisodes, et une remontée ramène Dédé", () => {
+  const pick = createCommentator();
+  const after = (id, score) => {
+    const g = over(1, score);
+    g.last.id = id;
+    return pick(g).at(-1);
+  };
+  assert.match(after(10, [3, 0]), /^score-/);
+  assert.equal(after(20, [5, 0]), "gag-pastis-1");
+  assert.equal(after(30, [6, 0]), "gag-pastis-2");
+  assert.equal(after(40, [6, 4]), "gag-pastis-retour-1");
+  assert.doesNotMatch(after(50, [12, 4]), /pastis/);
+  assert.equal(createCommentator()({ ...over(1, [5, 0]), defi: { n: 1, most: 4 } }).length, 1);
+});
+
+test("La phrase répétée exprès avance dans l'ordre, jamais deux fois la même", () => {
+  const heard = [];
+  for (let seed = 0; seed < 20; seed++) {
+    const pick = createCommentator();
+    const said = all(Array.from({ length: 20 }, (_, i) =>
+      pick({ ...play(null, { id: 3 + 6 * i, shot: true, call: "trou" }), soil: { seed } }),
+    )).filter((id) => id.startsWith("gag-trou"));
+    assert.deepEqual(said, [1, 2, 3, 4].map((n) => `gag-trou-${n}`).slice(0, said.length));
+    heard.push(said.length);
+  }
+  assert.ok(Math.max(...heard) === 4);
+});
+
+test("Dédé se souvient du coup d'avant", () => {
+  const miss = (id) => play(null, { id, shot: true, call: "trou" });
+  const carreau = (id) => play(0.3, { id, shot: true, call: "carreau", before: [target], balls: [] });
+  let pick = createCommentator();
+  pick(miss(3));
+  assert.match(pick(carreau(9))[0], /^suite-rattrape-/);
+  assert.match(pick(miss(15))[0], /^suite-retombe-/);
+  const short = (id, actor) => {
+    const g = play(0, { id, actor, before: [boule(2, 1 - (actor % 2), 0.3)] });
+    g.balls.at(-1).z = 7.5;
+    return g;
+  };
+  pick = createCommentator();
+  assert.match(pick(short(3, 0))[0], /^court-/);
+  assert.match(pick(short(4, 1))[0], /^suite-court-/);
+  // Pas d'enchaînement si un autre lancer est passé entre les deux.
+  assert.match(pick(short(9, 0))[0], /^court-/);
+});
+
+test("La raspaille a ses moqueries, le tir au fer ne les entend pas", () => {
+  const miss = (style) => samples((s) => {
+    const g = { ...play(null, { shot: true, call: "trou" }), ...s };
+    g.last = { ...g.last, aim: { style } };
+    return g;
+  });
+  assert.ok(miss(3).some((id) => id.startsWith("raspe-mal-")));
+  assert.ok(!miss(2).some((id) => id.startsWith("raspe-")));
 });

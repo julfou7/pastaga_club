@@ -533,8 +533,8 @@ export default function Board({
     commented.current = g.last.id;
     if (!comments || charging || document.hidden) return;
     pickLine.current ??= createCommentator();
-    const line = pickLine.current(g);
-    if (line) speak(line, !!g.result);
+    const said = pickLine.current(g);
+    if (said) speak(said, !!g.result);
   }, [anim, g, loaded, comments, charging]);
   useEffect(() => quiet, []);
   // One beginner tip per turn, each once per game. Computers play too fast to leave time to read.

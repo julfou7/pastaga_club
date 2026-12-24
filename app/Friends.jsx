@@ -1,0 +1,448 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { Bell, BellOff, BellRing, Check, Share2, UserRoundPlus, X } from "lucide-react";
+import { isInstalled, platform } from "../lib/install.mjs";
+import { InstallSteps } from "./Install";
+
+const read = (key) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+function write(key, value) {
+  try {
+    if (value) localStorage.setItem(key, value);
+    else localStorage.removeItem(key);
+  } catch {}
+}
+const secretKey = "pc-friend", // proves that the nickname belongs to this device
+  bellKey = "pc-bell"; // address where this browser receives notifications
+const pause = 60000;
+const newSecret = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+async function ask(token, action, fields) {
+  const res = await fetch("/api/amis", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    cache: "no-store",
+    body: JSON.stringify({ ...fields, token, action }),
+  });
+  let body;
+  try {
+    body = await res.json();
+  } catch {
+    throw new Error("Connexion impossible. Réessaie.");
+  }
+  if (!res.ok) throw Object.assign(new Error(body.error), { status: res.status });
+  return body;
+}
+// "install" on an iPhone outside the home screen, where Apple allows no notification and the
+// installed game would not find the nickname again.
+function bellState() {
+  if (platform(navigator) === "ios" && !isInstalled(window)) return "install";
+  if (!("serviceWorker" in navigator && "PushManager" in window && "Notification" in window))
+    return "none";
+  return Notification.permission;
+}
+async function subscribe(key) {
+  await navigator.serviceWorker.register("/sw.js");
+  const { pushManager } = await navigator.serviceWorker.ready;
+  const options = { userVisibleOnly: true, applicationServerKey: key };
+  try {
+    return await pushManager.subscribe(options);
+  } catch (e) {
+    // The game changed its key: the old subscription is worth nothing.
+    const old = await pushManager.getSubscription();
+    if (!old) throw e;
+    await old.unsubscribe();
+    return pushManager.subscribe(options);
+  }
+}
+export function useFriends({ pop, playing }) {
+  const [me, setMe] = useState(null),
+    [bell, setBell] = useState(""),
+    [busy, setBusy] = useState(false);
+  const last = useRef(0),
+    calm = useRef(true);
+  useEffect(() => {
+    calm.current = !playing;
+  }, [playing]);
+  function take(data) {
+    setMe(data);
+    setBell(bellState());
+    return data;
+  }
+  function forget() {
+    write(secretKey, null);
+    write(bellKey, null);
+    setMe(null);
+  }
+  async function refresh() {
+    const token = read(secretKey);
+    setBell(bellState());
+    if (!token || Date.now() - last.current < pause) return;
+    last.current = Date.now();
+    try {
+      const data = take(await ask(token, "list"));
+      // Browsers renew their address from time to time, without telling anyone.
+      if (read(bellKey) && bellState() === "granted") {
+        const sub = await subscribe(data.key);
+        if (!data.bell || sub.endpoint !== read(bellKey)) await keepBell(token, sub);
+      }
+    } catch (e) {
+      if (e.status === 404) forget();
+    }
+  }
+  async function keepBell(token, sub) {
+    take(await ask(token, "bell", { subscription: sub.toJSON() }));
+    write(bellKey, sub.endpoint);
+  }
+  useEffect(() => {
+    const first = setTimeout(refresh);
+    const back = () => !document.hidden && calm.current && refresh();
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      clearTimeout(first);
+      document.removeEventListener("visibilitychange", back);
+    };
+  }, []);
+  // Every action answers with the whole list. Returns it, or null after telling what went wrong.
+  async function run(work) {
+    if (busy) return null;
+    setBusy(true);
+    try {
+      return await work(read(secretKey));
+    } catch (e) {
+      if (e.status === 404 && !me) forget();
+      pop(e.message);
+      return null;
+    } finally {
+      setBusy(false);
+    }
+  }
+  const act = (action, fields) =>
+    run(async (token) => {
+      const data = take(await ask(token, action, fields));
+      if (data.notice) pop(data.notice);
+      return data;
+    });
+  return {
+    me,
+    bell,
+    busy,
+    act,
+    invite: me?.invites[0],
+    news: !!me && me.requests.length > 0,
+    create: (name) =>
+      run(async () => {
+        const token = newSecret();
+        const data = await ask(token, "create", { name });
+        write(secretKey, token);
+        return take(data);
+      }),
+    remove: () =>
+      run(async (token) => {
+        await ask(token, "delete");
+        forget();
+        return true;
+      }),
+    // Called from a tap: browsers refuse to ask otherwise.
+    ring: () =>
+      run(async (token) => {
+        const answer = await Notification.requestPermission();
+        setBell(answer);
+        if (answer !== "granted") return null;
+        let sub;
+        try {
+          sub = await subscribe(me.key);
+        } catch {
+          throw new Error("Ce navigateur n’arrive pas à activer les notifs.");
+        }
+        await keepBell(token, sub);
+        pop("Notifs activées !");
+      }),
+    silence: () =>
+      run(async (token) => {
+        take(await ask(token, "bell"));
+        write(bellKey, null);
+        const reg = await navigator.serviceWorker?.getRegistration();
+        await (await reg?.pushManager.getSubscription())?.unsubscribe();
+      }),
+    // An invitation that was answered or closed. Nothing to say if it fails.
+    async seen(code) {
+      const token = read(secretKey);
+      if (!token) return;
+      setMe((m) => m && { ...m, invites: m.invites.filter((i) => i.code !== code) });
+      try {
+        take(await ask(token, "seen", { code }));
+      } catch {}
+    },
+  };
+}
+export function InviteCard({ invite, busy, join, close }) {
+  return (
+    <aside className="installcard" aria-label="Invitation d’un ami">
+      <img src="/icon-192.png" width="52" height="52" alt="" />
+      <div>
+        <b>{invite.name} t’attend !</b>
+        <small>{invite.game}</small>
+      </div>
+      <button className="btn gold" disabled={busy} onClick={join}>
+        Rejoindre
+      </button>
+      <button className="round close" aria-label="Ignorer l’invitation" onClick={close}>
+        <X />
+      </button>
+    </aside>
+  );
+}
+// In a room with a free place: one tap to call a friend.
+export function FriendInvites({ friends, room, open }) {
+  const [sent, setSent] = useState([]);
+  const { me, act, busy } = friends;
+  if (!me?.friends.length)
+    return (
+      <button className="link callfriend" onClick={open}>
+        <BellRing />
+        Inviter un ami par notification
+      </button>
+    );
+  const here = room.game.players.map((p) => p?.name);
+  return (
+    <div className="callfriends" role="group" aria-label="Inviter un ami par notification">
+      {me.friends
+        .filter((f) => !here.includes(f.name))
+        .map(({ name, bell }) => {
+          const done = sent.includes(name);
+          return (
+            <button
+              key={name}
+              className={"friend " + (done ? "done" : "")}
+              disabled={busy || done}
+              aria-label={done ? name + ", invitation envoyée" : "Inviter " + name}
+              onClick={async () => {
+                if (await act("invite", { name, code: room.code, seat: room.token }))
+                  setSent([...sent, name]);
+              }}
+            >
+              {done ? <Check /> : bell ? <BellRing /> : <UserRoundPlus />}
+              {name}
+            </button>
+          );
+        })}
+    </div>
+  );
+}
+function BellSwitch({ friends }) {
+  const { me, bell, busy, ring, silence } = friends;
+  if (bell === "none")
+    return (
+      <p className="note">
+        <BellOff /> Ce navigateur ne reçoit pas les notifs. Les invitations
+        s’affichent à l’ouverture du jeu.
+      </p>
+    );
+  if (bell === "denied")
+    return (
+      <p className="note">
+        <BellOff /> Les notifs sont bloquées. Autorise-les pour ce site dans les
+        réglages de ton navigateur ou de ton téléphone.
+      </p>
+    );
+  if (me.bell && bell === "granted")
+    return (
+      <div className="friendrow">
+        <Bell />
+        <b>Notifs activées</b>
+        <button className="link" disabled={busy} onClick={silence}>
+          Couper
+        </button>
+      </div>
+    );
+  return (
+    <button className="btn gold" disabled={busy} onClick={ring}>
+      <BellRing />
+      Recevoir les invitations
+    </button>
+  );
+}
+export function Friends({ friends, name, named, pop }) {
+  const { me, bell, busy, act, create, remove } = friends;
+  // Name carried by a friend's link.
+  const [wanted, setWanted] = useState(
+    () => new URL(location.href).searchParams.get("ami")?.slice(0, 16) ?? "",
+  );
+  const [nick, setNick] = useState(name),
+    [leaving, setLeaving] = useState(false);
+  if (bell === "install")
+    return (
+      <div className="friends">
+        <p>
+          Sur iPhone et iPad, les invitations arrivent seulement dans le jeu
+          installé. Installe-le, puis ouvre-le et touche <b>Amis</b>
+          {wanted && (
+            <>
+              {" "}
+              pour ajouter <b>{wanted}</b>
+            </>
+          )}
+          .
+        </p>
+        <InstallSteps os="ios" />
+      </div>
+    );
+  if (!me)
+    return (
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const data = await create(nick);
+          if (data) named(data.name);
+        }}
+      >
+        <label className="label">
+          Ton pseudo
+          <input
+            maxLength={16}
+            minLength={2}
+            required
+            autoComplete="nickname"
+            value={nick}
+            placeholder="Marcel"
+            onChange={(e) => setNick(e.target.value)}
+          />
+        </label>
+        <p className="note">
+          Il est unique : tes amis te trouvent avec. Pas d’e-mail ni de mot de
+          passe, il est lié à cet appareil. Si tu changes d’appareil ou effaces
+          les données du navigateur, il faudra en choisir un autre.
+        </p>
+        <button className="btn gold" disabled={busy} type="submit">
+          <Check />
+          Choisir ce pseudo
+        </button>
+      </form>
+    );
+  async function shareName() {
+    const url = location.origin + "/?ami=" + encodeURIComponent(me.name);
+    try {
+      if (navigator.share && matchMedia("(pointer:coarse)").matches)
+        await navigator.share({
+          title: "Pastaga Club",
+          text: `Ajoute-moi sur Pastaga Club : ${me.name}`,
+          url,
+        });
+      else {
+        await navigator.clipboard.writeText(url);
+        pop("Lien copié, envoie-le à ton ami !");
+      }
+    } catch (e) {
+      if (e.name !== "AbortError") pop(`Donne ton pseudo à ton ami : ${me.name}`);
+    }
+  }
+  return (
+    <div className="friends">
+      <div className="friendrow">
+        <span>
+          Ton pseudo : <b>{me.name}</b>
+        </span>
+        <button className="link" onClick={shareName}>
+          <Share2 />
+          Partager
+        </button>
+      </div>
+      <BellSwitch friends={friends} />
+      {me.requests.map((name) => (
+        <div key={name} className="friendrow request">
+          <span>
+            <b>{name}</b> veut t’ajouter
+          </span>
+          <button
+            className="btn gold compact"
+            disabled={busy}
+            onClick={() => act("accept", { name })}
+          >
+            Accepter
+          </button>
+          <button
+            className="remove"
+            aria-label={"Refuser " + name}
+            disabled={busy}
+            onClick={() => act("refuse", { name })}
+          >
+            <X />
+          </button>
+        </div>
+      ))}
+      <form
+        className="addfriend"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (await act("add", { name: wanted })) setWanted("");
+        }}
+      >
+        <label className="label">
+          Ajouter un ami
+          <input
+            maxLength={16}
+            required
+            autoComplete="off"
+            value={wanted}
+            placeholder="Son pseudo"
+            onChange={(e) => setWanted(e.target.value)}
+          />
+        </label>
+        <button className="btn gold compact" disabled={busy} type="submit">
+          Ajouter
+        </button>
+      </form>
+      {me.friends.length + me.waiting.length > 0 ? (
+        <ul>
+          {me.friends.map((f) => (
+            <li key={f.name} className="friendrow">
+              <b>{f.name}</b>
+              <small>{f.bell ? "Reçoit les notifs" : "Sans notifs"}</small>
+              <button
+                className="remove"
+                aria-label={"Retirer " + f.name}
+                disabled={busy}
+                onClick={() => act("remove", { name: f.name })}
+              >
+                <X />
+              </button>
+            </li>
+          ))}
+          {me.waiting.map((name) => (
+            <li key={name} className="friendrow">
+              <b>{name}</b>
+              <small>Demande envoyée</small>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="note">
+          Ajoute un ami, attends qu’il accepte, puis invite-le depuis ton salon.
+        </p>
+      )}
+      {leaving ? (
+        <p className="note">
+          Ton pseudo et ta liste d’amis seront effacés.{" "}
+          <button className="link" disabled={busy} onClick={remove}>
+            Supprimer
+          </button>{" "}
+          <button className="link" onClick={() => setLeaving(false)}>
+            Garder
+          </button>
+        </p>
+      ) : (
+        <button className="link" onClick={() => setLeaving(true)}>
+          Supprimer mon pseudo
+        </button>
+      )}
+    </div>
+  );
+}
