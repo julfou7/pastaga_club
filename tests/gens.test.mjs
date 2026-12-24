@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { candou } from "../lib/candou.js";
+import { ciotat } from "../lib/ciotat.js";
 import { nuit, port } from "../lib/port.js";
 import { levelAt, steps } from "../lib/gens.js";
 import { unpack } from "../lib/pack.mjs";
@@ -14,7 +15,7 @@ const folder = new URL("../public/gens/", import.meta.url),
     return unpack(data.buffer.slice(data.byteOffset, data.byteOffset + data.length));
   },
   packs = { gens: open("gens"), marseille: open("marseille") },
-  sites = { candou, port };
+  sites = { candou, port, ciotat };
 
 test("Le public existe, avec l'attitude demandée, et reste hors du terrain", () => {
   for (const site of Object.values(sites)) {
