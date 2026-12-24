@@ -52,12 +52,21 @@ Effet d'un écart d'une demi-jauge et largeur du vert, en part de la jauge enti�
 
 ## Terrain et cochonnet
 
-- Le terrain mesure 4 × 15 m. On joue depuis un rond de 50 cm. Les distances de lancer se mesurent depuis le bord du rond.
+- Le terrain mesure 4 × 15 m. On joue depuis un [rond](#rond-de-lancer) de 50 cm. Les distances de lancer se mesurent depuis le bord du rond.
 - L'équipe qui ouvre lance le cochonnet, puis la première boule.
 - Le cochonnet s'arrête toujours **entre 6 et 10 m**, dans le terrain : la visée est limitée à cette zone. Il se lance sans jauge et sans erreur.
 - On vise ensuite n'importe où dans le terrain, à partir de 1,30 m du centre du rond.
 - À la mène suivante, on joue dans l'autre sens depuis l'endroit où était le cochonnet. Le rond est déplacé si besoin pour garder la place d'un lancer de 10 m. Si le cochonnet est sorti, on repart du rond de départ.
 - **Sortie (règlement FIPJP 2027, art. 9 et 19)** : une boule ou un cochonnet est nul dès que son point d'appui au sol passe la ligne, même s'il pouvait revenir. À cheval sur la ligne avec l'appui dedans, il reste bon. En l'air, il n'est pas encore sorti. [Texte du règlement](https://www.ffpjp06.fr/wp-content/uploads/2026/12/FIPJP-Reglement-officiel-du-jeu-de-petanque-version-2027-FR.pdf).
+
+### Rond de lancer
+
+- Sept ronds OBTUS (`lib/rings.mjs`), d'après les modèles du commerce : **pliants** à huit segments (tricolore, noir et jaune, rouge) et **rigides** (corail, jaune, rouge, vert). Tous font 50 cm à l'intérieur et 56,6 cm à l'extérieur : **le choix ne change rien aux lancers**. Tous sont libres dès le départ.
+- Le rond se choisit en préparant la partie, à la création d'un salon, en le rejoignant ou au vestiaire. L'appareil retient le dernier choisi. Sans choix, il est corail au Vieux-Port et jaune à la finale.
+- **Sur le même écran**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision et au défi du jour.
+- **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
+- Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
+- Au début de chaque mène, la caméra montre le rond pendant 1,3 s, puis revient à la vue de jeu. Dans la finale, ce plan suit le plan large. Au tir de précision, il n'apparaît qu'avant le premier tir. Viser ou lancer le termine tout de suite.
 
 ## Tours
 
@@ -640,3 +649,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | L'aide devient « Comment jouer » : six chapitres avec des dessins, sur l'accueil et dans le menu de la partie (#146). |
 | 2026-12-24 | La connexion Google est ouverte à tous les joueurs, dans « Amis » (#106). |
 | 2026-12-24 | Niveaux du joueur et sept séries de boules à débloquer, seulement visuelles. La marque des boules devient OBTUS (#128, #161). |
+| 2026-12-24 | Sept ronds de lancer OBTUS au choix, montrés au début de chaque mène. Aucun effet sur les lancers (#160). |

@@ -1337,6 +1337,33 @@ input.code:not([type="checkbox"]) {
 .match-options button:focus-visible {
   outline-offset: -5px;
 }
+.ringchoice {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.ringchoice button {
+  min-height: 44px;
+  padding: 2px;
+  display: grid;
+  place-items: center;
+  border: 2px solid transparent;
+  border-radius: 12px;
+}
+.ringchoice button[aria-pressed=true] {
+  border-color: var(--ink);
+  background: #ffda46;
+}
+.ringchoice svg {
+  width: 100%;
+  max-width: 44px;
+  fill: none;
+  stroke-width: 6;
+}
+.ringchoice .edge {
+  stroke: var(--ink);
+  stroke-width: 9;
+}
 .match-goal {
   display: grid;
   grid-template-columns: 1fr 2fr;

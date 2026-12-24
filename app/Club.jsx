@@ -62,6 +62,7 @@ import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
 import { FriendInvites, Friends, InviteCard, useFriends } from "./Friends";
+import { RingChoice } from "./Rings";
 import Board from "./Board";
 import HowTo from "./HowTo";
 import { Boule, Collection, Gain, PlayerChip, SeriesPick, useCollection } from "./Collection";
@@ -172,7 +173,7 @@ function KitChoice({ value, onChange, size = 3, holders = {}, team = 0, boules, 
     </div>
   );
 }
-function MatchOptions({ size, goal, map, onSize, onGoal, onMap }) {
+function MatchOptions({ size, goal, map, onSize, onGoal, onMap, children }) {
   return (
     <div className="match-settings">
       <section className="prep-section">
@@ -211,6 +212,7 @@ function MatchOptions({ size, goal, map, onSize, onGoal, onMap }) {
           </div>
         </div>
       </section>
+      {children}
     </div>
   );
 }
@@ -429,6 +431,8 @@ export default function Club() {
     [goal, setGoal] = useState(goals[0]),
     [level, setLevel] = useState(levelOf()),
     [user, setUser] = useState({ name: "", kit: 0 }),
+    // Throwing ring of this player. None chosen: the one of the map.
+    [rond, setRond] = useState(null),
     [code, setCode] = useState(""),
     [record, setRecord] = useState(0),
     // Attempt at the daily challenge kept on this device, maybe from another day.
@@ -495,6 +499,7 @@ export default function Club() {
     setMap(mapOf(prefs("map", "port")));
     setGoal(goalOf(prefs("goal")));
     setLevel(levelOf(prefs("level")));
+    setRond(prefs("rond", null));
     best.current = Number(prefs("tir", 0)) || 0;
     setRecord(best.current);
     setDefi(prefs("defi", null));
@@ -598,6 +603,16 @@ export default function Club() {
     save("level", id);
     if (local) commit({ ...room, game: { ...g, level: id } });
   }
+  // On one device, the ring goes to the first seat: it then serves every mène.
+  function chooseRing(id) {
+    setRond(id);
+    save("rond", id);
+    if (local)
+      commit({
+        ...room,
+        game: { ...g, players: g.players.map((p, i) => (i ? p : { ...p, rond: id })) },
+      });
+  }
   function localSetup(n) {
     setSize(n);
     const fresh = lobby(n, map, goal, level);
@@ -614,6 +629,7 @@ export default function Club() {
             ...(i === 0 && { level: collection.level }),
           },
     );
+    fresh.players[0].rond = rond ?? undefined;
     assignRoles(fresh);
     commit({ local: true, game: fresh, me: -1, version: 1 });
     setDialog(null);
@@ -640,7 +656,7 @@ export default function Club() {
   }
   function playTir() {
     const name = user.name.trim() || names[0];
-    commit({ local: true, game: dressed(startTir(name, map, record)), me: -1, version: 1 });
+    commit({ local: true, game: dressed({ ...startTir(name, map, record), rond }), me: -1, version: 1 });
     setDialog(null);
   }
   // The attempt is kept from the first look at the ground: leaving the game does not give another one.
@@ -651,7 +667,7 @@ export default function Club() {
   function playDefi() {
     // An attempt made in another tab counts too.
     const game =
-      attemptOf(prefs("defi", defi)) ?? startDefi(user.name.trim() || names[0], map);
+      attemptOf(prefs("defi", defi)) ?? { ...startDefi(user.name.trim() || names[0], map), rond };
     keepDefi(game);
     commit({ local: true, game: dressed(game), me: -1, version: 1, skip: game.last?.id });
     changeURL(null);
@@ -680,6 +696,7 @@ export default function Club() {
         map,
         goal,
         token,
+        rond: prefs("rond", null),
         ...who,
         ...collection.dress(),
         name: who.name?.trim() || names[Math.floor(Math.random() * 6)],
@@ -847,6 +864,7 @@ export default function Club() {
       bot: !!edit.bot,
       ...(!edit.bot && { boules: edit.boules ?? collection.set }),
       ...(!edit.bot && (!local || edit.i === 0) && { level: collection.level }),
+      rond: edit.rond,
     };
     if (local) {
       let game = structuredClone(g);
@@ -864,6 +882,7 @@ export default function Club() {
       setUser(u);
       save("user", u);
     }
+    if (!local && edit.rond) chooseRing(edit.rond);
     setDialog(null);
   }
   async function invite() {
@@ -1060,7 +1079,9 @@ export default function Club() {
                 onSize={localSetup}
                 onGoal={chooseGoal}
                 onMap={chooseMap}
-              />
+              >
+                <RingChoice value={g.players[0].rond} map={g.map} change={chooseRing} />
+              </MatchOptions>
             ) : (
               <div className="share">
                 <div>
@@ -1181,7 +1202,9 @@ export default function Club() {
                 onSize={setSize}
                 onGoal={chooseGoal}
                 onMap={chooseMap}
-              />
+              >
+                <RingChoice value={rond} map={map} change={chooseRing} />
+              </MatchOptions>
             ) : (
               <label className="label">
                 Code du salon
@@ -1226,6 +1249,7 @@ export default function Club() {
                 {dialog === "join" &&
                   "Si le rôle est déjà pris dans ton équipe, tu en reçois un libre."}
               </KitChoice>
+              {dialog === "join" && <RingChoice value={rond} map={map} change={chooseRing} />}
               <button className="btn gold" disabled={busy} type="submit">
                 {dialog === "create" ? "Créer le salon" : "Rejoindre la partie"}
               </button>
@@ -1264,6 +1288,13 @@ export default function Club() {
               {holders[edit.kit] &&
                 `${holders[edit.kit]} jouera ${titles[g.players[edit.i].kit].toLowerCase()}.`}
             </KitChoice>
+            {!local && (
+              <RingChoice
+                value={edit.rond}
+                map={g.map}
+                change={(rond) => setEdit({ ...edit, rond })}
+              />
+            )}
             <button className="btn gold" disabled={busy} type="submit">
               <Check />
               Valider
