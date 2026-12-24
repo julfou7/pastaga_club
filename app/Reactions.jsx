@@ -94,10 +94,18 @@ export function Talk({ players, chat, busy, react, say, sent, locked, more, hint
   const { log, resting, waiting } = chat,
     [text, setText] = useState(""),
     lines = useRef(),
+    form = useRef(),
     last = log.at(-1)?.key;
   useEffect(() => {
     if (lines.current) lines.current.scrollTop = lines.current.scrollHeight;
   }, [last]);
+  function send() {
+    if (waiting || !cleanLine(text) || !say(text)) return;
+    setText("");
+    // The keyboard goes back to the game.
+    form.current.elements.line.blur();
+    sent?.();
+  }
   return (
     <section className="talk" aria-label="Chat">
       {log.length ? (
@@ -137,18 +145,18 @@ export function Talk({ players, chat, busy, react, say, sent, locked, more, hint
         ))}
       </div>
       <form
+        ref={form}
         onSubmit={(e) => {
           e.preventDefault();
-          if (waiting || !cleanLine(text) || !say(text)) return;
-          setText("");
-          // The keyboard goes back to the game.
-          e.currentTarget.elements.line.blur();
-          sent?.();
+          send();
         }}
       >
         {more}
-        <input
+        {/* Not an input: over one, Chrome adds a bar of passwords and cards above the keyboard of a
+            phone, which it does not report and which hid the field. */}
+        <textarea
           name="line"
+          rows={1}
           disabled={locked}
           aria-label="Ton message"
           placeholder={hint}
@@ -156,7 +164,16 @@ export function Talk({ players, chat, busy, react, say, sent, locked, more, hint
           maxLength={lineMax}
           autoComplete="off"
           enterKeyHint="send"
-          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            send();
+          }}
+          onChange={(e) => {
+            // Some keyboards of phones only tell that a new line was typed.
+            if (e.nativeEvent.inputType === "insertLineBreak") send();
+            else setText(e.target.value.replace(/\s*\n\s*/g, " "));
+          }}
         />
         <button type="submit" aria-label="Envoyer" disabled={waiting || !cleanLine(text)}>
           <SendHorizontal size={19} />
@@ -166,7 +183,8 @@ export function Talk({ players, chat, busy, react, say, sent, locked, more, hint
   );
 }
 // Elsewhere, only the field stays in sight, always ready: at the very bottom of the screen, or at
-// the top of a phone held sideways. The latest lines and the reactions open around it.
+// the top of a phone held sideways. The latest lines open over it and the reactions under it, so that
+// whatever a phone adds above its keyboard covers the reactions, never what is being written.
 export function TalkBar({ me, chat, busy, ...rest }) {
   const [open, setOpen] = useState(false),
     box = useRef(),
