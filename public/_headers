@@ -4,3 +4,6 @@
 # The scenery of a map: its address changes with its content (`version` in lib/candou.js).
 /candou/*
   Cache-Control: public, max-age=31536000, immutable
+# The people around the court: same rule, `version` in lib/gens.js.
+/gens/*
+  Cache-Control: public, max-age=31536000, immutable

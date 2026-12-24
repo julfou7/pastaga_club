@@ -78,9 +78,25 @@ Le parc de Carmaux un jour de grand concours, l'après-midi, d'après des photos
 
 ![Les habitués et le reste du public en tribune, rendu de contrôle avec éclairage simplifié](tontons.jpg)
 
+### Les personnes du parc du Candou
+
+Le parc du Candou a son propre public, fabriqué dans Blender comme son décor. Les deux autres terrains gardent les silhouettes décrites plus bas, en attendant de passer au même système ([#251](https://github.com/devo-gangz/pastaga-club/issues/251)).
+
+- **Une base homme et une base femme**, de [MakeHuman](https://static.makehumancommunity.org/about/license.html) (CC0, usage commercial permis). Une personne est une recette de quelques lignes dans `art/public/gens.py` : âge, corpulence, taille, visage, peau, cheveux, barbe, chapeau, lunettes, tenue, couleurs, objet et attitude. Mode d'emploi : `art/public/README.md`.
+- **Ce sont des personnes inventées.** Ne reproduis jamais un visage pris sur une photo.
+- Vingt personnes de 7 à 80 ans. Les vêtements sont coupés sur le corps, puis tombent par simulation de tissu. Chaque visage a ses propres traits, et ses deux moitiés diffèrent un peu.
+- **Le détail vient d'un modèle complet**, peint sur un modèle léger : une image pour les couleurs, une autre (`relief.webp`) pour l'orientation des plis, des coutures et de la peau, que la lumière suit.
+- `people` (`lib/candou.js`) dit qui se tient où. En tribune et derrière les barrières du pavillon, les mêmes reviennent dans une autre attitude et d'autres couleurs (`dye`).
+- La lumière (`air`) reprend le soleil du décor : les taches de soleil passent sur les gens comme sur le sol, un liseré clair suit leur contour à contre-jour, et la peau laisse passer un peu de rouge au bord de l'ombre.
+- **Leur ombre est la vraie**, dessinée une fois par image depuis le soleil (`shades`, `lib/gens.js`). Elle n'assombrit que les taches de soleil, nette aux pieds et floue à la tête. Derrière les barrières, il n'y en a pas : elle ne se verrait pas.
+- Trois niveaux de détail selon la distance : environ 7 000 triangles à moins de 9,50 m, 2 100 jusqu'à 16 m, 650 au-delà. L'image des couleurs est plus petite sur téléphone.
+- Ils respirent, bougent un peu et suivent la boule du regard, avec les mêmes réactions que les silhouettes ci-dessous (`gesture`) : applaudir, lever les bras, porter la main à la tempe, boire, lever son verre. Une main prise par une boule, un téléphone ou une canne ne fait rien d'autre.
+- Des rayons de soleil et une brume légère (`dust`, `lib/candou.js`) passent sous les feuilles, loin du joueur. Ils ne s'affichent pas dans la vue du dessus.
+- Quand les fichiers de `public/gens` changent, change `version` dans `lib/gens.js`.
+
 ### Silhouettes et gestes
 
-Tous les terrains utilisent les mêmes personnages. Au Vieux-Port, douze habitués se partagent les bancs, les abords des parasols et le fond de piste. En finale, les tontons en sabots et en marinière se mêlent au reste du public. La distribution reste stable quand la caméra change ou qu’un joueur se reconnecte.
+Le Vieux-Port et la finale utilisent les mêmes personnages. Au Vieux-Port, douze habitués se partagent les bancs, les abords des parasols et le fond de piste. En finale, les tontons en sabots et en marinière se mêlent au reste du public. La distribution reste stable quand la caméra change ou qu’un joueur se reconnecte.
 
 - Les tailles, les carrures et les tenues varient. Deux voisins proches ont des visages différents. La majorité des spectateurs gardent les mains libres. Certains tiennent une bière, une bouteille d’eau ou un sandwich.
 - Au repos, ils respirent, se penchent, discutent, boivent ou mangent. Pendant le lancer, les regards suivent la boule et les bustes se penchent vers la piste. Un carreau déclenche des applaudissements, des bras levés et des verres levés. Un point suscite une réaction plus discrète. Un raté fait baisser la tête ou porter la main à la tempe.
