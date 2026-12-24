@@ -837,6 +837,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, chacun voit 
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
 | Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
 | Caméras des grandes finales, ralenti du carreau, vue du dessus | `lib/cameras.mjs` |
+| Public du Candou et du Vieux-Port, tenues de chaque lieu | Affichage dans `lib/gens.js`, places dans `lib/candou.js` et `lib/port.js`, scripts Blender dans `art/public` |
 | Décor de la finale, tribunes, marques parodiques | `lib/arena.js`, public dans `lib/crowd.js` |
 | Sol : tirage, vitesse, pente, cailloux, description | `lib/ground.mjs`, valeurs de référence dans `tuning.ground` (`lib/physics.mjs`), différences d'un terrain dans `ground` (`lib/maps.mjs`) |
 | Trous des boules : seuil, taille et profondeur | `lib/holes.mjs`, dessin dans `holePaint` (`lib/court.js`) |
@@ -965,3 +966,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | La portée devient un pari : force dans le vert, l'effet rétro arrête la boule près de sa chute ; trop forte, elle rebondit et file. Les cailloux dévient vraiment une boule qui roule. Au Vieux-Port, ils se regroupent en zones à lire avant de choisir (#244). |
 | 2026-12-24 | Nouveau terrain : le parc du Candou, à Carmaux. Sol fin et rapide, peu de cailloux. Le décor se retourne avec les équipes : une mène face au pavillon, la suivante face aux arcades (#154). |
 | 2026-12-24 | Le Vieux-Port devient le lieu de la grande finale : nouveau décor, tribunes pleines, caméras et score façon télé, ambiance du public. Il se joue aussi la nuit, sous les projecteurs. Le sol et les réglages ne changent pas (#249). |
+| 2026-12-24 | Le public réaliste du Candou remplit aussi les tribunes du Vieux-Port, de jour et la nuit : les mêmes personnes, en habits d'été marseillais. Rien ne change dans le jeu (#251). |
