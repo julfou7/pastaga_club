@@ -426,6 +426,16 @@ L'écart de jauge est une part de la demi-jauge.
 - Si plus personne n'est présent dans le salon, la partie se fige et reprend au premier retour.
 - Tous les joueurs d'un salon voient les mêmes positions et le même score : c'est le serveur qui simule.
 
+### Amis et invitations
+
+- **Un pseudo, facultatif.** On joue toujours sans. Pour avoir des amis, on choisit un pseudo de 2 à 16 caractères, sans e-mail ni mot de passe. Les accents, les majuscules, les espaces et la ponctuation ne comptent pas : « Théo » et « T-H-E-O » sont le même pseudo, et il n'appartient qu'à un joueur.
+- **Lié à l'appareil.** Il est perdu si le joueur change d'appareil ou efface les données du navigateur. Un pseudo inutilisé depuis un an redevient libre. Le joueur peut supprimer le sien, avec sa liste d'amis.
+- **Amis d'un commun accord.** On ajoute un ami avec son pseudo ou son lien. Il accepte ou refuse, sans que le refus soit annoncé. Une demande ne déclenche aucune notification : un point jaune sur « Amis » la signale. 50 amis au plus.
+- **Inviter** : dans un salon où il reste une place, avant la partie, toucher un ami lui envoie une notification, au plus une par minute. Seul un joueur assis dans le salon peut inviter, et seulement un ami qui a accepté.
+- **Répondre** : toucher la notification installe le joueur dans le salon, avec son pseudo et son dernier rôle. S'il joue déjà, le jeu demande avant de quitter sa partie.
+- L'invitation s'affiche aussi à l'accueil pendant 30 minutes, tant que la partie n'a pas commencé. Un ami sans notifications la voit donc en ouvrant le jeu.
+- **iPhone et iPad** : les notifications ne marchent que dans le jeu installé sur l'écran d'accueil (iOS 16.4 ou plus). Le jeu l'explique et ne propose le pseudo qu'une fois installé, car Safari et le jeu installé ne partagent pas leurs données.
+
 ## Reconnaître son équipe
 
 - Les Cigales sont en **bleu**, Les Fadas en **orange**. Le score, le bandeau du tour, le bouton de lancer et l'anneau des boules au sol prennent la couleur de l'équipe. Le jaune, le crème et le blanc n'appartiennent à personne.
@@ -473,6 +483,7 @@ L'écart de jauge est une part de la demi-jauge.
 | Aspect des boules | `skin` dans `lib/court.js` |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
 | Temps de tour, salons | `lib/service.mjs` |
+| Pseudos, amis, durée d'une invitation | `lib/friends.mjs`, écran dans `app/Friends.jsx` |
 | Aide affichée dans le jeu | `Instructions` dans `app/Club.jsx` |
 
 Tout changement de règle ou de physique s'accompagne d'un test dans `tests/`.
@@ -530,3 +541,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Nouveau commentateur, Dédé la Mesure, seul au micro : près de 850 répliques, tous les scores annoncés, vannes selon le joueur et son prénom, tension en fin de partie, gags à épisodes, indices, phrases propres à chaque mode (#98). |
 | 2026-12-24 | Cigales du Vieux-Port un peu moins fortes, au repos comme pendant un lancer (#130). |
 | 2026-12-24 | À un contre un, le commentateur ne dit plus « ils » et ne nomme plus d'équipe (#136). |
+| 2026-12-24 | Pseudo facultatif, liste d'amis et invitation par notification, qui installe l'ami dans le salon (#133). |

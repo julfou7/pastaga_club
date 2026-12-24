@@ -1,0 +1,232 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { inviteLife, nameOf, serveFriends, slugOf } from "../lib/friends.mjs";
+import { serve } from "../lib/service.mjs";
+import { decode, encode } from "../lib/push.mjs";
+import { database } from "./helpers.mjs";
+
+const ana = "a".repeat(64), ben = "b".repeat(64), eve = "e".repeat(64);
+const seat = "1".repeat(32), other = "2".repeat(32);
+const post = (token, op) =>
+  new Request("http://localhost/api", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token, ...op }),
+  });
+async function browser(id = "ben") {
+  const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const p256dh = encode(new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey)));
+  return { endpoint: "https://fcm.googleapis.com/fcm/send/" + id, keys: { p256dh, auth: encode(new Uint8Array(16)) } };
+}
+// Ana and Ben have a nickname. The push services are replaced by a list.
+async function club(t) {
+  t.mock.timers.enable({ apis: ["Date"], now: 1_800_000_000_000 });
+  const db = database(), rung = [];
+  let status = 201;
+  const send = async (url, init) => {
+    rung.push({ url, ...init });
+    return new Response(null, { status });
+  };
+  const call = async (token, action, op) => {
+    const res = await serveFriends(post(token, { action, ...op }), db, { contact: "https://club.test", send });
+    return { status: res.status, ...(await res.json()) };
+  };
+  const room = async (token, op) => (await serve(post(token, op), db)).json();
+  await call(ana, "create", { name: "Ana" });
+  await call(ben, "create", { name: "Ben" });
+  const befriend = async () => {
+    await call(ana, "add", { name: "Ben" });
+    await call(ben, "accept", { name: "Ana" });
+  };
+  return { db, call, room, rung, befriend, answer: (s) => { status = s; } };
+}
+
+test("Un pseudo ne se prend pas deux fois, même écrit autrement", async (t) => {
+  const { call } = await club(t);
+  for (const name of ["Ana", "ana", "ÁNA", "A-n a", " Ana. "]) {
+    const res = await call(eve, "create", { name });
+    assert.equal(res.status, 409, name);
+  }
+  assert.equal(slugOf("Théo"), slugOf("T-H-E-O"));
+  for (const bad of ["", "A", "!!", "a".repeat(17), "Аna", "An\u200bna", null, 12])
+    assert.equal(nameOf(bad), null, JSON.stringify(bad));
+  assert.equal(nameOf("  L’Éric   2 "), "L’Éric 2");
+});
+
+test("Le secret d’un appareil n’est pas gardé en clair", async (t) => {
+  const { db, call } = await club(t);
+  const row = await db.prepare("SELECT * FROM players WHERE slug=?").bind("ana").first();
+  assert.ok(!JSON.stringify(row).includes(ana));
+  assert.equal((await call(eve, "list")).status, 404);
+  assert.equal((await call("court", "list")).status, 400);
+});
+
+test("Un pseudo abandonné depuis un an redevient libre", async (t) => {
+  const { call, befriend } = await club(t);
+  await befriend();
+  t.mock.timers.tick(200 * 24 * 3600000);
+  assert.equal((await call(eve, "create", { name: "Ben" })).status, 409);
+  await call(ana, "list");
+  t.mock.timers.tick(200 * 24 * 3600000);
+  assert.equal((await call(eve, "create", { name: "Ana" })).status, 409);
+  assert.equal((await call(eve, "create", { name: "Ben" })).status, 200);
+  assert.deepEqual((await call(ana, "list")).friends, []);
+});
+
+test("Une amitié demande l’accord des deux", async (t) => {
+  const { call } = await club(t);
+  assert.deepEqual((await call(ana, "add", { name: "ben" })).waiting, ["Ben"]);
+  const asked = await call(ben, "list");
+  assert.deepEqual([asked.requests, asked.friends], [["Ana"], []]);
+  // Accepting one's own request does nothing.
+  assert.deepEqual((await call(ana, "accept", { name: "Ben" })).friends, []);
+  assert.deepEqual((await call(ben, "accept", { name: "Ana" })).friends, [{ name: "Ana", bell: false }]);
+  assert.deepEqual((await call(ana, "list")).friends, [{ name: "Ben", bell: false }]);
+  await call(ben, "remove", { name: "Ana" });
+  assert.deepEqual((await call(ana, "list")).friends, []);
+});
+
+test("Un refus tient, sans être annoncé, et celui qui a refusé peut changer d’avis", async (t) => {
+  const { call } = await club(t);
+  await call(ana, "add", { name: "Ben" });
+  await call(ben, "refuse", { name: "Ana" });
+  assert.deepEqual((await call(ana, "list")).waiting, ["Ben"]);
+  await call(ana, "remove", { name: "Ben" });
+  await call(ana, "add", { name: "Ben" });
+  assert.deepEqual((await call(ben, "list")).requests, []);
+  assert.deepEqual((await call(ben, "add", { name: "Ana" })).friends, [{ name: "Ana", bell: false }]);
+});
+
+test("Se demander l’un l’autre suffit pour être amis", async (t) => {
+  const { call } = await club(t);
+  await call(ana, "add", { name: "Ben" });
+  assert.equal((await call(ben, "add", { name: "Ana" })).friends.length, 1);
+});
+
+test("Seul un ami installé dans un salon ouvert peut sonner", async (t) => {
+  const { call, room, rung } = await club(t);
+  await call(ben, "bell", { subscription: await browser() });
+  const { code } = await room(seat, { action: "create", size: 1, name: "Ana" });
+  const ask = (op) => call(ana, "invite", { name: "Ben", code, seat, ...op });
+  assert.equal((await ask()).status, 403);
+  await call(ana, "add", { name: "Ben" });
+  assert.equal((await ask()).status, 403, "demande pas encore acceptée");
+  await call(ben, "accept", { name: "Ana" });
+  assert.equal((await ask({ seat: other })).status, 403);
+  assert.equal((await ask({ code: "ZZZZZZ" })).status, 403);
+  assert.equal(rung.length, 0);
+  assert.equal((await ask()).status, 200);
+  assert.equal(rung.length, 1);
+  assert.equal((await ask()).status, 429, "une par minute");
+  t.mock.timers.tick(61000);
+  assert.equal((await ask()).status, 200);
+  t.mock.timers.tick(61000);
+  await room(other, { action: "join", code, name: "Ben" });
+  assert.equal((await ask()).status, 400, "salon complet");
+  assert.equal(rung.length, 2);
+});
+
+test("La notification est signée, chiffrée et limitée dans le temps", async (t) => {
+  const { call, room, rung, befriend } = await club(t);
+  await befriend();
+  await call(ben, "bell", { subscription: await browser() });
+  const { code } = await room(seat, { action: "create", size: 2, name: "Ana" });
+  const sent = await call(ana, "invite", { name: "Ben", code, seat });
+  assert.match(sent.notice, /Notification envoyée à Ben/);
+  const [{ url, headers, body }] = rung;
+  assert.equal(url, "https://fcm.googleapis.com/fcm/send/ben");
+  assert.equal(headers.TTL, String(inviteLife / 1000));
+  assert.ok(!Buffer.from(body).includes(code));
+  const [, head, claims, mark, key] = headers.Authorization.match(/^vapid t=(.+)\.(.+)\.(.+), k=(.+)$/);
+  assert.equal(key, sent.key);
+  const said = JSON.parse(Buffer.from(claims, "base64url"));
+  assert.equal(said.aud, "https://fcm.googleapis.com");
+  assert.equal(said.sub, "https://club.test");
+  assert.ok(said.exp - Date.now() / 1000 <= 24 * 3600);
+  const open = await crypto.subtle.importKey("raw", decode(key), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+  assert.ok(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, open, decode(mark), new TextEncoder().encode(head + "." + claims)));
+});
+
+test("Sans notifs, l’invitation attend dans le jeu", async (t) => {
+  const { call, room, rung, befriend } = await club(t);
+  await befriend();
+  const { code } = await room(seat, { action: "create", size: 2, map: "finale", name: "Ana" });
+  assert.match((await call(ana, "invite", { name: "Ben", code, seat })).notice, /ouverture du jeu/);
+  assert.equal(rung.length, 0);
+  const expected = [{ name: "Ana", code, game: "Doublette · La finale" }];
+  assert.deepEqual((await call(ben, "list")).invites, expected);
+  assert.deepEqual((await call(ben, "seen", { code })).invites, []);
+  t.mock.timers.tick(61000);
+  await call(ana, "invite", { name: "Ben", code, seat });
+  assert.deepEqual((await call(ben, "list")).invites, expected);
+  const { version } = await room(seat, { action: "poll", code });
+  await room(seat, { action: "start", fill: true, code, version });
+  assert.deepEqual((await call(ben, "list")).invites, [], "partie commencée");
+});
+
+test("Une invitation oubliée disparaît", async (t) => {
+  const { call, room, befriend } = await club(t);
+  await befriend();
+  const { code } = await room(seat, { action: "create", size: 2, name: "Ana" });
+  await call(ana, "invite", { name: "Ben", code, seat });
+  t.mock.timers.tick(inviteLife);
+  assert.deepEqual((await call(ben, "list")).invites, []);
+});
+
+test("Un navigateur désabonné ne sonne plus, une panne ne le désabonne pas", async (t) => {
+  const { call, room, befriend, answer } = await club(t);
+  await befriend();
+  await call(ben, "bell", { subscription: await browser() });
+  const { code } = await room(seat, { action: "create", size: 2, name: "Ana" });
+  answer(500);
+  assert.match((await call(ana, "invite", { name: "Ben", code, seat })).notice, /pas partie/);
+  assert.equal((await call(ben, "list")).bell, true);
+  t.mock.timers.tick(61000);
+  answer(410);
+  await call(ana, "invite", { name: "Ben", code, seat });
+  assert.equal((await call(ben, "list")).bell, false);
+});
+
+test("Un navigateur ne sonne que pour un pseudo", async (t) => {
+  const { call } = await club(t);
+  const subscription = await browser();
+  await call(ana, "bell", { subscription });
+  await call(ben, "bell", { subscription });
+  assert.equal((await call(ana, "list")).bell, false);
+  assert.equal((await call(ben, "list")).bell, true);
+  assert.equal((await call(ben, "bell")).bell, false);
+});
+
+test("Le jeu n’appelle que les vrais services de notification", async (t) => {
+  const { call } = await club(t);
+  const good = await browser();
+  for (const endpoint of [
+    "https://exemple.fr/push",
+    "http://fcm.googleapis.com/a",
+    "https://fcm.googleapis.com.exemple.fr/a",
+    "https://exemple.fr#.push.apple.com/a",
+    "https://exemple.fr\\.push.apple.com/a",
+    "https://fcm.googleapis.com@exemple.fr/a",
+    "https://fcm.googleapis.com:8443/a",
+    "https://fauxpush.apple.com.fr/a",
+    "https://127.0.0.1/a",
+  ])
+    assert.equal((await call(ben, "bell", { subscription: { ...good, endpoint } })).status, 400, endpoint);
+  for (const endpoint of [
+    "https://web.push.apple.com/abc",
+    "https://updates.push.services.mozilla.com/wpush/v2/abc",
+    "https://db5p.notify.windows.com/w/?token=abc",
+  ])
+    assert.equal((await call(ben, "bell", { subscription: { ...good, endpoint } })).status, 200, endpoint);
+  assert.equal((await call(ben, "bell", { subscription: { ...good, keys: { p256dh: "a", auth: "b" } } })).status, 400);
+});
+
+test("Supprimer son pseudo efface tout et le libère", async (t) => {
+  const { call, befriend } = await club(t);
+  await befriend();
+  assert.equal((await call(ben, "delete")).left, true);
+  assert.deepEqual((await call(ana, "list")).friends, []);
+  assert.equal((await call(ben, "list")).status, 404);
+  const fresh = await call(eve, "create", { name: "Ben" });
+  assert.deepEqual([fresh.status, fresh.friends], [200, []]);
+});
