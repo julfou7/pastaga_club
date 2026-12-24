@@ -5,7 +5,7 @@ import {
   automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam,
   levels, levelOf, levelName, defaultAim, scoreShown
 } from "../lib/game.mjs";
-import { dist, gap, simulate, sweetSpot, shotWindow, contactOf, pointWindow, guideShare, landing, tuning, isShot } from "../lib/physics.mjs";
+import { dist, gap, simulate, sweetSpot, shotWindow, contactOf, pointWindow, guideShare, landing, sweepOf, tuning, isShot } from "../lib/physics.mjs";
 
 function match(size = 2, goal) {
   const g = lobby(size, "port", goal);
@@ -296,13 +296,16 @@ const slices = [-1.383, -0.765, -0.349, 0, 0.349, 0.765, 1.383];
 const but = { id: 0, k: 3, player: 1, x: 0, z: 8 };
 const adverse = (id, x, z) => ({ id, k: 1, player: 1, x, z });
 // Share of throws after which the thrown boule is the closest to the jack.
-function taken(k, style, others, aims) {
-  const step = (2 * 35) / tuning.point.sweep;
+// `roll`: errors of the player on the length of the roll, as shares of it.
+function taken(k, style, others, aims, roll = [0]) {
+  const step = (2 * 35) / sweepOf(style);
   // `aims`: where the player wants the boule to stop.
   return Math.max(...aims.map(([toX, toZ]) => {
-    const { x, z } = landing(k, style, { x: toX, z: toZ });
+    const spot = landing(k, style, { x: toX, z: toZ }),
+      far = Math.hypot(toX, toZ) / dist(spot) - 1;
     let won = 0;
-    for (const a of slices) for (const b of slices) {
+    for (const off of roll) for (const a of slices) for (const b of slices) {
+      const x = spot.x * (1 + off * far), z = spot.z * (1 + off * far);
       const { end } = simulate({
         k, actor: 0, id: 9, before: [but, ...others], origin: { x: 0, z: 1 },
         aim: { x, z, style, line: a * step, error: sweetSpot(k, style, Math.hypot(x, z)) + b * step },
@@ -311,7 +314,7 @@ function taken(k, style, others, aims) {
       const mine = end.find((p) => p.id === 9);
       if (mine && end.every((p) => p.k === 3 || p.id === 9 || to(p) > to(mine))) won++;
     }
-    return won / slices.length ** 2;
+    return won / slices.length ** 2 / roll.length;
   }));
 }
 const around = [-0.12, 0, 0.12].flatMap((x) => [7.85, 8, 8.2].map((z) => [x, z]));
@@ -323,6 +326,34 @@ test("Passage libre : mieux vaut pointer. Boules devant : mieux vaut porter", ()
     assert.ok(taken(k, 0, [beside], around) > taken(k, 1, [beside], around));
     assert.ok(taken(k, 1, wall, around) > taken(k, 0, wall, around));
   }
+});
+
+test("Passage libre : la portée ne domine pas, même pour qui juge mal la roulade", () => {
+  const beside = adverse(1, 0.16, 8.16),
+    roll = [-0.07, 0, 0.07];
+  for (const k of [0, 1, 2])
+    assert.ok(taken(k, 0, [beside], around, roll) > taken(k, 1, [beside], around, roll) - 0.02);
+});
+
+test("L'aiguille de la portée est aussi rapide que celle du tir au fer, celle de « Pointer » plus lente", () => {
+  assert.equal(sweepOf(1), sweepOf(2));
+  assert.ok(sweepOf(0) > 1.2 * sweepOf(1));
+});
+
+test("Les ordis ratent plus la portée que « Pointer », dans le rapport des aiguilles", () => {
+  const missed = (wall) => {
+    const g = lobby(2);
+    g.players = g.players.map((_, i) => bot(i));
+    start(g, 0);
+    g.phase = "play";
+    g.call = false;
+    g.origin = { x: 0, z: 1 };
+    g.balls = [but, ...(wall ? [adverse(1, 0, 7.2)] : [])];
+    // The highest draw: every error at its largest, and the ground read well.
+    let n = 0;
+    return automatic(g, () => (n++ ? 0.999999 : 0)).line;
+  };
+  assert.ok(Math.abs(missed(true) / missed(false) - sweepOf(0) / sweepOf(1)) < 1e-3);
 });
 
 test("Reprendre le point en pointant est dur près du but et facile loin du but", () => {
