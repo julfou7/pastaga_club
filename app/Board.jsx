@@ -168,10 +168,13 @@ function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy
           </div>
         );
       })}
-      <div className="goal">
-        <span>Premier à {goalOf(g.goal)}</span>
-        <span>Mène {g.round}</span>
-      </div>
+      {/* Then it leaves its place to the scenery. */}
+      {!jack(g) && (
+        <div className="goal">
+          <span>Premier à {goalOf(g.goal)}</span>
+          <span>Mène {g.round}</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -1047,6 +1050,12 @@ export default function Board({
   // On a phone, what is said about a throw takes the place of the line under the ground, or of the
   // labels over the commands. Elsewhere, of the banner of the turn.
   const said = shout && !stopped && !moved && shout,
+    // Over the commands of a boule, only its name: the ring stays in sight for the next throw.
+    brief = said && (
+      <div key={said.id} className={"said t" + said.team} style={{ "--lasts": said.lasts + "ms" }}>
+        <b>{said.text[0]}</b>
+      </div>
+    ),
     notice = small && said && (
       <div key={said.id} className={"said t" + said.team} style={{ "--lasts": said.lasts + "ms" }}>
         <b>{said.text[0]}</b>
@@ -1054,6 +1063,34 @@ export default function Board({
       </div>
     );
   useKnock(reactions.log, me, !talks || !!charging);
+  // On a phone, the call of the team shares the line of the two throws: one line less over the ground.
+  const gathered = small && !tir,
+    choice = charging === "line" ? (
+      <div className="call">
+        <button type="button" className="cancel" onClick={cancel}>
+          Annuler
+          <small>changer de lancer</small>
+        </button>
+      </div>
+    ) : target && !tir && (
+      <div className="call" role="group" aria-label="On pointe ou on tire ?">
+        {[false, true].map((shoot) => (
+          <button
+            key={String(shoot)}
+            type="button"
+            disabled={!may || !!charging}
+            aria-pressed={shooting === shoot}
+            className={shooting === shoot ? "chosen" : ""}
+            onClick={() => shooting !== shoot && setType(shoot ? 2 : 0)}
+          >
+            {shoot ? "On tire" : "On pointe"}
+            {g.size > 1 && (
+              <small>{g.players[caller(g, shoot)].name}</small>
+            )}
+          </button>
+        ))}
+      </div>
+    );
   const statsTool = (
       <button className="round" aria-label="Stats en direct" disabled={!active || !!charging} onClick={() => setPanel("stats")}>
         <ChartNoAxesColumn />
@@ -1075,7 +1112,7 @@ export default function Board({
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
     <div
-      className={"board" + (finale ? " finale" : g.map === "candou" ? " candou" : "") + (compact ? " compact" : "") + (compact && !duel ? " squad" : "")}
+      className={"board" + (finale ? " finale" : g.map === "candou" ? " candou" : "") + (compact ? " compact" : "") + (compact && !duel ? " squad" : "") + (compact && !jack(g) ? " starts" : "")}
       style={{ "--listed": listed, "--foot": foot + "px" }}
     >
       <div ref={back} className="vista"></div>
@@ -1322,7 +1359,7 @@ export default function Board({
       </div>
       {canPlay && !kept && (
         <div className={"controls t" + (turn % 2) + " " + (stage === "jack" ? "jack" : "")}>
-          {notice || <div className="aimer">
+          {(small && stage === "play" ? brief : notice) || <div className="aimer">
             {(hint || aiming.idle) && !charging && !launching && (
               <span className="tips">
                 <Hand size={17} />
@@ -1345,33 +1382,7 @@ export default function Board({
               </span>
             )}
           </div>}
-          {charging === "line" && (
-            <div className="call">
-              <button type="button" className="cancel" onClick={cancel}>
-                Annuler
-                <small>changer de lancer</small>
-              </button>
-            </div>
-          )}
-          {target && !tir && charging !== "line" && (
-            <div className="call" role="group" aria-label="On pointe ou on tire ?">
-              {[false, true].map((shoot) => (
-                <button
-                  key={String(shoot)}
-                  type="button"
-                  disabled={!may || !!charging}
-                  aria-pressed={shooting === shoot}
-                  className={shooting === shoot ? "chosen" : ""}
-                  onClick={() => shooting !== shoot && setType(shoot ? 2 : 0)}
-                >
-                  {shoot ? "On tire" : "On pointe"}
-                  {g.size > 1 && (
-                    <small>{g.players[caller(g, shoot)].name}</small>
-                  )}
-                </button>
-              ))}
-            </div>
-          )}
+          {!gathered && choice}
           {launching ? (
             // Only a reminder: the gesture starts anywhere, even here.
             charging !== "pull" && (
@@ -1390,6 +1401,7 @@ export default function Board({
           ) : (
             <div className={"console" + (tir ? " single" : "")}>
               {!tir && <div className="styles">
+                {gathered && choice}
                 {(shooting ? [2, 3] : [0, 1]).map((i) => [types[i], i]).map(([s, i]) => (
                   <button
                     disabled={charging}

@@ -47,6 +47,7 @@ La map « La finale » se regarde comme une finale filmée pour la télévision.
 ## Décor
 
 - Au Vieux-Port, l'ombre des arbres bouge comme sous une brise légère : les branches de 6 cm au plus, les feuilles de 1 cm. Elle est immobile avec la loupe et si l'appareil demande de réduire les animations. La finale se joue de nuit, sans ombre d'arbre.
+- Les arbres du Vieux-Port ont de vrais bouquets de feuilles (`leaves`, `lib/port.js`), avec l'image du parc du Candou : ils se voient maintenant pendant qu'on joue.
 - La finale : la partie est **la finale du Vieux-Port**, de nuit. Le port reste au fond, éteint.
 - Le terrain est la seule zone très claire : les boules, les anneaux et la visée doivent s'y lire aussi bien que de jour.
 - Tribune de 5 rangs à droite, de 3 rangs à gauche, et de 5 rangs au fond : c'est celle qu'un téléphone montre pendant qu'on joue. Les places sont dans `seats` (`lib/arena.js`).
@@ -100,13 +101,14 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Quand on
 | --- | --- |
 | Début de mène | Plan large de l'arène, ou du parc du Candou, 1,5 s. Viser ou appuyer le termine tout de suite |
 | Juste après | [Rond de lancer](GAMEPLAY.md#rond-de-lancer) à nos pieds, 1,3 s. Au Vieux-Port, c'est le premier plan de la mène, puis la caméra remonte. Même règle pour le terminer |
-| Lancer du cochonnet | Vue reculée, le rond en bas et le terrain jusqu'à 12 m. Le décor situé au-delà des tribunes, derrière le lanceur, est effacé, sauf le sol. Les tribunes et leur public restent entiers |
-| On joue | À 2,3 m du sol derrière le rond, du rond au cochonnet, avec la loupe sur les boules. C'est la seule vue où l'on vise |
+| Lancer du cochonnet | Vue reculée, à 4,6 m du sol, le rond en bas et le terrain jusqu'à 12 m. Le décor situé au-delà des tribunes, derrière le lanceur, est effacé, sauf le sol. Les tribunes et leur public restent entiers |
+| On joue | À 2,3 m du sol derrière le rond, du rond au cochonnet, avec la loupe sur les boules. Le décor occupe le haut de l'écran, environ un tiers sur téléphone droit ([cadrage](GAMEPLAY.md#voir-qui-a-le-point)). C'est la seule vue où l'on vise |
 | Un autre joue | [Vue du dessus](GAMEPLAY.md#quand-un-autre-joue), sur toutes les maps, pendant son lancer aussi. Choix de Julian (24 décembre 2026), à la place du contrechamp |
 | Notre boule pointée | Vue du rond, puis gros plan sur le cochonnet : quand la boule arrive à 2,20 m de lui en « Pointer », juste avant qu'elle touche le sol en portée. Une boule restée plus loin garde la vue du rond |
 | Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact, qui se relève pour suivre la boule chassée |
 | Fin de mène | Vue plongeante sur les boules, au-dessus du bandeau |
 
+- **Le décor doit se voir pendant la partie, pas seulement au plan large** (Julian, 24 décembre 2026). Les vues qui suivent un lancer visent donc plus haut que les boules, avec un angle de 58° : gros plan à 1,80 m du sol (1,60 m sur ordinateur) en finale, caméra à 1,45 m et 2,85 m derrière le cochonnet au Vieux-Port et au Candou (`followView`). Les boules restent dans la moitié basse, au-dessus du message.
 - Sur le même écran, la vue du dessus ne sert que pour les ordis : entre personnes, la vue reste celle du rond.
 - La vue du dessus est la seule qui glisse : elle s'ouvre et se resserre avec la boule. Y entrer ou en sortir est une coupe franche.
 - Quand un autre ouvre la mène, le plan large de la finale laisse place à la vue du dessus, sans le plan du rond.
