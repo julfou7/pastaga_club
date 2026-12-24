@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bounds, simulate } from "../lib/physics.mjs";
+import { bounds, landing, simulate } from "../lib/physics.mjs";
 import { durationFor } from "../lib/game.mjs";
 import { outer } from "../lib/rings.mjs";
 import {
@@ -52,6 +52,21 @@ test("Chaque caméra garde le cochonnet à l’image, sur ordinateur et sur tél
       };
       for (const [name, cam] of Object.entries(views))
         assert.ok(inside(seen(cam, jack, aspect)), `${name} ${narrow} ${JSON.stringify(jack)}`);
+    }
+});
+
+test("En « Pointer », on voit le cochonnet, l’endroit où tomber et un peu de sol avant", () => {
+  for (const [narrow, aspect] of [[false, 16 / 9], [true, 390 / 844]])
+    for (const { b, jack } of spots) {
+      if (Math.abs(jack.x) > 2.2) continue;
+      const cam = playView(jack, narrow, true);
+      assert.ok(inside(seen(cam, jack, aspect)));
+      for (const k of [0, 1, 2]) {
+        const spot = landing(k, 0, jack),
+          at = seen(cam, { x: spot.x, z: spot.z - 0.3 }, aspect);
+        // Above the buttons.
+        assert.ok(inside(at) && at.y > -0.48, `${narrow} ${k} ${JSON.stringify([jack, at])}`);
+      }
     }
 });
 

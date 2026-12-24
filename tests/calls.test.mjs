@@ -60,7 +60,7 @@ test("Règle 2027 : boule nulle dès que son appui passe la ligne", () => {
   // Rolls straight along the side line, `inside` metres from it.
   const along = (inside) => simulate({
     actor: 0, k: 1, id: 1, before: [], origin: { ...origin, x: 2 - inside },
-    aim: { x: 0, z: 8, style: 0, error: 0 },
+    aim: { x: 0, z: 4, style: 0, error: 0 },
   });
   assert.ok(right > r);
   assert.equal(along(r / 2).out, false);
