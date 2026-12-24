@@ -181,7 +181,8 @@ test("Sur chaque terrain, les plans larges montrent le cochonnet, du début à l
         for (let id = 1; id < 30; id++)
           for (const push of [0, 1])
             for (const z of [6.5, 9])
-              assert.ok(inside(seen(grandView(map, id, origin, { x: -origin.x, z }, narrow, push), { x: -origin.x, z }, aspect)), JSON.stringify([map, narrow, origin, id, push, z]));
+              for (const turned of [false, true])
+                assert.ok(inside(seen(grandView(map, id, origin, { x: -origin.x, z }, narrow, push, turned), { x: -origin.x, z }, aspect)), JSON.stringify([map, narrow, origin, id, push, z, turned]));
 });
 
 test("Le plan large d’un lancer revient une fois sur deux environ, sans rythme régulier, et change d’angle", () => {

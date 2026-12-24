@@ -7,9 +7,10 @@ for O, N in (("out/", D), ("out-night/", D + "nuit-")):
     if has("court"): a = toned(O + "court.png"); save(a.resize((1024, 3072), Image.LANCZOS), N + "piste", 84); save(shade(a, toned(O + "court-pines.png")), N + "ombre", 82)
     if has("ground"): save(toned(O + "ground.png"), N + "quai", 82)
     if has("front"): sizes(toned(O + "front.png"), N + "face", (4096, 2048), (2816, 1408), 80)
+    if has("town"): sizes(toned(O + "town.png"), N + "ville", (4096, 1638), (2816, 1126), 80)
     if has("back"): save(toned(O + "back.png"), N + "tour", 74)
     if has("round"): save(toned(O + "round.png"), N + "reflet", 80)
-    for n, f, big in (("trunks", "pins", 2048), ("stands", "tribunes", 3072), ("props", "decor", 4096)):
+    for n, f, big in (("trunks", "pins", 2048), ("stands", "tribunes", 3072), ("props", "decor", 4096), ("bout", "bout", 2048)):
         if has(n): sizes(toned(O + n + ".png"), N + f, (big, big), (min(2048, big * 2 // 3),) * 2)
 if want("leaves") and os.path.exists("out/leaves.png"):
     im = Image.open("out/leaves.png"); out = Image.new("RGBA", (1024, 1024))
