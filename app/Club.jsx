@@ -900,6 +900,7 @@ export default function Club() {
       trouble: () => pop("Réseau en balade… reconnexion en cours."),
     });
     line.current = link;
+    reactions.clear();
     return () => {
       line.current = null;
       link.stop();

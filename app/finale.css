@@ -285,7 +285,7 @@
     padding: 4px;
   }
   .board.finale .leading {
-    top: max(158px, calc(env(safe-area-inset-top) + 146px));
+    top: max(112px, calc(env(safe-area-inset-top) + 100px));
   }
 }
 @media (max-width: 425px) {
@@ -295,10 +295,10 @@
 }
 @media (max-width: 705px) {
   .board.finale .shoutzone {
-    top: max(212px, calc(env(safe-area-inset-top) + 202px));
+    top: max(170px, calc(env(safe-area-inset-top) + 160px));
   }
   .board.finale .tip {
-    top: max(204px, calc(env(safe-area-inset-top) + 192px));
+    top: max(162px, calc(env(safe-area-inset-top) + 150px));
   }
   .board.finale .tip.low {
     top: auto;

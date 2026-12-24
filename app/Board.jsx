@@ -74,7 +74,7 @@ import { levels as ranks } from "../lib/collection.mjs";
 import { tipFor, resultTip } from "../lib/tips.mjs";
 import { distances, tirWindow } from "../lib/tir.mjs";
 import { isCut, Presence } from "./Presence";
-import { Reaction, ReactionPicker } from "./Reactions";
+import { Bursts, ReactionPicker, Talk, useKnock } from "./Reactions";
 import { TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
 import { DefiEnd, DefiNote, DefiScore } from "./Defi";
 import { UpdateButton } from "./Update";
@@ -137,8 +137,8 @@ function FinaleScore({ g, mine, children }) {
   );
 }
 // Online, tells who is really there, opponents first. A phone only shows the team that was
-// tapped, but a player who is cut off always shows, and one who reacts shows for a moment.
-function Attendance({ g, me, away, crew, shown }) {
+// tapped, but a player who is cut off always shows.
+function Attendance({ g, me, away, crew }) {
   const players = g.players
     .map((p, i) => ({ p, i }))
     .sort((a, b) => ((a.i + me) % 2 === 0) - ((b.i + me) % 2 === 0));
@@ -150,12 +150,11 @@ function Attendance({ g, me, away, crew, shown }) {
           className={
             "t" + (i % 2) +
             (i === me ? " self" : "") +
-            (shown[i]?.id ? " reacts" : crew === i % 2 || isCut(p, away?.[i]) ? "" : " calm")
+            (crew === i % 2 || isCut(p, away?.[i]) ? "" : " calm")
           }
         >
           <b>{p.name}{i === me && " (toi)"}</b>
           <Presence p={p} away={away?.[i]} waiting />
-          <Reaction of={shown[i]} />
         </li>
       ))}
     </ul>
@@ -905,11 +904,12 @@ export default function Board({
   );
   const seated = !local && me >= 0,
     crews = seated && <CrewButtons crew={crew} setCrew={setCrew} />,
+    talks = seated && chat,
     // Lines of the list on a phone. A tip opens under them.
-    shown = chat ? reactions.shown : {},
     listed = seated
-      ? g.players.filter((p, i) => crew === i % 2 || isCut(p, room.away?.[i]) || shown[i]?.id).length
+      ? g.players.filter((p, i) => crew === i % 2 || isCut(p, room.away?.[i])).length
       : 0;
+  useKnock(reactions.log, me, !talks || !!charging);
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
     <div
@@ -952,15 +952,24 @@ export default function Board({
           </button>
         </div>
       </div>
-      {seated && <Attendance g={g} me={me} away={room.away} crew={crew} shown={shown} />}
-      {seated && chat && (
-        <ReactionPicker
-          // Starting a gesture closes the choice for good.
-          key={charging ? "aiming" : "free"}
-          disabled={!!charging}
-          resting={reactions.resting}
-          react={react}
-        />
+      {seated && <Attendance g={g} me={me} away={room.away} crew={crew} />}
+      {talks && (
+        <>
+          <Bursts players={g.players} shown={reactions.shown} />
+          <Talk
+            players={g.players}
+            log={reactions.log}
+            disabled={!!charging || reactions.resting}
+            react={react}
+          />
+          <ReactionPicker
+            // Starting a gesture closes the choice for good.
+            key={charging ? "aiming" : "free"}
+            disabled={!!charging}
+            resting={reactions.resting}
+            react={react}
+          />
+        </>
       )}
       {!loaded && (
         <div className="loader">
@@ -997,19 +1006,21 @@ export default function Board({
           </button>
           {active && (
             <span className="activeinfo">
-              {mine < 0
-                ? teams[turn % 2]
-                : canPlay
-                  ? local
-                    ? "À toi de jouer"
-                    : "Ton tour"
-                  : turn % 2 === mine
-                    ? "Ton équipe"
-                    : "Adversaire"}
+              <span className={mine < 0 || canPlay ? "" : "whose"}>
+                {mine < 0
+                  ? teams[turn % 2]
+                  : canPlay
+                    ? local
+                      ? "À toi de jouer"
+                      : "Ton tour"
+                    : turn % 2 === mine
+                      ? "Ton équipe"
+                      : "Adversaire"}
+              </span>
               {!local && !player.bot && (
                 <b className={secs < 11 ? "low" : ""}>
-                  {" "}
-                  · {Math.min(60, secs)} s
+                  <i> · </i>
+                  {Math.min(60, secs)} s
                 </b>
               )}
             </span>
@@ -1050,11 +1061,13 @@ export default function Board({
       {active && p.team >= 0 && (
         <button
           className={"leading t" + p.team}
+          aria-label={`${teams[p.team]} ont le point à ${fmtGap(rank[0].d)}, plus ${p.n}. Voir les mesures`}
           onClick={() => setPanel("measure")}
         >
           <span className="chip" />
           <span>
-            {teams[p.team]} <i>ont le point</i> · {fmtGap(rank[0].d)}
+            <span className="holder">{teams[p.team]} <i>ont le point</i> · </span>
+            {fmtGap(rank[0].d)}
           </span>
           <span className="pluspt">+{p.n}</span>
         </button>
