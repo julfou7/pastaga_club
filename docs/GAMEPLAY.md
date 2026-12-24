@@ -687,6 +687,7 @@ Leur niveau n'a pas bougé de façon mesurable. Écart médian au but quand l'or
 - **« À la main »**, dans le salon, arrête le tirage. Le capitaine touche un joueur, puis la place où le mettre : libre, il s'y installe ; prise, les deux échangent. Chacun peut aussi passer lui-même à une place libre, et un nouveau joueur prend la première. Le capitaine seul choisit entre « Équipes au hasard » et « À la main ». Un salon ouvert avant ce choix reste à la main.
 - Le capitaine peut retirer un joueur.
 - **En ligne** : un salon a un code de 6 caractères et un capitaine, qui lance la partie et la revanche. S'il reste des places au lancement, il choisit : **« Jouer sans ordis »**, avec un joueur d'écart au plus et au moins une personne par équipe, ou **« Compléter avec des ordis »**. Aucun nouveau joueur ne rejoint une partie commencée.
+- **Rejoindre** se fait par la [liste des parties en attente](#parties-en-attente), le lien, le code ou une invitation d'ami.
 - Chaque tour en ligne dure **60 s** après la fin de l'animation. Ensuite, l'ordi joue le coup.
 - **Absence** : un joueur dont le jeu ne répond plus depuis 25 s (onglet fermé, téléphone en veille) est absent. Son tour ne dure plus que 6 s avant que l'ordi joue. Il garde sa place et reprend la main dès son retour.
 - **Qui est vraiment là** : en ligne, chaque joueur peut voir l'état de tous les autres, adversaires en premier. **En ligne** (point vert) : son jeu est connecté. **Déco** : il est absent et l'ordi joue à sa place jusqu'à son retour. **Ordi** (robot) : aucune personne ne tient cette place. L'état est à côté du prénom. Le salon l'affiche aussi avant la partie, où le téléphone n'écrit que « Déco ».
@@ -697,6 +698,20 @@ Leur niveau n'a pas bougé de façon mesurable. Écart médian au but quand l'or
 - Un coup, une annonce ou une arrivée s'affiche chez les autres dès que le serveur l'a validé.
 - Si plus personne n'est présent dans le salon, la partie se fige et reprend au premier retour.
 - Tous les joueurs d'un salon voient les mêmes positions et le même score : c'est le serveur qui simule.
+
+### Parties en attente
+
+**Tout salon ouvert se voit à l'accueil du jeu**, chez toutes les personnes présentes sur le site, sans lien ni code. Il n'y a pas de salon caché.
+
+- **Ce qu'on voit** : le pseudo du capitaine, le format, le terrain et le nombre de places libres. Le code du salon n'est pas affiché, mais le jeu le reçoit pour pouvoir rejoindre.
+- **À l'accueil**, une carte montre la partie ouverte le plus récemment, et un chiffre sur « Rejoindre un salon » compte les parties. La carte laisse sa place à une invitation d'ami ou à une nouvelle version du jeu. « Rejoindre un salon » ouvre la liste, de la plus récente à la plus ancienne, 30 au plus, puis le champ du code.
+- **« Rejoindre »** installe le joueur avec son pseudo et son dernier rôle. S'il n'a pas de nom, la carte ouvre d'abord l'écran où le taper.
+- **La liste se met à jour toute seule**, dès qu'une partie s'ouvre, se remplit ou disparaît.
+- **Une partie quitte la liste** dès qu'elle est complète, lancée ou que son dernier joueur la quitte. Elle y revient si une place se libère avant le lancement. Si le capitaine quitte le salon et qu'il reste un joueur, elle continue sous le nom du nouveau capitaine.
+- **Capitaine absent** : la partie quitte la liste environ 25 s après la fermeture de son onglet, et au plus 2 min 30 après la mise en veille de son téléphone. Elle revient dès qu'il rouvre le jeu. Un onglet simplement caché sur ordinateur la laisse visible.
+- **Dernière place** : si deux joueurs la prennent en même temps, le premier l'obtient. L'autre lit « Le salon est complet. » et reste où il était.
+- Le capitaine peut retirer un joueur qu'il ne veut pas, mais rien n'empêche celui-ci de revenir.
+- La liste demande une connexion directe (WebSocket). Sans elle, le lien et le code marchent toujours.
 
 ### Chat et réactions
 
@@ -883,9 +898,8 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, chacun voit 
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
 | Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
 | Caméras des grandes finales, ralenti du carreau, vue du dessus | `lib/cameras.mjs` |
-| Public du Candou et du Vieux-Port, tenues de chaque lieu | Affichage dans `lib/gens.js`, places dans `lib/candou.js` et `lib/port.js`, scripts Blender dans `art/public` |
+| Public de tous les terrains, tenues de chaque lieu | Affichage dans `lib/gens.js`, gestes dans `lib/supporters.js`, places dans `lib/candou.js`, `lib/port.js` et `lib/ciotat.js`, scripts Blender dans `art/public` |
 | Décor de La Ciotat | `lib/ciotat.js`, scripts Blender dans `art/ciotat` |
-| Public de La Ciotat | `lib/crowd.js` |
 | Tirage du terrain (`drawMap`) | `lib/maps.mjs` |
 | Sol : tirage, vitesse, pente, cailloux, description | `lib/ground.mjs`, valeurs de référence dans `tuning.ground` (`lib/physics.mjs`), différences d'un terrain dans `ground` (`lib/maps.mjs`) |
 | Trous des boules : seuil, taille et profondeur | `lib/holes.mjs`, dessin dans `holePaint` (`lib/court.js`) |
@@ -902,6 +916,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, chacun voit 
 | Vitesse du repère sous le doigt | `lib/drag.mjs` |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
 | Temps de tour, salons, délais d'absence (`awayAfter`, `awayTurn`, `restCheck`) | `lib/service.mjs` |
+| Liste des parties en attente (`checkEvery`, `forgetAfter`, `mostShown`) | `lib/hall.mjs`, `publish` dans `lib/salon.mjs`, écran dans `app/OpenGames.jsx` |
 | État affiché de chaque joueur en ligne | `app/Presence.jsx`, liste `Attendance` dans `app/Board.jsx` |
 | Pseudos, comptes, amis, durée d'une invitation | `lib/friends.mjs`, connexion dans `lib/google.mjs`, écran dans `app/Friends.jsx` |
 | « Comment jouer » : textes et dessins | `lib/howto.mjs`, `app/HowTo.jsx` |
@@ -1016,8 +1031,9 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Nouveau terrain : le parc du Candou, à Carmaux. Sol fin et rapide, peu de cailloux. Le décor se retourne avec les équipes : une mène face au pavillon, la suivante face aux arcades (#154). |
 | 2026-12-24 | Terrain « Au hasard », tiré au lancement (#255). À 3 ou à 5, on peut jouer sans ordis, 6 boules par équipe (#256). En ligne, les équipes sont tirées au sort, sauf si le capitaine choisit « À la main » (#257). |
 | 2026-12-24 | Le Vieux-Port devient le lieu de la grande finale : nouveau décor, tribunes pleines, caméras et score façon télé, ambiance du public. Il se joue aussi la nuit, sous les projecteurs. Le sol et les réglages ne changent pas (#249). |
-| 2026-12-24 | Le public réaliste du Candou remplit aussi les tribunes du Vieux-Port, de jour et la nuit : les mêmes personnes, en habits d'été marseillais. Rien ne change dans le jeu (#251). |
+| 2026-12-24 | Le public réaliste du Candou remplit aussi les tribunes du Vieux-Port, de jour et la nuit : les mêmes personnes, en habits d'été marseillais. À La Ciotat, une vingtaine d'habitués, sur les bancs, au bar et le long des planches. Rien ne change dans le jeu (#251). |
 | 2026-12-24 | « La finale » devient La Ciotat, sur le modèle du boulodrome Jules Le Noir, où la pétanque est née : mur de pierre d'un côté, bar de l'autre, sous les platanes. Un lieu calme, sans tribunes ni caméras télé : la grande finale est au Vieux-Port. Le sol ne change pas, les parties en cours continuent (#250). |
 | 2026-12-24 | On voit le décor en jouant : la caméra vise plus haut quand on joue, quand la boule roule et au lancer du cochonnet. Sur téléphone, « On pointe / On tire » rejoint la ligne des lancers, l'annonce d'un coup tient sur une ligne et le score perd sa troisième ligne une fois le cochonnet posé (#248). |
 | 2026-12-24 | En fin de partie, une image à partager : score, joueurs, plus beau coup, pire boule et une phrase de Dédé (#102). |
 | 2026-12-24 | L'équipe tirée au sort choisit où poser le rond à la première mène. Ensuite il recule dans l'alignement de la mène précédente, et un cochonnet sorti compte là où il était. Expliqué dans les astuces et dans un chapitre de « Comment jouer » (#264). |
+| 2026-12-24 | Les parties en ligne qui attendent des joueurs se voient à l'accueil et se rejoignent sans lien ni code (#271). |

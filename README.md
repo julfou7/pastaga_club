@@ -40,6 +40,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Avant la partie, choisis le format (1, 2 ou 3 joueurs par équipe) et le score à atteindre : 13 points, ou 7 pour faire court. En tête-à-tête, chacun pointe et tire avec les mêmes boules.
 - À 3 ou à 5, joue sans ordis si tu veux : 2 contre 1 ou 3 contre 2, avec 6 boules par équipe. En ligne, lance la partie avec une place libre et choisis **Jouer sans ordis**. Sur le même écran, retire un joueur avec la croix.
 - En ligne, les équipes sont tirées au sort. Le capitaine peut les composer lui-même avec **À la main**, dans le salon.
+- Une partie en ligne qui attend des joueurs se voit à l’accueil : touche **Rejoindre**, sans lien ni code. La liste complète est dans **Rejoindre un salon**.
 - Le terrain **Au hasard** est tiré au sort au lancement de la partie.
 - Avec des ordis, choisis leur niveau avant la partie : **Apéro** pour débuter, **Club** ou **National**. En ligne, le capitaine le choisit en complétant les places libres.
 - Choisis ton rôle avant la partie : pointeur ou tireur en doublette, avec un milieu en triplette. Avant chaque boule, choisis **On pointe** ou **On tire** : on pointe dans l’ordre pointeur, milieu, tireur, et on tire dans l’ordre inverse. Touche le nom du lanceur pour revoir cet ordre.
@@ -89,10 +90,11 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/port.js](lib/port.js) | Décor du Vieux-Port, de jour et la nuit, fait dans Blender : [art/port](art/port) |
 | [lib/candou.js](lib/candou.js) | Décor du parc du Candou, fait dans Blender : [art/candou](art/candou) |
 | [lib/ciotat.js](lib/ciotat.js) | Décor de La Ciotat, fait dans Blender : [art/ciotat](art/ciotat) |
-| [lib/crowd.js](lib/crowd.js) | Public de tous les terrains, gestes dans [lib/supporters.js](lib/supporters.js) et modèles dans [lib/wardrobe.js](lib/wardrobe.js) |
+| [lib/gens.js](lib/gens.js) | Public de tous les terrains, gestes dans [lib/supporters.js](lib/supporters.js), fabrication dans [art/public](art/public/README.md) |
 | [lib/cameras.mjs](lib/cameras.mjs) | Caméras de retransmission et ralenti du carreau |
 | [lib/service.mjs](lib/service.mjs) | Validation et enregistrement des actions en ligne |
 | [lib/salon.mjs](lib/salon.mjs) | Salon en ligne : prévient les joueurs quand le jeu change (Durable Object) |
+| [lib/hall.mjs](lib/hall.mjs) | Liste des parties en attente (Durable Object), suivie à l’accueil par [lib/visit.mjs](lib/visit.mjs) |
 | [lib/live.mjs](lib/live.mjs) | Connexion du joueur à son salon, reconnexion et secours |
 | [lib/friends.mjs](lib/friends.mjs) | Pseudos, amis et invitations, écrans dans [app/Friends.jsx](app/Friends.jsx) |
 | [lib/google.mjs](lib/google.mjs) | Connexion Google : adresse de départ et contrôle de la réponse |

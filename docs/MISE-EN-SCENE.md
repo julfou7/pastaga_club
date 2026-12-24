@@ -91,9 +91,9 @@ Le boulodrome Jules Le Noir, où la pétanque est née en 1910, d'après des pho
 
 ![Les habitués et le reste du public en tribune, rendu de contrôle avec éclairage simplifié](tontons.jpg)
 
-### Les personnes du parc du Candou et du Vieux-Port
+### Les personnes
 
-Le parc du Candou et le Vieux-Port, de jour et la nuit, ont un public fabriqué dans Blender comme leur décor. La Ciotat garde les silhouettes décrites plus bas, en attendant de passer au même système ([#251](https://github.com/devo-gangz/pastaga-club/issues/251)).
+Tous les terrains ont un public fabriqué dans Blender comme leur décor. À La Ciotat, une vingtaine d'habitués se tiennent sur les bancs, au bar et le long des planches. Seule la vue de secours sans WebGL garde les silhouettes décrites plus bas.
 
 - **Une base homme et une base femme**, de [MakeHuman](https://static.makehumancommunity.org/about/license.html) (CC0, usage commercial permis). Une personne est une recette de quelques lignes dans `art/public/gens.py` : âge, corpulence, taille, visage, peau, cheveux, barbe, chapeau, lunettes, tenue, couleurs, objet et attitude. Mode d'emploi : `art/public/README.md`.
 - **Ce sont des personnes inventées.** Ne reproduis jamais un visage pris sur une photo.
@@ -102,7 +102,7 @@ Le parc du Candou et le Vieux-Port, de jour et la nuit, ont un public fabriqué 
 - **D'un terrain à l'autre, ce sont les mêmes personnes : seuls les habits changent** (Julian, 24 décembre 2026). Les tenues de chaque lieu sont dans `TENUES` (`art/public/gens.py`), et le terrain choisit la sienne avec `wear`. Chaque tenue a ses propres fichiers dans `public/gens`, chargés seulement avec son terrain.
 - **À Marseille, c'est l'été** : shorts, robes à fleurs, chapeaux de paille, et partout le maillot de la ville, blanc et bleu ciel, bleu ciel ou marine. Le sponsor « Sardine Transports » et l'écusson, une sardine qui saute une boule, sont inventés (`art/public/maillot.py`). Ne mets jamais l'écusson, le nom ou le sponsor d'un vrai club, ni la marque d'un vrai équipementier.
 - **Les tribunes du Vieux-Port sont pleines** : environ 240 personnes, placées par `lib/port.js` sur les places du décor. Ceux qui ont la même forme sont dessinés d'un seul coup (`batch`, `lib/gens.js`). Deux voisins ne sont jamais la même personne.
-- `people` (`lib/candou.js`, `lib/port.js`) dit qui se tient où. En tribune et derrière les barrières du pavillon, les mêmes reviennent dans une autre attitude et d'autres couleurs (`dye`).
+- `people` (`lib/candou.js`, `lib/port.js`, `lib/ciotat.js`) dit qui se tient où. En tribune et derrière les barrières du pavillon, les mêmes reviennent dans une autre attitude et d'autres couleurs (`dye`).
 - La lumière (`air`) reprend le soleil du décor : les taches de soleil passent sur les gens comme sur le sol, un liseré clair suit leur contour à contre-jour, et la peau laisse passer un peu de rouge au bord de l'ombre. La nuit, elle vient des deux paires de projecteurs.
 - **Leur ombre est la vraie**, dessinée une fois par image depuis le soleil (`shades`, `lib/gens.js`). Elle n'assombrit que les taches de soleil, nette aux pieds et floue à la tête. Derrière les barrières, il n'y en a pas : elle ne se verrait pas.
 - Trois niveaux de détail selon la distance : environ 7 000 triangles à moins de 9,50 m, 2 100 jusqu'à 16 m, 650 au-delà. Au Vieux-Port, où la foule est plus dense, ces distances sont de 6,50 m et 11 m (`steps`). L'image des couleurs est plus petite sur téléphone.
@@ -112,7 +112,7 @@ Le parc du Candou et le Vieux-Port, de jour et la nuit, ont un public fabriqué 
 
 ### Silhouettes et gestes
 
-La Ciotat utilise ces personnages, ainsi que la vue de secours sans WebGL de tous les terrains. Dans les tribunes, les tontons en sabots et en marinière se mêlent au reste du public. La distribution reste stable quand la caméra change ou qu’un joueur se reconnecte.
+Seule la vue de secours sans WebGL utilise ces personnages. Dans les tribunes, les tontons en sabots et en marinière se mêlent au reste du public. La distribution reste stable quand la caméra change ou qu’un joueur se reconnecte.
 
 - Les tailles, les carrures et les tenues varient. Deux voisins proches ont des visages différents. La majorité des spectateurs gardent les mains libres. Certains tiennent une bière, une bouteille d’eau ou un sandwich.
 - Au repos, ils respirent, se penchent, discutent, boivent ou mangent. Pendant le lancer, les regards suivent la boule et les bustes se penchent vers la piste. Un carreau déclenche des applaudissements, des bras levés et des verres levés. Un point suscite une réaction plus discrète. Un raté fait baisser la tête ou porter la main à la tempe.
@@ -121,7 +121,6 @@ La Ciotat utilise ces personnages, ainsi que la vue de secours sans WebGL de tou
 ### Rendu
 
 - Les fichiers des décors (`lib/port.js`, `lib/candou.js`, `lib/ciotat.js`) indiquent les places en mètres, leur orientation en radians, la hauteur du banc et le rang. `lib/supporters.js` distribue les personnages et calcule les gestes. La vue de secours sans WebGL reprend les portraits et les gestes des premiers rangs sur le terrain simplifié.
-- `lib/wardrobe.js` définit les volumes du corps, des vêtements et des accessoires. `lib/crowd.js` articule les bras et regroupe les pièces identiques pour les dessiner ensemble. Il ignore les personnages hors champ et simplifie les doigts, semelles et plis des rangs éloignés.
 - `public/visages.webp` contient seize portraits vus sous cinq angles. Ils proviennent des deux planches du jeu (`public/finale/assis.webp` et `public/finale/ovation.webp`) rendues à partir de modèles [MakeHuman](https://static.makehumancommunity.org/oldsite/faq/what_changed_regarding_the_license_in_2020.html) sous licence CC0. Les visages sont orientés en fonction de la caméra et du regard. Ne pas ajouter de modèle sans vérifier sa licence.
 
 ## Caméras
