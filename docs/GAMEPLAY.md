@@ -359,8 +359,10 @@ Tirer sur tout reste perdant avec la raspaille : 10, 20 et 24 % de parties gagn�
 | Profil | Masse | Diamètre | Caractère |
 | --- | --- | --- | --- |
 | **Pointeur** | 730 g | 73 mm | Accroche plus, roule moins loin |
-| **Milieu** | 710 g | 74 mm | Référence, vert toujours centré |
+| **Milieu** | 710 g | 74 mm | Référence, vert de la force centré au point, un peu à gauche au tir |
 | **Tireur** | 690 g | 75 mm | Part plus vite à effort égal, rebondit moins, reste plus près de l'impact au tir |
+
+Pour le Milieu, le dosage qui envoie la boule exactement au point visé est toujours au milieu de la jauge. Au tir, le vert montre ce qui chasse la boule, et la marge est plus grande du côté faible : à 8 m, son centre est à 48 % de la jauge au fer et à 43 % à la raspaille.
 
 Les valeurs physiques sont dans `kits` (`lib/physics.mjs`).
 
@@ -583,3 +585,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Défi du jour : on voit quels amis l'ont fait, et leurs points après son propre essai (#141). |
 | 2026-12-24 | Spec complétée d'après le jeu en ligne, sans changement de règle : tête-à-tête, commandes, visée proposée, mètre, salon et mène suivante (#138). |
 | 2026-12-24 | La jauge retient la position de l'aiguille vue à l'écran : un appareil lent ne décale plus les lancers (#143). |
+| 2026-12-24 | Spec corrigée, le jeu ne change pas : au tir, le vert de la force du Milieu est un peu à gauche du centre (#138). |
