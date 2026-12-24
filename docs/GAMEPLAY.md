@@ -78,8 +78,8 @@ Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-
 
 ### Rond de lancer
 
-- Sept ronds OBTUS (`lib/rings.mjs`), d'après les modèles du commerce : **pliants** à huit segments (tricolore, noir et jaune, rouge) et **rigides** (corail, jaune, rouge, vert). Tous font 50 cm à l'intérieur et 56,6 cm à l'extérieur : **le choix ne change rien aux lancers**. Tous sont libres dès le départ.
-- Le rond se choisit dans [« Mon profil »](#mon-profil). L'appareil retient le dernier choisi. Sans choix, il est corail au Vieux-Port et jaune à la finale.
+- Sept ronds OBTUS (`lib/rings.mjs`), d'après les modèles du commerce : **pliants** à huit segments (tricolore, noir et jaune, rouge) et **rigides** (corail, jaune, rouge, vert). Tous font 50 cm à l'intérieur et 56,6 cm à l'extérieur : **le choix ne change rien aux lancers**. Tout le monde commence avec le corail ; les autres se débloquent avec les [niveaux](#niveaux-et-collection-de-boules).
+- Le rond se choisit dans [« Mon profil »](#mon-profil). Les ronds à débloquer y sont montrés avec leur niveau. L'appareil retient le dernier choisi. Sans choix, ou si le rond choisi n'est pas encore débloqué, on joue avec le corail, sur les deux terrains. Une partie où personne n'a de rond prend celui du terrain : corail au Vieux-Port, jaune à la finale.
 - **Sur le même écran**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision et au défi du jour.
 - **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet en premier, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
 - Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
@@ -644,19 +644,19 @@ En ligne, pendant la partie, un joueur écrit un message ou envoie une réaction
 
 ## Niveaux et collection de boules
 
-Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des séries de boules. **Tout est visuel** : ni le niveau ni la série ne change un lancer, et personne ne perd un niveau. À ne pas confondre avec les niveaux des [ordis](#ordis).
+Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des séries de boules et des [ronds de lancer](#rond-de-lancer). **Tout est visuel** : ni le niveau, ni la série, ni le rond ne change un lancer, et personne ne perd un niveau. À ne pas confondre avec les niveaux des [ordis](#ordis).
 
-| Niveau | Nom | Expérience | Boules débloquées |
-| --- | --- | --- | --- |
-| 1 | **Fanny** | 0 | Boules de plage, en plastique brillant à la couleur de l'équipe |
-| 2 | **Biberon** | 220 | Le coffre de tonton, chromées |
-| 3 | **Bouliste du dimanche** | 600 | Les vieilles du papé, rouillées, avec l'ancien logo ovale |
-| 4 | **Licencié** | 1 150 | OBTUS Match Hic, inox satiné |
-| 5 | **Terreur du gravier** | 1 950 | |
-| 6 | **As du palet** | 3 150 | OBTUS Match++, noir satiné |
-| 7 | **Roi du carreau** | 5 000 | OBTUS APX, or satiné |
-| 8 | **Maître du Vieux-Port** | 7 700 | |
-| 9 | **Légende de la pétanque** | 11 700 | OBTUS Bonne Mère, or poli |
+| Niveau | Nom | Expérience | Boules débloquées | Rond débloqué |
+| --- | --- | --- | --- | --- |
+| 1 | **Fanny** | 0 | Boules de plage, en plastique brillant à la couleur de l'équipe | Corail, rigide |
+| 2 | **Biberon** | 220 | Le coffre de tonton, chromées | Jaune, rigide |
+| 3 | **Bouliste du dimanche** | 600 | Les vieilles du papé, rouillées, avec l'ancien logo ovale | Vert, rigide |
+| 4 | **Licencié** | 1 150 | OBTUS Match Hic, inox satiné | Rouge, rigide |
+| 5 | **Terreur du gravier** | 1 950 | | Rouge, pliant |
+| 6 | **As du palet** | 3 150 | OBTUS Match++, noir satiné | |
+| 7 | **Roi du carreau** | 5 000 | OBTUS APX, or satiné | Noir et jaune, pliant |
+| 8 | **Maître du Vieux-Port** | 7 700 | | Tricolore, pliant |
+| 9 | **Légende de la pétanque** | 11 700 | OBTUS Bonne Mère, or poli | |
 
 | Ce qui rapporte | Expérience |
 | --- | --- |
@@ -673,10 +673,10 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 - **Il faut finir la partie.** Une partie quittée ne rapporte rien. Chaque partie compte une seule fois, même après avoir rechargé la page ; la revanche en est une autre.
 - Seules comptent les boules que la personne a jouées elle-même, jamais celles de l'ordi qui l'a remplacée. Une partie contre des ordis rapporte autant.
 - **Sur le même écran**, l'expérience va au joueur de la première place, celui de l'appareil. Si c'est un ordi, personne n'en gagne.
-- La fin de partie montre l'expérience gagnée, le nouveau niveau et les boules débloquées.
+- La fin de partie montre l'expérience gagnée, le nouveau niveau, les boules et le rond débloqués.
 - **« Mes boules »** s'ouvre depuis [« Mon profil »](#mon-profil). On y voit son niveau et toutes les séries, à faire tourner du doigt, même celles qui restent à débloquer. Sans choix du joueur, le jeu prend la plus belle série débloquée. « Mon profil » permet aussi de changer d'un geste entre les séries débloquées.
 - Les trois séries OBTUS les plus rares sont **gravées au pseudo** du joueur.
-- **En ligne**, les autres voient les boules et le niveau de chacun. Ils sont fixés au départ de la partie, revanche comprise. L'ordi qui remplace un joueur garde ses boules.
+- **En ligne**, les autres voient les boules et le niveau de chacun, et le rond de celui qui lance le cochonnet. Un rond ou des boules au-dessus du niveau annoncé sont ignorés. Ils sont fixés au départ de la partie, revanche comprise. L'ordi qui remplace un joueur garde ses boules.
 - Les autres personnes du même écran peuvent prendre les séries débloquées sur l'appareil, au vestiaire. Les ordis ont le coffre de tonton (Apéro), les Match Hic (Club) ou les Match++ (National).
 - L'**anneau au sol** reste à la couleur de l'équipe pour toutes les séries : c'est lui qui dit à qui est la boule.
 - L'expérience reste sur l'appareil, et suit le joueur s'il a connecté son compte Google. Entre deux appareils, la plus haute gagne. Le choix des boules reste sur l'appareil. Rien n'est vérifié par le serveur : c'est accepté entre amis, pas pour un classement.
@@ -872,3 +872,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | On vise de plus bas, comme depuis le rond : caméra à 2,3 m du sol au lieu de 4,2 m sur ordinateur et 5,4 m sur téléphone, tournée vers le cochonnet (#211). |
 | 2026-12-24 | La visée suit le doigt : vive quand le geste est vif, fine quand il est lent. Au tir comme au point, un cercle flou, sans petite boule jaune, ni pointillés, ni distance, ni mot sur la prise. Le vert ne dit plus si une boule sera prise sur le côté (#214). |
 | 2026-12-24 | Le fond ne se tait plus jamais tout à fait : une ambiance très légère tourne en continu, seule pendant qu'un joueur joue. L'ambiance complète revient entre deux mènes et quelques secondes après chaque boule (#25). |
+| 2026-12-24 | Les ronds de lancer se débloquent avec les niveaux, comme les boules : corail au départ, puis un nouveau aux niveaux 2, 3, 4, 5, 7 et 8. Avant, tous étaient libres (#217). |
