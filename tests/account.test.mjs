@@ -167,6 +167,19 @@ test("Un record invraisemblable ou plus bas est ignoré", async () => {
   assert.equal((await call(phone, "record", { tir: 31 })).tir, 31);
 });
 
+test("L’expérience suit le compte et ne redescend jamais", async () => {
+  const { call, google } = club();
+  assert.equal((await google(phone, { name: "Ana", xp: 300 })).xp, 300);
+  assert.equal((await google(computer, { xp: 120 })).xp, 300);
+  for (const xp of [10, -5, 500.5, "900", null])
+    assert.equal((await call(computer, "record", { xp })).xp, 300, String(xp));
+  assert.equal((await call(computer, "record", { xp: 340 })).xp, 340);
+  assert.equal((await call(phone, "list")).xp, 340);
+  // Without an account, it stays on the device.
+  await call(ben, "create", { name: "Ben" });
+  assert.equal((await call(ben, "record", { xp: 50 })).xp, 0);
+});
+
 test("Une invitation sonne sur tous les appareils du compte", async () => {
   const { db, call, google, befriend, rung } = club();
   await call(ben, "create", { name: "Ben" });

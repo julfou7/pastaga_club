@@ -1,0 +1,321 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { Check, Lock, Sparkles } from "lucide-react";
+import {
+  earned,
+  gains,
+  isOpen,
+  levelAt,
+  levels,
+  progress,
+  series,
+  seriesOf,
+  sum,
+  unlockedAt,
+  xpOf,
+} from "../lib/collection.mjs";
+import { logo, oldLogo } from "../lib/obtus.mjs";
+
+const read = (key) => {
+  try {
+    return JSON.parse(localStorage.getItem("pc-" + key));
+  } catch {
+    return null;
+  }
+};
+function write(key, value) {
+  try {
+    localStorage.setItem("pc-" + key, JSON.stringify(value));
+  } catch {}
+}
+// Kept on the device: the experience, the games already counted and what the last one brought.
+const ledger = () => {
+  const { xp, done, last } = read("xp") ?? {};
+  return { xp: xpOf(xp), done: Array.isArray(done) ? done : [], last: last ?? null };
+};
+export function useCollection() {
+  const [book, setBook] = useState({ xp: 0, done: [], last: null }),
+    [choice, setChoice] = useState(null);
+  const xp = useRef(0);
+  function keep(next) {
+    xp.current = next.xp;
+    setBook(next);
+    write("xp", next);
+  }
+  const level = levelAt(book.xp).n,
+    set = seriesOf(choice, book.xp);
+  return {
+    xp, // for the account, which reads it later
+    total: book.xp,
+    level,
+    set,
+    // Called once the page is in the browser.
+    load() {
+      const saved = ledger();
+      xp.current = saved.xp;
+      setBook(saved);
+      setChoice(read("boules"));
+    },
+    // What the other players see. Read from the device: an invitation is answered before `load`
+    // shows on screen.
+    dress() {
+      const { xp } = ledger();
+      return { level: levelAt(xp).n, boules: seriesOf(read("boules"), xp) };
+    },
+    choose(id) {
+      setChoice(id);
+      write("boules", id);
+    },
+    // The account knows a better one, from another device.
+    found: (n) => keep({ ...ledger(), xp: Math.max(ledger().xp, xpOf(n)) }),
+    // Counts a finished game once, even after a reload or in two tabs. True if it brought something.
+    count(g, i) {
+      const now = ledger();
+      if (!g.id || now.done.includes(g.id)) return false;
+      const list = earned(g, i),
+        next = xpOf(now.xp + sum(list));
+      keep({
+        xp: next,
+        done: [...now.done, g.id].slice(-30),
+        last: { id: g.id, list, from: now.xp, to: next },
+      });
+      return next > now.xp;
+    },
+    gainOf: (g) => (g?.id && book.last?.id === g.id && book.last.list.length ? book.last : null),
+  };
+}
+
+export function Boule({ set, kit = 1, team = 0 }) {
+  return (
+    <img
+      className="boule"
+      src={`/boules/${set}-${kit}${set === "plage" && team ? "-1" : ""}.webp`}
+      width="200"
+      height="200"
+      alt=""
+    />
+  );
+}
+function Maker({ maker }) {
+  if (!maker) return null;
+  if (maker === "now")
+    return (
+      <svg className="maker" viewBox={`0 0 ${logo.width} ${logo.height}`} role="img" aria-label="OBTUS">
+        <path d={logo.path} fillRule="evenodd" />
+      </svg>
+    );
+  const [w, h] = oldLogo.edge;
+  return (
+    <svg className="maker old" viewBox={`${-w} ${-h} ${2 * w} ${2 * h}`} role="img" aria-label="OBTUS, ancien logo">
+      <ellipse rx={w} ry={h} fill={oldLogo.ink} />
+      <ellipse rx={oldLogo.oval[0]} ry={oldLogo.oval[1]} fill={oldLogo.paper} />
+      <path
+        d={oldLogo.path}
+        fill={oldLogo.ink}
+        fillRule="evenodd"
+        transform={`translate(${-oldLogo.width / 2} ${-oldLogo.height / 2})`}
+      />
+    </svg>
+  );
+}
+function Bar({ share, from = share }) {
+  return (
+    <span className="xpbar">
+      <i style={{ width: 100 * share + "%", "--from": 100 * from + "%" }} />
+    </span>
+  );
+}
+// On the title screen: who you are, and the way to the boules.
+export function PlayerChip({ collection, open }) {
+  const { level, share } = progress(collection.total);
+  return (
+    <button className="playerchip" onClick={open} aria-label={`Mes boules. Niveau ${level.n}, ${level.name}`}>
+      <Boule set={collection.set} />
+      <span>
+        <b>{level.name}</b>
+        <Bar share={share} />
+        <small>Niveau {level.n}</small>
+      </span>
+    </button>
+  );
+}
+// Boules already unlocked, to pick in one tap.
+export function SeriesPick({ xp, value, kit, team, onChange }) {
+  const mine = Object.keys(series).filter((id) => isOpen(id, xp));
+  if (mine.length < 2) return null;
+  return (
+    <div className="seriespick" role="group" aria-label="Tes boules">
+      {mine.map((id) => (
+        <button
+          key={id}
+          type="button"
+          className={value === id ? "on" : ""}
+          aria-pressed={value === id}
+          aria-label={series[id].name}
+          title={series[id].name}
+          onClick={() => onChange(id)}
+        >
+          <Boule set={id} kit={kit} team={team} />
+        </button>
+      ))}
+    </div>
+  );
+}
+function Showcase({ set, name }) {
+  const canvas = useRef(null),
+    shelf = useRef(null),
+    [flat, setFlat] = useState(false),
+    [ready, setReady] = useState(false);
+  useEffect(() => {
+    let gone = false;
+    import("../lib/boules.js")
+      .then(({ createShowcase }) => {
+        if (gone) return;
+        shelf.current = createShowcase(canvas.current);
+        setReady(true);
+      })
+      .catch(() => !gone && setFlat(true));
+    return () => {
+      gone = true;
+      shelf.current?.dispose();
+      shelf.current = null;
+    };
+  }, []);
+  useEffect(() => {
+    if (ready) shelf.current?.show({ set, kit: 1, team: 0, name });
+  }, [ready, set, name]);
+  return (
+    <div className="showcase">
+      {(flat || !ready) && <Boule set={set} />}
+      {!flat && <canvas ref={canvas} aria-hidden="true" />}
+    </div>
+  );
+}
+export function Collection({ collection, name, apply, later }) {
+  const { total } = collection,
+    { level, next, share } = progress(total);
+  const [seen, setSeen] = useState(collection.set);
+  const { name: title, finish, note, maker, level: needed } = series[seen],
+    open = isOpen(seen, total),
+    worn = collection.set === seen;
+  return (
+    <div className="collection">
+      <div className="rank">
+        <b>
+          <em>{level.n}</em>
+          {level.name}
+        </b>
+        <Bar share={share} />
+        <small>
+          {next
+            ? `${total} points d’expérience, encore ${next.from - total} pour devenir ${next.name}`
+            : `${total} points d’expérience. Plus haut, il n’y a que la Bonne Mère.`}
+        </small>
+      </div>
+      <div className="stand">
+        <Showcase set={seen} name={name} />
+        <div className="card" aria-live="polite">
+          <Maker maker={maker} />
+          <h3>{title}</h3>
+          <p>{finish}</p>
+          <p className="joke">{note}</p>
+          {open ? (
+            <button
+              className="btn gold"
+              disabled={worn}
+              onClick={() => {
+                collection.choose(seen);
+                apply(seen);
+              }}
+            >
+              {worn && <Check />}
+              {worn ? "Ce sont tes boules" : "Jouer avec"}
+            </button>
+          ) : (
+            <p className="locked">
+              <Lock size={17} />
+              Niveau {needed} : {levels[needed - 1].name}
+            </p>
+          )}
+          {later && <small>En ligne, tu les auras à la prochaine partie.</small>}
+        </div>
+      </div>
+      <div className="shelf" role="group" aria-label="Toutes les boules">
+        {Object.entries(series).map(([id, s]) => {
+          const mine = isOpen(id, total);
+          return (
+            <button
+              key={id}
+              className={(seen === id ? "on " : "") + (mine ? "" : "shut")}
+              aria-pressed={seen === id}
+              onClick={() => setSeen(id)}
+              aria-label={mine ? s.name : `${s.name}, à débloquer au niveau ${s.level}`}
+            >
+              <Boule set={id} />
+              {collection.set === id && <Check className="worn" />}
+              {!mine && (
+                <small>
+                  <Lock size={11} />
+                  Niv. {s.level}
+                </small>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <details>
+        <summary>Comment progresser ?</summary>
+        <p>
+          Chaque boule que tu joues rapporte {gains.boule} point d’expérience, une victoire {gains.win[13]}{" "}
+          ({gains.win[7]} en partie courte), un carreau {gains.calls.carreau}, un biberon{" "}
+          {gains.calls.biberon}, les autres beaux coups {gains.calls.palet}. Le défi du jour et le tir de
+          précision comptent aussi. Il faut finir la partie.
+        </p>
+        <ol>
+          {levels.map((l) => (
+            <li key={l.n} className={l.n === level.n ? "here" : ""}>
+              <span>{l.name}</span>
+              <small>{l.from}</small>
+            </li>
+          ))}
+        </ol>
+        <p>Les boules changent seulement d’aspect : elles ne font pas mieux jouer.</p>
+      </details>
+    </div>
+  );
+}
+// At the end of a game: what it brought, and the new level when there is one.
+export function Gain({ gain, open }) {
+  if (!gain) return null;
+  const before = progress(gain.from),
+    after = progress(gain.to),
+    up = after.level.n > before.level.n,
+    fresh = levels.slice(before.level.n, after.level.n).flatMap((l) => unlockedAt(l.n)),
+    shown = fresh.at(-1);
+  return (
+    <div className={"gain " + (up ? "up" : "")}>
+      {up && (
+        <p className="newlevel">
+          <Sparkles size={18} />
+          Niveau {after.level.n} : <b>{after.level.name}</b>
+        </p>
+      )}
+      <div className="gainline">
+        <b>+{gain.to - gain.from}</b>
+        <span>
+          <Bar share={after.share} from={up ? 0 : before.share} />
+          <small>{gain.list.map(([text, n]) => `${text} +${n}`).join(" · ")}</small>
+        </span>
+      </div>
+      {shown && (
+        <button className="unlocked" onClick={open}>
+          <Boule set={shown} />
+          <span>
+            <small>Nouvelles boules</small>
+            <b>{series[shown].name}</b>
+          </span>
+        </button>
+      )}
+    </div>
+  );
+}
