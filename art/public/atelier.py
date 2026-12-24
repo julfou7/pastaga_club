@@ -502,7 +502,7 @@ def lathe(name, rows, mat, centre, radii, w, n=40, tilt=0.0):
         z = np.full(n, h)
         v.append(np.c_[x, y * math.cos(tilt) - z * math.sin(tilt), y * math.sin(tilt) + z * math.cos(tilt)] + centre)
     for k in range(len(rows) - 1):
-        faces += [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for i in range(n)]
+        faces += [(k * n + i, (k + 1) * n + i, (k + 1) * n + (i + 1) % n, k * n + (i + 1) % n) for i in range(n)]  # they look outwards
     v = np.concatenate(v)
     return piece(name, v, faces, np.repeat(w[None], len(v), 0), mat)
 
