@@ -40,9 +40,9 @@ Le Vieux-Port, de jour comme de nuit, et « La finale » se regardent comme une 
 
 ## Les maps
 
-- « Le Vieux-Port » est la map par défaut. « Le Vieux-Port, la nuit », « Parc du Candou » et « La finale » se choisissent avant la partie, sur le même écran comme en ligne. En ligne, celui qui crée le salon choisit pour tous.
-- Les règles, la visée et la jauge sont identiques partout. Chaque map a son propre [sol](GAMEPLAY.md#sol), et il se voit : terre usée, taches et gravette au Vieux-Port, de jour comme de nuit, sable fin sous les taches de soleil au parc du Candou, sable clair, lissé et presque nu à la finale.
-- La liste est dans `lib/maps.mjs`. Le décor du Vieux-Port est dans `lib/port.js`, celui du parc du Candou dans `lib/candou.js`, celui de la finale dans `lib/arena.js`. Une partie sans map enregistrée se joue au Vieux-Port.
+- « Le Vieux-Port » est la map par défaut. « Le Vieux-Port, la nuit », « Parc du Candou », « Le terrain vague » et « La finale » se choisissent avant la partie, sur le même écran comme en ligne. En ligne, celui qui crée le salon choisit pour tous.
+- Les règles, la visée et la jauge sont identiques partout. Chaque map a son propre [sol](GAMEPLAY.md#sol), et il se voit : terre usée, taches et gravette au Vieux-Port, de jour comme de nuit, sable fin sous les taches de soleil au parc du Candou, terre battue, plaques craquelées et terre retournée au terrain vague, sable clair, lissé et presque nu à la finale.
+- La liste est dans `lib/maps.mjs`. Le décor du Vieux-Port est dans `lib/port.js`, celui du parc du Candou dans `lib/candou.js`, celui du terrain vague dans `lib/vague.js`, celui de la finale dans `lib/arena.js`. Une partie sans map enregistrée se joue au Vieux-Port.
 
 ## Décor
 
@@ -88,13 +88,25 @@ Le parc de Carmaux un jour de grand concours, l'après-midi, d'après des photos
 - Le feuillage bouge un peu avec le vent, sauf si l'appareil demande de réduire les animations. Il disparaît dans la vue du dessus, pour ne pas cacher le jeu.
 - Les fichiers se chargent dès que le terrain est choisi. S'ils arrivent après le début de la partie, le plan large les attend, 5 s au plus (`timing.patience`).
 
+### Le terrain vague
+
+Un terrain derrière un lotissement, à la fin d'un après-midi d'été. Le lieu est inventé, aucune photo n'a servi.
+
+- **Deux côtés**, qui se retournent à chaque mène comme au parc du Candou. D'un côté, le lotissement : pavillons tous pareils, un dernier jamais fini, la camionnette d'un maçon et le panneau du promoteur. De l'autre, le chantier arrêté : pelleteuse, bétonnière, parpaings, caravane, clôture, avec un château d'eau et des peupliers au loin.
+- **Pas de tribune, pas de concours** : cinq habitués (`people`, `lib/vague.js`), un canapé, des chaises de jardin, une glacière et un touret pour table. La bordure est faite de traverses et de planches dépareillées, les lignes de ficelle blanche.
+- **Les marques sont inventées** : PROMO-LOT (« Bientôt 40 pavillons, livraison été 2009 ») et GARAGE ÇATOUSSE (« On répare, on sait pas quoi »). Deux panneaux seulement, exprès. S'y ajoutent « Chantier interdit au public, sauf boulistes » et la planche peinte des habitués.
+- **Le sol se lit à la couleur** : clair et craquelé, il est dur ; brun et retourné, il est mou. Ces zones changent à chaque partie, donc le terrain a trois images : ordinaire, tout dur et tout mou. Le jeu les mélange selon les [zones tirées](GAMEPLAY.md#zones-du-terrain-vague) (`patched`, `lib/scenery.js`). L'herbe du terrain est posée au même moment.
+- Les herbes hautes sont des images droites qui se tournent vers la caméra et bougent un peu avec le vent (`meadow`, `lib/scenery.js`). Elles disparaissent dans la vue du dessus.
+- Les scripts sont dans `art/vague`, avec leur mode d'emploi, les fichiers du jeu dans `public/vague`. Quand ils changent, il faut changer le numéro de `files` dans `lib/vague.js`.
+- Le grain du sol vient du Vieux-Port, le public est celui du parc du Candou.
+
 ## Public
 
 ![Les habitués et le reste du public en tribune, rendu de contrôle avec éclairage simplifié](tontons.jpg)
 
-### Les personnes du parc du Candou
+### Les personnes du parc du Candou et du terrain vague
 
-Le parc du Candou a son propre public, fabriqué dans Blender comme son décor. Les autres terrains gardent les silhouettes décrites plus bas, en attendant de passer au même système ([#251](https://github.com/devo-gangz/pastaga-club/issues/251)).
+Ces deux terrains ont un public fabriqué dans Blender, comme leur décor. Les autres terrains gardent les silhouettes décrites plus bas, en attendant de passer au même système ([#251](https://github.com/devo-gangz/pastaga-club/issues/251)).
 
 - **Une base homme et une base femme**, de [MakeHuman](https://static.makehumancommunity.org/about/license.html) (CC0, usage commercial permis). Une personne est une recette de quelques lignes dans `art/public/gens.py` : âge, corpulence, taille, visage, peau, cheveux, barbe, chapeau, lunettes, tenue, couleurs, objet et attitude. Mode d'emploi : `art/public/README.md`.
 - **Ce sont des personnes inventées.** Ne reproduis jamais un visage pris sur une photo.

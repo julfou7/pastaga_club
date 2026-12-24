@@ -11,7 +11,8 @@ def noise(w, h, cell, seed):
     a = np.random.default_rng(seed).integers(0, 256, (int(h / cell) + 3, int(w / cell) + 3), np.uint8)
     return np.asarray(Image.fromarray(a).resize((w, h), Image.BICUBIC), np.float32) / 255 - .5
 
-def mask(path, px=40):
+def mask(path, px=40, court="zones"):
+    """`court`: "zones" for the pictures made here, or "bare", "hard", "soft": the whole court alike, for the game."""
     w, h = int((X1 - X0) * px), int((Y1 - Y0) * px)
     y, x = np.mgrid[0:h, 0:w].astype(np.float32) / px
     x += X0
@@ -23,7 +24,10 @@ def mask(path, px=40):
     big = noise(w, h, 130, 4) + .5 * noise(w, h, 50, 5)
     out[..., 0] = away * np.clip((big - .1) * 5, 0, 1)
     out[..., 1] = away * np.clip((-big - .12) * 5, 0, 1)
-    for cx, cy, r, kind in COURT:
+    if court in ("hard", "soft"):
+        out[..., ("hard", "soft").index(court)] = np.maximum(out[..., ("hard", "soft").index(court)], (np.abs(x) < 2.75) & (y > -1.25) & (y < 16.25))
+        out[..., ("soft", "hard").index(court)] *= ~((np.abs(x) < 2.75) & (y > -1.25) & (y < 16.25))
+    for cx, cy, r, kind in COURT if court == "zones" else ():
         d = np.hypot(x - cx, (y - cy) * .8) / r + edge * .75
         k = 0 if kind == "hard" else 1
         out[..., k] = np.maximum(out[..., k], np.clip((1 - d) * 2.4, 0, 1))

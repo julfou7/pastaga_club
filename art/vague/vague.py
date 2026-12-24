@@ -7,7 +7,7 @@ from matters import *; from plane_tree import *; from objects import *; from est
 import zones; from mathutils import noise
 sc = reset(); rnd = random.Random(2009); npr = np.random.default_rng(2009)
 SUN = Vector((-.80, -.27, .47)).normalized()   # low, on the left, and a little behind who looks at the houses
-near, back = collection("near"), collection("back"); TEX = os.path.join(HERE, "tex", ""); MASK = zones.mask(TEX + "zones.png")
+near, back = collection("near"), collection("back"); TEX = os.path.join(HERE, "tex", ""); GAME = "GAME" in os.environ; MASK = zones.mask(TEX + "zones.png", court="bare" if GAME else "zones")   # GAME: the zones and their grass are drawn by the game
 def cloth(name): m = Mat("sign-" + name, "UV"); return m.finish(m.image(TEX + name + ".png", m.co).outputs[0], .7)
 estate = Estate(rnd); steel = flat("steel", "#9a9d9c", .42, Metallic=.75); rust = worn("rust", "#7d4a2c", "#5b3521", .9, "#a5673a", .6, 6)
 dark = flat("rubber", "#26241f", .85); white_p = paint("white-plastic", "#ece9de", .4, "#a89c84", .3); green_p = paint("green-plastic", "#3c7355", .45, "#8d9a7a", .3); blue_p = paint("blue-plastic", "#2f6f9e", .45, "#8fa7b0", .3)
@@ -91,16 +91,17 @@ for i in range(5): tuft(short, dry if i < 4 else green, 44, .04, .15, .07)
 for i in range(5): tuft(tall, dry, 34, .35, .8, .08, .003, True)
 for i in range(4): tuft(lush, green if i else dry, 60, .1, .32, .09, .005)
 def mask_at(X, Y, k): h, w = MASK.shape[:2]; i = np.clip(((zones.Y1 - Y) * 40).astype(int), 0, h - 1); j = np.clip(((X - zones.X0) * 40).astype(int), 0, w - 1); return MASK[i, j, k]
+TUFTS = []
 def grow(name, source, n, box_, keep, lo, hi):
     x0, x1, y0, y1 = box_; X, Y = x0 + (x1 - x0) * npr.random(n), y0 + (y1 - y0) * npr.random(n); d = np.array([noise.noise(Vector((a * .33, b * .33, 4))) + .5 * noise.noise(Vector((a * 1.2, b * 1.2, 8))) for a, b in zip(X, Y)])
     out = np.maximum(np.maximum(np.abs(X) - 2.85, -1.35 - Y), Y - 16.35); ruts = np.array([RUTS(a, b) for a, b in zip(X, Y)]); ok = (out > 0) & (npr.random(n) < keep(out, d) * np.clip(ruts / .35, .06, 1) * (1 - .8 * mask_at(X, Y, 0))); X, Y = X[ok], Y[ok]
-    scatter(name, np.c_[X, Y, [high(a, b) - .005 for a, b in zip(X, Y)]], np.c_[npr.normal(size=(len(X), 2)) * .09, npr.random(len(X)) * tau], lo + (hi - lo) * npr.random(len(X)), source, near); print(name, len(X), flush=True)
+    TUFTS.append((name, X, Y)); scatter(name, np.c_[X, Y, [high(a, b) - .005 for a, b in zip(X, Y)]], np.c_[npr.normal(size=(len(X), 2)) * .09, npr.random(len(X)) * tau], lo + (hi - lo) * npr.random(len(X)), source, near); print(name, len(X), flush=True)
 grow("grass", short, 150000, (-16, 16, -18, 21), lambda o, d: np.clip(.32 + .9 * d + .05 * o, .02, 1), .7, 1.7); grow("grass-lush", lush, 30000, (-18, 18, -20, 21), lambda o, d: np.clip(1.6 * d - .25 + .03 * o, 0, .8), .7, 1.4); grow("grass-tall", tall, 26000, (-18, 18, -20, 21), lambda o, d: np.clip(1.5 * d - .55 + .11 * np.clip(o, 0, 9), 0, .75) * (o > 1), .7, 1.25)
 # Along the edges, and in tufts on the court itself: they are part of the game.
 n = 900; s = np.sign(npr.random(n) - .5); Y = -1 + 17 * npr.random(n); X = s * (2.86 + .1 * np.abs(npr.normal(size=n))); scatter("grass", np.c_[X, Y, np.zeros(n)], np.c_[np.zeros((n, 2)), npr.random(n) * tau], .6 + 1.1 * npr.random(n), short, near)
 P = []
 for x, y in ((-1.62, 5.6), (.35, 8.9), (1.72, 12.1), (-1.75, 14.2), (1.7, 3.9), (-.2, 13.2)): P += [(x + .11 * rnd.gauss(0, 1), y + .11 * rnd.gauss(0, 1), -.004) for _ in range(16)]
-scatter("grass-court", P, np.c_[np.zeros((len(P), 2)), npr.random(len(P)) * tau], .5 + .6 * npr.random(len(P)), short, near)
+if not GAME: scatter("grass-court", P, np.c_[np.zeros((len(P), 2)), npr.random(len(P)) * tau], .5 + .6 * npr.random(len(P)), short, near)
 petals = [flat("petal%d" % i, c, .6) for i, c in enumerate(("#c8261c", "#e9bc28", "#8f9fd6", "#f0ecdc"))]; blooms = [collection("bloom%d" % i, True) for i in range(4)]
 for i, c in enumerate(blooms):
     b = Build(); h = (.36, .24, .5, .3)[i]; b.tube((0, 0, 0), (.02, .01, h), .0025, .002, green, 4); k = (4, 11, 9, 8)[i]; r = (.036, .017, .021, .02)[i]
@@ -113,7 +114,7 @@ for i in range(6):
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1); o = bpy.context.object; o.name = "gritstone"
     for v in o.data.vertices: v.co *= .7 + .6 * rnd.random(); v.co.z *= .7
     o.data.materials.append(gm); [c.objects.unlink(o) for c in list(o.users_collection)]; grits.objects.link(o)
-n = 80000; X, Y = 18 * (npr.random(n) - .5), -8 + 29 * npr.random(n); d = np.array([noise.noise(Vector((a * .7, b * .6, 2))) for a, b in zip(X, Y)]); ok = npr.random(n) < np.clip(.3 + 1.2 * d, .06, 1) * np.where(np.abs(X) < 2.5, .5, 1) * (1 - .75 * mask_at(X, Y, 0)); X, Y = X[ok], Y[ok]; k = len(X); scatter("grit", np.c_[X, Y, [high(a, b) for a, b in zip(X, Y)]], npr.random((k, 3)) * 6, .0025 + .011 * npr.random(k) ** 5 + (np.abs(X) > 3) * .03 * npr.random(k) ** 12, grits, near)
+n = 80000; X, Y = 18 * (npr.random(n) - .5), -8 + 29 * npr.random(n); d = np.array([noise.noise(Vector((a * .7, b * .6, 2))) for a, b in zip(X, Y)]); ok = npr.random(n) < np.clip(.3 + 1.2 * d, .06, 1) * np.where(np.abs(X) < 2.5, .5, 1) * (1 - .75 * mask_at(X, Y, 0)); X, Y = X[ok], Y[ok]; k = len(X); scatter("grit", np.c_[X, Y, [high(a, b) for a, b in zip(X, Y)]], npr.random((k, 3)) * 6, np.where(np.abs(X) < 2.7, .002 + .0025 * npr.random(k), .0025 + .011 * npr.random(k) ** 5 + .03 * npr.random(k) ** 12), grits, near)   # on the court, only the game draws stones that count
 
 # ——— where the regulars sit, on the right; the sofa on the left, under the tree
 def up(x, y): return (x, y, high(x, y) - .01)
@@ -238,8 +239,10 @@ for i, x, y, k in ((0, -7.7, 11.6, .92), (1, -14.5, 18.6, .85), (0, 12.8, 15.4, 
     CROWN += [(*map(float, p_), k_, 0) for p_, k_ in zip(Q[0], Q[2])]; scatter("crown", *Q, sprays, crowns); TWIGS.append([[(at(q), a * k) for q, a in pts] for pts in tw]); twigs("twigs", TWIGS[-1], bark_, crowns)
 bush_leaf = foliage("bramble", "#8c9f45", "#33521f"); bushes = collection("bushes", True)
 for i in range(4): spray(rnd, bush_leaf, bushes, 18, .5, .085)
+BUSHES = []
+def inside(x, y): return abs(x) < 15.6 and -13.2 < y < 18.8   # what the game shows as leaves, and not in the picture all around
 def bush(x, y, r, h, n, col=near):
-    q = npr.normal(size=(n, 3)); q /= np.linalg.norm(q, axis=1)[:, None]; q[:, 2] = np.abs(q[:, 2]); k = (.6 + .45 * npr.random((n, 1))) * (1 + .25 * np.sin(q[:, :1] * 6 + x) * np.cos(q[:, 1:2] * 5 + y)); leafy("bush", q * k * (r, r, h) + (x, y, high(x, y) if abs(x) < 22 else 0), q, bushes, .7, 1.5, col)
+    q = npr.normal(size=(n, 3)); q /= np.linalg.norm(q, axis=1)[:, None]; q[:, 2] = np.abs(q[:, 2]); k = (.6 + .45 * npr.random((n, 1))) * (1 + .25 * np.sin(q[:, :1] * 6 + x) * np.cos(q[:, 1:2] * 5 + y)); P = q * k * (r, r, h) + (x, y, high(x, y) if abs(x) < 22 else 0); BUSHES.append(P) if inside(x, y) else None; leafy("bush-in" if inside(x, y) else "bush", P, q, bushes, .7, 1.5, col)
 for x, y, r, h in ((-8.6, 14.6, 1.3, 1.3), (-10.2, 5.2, 1.7, 1.6), (-11.4, 11.6, 1.8, 1.9), (-9.2, -.6, 1.2, 1.1), (12.2, 7.4, 1.5, 1.5), (13.6, 12.4, 1.9, 1.8), (10.6, 17.6, 1.3, 1.1), (12.8, -7.4, 1.6, 1.4), (-12.4, -7.2, 1.7, 1.8), (-17, 3, 2.4, 2.6), (-17, 9, 2.2, 2.3), (-17.5, 15, 2.5, 2.4), (-17, -8, 2.4, 2.6), (17.5, 4, 2.4, 2.4), (18, 10, 2.6, 2.8), (17.6, -8, 2.5, 2.4), (18.5, 16, 2.3, 2.2), (-10, 20.3, 1.1, .9), (8.9, 18.7, .9, .8)): bush(x, y, r, h, int(620 * r))
 # The countryside behind the works: hedges, poplars, the water tower, hills.
 for i in range(46): a = math.pi + math.pi * (i + .5) / 46; d = 34 + 26 * rnd.random(); bush(d * math.cos(a) * 1.5, -12 + d * math.sin(a), 3 + 2.4 * rnd.random(), 2.6 + 2.6 * rnd.random(), 900, back)
