@@ -32,6 +32,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Chaque lancer se joue en deux temps : une première jauge cale la ligne, une seconde dose la force. Pour chacune, maintiens **Lancer** ou la barre d’espace et relâche dans le vert. Tu peux aussi appuyer une fois pour démarrer la jauge et une fois pour arrêter le curseur.
 - Le terrain compte : il penche un peu, ses cailloux gris et les trous des boules précédentes peuvent dévier la tienne. Il reste le même toute la partie, alors regarde rouler les boules. Au fer, un tir passe au-dessus de tout ça.
 - Plus la cible est proche, plus le lancer est simple : le vert des deux jauges s’élargit de près et rétrécit de loin, pour tous les lancers.
+- Une ligne un peu ratée se rattrape en partie avec une très bonne force. Au fer, un tir un peu court peut encore toucher au rebond.
 - Reprendre le point en pointant est difficile quand la boule adverse est tout près du but : c’est souvent le moment de tirer.
 - Au tir, le vert montre la marge réelle pour chasser la boule visée. Prise sur un côté, elle part de l’autre et peut ouvrir un passage, mais plus la touche est fine, plus le vert est étroit. Le vert dépend aussi du rôle : le tireur est à l’aise au tir, le pointeur au point, le milieu se débrouille partout.
 - Avant la partie, choisis le format (1, 2 ou 3 joueurs par équipe) et le score à atteindre : 13 points, ou 7 pour faire court. En tête-à-tête, chacun pointe et tire avec les mêmes boules.
