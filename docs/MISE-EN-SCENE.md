@@ -50,7 +50,7 @@ La map « La finale » se regarde comme une finale filmée pour la télévision.
 - La finale : la partie est **la finale du Vieux-Port**, de nuit. Le port reste au fond, éteint.
 - Le terrain est la seule zone très claire : les boules, les anneaux et la visée doivent s'y lire aussi bien que de jour.
 - Tribune de 5 rangs à droite, de 3 rangs à gauche, et de 5 rangs au fond : c'est celle qu'un téléphone montre pendant qu'on joue. Les places sont dans `seats` (`lib/arena.js`).
-- Le panneau à chiffres, visible des deux côtés, affiche le **vrai score**, aux couleurs des équipes.
+- Le panneau à chiffres, visible des deux côtés, affiche le **vrai score**, aux couleurs des équipes, une fois les boules arrêtées.
 - Une serviette vert foncé OBTUS est posée sur la bordure de gauche des deux terrains (`towel`, `lib/gear.js`).
 - **Marques parodiques**, à la façon de GTA (décision de Julian, 23 décembre 2026) : on reprend une marque en changeant un détail pour qu'elle reste reconnaissable. Aujourd'hui : OBTUS, PASTAG TV, DÉCATHLONG, COCHONNOU, ORANGINETTE. Le logo OBTUS est dessiné dans `lib/obtus.mjs`, le même que sur les boules. Ne reprends jamais un vrai nom ni un vrai logo sur les bâches.
 

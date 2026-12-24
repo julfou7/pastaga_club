@@ -279,25 +279,29 @@
   z-index: 12;
   left: 0;
   right: 0;
-  top: max(160px, 21%);
+  /* Over the banner of the turn, for a moment: the ground stays in sight for the next throw. */
+  top: max(98px, calc(env(safe-area-inset-top) + 80px));
   display: grid;
   justify-items: center;
   pointer-events: none;
 }
 .shout {
-  display: grid;
-  gap: 4px;
-  max-width: 92%;
-  padding: 10px 26px 13px;
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  max-width: 94%;
+  min-height: 52px;
+  padding: 6px 20px 7px;
   text-align: center;
   background: var(--w);
   border: var(--line);
-  border-radius: 22px;
-  box-shadow: 0 5px 0 var(--ink);
-  animation: shout 4.6s both;
+  border-radius: 24px;
+  box-shadow: 0 3px 0 var(--ink);
+  animation: shout var(--lasts) both;
 }
 .shout b {
-  font: 400 2.3rem/1 var(--display);
+  font: 400 1.7rem/1 var(--display);
+  white-space: nowrap;
   color: var(--team);
 }
 .shout span {
@@ -361,20 +365,20 @@
 @keyframes shout {
   0% {
     opacity: 0;
-    transform: scale(0.6) rotate(-4deg);
+    transform: scale(0.7);
   }
-  5% {
+  8% {
     opacity: 1;
-    transform: scale(1.08) rotate(-2deg);
+    transform: scale(1.05);
   }
-  8.5%,
-  93% {
+  14%,
+  90% {
     opacity: 1;
-    transform: rotate(-2deg);
+    transform: none;
   }
   100% {
     opacity: 0;
-    transform: translateY(-12px) rotate(-2deg);
+    transform: translateY(-8px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -815,21 +819,28 @@
     right: 3%;
     white-space: nowrap;
   }
-  /* Under the line of the turn. */
+  /* Over the line of the turn. */
   .shoutzone {
-    top: max(126px, calc(env(safe-area-inset-top) + 118px));
+    top: max(65px, calc(env(safe-area-inset-top) + 57px));
   }
   .shout {
-    padding: 8px 16px 10px;
-    font-size: 0.92rem;
+    flex-direction: column;
+    gap: 2px;
+    padding: 5px 14px 7px;
+    border-width: 2px;
+    border-radius: 18px;
+    font-size: 0.82rem;
+    line-height: 1.2;
   }
+  /* Above the commands and beside the round buttons: the jack and the boules stay in sight. */
   .tip {
     left: 3%;
-    right: 3%;
+    right: calc(3% + 52px);
     width: auto;
     max-width: 440px;
     margin-inline: auto;
-    top: max(118px, calc(env(safe-area-inset-top) + 110px));
+    top: auto;
+    bottom: calc(max(19px, env(safe-area-inset-bottom)) + 238px);
     padding: 8px 6px 9px 11px;
     border-radius: 15px;
   }
@@ -846,7 +857,7 @@
     line-height: 1.25;
   }
   .shout b {
-    font-size: 1.9rem;
+    font-size: 1.4rem;
   }
   .pluspt {
     font-size: 0.82rem;
@@ -920,12 +931,6 @@
     font-size: 0.97rem;
   }
 }
-/* Short phones: the tip stops before the round buttons. */
-@media (max-width: 705px) and (max-height: 720px) {
-  .tip {
-    right: calc(3% + 52px);
-  }
-}
 @media (max-width: 425px) {
   .matchbar {
     justify-content: flex-start;
@@ -993,11 +998,27 @@
     font-size: 0.83rem;
     padding: 3px 5px 3px 9px;
   }
+  /* On the left of the score, over the turn and who holds the point. */
   .shoutzone {
-    top: 78px;
+    left: max(10px, env(safe-area-inset-left));
+    right: auto;
+    top: 10px;
+    width: calc(50% - 175px);
+    justify-items: start;
+  }
+  .shout {
+    flex-direction: column;
+    max-width: 100%;
+    gap: 2px;
+    padding: 5px 12px 7px;
+    border-width: 2px;
+    border-radius: 16px;
+    font-size: 0.8rem;
+    line-height: 1.2;
   }
   .shout b {
-    font-size: 1.7rem;
+    font-size: 1.25rem;
+    white-space: normal;
   }
   /* The explanation must not push the main button further down. */
   .resultveil .tipline {
@@ -1548,22 +1569,22 @@
   .finale .reacting .talk {
     top: max(157px, calc(env(safe-area-inset-top) + 145px));
   }
-  /* Beside the ring, above the gauges: free of banners, tips and of the magnifier. */
+  /* Under the banners and the players listed there, before the far end of the ground. */
   .bursts {
     left: 3%;
-    top: auto;
-    bottom: calc(max(19px, env(safe-area-inset-bottom)) + 226px);
+    top: max(120px, calc(env(safe-area-inset-top) + 112px));
+    margin-top: calc(var(--listed) * 27px);
+    justify-items: start;
+  }
+  .finale .bursts {
+    top: max(160px, calc(env(safe-area-inset-top) + 148px));
   }
   /* The result fills the screen: reactions go above its title. */
   .board:has(.resultveil) .bursts {
     top: max(12px, env(safe-area-inset-top));
-    bottom: auto;
+    margin-top: 0;
     left: 3%;
     grid-auto-flow: column;
-  }
-  .board:has(.interlude) .bursts {
-    top: 115px;
-    bottom: auto;
   }
 }
 @media (max-height: 550px) and (min-aspect-ratio: 1/1) {
