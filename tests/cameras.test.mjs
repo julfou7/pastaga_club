@@ -8,6 +8,7 @@ import {
   playView,
   resultView,
   ringView,
+  jackView,
   reverseView,
   shotView,
   slowExtra,
@@ -67,6 +68,19 @@ test("Le début de mène montre tout le rond de lancer", () => {
   for (const [narrow, aspect] of [[false, 16 / 9], [true, 390 / 844]])
     for (const [x, z] of [[outer, 0], [-outer, 0], [0, outer], [0, -outer]])
       assert.ok(inside(seen(ringView(narrow), { x, z }, aspect), 0.85), `${narrow} ${x} ${z}`);
+});
+
+test("Au lancer du cochonnet, on voit tout le rond et le terrain jusqu’à 12 m", () => {
+  for (const [narrow, aspect] of [[false, 16 / 9], [true, 390 / 844]])
+    for (const x of [-0.9, 0, 0.9]) {
+      const cam = jackView({ x, z: 8.25 }, narrow);
+      for (const p of [{ x: outer, z: 0 }, { x: -outer, z: 0 }, { x: 0, z: -outer }, { x: 0, z: 12 }]) {
+        const at = seen(cam, p, aspect);
+        // Between the banner at the top and the throw button at the bottom.
+        assert.ok(inside(at) && at.y > -0.43 && at.y < 0.66, `${narrow} ${x} ${JSON.stringify([p, at])}`);
+      }
+      assert.ok(cam.near < Math.cos(cam.pitch) * (-cam.z - outer) + Math.sin(cam.pitch) * cam.y);
+    }
 });
 
 test("Le plan large montre le terrain", () => {
