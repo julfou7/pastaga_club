@@ -1,4 +1,4 @@
-"""Turns the harbour modelled in port.py into files for the game: python bake.py court ground trunks stands props far round
+"""Turns the harbour modelled in port.py into files for the game: python bake.py court ground trunks stands props bout far town round
 With NIGHT=1, the same things under the floodlights, in out-night/. The meshes are the same: only the light changes."""
 import os; exec(open(os.path.join(os.getcwd(), "port.py")).read())
 OUT = "out-night/" if NIGHT else "out/"; os.makedirs(OUT, exist_ok=True); what = sys.argv[1:]
@@ -9,6 +9,7 @@ def middle(ob):
 FLOOR = ("earth", "paving", "sea", "line", "grit"); floor = lambda ob: ob.name.startswith(FLOOR) or (ob.type == "MESH" and ob.data.materials and ob.data.materials[0] in (line, curb, stone))
 # What stands close enough to turn as the camera moves is a mesh. The rest is in the picture all around.
 close = [ob for ob in near.objects if ob.type == "MESH" and not floor(ob) and middle(ob).x > -15]
+behind = [ob for ob in close if ob.name.startswith("bout")]   # the end of the first circle, on its own picture
 def unseen(obs):
     """The camera only misses these ones. Their shadows stay."""
     obs = list(obs)
@@ -38,10 +39,13 @@ if "court" in what:
 if "ground" in what: unseen(o for o in bpy.data.objects if o.type != "LIGHT" and not floor(o)); ortho(-4, 6, 40, 40); render(OUT + "ground.png", 2048, 2048, 24); log("ground")
 if "far" in what:
     unseen([*close, *crowns.objects, *(o for o in near.objects if o.name.startswith(("earth", "grit")))])
-    round_("front.png", 4096, 2048, (-50, 50), (-16, 34), 14); round_("back.png", 3072, 768, (-180, 180), (-20, 70), 14)
+    round_("front.png", 4096, 2048, (-50, 50), (-16, 34), 14)
+if "town" in what:
+    unseen([*close, *crowns.objects, *(o for o in near.objects if o.name.startswith(("earth", "grit")))]); morning()
+    round_("town.png", 4096, 1638, (125, 235), (-12, 32), 14); round_("back.png", 3072, 768, (-180, 180), (-20, 70), 14); sys.exit()   # alone: the sun has moved
 if "round" in what: round_("round.png", 1024, 512, (-180, 180), (-90, 90), 24)   # what the boules reflect
 rays = 40 if NIGHT else 24
-if NIGHT and {"trunks", "stands", "props"} & set(what): few_lamps()
+if NIGHT and {"trunks", "stands", "props", "bout"} & set(what): few_lamps()
 if "trunks" in what:
     bare(); obs = []
     for ob in [o for o in crowns.objects if o.name.startswith("pine")]:
@@ -49,11 +53,11 @@ if "trunks" in what:
         for s in ob.data.splines: s.resolution_u = 2
         bpy.context.view_layer.update(); o = solo(real(ob)); weigh(o, 1); obs.append(o); ob.hide_render = True
     o = gather(obs, .002); export(o, "trunks"); paint(o, "trunks", 2048, 1024, rays, not NIGHT); o.hide_render = True
-for part in [p for p in ("stands", "props") if p in what]:
+for part in [p for p in ("stands", "props", "bout") if p in what]:
     bare(); obs = []
     for ob in close:
-        if ob.name.startswith("stand") != (part == "stands"): continue
-        o = solo(real(ob)); m = middle(ob); big = max(ob.dimensions); words = ob.name.startswith(("savon", "cagnard", "navettes", "feather", "panel"))
+        if ("bout" if ob in behind else "stands" if ob.name.startswith("stand") else "props") != part: continue
+        o = solo(real(ob)); m = middle(ob); big = max(ob.dimensions); words = ob.name.startswith(("savon", "cagnard", "navettes", "feather", "panel")) or any("tex" in n.image.filepath for m_ in ob.data.materials for n in m_.node_tree.nodes if n.type == "TEX_IMAGE")
         weigh(o, 1.5 if words else .4 if m.x > 11 or big < .4 else .55 if m.y > 19 or ob.name.startswith(("mast", "truss")) else 1); obs.append(o); ob.hide_render = True
-    o = gather(obs, .0008); log(part, "unwrapped"); export(o, part); paint(o, part, 4096, 2048, rays, not NIGHT); o.hide_render = True
+    o = gather(obs, .0008); log(part, "unwrapped"); export(o, part); paint(o, part, *((2048, 1024) if part == "bout" else (4096, 2048)), rays, not NIGHT); o.hide_render = True
     for ob in close: ob.hide_render = False

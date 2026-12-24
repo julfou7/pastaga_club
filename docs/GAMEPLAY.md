@@ -150,7 +150,13 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 
 - Aucun des trois ne penche d'un côté.
 - Vitesse 125 : une boule roule 25 % plus loin une fois au sol. **La jauge, le vert et la visée n'en tiennent pas compte** : au joueur de le sentir.
-- Un terrain qui penche s'inverse pour les équipes quand elles changent de côté. Au parc du Candou et à La Ciotat, **le décor se retourne aussi** : les mènes impaires se jouent face aux arcades du parc ou au mur de pierre de La Ciotat, les mènes paires face au pavillon ou au bar. Le tir de précision reste face aux arcades ou au mur.
+- Un terrain qui penche s'inverse pour les équipes quand elles changent de côté. **Le décor se retourne aussi**, sur tous les terrains (`turns`) : on voit chaque bout une mène sur deux, comme si on avait traversé le terrain. Le soleil, les ombres et le public tournent avec lui. Le tir de précision reste toujours du côté des mènes impaires.
+
+| | Mènes impaires, face à | Mènes paires, face à |
+|---|---|---|
+| Le Vieux-Port, de jour et la nuit | la Bonne Mère, par-dessus le bassin | l'Hôtel de Ville |
+| Parc du Candou | les arcades | le pavillon |
+| La Ciotat | le mur de pierre | le bar |
 - Avant la partie, le jeu décrit le sol du terrain choisi en quelques mots, sans conseiller un coup.
 
 | Ce qui dévie | Ce qu'on en voit | Effet |
@@ -1041,3 +1047,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Le menu ne montre plus qu'un Vieux-Port, avec le choix jour ou nuit. La nuit est grisée sur les autres terrains. « Au hasard » compte le Vieux-Port une seule fois. Les parties et les choix enregistrés de nuit continuent (#269). |
 | 2026-12-24 | Plans larges du lieu, comme à la télé : pendant environ un lancer sur deux des autres joueurs, puis retour à la vue du dessus avant que la boule arrive. À la fin d'une mène, sur les terrains filmés façon télé, le plan large suit 3 s de vue sur les boules (#262). |
 | 2026-12-24 | Les parties en ligne qui attendent des joueurs se voient à l'accueil et se rejoignent sans lien ni code (#271). |
+| 2026-12-24 | La vue se retourne à chaque mène au Vieux-Port aussi, de jour et la nuit : une mène face à la Bonne Mère, la suivante face à l'Hôtel de Ville, avec une tribune pleine à ce bout. Sur tous les terrains, le soleil et l'ombre des boules tournent avec le décor (#263). |
