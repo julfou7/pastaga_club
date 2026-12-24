@@ -7,13 +7,16 @@ from gens import GENS
 
 SIZE = 1024
 # Triangles kept near the camera, and share of the picture for one square centimetre.
-SHARE = {"corps": (2300, 1.0), "haut": (1000, 0.75), "bas": (750, 0.6), "jupe": (700, 0.7), "cheveux": (1100, 0.8), "chaussures": (480, 0.7), "barbe": (420, 1.2), "moustache": (160, 1.4),
-         "yeux": (172, 2.0), "sourcils": (120, 1.3), "col": (200, 0.9), "tubes": (200, 0.3), "toile": (60, 0.4), "canne": (120, 0.5), "boule": (160, 0.8)}
+SHARE = {"corps": (2700, 1.0), "haut": (1150, 0.95), "bas": (750, 0.6), "jupe": (700, 0.7), "cheveux": (1500, 0.8), "chaussures": (600, 0.7), "barbe": (800, 1.2), "moustache": (420, 1.6),
+         "yeux": (172, 2.0), "lunettes0": (520, 0.8), "chapeau0": (440, 0.8), "col": (200, 0.9), "tubes": (200, 0.3), "toile": (60, 0.4), "canne": (120, 0.5), "boule": (160, 0.8)}
 
 ATTITUDES = {
     "assis1": dict(bras=("cuisse", "cuisse"), assis=0.45, penche=0.16, tete=(0.05, 0.02, 0)),
     "assis2": dict(bras=("croise", "croise_dessus"), assis=0.45, penche=0.02, tete=(-0.08, 0, 0.03)),
     "assis3": dict(bras=("cuisse", "ventre"), assis=0.45, penche=0.08, tete=(0.1, 0, -0.04)),
+    "bravo": dict(bras=("bravo", "bravo"), tete=(0, 0, 0)),
+    "tempe": dict(bras=("tempe", "tempe"), tete=(0, 0, 0)),
+    "boit": dict(bras=("boit", "boit"), tete=(0, 0, 0)),
     "applaudit1": dict(bras=(("applaudit", {"ecart": 0.012}),) * 2, hanche=0.3, tete=(0, 0, 0)),
     "applaudit2": dict(bras=(("applaudit", {"ecart": 0.11}),) * 2, hanche=0.3, tete=(0, 0, 0)),
 }
@@ -33,46 +36,28 @@ def triangles(ob):
 
 
 def lighter(ob, most):
+    if ob.name.startswith("haut"):  # its seams only matter to the full model, which gives the colours
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+        bm.to_mesh(ob.data)
+        bm.free()
     n = triangles(ob)
     if n > most:
-        before = pattern(ob)
         m = ob.modifiers.new("less", "DECIMATE")
         m.ratio = most / n
+        if ob.name.startswith("corps") and most > 1000:  # the face goes last
+            g = ob.vertex_groups.new(name="less")
+            head = weights(ob)[:, index("head")] > 0.5
+            v = points(ob)
+            face = head & (v[:, 1] < np.median(v[head, 1])) if head.any() else head
+            for i, f in enumerate(face):
+                g.add([i], 0.12 if f else 1.0, "REPLACE")
+            m.vertex_group, m.vertex_group_factor = "less", 1.0
         apply(ob)
-        if before:
-            fabric_place(ob, *before)
+        if "less" in ob.vertex_groups:
+            ob.vertex_groups.remove(ob.vertex_groups["less"])
     ob.data.shade_smooth()
-
-
-def pattern(ob):
-    """Where each point was cut in the fabric: DECIMATE keeps it badly, and stripes would swim."""
-    if "rest" not in ob.data.attributes or "place" in ob.data.uv_layers:
-        return None
-    ob.data.calc_loop_triangles()
-    q = np.empty(len(ob.data.vertices) * 3, np.float32)
-    ob.data.attributes["rest"].data.foreach_get("vector", q)
-    t = np.empty(len(ob.data.loop_triangles) * 3, np.int32)
-    ob.data.loop_triangles.foreach_get("vertices", t)
-    p, t = points(ob), t.reshape(-1, 3)
-    return p, q.reshape(-1, 3), t, BVHTree.FromPolygons(p.tolist(), t.tolist())
-
-
-def fabric_place(ob, p, q, t, tree):
-    out = np.empty((len(ob.data.vertices), 3), np.float32)
-    middle = {}  # the sleeves have their own place: never mix the two sides of a seam
-    for f in ob.data.polygons:
-        for v in f.vertices:
-            middle.setdefault(v, []).append(f.center)
-    for i, v in enumerate(points(ob)):
-        c = sum(middle.get(i, [Vector(v)]), Vector()) / len(middle.get(i, [0]))
-        at, _, k, _ = tree.find_nearest(Vector(v).lerp(c, 0.15))
-        a, b, d = p[t[k]]
-        n = np.cross(b - a, d - a)
-        s = n @ n + 1e-20
-        at = np.array(at)
-        u, w = np.cross(b - at, d - at) @ n / s, np.cross(d - at, a - at) @ n / s
-        out[i] = u * q[t[k][0]] + w * q[t[k][1]] + (1 - u - w) * q[t[k][2]]
-    ob.data.attributes["rest"].data.foreach_set("vector", out.ravel())
 
 
 def unwrap(ob, k):
@@ -112,7 +97,7 @@ def unwrap(ob, k):
         me.polygons.foreach_get("loop_total", me2)
         start = np.r_[0, np.cumsum(me2)[:-1]]
         face = np.repeat(np.maximum.reduceat(head, start), me2)
-        uv[face] *= 1.7
+        uv[face] *= 2.1
     layer.data.foreach_set("uv", uv.ravel())
 
 
@@ -129,20 +114,62 @@ def join(obs):
     return ob
 
 
-def bake(ob, kind, size, samples, **more):
+# Parts painted from their full model: folds, seams and stripes stay sharp on few triangles. The others are too thin.
+FINE = ("corps", "haut", "bas", "jupe", "col", "barbe", "moustache", "chapeau", "casquette", "beret", "chaussures", "toile")
+
+
+def twin(ob):
+    """The full model of a part, kept beside its light one."""
+    o = link(ob.copy())
+    o.data = ob.data.copy()
+    o.modifiers.clear()
+    return o
+
+
+def bake(ob, full, owners, kind, size, samples, **more):
+    """One picture for the whole person. `full`: the full models, `owners`: the materials of each part."""
     im = bpy.data.images.new(kind, size, size, float_buffer=True, alpha=True)
     im.generated_color = (0, 0, 0, 0)
-    for s in ob.material_slots:
-        t = s.material.node_tree
-        n = t.nodes.new("ShaderNodeTexImage")
-        n.image = im
-        t.nodes.active = n
-    pick([ob])
+    none = bpy.data.images.new("none", 4, 4)
     bpy.context.scene.cycles.samples = samples
-    bpy.ops.object.bake(type=kind, margin=6, use_clear=False, **more)
+    fine = [k for k in full if k.startswith(FINE)]
+    for part in [None, *fine]:
+        mine = owners[part] if part else {m for k in full if k not in fine for m in owners[k]}
+        for m in {s.material for s in ob.material_slots}:
+            t = m.node_tree
+            n = t.nodes.get("target") or t.nodes.new("ShaderNodeTexImage")
+            n.name, n.image = "target", im if m.name in mine else none
+            t.nodes.active = n
+        for o in full.values():
+            o.hide_render = part is None
+        pick([ob] + ([full[part]] if part else []))
+        bpy.context.view_layer.objects.active = ob
+        far = dict(use_selected_to_active=True, cage_extrusion=0.012, max_ray_distance=0.04) if part else {}
+        bpy.ops.object.bake(type=kind, margin=0, use_clear=False, **far, **more)
     a = np.empty(size * size * 4, np.float32)
     im.pixels.foreach_get(a)
     return a.reshape(size, size, 4)
+
+
+def printed(ob, over, owners, color):
+    """Eyebrows and eyelashes, printed on the skin: as cut-out strips they would crumble into dots."""
+    none = bpy.data.images.new("none", 4, 4)
+    for o in over:
+        got = []
+        for key in ("Base Color", "Alpha"):
+            shine(o, key)
+            im = bpy.data.images.new("print", SIZE, SIZE, float_buffer=True, alpha=True)
+            im.generated_color = (0, 0, 0, 0)
+            for m in {s.material for s in ob.material_slots}:
+                m.node_tree.nodes["target"].image = im if m.name in owners["corps"] else none
+            pick([ob, o])
+            bpy.context.scene.cycles.samples = 12
+            bpy.ops.object.bake(type="EMIT", margin=0, use_clear=False, use_selected_to_active=True, cage_extrusion=0.012, max_ray_distance=0.02)
+            a = np.empty(SIZE * SIZE * 4, np.float32)
+            im.pixels.foreach_get(a)
+            got.append(a.reshape(SIZE, SIZE, 4))
+        k = np.clip(got[1][..., :1] * 1.25, 0, 1) * (got[1][..., 3:] > 0)
+        color[..., :3] = color[..., :3] * (1 - k) + got[0][..., :3] * k
 
 
 def shine(ob, key):
@@ -195,12 +222,12 @@ def mesh_of(ob):
     me.uv_layers["place"].data.foreach_get("uv", uv)
     t = np.empty(len(me.loop_triangles) * 3, np.int32)
     me.loop_triangles.foreach_get("loops", t)
-    # What each point belongs to: 1 for the top, 2 for the lower half, whose colours change in the game.
+    # What each point belongs to: 1 for the top, 2 for the lower half, whose colours change in the game, 3 for the skin, 4 for the hair, 5 for the eyes.
     names = [s.material.name.split(".")[0] for s in ob.material_slots]
     mi, count = np.empty(len(me.polygons), np.int32), np.empty(len(me.polygons), np.int32)
     me.polygons.foreach_get("material_index", mi)
     me.polygons.foreach_get("loop_total", count)
-    kind = np.repeat(np.array([{"haut": 1, "col": 1, "bas": 2, "jupe": 2}.get(n, 0) for n in names])[mi], count)
+    kind = np.repeat(np.array([{"haut": 1, "col": 1, "bas": 2, "jupe": 2, "peau": 3, "cheveux": 4, "yeux": 5}.get(n, 0) for n in names])[mi], count)
     key = np.c_[vi, np.round(uv.reshape(-1, 2) * 16383).astype(np.int64), kind]
     _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
     w = weights(ob)
@@ -210,7 +237,7 @@ def mesh_of(ob):
 
 
 def make(name, out):
-    t0, p = time.time(), GENS[name]
+    t0, p = time.time(), {**GENS[name], "nom": name}
     sc = reset()
     sc.render.engine = "CYCLES"
     sc.cycles.use_denoising = False
@@ -232,9 +259,13 @@ def make(name, out):
         obs.update(objets.standing("chaise", b, at))
     if thing[0] == "canne":
         obs.update(objets.standing("canne", b, at))
-    parts = []
+    over = [obs.pop(k) for k in ("sourcils", "cils")]
+    for o in over:
+        o.hide_render = True
+    parts, full, owners = [], {}, {}
     for k, ob in obs.items():
         ob.modifiers.clear()
+        full[k], owners[k] = twin(ob), {s.material.name for s in ob.material_slots}
         most, share = SHARE.get(k, (260, 0.8))
         lighter(ob, most)
         unwrap(ob, share)
@@ -242,13 +273,21 @@ def make(name, out):
     print(name, {k: triangles(o) for k, o in obs.items()}, round(time.time() - t0), flush=True)
     ob = join(parts)
     dome(sc)
-    light = bake(ob, "DIFFUSE", SIZE // 2, 24, pass_filter={"DIRECT", "INDIRECT"})[..., :3].mean(-1)
+    light = bake(ob, full, owners, "DIFFUSE", SIZE // 2, 20, pass_filter={"DIRECT", "INDIRECT"})[..., :3].mean(-1)
+    relief = bake(ob, full, owners, "NORMAL", SIZE, 1, normal_space="OBJECT")
     shine(ob, "Base Color")
-    color = bake(ob, "EMIT", SIZE, 2)
+    color = bake(ob, full, owners, "EMIT", SIZE, 8)
+    for o in over:
+        o.hide_render = False
+    printed(ob, over, owners, color)
+    for o in over:
+        o.hide_render = True
     shine(ob, "Alpha")
-    solid = bake(ob, "EMIT", SIZE, 2)[..., 0]
+    solid = bake(ob, full, owners, "EMIT", SIZE, 6)[..., 0]
     near = mesh_of(ob)
-    save = {"color": color.astype(np.float16), "light": light.astype(np.float16), "alpha": solid.astype(np.float16)}
+    save = {"color": color.astype(np.float16), "light": light.astype(np.float16), "alpha": solid.astype(np.float16), "relief": relief.astype(np.float16)}
+    for o in (*full.values(), *over):
+        bpy.data.objects.remove(o)
     for level, most in enumerate((None, 2100, 650)):
         if most:
             lighter(ob, most)
@@ -259,8 +298,10 @@ def make(name, out):
     # The same person in the other attitudes: they serve in the stand, and to react to a shot.
     seen = {"soi": p["pose"], **ATTITUDES}
     for k, a in seen.items():
-        if p.get("assis") and k != "soi":
-            continue
+        if p.get("assis"):  # already on a chair: only the gestures of the arms change
+            if k.startswith("assis"):
+                continue
+            a = {**p["pose"], "bras": a["bras"]}
         R, shift = b.solve(a)
         save["turns_" + k], save["shift_" + k] = np.array([R[k] for k in pose.BONES]), shift
     np.savez(f"{out}/{name}.npz", **save)

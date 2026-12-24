@@ -97,6 +97,9 @@ class Body:
     def side(self, z):
         return np.abs(self.around(z)[:, 0]).max()
 
+    def eyes(self):
+        return (self.v[14598:14670].mean(0) + self.v[14670:14742].mean(0)) / 2
+
     def solve(self, p):
         """`p`: bras (left, right), jambes, assis, penche, tourne, tete... Gives {bone: turn in the world}, and where the hips go."""
         j, s = self.j, self.size
@@ -169,12 +172,12 @@ class Body:
             fingers, palm = [out * -0.05, -0.12, -1], [-out, 0.15, 0]
         elif name == "poche":
             z = hip + 0.005 * s
-            goal, pole = [out * (self.side(z) + 0.012 * s), -0.02 * s, z], [out * 0.8, 1, 0]
+            goal, pole = [out * (self.side(z) - 0.035 * s), -0.03 * s, z - 0.01 * s], [out * 0.8, 1, 0]
             fingers, palm = [out * -0.15, -0.35, -1], [-out, 0.1, 0]
         elif name in ("croise", "croise_dessus"):
             over = name == "croise_dessus"
             z = chest - (0.02 if over else 0.055) * s
-            x = -out * 0.28 * W
+            x = -out * 0.08 * W
             goal, pole = [x, self.front(z, x) - (0.085 if over else 0.045) * s, z + (0.03 if over else 0) * s], [out * 0.75, 0.1, -0.7]
             fingers, palm = [-out, 0.12 if over else 0.4, 0.25], [0, 1, 0.1]
         elif name == "dos":
@@ -224,6 +227,21 @@ class Body:
             z = hip + 0.02 * s
             goal, pole = [out * 0.02 * s, self.front(z) - 0.2 * s, z + (0.03 if out > 0 else 0)], [out, 0.6, -0.2]
             fingers, palm = [-out * 0.5, -0.8, -0.5], [0, 0.35, -1]
+        elif name == "filme":  # a phone in front of the eyes
+            q = self.eyes()
+            fingers, palm = np.array([-out, -0.1, 0.12]), np.array([0, 1, 0.05])
+            goal, pole = q + np.array([out * 0.1, -0.36, -0.13]) * s, [out * 0.25, 0.3, -1]
+        elif name == "tempe":  # « oh, il l'a ratée »
+            fingers, palm = [-out * 0.3, 0.45, 0.85], [-out, 0, -0.35]
+            goal, pole = self.eyes() + np.array([out * 0.105, 0.03, 0.0]) * s, [out, -0.35, -0.55]
+            lift = 0.12
+        elif name == "boit":  # the rim of the glass comes to the lips, bottom up
+            T = turn((1, 0, 0), -0.75)
+            fingers, palm = T @ [-out * 0.75, -0.6, 0], T @ [-out * 0.6, 0.75, 0]
+            up = T @ [0, 0, 1]
+            lips = self.eyes() + np.array([0, -0.045, -0.068]) * s
+            goal, pole = lips - up * 0.06 * s - unit(fingers) * 0.107 * s - unit(palm) * 0.036 * s, [out * 0.8, -0.1, -0.7]
+            lift = 0.06
         goal, pole, fingers, palm = (np.array(k, float) for k in (goal, pole, fingers, palm))
         c, u, l, h = ("%s_%s" % (b, side) for b in ("clavicle", "upperarm", "lowerarm", "hand"))
         T, base = R["spine_03"], at["spine_03"]

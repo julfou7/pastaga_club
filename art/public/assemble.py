@@ -39,9 +39,18 @@ def picture(file):
     lit = np.clip(light / np.percentile(light[light > 0], 80), 0.18, 1.15)
     c = np.clip(c * (0.3 + 0.7 * lit)[..., None], 0, 1)
     solid = (a > 0.35) & (d["color"][..., 3] > 0)
-    m = solid.copy()
-    c[~m] = 0
-    for _ in range(12):
+    c[~solid] = 0
+    m = spread(c, solid, 12)
+    c[~m] = c[solid].mean(0)
+    c = np.where(c < 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
+    a = np.where(d["color"][..., 3] > 0, a, 1)  # solid outside the islands: smaller sizes stay clean
+    return Image.fromarray((np.dstack([c, np.clip(a, 0, 1)]) * 255 + 0.5).astype(np.uint8)[::-1], "RGBA"), relief(d)
+
+
+def spread(c, m, steps):
+    """Carries the colours past the edges of what is painted, so that smaller sizes stay clean."""
+    m = m.copy()
+    for _ in range(steps):
         s, n = np.zeros_like(c), np.zeros(m.shape, np.float32)
         for by, ax in ((1, 0), (-1, 0), (1, 1), (-1, 1)):
             r = np.roll(m, by, ax)
@@ -50,16 +59,25 @@ def picture(file):
         new = ~m & (n > 0)
         c[new] = s[new] / n[new][:, None]
         m |= new
-    c[~m] = c[solid].mean(0)
-    c = np.where(c < 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
-    a = np.where(d["color"][..., 3] > 0, a, 1)  # solid outside the islands: smaller sizes stay clean
-    return Image.fromarray((np.dstack([c, np.clip(a, 0, 1)]) * 255 + 0.5).astype(np.uint8)[::-1], "RGBA")
+    return m
+
+
+def relief(d):
+    """Which way every point of the skin and of the cloth looks, on the person at rest, in the axes of the game."""
+    n = d["relief"].astype(np.float32)
+    on = n[..., 3] > 0
+    n = (n[..., :3] * 2 - 1) @ C.T.astype(np.float32)
+    n[~on] = 0
+    spread(n, on, 10)
+    n = n.reshape(SIZE // 2, 2, SIZE // 2, 2, 3).mean((1, 3))
+    n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-3)
+    return Image.fromarray(((n * 0.5 + 0.5) * 255 + 0.5).clip(0, 255).astype(np.uint8)[::-1], "RGB")
 
 
 def main(src, out):
     names = [n for n in GENS]
     rows = -(-len(names) // WIDE)
-    sheet = Image.new("RGBA", (WIDE * SIZE, rows * SIZE))
+    sheet, shape = Image.new("RGBA", (WIDE * SIZE, rows * SIZE)), Image.new("RGB", (WIDE * SIZE // 2, rows * SIZE // 2), (128, 128, 128))
     head, blobs, at = {"bones": BONES, "parents": parent, "people": {}}, [], 0
 
     def put(a):
@@ -75,10 +93,11 @@ def main(src, out):
     for k, name in enumerate(names):
         d = np.load(f"{src}/{name}.npz")
         cx, cy = k % WIDE, k // WIDE
-        sheet.paste(pictures[k], (cx * SIZE, cy * SIZE))
+        sheet.paste(pictures[k][0], (cx * SIZE, cy * SIZE))
+        shape.paste(pictures[k][1], (cx * SIZE // 2, cy * SIZE // 2))
         floor = np.array([0, 0, float(d["floor"])])
         joints = (d["joints"] - floor) @ C.T
-        who = {"joints": joints.round(4).tolist(), "tall": round(float((d["p0"] - floor)[:, 2].max()), 3), "poses": {}, "levels": []}
+        who = {"joints": joints.round(4).tolist(), "tall": round(float((d["p0"] - floor)[:, 2].max()), 3), "holds": GENS[name].get("objet", [None, ""]), "poses": {}, "levels": []}
         for key in d.files:
             if not key.startswith("turns_"):
                 continue
@@ -107,6 +126,7 @@ def main(src, out):
     sheet.save(out + "/gens.webp", quality=80, method=4)
     half = sheet.resize((sheet.width // 2, sheet.height // 2), Image.LANCZOS)
     half.save(out + "/gens-2k.webp", quality=78, method=4)
+    shape.save(out + "/relief.webp", quality=74, method=4)
     print("points and poses", len(z) // 1024, "KB")
 
 

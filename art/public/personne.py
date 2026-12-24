@@ -5,10 +5,11 @@ SMILE = "expression/units/caucasian/"
 
 
 def build(p):
-    v0 = corps.body({**p, "traits": {**p.get("traits", {}), **smile(p.get("sourire", 0.5))}})
+    v0 = corps.body({**p, "traits": {**nature(p), **p.get("traits", {}), **smile(p.get("sourire", 0.5))}})
     v = corps.metres(v0)
-    faces, uvs = corps.base()[2]["body"], corps.base()[1]
-    skin = tinted("peau", "skin_" + p["peau"] + ("_bare" if p.get("crane") != "ombre" else "") + ".jpg", p.get("teint"), rough=0.6)
+    uvs = corps.base()[1]
+    faces = [f for f in corps.base()[2]["body"] if not inside(uvs[[t for _, t in f]].mean(0))]
+    skin = tinted("peau", "skin_" + p["peau"] + ("" if (p.get("cheveux") or p.get("crane")) and not p.get("couronne") else "_bare") + ".jpg", p.get("teint"), rough=0.6, gain=p.get("clair", 1.0))
     flesh = piece("corps", v[:13380], [[i for i, _ in f] for f in faces], corps.rig()[2][:13380], skin,
                   [np.array([t for _, t in f]) for f in faces], uvs)
     t, h = Tailor(v, flesh), Head(v, None)
@@ -25,18 +26,23 @@ def build(p):
     grey = p.get("couleur", "#5a4632")
     wear("eyebrows_eyebrow" + p.get("sourcils", "001"), tinted("sourcils", "eyebrows_eyebrow" + p.get("sourcils", "001") + ".png", p.get("sourcil", grey), True, alpha=True), "sourcils")
 
+    wear("eyelashes_eyelashes0" + ("1" if p["homme"] else "2"), tinted("sourcils", "eyelashes_eyelashes0" + ("1" if p["homme"] else "2") + ".png", "#241a16", True, alpha=True), "cils")
+
     # Clothes: the lower half first, so that the top falls over it.
     for key in ("bas", "jupe", "haut"):
         if key in p:
             spec = dict(p[key])
-            mat = fabric(key, spec.pop("tissu"))
+            extra = {k: spec.pop(k) for k in ("boutons", "plis", "bretelles") if k in spec}
+            if spec.pop("poche", None):
+                extra["poche"] = t.j["spine_03"][0][2] + 0.075 * t.size
+            mat = fabric(key, spec.pop("tissu"), **extra)
             ob = {"bas": t.pants, "jupe": t.skirt, "haut": t.top}[key](mat, **spec)
             out[key] = ob
     if p.get("col"):
         out["col"] = collar(t, out["haut"], fabric("col", p["col"]))
     if p.get("chaussures"):
         name, tint = p["chaussures"]
-        shoes = wear("shoes_" + name, tinted("chaussures", "outfit_" + name + ".jpg", tint, True), "chaussures")
+        shoes = wear("shoes_" + name, tinted("chaussures", "outfit_" + name + ".jpg", tint, True, depth=0.55), "chaussures")
         if not p.get("chaussettes"):
             no_socks(shoes)
 
@@ -73,13 +79,36 @@ def build(p):
             out["lunettes%d" % i] = ob
     if "bas" in out and "haut" in out:
         conceal(out["bas"], [out["haut"]], 2)
-    conceal(flesh, [out[k] for k in ("bas", "jupe", "haut", "chaussures") if k in out])
+    conceal(flesh, [out[k] for k in ("bas", "jupe", "haut", "chaussures") if k in out], 2)
+    conceal(flesh, [ob for k, ob in out.items() if k.startswith("chapeau")], 2)
     return out, v
 
 
+def inside(uv):
+    """Inside of the mouth and behind the eyes: never seen, but large on the picture."""
+    x, y = uv
+    return (x > 0.745 and y < 0.145) or (x < 0.15 and 0.53 < y < 0.65)
+
+
+def nature(p):
+    """What makes a face nobody else's: its two halves differ, its nose, mouth and chin are its own, age marks it."""
+    rng = np.random.default_rng(sum(ord(c) * 31 ** i for i, c in enumerate(p["nom"])) % 2 ** 32)
+    out = {}
+    for part, n in (("brown", 2), ("cheek", 2), ("eye", 8), ("jaw", 3), ("mouth", 2), ("nose", 4), ("temple", 2), ("ear", 4)):
+        out[f"asym/asym-{part}-{rng.integers(1, n + 1)}-{rng.choice(['l', 'r'])}"] = rng.uniform(0.25, 0.6)
+    pairs = ("nose/nose-scale-vert", "nose/nose-width2", "nose/nose-point-width", "mouth/mouth-scale-horiz", "mouth/mouth-lowerlip-volume", "mouth/mouth-upperlip-volume",
+             "chin/chin-height", "chin/chin-prominent", "forehead/forehead-scale-vert", "eyes/@eye-scale", "cheek/@cheek-bones")
+    for pair in pairs:
+        k = rng.normal(0, 0.28)
+        out[pair + ("-incr" if k > 0 else "-decr")] = min(abs(k), 0.6)
+    old = np.clip((p["age"] - 40) / 35, 0, 1)
+    out.update({"eyes/@eye-bag-incr": 0.6 * old, "mouth/mouth-laugh-lines-in": 0.5 * old})
+    return out
+
+
 def smile(k):
-    return {SMILE + "mouth-corner-puller": 1.1 * k, SMILE + "mouth-elevation": 0.3 * k, SMILE + "eye-left-slit": 0.35 + 0.3 * k,
-            SMILE + "eye-right-slit": 0.35 + 0.3 * k, SMILE + "eyebrows-left-inner-up": 0.7, SMILE + "eyebrows-right-inner-up": 0.7,
+    return {SMILE + "mouth-corner-puller": 1.1 * k, SMILE + "mouth-elevation": 0.3 * k, SMILE + "eye-left-slit": 0.1 + 0.25 * k,
+            SMILE + "eye-right-slit": 0.1 + 0.25 * k, SMILE + "eyebrows-left-inner-up": 0.7, SMILE + "eyebrows-right-inner-up": 0.7,
             SMILE + "eyebrows-left-up": 0.35, SMILE + "eyebrows-right-up": 0.35}
 
 
@@ -115,9 +144,15 @@ def conceal(flesh, clothes, margin=3):
     flesh.modifiers.clear()
     v, n = points(flesh), normals(flesh)
     hidden = np.array([any(t.ray_cast(Vector(a - b * 0.012), Vector(b), 0.09)[0] for t in trees) for a, b in zip(v, n)])
+    # The arms stay whole: one that goes up must not show an empty sleeve.
+    arms = weights(flesh)[:, [index("upperarm_l"), index("upperarm_r")]].sum(1) > 0.35
     bm = bmesh.new()
     bm.from_mesh(flesh.data)
     bm.verts.ensure_lookup_table()
+    for q in bm.verts:  # what is kept under an edge goes a little deeper: once simpler, the cloth could let it through
+        if hidden[q.index]:
+            q.co -= Vector(n[q.index]) * (0.011 if arms[q.index] else 0.006)
+    hidden &= ~arms
     for _ in range(margin):
         hidden = np.array([hidden[q.index] and all(hidden[e.other_vert(q).index] for e in q.link_edges) for q in bm.verts])
     bmesh.ops.delete(bm, geom=[bm.verts[int(i)] for i in np.flatnonzero(hidden)], context="VERTS")
@@ -185,7 +220,9 @@ def beard(p, v, v0, flesh):
         m = Mat(name)
         at = m.node("Attribute", attribute_name="rest").outputs["Vector"]
         strands = m.noise(1.0, 3, co=m.scaled((520, 520, 90), at))
-        mat = m.finish(m.mix(1.0, color, m.ramp(strands, (0.3, 0.5), (0.7, 1.15)), "MULTIPLY"), 0.9)
+        mat = m.finish(m.mix(1.0, color, m.ramp(strands, (0.3, 0.5), (0.7, 1.15)), "MULTIPLY"), 0.9,
+                       # Thinner and thinner on the edges, hair by hair.
+                       Alpha=m.math("ADD", m.math("MULTIPLY", m.node("Attribute", attribute_name="poil").outputs["Fac"], 2.4), m.math("MULTIPLY", m.math("SUBTRACT", strands, 0.72), 2.2)))
         ob = piece(name, q[ids] + n[ids] * 0.0005, [[back[i] for i in f] for f in fs], corps.rig()[2][ids], mat)
         g = ob.vertex_groups.new(name="thick")
         for i, k in enumerate(np.clip(level[ids], 0, 1)):
@@ -196,11 +233,12 @@ def beard(p, v, v0, flesh):
         c, nn = points(ob), normals(ob)
         gi = ob.vertex_groups["thick"].index
         k = np.array([next((e.weight for e in a.groups if e.group == gi), 0) for a in ob.data.vertices])
-        c += nn * (thick * smooth(0, 0.8, k) * (0.8 + 0.4 * rng.random(len(k))) - 0.0012 * (k < 0.1))[:, None]
+        c += nn * (thick * smooth(0, 0.8, k) * (0.8 + 0.4 * rng.random(len(k))) + 0.0006)[:, None]
         c[:, 2] -= thick * 0.7 * smooth(0.2, 1, k)
         move(ob, c)
         rest(ob)
         ob.vertex_groups.remove(ob.vertex_groups["thick"])
+        ob.data.attributes.new("poil", "FLOAT", "POINT").data.foreach_set("value", k.astype(np.float32))
         return ob
 
     front = q[:, 1] < eye[1] + 0.075

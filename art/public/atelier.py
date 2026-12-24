@@ -87,7 +87,7 @@ def apply(ob):
 
 # ---- Materials
 
-def tinted(name, file, tint=None, grey=False, rough=0.8, alpha=False, gain=1.0):
+def tinted(name, file, tint=None, grey=False, rough=0.8, alpha=False, gain=1.0, depth=0.7):
     """A picture of MakeHuman, dyed. `grey`: only its light and dark are kept, `tint` gives the colour."""
     m = Mat(name, "UV")
     im = m.image(TEX + file, m.co)
@@ -98,16 +98,29 @@ def tinted(name, file, tint=None, grey=False, rough=0.8, alpha=False, gain=1.0):
         px = px.reshape(-1, 4)
         mean = max(1e-3, float((px[:, :3] @ [0.3, 0.6, 0.1])[px[:, 3] > 0.5].mean()) ** 2.2)
         col = m.node("RGBToBW", {"Color": col}).outputs[0]
-        col = m.math("MULTIPLY", col, gain / mean)
-        col = m.math("ADD", m.math("MULTIPLY", col, 0.7), 0.3)
+        col = m.math("MINIMUM", m.math("MULTIPLY", col, gain / mean), 1.7)  # some pictures carry their own bright spots
+        col = m.math("ADD", m.math("MULTIPLY", col, depth), 1 - depth)
+    elif gain != 1.0:
+        col = m.node("HueSaturation", {"Color": col, "Value": gain, "Saturation": 0.9}).outputs[0]
     if tint:
         col = m.mix(1.0, col, tint, "MULTIPLY")
-    mat = m.finish(col, rough, **({"Alpha": im.outputs[1]} if alpha else {}))
+    fine = None
+    if name == "peau":  # blood under the skin, spots, pores
+        at = m.node("Attribute", attribute_name="rest").outputs["Vector"]
+        blood = m.ramp(m.noise(28, 4, 0.6, 0.6, at), (0.38, 0.0), (0.68, 1.0))
+        col = m.mix(m.math("MULTIPLY", blood, 0.55), col, m.mix(1.0, col, "#ffdcd2", "MULTIPLY"))
+        spots = m.ramp(m.noise(210, 2, 0.5, 0, at), (0.64, 1.0), (0.74, 0.86))
+        pores = m.noise(1100, 2, 0.6, 0, at)
+        col = m.mix(1.0, m.mix(1.0, col, spots, "MULTIPLY"), m.ramp(pores, (0.3, 0.9), (0.7, 1.06)), "MULTIPLY")
+        fine = m.bump(m.node("RGBToBW", {"Color": im.outputs[0]}).outputs[0], 0.003, 0.9, m.bump(pores, 0.0004, 0.7))
+    mat = m.finish(col, rough, fine, **({"Alpha": im.outputs[1]} if alpha else {}))
     return mat
 
 
-def fabric(name, spec):
-    """`spec`: a colour, or a pattern: ("rayures", a, b, step), ("carreaux", a, b, step), ("fleurs", ground, a, b), ("lin", a)."""
+def fabric(name, spec, boutons=None, poche=False, bretelles=None, plis=1.0):
+    """`spec`: a colour, or a pattern: ("rayures", a, b, step), ("carreaux", a, b, step), ("fleurs", ground, a, b).
+    `boutons`: colour of the buttons of a shirt. `poche`: height of a pocket on the chest.
+    `bretelles`: colour of the braces. `plis`: how much it creases."""
     m = Mat(name)
     at = m.node("Attribute", attribute_name="rest").outputs["Vector"]
     if isinstance(spec, str):
@@ -115,10 +128,13 @@ def fabric(name, spec):
     kind, a, *more = spec
     sep = m.node("SeparateXYZ", {"Vector": at})
     x, y, z = sep.outputs
+    left, front = x, m.math("MULTIPLY", m.math("LESS_THAN", y, 0.0), m.math("GREATER_THAN", z, 0.0))
 
     def bands(v, step, share=0.5):
         f = m.math("FRACT", m.math("DIVIDE", m.math("ADD", v, 40), step))
-        return m.math("LESS_THAN", f, share)
+        edge = 0.0009 / step  # a soft edge, thinner than a point of the picture
+        inside = m.math("SUBTRACT", share / 2, m.math("ABSOLUTE", m.math("SUBTRACT", f, share / 2)))
+        return m.node("MapRange", {"Value": inside, 1: -edge, 2: edge}).outputs[0]
 
     # Round the chest, the threads follow the body, the same on both sides. A sleeve is nearly flat.
     round_ = m.math("MULTIPLY", m.math("ABSOLUTE", m.math("ARCTAN2", x, m.math("SUBTRACT", 0.02, y))), 0.17)
@@ -142,7 +158,46 @@ def fabric(name, spec):
     worn_ = m.ramp(m.noise(9, 5, co=at), (0.3, 0.9), (0.7, 1.04))
     grain = m.ramp(m.noise(420, 2, co=at), (0.3, 0.93), (0.7, 1.04))
     col = m.mix(1.0, m.mix(1.0, col, worn_, "MULTIPLY"), grain, "MULTIPLY")
-    return m.finish(col, 0.9)
+
+    def line(v, at_, wide):
+        return m.math("LESS_THAN", m.math("ABSOLUTE", m.math("SUBTRACT", v, at_)), wide)
+
+    def both(*k):
+        out = k[0]
+        for q in k[1:]:
+            out = m.math("MULTIPLY", out, q)
+        return out
+
+    # Creases: long soft ones that hang, short ones that cross them, as on cloth worn all day.
+    def crease(scale, size, warp):
+        n = m.noise(size, 2, 0.5, warp, m.scaled(scale, at))
+        return m.math("SUBTRACT", 1, m.math("MULTIPLY", m.math("ABSOLUTE", m.math("SUBTRACT", n, 0.5)), 5))
+
+    high = m.math("ADD", m.math("MULTIPLY", m.math("MAXIMUM", crease((1.5, 1.5, 0.55), 6, 1.2), 0), 0.6), m.math("MULTIPLY", m.math("MAXIMUM", crease((0.8, 0.8, 1.7), 9, 1.6), 0), 0.4))
+    normal = m.bump(high, 0.0075 * plis, 0.75)
+    if bretelles:
+        strap = both(m.math("GREATER_THAN", z, 0.0), line(m.math("ABSOLUTE", left), 0.082, 0.0135))
+        col, normal = m.mix(strap, col, bretelles), m.bump(strap, 0.004, 1, normal)
+    if boutons or poche:
+        seams = []
+        if boutons:
+            seams.append(both(front, line(m.math("ABSOLUTE", left), 0.017, 0.0016)))
+            dz = m.math("SUBTRACT", m.math("FRACT", m.math("DIVIDE", z, 0.088)), 0.5)
+            r = m.math("ADD", m.math("POWER", left, 2), m.math("POWER", m.math("MULTIPLY", dz, 0.088), 2))
+            disc = both(front, m.math("LESS_THAN", r, 0.0068 ** 2))
+        if poche:
+            px, top = m.math("ABSOLUTE", m.math("SUBTRACT", left, 0.088)), poche
+            pz = m.math("SUBTRACT", top, z)
+            inside = both(m.math("LESS_THAN", px, 0.05), m.math("GREATER_THAN", pz, 0), m.math("LESS_THAN", pz, 0.115), front)
+            edge = m.math("SUBTRACT", 1, both(m.math("LESS_THAN", px, 0.0475), m.math("GREATER_THAN", pz, 0.004), m.math("LESS_THAN", pz, 0.112)))
+            seams.append(both(inside, edge))
+        s = seams[0] if len(seams) == 1 else m.math("MAXIMUM", *seams)
+        normal = m.bump(m.math("SUBTRACT", 1, s), 0.003, 1, normal)
+        col = m.mix(m.math("MULTIPLY", s, 0.45), col, m.mix(1.0, col, "#8a8a92", "MULTIPLY"))
+        if boutons:
+            normal = m.bump(disc, 0.003, 1, normal)
+            col = m.mix(disc, col, boutons)
+    return m.finish(col, 0.9, normal)
 
 
 def plain(name, color, rough=0.6, metal=0.0, **more):
@@ -235,8 +290,9 @@ class Tailor:
         self.under.append(ob)
         return ob
 
-    def top(self, mat, sleeve=0.55, hem=0.09, ease=0.016, neck=0.0, tucked=False, frames=26):
-        """T-shirt, polo, shirt. `sleeve`: share of the upper arm covered. `hem`: how far below the hips, in metres."""
+    def top(self, mat, sleeve=0.55, hem=0.09, ease=0.016, neck=0.0, droit=0.0, frames=26):
+        """T-shirt, polo, shirt. `sleeve`: share of the upper arm covered. `hem`: how far below the hips, in metres.
+        `droit`: 1 for a shirt that falls straight from the chest, 0 for one that follows the waist."""
         ob, j, s = self.cloth("haut", mat), self.j, self.size
         for side in "lr":
             a, b = j["upperarm_" + side]
@@ -255,7 +311,10 @@ class Tailor:
         arm = w[:, ARMS].sum(1)
         low = smooth(j["spine_03"][0][2], z, v[:, 2])
         grow = ease * (0.35 + 0.9 * low + 0.7 * arm) * s
-        move(ob, v + n * grow[:, None])
+        v = v + n * grow[:, None]
+        if droit:
+            v = self.straight(v, arm, z, droit)
+        move(ob, v)
         if hem > -0.03:
             self.lengthen(ob, z, (hem + 0.03) * s)
             # Below, the shirt moves with the hips, as the shorts do.
@@ -271,6 +330,33 @@ class Tailor:
                         g.add([int(a)], float(k), "REPLACE")
         top = j["neck_01"][0][2]
         return self.fall(ob, lambda q: np.where((q[:, 2] > top - 0.035 * s) & (np.abs(q[:, 0]) < 0.085 * s), 1, 0), frames)
+
+    def straight(self, v, arm, z, k):
+        """Under the chest the cloth hangs from what sticks out most: it does not go back in at the waist."""
+        v, chest = v.copy(), self.j["spine_03"][0][2] + 0.05 * self.size
+        c = self.j["spine_02"][0][:2]
+        body = arm < 0.25
+        a, r = np.arctan2(v[:, 0], v[:, 1] - c[1]), np.hypot(v[:, 0], v[:, 1] - c[1])
+        slots = np.round(a / tau * 48).astype(int) % 48
+        rows = np.linspace(chest, z, 14)
+        most = np.zeros(48)
+        near = np.abs(rows[0] - rows[1])
+        reach = np.zeros((14, 48))
+        for i, h in enumerate(rows):
+            here = body & (np.abs(v[:, 2] - h) < near)
+            for q in range(48):
+                on = r[here & (slots == q)]
+                if len(on):
+                    most[q] = max(most[q] * 0.99, np.percentile(on, 80))
+            reach[i] = (np.roll(most, 1) + most + np.roll(most, -1)) / 3
+        i = np.clip((chest - v[:, 2]) / (chest - z) * 13, 0, 13)
+        lo = np.minimum(i.astype(int), 12)
+        want = reach[lo, slots] * (1 - (i - lo)) + reach[lo + 1, slots] * (i - lo)
+        grow = np.maximum(want / np.maximum(r, 1e-3), 1) - 1
+        grow = 1 + grow * k * body * smooth(chest, chest - 0.08 * self.size, v[:, 2])
+        v[:, 0] *= grow
+        v[:, 1] = c[1] + (v[:, 1] - c[1]) * grow
+        return v
 
     def sleeves(self, ob):
         """On the sleeves, the pattern of the fabric follows the arm, as if they had been sewn on."""
@@ -447,7 +533,7 @@ class Head:
             if band:
                 parts.append(lathe("ruban", [(1.0, 0.004, 0.0025), (1.0, 0.03, 0.0025)], band, c, r, self.w, tilt=-tilt))
         elif kind == "casquette":
-            rows = [(1.0, -0.004, 0), (1.0, h * 0.3, 0), (0.96, h * 0.62, 0), (0.82, h * 0.88, 0), (0.55, h * 1.03, 0), (0.25, h * 1.08, 0), (0.02, h * 1.09, 0)]
+            rows = [(1.0, -0.006, 0), (1.0, h * 0.2, 0), (0.965, h * 0.42, 0), (0.89, h * 0.65, 0), (0.75, h * 0.86, 0), (0.54, h * 1.0, 0), (0.28, h * 1.07, 0), (0.02, h * 1.09, 0)]
             parts.append(lathe("casquette", rows, mat, c, r, self.w, tilt=-tilt))
             n, v, faces = 17, [], []
             for k in range(6):

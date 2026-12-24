@@ -16,7 +16,7 @@ Il faut Python 3.13 et Blender en module : `pip install bpy==5.3.1 pillow numpy`
 cd art/public && mkdir -p sources/anny sources/ara3d-data
 pip download anny==0.6.2 --no-deps -d /tmp/anny && unzip -q /tmp/anny/anny-*.whl -d sources/anny
 curl -s https://registry.npmjs.org/ara3d-data/-/ara3d-data-1.4.0.tgz | tar xz -C sources/ara3d-data
-FILS=4 python fabrique.py out rene josette   # une à deux minutes par personne
+FILS=4 python fabrique.py out rene josette   # environ deux minutes par personne
 python assemble.py out ../../public/gens     # quelques secondes, il faut toutes les personnes dans out
 ```
 
@@ -25,9 +25,9 @@ python assemble.py out ../../public/gens     # quelques secondes, il faut toutes
 | `corps.py` | L'homme et la femme de base, et tout ce qui les fait varier |
 | `atelier.py` | Tissus, vêtements coupés sur le corps puis tombés par simulation, chapeaux, lunettes |
 | `personne.py` | D'une recette à une personne habillée |
-| `objets.py` | Verre, éventail, boule, canne, chaise pliante |
+| `objets.py` | Verres, éventail, boule, canne, téléphone, chaise pliante |
 | `pose.py` | Attitudes : les mains se posent sur ce corps-là, mince ou fort |
-| `fabrique.py` | Allège, peint les couleurs et l'ombre des plis, calcule les attitudes |
+| `fabrique.py` | Allège, peint depuis le modèle complet les couleurs, le relief et l'ombre des plis, calcule les attitudes |
 | `assemble.py` | Réunit tout le monde dans les fichiers du jeu |
 
 ## Licence

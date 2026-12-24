@@ -84,11 +84,14 @@ Le parc du Candou a son propre public, fabriqué dans Blender comme son décor. 
 
 - **Une base homme et une base femme**, de [MakeHuman](https://static.makehumancommunity.org/about/license.html) (CC0, usage commercial permis). Une personne est une recette de quelques lignes dans `art/public/gens.py` : âge, corpulence, taille, visage, peau, cheveux, barbe, chapeau, lunettes, tenue, couleurs, objet et attitude. Mode d'emploi : `art/public/README.md`.
 - **Ce sont des personnes inventées.** Ne reproduis jamais un visage pris sur une photo.
-- Douze personnes de 7 à 76 ans. Les vêtements sont coupés sur le corps, puis tombent par simulation de tissu.
+- Vingt personnes de 7 à 80 ans. Les vêtements sont coupés sur le corps, puis tombent par simulation de tissu. Chaque visage a ses propres traits, et ses deux moitiés diffèrent un peu.
+- **Le détail vient d'un modèle complet**, peint sur un modèle léger : une image pour les couleurs, une autre (`relief.webp`) pour l'orientation des plis, des coutures et de la peau, que la lumière suit.
 - `people` (`lib/candou.js`) dit qui se tient où. En tribune et derrière les barrières du pavillon, les mêmes reviennent dans une autre attitude et d'autres couleurs (`dye`).
-- La lumière (`air`) reprend le soleil du décor : les taches de soleil passent sur les gens comme sur le sol.
-- Trois niveaux de détail selon la distance : environ 6 300 triangles à moins de 9,50 m, 2 100 jusqu'à 16 m, 650 au-delà. Une seule image pour tout le monde, plus petite sur téléphone.
-- Ils respirent, bougent un peu et suivent la boule du regard. Ceux qui ont les mains libres applaudissent. Les autres réactions (bras levés, main à la tempe, boire) n'existent pas encore ici.
+- La lumière (`air`) reprend le soleil du décor : les taches de soleil passent sur les gens comme sur le sol, un liseré clair suit leur contour à contre-jour, et la peau laisse passer un peu de rouge au bord de l'ombre.
+- **Leur ombre est la vraie**, dessinée une fois par image depuis le soleil (`shades`, `lib/gens.js`). Elle n'assombrit que les taches de soleil, nette aux pieds et floue à la tête. Derrière les barrières, il n'y en a pas : elle ne se verrait pas.
+- Trois niveaux de détail selon la distance : environ 7 000 triangles à moins de 9,50 m, 2 100 jusqu'à 16 m, 650 au-delà. L'image des couleurs est plus petite sur téléphone.
+- Ils respirent, bougent un peu et suivent la boule du regard, avec les mêmes réactions que les silhouettes ci-dessous (`gesture`) : applaudir, lever les bras, porter la main à la tempe, boire, lever son verre. Une main prise par une boule, un téléphone ou une canne ne fait rien d'autre.
+- Des rayons de soleil et une brume légère (`dust`, `lib/candou.js`) passent sous les feuilles, loin du joueur. Ils ne s'affichent pas dans la vue du dessus.
 - Quand les fichiers de `public/gens` changent, change `version` dans `lib/gens.js`.
 
 ### Silhouettes et gestes

@@ -27,8 +27,17 @@ def held(kind, side, v):
     w[index("hand" + s)] = 1
     if kind == "pastis":
         glass = plain("verre", "#e9eee6", 0.1)
-        return {"verre": turned("verre", [(0.001, -0.035), (0.024, -0.035), (0.026, -0.02), (0.03, 0.062), (0.0285, 0.062), (0.028, 0.05)], glass, w, grip, across),
-                "pastis": turned("pastis", [(0.0245, -0.028), (0.0268, -0.019), (0.0296, 0.045), (0.001, 0.045)], plain("pastis", "#ecd97a", 0.2), w, grip, across)}
+        return {"verre": turned("verre", [(0.0275, 0.044), (0.03, 0.062), (0.0285, 0.062), (0.027, 0.045)], glass, w, grip, across),
+                "pastis": turned("pastis", [(0.001, -0.035), (0.024, -0.035), (0.026, -0.019), (0.0296, 0.045), (0.001, 0.045)], plain("pastis", "#ecd97a", 0.2), w, grip, across)}
+    if kind == "rose":
+        return {"verre": turned("verre", [(0.001, -0.075), (0.03, -0.074), (0.004, -0.069), (0.004, -0.02), (0.02, -0.002)], plain("pied", "#e9eee6", 0.1), w, grip, across),
+                "bord": turned("bord", [(0.033, 0.034), (0.029, 0.072), (0.0275, 0.07), (0.031, 0.036)], plain("verre", "#e9eee6", 0.1), w, grip, across),
+                "rose": turned("rose", [(0.002, -0.006), (0.021, -0.001), (0.0325, 0.028), (0.033, 0.036), (0.001, 0.036)], plain("rose", "#e8a090", 0.2), w, grip, across)}
+    if kind == "telephone":
+        at = mid + (along * 0.035 + palm * 0.02 + across * 0.02) * k
+        v = [at + along * a * 0.037 + across * b * 0.076 + palm * c * 0.0045 for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)]
+        faces = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+        return {"telephone": piece("telephone", v, faces, np.repeat(w[None], 8, 0), plain("telephone", "#23262c", 0.2))}
     if kind == "boule":
         r = 0.037
         rows = [(r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0.02, math.pi - 0.02, 12)]
