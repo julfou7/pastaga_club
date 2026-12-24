@@ -54,6 +54,7 @@ import {
   legalAim,
   sweetSpot,
   shotWindow,
+  contactOf,
   pointWindow,
   unease,
   tuning,
@@ -62,6 +63,7 @@ import {
   types,
   isShot,
 } from "../lib/physics.mjs";
+import { faults, headTo, placing, runAt, spotAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt } from "../lib/gauge.mjs";
 import { cancelPendingLine, fx, hush, quiet, setPlace, speak } from "../lib/sound.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
@@ -69,6 +71,7 @@ import { calls } from "../lib/calls.mjs";
 import { levels as ranks } from "../lib/collection.mjs";
 import { tipFor, resultTip } from "../lib/tips.mjs";
 import { distances, tirWindow } from "../lib/tir.mjs";
+import { Presence } from "./Presence";
 import { TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
 import { DefiEnd, DefiNote, DefiScore } from "./Defi";
 import { UpdateButton } from "./Update";
@@ -126,6 +129,23 @@ function FinaleScore({ g, mine }) {
         <span>Mène {g.round}</span>
       </div>
     </div>
+  );
+}
+// Online, tells at all times who is really there: the others, opponents first.
+function Attendance({ g, me, away }) {
+  const others = g.players
+    .map((p, i) => ({ p, i }))
+    .filter(({ i }) => i !== me)
+    .sort((a, b) => ((a.i + me) % 2 === 0) - ((b.i + me) % 2 === 0));
+  return (
+    <ul className="attendance" aria-label="Joueurs en ligne">
+      {others.map(({ p, i }) => (
+        <li key={i} className={"t" + (i % 2)}>
+          <b>{p.name}</b>
+          <Presence p={p} away={away?.[i]} />
+        </li>
+      ))}
+    </ul>
   );
 }
 // Banner at the bottom of the screen between two mènes, so that the boules stay in sight.
@@ -296,7 +316,51 @@ function Measure({ g, close }) {
     </div>
   );
 }
+// The two boules as the thrower sees them: the target in white, the thrown one in yellow over it.
+function ContactIcon({ side, thin }) {
+  const shift = Math.sign(side) * Math.min(thin, 1.15) * 7;
+  return (
+    <svg viewBox="0 0 32 16" width="32" height="16" aria-hidden>
+      <circle cx={16 + shift} cy="8" r="7" fill="#fff" />
+      <circle cx={16 - shift} cy="8" r="6.2" fill="#ffda22aa" stroke="#ffda22" strokeWidth="1.6" />
+    </svg>
+  );
+}
+// `margin`: half of the green of the line. Without any, even a perfect gesture fails.
+const contactName = ({ thin }, margin) =>
+  thin >= 1 ? "À côté" : !margin ? "Trop fin" : thin < 0.2 ? "Plein fer" : thin < 0.6 ? "Sur le côté" : "Tout fin";
 const ease = ["À sa main", "Se débrouille", "Pas son fort"];
+// Place of the green on a gauge, and of its best spot inside the green.
+const zoneOf = ([lo, hi], best) => ({
+  left: 50 * (1 + lo) + "%",
+  width: 50 * (hi - lo) + "%",
+  "--spot": (100 * (best - lo)) / (hi - lo || 1) + "%",
+});
+// Both gauges of the last throw, with the needles where the player stopped them.
+function Stroke({ line, error, zones, ideal }) {
+  const gauges = [
+    ["Ligne", line, zones.line, 0, ["À gauche", "À droite"]],
+    ["Force", error, zones.force, ideal, ["Trop faible", "Trop fort"]],
+  ];
+  return (
+    <div className="controls">
+      <div className="console kept" role="status">
+        {gauges.map(([name, at, zone, best, [under, over]]) => (
+          <div className="power" key={name}>
+            <div className="meterlabel">
+              <span>{name}</span>
+              <b>{at < zone[0] ? under : at > zone[1] ? over : "Dans le vert"}</b>
+            </div>
+            <div className="gauge">
+              <div style={zoneOf(zone, best)} className="perfect" />
+              <div className="needle" style={{ left: 50 * (1 + at) + "%" }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 export default function Board({
   room,
   busy,
@@ -330,7 +394,9 @@ export default function Board({
     stage = g.phase,
     mine = myTeam(room),
     player = g.players[turn],
-    kit = stage === "jack" ? 3 : player.kit;
+    kit = stage === "jack" ? 3 : player.kit,
+    // The jack is thrown, not placed: only its direction is aimed.
+    launching = throwing(g);
   const [aimChoice, setAimChoice] = useState(null),
     [zoom, setZoom] = useState(false),
     [panel, setPanel] = useState(""),
@@ -353,6 +419,7 @@ export default function Board({
     pickLine = useRef(null),
     commented = useRef(room.skip || -1);
   const [shout, setShout] = useState(null);
+  const [stroke, setStroke] = useState(null);
   const [tip, setTip] = useState(null),
     tipsSeen = useRef(new Set());
   const anim = !!g.last && played !== g.last.id,
@@ -368,27 +435,34 @@ export default function Board({
     rank = ranking(g),
     p = points(g);
   const ideal = sweetSpot(kit, aiming.style, dist(aiming));
+  const target = stage === "play" && foe(g);
   const shooting = stage === "play" && isShot(aiming.style),
     lining = charging !== "force",
     length = dist(aiming);
+  // How full the shot meets the boule it aims at, to the millimetre. It narrows the green.
+  const contact = shooting
+      ? contactOf(aiming, kit, tir ? [target] : g.balls.filter((p) => p.k !== 3))
+      : null,
+    side = contact ? Math.round(contact.side * 1000) / 1000 : 0;
   const zones = useMemo(
     () =>
       tir
-        ? tirWindow(tir.shot)
+        ? tirWindow(tir.shot, side)
         : shooting
-          ? shotWindow(kit, length, aiming.style)
+          ? shotWindow(kit, length, aiming.style, side)
           : pointWindow(kit, aiming.style, length),
-    [tir?.shot, shooting, kit, aiming.style, length],
+    [tir?.shot, shooting, kit, aiming.style, length, side],
   );
   // Green zone of the gauge, narrower out of one's role. For a shot it is the real range that
   // drives the target away.
-  const [lo, hi] = zones[lining ? "line" : "force"];
-  const zone = {
-    left: 50 * (1 + lo) + "%",
-    width: 50 * (hi - lo) + "%",
-    "--spot": (100 * ((lining ? 0 : ideal) - lo)) / (hi - lo) + "%",
-  };
-  const target = stage === "play" && foe(g);
+  const zone = zoneOf(zones[lining ? "line" : "force"], lining ? 0 : ideal);
+  // What the player just did stays on screen until the boule has stopped, so that they can correct
+  // themselves. Online, it also covers the wait for the server.
+  const kept =
+    stroke &&
+    (anim
+      ? g.last.id === stroke.id && g.last.aim.error === stroke.error
+      : busy && g.seq + 1 === stroke.id);
   // Online, a teammate can step in to make the other call.
   const stepIn =
     active &&
@@ -405,7 +479,7 @@ export default function Board({
     setAimChoice({
       ...aiming,
       ...next,
-      ...legalAim(g, { ...aiming, ...next }),
+      ...(launching ? headTo(g, { ...aiming, ...next }) : legalAim(g, { ...aiming, ...next })),
       seq: g.seq,
       turn,
     });
@@ -413,6 +487,7 @@ export default function Board({
   function releaseGate() {
     charge.current = null;
     court.current?.swing(0);
+    court.current?.run(null);
     setCharging("");
   }
   function startGauge(step, line) {
@@ -420,7 +495,7 @@ export default function Board({
       step,
       line,
       start: performance.now(),
-      sweep: tuning[shooting ? "shot" : "point"].sweep,
+      sweep: tuning[step === "jack" ? "jack" : shooting ? "shot" : "point"].sweep,
     };
     setCharging(step);
   }
@@ -491,10 +566,16 @@ export default function Board({
   useEffect(() => {
     // A precision shot has its own banner, with its points.
     if (!loaded || anim || !g.last || tir || announced.current === g.last.id) return;
-    const { id, call, actor } = g.last;
+    const { id, call, actor, fault } = g.last;
     const t = setTimeout(() => {
       announced.current = id;
-      if (calls[call]) setShout({ id, call, team: actor % 2 });
+      const text = fault
+        ? [
+            faults[fault][0],
+            `${faults[fault][1]} ${teams[1 - (actor % 2)]} ${placing(g) ? "le posent à la main" : "le lancent à leur tour"}.`,
+          ]
+        : calls[call];
+      if (text) setShout({ id, text, team: actor % 2 });
     }, 80);
     return () => clearTimeout(t);
   }, [anim, g, loaded]);
@@ -574,6 +655,7 @@ export default function Board({
       if (!charge.current) return;
       const v = draw(charge.current, performance.now());
       if (pin.current) pin.current.style.left = 100 * v + "%";
+      if (charge.current.step === "jack") court.current?.run(runAt(v));
       if (charge.current.step === "line") court.current?.swing(v * 2 - 1);
       rid = requestAnimationFrame(frame);
     }
@@ -591,24 +673,33 @@ export default function Board({
       startGauge("force", line);
       return;
     }
-    const line = charge.current?.line;
+    const line = charge.current?.line,
+      thrown = charge.current?.step === "jack",
+      spot = thrown ? spotAt(aiming, runAt(pos)) : aiming,
+      error = pos * 2 - 1;
+    // The jack has no gauge. A throw takes the next number of the game.
+    if (charge.current && !thrown) setStroke({ id: g.seq + 1, line, error, zones, ideal });
     releaseGate();
     setHint(false);
     send({
       action: "throw",
       aim: {
-        x: aiming.x,
-        z: aiming.z,
+        x: spot.x,
+        z: spot.z,
         style: aiming.style,
         line,
-        error: pos * 2 - 1,
+        error,
       },
     });
   }
   function press(time) {
     if (!may) return;
-    if (stage === "jack" || charge.current) {
+    if (placing(g) || charge.current) {
       shoot(time);
+      return;
+    }
+    if (launching) {
+      startGauge("jack");
       return;
     }
     startGauge("line");
@@ -716,8 +807,8 @@ export default function Board({
       ref={meter}
       disabled={!may}
       aria-label={
-        stage === "jack"
-          ? "Lancer le cochonnet"
+        stage === "jack" && !charging
+          ? placing(g) ? "Poser le cochonnet" : "Lancer le cochonnet"
           : charging
             ? "Relâcher"
             : "Lancer"
@@ -738,7 +829,7 @@ export default function Board({
       {busy
         ? "Envoi…"
         : stage === "jack"
-          ? "Lancer le cochonnet"
+          ? charging ? "Lâche !" : placing(g) ? "Poser le cochonnet" : "Maintiens et lâche"
           : charging
             ? lining
               ? "Cale !"
@@ -750,7 +841,10 @@ export default function Board({
   );
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
-    <div className={"board" + (finale ? " finale" : "")}>
+    <div
+      className={"board" + (finale ? " finale" : "")}
+      style={{ "--others": g.players.length - 1 }}
+    >
       <div ref={back} className="vista"></div>
       <canvas className="scene" ref={cvs} />
       <canvas
@@ -784,6 +878,7 @@ export default function Board({
           </button>
         </div>
       </div>
+      {!local && me >= 0 && <Attendance g={g} me={me} away={room.away} />}
       {!loaded && (
         <div className="loader">
           {rendererError ? (
@@ -886,7 +981,7 @@ export default function Board({
       )}
       {defi && !g.last && canPlay && !charging && !zoom && <DefiNote g={g} />}
       {helped && active && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
-        <aside className="tip" aria-live="polite">
+        <aside className={"tip" + (stage === "jack" ? " low" : "")} aria-live="polite">
           <Lightbulb size={20} />
           <div>
             <b>{tip.title}</b>
@@ -905,9 +1000,9 @@ export default function Board({
           <span>
             {player.name}{" "}
             {room.away?.[turn]
-              ? "est absent, l’ordi va jouer"
+              ? "n’est plus en ligne, l’ordi va jouer"
               : stage === "jack"
-                ? "lance le cochonnet"
+                ? placing(g) ? "pose le cochonnet" : "lance le cochonnet"
                 : "prépare son coup"}
             …
           </span>
@@ -922,7 +1017,8 @@ export default function Board({
           )}
         </div>
       )}
-      {anim && (
+      {kept && <Stroke {...stroke} />}
+      {anim && !kept && (
         <div className="watch flight">
           {flying.k === 3
             ? "Envoie le bouchon !"
@@ -936,25 +1032,38 @@ export default function Board({
       <div className="shoutzone" aria-live="polite">
         {shout && !stopped && (
           <div key={shout.id} className={"shout t" + shout.team}>
-            <b>{calls[shout.call][0]}</b>
-            <span>{calls[shout.call][1]}</span>
+            <b>{shout.text[0]}</b>
+            <span>{shout.text[1]}</span>
           </div>
         )}
       </div>
-      {canPlay && (
+      {canPlay && !kept && (
         <div className={"controls t" + (turn % 2) + " " + (stage === "jack" ? "jack" : "")}>
           <div className="aimer">
-            {hint && (
+            {hint && !charging && (
               <span className="tips">
                 <Hand size={17} />
-                Glisse pour viser
+                {launching ? "Glisse pour la direction" : "Glisse pour viser"}
               </span>
             )}
+            {launching && !charging && (
+              <span className="distance">
+                <Target size={17} />6 à 10 m<small>un seul essai</small>
+              </span>
+            )}
+            {!launching && (
             <span className="distance">
               <Target size={17} />
               {fmtM(dist(aiming) - 0.25)}
               {stage === "jack" && <small>6 à 10 m</small>}
+              {contact && (
+                <small className="contact">
+                  <ContactIcon {...contact} />
+                  {contactName(contact, zones.line[1])}
+                </small>
+              )}
             </span>
+            )}
           </div>
           {target && !tir && (
             <div className="call" role="group" aria-label="On pointe ou on tire ?">

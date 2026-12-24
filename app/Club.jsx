@@ -64,6 +64,7 @@ import { UpdateButton, useUpdate } from "./Update";
 import { FriendInvites, Friends, InviteCard, useFriends } from "./Friends";
 import { RingChoice } from "./Rings";
 import Board from "./Board";
+import { Presence } from "./Presence";
 import HowTo from "./HowTo";
 import { Boule, Collection, Gain, PlayerChip, SeriesPick, useCollection } from "./Collection";
 import { startTir, total } from "../lib/tir.mjs";
@@ -263,7 +264,7 @@ function MapChoice({ map, change }) {
     </div>
   );
 }
-function Seat({ p, look, alone, me, host, edit, remove, seat, local }) {
+function Seat({ p, look, alone, me, host, away, edit, remove, seat, local }) {
   return (
     <div className="seat">
       <button
@@ -275,10 +276,13 @@ function Seat({ p, look, alone, me, host, edit, remove, seat, local }) {
           <>
             {!local && <Boule {...look} />}
             <span>
-              <b>
-                {p.name}
-                {me ? " (toi)" : ""}
-              </b>
+              <span className="who">
+                <b>
+                  {p.name}
+                  {me ? " (toi)" : ""}
+                </b>
+                {!local && !me && <Presence p={p} away={away} />}
+              </span>
               <small>
                 {p.bot && "Ordi · "}
                 {local
@@ -307,7 +311,7 @@ function Seat({ p, look, alone, me, host, edit, remove, seat, local }) {
     </div>
   );
 }
-function Teams({ g, local, me, edit, send }) {
+function Teams({ g, local, me, away, edit, send }) {
   return (
     <div className="teams">
       {teams.map((name, t) => (
@@ -327,6 +331,7 @@ function Teams({ g, local, me, edit, send }) {
                   alone={g.size === 1}
                   host={!local && g.host === i}
                   me={!local && me === i}
+                  away={away?.[i]}
                   edit={local || me === i ? () => edit(i) : null}
                   seat={!p ? () => send({ action: "seat", index: i }) : null}
                   remove={
@@ -1121,7 +1126,7 @@ export default function Club() {
                   <small>Joueurs et ordis</small>
                 </h3>
               )}
-              <Teams g={g} local={local} me={me} edit={editSeat} send={send} />
+              <Teams g={g} local={local} me={me} away={room.away} edit={editSeat} send={send} />
               {!local && (
                 <p className="note">
                   {slots
