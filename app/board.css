@@ -793,6 +793,11 @@
     padding: 8px 6px 9px 11px;
     border-radius: 15px;
   }
+  /* While the jack is thrown, the far end of the terrain stays in sight. */
+  .tip.low {
+    top: auto;
+    bottom: calc(env(safe-area-inset-bottom) + 138px);
+  }
   .tip b {
     font-size: 1rem;
   }

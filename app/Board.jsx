@@ -943,7 +943,7 @@ export default function Board({
       )}
       {defi && !g.last && canPlay && !charging && !zoom && <DefiNote g={g} />}
       {helped && active && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
-        <aside className="tip" aria-live="polite">
+        <aside className={"tip" + (stage === "jack" ? " low" : "")} aria-live="polite">
           <Lightbulb size={20} />
           <div>
             <b>{tip.title}</b>

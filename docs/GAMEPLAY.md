@@ -578,6 +578,7 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 - Des astuces courtes expliquent, pendant la partie, ce qui est évident quand on connaît la pétanque : à quoi sert le cochonnet, qui a le point, pourquoi la même équipe rejoue, ce que veulent dire pointer et tirer, comment se comptent les points.
 - **Au choix de chacun.** La case « Astuces pour débutants » est sous les équipes avant la partie, et le menu permet de les couper ou de les remettre en jouant. Elles sont activées par défaut. Le choix reste dans le navigateur : en ligne, chaque joueur a le sien et les autres ne le voient pas.
 - Une astuce au plus par tour, et chacune une seule fois par partie, revanche comprise. Les couper puis les remettre les fait toutes revenir.
+- Un cochonnet raté, puis un cochonnet à poser, ont chacun leur astuce. Sur téléphone, les astuces passent en bas pendant le lancer du cochonnet, pour laisser voir la zone de 6 à 10 m.
 - Elles attendent le tour d'une personne : les ordis jouent trop vite pour laisser le temps de lire. Pointer et tirer ne sont expliqués qu'à la personne qui joue.
 - L'astuce s'efface pendant la jauge, pendant l'annonce d'un beau coup et avec la loupe. Une croix la ferme. Elle ne couvre ni le guide, ni l'anneau, ni les boutons.
 - À la fin de chaque mène, une phrase explique le nombre de points marqués.
