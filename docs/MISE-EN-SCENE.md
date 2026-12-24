@@ -40,7 +40,7 @@ Le Vieux-Port, de jour comme de nuit, se regarde comme une finale filmée pour l
 
 ## Les maps
 
-- « Le Vieux-Port » est la map par défaut. « Le Vieux-Port, la nuit », « Parc du Candou » et « La Ciotat » se choisissent avant la partie, sur le même écran comme en ligne. En ligne, celui qui crée le salon choisit pour tous.
+- « Le Vieux-Port » est la map par défaut. « Parc du Candou » et « La Ciotat » se choisissent avant la partie, sur le même écran comme en ligne. Le Vieux-Port a deux moments, jour et nuit, choisis sous les terrains : dans le code, la nuit reste une map à part, `nuit`, rattachée à `port` par `day` (`lib/maps.mjs`). Le bouton « Nuit » est grisé sur les autres terrains. En ligne, celui qui crée le salon choisit pour tous.
 - Les règles, la visée et la jauge sont identiques partout. Chaque map a son propre [sol](GAMEPLAY.md#sol), et il se voit : terre usée, taches et gravette au Vieux-Port, de jour comme de nuit, sable fin sous les taches de soleil au parc du Candou, gravette pâle, lissée et presque nue à La Ciotat.
 - La liste est dans `lib/maps.mjs`. Le décor du Vieux-Port est dans `lib/port.js`, celui du parc du Candou dans `lib/candou.js`, celui de La Ciotat dans `lib/ciotat.js`. La Ciotat garde dans le code la clé `finale`, son ancien nom : les parties et les choix déjà enregistrés continuent. Une partie sans map enregistrée se joue au Vieux-Port.
 

@@ -18,7 +18,8 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 | **5** | 3 contre 2 | 2 pour les trois, 3 pour les deux |
 
 - Une mène rapporte donc au plus 6 points à 3 comme à 5. Les [tours](#tours) ne changent pas : c'est l'équipe qui n'a pas le point qui joue, quel que soit le nombre de joueurs.
-- **Le terrain** se choisit avant la partie. **« Au hasard »** en tire un au lancement, parmi tous ceux du menu, avec les mêmes chances. En ligne, c'est le serveur qui tire : tout le monde a le même. Son nom s'affiche au début de la partie, et la revanche le garde. Au tir de précision et au défi du jour, le tirage se fait à l'ouverture de l'épreuve.
+- **Le terrain** se choisit avant la partie. **« Au hasard »** en tire un au lancement, parmi tous ceux du menu, avec les mêmes chances. Au Vieux-Port, le jour ou la nuit est tiré aussi, une chance sur deux. En ligne, c'est le serveur qui tire : tout le monde a le même. Son nom s'affiche au début de la partie, et la revanche le garde. Au tir de précision et au défi du jour, le tirage se fait à l'ouverture de l'épreuve.
+- **Le moment**, jour ou nuit, se choisit sous les terrains. Seul le Vieux-Port se joue la nuit : ailleurs, le bouton « Nuit » est visible mais grisé (Julian, 24 décembre 2026). En ligne, le moment choisi à la création du salon vaut pour tous. L'appareil retient le dernier choix. Le moment ne change ni le sol ni les règles.
 - Le format et le score se choisissent avant la partie, sur le même écran ou à la création du salon. Ils tiennent jusqu'à la fin, revanche comprise. L'appareil retient le dernier score choisi. Une partie commencée avant ce choix continue en 13.
 - Une équipe qui perd sans marquer est **Fanny**, en 13 comme en 7. Le commentateur ne le dit qu'en 13, car ses enregistrements disent « treize à zéro ».
 
@@ -1037,5 +1038,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | On voit le décor en jouant : la caméra vise plus haut quand on joue, quand la boule roule et au lancer du cochonnet. Sur téléphone, « On pointe / On tire » rejoint la ligne des lancers, l'annonce d'un coup tient sur une ligne et le score perd sa troisième ligne une fois le cochonnet posé (#248). |
 | 2026-12-24 | En fin de partie, une image à partager : score, joueurs, plus beau coup, pire boule et une phrase de Dédé (#102). |
 | 2026-12-24 | L'équipe tirée au sort choisit où poser le rond à la première mène. Ensuite il recule dans l'alignement de la mène précédente, et un cochonnet sorti compte là où il était. Expliqué dans les astuces et dans un chapitre de « Comment jouer » (#264). |
+| 2026-12-24 | Le menu ne montre plus qu'un Vieux-Port, avec le choix jour ou nuit. La nuit est grisée sur les autres terrains. « Au hasard » compte le Vieux-Port une seule fois. Les parties et les choix enregistrés de nuit continuent (#269). |
 | 2026-12-24 | Plans larges du lieu, comme à la télé : pendant environ un lancer sur deux des autres joueurs, puis retour à la vue du dessus avant que la boule arrive. À la fin d'une mène, sur les terrains filmés façon télé, le plan large suit 3 s de vue sur les boules (#262). |
 | 2026-12-24 | Les parties en ligne qui attendent des joueurs se voient à l'accueil et se rejoignent sans lien ni code (#271). |

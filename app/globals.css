@@ -1383,6 +1383,29 @@ input.code:not([type="checkbox"]) {
   width: 38px;
   height: 38px;
 }
+/* Day or night, under the places. */
+.moment {
+  margin-top: 10px;
+}
+.moment button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.moment button:disabled {
+  color: #5d687a;
+  background: #ece7da;
+  opacity: 1;
+}
+.moment svg {
+  width: 18px;
+  height: 18px;
+}
+.moment .note {
+  margin: 7px 0 0;
+  text-align: center;
+}
 .teamschoice {
   margin-top: 18px;
   text-align: center;
