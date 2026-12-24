@@ -48,7 +48,7 @@ Effet d'un écart d'une demi-jauge et largeur du vert, en part de la jauge enti�
 | **Au fer** | 0,9 s | ±0,1 rad, ±26 % | 11,1, 8,2 et 6,4 % | 11,4, 8,8 et 7,2 % |
 | **Raspaille** | 0,9 s | ±0,13 rad, ±68 % | 8,6, 6,8 et 5,4 % | 35,9, 33 et 29 % |
 
-À 8 m, l'aiguille reste donc environ 40 ms dans chaque vert avec « Pointer », et 75 à 80 ms avec « Au fer ». Le vert du point et celui du tir ne promettent pas la même chose : au point, il donne une marge autour de l'endroit visé, sans garantir le point. Au tir, il montre ce qui chasse une boule isolée, sur un sol plat.
+À 8 m, l'aiguille reste donc environ 40 ms dans chaque vert avec « Pointer », et 75 à 80 ms avec « Au fer ». À titre de repère, 20 ms de retard à chaque geste suffisent pour perdre 60 % des mènes contre un joueur d'adresse égale, et 40 ms pour en perdre 80 % (joueurs simulés, 25 ms d'écart type, 1 500 mènes au point). C'est pourquoi [le geste compte là où l'aiguille se voyait](#lancer). Le vert du point et celui du tir ne promettent pas la même chose : au point, il donne une marge autour de l'endroit visé, sans garantir le point. Au tir, il montre ce qui chasse une boule isolée, sur un sol plat.
 
 ## Terrain et cochonnet
 
@@ -253,6 +253,7 @@ Au Vieux-Port comme en finale, **Dédé la Mesure**, un vieux râleur à la voix
 - Une pression de plus de 0,235 s compte comme « maintenir et relâcher ». Plus courte, elle démarre la jauge, et la pression suivante l'arrête.
 - **Viser** : glisser sur le terrain, toucher un point, ou utiliser les flèches (Maj pour aller plus finement). Au tir, toucher une boule adverse ou la sienne cale la visée sur elle. Les touches 1 à 4 choisissent le lancer, la barre d'espace lance, Z rapproche la vue. On ne peut plus changer la visée ni le lancer quand la jauge tourne.
 - **Visée proposée** : au point, 15 cm avant le cochonnet et 8,5 cm sur le côté, le côté opposé pour l'autre équipe. Au tir, la meilleure boule adverse. Un bouton y revient.
+- **Le geste compte là où l'aiguille se voyait** à l'écran au moment où le doigt ou la touche a bougé, pas au moment où l'appareil le traite. Un téléphone qui affiche peu d'images par seconde ne décale donc plus le lancer (`lib/gauge.mjs`).
 - Les deux gestes sont séparés : réussir l'un ne rattrape pas l'autre. Une erreur de ligne coûte autant à gauche qu'à droite.
 - Il n'y a pas de tirage au sort caché dans le lancer : à visée, dosage et sol identiques, le résultat est le même. La chance vient du [sol](#sol).
 
@@ -516,6 +517,7 @@ L'écart de jauge est une part de la demi-jauge.
 | Trous des boules : seuil, taille et profondeur | `lib/holes.mjs`, dessin dans `holePaint` (`lib/court.js`) |
 | Décor du Vieux-Port, brise dans les arbres | `lib/port.js` |
 | Aspect des boules | `skin` dans `lib/court.js` |
+| Position de l'aiguille retenue pour un geste | `lib/gauge.mjs` |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
 | Temps de tour, salons | `lib/service.mjs` |
 | Pseudos, comptes, amis, durée d'une invitation | `lib/friends.mjs`, connexion dans `lib/google.mjs`, écran dans `app/Friends.jsx` |
@@ -580,3 +582,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Connexion Google facultative : le compte devient le joueur, avec son pseudo, ses amis et son record de tir sur tous ses appareils (#106). |
 | 2026-12-24 | Défi du jour : on voit quels amis l'ont fait, et leurs points après son propre essai (#141). |
 | 2026-12-24 | Spec complétée d'après le jeu en ligne, sans changement de règle : tête-à-tête, commandes, visée proposée, mètre, salon et mène suivante (#138). |
+| 2026-12-24 | La jauge retient la position de l'aiguille vue à l'écran : un appareil lent ne décale plus les lancers (#143). |

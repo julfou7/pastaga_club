@@ -62,6 +62,7 @@ import {
   types,
   isShot,
 } from "../lib/physics.mjs";
+import { draw, seenAt } from "../lib/gauge.mjs";
 import { cancelPendingLine, fx, hush, quiet, setPlace, speak } from "../lib/sound.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
 import { calls } from "../lib/calls.mjs";
@@ -295,9 +296,6 @@ function Measure({ g, close }) {
   );
 }
 const ease = ["À sa main", "Se débrouille", "Pas son fort"];
-// Needle position from 0 to 1. `charge.step` is "line" then "force" for a shot, "force" otherwise.
-const needleAt = (charge, now) =>
-  1 - Math.abs(1 - (((now - charge.start) / charge.sweep) % 2));
 export default function Board({
   room,
   busy,
@@ -572,7 +570,7 @@ export default function Board({
     let rid;
     function frame() {
       if (!charge.current) return;
-      const v = needleAt(charge.current, performance.now());
+      const v = draw(charge.current, performance.now());
       if (pin.current) pin.current.style.left = 100 * v + "%";
       if (charge.current.step === "line") court.current?.swing(v * 2 - 1);
       rid = requestAnimationFrame(frame);
@@ -580,11 +578,10 @@ export default function Board({
     frame();
     return () => cancelAnimationFrame(rid);
   }, [charging]);
-  function shoot() {
+  // `time`: when the player made the gesture, which a busy device handles later.
+  function shoot(time) {
     if (!may) return;
-    let pos = charge.current
-      ? needleAt(charge.current, performance.now())
-      : 0.5;
+    const pos = charge.current ? seenAt(charge.current, time) : 0.5;
     // First step: keep the line, then set the force.
     if (charge.current?.step === "line") {
       const line = pos * 2 - 1;
@@ -606,17 +603,17 @@ export default function Board({
       },
     });
   }
-  function press() {
+  function press(time) {
     if (!may) return;
     if (stage === "jack" || charge.current) {
-      shoot();
+      shoot(time);
       return;
     }
     startGauge("line");
     if (g.left[turn] > 1) fx("hand", { k: kit });
   }
-  function release() {
-    if (charge.current && performance.now() - charge.current.start > 235) shoot();
+  function release(time) {
+    if (charge.current && time - charge.current.start > 235) shoot(time);
   }
   function down(e) {
     if (!may || charging) return;
@@ -681,7 +678,7 @@ export default function Board({
       if (!may || document.activeElement?.tagName === "INPUT") return;
       if (e.code === "Space") {
         e.preventDefault();
-        if (!e.repeat) press();
+        if (!e.repeat) press(e.timeStamp);
         return;
       }
       if (charging) return;
@@ -702,7 +699,7 @@ export default function Board({
     function keyUp(e) {
       if (e.code === "Space") {
         e.preventDefault();
-        release();
+        release(e.timeStamp);
       }
     }
     document.addEventListener("keydown", key);
@@ -728,12 +725,12 @@ export default function Board({
         if (e.button !== 0) return;
         e.preventDefault();
         e.currentTarget.setPointerCapture(e.pointerId);
-        press();
+        press(e.timeStamp);
       }}
-      onPointerUp={release}
+      onPointerUp={(e) => release(e.timeStamp)}
       onPointerCancel={releaseGate}
       onClick={(e) => {
-        if (e.detail === 0) press();
+        if (e.detail === 0) press(e.timeStamp);
       }}
     >
       {busy
