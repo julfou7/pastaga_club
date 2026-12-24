@@ -1339,6 +1339,7 @@ input.code:not([type="checkbox"]) {
 }
 .ringchoice {
   display: grid;
+  align-items: start;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
 }
@@ -1354,11 +1355,22 @@ input.code:not([type="checkbox"]) {
   border-color: var(--ink);
   background: #ffda46;
 }
-.ringchoice svg {
+.ringchoice button > svg {
   width: 100%;
   max-width: 44px;
   fill: none;
   stroke-width: 6;
+}
+.ringchoice .shut > svg {
+  opacity: 0.4;
+}
+.ringchoice .seen {
+  border-color: var(--ink);
+}
+.ringchoice small {
+  padding-bottom: 2px;
+  white-space: nowrap;
+  font: 900 0.68rem/1 var(--font);
 }
 .ringchoice .edge {
   stroke: var(--ink);

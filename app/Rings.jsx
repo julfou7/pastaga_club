@@ -1,10 +1,11 @@
 "use client";
+import { useState } from "react";
 import { CircleDashed } from "lucide-react";
-import { inner, outer, ringOf, rings } from "../lib/rings.mjs";
+import { inner, isRingOpen, outer, rings } from "../lib/rings.mjs";
 
 // A ring seen from above, the far side at the top. Drawn thicker than it is, to read small.
-export function Ring({ id, map }) {
-  const { colors } = rings[ringOf(id, map)],
+export function Ring({ id }) {
+  const { colors } = rings[id],
     r = 50 * (inner + outer),
     at = (i) => {
       const a = ((i - 0.5) * 2 * Math.PI) / colors.length;
@@ -23,27 +24,40 @@ export function Ring({ id, map }) {
     </svg>
   );
 }
-export function RingChoice({ value, map, change, title = "Rond de lancer" }) {
-  const now = ringOf(value, map);
+// A ring still to unlock can be touched too, to see its name and its level.
+export function RingChoice({ value, xp, change }) {
+  const [seen, setSeen] = useState(null),
+    shown = rings[seen ?? value];
   return (
     <section className="prep-section">
       <h3>
-        <CircleDashed />{title}
-        <small aria-live="polite">{rings[now].name}</small>
+        <CircleDashed />Mon rond
+        <small aria-live="polite">
+          {shown.name}
+          {seen && ` : niveau ${shown.level}`}
+        </small>
       </h3>
       <div className="ringchoice" role="group" aria-label="Le rond de lancer">
-        {Object.entries(rings).map(([id, ring]) => (
-          <button
-            type="button"
-            key={id}
-            title={ring.name}
-            aria-label={ring.name}
-            aria-pressed={now === id}
-            onClick={() => change(id)}
-          >
-            <Ring id={id} />
-          </button>
-        ))}
+        {Object.entries(rings).map(([id, ring]) => {
+          const mine = isRingOpen(id, xp);
+          return (
+            <button
+              type="button"
+              key={id}
+              className={(mine ? "" : "shut ") + (seen === id ? "seen" : "")}
+              title={ring.name}
+              aria-label={mine ? ring.name : `${ring.name}, à débloquer au niveau ${ring.level}`}
+              aria-pressed={value === id}
+              onClick={() => {
+                setSeen(mine ? null : id);
+                if (mine) change(id);
+              }}
+            >
+              <Ring id={id} />
+              {!mine && <small>Niv. {ring.level}</small>}
+            </button>
+          );
+        })}
       </div>
     </section>
   );

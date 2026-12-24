@@ -319,6 +319,16 @@
   width: 58px;
   animation: pop 0.55s 0.9s cubic-bezier(0.12, 1.78, 0.6, 1) backwards;
 }
+.unlocked svg {
+  width: 58px;
+  padding: 4px;
+  fill: none;
+  stroke-width: 6;
+}
+.unlocked .edge {
+  stroke: #fff6dd;
+  stroke-width: 9;
+}
 .unlocked span {
   display: grid;
 }
