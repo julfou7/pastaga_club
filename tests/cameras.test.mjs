@@ -3,6 +3,7 @@ import { PerspectiveCamera, Vector3 } from "three";
 import assert from "node:assert/strict";
 import { bounds, landing, simulate } from "../lib/physics.mjs";
 import { durationFor } from "../lib/game.mjs";
+import { home, room } from "../lib/circle.mjs";
 import { outer } from "../lib/rings.mjs";
 import {
   closeView,
@@ -20,6 +21,7 @@ import {
   startAt,
   throwTime,
   timing,
+  traceView,
   wideView,
 } from "../lib/cameras.mjs";
 
@@ -272,4 +274,14 @@ test("La loupe montre toutes les boules qui comptent autour du cochonnet", () =>
       assert.ok(Math.abs(at.x * zoom) < 0.97 && Math.abs(at.y * zoom) < 0.97, `${x} ${z} ${JSON.stringify(at)}`);
     }
   }
+});
+
+test("Toute la zone où poser le rond se voit, au-dessus des commandes", () => {
+  for (const [narrow, aspect] of [[false, 16 / 9], [false, 844 / 390], [true, 390 / 844]])
+    for (const origin of [home, { x: room.side, z: room.far }])
+      for (const x of [-room.side - outer, room.side + outer])
+        for (const z of [room.near - outer, room.far + outer]) {
+          const at = seen(traceView(bounds(origin), narrow), { x: x - origin.x, z: z - origin.z }, aspect);
+          assert.ok(inside(at) && at.y > -0.42 && at.y < 0.5, JSON.stringify({ narrow, x, z, at }));
+        }
 });

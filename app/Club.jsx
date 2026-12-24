@@ -56,11 +56,13 @@ import {
   hasRole,
   rolesFor,
   automatic,
+  automaticCircle,
   throwBall,
   isLive,
   durationFor,
   fmtM,
 } from "../lib/game.mjs";
+import { tracing } from "../lib/circle.mjs";
 import { feelOf } from "../lib/ground.mjs";
 import { kits, tuning } from "../lib/physics.mjs";
 import { ringWith } from "../lib/rings.mjs";
@@ -1033,7 +1035,7 @@ export default function Club() {
   useEffect(() => {
     if (!local || !isLive(g) || !g.players[g.turn].bot || dialog) return;
     const t = setTimeout(
-      () => send({ action: "throw", aim: automatic(g) }),
+      () => send(tracing(g) ? { action: "circle", spot: automaticCircle() } : { action: "throw", aim: automatic(g) }),
       // A call follows no throw, so there is no animation to wait for.
       (room.called ? 0 : durationFor(g)) + 1250,
     );

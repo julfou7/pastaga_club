@@ -129,6 +129,7 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Quand on
 | --- | --- |
 | Début de mène | Plan large du lieu, 1,5 s. Viser ou appuyer le termine tout de suite |
 | Juste après | [Rond de lancer](GAMEPLAY.md#rond-de-lancer) à nos pieds, 1,3 s. Même règle pour le terminer |
+| Choix de la [place du rond](GAMEPLAY.md#place-du-rond), première mène | Vue fixe derrière et au-dessus du bout du terrain, à 6 m du sol sur téléphone droit, 5 m ailleurs. Elle remplace le plan du rond |
 | Lancer du cochonnet | Vue reculée, à 4,6 m du sol, le rond en bas et le terrain jusqu'à 12 m. Le décor situé au-delà des tribunes, derrière le lanceur, est effacé, sauf le sol. Les tribunes et leur public restent entiers |
 | On joue | À 2,3 m du sol derrière le rond, du rond au cochonnet, avec la loupe sur les boules. Le décor occupe le haut de l'écran, environ un tiers sur téléphone droit ([cadrage](GAMEPLAY.md#voir-qui-a-le-point)). C'est la seule vue où l'on vise |
 | Un autre joue | [Vue du dessus](GAMEPLAY.md#quand-un-autre-joue), sur toutes les maps, pendant son lancer aussi. Choix de Julian (24 décembre 2026), à la place du contrechamp |

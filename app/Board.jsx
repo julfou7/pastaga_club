@@ -71,6 +71,7 @@ import {
   isShot,
   sweepOf,
 } from "../lib/physics.mjs";
+import { circleAt, tracing } from "../lib/circle.mjs";
 import { faults, headTo, placing, runAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt } from "../lib/gauge.mjs";
 import { follow } from "../lib/drag.mjs";
@@ -514,6 +515,7 @@ export default function Board({
     // The jack is thrown, not placed: only its direction is aimed.
     launching = throwing(g);
   const [aimChoice, setAimChoice] = useState(null),
+    [circle, setCircle] = useState(null),
     [zoom, setZoom] = useState(false),
     [crew, setCrew] = useState(-1),
     [panel, setPanel] = useState(""),
@@ -547,6 +549,10 @@ export default function Board({
   const active = isLive(g) && !anim,
     canPlay = active && !player.bot && (local || me === turn);
   const may = canPlay && !busy && loaded && !blocked && !panel;
+  // The team that opens the game puts the ring down. Until then, only this screen knows where it is.
+  const circling = canPlay && tracing(g),
+    spot = circle?.game === g.id ? circle.spot : g.origin,
+    shown = useMemo(() => (circling ? { ...g, origin: spot } : g), [g, circling, spot]);
   const aiming =
     aimChoice?.seq === g.seq && aimChoice?.turn === turn
       ? aimChoice
@@ -614,9 +620,14 @@ export default function Board({
   }
   // The finger leaves the marker, or the throw starts while it is still down.
   function settle() {
+    if (drag.current?.grab) {
+      drag.current = null;
+      return;
+    }
     if (drag.current?.moved) setAimChoice((aim) => aim && { ...aim, sliding: false });
     drag.current = null;
   }
+  const moveCircle = (to) => to && setCircle({ game: g.id, spot: circleAt(to) });
   function releaseGate() {
     charge.current = null;
     if (drag.current?.pull) drag.current = null;
@@ -683,15 +694,15 @@ export default function Board({
     if (loaded)
       court.current.update({
         foot,
-        g,
+        g: shown,
         aim: aiming,
-        zoom,
+        zoom: zoom && !circling,
         canPlay,
         animate: anim,
         // Someone else is throwing: the broadcast camera faces the thrower.
         rival: local ? g.players[actor].bot : actor !== me,
       });
-  }, [g, aimChoice, zoom, canPlay, anim, loaded, foot]);
+  }, [shown, aimChoice, zoom, canPlay, anim, loaded, foot]);
   useEffect(() => {
     if (blocked || panel || !canPlay) releaseGate();
   }, [canPlay, blocked, panel]);
@@ -866,6 +877,10 @@ export default function Board({
   }
   function press(time) {
     if (!may) return;
+    if (circling) {
+      send({ action: "circle", spot });
+      return;
+    }
     if (aiming.idle) {
       setHint(true);
       return;
@@ -889,6 +904,15 @@ export default function Board({
     if (!may || charging) return;
     if (launching && (e.button !== 0 || !e.isPrimary)) return;
     e.currentTarget.setPointerCapture(e.pointerId);
+    if (circling) {
+      const at = court.current.ground(e.clientX, e.clientY);
+      if (!at) return;
+      // Taken by the ring, it follows the finger from there. Elsewhere, it comes under it.
+      const grab = dist(at, spot) < 0.5 ? { x: spot.x - at.x, z: spot.z - at.z } : { x: 0, z: 0 };
+      drag.current = { id: e.pointerId, grab };
+      moveCircle({ x: at.x + grab.x, z: at.z + grab.z });
+      return;
+    }
     // The first gesture puts the marker under the finger. The next ones move it from where it is.
     const from = (aiming.idle && court.current.pick(e.clientX, e.clientY)) || aiming;
     drag.current = {
@@ -903,6 +927,10 @@ export default function Board({
   }
   function move(e) {
     const start = drag.current;
+    if (start?.grab) {
+      if (e.pointerId === start.id && may) moveCircle(court.current.ground(e.clientX, e.clientY, start.grab));
+      return;
+    }
     if (start?.pull) {
       if (e.pointerId !== start.id || !may) return;
       start.shot = court.current.pull(e.clientX - start.x, e.clientY - start.y);
@@ -937,7 +965,7 @@ export default function Board({
       if (e.pointerId === drag.current.id) letGo(e.timeStamp);
       return;
     }
-    if (!drag.current.moved && may && !charging) {
+    if (!drag.current.grab && !drag.current.moved && may && !charging) {
       const pick = court.current.pick(e.clientX, e.clientY);
       // Never onto a boule: hitting its middle is the skill.
       if (pick) setAim(pick);
@@ -966,7 +994,7 @@ export default function Board({
         if (!e.repeat) send({ action: "next" });
         return;
       }
-      if (e.key.toLowerCase() === "z" && active) {
+      if (e.key.toLowerCase() === "z" && active && !tracing(g)) {
         setZoom(!zoom);
         return;
       }
@@ -982,6 +1010,13 @@ export default function Board({
       const step = e.shiftKey ? 0.005 : zoom ? 0.01 : 0.035;
       if (e.key.startsWith("Arrow")) {
         e.preventDefault();
+        if (circling) {
+          moveCircle({
+            x: spot.x + 2 * step * ((e.key === "ArrowRight") - (e.key === "ArrowLeft")),
+            z: spot.z + 2 * step * ((e.key === "ArrowUp") - (e.key === "ArrowDown")),
+          });
+          return;
+        }
         setAim({
           x:
             aiming.x +
@@ -1010,13 +1045,15 @@ export default function Board({
       ref={meter}
       disabled={!may || aiming.idle}
       aria-label={
-        stage === "jack"
-          ? "Poser le cochonnet"
-          : charging
-            ? "Relâcher"
-            : aiming.idle
-              ? "Lancer, une fois la visée posée"
-              : "Lancer"
+        circling
+          ? "Poser le rond"
+          : stage === "jack"
+            ? "Poser le cochonnet"
+            : charging
+              ? "Relâcher"
+              : aiming.idle
+                ? "Lancer, une fois la visée posée"
+                : "Lancer"
       }
       className={"btn launch " + (charging ? "running" : "")}
       onPointerDown={(e) => {
@@ -1037,17 +1074,19 @@ export default function Board({
     >
       {busy
         ? "Envoi…"
-        : stage === "jack"
-          ? "Poser le cochonnet"
-          : charging
-            ? lining
-              ? "Cale !"
-              : shooting
-                ? "Tire !"
-                : "Pointe !"
-            : aiming.idle
-              ? "Vise"
-              : "Lancer"}
+        : circling
+          ? "Poser le rond"
+          : stage === "jack"
+            ? "Poser le cochonnet"
+            : charging
+              ? lining
+                ? "Cale !"
+                : shooting
+                  ? "Tire !"
+                  : "Pointe !"
+              : aiming.idle
+                ? "Vise"
+                : "Lancer"}
     </button>
   );
   // A phone has one scoreboard and one bar of tools. The two solo modes have their own display.
@@ -1111,7 +1150,7 @@ export default function Board({
         className="round"
         aria-label={zoom ? "Vue du cercle" : "Zoomer sur le jeu"}
         aria-pressed={zoom}
-        disabled={!active}
+        disabled={!active || tracing(g)}
         onClick={() => setZoom(!zoom)}
       >
         {zoom ? <ZoomOut /> : <ZoomIn />}
@@ -1129,7 +1168,7 @@ export default function Board({
       <canvas
         className={"hud " + (may ? "drag" : "")}
         ref={hud}
-        aria-label="Boulodrome en 3D. Touche le terrain ou glisse pour viser, touche Z pour zoomer et espace pour lancer. Pour le cochonnet, tire en arrière et lâche."
+        aria-label="Boulodrome en 3D. Touche le terrain ou glisse pour viser, touche Z pour zoomer et espace pour lancer. Pour le cochonnet, tire en arrière et lâche. En début de partie, glisse le rond où tu veux."
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
@@ -1240,7 +1279,7 @@ export default function Board({
             {active && !charging && <ChevronDown size={17} />}
             <span className="playerkit">
               {(flying ? g.last.k : kit) === 3
-                ? "Cochonnet"
+                ? tracing(g) ? "Rond" : "Cochonnet"
                 : (hasRole(g, actor) ? kits[g.players[actor].kit].role + " · " : "") +
                   kits[g.players[actor].kit].gram +
                   " g"}
@@ -1327,7 +1366,7 @@ export default function Board({
             {room.away?.[turn]
               ? "n’est plus en ligne, l’ordi va jouer"
               : stage === "jack"
-                ? placing(g) ? "pose le cochonnet" : "lance le cochonnet"
+                ? tracing(g) ? "choisit où poser le rond" : placing(g) ? "pose le cochonnet" : "lance le cochonnet"
                 : "prépare son coup"}
             …
           </span>}
@@ -1369,7 +1408,13 @@ export default function Board({
       {canPlay && !kept && (
         <div className={"controls t" + (turn % 2) + " " + (stage === "jack" ? "jack" : "")}>
           {(small && stage === "play" ? brief : notice) || <div className="aimer">
-            {(hint || aiming.idle) && !charging && !launching && (
+            {circling && (
+              <span className="tips">
+                <Hand size={17} />
+                Glisse le rond où tu veux
+              </span>
+            )}
+            {(hint || aiming.idle) && !circling && !charging && !launching && (
               <span className="tips">
                 <Hand size={17} />
                 {aiming.idle

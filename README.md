@@ -28,6 +28,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 
 - Le bouton **Comment jouer**, à l’accueil et dans le menu de la partie, explique le jeu en six chapitres.
 - Vise au doigt, à la souris ou avec les flèches du clavier : touche le terrain pour poser ton repère, puis glisse pour l’ajuster : vite pour traverser le terrain, lentement pour être précis. Il n’est jamais placé d’avance. **Z** rapproche la caméra.
+- À la première mène, l’équipe tirée au sort glisse le rond où elle veut et le pose. Ensuite, il se place là où était le cochonnet.
 - Lance le cochonnet : appuie sur le terrain, tire en arrière et lâche. La flèche montre ta force, pas où il tombe : à toi de juger pour qu’il s’arrête entre 6 et 10 m. Au clavier, choisis la direction avec les flèches, maintiens espace et relâche. Raté, il passe à l’équipe adverse. Pour les boules, choisis **Pointer** ou **Portée** pour pointer, **Au fer** ou **Raspaille** pour tirer. La raspaille roule au ras du sol, et ça passe ou ça casse : l’aiguille est plus lente, mais le gravier la dévie, un caillou la fait sauter et elle emporte ce qui est devant, même tes boules.
 - Pour pointer, on vise l’endroit où la boule **tombe**, pas le cochonnet : elle roule ensuite, longtemps avec **Pointer**, dont le geste pardonne, presque pas avec **Portée**, un pari : bien dosée, l’effet rétro l’arrête sur place, trop forte, elle file. À toi de juger combien. Le vert veut dire que la boule part comme tu l’as voulu.
 - Chaque lancer se joue en deux temps : une première jauge cale la ligne, une seconde dose la force. Pour chacune, maintiens **Lancer** ou la barre d’espace et relâche dans le vert. Tu peux aussi appuyer une fois pour démarrer la jauge et une fois pour arrêter le curseur. **Annuler** (ou Échap) ramène à la visée pour changer de lancer, tant que la ligne n’est pas calée.
@@ -65,6 +66,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [app/Update.jsx](app/Update.jsx) | Bouton « Nouvelle version, recharger » (détection dans [lib/update.mjs](lib/update.mjs), numéro de version dans [scripts/version.mjs](scripts/version.mjs)) |
 | [app/Board.jsx](app/Board.jsx) | Commandes, chronomètre, jauge et score |
 | [lib/game.mjs](lib/game.mjs) | Tours, points, mènes et joueurs virtuels |
+| [lib/circle.mjs](lib/circle.mjs) | Place du rond de lancer |
 | [lib/jack.mjs](lib/jack.mjs) | Lancer du cochonnet : geste, zone valable et jet raté |
 | [lib/tir.mjs](lib/tir.mjs) | Tir de précision : ateliers et barème, écrans dans [app/Tir.jsx](app/Tir.jsx) |
 | [lib/defi.mjs](lib/defi.mjs) | Défi du jour : situations tirées de la date, écrans dans [app/Defi.jsx](app/Defi.jsx) |
