@@ -457,13 +457,24 @@ export default function Club() {
     local = room?.local,
     host = local || me === g?.host;
   const update = useUpdate(g?.phase);
-  // Connection of an online game, and the reactions that go through it.
+  // Connection of an online game, and the chat that goes through it.
   const line = useRef(null),
     reactions = useReactions();
   function react(id) {
-    if (!line.current?.react(id)) return pop("Réseau en balade… réessaie dans un instant.");
+    if (!line.current?.react(id)) return offline();
     reactions.show(me, id);
     reactions.rest();
+    return true;
+  }
+  function say(text) {
+    if (!line.current?.say(text)) return offline();
+    reactions.tell(me, text);
+    reactions.pauseLine();
+    return true;
+  }
+  function offline() {
+    pop("Réseau en balade… réessaie dans un instant.");
+    return false;
   }
   // Room where a friend expects this player, who is already in another game.
   const [called, setCalled] = useState(null);
@@ -891,6 +902,7 @@ export default function Club() {
         }),
       receive: updateNet,
       reacted: reactions.show,
+      told: reactions.tell,
       gone(message) {
         commit(null);
         changeURL(null);
@@ -1244,6 +1256,7 @@ export default function Club() {
           toggleChat={toggleChat}
           reactions={reactions}
           react={react}
+          say={say}
           leave={exitRoom}
           friends={friends}
           gain={<Gain gain={collection.gainOf(g)} open={() => open("collection")} />}

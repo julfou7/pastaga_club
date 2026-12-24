@@ -28,7 +28,7 @@ import {
   Maximize,
   Minimize,
   Lightbulb,
-  SmilePlus,
+  MessageCircle,
 } from "lucide-react";
 import {
   teams,
@@ -74,7 +74,7 @@ import { levels as ranks } from "../lib/collection.mjs";
 import { tipFor, resultTip } from "../lib/tips.mjs";
 import { distances, tirWindow } from "../lib/tir.mjs";
 import { isCut, Presence } from "./Presence";
-import { Bursts, ReactionPicker, Talk, useKnock } from "./Reactions";
+import { Bursts, Talk, TalkButton, useKnock } from "./Reactions";
 import { TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
 import { DefiEnd, DefiNote, DefiScore } from "./Defi";
 import { UpdateButton } from "./Update";
@@ -410,6 +410,7 @@ export default function Board({
   toggleChat,
   reactions,
   react,
+  say,
   leave,
   gain,
   friends,
@@ -812,7 +813,13 @@ export default function Board({
     drag.current = null;
   }
   useEffect(() => {
+    // Letters, digits, arrows and the space bar belong to the message being written.
+    const writing = (e) => e.target.tagName === "INPUT";
     function key(e) {
+      if (writing(e)) {
+        if (e.key === "Escape") e.target.blur();
+        return;
+      }
       if (blocked || panel) {
         if (e.key === "Escape") setPanel("");
         return;
@@ -853,6 +860,7 @@ export default function Board({
       }
     }
     function keyUp(e) {
+      if (writing(e)) return;
       if (e.code === "Space") {
         e.preventDefault();
         release(e.timeStamp);
@@ -956,18 +964,16 @@ export default function Board({
       {talks && (
         <>
           <Bursts players={g.players} shown={reactions.shown} />
-          <Talk
-            players={g.players}
-            log={reactions.log}
-            disabled={!!charging || reactions.resting}
-            react={react}
-          />
-          <ReactionPicker
-            // Starting a gesture closes the choice for good.
+          <Talk players={g.players} chat={reactions} busy={!!charging} react={react} say={say} />
+          <TalkButton
+            // Starting a gesture closes the chat for good.
             key={charging ? "aiming" : "free"}
-            disabled={!!charging}
-            resting={reactions.resting}
+            me={me}
+            players={g.players}
+            chat={reactions}
+            busy={!!charging}
             react={react}
+            say={say}
           />
         </>
       )}
@@ -1403,8 +1409,8 @@ export default function Board({
             )}
             {seated && (
               <button className="link" onClick={toggleChat}>
-                <SmilePlus />
-                {chat ? "Couper les réactions" : "Activer les réactions"}
+                <MessageCircle />
+                {chat ? "Couper le chat" : "Activer le chat"}
               </button>
             )}
             {expand && (

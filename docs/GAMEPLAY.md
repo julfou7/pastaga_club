@@ -513,7 +513,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 | Carreau (`carreau`) | La boule prend la place de l'autre | Deux chocs de Paris et un de Royan au même instant, une chute de Royan jouée plus grave, une pierre de BigSoundBank dans le grave |
 | Portée (`…-portee`) | Une boule tombe de haut, ou un tir tombe à terre | Chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle |
 | Pointage (`…-pointage`) | Une boule se pose bas, rebondit ou retombe après un choc | Chutes légères de Paris, puis la boule qui frotte le sol |
-| But, boutons, point marqué, [réaction](#réactions) d'un autre joueur (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
+| But, boutons, point marqué, [message ou réaction](#chat-et-réactions) d'un autre joueur (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
 | Fond du Vieux-Port (`cigales`) | En boucle de 36 s, discret, encore plus bas pendant un lancer | Cigales aux Docks de Marseille |
 
 **Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port, stabilisé dans la finale. Le gravier vient de pas sur des graviers, le stabilisé de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
@@ -587,20 +587,21 @@ L'écart de jauge est une part de la demi-jauge. L'écart du point visé vaut à
 - Si plus personne n'est présent dans le salon, la partie se fige et reprend au premier retour.
 - Tous les joueurs d'un salon voient les mêmes positions et le même score : c'est le serveur qui simule.
 
-### Réactions
+### Chat et réactions
 
-En ligne, pendant la partie, un joueur envoie une réaction que tous les autres voient. **Aucun effet sur le jeu** : ni sur les lancers, ni sur le temps, ni sur le commentateur.
+En ligne, pendant la partie, un joueur écrit un message ou envoie une réaction que tous les autres voient, adversaires compris. **Aucun effet sur le jeu** : ni sur les lancers, ni sur le temps, ni sur le commentateur.
 
-- **Huit réactions** (`lib/reactions.mjs`) : 😂 Mort de rire, 👍 Bien joué, 👏 Bravo, 😱 Aïe, 🖕 Doigt d'honneur, 🐱 « La chatte ! », 🍻 Santé, 😴 Tu dors ?. Seule « La chatte ! » s'affiche avec son texte. Les dessins sont ceux de l'appareil : ils changent un peu d'un téléphone à l'autre.
-- **Envoyer, sur ordinateur** : un panneau reste ouvert en bas à gauche dès que la fenêtre fait au moins 1000 × 551 points. Il montre les dernières réactions de la partie avec leur auteur (4 au plus, 3 sous 850 points de haut, 2 sous 800) et les huit boutons. Une [astuce](#astuces-pour-débutants) peut couvrir ces lignes sur un écran bas, jamais les boutons.
-- **Envoyer, sur téléphone ou dans une petite fenêtre** : le bouton rond au-dessus de la loupe ouvre le choix. Il se referme après l'envoi, en touchant ailleurs ou avec Échap.
-- On ne peut pas envoyer tant qu'une jauge tourne, que l'on tire le cochonnet en arrière ou qu'il file. On peut réagir hors de son tour, pendant un lancer et sur l'écran du résultat.
-- **Voir** : la réaction s'affiche en grand **3 s** dans un rond à la couleur de l'équipe, avec le prénom de son auteur, y compris chez lui. Elle apparaît à gauche de la piste sur ordinateur, au bord gauche au-dessus des jauges sur téléphone. Elle ne bloque aucun geste. Une nouvelle réaction du même joueur remplace la précédente.
-- **Entendre** : deux petits coups de bois rapides quand un autre joueur réagit, **au plus un son toutes les 1,5 s**, quel que soit le nombre de réactions. Rien pour ses propres réactions, ni pendant qu'on dose son lancer. Le son suit le réglage du son du jeu et celui des réactions.
-- **Une réaction toutes les 3 s par joueur.** Le bouton se grise en attendant, et le serveur ignore ce qui arrive moins de 2,5 s après la précédente.
-- **Couper** : le menu de la partie permet de couper les réactions. On ne voit et n'entend plus celles des autres, et le panneau ou le bouton disparaît. L'appareil retient ce choix. Les autres joueurs ne sont pas prévenus.
-- Le serveur ne garde aucune réaction : un joueur déconnecté à ce moment-là ne la verra pas, et recharger le jeu vide le panneau. Sans connexion directe au salon, on ne peut pas en envoyer.
-- Les ordis ne réagissent pas. Il n'y a pas de réactions dans le salon avant la partie, sur le même écran, au tir de précision ni dans le défi du jour.
+- **Messages** : une ligne de **120 caractères** au plus, affichée comme du texte brut. Un message par seconde et par joueur : le bouton d'envoi se grise en attendant, et le serveur ignore ce qui arrive moins de 0,5 s après le précédent. Aucun filtre de gros mots.
+- **Huit réactions** (`lib/reactions.mjs`) : 😂 Mort de rire, 👍 Bien joué, 👏 Bravo, 😱 Aïe, 🖕 Doigt d'honneur, 🐱 « La chatte ! », 🍻 Santé, 😴 Tu dors ?. Seule « La chatte ! » s'affiche avec son texte. Les dessins sont ceux de l'appareil : ils changent un peu d'un téléphone à l'autre. Une réaction toutes les **3 s** par joueur : les boutons se grisent en attendant, et le serveur ignore ce qui arrive moins de 2,5 s après la précédente.
+- **Sur ordinateur**, le chat reste ouvert en bas à gauche dès que la fenêtre fait au moins 1000 × 551 points : les dernières lignes avec leur auteur, les huit réactions et le champ où écrire. Une [astuce](#astuces-pour-débutants) peut couvrir des lignes sur un écran bas, jamais le reste.
+- **Sur téléphone ou dans une petite fenêtre**, il est replié dans le bouton rond en forme de bulle, au-dessus de la loupe. Un point jaune signale ce qu'on n'a pas lu. Le chat s'ouvre en haut de l'écran sur téléphone, pour que le clavier ne le couvre pas. Il se referme après l'envoi, en touchant ailleurs ou avec Échap.
+- **Écrire ne joue jamais** : tant que le champ est actif, l'espace, les chiffres, les flèches et Z s'écrivent sans rien déclencher. Entrée envoie et rend le clavier au jeu, Échap le rend sans envoyer.
+- On ne peut pas envoyer de réaction, ni ouvrir le chat replié, tant qu'une jauge tourne, que l'on tire le cochonnet en arrière ou qu'il file. On peut parler hors de son tour, pendant un lancer et sur l'écran du résultat.
+- **Voir** : une réaction s'affiche en grand **3 s** dans un rond à la couleur de l'équipe, avec le prénom de son auteur, y compris chez lui. Un message s'affiche **5 s** dans une bulle sur téléphone ; sur ordinateur, seulement si une astuce peut cacher les lignes (860 points de haut ou moins). Le tout apparaît à gauche de la piste sur ordinateur, au bord gauche au-dessus des jauges sur téléphone, sans bloquer un geste. Ce que dit un joueur remplace ce qu'il disait avant.
+- **Entendre** : deux petits coups de bois rapides quand un autre joueur parle, **au plus un son toutes les 1,5 s**. Rien pour soi-même, ni pendant qu'on dose son lancer. Le son suit le réglage du son du jeu et celui du chat.
+- **Couper** : le menu de la partie permet de couper le chat, messages et réactions ensemble. On ne voit et n'entend plus ceux des autres, et le panneau ou le bouton disparaît. L'appareil retient ce choix. Les autres joueurs ne sont pas prévenus.
+- **Rien n'est enregistré** : le serveur transmet sans garder. Chaque appareil montre les 30 dernières lignes de la partie, jusqu'à ce qu'on la quitte ou qu'on recharge le jeu. Un joueur déconnecté ne verra pas ce qui s'est dit sans lui. Sans connexion directe au salon, on ne peut rien envoyer.
+- Les ordis ne parlent pas. Il n'y a pas de chat dans le salon avant la partie, sur le même écran, au tir de précision ni dans le défi du jour.
 
 ### Amis et invitations
 
@@ -823,4 +824,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | « Mon profil » rassemble pseudo, niveau, stats, boules, rond et compte. Créer ou rejoindre une partie ne les demande plus (#182). |
 | 2026-12-24 | Au point, on vise l'endroit où la boule tombe, plusieurs mètres avant le but, et on juge soi-même la roulade. « Pointer » devient une vraie demi-portée. Zone de chute floue, plus d'anneau d'arrivée ni de distance chiffrée (#187). |
 | 2026-12-24 | Le cochonnet se lance d'un seul geste, à la souris ou au doigt : on tire en arrière et on lâche. L'ancien geste reste au clavier (#190). |
-| 2026-12-24 | En ligne sur ordinateur, les réactions restent visibles en bas à gauche avec leurs boutons. Une réaction reçue s'affiche en grand et s'entend. Sur téléphone, le tour et l'équipe qui a le point tiennent sur une seule ligne (#192). |
+| 2026-12-24 | En ligne, un chat écrit rejoint les réactions : toujours visible en bas à gauche sur ordinateur, replié dans un bouton sur téléphone. Une réaction reçue s'affiche en grand, et on entend quand un autre joueur parle. Rien n'est enregistré (#192, #196). |
+| 2026-12-24 | Sur téléphone, le tour et l'équipe qui a le point tiennent sur une seule ligne (#192). |

@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { SmilePlus } from "lucide-react";
-import { isReaction, kept, pause, reactions, shownFor } from "../lib/reactions.mjs";
+import { MessageCircle, SendHorizontal } from "lucide-react";
+import { cleanLine, isReaction, kept, lineMax, linePause, pause, reactions, readFor, shownFor } from "../lib/reactions.mjs";
 import { fx } from "../lib/sound.mjs";
 
-// Last reaction of each seat, for a few seconds, the latest ones of the game, and the wait before
-// this player's next one.
+// Chat of an online game: reactions and written messages. What each seat said last, for a few
+// seconds, the latest lines, and the wait before this player's next one. Nothing is stored.
 export function useReactions() {
   const [shown, setShown] = useState({}),
     [log, setLog] = useState([]),
-    [resting, setResting] = useState(false);
+    [resting, setResting] = useState(false),
+    [waiting, setWaiting] = useState(false),
+    // Last line seen in the chat of a phone, which is folded.
+    [read, setRead] = useState(0);
   const timers = useRef({}),
     count = useRef(0);
   useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), []);
@@ -16,26 +19,34 @@ export function useReactions() {
     clearTimeout(timers.current[key]);
     timers.current[key] = setTimeout(work, delay);
   }
-  // A game opened before an update may not know a new reaction.
-  function show(seat, id) {
-    if (!isReaction(id)) return;
-    const one = { key: ++count.current, seat, id };
+  function add(seat, what, time) {
+    const one = { key: ++count.current, seat, ...what };
     setShown((s) => ({ ...s, [seat]: one }));
     setLog((l) => [...l, one].slice(-kept));
-    later(seat, () => setShown((s) => ({ ...s, [seat]: null })), shownFor);
+    later(seat, () => setShown((s) => ({ ...s, [seat]: null })), time);
+  }
+  // A game opened before an update may not know a new reaction.
+  const show = (seat, id) => isReaction(id) && add(seat, { id }, shownFor);
+  function tell(seat, text) {
+    const line = cleanLine(text);
+    if (line) add(seat, { text: line }, readFor);
   }
   function rest() {
     setResting(true);
     later("rest", () => setResting(false), pause);
+  }
+  function pauseLine() {
+    setWaiting(true);
+    later("line", () => setWaiting(false), linePause);
   }
   // Another room, other players.
   function clear() {
     setShown({});
     setLog([]);
   }
-  return { shown, log, show, resting, rest, clear };
+  return { shown, log, show, tell, resting, rest, waiting, pauseLine, read, setRead, clear };
 }
-// Knocks when someone else reacts. One sound at most in this time, however many players react, and
+// Knocks when someone else talks. One sound at most in this time, however many lines arrive, and
 // none while this player measures a throw.
 const ringEvery = 1500;
 export function useKnock(log, me, silent) {
@@ -51,15 +62,23 @@ export function useKnock(log, me, silent) {
     fx("talk");
   }, [last?.key]);
 }
-// Reactions of the moment, in large, away from the ground where one aims.
+// What was just said, in large, away from the ground where one aims.
 export function Bursts({ players, shown }) {
   return (
     <div className="bursts" aria-live="polite">
       {players.map((p, i) => {
         if (!shown[i]) return null;
-        const { emoji, name, said } = reactions[shown[i].id];
+        const { key, id, text } = shown[i],
+          team = " t" + (i % 2);
+        if (text)
+          return (
+            <p key={key} className={"line" + team}>
+              <b>{p.name}</b> {text}
+            </p>
+          );
+        const { emoji, name, said } = reactions[id];
         return (
-          <div key={shown[i].key} className={"burst t" + (i % 2)}>
+          <div key={key} className={"burst" + team}>
             <i role="img" aria-label={name}>{emoji}</i>
             <b>{p.name}</b>
             {said && <small>{name}</small>}
@@ -69,54 +88,90 @@ export function Bursts({ players, shown }) {
     </div>
   );
 }
-function Choice({ disabled, react }) {
+// The latest lines, the reactions and the field to write. On a computer, always in sight on the
+// left. `sent` is called once something has left.
+export function Talk({ players, chat, busy, react, say, sent }) {
+  const { log, resting, waiting } = chat,
+    [text, setText] = useState(""),
+    lines = useRef(),
+    last = log.at(-1)?.key;
+  useEffect(() => {
+    if (lines.current) lines.current.scrollTop = lines.current.scrollHeight;
+  }, [last]);
   return (
-    <div className="reactions" role="group" aria-label="Choisis une réaction">
-      {Object.entries(reactions).map(([id, { emoji, name, said }]) => (
-        <button
-          key={id}
-          type="button"
-          aria-label={name}
-          title={name}
-          disabled={disabled}
-          onClick={(e) => {
-            // After a click, the space bar must throw, not send the same reaction again.
-            if (e.detail) e.currentTarget.blur();
-            react(id);
-          }}
-        >
-          <i>{emoji}</i>
-          {said && <small>{name}</small>}
-        </button>
-      ))}
-    </div>
-  );
-}
-// On a computer: the latest reactions and the choice, always in sight on the left.
-export function Talk({ players, log, disabled, react }) {
-  return (
-    <section className="talk" aria-label="Réactions">
+    <section className="talk" aria-label="Chat">
       {log.length ? (
-        <ol>
-          {log.map(({ key, seat, id }) => (
+        <ol ref={lines}>
+          {log.map(({ key, seat, id, text }) => (
             <li key={key} className={"t" + (seat % 2)}>
-              <b>{players[seat]?.name}</b>
-              <i role="img" aria-label={reactions[id].name}>{reactions[id].emoji}</i>
-              {reactions[id].said && reactions[id].name}
+              <b>{players[seat]?.name}</b>{" "}
+              {text ?? (
+                <>
+                  <i role="img" aria-label={reactions[id].name}>{reactions[id].emoji}</i>
+                  {reactions[id].said && " " + reactions[id].name}
+                </>
+              )}
             </li>
           ))}
         </ol>
       ) : (
-        <p>Fais réagir la partie !</p>
+        <p>Dis-leur quelque chose !</p>
       )}
-      <Choice disabled={disabled} react={react} />
+      <div className="reactions" role="group" aria-label="Choisis une réaction">
+        {Object.entries(reactions).map(([id, { emoji, name, said }]) => (
+          <button
+            key={id}
+            type="button"
+            aria-label={name}
+            title={name}
+            disabled={busy || resting}
+            onClick={(e) => {
+              // After a click, the space bar must throw, not send the same reaction again.
+              if (e.detail) e.currentTarget.blur();
+              if (react(id)) sent?.();
+            }}
+          >
+            <i>{emoji}</i>
+            {said && <small>{name}</small>}
+          </button>
+        ))}
+      </div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (waiting || !cleanLine(text) || !say(text)) return;
+          setText("");
+          // The keyboard goes back to the game.
+          e.currentTarget.elements.line.blur();
+          sent?.();
+        }}
+      >
+        <input
+          name="line"
+          aria-label="Ton message"
+          placeholder="Écris ici…"
+          value={text}
+          maxLength={lineMax}
+          autoComplete="off"
+          enterKeyHint="send"
+          onChange={(e) => setText(e.target.value)}
+        />
+        <button type="submit" aria-label="Envoyer" disabled={waiting || !cleanLine(text)}>
+          <SendHorizontal size={19} />
+        </button>
+      </form>
     </section>
   );
 }
-// Elsewhere: a round button that opens the choice beside it. It closes as soon as one is sent.
-export function ReactionPicker({ disabled, resting, react }) {
+// Elsewhere, the chat is folded in a round button, with a dot when something was said meanwhile.
+export function TalkButton({ me, chat, busy, ...rest }) {
   const [open, setOpen] = useState(false),
-    box = useRef();
+    box = useRef(),
+    last = chat.log.at(-1)?.key ?? 0,
+    unread = chat.log.some(({ key, seat }) => key > chat.read && seat !== me);
+  useEffect(() => {
+    if (open) chat.setRead(last);
+  }, [open, last]);
   useEffect(() => {
     if (!open) return;
     const outside = (e) => !box.current?.contains(e.target) && setOpen(false);
@@ -136,22 +191,15 @@ export function ReactionPicker({ disabled, resting, react }) {
   return (
     <div className="reacting" ref={box}>
       <button
-        className="round"
-        aria-label="Réagir"
+        className={"round" + (unread && !open ? " news" : "")}
+        aria-label={"Chat" + (unread ? ", nouveau message" : "")}
         aria-expanded={open}
-        disabled={disabled || resting}
+        disabled={busy}
         onClick={() => setOpen(!open)}
       >
-        <SmilePlus />
+        <MessageCircle />
       </button>
-      {open && (
-        <Choice
-          react={(id) => {
-            setOpen(false);
-            react(id);
-          }}
-        />
-      )}
+      {open && <Talk {...rest} chat={chat} busy={busy} sent={() => setOpen(false)} />}
     </div>
   );
 }

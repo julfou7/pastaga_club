@@ -1229,9 +1229,10 @@
     display: none;
   }
 }
-/* Reactions, on a computer: the latest ones and the choice, always in sight in the bottom left
-   corner. On a low screen, a beginner tip may cover the latest ones, never the choice. They stay reachable over the result of a mène, but under the
-   windows. Elsewhere, a round button above the others opens the choice towards the court. */
+/* Chat, on a computer: the latest lines, the reactions and the field, always in sight in the bottom
+   left corner. On a low screen, a beginner tip may cover the latest lines, never the rest. It stays
+   reachable over the result of a mène, but under the windows. Elsewhere, a round button above the
+   others opens it. */
 .talk {
   --edge: max(2.4%, env(safe-area-inset-left));
   position: absolute;
@@ -1250,32 +1251,62 @@
   box-shadow: var(--shadow);
 }
 .talk ol {
+  max-height: 230px;
   margin: 0;
   padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
   list-style: none;
 }
 .talk li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 27px;
-  padding-inline: 6px;
-  font: 400 0.92rem/1 var(--display);
-  white-space: nowrap;
+  padding: 3px 6px;
+  font-size: 0.9rem;
+  font-weight: 750;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  user-select: text;
 }
-.talk li b {
-  max-width: 96px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-weight: 400;
-  line-height: 1.2;
+.talk li b,
+.bursts .line b {
+  margin-right: 3px;
+  font: 400 0.92rem/1.2 var(--display);
   color: var(--deep);
 }
 .talk li i {
-  font-size: 1.25rem;
+  font-size: 1.15rem;
 }
 .talk li:last-child {
   animation: reaction 0.28s ease-out;
+}
+.talk form {
+  display: flex;
+  gap: 4px;
+}
+/* 16 px, or an iPhone zooms in when one writes. */
+.talk input:not([type="checkbox"]) {
+  flex: 1;
+  height: 40px;
+  padding: 0 10px;
+  font: 750 1rem var(--font);
+  user-select: text;
+}
+.talk input:focus-visible {
+  outline-width: 3px;
+  outline-offset: 0;
+}
+.talk form button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  color: var(--ink);
+  background: var(--sun);
+  border: 2px solid var(--ink);
+  border-radius: 13px;
+}
+.talk form button:disabled {
+  opacity: 0.45;
 }
 .talk p {
   padding: 5px 6px 3px;
@@ -1296,17 +1327,17 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 4px;
 }
-.reacting .reactions {
-  position: absolute;
-  top: 50%;
+.reacting .talk {
+  left: auto;
   right: calc(100% + 10px);
+  bottom: auto;
+  top: 50%;
   translate: 0 -50%;
-  grid-template-columns: repeat(4, 52px);
-  padding: 6px;
-  background: var(--w);
-  border: 2px solid var(--ink);
-  border-radius: 18px;
-  box-shadow: var(--shadow);
+  display: flex;
+  width: 250px;
+}
+.reacting .talk ol {
+  max-height: 120px;
 }
 .reactions button {
   display: grid;
@@ -1401,6 +1432,22 @@
   border: 2px solid var(--ink);
   border-radius: 10px;
 }
+/* A written message. */
+.bursts .line {
+  max-width: 235px;
+  padding: 7px 13px 8px;
+  font-size: 0.98rem;
+  font-weight: 750;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: var(--w);
+  border: 2px solid var(--ink);
+  border-left: 8px solid var(--team);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  animation: reaction 0.28s ease-out;
+}
 @keyframes reaction {
   from {
     opacity: 0;
@@ -1425,6 +1472,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .burst,
+  .bursts .line,
   .talk li:last-child {
     animation: none;
   }
@@ -1443,20 +1491,25 @@
   .board:has(.talk) .tip {
     z-index: 12;
   }
+  /* The lines leave their place to a tip. */
+  .talk ol {
+    max-height: clamp(76px, calc(55.6vh - 290px), 230px);
+  }
+  .board:has(.tip) .talk ol {
+    max-height: clamp(54px, calc(55.6vh - 366px), 230px);
+  }
+  /* The chat already shows it, unless a tip hides the lines. */
+  .bursts .line {
+    display: none;
+  }
   /* The banner between two mènes takes the bottom of the screen. */
   .board:has(.interlude) .talk {
     bottom: calc(max(3.5vh, env(safe-area-inset-bottom)) + 200px);
   }
 }
-/* As many lines as the height allows under a tip. */
-@media (max-height: 849px) {
-  .talk li:nth-last-child(n + 4) {
-    display: none;
-  }
-}
-@media (max-height: 799px) {
-  .talk li:nth-last-child(n + 3) {
-    display: none;
+@media (min-width: 1000px) and (min-height: 551px) and (max-height: 860px) {
+  .board:has(.tip) .bursts .line {
+    display: block;
   }
 }
 @media (min-width: 1000px) and (max-width: 1199px) and (min-height: 551px) {
@@ -1483,6 +1536,18 @@
     right: 3%;
     top: calc(47% - 98px);
   }
+  /* Under the banners rather than beside its button: a keyboard would cover it. */
+  .reacting .talk {
+    position: fixed;
+    left: 3%;
+    right: calc(3% + 54px);
+    top: max(113px, calc(env(safe-area-inset-top) + 105px));
+    width: auto;
+    translate: none;
+  }
+  .finale .reacting .talk {
+    top: max(157px, calc(env(safe-area-inset-top) + 145px));
+  }
   /* Beside the ring, above the gauges: free of banners, tips and of the magnifier. */
   .bursts {
     left: 3%;
@@ -1508,6 +1573,17 @@
   .bursts {
     left: 235px;
     top: 58px;
+  }
+  /* The keyboard leaves little: the field comes first. */
+  .reacting .talk {
+    position: fixed;
+    right: calc(max(2.5%, env(safe-area-inset-right)) + 54px);
+    top: 8px;
+    width: 300px;
+    translate: none;
+  }
+  .reacting .talk form {
+    order: -1;
   }
 }
 @media (max-width: 705px), (max-height: 550px) and (min-aspect-ratio: 1/1) {
