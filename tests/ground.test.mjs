@@ -1,16 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { lobby, start, begin, bot, throwBall, jack, automatic } from "../lib/game.mjs";
-import { simulate, sweetSpot, dist, tuning } from "../lib/physics.mjs";
+import { landing, simulate, sweetSpot, dist, tuning } from "../lib/physics.mjs";
 import { newSoil, soilOf, stonesOf } from "../lib/ground.mjs";
 import { startDefi } from "../lib/defi.mjs";
 import { startTir, performTir } from "../lib/tir.mjs";
 
 const origin = { x: 0, z: 1.05 };
-const point = (style, soil, more = {}) => ({
-  k: 1, actor: 0, id: 9, before: [], origin, soil,
-  aim: { x: 0, z: 8, style, line: 0, error: sweetSpot(1, style, 8) }, ...more,
-});
+// Thrown to stop at 8 m, without any error.
+const point = (style, soil, more = {}) => {
+  const { z } = landing(1, style, { x: 0, z: 8 });
+  return {
+    k: 1, actor: 0, id: 9, before: [], origin, soil,
+    aim: { x: 0, z, style, line: 0, error: sweetSpot(1, style, z) }, ...more,
+  };
+};
 const grounds = Array.from({ length: 200 }, (_, i) => ({ seed: 1 + i * 7919, side: i % 2 ? 1 : -1 }));
 function match(soil) {
   const g = lobby(2);
@@ -26,8 +30,9 @@ test("Le sol dévie un peu une boule bien lancée, jamais au point de remplacer 
       .map((soil) => dist(simulate(point(style, soil)).end[0], { x: 0, z: 8 }))
       .sort((a, b) => a - b);
     const [middle, most] = [0.5, 0.9].map((q) => off[Math.floor(q * off.length)]);
-    assert.ok(middle > 0.02 && middle < 0.08, `médiane ${middle}`);
-    assert.ok(most < 0.14, `neuf fois sur dix ${most}`);
+    // Pointer rolls for metres, so the ground has more time to act on it.
+    assert.ok(middle > 0.02 && middle < [0.13, 0.07][style], `médiane ${middle}`);
+    assert.ok(most < [0.22, 0.12][style], `neuf fois sur dix ${most}`);
   }
 });
 

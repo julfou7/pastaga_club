@@ -356,6 +356,8 @@ function ContactIcon({ side, thin }) {
 // `margin`: half of the green of the line. Without any, even a perfect gesture fails.
 const contactName = ({ thin }, margin) =>
   thin >= 1 ? "À côté" : !margin ? "Trop fin" : thin < 0.2 ? "Plein fer" : thin < 0.6 ? "Sur le côté" : "Tout fin";
+// The same direction, at another distance from the circle.
+const along = ({ x, z }, len) => ({ x: (x * len) / dist({ x, z }), z: (z * len) / dist({ x, z }) });
 const ease = ["À sa main", "Se débrouille", "Pas son fort"];
 // Place of the green on a gauge, and of its best spot inside the green.
 const zoneOf = ([lo, hi], best) => ({
@@ -542,7 +544,12 @@ export default function Board({
       return;
     }
     setAim({
-      ...(shoot !== isShot(aiming.style) ? defaultAim(g, shoot) : {}),
+      // Each way to point has its own landing spot. The direction the player chose stays.
+      ...(shoot !== isShot(aiming.style)
+        ? defaultAim(g, shoot, i)
+        : !shoot && i !== aiming.style
+          ? along(aiming, dist(defaultAim(g, false, i)))
+          : {}),
       style: i,
     });
   }
@@ -1119,7 +1126,7 @@ export default function Board({
             {hint && !charging && !launching && (
               <span className="tips">
                 <Hand size={17} />
-                Glisse pour viser
+                {shooting ? "Glisse pour viser" : "Choisis où elle tombe"}
               </span>
             )}
             {launching && !charging && (
@@ -1127,7 +1134,8 @@ export default function Board({
                 <Target size={17} />6 à 10 m<small>un seul essai</small>
               </span>
             )}
-            {!launching && (
+            {/* When pointing, no figure: the player reads the distance and the roll on the ground. */}
+            {!launching && (shooting || stage === "jack") && (
             <span className="distance">
               <Target size={17} />
               {fmtM(dist(aiming) - 0.25)}

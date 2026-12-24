@@ -43,7 +43,7 @@ async function table(t, options = {}) {
       else if (!s.readyIn && s.game.turn === (await poll(ana)).me)
         await call(ana, {
           action: "throw", code, version: s.version,
-          aim: { x: 0, z: 8, style: 0, error: 0 },
+          aim: { x: 0, z: s.game.phase === "jack" ? 8 : 4, style: 0, error: 0 },
         });
       await wait(1, ana, ben);
     }
@@ -135,7 +135,7 @@ test("En ligne, un coéquipier annonce le tir et prend la main une fois", async 
     else if (!s.readyIn && [0, 2].includes(s.game.turn))
       await call(s.game.turn ? ben : ana, {
         action: "throw", code, version: s.version,
-        aim: { x: 0, z: 8, style: 0, error: 0 },
+        aim: { x: 0, z: s.game.phase === "jack" ? 8 : 4, style: 0, error: 0 },
       });
     await wait(1, ana, ben);
   }
