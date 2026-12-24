@@ -1,10 +1,15 @@
 /* Top of the screen on a phone, on both maps: one scoreboard with the turn, the time and who holds
    the point, then one bar of tools. Nothing else over the ground. */
 .board.compact {
-  --under: max(114px, calc(env(safe-area-inset-top) + 106px));
+  /* Until the jack is down, the score has one more line. */
+  --goal: 0px;
+  --under: calc(max(92px, env(safe-area-inset-top) + 84px) + var(--goal));
+}
+.board.compact.starts {
+  --goal: 22px;
 }
 .board.compact.squad {
-  --under: max(140px, calc(env(safe-area-inset-top) + 132px));
+  --under: calc(max(118px, env(safe-area-inset-top) + 110px) + var(--goal));
 }
 .topscore {
   position: absolute;
@@ -275,10 +280,10 @@
 /* Held sideways. */
 @media (max-height: 550px) and (min-aspect-ratio: 1/1) {
   .board.compact {
-    --under: 112px;
+    --under: calc(90px + var(--goal));
   }
   .board.compact.squad {
-    --under: 138px;
+    --under: calc(116px + var(--goal));
   }
   .topscore {
     right: auto;
