@@ -62,8 +62,9 @@ import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
 import { FriendInvites, Friends, InviteCard, useFriends } from "./Friends";
-import { RingChoice } from "./Rings";
+import { Profile, ProfileRow } from "./Profile";
 import Board from "./Board";
+import { useReactions } from "./Reactions";
 import { Presence } from "./Presence";
 import HowTo from "./HowTo";
 import { Boule, Collection, Gain, PlayerChip, SeriesPick, useCollection } from "./Collection";
@@ -127,15 +128,14 @@ function Panel({
     </div>
   );
 }
-// `boules`: series worn, `xp`: what opens the others, `dress(id)`: picks one.
+// `boules`: series worn. `xp`, what opens the others, and `dress(id)`, which picks one, are only for
+// the guests around the screen: the player of this device has a profile.
 function KitChoice({ value, onChange, size = 3, holders = {}, team = 0, boules, xp, dress, children }) {
   const roles = rolesFor(size),
-    alone = roles.length < 2,
-    kit = alone ? roles[0] : value,
-    { name, finish } = series[boules];
+    alone = roles.length < 2;
   return (
     <div>
-      <div className="label">{alone ? "Tes boules" : "Ton rôle et tes boules"}</div>
+      <div className="label">{alone ? "Tes boules" : "Ton rôle"}</div>
       {!alone && (
         <div className={"options " + (roles.length > 2 ? "kits" : "")}>
           {roles.map((i) => [kits[i], i]).map(([k, i]) => (
@@ -156,12 +156,10 @@ function KitChoice({ value, onChange, size = 3, holders = {}, team = 0, boules, 
           ))}
         </div>
       )}
-      <SeriesPick xp={xp} value={boules} kit={kit} team={team} onChange={dress} />
+      {dress && (
+        <SeriesPick xp={xp} value={boules} kit={alone ? roles[0] : value} team={team} onChange={dress} />
+      )}
       <p className="note kitnote">
-        <b>
-          {name} · {finish}
-        </b>
-        <br />
         {alone
           ? "En tête-à-tête, tu pointes et tu tires. Vos boules ont le même poids et la même taille."
           : [
@@ -174,7 +172,7 @@ function KitChoice({ value, onChange, size = 3, holders = {}, team = 0, boules, 
     </div>
   );
 }
-function MatchOptions({ size, goal, map, onSize, onGoal, onMap, children }) {
+function MatchOptions({ size, goal, map, onSize, onGoal, onMap }) {
   return (
     <div className="match-settings">
       <section className="prep-section">
@@ -213,7 +211,6 @@ function MatchOptions({ size, goal, map, onSize, onGoal, onMap, children }) {
           </div>
         </div>
       </section>
-      {children}
     </div>
   );
 }
@@ -427,6 +424,7 @@ export default function Club() {
     [sound, setSound] = useState(true),
     [comments, setComments] = useState(true),
     [tips, setTips] = useState(true),
+    [chat, setChat] = useState(true),
     [full, setFull] = useState(false),
     [canExpand, setCanExpand] = useState(false);
   const app = useInstall(),
@@ -436,6 +434,8 @@ export default function Club() {
     [goal, setGoal] = useState(goals[0]),
     [level, setLevel] = useState(levelOf()),
     [user, setUser] = useState({ name: "", kit: 0 }),
+    // Typed before the first game, by someone who has no name yet.
+    [firstName, setFirstName] = useState(""),
     // Throwing ring of this player. None chosen: the one of the map.
     [rond, setRond] = useState(null),
     [code, setCode] = useState(""),
@@ -457,6 +457,14 @@ export default function Club() {
     local = room?.local,
     host = local || me === g?.host;
   const update = useUpdate(g?.phase);
+  // Connection of an online game, and the reactions that go through it.
+  const line = useRef(null),
+    reactions = useReactions();
+  function react(id) {
+    if (!line.current?.react(id)) return pop("Réseau en balade… réessaie dans un instant.");
+    reactions.show(me, id);
+    reactions.rest();
+  }
   // Room where a friend expects this player, who is already in another game.
   const [called, setCalled] = useState(null);
   const pop = (s) => {
@@ -469,20 +477,34 @@ export default function Club() {
     pop,
     playing: !!live,
     record: best,
-    xp: collection.xp,
-    foundXp: collection.found,
+    book: collection.known,
+    foundBook: collection.found,
     daily: () => {
       const game = attemptOf(prefs("defi", null));
       return game && isDone(game) ? { n: game.defi.n, points: scoreOf(game) } : null;
     },
-    back: () => setDialog("friends"),
+    // The answers Google leaves to the player are given with the friends.
+    back: (data, from) => setDialog(!data.ask && from === "profile" ? "profile" : "friends"),
     found: keepRecord,
     named,
   });
+  // Screens opened from another one, which comes back when they close.
+  const trail = useRef([]);
   const open = (d) => {
+    trail.current = [];
     setDialog(d);
     if (!d && !room) changeURL(null);
   };
+  function visit(d) {
+    trail.current = dialog ? [...trail.current, dialog] : [];
+    setDialog(d);
+  }
+  function leave() {
+    const before = trail.current.pop();
+    if (before !== "profile") present();
+    if (before) setDialog(before);
+    else open(null);
+  }
   function commit(value) {
     const old = current.current;
     if (value && !value.local) keepSeat(value.code, value.token);
@@ -501,6 +523,7 @@ export default function Club() {
     setSound(prefs("audio", true));
     setComments(prefs("comments", true));
     setTips(prefs("tips", true));
+    setChat(prefs("reactions", true));
     setUser(prefs("user", { name: "", kit: 0 }));
     setMap(mapOf(prefs("map", "port")));
     setGoal(goalOf(prefs("goal")));
@@ -583,6 +606,10 @@ export default function Club() {
     save("tips", !tips);
     setTips(!tips);
   }
+  function toggleChat() {
+    save("reactions", !chat);
+    setChat(!chat);
+  }
   async function expand() {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
@@ -609,15 +636,9 @@ export default function Club() {
     save("level", id);
     if (local) commit({ ...room, game: { ...g, level: id } });
   }
-  // On one device, the ring goes to the first seat: it then serves every mène.
   function chooseRing(id) {
     setRond(id);
     save("rond", id);
-    if (local)
-      commit({
-        ...room,
-        game: { ...g, players: g.players.map((p, i) => (i ? p : { ...p, rond: id })) },
-      });
   }
   function localSetup(n) {
     setSize(n);
@@ -640,12 +661,17 @@ export default function Club() {
     commit({ local: true, game: fresh, me: -1, version: 1 });
     setDialog(null);
   }
-  // The nickname is also the name in the games. A name typed for a game stays, unless the player
-  // has just chosen a nickname or signed in.
-  function named(name, chosen) {
-    const saved = prefs("user", { name: "", kit: 0 });
-    if (chosen || !saved.name?.trim()) save("user", { ...saved, name });
-    setUser((u) => (chosen || !u.name?.trim() ? { ...u, name } : u));
+  // The nickname is also the name in the games.
+  function named(name) {
+    save("user", { ...prefs("user", { kit: 0 }), name });
+    setUser((u) => ({ ...u, name }));
+  }
+  // With a nickname, the server first checks that it is free.
+  async function rename(name) {
+    if (friends.me) {
+      if (!(await friends.act("rename", { name }))) return;
+    } else named(name);
+    pop("Pseudo changé : " + name);
   }
   // The record of precision shooting stays on this device, and follows the Google account.
   function keepRecord(n) {
@@ -660,12 +686,22 @@ export default function Club() {
       ? game
       : { ...game, players: [{ ...p, level: collection.level, boules }, ...others] };
   }
-  // Boules picked in the collection. A room that has started keeps what everyone came with.
-  function wear(boules) {
-    if (local) commit({ ...room, game: dressed(g, boules) });
-    else if (g?.phase === "lobby")
-      send({ action: "kit", name: g.players[me].name, kit: g.players[me].kit, level: collection.level, boules });
-    pop(series[boules].name + " : c’est noté !");
+  const worn = (boules) => pop(series[boules].name + " : c’est noté !");
+  // Brings the profile to the seat of this player, once it is closed. On one device, the first seat:
+  // its ring serves every mène. A room that has started keeps what everyone came with.
+  function present() {
+    const p = g?.players[seat];
+    if (!p || p.bot || (!local && g.phase !== "lobby")) return;
+    const next = {
+      ...p,
+      name: user.name.trim() || p.name,
+      level: collection.level,
+      boules: collection.set,
+      ...(rond && { rond }),
+    };
+    if (Object.keys(next).every((key) => next[key] === p[key])) return;
+    if (local) commit({ ...room, game: { ...g, players: [next, ...g.players.slice(1)] } });
+    else send({ ...next, action: "kit" });
   }
   function playTir() {
     const name = user.name.trim() || names[0];
@@ -688,8 +724,10 @@ export default function Club() {
   }
   function connect(e) {
     e.preventDefault();
-    save("user", user);
-    enter(dialog, code, user);
+    const who = { ...user, name: user.name.trim() || firstName.trim() };
+    setUser(who);
+    save("user", who);
+    enter(dialog, code, who);
   }
   // A friend called this player by nickname: that is the name to show in the room.
   async function joinFriend(code, who) {
@@ -842,7 +880,7 @@ export default function Club() {
   }, [over, g?.id, seat]);
   useEffect(() => {
     if (!room || local) return;
-    return follow({
+    const link = follow({
       current: () => current.current,
       poll: (c) =>
         request({
@@ -852,6 +890,7 @@ export default function Club() {
           version: c.version,
         }),
       receive: updateNet,
+      reacted: reactions.show,
       gone(message) {
         commit(null);
         changeURL(null);
@@ -860,6 +899,11 @@ export default function Club() {
       },
       trouble: () => pop("Réseau en balade… reconnexion en cours."),
     });
+    line.current = link;
+    return () => {
+      line.current = null;
+      link.stop();
+    };
   }, [room?.code, local]);
   useEffect(() => {
     if (!local || !isLive(g) || !g.players[g.turn].bot || dialog) return;
@@ -871,18 +915,20 @@ export default function Club() {
     return () => clearTimeout(t);
   }, [room, dialog]);
   function editSeat(i) {
+    // Online, a tête-à-tête leaves no role to choose.
+    if (!local && g.size === 1) return visit("profile");
     setEdit({ i, ...g.players[i] });
     setDialog("edit");
   }
   async function applyEdit(e) {
     e.preventDefault();
-    let p = {
-      name: edit.name.trim() || names[edit.i],
+    const p = {
+      name: (mine && user.name.trim()) || edit.name.trim() || names[edit.i],
       kit: edit.kit,
       bot: !!edit.bot,
-      ...(!edit.bot && { boules: edit.boules ?? collection.set }),
-      ...(!edit.bot && (!local || edit.i === 0) && { level: collection.level }),
-      rond: edit.rond,
+      ...(!edit.bot && { boules: mine ? collection.set : (edit.boules ?? collection.set) }),
+      ...(!edit.bot && mine && { level: collection.level }),
+      rond: (mine && rond) || edit.rond,
     };
     if (local) {
       let game = structuredClone(g);
@@ -894,13 +940,11 @@ export default function Club() {
       }
       commit({ ...room, game });
     } else if (!(await send({ ...p, action: "kit" }))) return;
-    if (!p.bot && (!local || edit.i === 0)) {
-      collection.choose(p.boules);
-      const u = { name: p.name, kit: g.size > 1 ? p.kit : user.kit };
+    if (!p.bot && mine && g.size > 1) {
+      const u = { ...user, kit: p.kit };
       setUser(u);
       save("user", u);
     }
-    if (!local && edit.rond) chooseRing(edit.rond);
     setDialog(null);
   }
   async function invite() {
@@ -927,6 +971,17 @@ export default function Club() {
       if (p && i !== edit.i && i % 2 === edit.i % 2) holders[p.kit] = p.name;
     });
   const slots = g?.players.filter((p) => !p).length;
+  // The seat being edited is the one of the player of this device.
+  const mine = !!edit && (!local || edit.i === 0);
+  const profileRow = (
+    <ProfileRow
+      name={user.name}
+      collection={collection}
+      rond={rond}
+      map={g?.map ?? map}
+      open={() => visit("profile")}
+    />
+  );
   const nameInput = (val, on) => (
     <label className="label">
       Ton pseudo
@@ -964,7 +1019,7 @@ export default function Club() {
               </span>
             </div>
           ) : (
-            <PlayerChip collection={collection} open={() => open("collection")} />
+            <PlayerChip collection={collection} name={user.name} open={() => visit("profile")} />
           )}
           <div className="toolset">
             <button
@@ -1097,9 +1152,7 @@ export default function Club() {
                 onSize={localSetup}
                 onGoal={chooseGoal}
                 onMap={chooseMap}
-              >
-                <RingChoice value={g.players[0].rond} map={g.map} change={chooseRing} />
-              </MatchOptions>
+              />
             ) : (
               <div className="share">
                 <div>
@@ -1186,6 +1239,10 @@ export default function Club() {
           update={update}
           tips={tips}
           toggleTips={toggleTips}
+          chat={chat}
+          toggleChat={toggleChat}
+          reactions={reactions}
+          react={react}
           leave={exitRoom}
           friends={friends}
           gain={<Gain gain={collection.gainOf(g)} open={() => open("collection")} />}
@@ -1220,9 +1277,7 @@ export default function Club() {
                 onSize={setSize}
                 onGoal={chooseGoal}
                 onMap={chooseMap}
-              >
-                <RingChoice value={rond} map={map} change={chooseRing} />
-              </MatchOptions>
+              />
             ) : (
               <label className="label">
                 Code du salon
@@ -1251,7 +1306,7 @@ export default function Club() {
                   <UserRound />Ton joueur
                 </h3>
               )}
-              {nameInput(user.name, (name) => setUser({ ...user, name }))}
+              {!user.name.trim() && nameInput(firstName, setFirstName)}
               <KitChoice
                 value={
                   dialog === "create" && !rolesFor(size).includes(user.kit)
@@ -1261,13 +1316,11 @@ export default function Club() {
                 size={dialog === "create" ? size : 3}
                 onChange={(kit) => setUser({ ...user, kit })}
                 boules={collection.set}
-                xp={collection.total}
-                dress={collection.choose}
               >
                 {dialog === "join" &&
                   "Si le rôle est déjà pris dans ton équipe, tu en reçois un libre."}
               </KitChoice>
-              {dialog === "join" && <RingChoice value={rond} map={map} change={chooseRing} />}
+              {profileRow}
               <button className="btn gold" disabled={busy} type="submit">
                 {dialog === "create" ? "Créer le salon" : "Rejoindre la partie"}
               </button>
@@ -1282,7 +1335,9 @@ export default function Club() {
           close={() => open(null)}
         >
           <form onSubmit={applyEdit}>
-            {nameInput(edit.name, (name) => setEdit({ ...edit, name }))}
+            {mine
+              ? profileRow
+              : nameInput(edit.name, (name) => setEdit({ ...edit, name }))}
             {local && (
               <label className="botcheck">
                 <input
@@ -1299,20 +1354,13 @@ export default function Club() {
               holders={holders}
               onChange={(kit) => setEdit({ ...edit, kit })}
               team={edit.i % 2}
-              boules={edit.boules ?? collection.set}
+              boules={mine ? collection.set : (edit.boules ?? collection.set)}
               xp={collection.total}
-              dress={(boules) => setEdit({ ...edit, boules })}
+              dress={mine ? null : (boules) => setEdit({ ...edit, boules })}
             >
               {holders[edit.kit] &&
                 `${holders[edit.kit]} jouera ${titles[g.players[edit.i].kit].toLowerCase()}.`}
             </KitChoice>
-            {!local && (
-              <RingChoice
-                value={edit.rond}
-                map={g.map}
-                change={(rond) => setEdit({ ...edit, rond })}
-              />
-            )}
             <button className="btn gold" disabled={busy} type="submit">
               <Check />
               Valider
@@ -1350,12 +1398,30 @@ export default function Club() {
         </Panel>
       )}
       {dialog === "collection" && (
-        <Panel title="Mes boules" close={() => open(null)} wide>
+        <Panel title="Mes boules" close={leave} wide>
           <Collection
             collection={collection}
-            name={g?.players[seat]?.name ?? user.name}
-            apply={room ? wear : () => {}}
+            name={user.name || g?.players[seat]?.name}
+            apply={worn}
             later={live && !local}
+          />
+        </Panel>
+      )}
+      {dialog === "profile" && (
+        <Panel title="Mon profil" close={leave}>
+          <Profile
+            name={user.name}
+            rename={rename}
+            collection={collection}
+            boules={() => visit("collection")}
+            wear={(id) => {
+              collection.choose(id);
+              worn(id);
+            }}
+            rond={rond}
+            map={g?.map ?? map}
+            chooseRing={chooseRing}
+            friends={friends}
           />
         </Panel>
       )}

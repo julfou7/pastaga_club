@@ -14,6 +14,7 @@ import {
   unlockedAt,
   xpOf,
 } from "../lib/collection.mjs";
+import { isAhead, statsOf, withGame } from "../lib/stats.mjs";
 import { logo, oldLogo } from "../lib/obtus.mjs";
 
 const figure = (n) => n.toLocaleString("fr-FR");
@@ -29,31 +30,38 @@ function write(key, value) {
     localStorage.setItem("pc-" + key, JSON.stringify(value));
   } catch {}
 }
-// Kept on the device: the experience, the games already counted and what the last one brought.
+// Kept on the device: the experience, the figures, the games already counted and what the last one
+// brought.
 const ledger = () => {
-  const { xp, done, last } = read("xp") ?? {};
-  return { xp: xpOf(xp), done: Array.isArray(done) ? done : [], last: last ?? null };
+  const { xp, done, last, stats } = read("xp") ?? {};
+  return {
+    xp: xpOf(xp),
+    stats: statsOf(stats),
+    done: Array.isArray(done) ? done : [],
+    last: last ?? null,
+  };
 };
 export function useCollection() {
-  const [book, setBook] = useState({ xp: 0, done: [], last: null }),
+  const [book, setBook] = useState({ xp: 0, stats: statsOf(), done: [], last: null }),
     [choice, setChoice] = useState(null);
-  const xp = useRef(0);
+  const known = useRef({ xp: 0, stats: statsOf() });
   function keep(next) {
-    xp.current = next.xp;
+    known.current = next;
     setBook(next);
     write("xp", next);
   }
   const level = levelAt(book.xp).n,
     set = seriesOf(choice, book.xp);
   return {
-    xp, // for the account, which reads it later
+    known, // for the account, which reads it later
     total: book.xp,
+    stats: book.stats,
     level,
     set,
     // Called once the page is in the browser.
     load() {
       const saved = ledger();
-      xp.current = saved.xp;
+      known.current = saved;
       setBook(saved);
       setChoice(read("boules"));
     },
@@ -67,8 +75,16 @@ export function useCollection() {
       setChoice(id);
       write("boules", id);
     },
-    // The account knows a better one, from another device.
-    found: (n) => keep({ ...ledger(), xp: Math.max(ledger().xp, xpOf(n)) }),
+    // The account knows better, from another device.
+    found(account) {
+      const mine = ledger(),
+        stats = statsOf(account.stats);
+      keep({
+        ...mine,
+        xp: Math.max(mine.xp, xpOf(account.xp)),
+        stats: isAhead(stats, mine.stats) ? stats : mine.stats,
+      });
+    },
     // Counts a finished game once, even after a reload or in two tabs. True if it brought something.
     count(g, i) {
       const now = ledger();
@@ -77,6 +93,7 @@ export function useCollection() {
         next = xpOf(now.xp + sum(list));
       keep({
         xp: next,
+        stats: withGame(now.stats, g, i),
         done: [...now.done, g.id].slice(-30),
         last: { id: g.id, list, from: now.xp, to: next },
       });
@@ -126,16 +143,19 @@ function Bar({ share, from = share }) {
     </span>
   );
 }
-// On the title screen: who you are, and the way to the boules.
-export function PlayerChip({ collection, open }) {
+// On the title screen: who you are, and the way to the profile.
+export function PlayerChip({ collection, name, open }) {
   const { level, share } = progress(collection.total);
   return (
-    <button className="playerchip" onClick={open} aria-label={`Mes boules. Niveau ${level.n}, ${level.name}`}>
+    <button className="playerchip" onClick={open} aria-label={`Mon profil. ${name ? name + ", n" : "N"}iveau ${level.n}, ${level.name}`}>
       <Boule set={collection.set} />
       <span>
-        <b>{level.name}</b>
+        <b>{name || "Mon profil"}</b>
         <Bar share={share} />
-        <small>Niveau {level.n}</small>
+        <small>
+          Niveau {level.n}
+          <i> · {level.name}</i>
+        </small>
       </span>
     </button>
   );
@@ -192,27 +212,33 @@ function Showcase({ set, name }) {
     </div>
   );
 }
+export function Rank({ total }) {
+  const { level, next, share } = progress(total);
+  return (
+    <div className="rank">
+      <b>
+        <em>{level.n}</em>
+        {level.name}
+      </b>
+      <Bar share={share} />
+      <small>
+        {next
+          ? `${figure(total)} points d’expérience, encore ${figure(next.from - total)} pour devenir ${next.name}`
+          : `${figure(total)} points d’expérience. Plus haut, il n’y a que la Bonne Mère.`}
+      </small>
+    </div>
+  );
+}
 export function Collection({ collection, name, apply, later }) {
   const { total } = collection,
-    { level, next, share } = progress(total);
+    { level } = progress(total);
   const [seen, setSeen] = useState(collection.set);
   const { name: title, finish, note, maker, level: needed } = series[seen],
     open = isOpen(seen, total),
     worn = collection.set === seen;
   return (
     <div className="collection">
-      <div className="rank">
-        <b>
-          <em>{level.n}</em>
-          {level.name}
-        </b>
-        <Bar share={share} />
-        <small>
-          {next
-            ? `${figure(total)} points d’expérience, encore ${figure(next.from - total)} pour devenir ${next.name}`
-            : `${figure(total)} points d’expérience. Plus haut, il n’y a que la Bonne Mère.`}
-        </small>
-      </div>
+      <Rank total={total} />
       <div className="stand">
         <Showcase set={seen} name={name} />
         <div className="card" aria-live="polite">
