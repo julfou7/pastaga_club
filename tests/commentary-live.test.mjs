@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { screenTime, throwTime } from "../lib/cameras.mjs";
-import { createCommentator, lines } from "../lib/commentary.mjs";
-import { playOf } from "../lib/commentary-live.mjs";
+import { createCommentator, lines, strikeOf } from "../lib/commentary.mjs";
+import { lasting, playOf, reveal } from "../lib/commentary-live.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import * as game from "../lib/game.mjs";
 
@@ -53,10 +53,10 @@ test("Chaque réplique existe, tombe pendant le lancer, et le verdict attend l'a
         cues = say.live(g, play);
       for (const { ids, at } of cues) {
         assert.ok(ids.every((id) => lines[id]), ids.join());
-        assert.ok(at >= 0 && at <= play.over + 0.5, `${ids} ${at} ${play.over}`);
+        assert.ok(at >= 0 && at <= play.over + reveal, `${ids} ${at} ${play.over}`);
         if (at < play.over) early++;
       }
-      if (g.result) assert.ok(cues.some(({ at }) => at > play.over), "le résultat");
+      if (g.result) assert.ok(cues.some(({ at }) => at === play.over + reveal), "le résultat, avec le score");
       const pass = cues.find(({ ids }) => ids[0].startsWith("live-perdu"));
       if (!pass) return;
       passes++;
@@ -192,4 +192,53 @@ test("Chaque raspaille est chambrée, même dans une fin serrée, et les phrases
     }, { roll: true });
   }
   assert.ok(rolled > 30, `${rolled} raspailles`);
+});
+
+test("Un tir réussi se dit toujours au choc, même sur la dernière boule, et rien ne parle par-dessus", () => {
+  let hits = 0, last = 0, crowns = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const say = createCommentator();
+    played(seed, (g) => {
+      const play = playOf(g),
+        cues = say.live(g, play);
+      for (const { ids, at } of cues)
+        if (lasting[ids[0]])
+          assert.ok(cues.every((next) => next.at <= at || next.at >= at + lasting[ids[0]]), `${ids} déborde`);
+      if (!strikeOf(g)) return;
+      hits++;
+      const first = cues.find(({ at }) => at >= play.touch);
+      assert.ok(first && first.at - play.touch <= 0.2, `${g.last.call} ${first?.at} ${play.touch}`);
+      assert.ok(first.strong, "coupe la phrase en cours");
+      if (g.last.call === "carreau") {
+        crowns++;
+        assert.equal(first.at, play.touch);
+      }
+      // La mène se termine : le choc d'abord, le résultat avec le score.
+      if (g.result) {
+        last++;
+        assert.ok(!/^(score|un|deux|trois|treize|sept)-/.test(first.ids[0]), first.ids[0]);
+        assert.ok(cues.some(({ at }) => at === play.over + reveal));
+      }
+    }, { goal: 13 });
+  }
+  assert.ok(hits > 20 && last > 0 && crowns > 0, `${hits} ${last} ${crowns}`);
+});
+
+test("Ce qu'un tir va faire dire est chargé pendant que le joueur vise", () => {
+  let shots = 0, ready = 0;
+  for (let seed = 1; seed <= 14; seed++) {
+    const say = createCommentator();
+    let loaded = new Set();
+    played(seed, (g) => {
+      const play = playOf(g),
+        cue = say.live(g, play).find(({ at }) => at === play.touch);
+      if (cue && strikeOf(g)) {
+        shots++;
+        if (cue.ids.every((id) => loaded.has(id))) ready++;
+      }
+      loaded = new Set([...loaded, ...(g.phase === "play" ? say.ready(g) : [])]);
+      assert.ok([...loaded].every((id) => lines[id]));
+    }, { goal: 13 });
+  }
+  assert.ok(shots > 12 && ready / shots > 0.9, `${ready} / ${shots}`);
 });
