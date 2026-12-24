@@ -154,12 +154,12 @@ test("La masse change la portée et la jauge permet de compenser", () => {
   }
 });
 
-// Drives the target boule away by more than 20 cm.
-function clears(k, z, line, error) {
+// Drives the target boule away by more than 20 cm. `strict` leaves out the rescue, as the greens do.
+function clears(k, z, line, error, strict = true) {
   const target = simulate({
     k, actor: 0, id: 1, origin: { x: 0, z: 1 },
     before: [{ id: 0, player: 1, k: 1, x: 0, z }],
-    aim: { x: 0, z, style: 2, line, error: sweetSpot(k, 2, z) + error },
+    aim: { x: 0, z, style: 2, line, error: sweetSpot(k, 2, z) + error }, strict,
   }).end.find((p) => p.id === 0);
   return !target || dist(target, { x: 0, z }) > 0.2;
 }
@@ -167,10 +167,9 @@ function clears(k, z, line, error) {
 test("Le tir demande une bonne ligne et une bonne force", () => {
   for (const k of [0, 1, 2]) {
     assert.ok(clears(k, 8, 0, 0));
-    for (const miss of [-0.2, 0.2]) {
-      assert.ok(!clears(k, 8, miss, 0));
-      assert.ok(!clears(k, 8, 0, miss));
-    }
+    for (const miss of [-0.2, 0.2]) assert.ok(!clears(k, 8, miss, 0, false));
+    // A weak shot can still touch on the bounce, up to a point.
+    for (const miss of [-0.3, 0.2]) assert.ok(!clears(k, 8, 0, miss));
   }
 });
 
@@ -179,12 +178,16 @@ test("Le vert de la jauge correspond à la marge réelle et rétrécit avec la d
     const ideal = sweetSpot(k, 2, 8);
     const { line, force } = shotWindow(k, 8);
     for (const side of [0, 1]) {
-      const out = side ? 0.01 : -0.01;
+      const out = side ? 0.01 : -0.01,
+        // A shot just too weak touches on the bounce, more or less well: its limit is not sharp.
+        short = side ? 0.01 : -0.08;
       assert.ok(clears(k, 8, line[side] * 0.95, 0));
       assert.ok(!clears(k, 8, line[side] + out, 0));
-      assert.ok(clears(k, 8, 0, (force[side] - ideal) * 0.95));
-      assert.ok(!clears(k, 8, 0, force[side] - ideal + out));
+      if (side) assert.ok(clears(k, 8, 0, (force[side] - ideal) * 0.95));
+      assert.ok(!clears(k, 8, 0, force[side] - ideal + short));
     }
+    const inside = Array.from({ length: 100 }, (_, i) => force[0] + ((force[1] - force[0]) * (i + 0.5)) / 100);
+    assert.ok(inside.filter((error) => clears(k, 8, 0, error - ideal)).length >= 95);
     assert.ok(shotWindow(k, 10).line[1] < shotWindow(k, 6).line[1]);
   }
 });
@@ -204,7 +207,7 @@ test("Plus la cible est proche, plus le vert est large, pour tous les lancers et
 
 test("Un tir à 6 m est beaucoup plus simple qu’à 9 m, avec la même main", () => {
   const step = (2 * 35) / tuning.shot.sweep;
-  const hits = (len) => slices.flatMap((a) => slices.map((b) => clears(1, len, a * step, b * step)))
+  const hits = (len) => slices.flatMap((a) => slices.map((b) => clears(1, len, a * step, b * step, false)))
     .filter(Boolean).length / slices.length ** 2;
   assert.ok(hits(6) > 0.8, `${hits(6)}`);
   assert.ok(hits(9) < 0.5, `${hits(9)}`);
@@ -218,8 +221,33 @@ test("À 45 ms d'erreur sur chaque jauge, un tir à 8 m reste incertain", () => 
   const { force } = shotWindow(2, 8);
   const middle = (force[0] + force[1]) / 2 - sweetSpot(2, 2, 8);
   for (const a of slices) for (const b of slices)
-    if (clears(2, 8, a * step, middle + b * step)) hits++;
-  assert.ok(hits >= 20 && hits <= 60, `${hits} sur 100`);
+    if (clears(2, 8, a * step, middle + b * step, false)) hits++;
+  assert.ok(hits >= 20 && hits <= 75, `${hits} sur 100`);
+});
+
+test("Une bonne force rattrape une ligne un peu ratée, jamais une ligne très ratée", () => {
+  for (const k of [0, 1, 2]) {
+    const line = shotWindow(k, 8).line[1],
+      out = 1.2 * line;
+    // Just out of the green: saved by a perfect force, on both sides, not by a poor one.
+    for (const l of [-out, out]) {
+      assert.ok(!clears(k, 8, l, 0));
+      assert.ok(clears(k, 8, l, 0, false));
+      assert.ok(!clears(k, 8, l, 0.2, false));
+    }
+    assert.ok(!clears(k, 8, 1.7 * line, 0, false));
+  }
+});
+
+test("Au point aussi, une force parfaite corrige un quart de l'écart de ligne", () => {
+  for (const k of [0, 1, 2]) for (const style of [0, 1]) {
+    const side = (strict) => simulate({
+      k, actor: 0, id: 1, before: [], origin: { x: 0, z: 1 }, strict,
+      aim: { x: 0, z: 8, style, line: 0.2, error: sweetSpot(k, style, 8) },
+    }).end[0];
+    const angle = (p) => Math.atan2(p.x, p.z);
+    assert.ok(Math.abs(angle(side(false)) / angle(side(true)) - 0.75) < 1e-6);
+  }
 });
 
 test("Chacun son geste : le vert et le guide suivent le rôle, le milieu est entre les deux", () => {
