@@ -276,6 +276,7 @@ function MapChoice({ map, change }) {
   // The sceneries are heavy: the one that is picked comes while the player is still in the menu.
   useEffect(() => {
     if (map === "candou") import("../lib/candou.js").then(({ preload }) => preload()).catch(() => {});
+    if (map === "finale") import("../lib/ciotat.js").then(({ preload }) => preload()).catch(() => {});
     if (map === "port" || map === "nuit")
       import("../lib/port.js").then(({ preload }) => preload(map === "nuit")).catch(() => {});
   }, [map]);
@@ -296,7 +297,7 @@ function MapChoice({ map, change }) {
           />
           {map === id && <Check className="place-check" />}
           <span>
-            {id === "port" ? <Sun /> : id === "candou" ? <TreeDeciduous /> : <Moon />}
+            {id === "port" ? <Sun /> : id === "nuit" ? <Moon /> : <TreeDeciduous />}
             {name}
           </span>
         </button>
