@@ -1,9 +1,9 @@
-"""Gathers the people made by fabrique.py in the files of the game: python assemble.py out ../../public/gens"""
+"""Gathers the people made by fabrique.py in the files of the game: python assemble.py out ../../public/gens [marseille]"""
 import gzip, json, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
-from gens import GENS
+from gens import GENS, TENUES, recipe
 
 BONES = ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head", *(b + s for s in ("_l", "_r") for b in ("clavicle", "upperarm", "lowerarm", "hand")),
          *(b + s for s in ("_l", "_r") for b in ("thigh", "calf", "foot"))]
@@ -74,8 +74,9 @@ def relief(d):
     return Image.fromarray(((n * 0.5 + 0.5) * 255 + 0.5).clip(0, 255).astype(np.uint8)[::-1], "RGB")
 
 
-def main(src, out):
-    names = [n for n in GENS]
+def main(src, out, place=None):
+    names = [f"{n}@{place}" if place else n for n in (TENUES[place] if place else GENS)]
+    label = place or "gens"
     rows = -(-len(names) // WIDE)
     sheet, shape = Image.new("RGBA", (WIDE * SIZE, rows * SIZE)), Image.new("RGB", (WIDE * SIZE // 2, rows * SIZE // 2), (128, 128, 128))
     head, blobs, at = {"bones": BONES, "parents": parent, "people": {}}, [], 0
@@ -97,7 +98,7 @@ def main(src, out):
         shape.paste(pictures[k][1], (cx * SIZE // 2, cy * SIZE // 2))
         floor = np.array([0, 0, float(d["floor"])])
         joints = (d["joints"] - floor) @ C.T
-        who = {"joints": joints.round(4).tolist(), "tall": round(float((d["p0"] - floor)[:, 2].max()), 3), "holds": GENS[name].get("objet", [None, ""]), "poses": {}, "levels": []}
+        who = {"joints": joints.round(4).tolist(), "tall": round(float((d["p0"] - floor)[:, 2].max()), 3), "holds": recipe(name).get("objet", [None, ""]), "poses": {}, "levels": []}
         for key in d.files:
             if not key.startswith("turns_"):
                 continue
@@ -118,19 +119,19 @@ def main(src, out):
             who["levels"].append({
                 "from": lo.tolist(), "span": span.tolist(), "p": put(np.round((p - lo) / span * 65535).astype(np.uint16)), "n": put(n.astype(np.int8)),
                 "uv": put(np.round(np.clip(uv, 0, 1) * 65535).astype(np.uint16)), "j": put(order.astype(np.uint8)), "w": put(four.astype(np.uint8)), "i": put(d[f"i{level}"].astype(np.uint16))})
-        head["people"][name] = who
+        head["people"][name.split("@")[0]] = who
     h = json.dumps(head, separators=(",", ":")).encode()
     h += b" " * (-(len(h) + 4) % 4)
     z = gzip.compress(len(h).to_bytes(4, "little") + h + b"".join(blobs), 9, mtime=0)
-    open(out + "/gens.bin", "wb").write(z)
-    sheet.save(out + "/gens.webp", quality=80, method=4)
+    open(f"{out}/{label}.bin", "wb").write(z)
+    sheet.save(f"{out}/{label}.webp", quality=80, method=4)
     half = sheet.resize((sheet.width // 2, sheet.height // 2), Image.LANCZOS)
-    half.save(out + "/gens-2k.webp", quality=78, method=4)
-    shape.save(out + "/relief.webp", quality=74, method=4)
+    half.save(f"{out}/{label}-2k.webp", quality=78, method=4)
+    shape.save(f"{out}/{label}-relief.webp", quality=74, method=4)
     print("points and poses", len(z) // 1024, "KB")
 
 
 if __name__ == "__main__":
     import os
     os.makedirs(sys.argv[2], exist_ok=True)
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:4])
