@@ -36,7 +36,7 @@ Les règles et les réglages ci-dessous sont les mêmes pour les deux joueurs, s
 - **Boules** : 3 chacun, celles du profil Milieu (710 g, 74 mm). Une mène rapporte donc 3 points au plus.
 - **Gestes** : chacun a les quatre [lancers](#lancer), Pointer, Portée, Au fer et Raspaille. Avant chaque boule, il choisit seul entre « on pointe » et « on tire », et peut changer d'avis jusqu'à son lancer. Il faut une boule adverse en jeu pour tirer.
 - **Tours** : le tirage au sort désigne celui qui lance le premier cochonnet et la première boule. Ensuite, celui qui n'a pas le point joue, et le gagnant de la mène ouvre la suivante, comme dans les autres formats.
-- **Jauges** : la ligne puis la force, à la même vitesse pour les deux. La jauge affiche « Se débrouille » pour tous les gestes. Le guide montre 50 % de ce qui tient à l'écran au point, 40 % au tir.
+- **Jauges** : la ligne puis la force, à la même vitesse pour les deux. La jauge affiche « Se débrouille » pour tous les gestes. Le guide montre 50 % des [derniers mètres](#lancer) au point, 40 % au tir.
 - **Contre un ordi** : il a les mêmes boules et les mêmes effets d'écart. Seuls sa précision et ses choix dépendent du [niveau](#ordis). Il suit la colonne du Milieu.
 
 Effet d'un écart d'une demi-jauge et largeur du vert, en part de la jauge entière, selon la distance :
@@ -67,6 +67,7 @@ Effet d'un écart d'une demi-jauge et largeur du vert, en part de la jauge enti�
 - **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
 - Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
 - Au début de chaque mène, la caméra montre le rond pendant 1,3 s, puis revient à la vue de jeu. Dans la finale, ce plan suit le plan large. Au tir de précision, il n'apparaît qu'avant le premier tir. Viser ou lancer le termine tout de suite.
+- **Pendant le lancer du cochonnet**, la caméra recule : on voit le rond en bas et le terrain jusqu'à 12 m. Dès que le cochonnet est posé, elle se rapproche pour que les boules restent lisibles, et le rond sort de l'image.
 
 ## Tours
 
@@ -277,7 +278,7 @@ Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est mo
 | **Tireur** | ±0,58 rad, ±64 % | ±0,076 rad, ±19,1 % | 25 % | 60 % |
 
 - La difficulté vient de la main du joueur et du [sol](#sol), jamais d'un tirage au sort pendant le lancer : un même écart de jauge coûte plus cher hors de son rôle, et le vert rétrécit d'autant. Un lancer dans le vert est bon pour tout le monde.
-- Le **guide** en pointillés est la trace du vol au sol : une ligne droite du rond vers l'anneau, même quand le cochonnet est sur le côté. Il montre une part de ce qui tient à l'écran, jamais la vitesse ni l'arrêt de la roulade. Pour une raspaille, qui se pose à 3 m du rond, il suit la ligne jusqu'à la cible, avec la même part qu'au fer. Pour un pointeur, un trait léger relie la donnée à l'anneau. Rien ne doit le recouvrir, sur téléphone comme sur ordinateur. La donnée est l'endroit où la boule touche le sol. L'anneau marque le point visé et ne bouge pas pendant la jauge de ligne.
+- Le **guide** en pointillés est la trace du vol au sol : une ligne droite du rond vers l'anneau, même quand le cochonnet est sur le côté. Il montre une part des derniers mètres avant le cochonnet (2,14 m sur ordinateur, 1,85 m sur téléphone, `guideFrom`), même si l'écran en montre plus, jamais la vitesse ni l'arrêt de la roulade. Pour une raspaille, qui se pose à 3 m du rond, il suit la ligne jusqu'à la cible, avec la même part qu'au fer. Pour un pointeur, un trait léger relie la donnée à l'anneau. Rien ne doit le recouvrir, sur téléphone comme sur ordinateur. La donnée est l'endroit où la boule touche le sol. L'anneau marque le point visé et ne bouge pas pendant la jauge de ligne.
 - **Repère d'équilibre**, mesuré avec un joueur simulé qui se trompe de 35 ms en moyenne (écart type), à 8 m. Il reste à confirmer en jouant.
 
 | Rôle | Boule adverse chassée au tir | Écart médian au but avec « Pointer » |
@@ -535,7 +536,7 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 
 ## Voir qui a le point
 
-- Au Vieux-Port, et dans la finale quand on joue, la caméra est en hauteur, à distance constante du cochonnet, pour distinguer les boules qui l'entourent. Les autres plans de la finale sont décrits dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#caméras). Le bouton loupe donne une vue presque à la verticale.
+- Au Vieux-Port, et dans la finale quand on joue, la caméra est en hauteur, à distance constante du cochonnet, pour distinguer les boules qui l'entourent. Le cochonnet est au tiers haut de l'écran : on voit l'approche plutôt que le fond vide. Les autres plans de la finale sont décrits dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#caméras). Le bouton loupe donne une vue presque à la verticale.
 - Les boules qui marqueraient si la mène s'arrêtait là ont un anneau épais, les autres un anneau fin. L'anneau est peint au sol, à la couleur de l'équipe : les boules le cachent, jamais l'inverse. Au loin, une boule garde un rayon d'au moins 6,2 points à l'écran, et le cochonnet grandit d'autant : 30 mm contre 73 à 75 mm pour les boules. Les distances mesurées ne changent pas. Une flèche blanche aide à le trouver. Un bandeau dit quelle équipe a le point, à quelle distance et pour combien de points.
 - **Le mètre** : pendant un tour et à la fin d'une mène, chacun peut ouvrir la liste des boules en jeu, de la plus proche à la plus éloignée, avec leur écart et celles qui marqueraient.
 - L'étiquette « **Le point** », à la couleur de l'équipe, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni le guide, ni l'anneau : elle se décale autour de sa boule, reliée par un trait.
@@ -653,4 +654,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | La connexion Google est ouverte à tous les joueurs, dans « Amis » (#106). |
 | 2026-12-24 | Niveaux du joueur et sept séries de boules à débloquer, seulement visuelles. La marque des boules devient OBTUS (#128, #161). |
 | 2026-12-24 | Sept ronds de lancer OBTUS au choix, montrés au début de chaque mène. Aucun effet sur les lancers (#160). |
+| 2026-12-24 | Le rond reste à l'image pendant le lancer du cochonnet, puis la caméra cadre plus bas : moins de terrain vide en haut. Guide de même longueur qu'avant (#166). |
 | 2026-12-24 | En ligne, chacun voit qui est en ligne, déconnecté ou un ordi, dans le salon et pendant toute la partie (#132). |
