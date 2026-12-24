@@ -37,6 +37,9 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Reprendre le point en pointant est difficile quand la boule adverse est tout près du but : c’est souvent le moment de tirer.
 - Au tir, le vert montre la marge réelle pour chasser la boule visée. Prise sur un côté, elle part de l’autre et peut ouvrir un passage, mais plus la touche est fine, plus c’est dur. Le vert ne dit pas si tu vises bien : à toi de juger. Le vert dépend aussi du rôle : le tireur est à l’aise au tir, le pointeur au point, le milieu se débrouille partout.
 - Avant la partie, choisis le format (1, 2 ou 3 joueurs par équipe) et le score à atteindre : 13 points, ou 7 pour faire court. En tête-à-tête, chacun pointe et tire avec les mêmes boules.
+- À 3 ou à 5, joue sans ordis si tu veux : 2 contre 1 ou 3 contre 2, avec 6 boules par équipe. En ligne, lance la partie avec une place libre et choisis **Jouer sans ordis**. Sur le même écran, retire un joueur avec la croix.
+- En ligne, les équipes sont tirées au sort. Le capitaine peut les composer lui-même avec **À la main**, dans le salon.
+- Le terrain **Au hasard** est tiré au sort au lancement de la partie.
 - Avec des ordis, choisis leur niveau avant la partie : **Apéro** pour débuter, **Club** ou **National**. En ligne, le capitaine le choisit en complétant les places libres.
 - Choisis ton rôle avant la partie : pointeur ou tireur en doublette, avec un milieu en triplette. Avant chaque boule, choisis **On pointe** ou **On tire** : on pointe dans l’ordre pointeur, milieu, tireur, et on tire dans l’ordre inverse. Touche le nom du lanceur pour revoir cet ordre.
 - Seul, essaie le **Tir de précision** depuis l’accueil : 5 ateliers à 6, 7, 8 et 9 m, 20 tirs sur 100 points. Ton record reste sur l’appareil.
