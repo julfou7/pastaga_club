@@ -263,6 +263,7 @@ Au Vieux-Port comme en finale, **Dédé la Mesure**, un vieux râleur à la voix
 - **Viser** : glisser sur le terrain, toucher un point, ou utiliser les flèches (Maj pour aller plus finement). Au tir, toucher une boule adverse ou la sienne cale la visée sur elle. Les touches 1 à 4 choisissent le lancer, la barre d'espace lance, Z rapproche la vue. On ne peut plus changer la visée ni le lancer quand la jauge tourne.
 - **Visée proposée** : au point, 15 cm avant le cochonnet et 8,5 cm sur le côté, le côté opposé pour l'autre équipe. Au tir, la meilleure boule adverse. Un bouton y revient.
 - **Le geste compte là où l'aiguille se voyait** à l'écran au moment où le doigt ou la touche a bougé, pas au moment où l'appareil le traite. Un téléphone qui affiche peu d'images par seconde ne décale donc plus le lancer (`lib/gauge.mjs`).
+- **Après le lancer, les deux jauges restent à l'écran** jusqu'à l'arrêt de la boule, avec l'aiguille là où le joueur l'a arrêtée, le vert, et « Dans le vert », « À gauche », « À droite », « Trop faible » ou « Trop fort ». Seul le joueur qui a lancé les voit en ligne. Elles prennent la place des commandes, ne retardent pas le tour suivant et n'existent ni pour le cochonnet ni pour les ordis.
 - Les deux gestes sont séparés : réussir l'un ne rattrape pas l'autre. Une erreur de ligne coûte autant à gauche qu'à droite.
 - Il n'y a pas de tirage au sort caché dans le lancer : à visée, dosage et sol identiques, le résultat est le même. La chance vient du [sol](#sol).
 
@@ -678,3 +679,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Sept ronds de lancer OBTUS au choix, montrés au début de chaque mène. Aucun effet sur les lancers (#160). |
 | 2026-12-24 | Plus la cible est proche, plus le lancer est simple, pour tous les lancers et tous les rôles. À 8 m, rien ne change (#164). |
 | 2026-12-24 | En ligne, chacun voit qui est en ligne, déconnecté ou un ordi, dans le salon et pendant toute la partie (#132). |
+| 2026-12-24 | Après un lancer, les deux jauges restent à l'écran jusqu'à l'arrêt de la boule, pour se corriger (#171). |
