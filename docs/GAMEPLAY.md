@@ -538,6 +538,18 @@ L'écart de jauge est une part de la demi-jauge. L'écart du point visé vaut à
 - Si plus personne n'est présent dans le salon, la partie se fige et reprend au premier retour.
 - Tous les joueurs d'un salon voient les mêmes positions et le même score : c'est le serveur qui simule.
 
+### Réactions
+
+En ligne, pendant la partie, un joueur envoie une réaction que tous les autres voient. **Aucun effet sur le jeu** : ni sur les lancers, ni sur le temps, ni sur le commentateur.
+
+- **Huit réactions** (`lib/reactions.mjs`) : 😂 Mort de rire, 👍 Bien joué, 👏 Bravo, 😱 Aïe, 🖕 Doigt d'honneur, 🐱 « La chatte ! », 🍻 Santé, 😴 Tu dors ?. Seule « La chatte ! » s'affiche avec son texte. Les dessins sont ceux de l'appareil : ils changent un peu d'un téléphone à l'autre.
+- **Envoyer** : le bouton rond au-dessus de la loupe ouvre le choix. Il se referme après l'envoi, en touchant ailleurs ou avec Échap. Il est bloqué tant qu'une jauge tourne ou que le cochonnet file. On peut réagir hors de son tour, pendant un lancer et sur l'écran du résultat.
+- **Voir** : la réaction s'affiche **4 s** à côté du prénom de son auteur, y compris chez lui. Sur téléphone, où la liste des joueurs est cachée, seule la ligne de l'auteur apparaît pendant ce temps. Une nouvelle réaction du même joueur remplace la précédente.
+- **Une réaction toutes les 3 s par joueur.** Le bouton se grise en attendant, et le serveur ignore ce qui arrive moins de 2,5 s après la précédente.
+- **Couper** : le menu de la partie permet de couper les réactions. On ne voit plus celles des autres et le bouton disparaît. L'appareil retient ce choix. Les autres joueurs ne sont pas prévenus.
+- Une réaction n'est pas gardée : un joueur déconnecté à ce moment-là ne la verra pas. Sans connexion directe au salon, on ne peut pas en envoyer.
+- Les ordis ne réagissent pas. Il n'y a pas de réactions dans le salon avant la partie, sur le même écran, au tir de précision ni dans le défi du jour.
+
 ### Amis et invitations
 
 - **Un pseudo, facultatif.** On joue toujours sans. Pour avoir des amis, on choisit un pseudo de 2 à 16 caractères, sans e-mail ni mot de passe. Les accents, les majuscules, les espaces et la ponctuation ne comptent pas : « Théo » et « T-H-E-O » sont le même pseudo, et il n'appartient qu'à un joueur.
@@ -727,4 +739,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Après un lancer, les deux jauges restent à l'écran jusqu'à l'arrêt de la boule, pour se corriger (#171). |
 | 2026-12-24 | Sur téléphone, l'état des joueurs s'ouvre en touchant leur équipe. Un joueur déconnecté reste toujours affiché, en attente de reco (#173). |
 | 2026-12-24 | Un ami invité apparaît sous son pseudo dans le salon, et le pseudo devient le nom en jeu (#168). |
+| 2026-12-24 | En ligne, huit réactions en emoji à envoyer aux autres joueurs, au plus une toutes les 3 s, que chacun peut couper (#100). |
 | 2026-12-24 | Une bonne force corrige jusqu'à 25 % d'une ligne ratée, et un tir un peu court rebondit plus bas et touche plus souvent. Au-delà de 8 m, l'erreur grandit plus vite : 9 m reste difficile (#174). |
