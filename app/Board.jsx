@@ -70,6 +70,7 @@ import { faults, headTo, placing, runAt, spotAt, throwing } from "../lib/jack.mj
 import { draw, seenAt } from "../lib/gauge.mjs";
 import { cancelPendingLine, fx, hush, quiet, setPlace, speak } from "../lib/sound.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
+import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import { calls } from "../lib/calls.mjs";
 import { levels as ranks } from "../lib/collection.mjs";
 import { tipFor, resultTip } from "../lib/tips.mjs";
@@ -416,6 +417,7 @@ export default function Board({
   say,
   leave,
   gain,
+  stats,
   friends,
 }) {
   const { game: g, me, local } = room,
@@ -631,21 +633,39 @@ export default function Board({
     const t = setTimeout(() => setShout(null), shout.lasts);
     return () => clearTimeout(t);
   }, [shout]);
-  // Consume each settled throw once, even when muted or reconnecting mid-game.
+  // The commentator follows each throw from its start, once, even when muted or reconnecting mid-game.
   useEffect(() => {
     if (!comments) quiet();
-    else if (charging || anim || !g.last) cancelPendingLine();
+    else if (charging || !g.last) cancelPendingLine();
     if (!g.last) {
       if (g.round === 1) pickLine.current = null;
       return;
     }
-    if (!loaded || anim || commented.current === g.last.id) return;
+    if (!loaded || commented.current === g.last.id) return;
     commented.current = g.last.id;
-    if (!comments || charging || document.hidden) return;
-    pickLine.current ??= createCommentator();
-    const said = pickLine.current(g);
-    if (said) speak(said, !!g.result);
+    // Alone on a device, he remembers what he said there. Online, everyone hears the same lines.
+    pickLine.current ??= createCommentator({ ...(local && diary()), me: local ? 0 : me, stats });
+    const cues = pickLine.current.live(g);
+    if (!comments || document.hidden) return;
+    // A throw already over, after a reload: straight to the point.
+    speak(anim ? cues : cues.filter((cue) => cue.at >= cues.at(-1).at).map((cue) => ({ ...cue, at: 0.3 })));
+    if (local) keepLines(cues.flatMap((cue) => cue.ids));
   }, [anim, g, loaded, comments, charging]);
+  // He also answers the chat, once the boules have stopped.
+  const heard = useRef({});
+  useEffect(() => {
+    if (anim) return;
+    for (const [seat, what] of Object.entries(chat ? reactions.shown : {})) {
+      if (!what || !(what.id || what.text) || heard.current[seat] === what.key) continue;
+      heard.current[seat] = what.key;
+      if (!comments || charging || document.hidden) continue;
+      const ids = pickLine.current?.reply(g, Number(seat), what);
+      if (ids) speak([{ ids, at: 0.5, patience: 2.5 }], true);
+    }
+  }, [reactions.shown, chat, anim]);
+  useEffect(() => {
+    if (local && g.phase === "won" && !tir && !defi) keepGame(g);
+  }, [local, g.phase, g.id]);
   useEffect(() => quiet, []);
   // One beginner tip per turn, each once per game. Computers play too fast to leave time to read.
   useEffect(() => {

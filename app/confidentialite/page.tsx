@@ -41,7 +41,7 @@ export default function Privacy() {
           jour. Rien n’est vendu.</p>
         <h2>Ce qui reste sur ton appareil</h2>
         <p>
-          Ton prénom, tes réglages, tes records, ton expérience, tes statistiques, tes boules, ton rond, le défi du jour et le code secret de ton pseudo
+          Ton prénom, tes réglages, tes records, ton expérience, tes statistiques, tes boules, ton rond, le défi du jour, ce que le commentateur retient de tes dernières parties et le code secret de ton pseudo
           sont dans le stockage du navigateur. Le jeu ne pose pas de cookie publicitaire.
         </p>
         <h2>Qui traite ces données</h2>

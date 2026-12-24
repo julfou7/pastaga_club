@@ -1,0 +1,172 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { screenTime, throwTime } from "../lib/cameras.mjs";
+import { createCommentator, lines } from "../lib/commentary.mjs";
+import { playOf } from "../lib/commentary-live.mjs";
+import { diary, keepGame, keepLines } from "../lib/diary.mjs";
+import * as game from "../lib/game.mjs";
+
+// Un tirage au sort qui se rejoue à l'identique.
+function dice(seed) {
+  return () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+}
+const zoe = { name: "Ludo", kit: 1, bot: false };
+// Une partie à deux, contre un ordi. `then` reçoit la partie après chaque lancer.
+function played(seed, then, { players = [zoe, game.bot(1)], goal = 7 } = {}) {
+  const random = dice(seed),
+    g = game.lobby(1, "port", goal);
+  g.players = structuredClone(players);
+  game.start(g, 0);
+  // Le sol et les numéros viennent d'un vrai tirage : on les fixe.
+  g.soil = seed;
+  for (let i = 0; i < 400 && g.phase !== "won"; i++) {
+    if (g.phase === "end") {
+      game.begin(g);
+      continue;
+    }
+    if (g.phase === "play" && !g.players[g.turn].bot && random() < 0.4 && game.foe(g)) g.call = true;
+    const aim = game.automatic(g, random);
+    if (aim.style < 2 && !g.players[g.turn].bot) aim.error += (random() - 0.5) * 0.7;
+    game.throwBall(g, aim, random);
+    then(g);
+  }
+  return g;
+}
+const all = (cues) => cues.flatMap(({ ids }) => ids);
+
+test("Le temps à l'écran et le temps du lancer se répondent, ralenti compris", () => {
+  for (const impact of [null, 0.9, 0.05])
+    for (const t of [0, 0.4, 0.9, 1, 1.4, 2])
+      assert.ok(Math.abs(throwTime(screenTime(t, impact), impact) - t) < 1e-9, `${impact} ${t}`);
+});
+
+test("Chaque réplique existe, tombe pendant le lancer, et le verdict attend l'arrêt", () => {
+  let early = 0, passes = 0;
+  for (let seed = 1; seed <= 8; seed++) {
+    const say = createCommentator();
+    played(seed, (g) => {
+      const play = playOf(g),
+        cues = say.live(g, play);
+      for (const { ids, at } of cues) {
+        assert.ok(ids.every((id) => lines[id]), ids.join());
+        assert.ok(at >= 0 && at <= play.over + 0.5, `${ids} ${at} ${play.over}`);
+        if (at < play.over) early++;
+      }
+      if (g.result) assert.ok(cues.some(({ at }) => at > play.over), "le résultat");
+      const pass = cues.find(({ ids }) => ids[0].startsWith("live-perdu"));
+      if (!pass) return;
+      passes++;
+      // « Elle l'avait, elle l'a plus » : le point est en face à la fin, la boule était passée devant.
+      assert.equal(game.points(g).team, 1 - (g.last.actor % 2));
+      assert.ok(play.lost.to > play.lost.from && play.lost.to <= play.over);
+    });
+  }
+  assert.ok(early > 50, `${early} répliques avant l'arrêt`);
+  assert.ok(passes > 0);
+});
+
+test("Les chiffres annoncés sont ceux de la partie", () => {
+  let figures = 0;
+  for (let seed = 1; seed <= 30; seed++) {
+    const say = createCommentator();
+    played(seed, (g) => {
+      for (const id of all(say.live(g))) {
+        const shots = id.match(/^tir-(\d)-(\d)-1$/),
+          average = id.match(/^moyenne-(\d+)-1$/);
+        const deeds = g.deeds[g.last.actor];
+        if (shots || average) figures++;
+        if (shots) assert.deepEqual([deeds.hits ?? 0, deeds.shots], shots.slice(1).map(Number));
+        if (average) assert.ok(Math.abs(deeds.gap / deeds.points / 10 - average[1]) <= average[1] * 0.2);
+      }
+    }, { goal: 13 });
+  }
+  assert.ok(figures > 10, `${figures}`);
+});
+
+test("Le même déroulé sur tous les appareils, sauf le carnet privé du joueur", () => {
+  const one = createCommentator(), two = createCommentator(),
+    owner = createCommentator({ me: 0, stats: { boules: 200, shots: 10, hits: 1, form: "VDDD" } });
+  let own = 0;
+  played(4, (g) => {
+    const said = one.live(g);
+    assert.deepEqual(said, two.live(g));
+    own += all(owner.live(g)).filter((id) => id.startsWith("profil-")).length;
+    assert.ok(all(said).every((id) => !id.startsWith("profil-")));
+  });
+  assert.equal(own, 1, "une seule remarque sur le profil par partie");
+});
+
+test("Dédé se souvient de la partie d'avant", () => {
+  const opening = (past, extra) => {
+    let first;
+    const say = createCommentator({ past });
+    const g = played(9, (g) => (first ??= !g.last.fault && all(say.live(g))), extra);
+    return { first, g };
+  };
+  const who = [[zoe.name], [game.bot(1).name]];
+  assert.match(opening([{ who, lead: 1, score: [3, 7] }]).first[0], /^revanche-/);
+  // Les camps ont changé de côté : c'est toujours la même affiche.
+  assert.match(opening([{ who: [who[1], who[0]], lead: 0, score: [7, 3] }]).first[0], /^revanche-/);
+  assert.deepEqual(opening([{ who, lead: 0, score: [7, 3] }]).first.map((id) => id.replace(/-\d$/, "")), ["appel-ludo-bien", "hier-gagne"]);
+  const other = [[zoe.name], ["Kévin"]];
+  assert.deepEqual(opening([{ who: other, lead: 1, score: [0, 7] }]).first, ["appel-ludo-mal", "hier-fanny-1"]);
+  assert.match(opening([]).first[0], /^accueil/);
+  // Rejouer dans la même partie garde la mémoire pour tout le monde.
+  const { g } = opening([]);
+  const { lead } = g;
+  game.start(g, 0);
+  assert.deepEqual(g.past.at(-1).who, who);
+  assert.equal(g.past.at(-1).lead, lead);
+});
+
+test("Les phrases déjà entendues sur l'appareil passent après les autres", () => {
+  const openings = Object.keys(lines).filter((id) => /^accueil(-duel|-ordis)?-\d+$/.test(id)),
+    fresh = "accueil-duel-1";
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    let first;
+    const say = createCommentator({ heard: openings.filter((id) => id !== fresh) });
+    played(seed, (g) => (first ??= !g.last.fault && all(say.live(g))));
+    if (first[0].startsWith("accueil-duel")) assert.equal(first[0], fresh);
+  }
+});
+
+test("Dédé répond au chat selon le coup, au plus une fois tous les trois lancers", () => {
+  const good = new Set(["emoji-chatte-2", "emoji-chatte-3", "emoji-bravo-1"]),
+    texts = [{ id: "chatte" }, { id: "rire" }, { id: "bravo" }, { text: "Quelle CHATTE sérieux" }, { text: "santé !" }, { text: "bof" }, { id: "inconnue" }];
+  const heard = new Set();
+  for (let seed = 1; seed <= 10; seed++) {
+    const say = createCommentator();
+    let last = -9;
+    played(seed, (g) => {
+      say.live(g);
+      const ids = say.reply(g, g.last.id % 2, texts[g.last.id % texts.length]);
+      if (!ids) return;
+      assert.ok(g.last.id - last >= 3);
+      last = g.last.id;
+      assert.ok(lines[ids[0]], ids[0]);
+      assert.match(ids[0], /^(emoji|chat)-/);
+      if (g.last.call === "trou" || g.last.call === "dehors") assert.ok(!good.has(ids[0]));
+      heard.add(ids[0]);
+    });
+  }
+  assert.ok(heard.size >= 6, [...heard].join());
+});
+
+test("Le carnet de l'appareil garde les phrases récentes et compte chaque partie une fois", (t) => {
+  const store = {};
+  globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => (store[k] = v) };
+  t.after(() => delete globalThis.localStorage);
+  assert.deepEqual(diary(), { heard: [], past: [] });
+  keepLines(["un-1", "un-2"]);
+  keepLines(["un-1"]);
+  assert.deepEqual(diary().heard, ["un-2", "un-1"]);
+  const g = played(3, () => {});
+  keepGame(g);
+  keepGame(g);
+  assert.equal(diary().past.length, 1);
+  store["pc-dede"] = "{";
+  assert.deepEqual(diary(), { heard: [], past: [] });
+});

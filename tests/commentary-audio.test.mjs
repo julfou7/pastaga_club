@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { audioOn, cancelPendingLine, quiet, reactionDelay, speak } from "../lib/sound.mjs";
+import { audioOn, cancelPendingLine, quiet, speak } from "../lib/sound.mjs";
 
 // A fake audio clock and a delayed response, without playing any sound.
 test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant", async (t) => {
@@ -10,6 +10,7 @@ test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant",
   const node = () => ({
     connect: (dest) => dest,
     gain: gain(),
+    playbackRate: {},
     start: (at) => starts.push(at),
     stop: (at) => stops.push(at),
   });
@@ -33,21 +34,19 @@ test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant",
     delete globalThis.window;
     delete globalThis.document;
   });
-  let now = 0;
-  t.mock.method(performance, "now", () => now);
   t.mock.method(globalThis, "fetch", (url) =>
     new Promise((resolve) => waiting.set(url, () => resolve({ ok: true, arrayBuffer() {} }))),
   );
   audioOn(true);
   async function delayed(id, interrupt) {
-    const done = speak([id]);
+    const done = speak([{ ids: [id], at: 0 }]);
     interrupt();
     waiting.get(`/sons/voix/${id}.mp3`)();
     await done;
     assert.equal(starts.length, 0);
   }
   await delayed("frappe", cancelPendingLine);
-  await delayed("carreau", () => { now += 1100; });
+  await delayed("carreau", () => { clock += 1.1; });
   await delayed("victoire", () => { audioOn(false); audioOn(true); });
   await delayed("reprise", () => {
     document.hidden = true;
@@ -55,37 +54,42 @@ test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant",
     document.hidden = false;
     hide();
   });
-  await speak(["frappe"]);
-  assert.deepEqual(starts, [10.22]);
+  const say = (id, at, more) => ({ ids: [id].flat(), at, patience: 1.2, ...more });
+  t.mock.method(Math, "random", () => 0.5);
+  // Une réplique attend sa seconde. Doser avant elle l'annule.
+  await speak([say("frappe", 2)]);
+  assert.deepEqual(starts, [clock + 2]);
   cancelPendingLine();
-  assert.deepEqual(stops, [10.08]);
-  await speak(["victoire"], true);
-  assert.deepEqual(starts, [10.22, 10.48]);
-  assert.deepEqual(stops, [10.08]);
-  // Le prochain ordi joue 550 ms après la fin du coup.
-  clock = 10.55;
-  cancelPendingLine();
-  assert.deepEqual(stops, [10.08], "pas de coupure une fois la phrase commencée");
-  quiet();
-  quiet();
-  assert.deepEqual(stops, [10.08, clock + 0.08]);
-  // La marque suit la phrase. Relancer entre les deux la retire, sans couper la phrase.
-  clock = 20;
+  assert.deepEqual(stops, [undefined]);
+  // Une phrase commencée se finit. Celle du lancer suivant prend son tour, sans la couper.
   starts.length = stops.length = 0;
-  await speak(["victoire", "reprise"], true);
-  assert.deepEqual(starts, [20.48, 20.48 + 1.18]);
-  clock = 21;
+  await speak([say("victoire", 0)]);
+  clock += 0.5;
+  await speak([say("frappe", 0)]);
+  assert.equal(stops.length, 0);
+  assert.ok(starts[1] > starts[0] + 1 && starts[1] < starts[0] + 1.3);
+  // Trop d'attente : la phrase n'a plus de sens, elle est abandonnée.
+  await speak([say("frappe", 0, { patience: 0.1 })]);
+  assert.equal(starts.length, 2);
+  quiet();
+  // Un carreau coupe la phrase en cours.
+  starts.length = stops.length = 0;
+  clock = 20;
+  await speak([say("reprise", 0), say("carreau", 0.4, { strong: true })]);
+  assert.deepEqual(starts, [20, 20.4]);
+  assert.deepEqual(stops, [20.4 + 0.15]);
+  quiet();
+  quiet();
+  assert.equal(stops.length, 2, "les fins de phrase ne se coupent qu'une fois");
+  // La marque suit la phrase. Relancer entre les deux la retire, sans couper la phrase.
+  starts.length = stops.length = 0;
+  clock = 30;
+  await speak([say(["victoire", "reprise"], 0.5)]);
+  assert.equal(starts[0], 30.5);
+  assert.ok(starts[1] > 31.6 && starts[1] < 31.8);
+  clock = 31;
   cancelPendingLine();
   assert.deepEqual(stops, [undefined]);
   quiet();
-  assert.deepEqual(stops, [undefined, clock + 0.08]);
-});
-
-test("Le carreau fait réagir à chaud, le point litigieux laisse le temps de regarder", () => {
-  assert.equal(reactionDelay("balle-match-1", true), 0.08);
-  assert.equal(reactionDelay("carreau-2", false), 0.08);
-  assert.equal(reactionDelay("reprise-1", false), 0.22);
-  assert.equal(reactionDelay("serre-1", false), 0.4);
-  assert.equal(reactionDelay("trou-1", false), 0.4);
-  assert.equal(reactionDelay("douze-partout-1", true), 0.48);
+  assert.deepEqual(stops, [undefined, clock + 0.15]);
 });
