@@ -203,3 +203,23 @@ test("Une invitation sonne sur tous les appareils du compte", async () => {
   await call(phone, "bell");
   assert.equal((await call(computer, "list")).bell, true, "couper un appareil ne coupe pas l’autre");
 });
+
+test("Les stats suivent le compte, celles qui comptent le plus de boules restent", async () => {
+  const { call, google } = club();
+  const of = (boules) => ({ games: 1, boules, form: "V", since: 5 });
+  await google(phone, { name: "Ana", stats: of(20) });
+  assert.equal((await google(computer, { stats: of(5) })).stats.boules, 20);
+  assert.equal((await call(computer, "record", { stats: of(30) })).stats.boules, 30);
+  assert.equal((await call(phone, "record", { stats: of(25) })).stats.boules, 30);
+  assert.equal((await call(phone, "list")).stats.form, "V");
+  // Without an account, they stay on the device.
+  await call(ben, "create", { name: "Ben" });
+  assert.equal((await call(ben, "record", { stats: of(9) })).stats.boules, 0);
+});
+test("Un compte garde ses stats quand un pseudo de l’appareil le rejoint", async () => {
+  const { call, google } = club();
+  await google(phone, { name: "Ana", stats: { games: 2, boules: 40 } });
+  await call(computer, "create", { name: "Autre" });
+  const merged = await google(computer, { merge: true });
+  assert.deepEqual([merged.name, merged.stats.boules], ["Ana", 40]);
+});

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Bell, BellOff, BellRing, Check, Share2, UserRoundPlus, X } from "lucide-react";
 import { answerOf, clientId, isInsideApp, signInURL } from "../lib/google.mjs";
 import { isInstalled, platform } from "../lib/install.mjs";
+import { isAhead } from "../lib/stats.mjs";
 import { InstallSteps } from "./Install";
 
 const read = (key) => {
@@ -20,6 +21,7 @@ function write(key, value) {
 }
 const secretKey = "pc-friend", // proves who is playing on this device
   proofKey = "pc-google", // kept while the player is at Google
+  fromKey = "pc-google-from", // screen to show when they come back
   bellKey = "pc-bell"; // address where this browser receives notifications
 const pause = 60000;
 const newSecret = () =>
@@ -65,28 +67,33 @@ async function subscribe(key) {
   }
 }
 // `record`: best series of precision shooting on this device. `back(data)` runs when the player
-// comes back from Google, `found(record)` when the account knows a better one. `daily()` gives the
-// finished challenge of the day, { n, points }, or null. `xp` and `foundXp`: same as `record` and
-// `found`, for the experience. `named(name, chosen)` gives the nickname, `chosen` when the player
-// has just picked it or signed in.
-export function useFriends({ pop, playing, record, xp, daily, back, found, foundXp, named }) {
+// comes back from Google, with the screen they left, `found(record)` when the account knows a better
+// one. `daily()` gives the finished challenge of the day, { n, points }, or null. `book` and
+// `foundBook`: same as `record` and `found`, for the experience and the figures. `named(name)`
+// gives the nickname.
+export function useFriends({ pop, playing, record, book, daily, back, found, foundBook, named }) {
   const [me, setMe] = useState(null),
     [bell, setBell] = useState(""),
     [busy, setBusy] = useState(false),
     // Signed in at Google, but the game needs an answer first: a nickname, or an agreement.
     [pending, setPending] = useState(null);
-  const best = () => ({ tir: record.current, xp: xp.current });
+  const best = () => ({
+    tir: record.current,
+    xp: book.current.xp,
+    stats: book.current.stats,
+  });
   const last = useRef(0),
     calm = useRef(true);
   useEffect(() => {
     calm.current = !playing;
   }, [playing]);
-  function take(data, chosen = false) {
+  function take(data) {
     setMe(data);
-    named(data.name, chosen);
+    named(data.name);
     setBell(bellState());
     if (data.google && data.tir > record.current) found(data.tir);
-    if (data.google && data.xp > xp.current) foundXp(data.xp);
+    if (data.google && (data.xp > book.current.xp || isAhead(data.stats, book.current.stats)))
+      foundBook(data);
     return data;
   }
   function forget() {
@@ -112,7 +119,8 @@ export function useFriends({ pop, playing, record, xp, daily, back, found, found
   }
   // What was played without network, or before the nickname.
   async function sync(token, data) {
-    if (data.google && (record.current > data.tir || xp.current > data.xp))
+    const { xp, stats } = book.current;
+    if (data.google && (record.current > data.tir || xp > data.xp || isAhead(stats, data.stats)))
       data = take(await ask(token, "record", best()));
     const today = daily();
     if (today && data.defi === null) data = take(await ask(token, "defi", today));
@@ -151,11 +159,11 @@ export function useFriends({ pop, playing, record, xp, daily, back, found, found
         write(secretKey, token);
         last.current = Date.now();
         setPending(null);
-        take(data, true);
+        take(data);
         pop("Compte Google connecté !");
         sync(token, data).catch(() => {});
       }
-      back(data);
+      back(data, read(fromKey));
       return data;
     });
   useEffect(() => {
@@ -201,7 +209,7 @@ export function useFriends({ pop, playing, record, xp, daily, back, found, found
     pending,
     google: !!clientId,
     // Leaves the game for Google, which sends the player back.
-    connect: () =>
+    connect: (from) =>
       run(async () => {
         if (isInsideApp(navigator.userAgent, isInstalled(window)))
           throw new Error(
@@ -209,6 +217,7 @@ export function useFriends({ pop, playing, record, xp, daily, back, found, found
           );
         const proof = newSecret();
         write(proofKey, proof);
+        write(fromKey, from);
         location.assign(await signInURL(location.origin, proof));
       }),
     choose: (name) => signIn({ credential: pending.credential, proof: pending.proof, name }),
@@ -252,7 +261,7 @@ export function useFriends({ pop, playing, record, xp, daily, back, found, found
         const token = newSecret();
         const data = await ask(token, "create", { name });
         write(secretKey, token);
-        take(data, true);
+        take(data);
         sync(token, data).catch(() => {});
         return data;
       }),
@@ -349,9 +358,9 @@ export function FriendInvites({ friends, room, open }) {
   );
 }
 // Colours and words asked by Google for its button.
-function GoogleButton({ friends }) {
+function GoogleButton({ friends, from = "friends" }) {
   return (
-    <button type="button" className="googlebtn" disabled={friends.busy} onClick={friends.connect}>
+    <button type="button" className="googlebtn" disabled={friends.busy} onClick={() => friends.connect(from)}>
       <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden>
         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
         <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
@@ -367,27 +376,53 @@ const Privacy = () => (
     Confidentialité
   </a>
 );
-function Account({ friends }) {
-  const { me, busy, google, leave } = friends;
-  if (me.google)
-    return (
-      <div className="friendrow">
-        <span>
-          <b>Compte Google connecté</b>
-        </span>
-        <button className="link" disabled={busy} onClick={leave}>
-          Déconnecter
-        </button>
-      </div>
-    );
-  if (!google) return null;
+// In the profile: the Google account, and the way to erase everything.
+export function Account({ friends }) {
+  const { me, busy, google, leave, remove } = friends,
+    [leaving, setLeaving] = useState(false);
   return (
     <div className="account">
-      <GoogleButton friends={friends} />
-      <p className="note">
-        Pour retrouver ton pseudo, tes amis et ton record de tir sur tous tes
-        appareils. Sans compte, ils restent sur celui-ci. <Privacy />
-      </p>
+      {me?.google ? (
+        <div className="friendrow">
+          <b>Compte Google connecté</b>
+          <button className="link" disabled={busy} onClick={leave}>
+            Se déconnecter
+          </button>
+        </div>
+      ) : (
+        google && (
+          <>
+            <GoogleButton friends={friends} from="profile" />
+            <p className="note">
+              Pour retrouver ton profil et tes amis sur tous tes appareils. Sans
+              compte, ils restent sur celui-ci. <Privacy />
+            </p>
+          </>
+        )
+      )}
+      {!me ? null : leaving ? (
+        <p className="note">
+          {me.google
+            ? "Ton compte Pastaga Club sera effacé sur tous tes appareils : pseudo, amis, record, niveau et stats en ligne. Ton compte Google ne change pas. "
+            : "Ton pseudo et ta liste d’amis seront effacés. "}
+          <button
+            className="link"
+            disabled={busy}
+            onClick={async () => {
+              if (await remove()) setLeaving(false);
+            }}
+          >
+            Supprimer
+          </button>{" "}
+          <button className="link" onClick={() => setLeaving(false)}>
+            Garder
+          </button>
+        </p>
+      ) : (
+        <button className="link" onClick={() => setLeaving(true)}>
+          {me.google ? "Supprimer mon compte" : "Supprimer mon pseudo"}
+        </button>
+      )}
     </div>
   );
 }
@@ -456,13 +491,12 @@ function BellSwitch({ friends }) {
   );
 }
 export function Friends({ friends, name, pop }) {
-  const { me, bell, busy, act, create, remove, pending, google, choose, cancel } = friends;
+  const { me, bell, busy, act, create, pending, google, choose, cancel } = friends;
   // Name carried by a friend's link.
   const [wanted, setWanted] = useState(
     () => new URL(location.href).searchParams.get("ami")?.slice(0, 16) ?? "",
   );
-  const [nick, setNick] = useState(name),
-    [leaving, setLeaving] = useState(false);
+  const [nick, setNick] = useState(name);
   if (pending?.ask === "merge") return <Merge friends={friends} />;
   const naming = pending?.ask === "name";
   if (bell === "install" && !me && !naming)
@@ -636,24 +670,6 @@ export function Friends({ friends, name, pop }) {
         <p className="note">
           Ajoute un ami, attends qu’il accepte, puis invite-le depuis ton salon.
         </p>
-      )}
-      <Account friends={friends} />
-      {leaving ? (
-        <p className="note">
-          {me.google
-            ? "Ton compte Pastaga Club sera effacé sur tous tes appareils : pseudo, amis et record en ligne. Ton compte Google ne change pas. "
-            : "Ton pseudo et ta liste d’amis seront effacés. "}
-          <button className="link" disabled={busy} onClick={remove}>
-            Supprimer
-          </button>{" "}
-          <button className="link" onClick={() => setLeaving(false)}>
-            Garder
-          </button>
-        </p>
-      ) : (
-        <button className="link" onClick={() => setLeaving(true)}>
-          {me.google ? "Supprimer mon compte" : "Supprimer mon pseudo"}
-        </button>
       )}
     </div>
   );

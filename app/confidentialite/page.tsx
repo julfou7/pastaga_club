@@ -26,8 +26,8 @@ export default function Privacy() {
         <ul>
           <li>Avec un pseudo : le pseudo, tes amis, tes invitations, ta dernière visite et ton
             dernier défi du jour.</li>
-          <li>Avec un compte Google : son numéro, ton record de tir de précision et ton
-            expérience, d’où vient ton niveau.</li>
+          <li>Avec un compte Google : son numéro, ton record de tir de précision, ton
+            expérience, d’où vient ton niveau, et tes statistiques de jeu.</li>
           <li>
             Si tu actives les notifications : l’adresse que ton navigateur nous donne pour les
             recevoir.
@@ -40,7 +40,7 @@ export default function Privacy() {
           jour. Rien n’est vendu.</p>
         <h2>Ce qui reste sur ton appareil</h2>
         <p>
-          Ton prénom, tes réglages, tes records, ton expérience, tes boules, le défi du jour et le code secret de ton pseudo
+          Ton prénom, tes réglages, tes records, ton expérience, tes statistiques, tes boules, ton rond, le défi du jour et le code secret de ton pseudo
           sont dans le stockage du navigateur. Le jeu ne pose pas de cookie publicitaire.
         </p>
         <h2>Qui traite ces données</h2>
@@ -51,8 +51,8 @@ export default function Privacy() {
         </p>
         <h2>Effacer tes données</h2>
         <p>
-          Dans le jeu, ouvre <b>Amis</b>, puis touche <b>Supprimer mon compte</b> ou{" "}
-          <b>Supprimer mon pseudo</b>. Pseudo, amis, invitations, record, expérience, défi et numéro de compte sont
+          Dans le jeu, ouvre <b>Mon profil</b>, puis touche <b>Supprimer mon compte</b> ou{" "}
+          <b>Supprimer mon pseudo</b>. Pseudo, amis, invitations, record, expérience, statistiques, défi et numéro de compte sont
           effacés tout de suite. Un pseudo inutilisé depuis un an peut aussi être effacé quand un
           autre joueur le demande.
         </p>

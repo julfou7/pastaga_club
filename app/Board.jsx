@@ -200,7 +200,7 @@ function Interlude({ g, mine, tips, busy, next, measure, exit }) {
                   .join(" · ")}
               </small>
             </div>
-            {team === t && <i className="gain">+{n}</i>}
+            {team === t && <i className="scored">+{n}</i>}
             <strong>{g.score[t]}</strong>
           </div>
         ))}
