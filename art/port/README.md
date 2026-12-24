@@ -13,7 +13,7 @@ for part in "court ground" "trunks stands" "props round" "far"; do
   NIGHT=1 python bake.py $part                       # la nuit, dans out-night/
 done
 python ../candou/tone.py trunks stands props --look Punchy --exposure .55                                # couleur × lumière
-python ../candou/tone.py trunks stands props --look Punchy --exposure .55 --out out-night/ --bare out/
+python ../candou/tone.py trunks stands props --look Punchy --exposure .55 --out out-night/ --bare out/ --clean
 python web.py                                        # images du jeu
 python ../candou/pack.py trunks stands props --to ../../public/port/quai.bin   # formes du jeu
 ```

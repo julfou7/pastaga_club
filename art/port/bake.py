@@ -10,12 +10,21 @@ FLOOR = ("earth", "paving", "sea", "line", "grit"); floor = lambda ob: ob.name.s
 # What stands close enough to turn as the camera moves is a mesh. The rest is in the picture all around.
 close = [ob for ob in near.objects if ob.type == "MESH" and not floor(ob) and middle(ob).x > -15]
 def unseen(obs):
+    """The camera only misses these ones. Their shadows stay."""
+    obs = list(obs)
+    for ob in bpy.data.objects: ob.visible_camera = ob.type != "LIGHT"
     for ob in obs: ob.visible_camera = False
 def bare():
     """Metal and glass have no colour of their own, only reflections: painted as grey."""
     for m in bpy.data.materials:
         for n in m.node_tree.nodes if m.node_tree else ():
             if n.type == "BSDF_PRINCIPLED": n.inputs["Metallic"].default_value = 0; n.inputs["Transmission Weight"].default_value = 0
+def few_lamps():
+    """At night, hundreds of far lamps and windows only bring noise to what stands near the court: the floodlights and the glow of the fronts do the light."""
+    for ob in bpy.data.objects:
+        if ob.type == "LIGHT" and (ob.data.type == "POINT" or (ob.data.type == "SPOT" and ob.location.y > QUAY + 5)): ob.hide_render = True
+    for m in bpy.data.materials:
+        if m.node_tree and any(n.type == "EMISSION" for n in m.node_tree.nodes): m.cycles.emission_sampling = "NONE"
 def ortho(x, y, w, h):
     o = camera(x, y, 60, 0, math.pi / 2, 50); o.data.type, o.data.ortho_scale, o.data.sensor_fit = "ORTHO", max(w, h), "AUTO"; o.rotation_euler = (0, 0, 0); o.data.clip_end = 200
 def round_(name, wide, high, lon, lat, spp):
@@ -28,21 +37,23 @@ if "court" in what:
     render(OUT + "court-pines.png", 768, 2475, 24); crowns.hide_render = True; render(OUT + "court.png", 768, 2475, 24); crowns.hide_render = False; log("court")
 if "ground" in what: unseen(o for o in bpy.data.objects if o.type != "LIGHT" and not floor(o)); ortho(-4, 6, 40, 40); render(OUT + "ground.png", 2048, 2048, 24); log("ground")
 if "far" in what:
-    unseen(close); unseen(crowns.objects); unseen(o for o in near.objects if o.name.startswith(("earth", "grit")))
+    unseen([*close, *crowns.objects, *(o for o in near.objects if o.name.startswith(("earth", "grit")))])
     round_("front.png", 4096, 2048, (-50, 50), (-16, 34), 14); round_("back.png", 3072, 768, (-180, 180), (-20, 70), 14)
 if "round" in what: round_("round.png", 1024, 512, (-180, 180), (-90, 90), 24)   # what the boules reflect
+rays = 40 if NIGHT else 24
+if NIGHT and {"trunks", "stands", "props"} & set(what): few_lamps()
 if "trunks" in what:
     bare(); obs = []
     for ob in [o for o in crowns.objects if o.name.startswith("pine")]:
         ob.data.bevel_resolution = 2; ob.data.resolution_u = 2
         for s in ob.data.splines: s.resolution_u = 2
         bpy.context.view_layer.update(); o = solo(real(ob)); weigh(o, 1); obs.append(o); ob.hide_render = True
-    o = gather(obs, .002); export(o, "trunks"); paint(o, "trunks", 2048, 1024, 24, not NIGHT); o.hide_render = True
+    o = gather(obs, .002); export(o, "trunks"); paint(o, "trunks", 2048, 1024, rays, not NIGHT); o.hide_render = True
 for part in [p for p in ("stands", "props") if p in what]:
     bare(); obs = []
     for ob in close:
         if ob.name.startswith("stand") != (part == "stands"): continue
         o = solo(real(ob)); m = middle(ob); big = max(ob.dimensions); words = ob.name.startswith(("savon", "cagnard", "navettes", "feather", "panel"))
         weigh(o, 1.5 if words else .4 if m.x > 11 or big < .4 else .55 if m.y > 19 or ob.name.startswith(("mast", "truss")) else 1); obs.append(o); ob.hide_render = True
-    o = gather(obs, .0008); log(part, "unwrapped"); export(o, part); paint(o, part, 4096, 2048, 24, not NIGHT); o.hide_render = True
+    o = gather(obs, .0008); log(part, "unwrapped"); export(o, part); paint(o, part, 4096, 2048, rays, not NIGHT); o.hide_render = True
     for ob in close: ob.hide_render = False

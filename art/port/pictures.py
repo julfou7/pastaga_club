@@ -6,7 +6,7 @@ def toned(path): return Image.fromarray((grade(np.asarray(Image.open(path).conve
 lin = lambda a: np.where(a < .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4); srgb = lambda v: np.where(v < .0031308, v * 12.92, 1.055 * np.maximum(v, 1e-9) ** (1 / 2.4) - .055)
 def shade(bare, trees):
     """What the trees take from the light of the ground: the game multiplies the bare ground by it."""
-    soft = lambda im: lin(np.asarray(im.filter(ImageFilter.GaussianBlur(2.2)), np.float64) / 255); r = np.clip(soft(trees) / np.maximum(soft(bare), .004), 0, 1)
+    soft = lambda im: lin(np.asarray(im.filter(ImageFilter.GaussianBlur(2.2)), np.float64) / 255); r = np.clip(soft(trees) / np.maximum(soft(bare), .004), 0, 1) ** .85   # a little lighter than life, so that the boules stay easy to read
     return Image.fromarray((srgb(r) * 255 + .5).clip(0, 255).astype(np.uint8)).resize((512, 1536), Image.LANCZOS)
 def sizes(im, path, big, less, q=78): save(im.resize(big, Image.LANCZOS) if im.size != tuple(big) else im, path, q); save(im.resize(less, Image.LANCZOS), path + "-2k", q - 2)
 def spread(im, turns=24):
