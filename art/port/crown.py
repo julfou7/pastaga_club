@@ -2,18 +2,10 @@
 import os; exec(open(os.path.join(os.getcwd(), "port.py")).read())
 OUT = "out/"; os.makedirs(OUT, exist_ok=True)
 A = np.array(CROWN, np.float32); X, lit = A[:, :3], A[:, 4] > 0
-cell = .52; key = np.floor(X / cell).astype(int); u, inv, cnt = np.unique(key, axis=0, return_inverse=True, return_counts=True); inv = inv.ravel(); n = len(u)
-c = np.stack([np.bincount(inv, X[:, i]) for i in range(3)], 1) / cnt[:, None]
-def field(P, w, s=.3):
-    lo = P.min(0) - 2; dims = np.ceil((P.max(0) + 2 - lo) / s).astype(int); g = np.zeros(dims, np.float32); i = ((P - lo) / s).astype(int); np.add.at(g, tuple(i.T), w)
-    for ax in range(3): g = (np.roll(g, 1, ax) + 2 * g + np.roll(g, -1, ax)) / 4
-    def through(p, d, far=8):
-        t = 0
-        for j in np.arange(.3, far, s): q = ((p + np.array(d) * j - lo) / s).astype(int); ok = ((q >= 0) & (q < dims)).all(1); v = np.zeros(len(p)); v[ok] = g[tuple(q[ok].T)]; t = t + v * s
-        return t
-    return through
-every = field(X, np.ones(len(X), np.float32)); s_ = np.array(SUN)
-sun_ = np.exp(-every(c, s_) * .42); sky_ = np.mean([np.exp(-every(c, d) * .3) for d in ((0, 0, 1), (.6, 0, .8), (-.6, 0, .8), (0, .6, .8), (0, -.6, .8))], 0)
+from leaves import *
+c, inv, cnt = bunches(X, .52); n = len(c)
+every = field(X, np.ones(len(X), np.float32), .3, .3, 8); s_ = np.array(SUN)
+sun_ = np.exp(-every(c, s_) * .42); sky_ = np.mean([np.exp(-every(c, d) * .3) for d in ABOVE], 0)
 print("sun", np.percentile(sun_, [10, 50, 90]), "sky", np.percentile(sky_, [10, 50, 90]), "bunches", n, "tufts in each", np.median(cnt))
 np.savez(OUT + "crown.npz", p=c, size=.62 + .13 * np.minimum(cnt, 12) ** .7, sun=sun_, sky=sky_)
 # Four bunches side by side, 100 m away from the harbour, under an even light.

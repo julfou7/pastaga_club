@@ -37,12 +37,12 @@ if "trunks" in what:
         ob.data.bevel_resolution = 2; ob.data.resolution_u = 2
         for s in ob.data.splines: s.resolution_u = 2
         bpy.context.view_layer.update(); o = solo(real(ob)); weigh(o, 1); obs.append(o); ob.hide_render = True
-    o = gather(obs, .002); export(o, "trunks"); paint(o, "trunks", 2048, 1024, 24); o.hide_render = True
+    o = gather(obs, .002); export(o, "trunks"); paint(o, "trunks", 2048, 1024, 24, not NIGHT); o.hide_render = True
 for part in [p for p in ("stands", "props") if p in what]:
     bare(); obs = []
     for ob in close:
         if ob.name.startswith("stand") != (part == "stands"): continue
         o = solo(real(ob)); m = middle(ob); big = max(ob.dimensions); words = ob.name.startswith(("savon", "cagnard", "navettes", "feather", "panel"))
         weigh(o, 1.5 if words else .4 if m.x > 11 or big < .4 else .55 if m.y > 19 or ob.name.startswith(("mast", "truss")) else 1); obs.append(o); ob.hide_render = True
-    o = gather(obs, .0008); log(part, "unwrapped"); export(o, part); paint(o, part, 4096, 2048, 30); o.hide_render = True
+    o = gather(obs, .0008); log(part, "unwrapped"); export(o, part); paint(o, part, 4096, 2048, 24, not NIGHT); o.hide_render = True
     for ob in close: ob.hide_render = False

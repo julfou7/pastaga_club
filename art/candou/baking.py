@@ -1,8 +1,9 @@
 """Tools shared by the scripts that turn a terrain modelled in Blender into files for the game: meshes unwrapped, then
 painted with their own colour and with the light they receive. `start` first."""
 import bpy, math, time, numpy as np
+from mathutils import Matrix
 from kit import link
-__all__ = ["start", "log", "dg", "real", "solo", "pick", "unwrap", "merge", "weigh", "gather", "paint", "export"]
+__all__ = ["start", "log", "dg", "real", "solo", "pick", "unwrap", "merge", "weigh", "gather", "paint", "export", "trunks_of"]
 sc, OUT, T0 = None, "out/", time.time()
 def start(scene, out="out/"):
     global sc, OUT; sc, OUT = scene, out; sc.cycles.use_denoising = True
@@ -48,14 +49,15 @@ def gather(obs, margin):
     l = me.uv_layers["light"]; uv = np.empty(len(me.loops) * 2, np.float32); l.data.foreach_get("uv", uv); l.data.foreach_set("uv", (uv.reshape(-1, 2) * np.repeat(w_, n)[:, None]).ravel())
     bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.select_all(action="SELECT")
     bpy.ops.uv.pack_islands(margin=margin, margin_method="FRACTION", rotate=True, scale=True, shape_method="AABB"); bpy.ops.object.mode_set(mode="OBJECT"); return o
-def paint(o, name, size, light, samples):
+def paint(o, name, size, light, samples, colour=True):
+    """`colour` False: only the light, when another run has already saved the bare colour."""
     def shot(kind, px, spp, **k):
         im = bpy.data.images.new(kind + name, px, px, float_buffer=True, alpha=True); im.generated_color = (0, 0, 0, 0)
         for m in {s.material for s in o.material_slots}:
             n = m.node_tree.nodes.new("ShaderNodeTexImage"); n.image = im; m.node_tree.nodes.active = n
         pick([o]); sc.cycles.samples = spp; bpy.ops.object.bake(type=kind, margin=max(2, px // 256), use_clear=False, **k)
         a = np.empty(px * px * 4, np.float32); im.pixels.foreach_get(a); log(name, kind, px); return a.reshape(px, px, 4)
-    np.save(OUT + name + "-albedo.npy", shot("DIFFUSE", size, 4, pass_filter={"COLOR"})[..., :3].astype(np.float16))
+    if colour: np.save(OUT + name + "-albedo.npy", shot("DIFFUSE", size, 4, pass_filter={"COLOR"})[..., :3].astype(np.float16))
     np.save(OUT + name + "-light.npy", shot("DIFFUSE", light, samples, pass_filter={"DIRECT", "INDIRECT"})[..., :3].astype(np.float16))
 def export(o, name):
     me = o.data; me.calc_loop_triangles(); nl = len(me.loops)
@@ -64,3 +66,29 @@ def export(o, name):
     t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get("loops", t)
     key = np.c_[vi, np.round(uv * 65535).astype(np.int64)]; u, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); inv = inv.ravel()
     np.savez(OUT + name + ".npz", p=co[vi[first]], uv=uv[first], i=inv[t]); log(name, "vertices", len(first), "triangles", len(t) // 3)
+def trunks_of(kinds, placed, lines, skin, afar):
+    """One mesh for each plane tree, lighter where `afar(x, y)`, then its twigs. `lines`: the twigs of each tree."""
+    from plane_tree import twigs
+    obs = []
+    for n, (i, x, y, z, k, turn) in enumerate(placed):
+        src = next(o for o in kinds[i].objects if "wood" in o.name)
+        c = bpy.data.objects.new("trunk", src.data); link(c)
+        for m in src.modifiers:
+            q = c.modifiers.new(m.name, m.type)
+            for p in ("mode", "voxel_size", "use_smooth_shade", "factor", "iterations", "texture", "strength", "mid_level"):
+                if hasattr(m, p):
+                    try: setattr(q, p, getattr(m, p))
+                    except Exception: pass
+        far = afar(x, y); d = c.modifiers.new("dec", "DECIMATE"); bpy.context.view_layer.update()
+        nf = len(c.evaluated_get(dg()).data.polygons) * 2; d.ratio = min(1, (2600 if far else 6500) / nf); bpy.context.view_layer.update()
+        me = bpy.data.meshes.new_from_object(c.evaluated_get(dg())); bpy.data.objects.remove(c)
+        # The bark needs the place in the tree, not in the park.
+        at = me.attributes.new("rest", "FLOAT_VECTOR", "POINT"); co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", co); at.data.foreach_set("vector", co)
+        me.transform(Matrix.Translation((x, y, z)) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Scale(k, 4)); o = solo(me); unwrap(o, .55 if far else 1); obs.append(o)
+        cu = twigs("tw", [p[::2] + p[-1:] for p in lines[n] if p[0][1] > .035], skin, None); cu.data.bevel_resolution = 0; bpy.context.view_layer.update(); me = real(cu); bpy.data.objects.remove(cu)
+        if len(me.polygons):
+            at = me.attributes.new("rest", "FLOAT_VECTOR", "POINT"); co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", co); at.data.foreach_set("vector", co); o = solo(me); unwrap(o, .3); obs.append(o)
+    sk = skin.copy(); N = sk.node_tree; a = N.nodes.new("ShaderNodeAttribute"); a.attribute_name = "rest"
+    for l in [l for l in N.links if l.from_node.type == "TEX_COORD"]: s_ = l.to_socket; N.links.new(a.outputs["Vector"], s_)
+    for o in obs: o.data.materials.clear(); o.data.materials.append(sk)
+    return obs

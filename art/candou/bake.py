@@ -5,28 +5,7 @@ OUT = "out/"; os.makedirs(OUT, exist_ok=True)
 what = sys.argv[1:]
 from baking import *; import baking; baking.start(sc, OUT)
 if "trunks" in what:
-    obs = []
-    for n, (i, x, y, z, k, turn) in enumerate(PLACED):
-        src = next(o for o in kinds[i].objects if "wood" in o.name)
-        c = bpy.data.objects.new("trunk", src.data); link(c)
-        for m in src.modifiers:
-            q = c.modifiers.new(m.name, m.type)
-            for p in ("mode", "voxel_size", "use_smooth_shade", "factor", "iterations", "texture", "strength", "mid_level"):
-                if hasattr(m, p):
-                    try: setattr(q, p, getattr(m, p))
-                    except Exception: pass
-        far = abs(x) > 9; d = c.modifiers.new("dec", "DECIMATE"); bpy.context.view_layer.update()
-        nf = len(c.evaluated_get(dg()).data.polygons) * 2; d.ratio = min(1, (2600 if far else 6500) / nf); bpy.context.view_layer.update()
-        me = bpy.data.meshes.new_from_object(c.evaluated_get(dg())); bpy.data.objects.remove(c)
-        # The bark needs the place in the tree, not in the park.
-        at = me.attributes.new("rest", "FLOAT_VECTOR", "POINT"); co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", co); at.data.foreach_set("vector", co)
-        me.transform(Matrix.Translation((x, y, z)) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Scale(k, 4)); o = solo(me); unwrap(o, .55 if far else 1); obs.append(o)
-        cu = twigs("tw", [p[::2] + p[-1:] for p in TWIGS[n] if p[0][1] > .035], skin, None); cu.data.bevel_resolution = 0; bpy.context.view_layer.update(); me = real(cu); bpy.data.objects.remove(cu)
-        if len(me.polygons):
-            at = me.attributes.new("rest", "FLOAT_VECTOR", "POINT"); co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", co); at.data.foreach_set("vector", co); o = solo(me); unwrap(o, .3); obs.append(o)
-    sk = skin.copy(); N = sk.node_tree; a = N.nodes.new("ShaderNodeAttribute"); a.attribute_name = "rest"
-    for l in [l for l in N.links if l.from_node.type == "TEX_COORD"]: s_ = l.to_socket; N.links.new(a.outputs["Vector"], s_)
-    for o in obs: o.data.materials.clear(); o.data.materials.append(sk)
+    obs = trunks_of(kinds, PLACED, TWIGS, skin, lambda x, y: abs(x) > 9)
     o = merge(obs, .0012); export(o, "trunks")
     for q in near.objects:
         if q.type == "EMPTY" or q.name.startswith("twigs"): q.hide_render = True
