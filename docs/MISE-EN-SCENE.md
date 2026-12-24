@@ -87,7 +87,7 @@ Un terrain derrière un lotissement, à la fin d'un après-midi d'été. Le lieu
 - **Les marques sont inventées** : PROMO-LOT (« Bientôt 40 pavillons, livraison été 2009 ») et GARAGE ÇATOUSSE (« On répare, on sait pas quoi »). Deux panneaux seulement, exprès. S'y ajoutent « Chantier interdit au public, sauf boulistes » et la planche peinte des habitués.
 - **Le sol se lit à la couleur** : clair et craquelé, il est dur ; brun et retourné, il est mou. Ces zones changent à chaque partie, donc le terrain a trois images : ordinaire, tout dur et tout mou. Le jeu les mélange selon les [zones tirées](GAMEPLAY.md#zones-du-terrain-vague) (`patched`, `lib/scenery.js`). L'herbe du terrain est posée au même moment.
 - Les herbes hautes sont des images droites qui se tournent vers la caméra et bougent un peu avec le vent (`meadow`, `lib/scenery.js`). Elles disparaissent dans la vue du dessus.
-- Les scripts sont dans `art/vague`, avec leur mode d'emploi, les fichiers du jeu dans `public/vague`. Quand ils changent, il faut changer le numéro de `files` dans `lib/vague.js`.
+- Les scripts sont dans `art/vague`, avec leur mode d'emploi, les fichiers du jeu dans `public/vague`. Quand ils changent, il faut changer le numéro de `files` dans `lib/vague.js`. Un téléphone télécharge 5 Mo une fois, un ordinateur 6,8 Mo, sans compter le public.
 - Le grain du sol vient du Vieux-Port, le public est celui du parc du Candou.
 
 ### La Ciotat

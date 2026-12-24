@@ -13,8 +13,8 @@ const folder = new URL("../public/vague/", import.meta.url),
   weight = (names) => names.reduce((sum, n) => sum + statSync(new URL(n, folder)).size, 0);
 
 test("Le terrain vague a toutes ses images, et reste léger sur téléphone", () => {
-  assert.ok(weight([...others, "terrain.bin", ...sized.map((n) => n + "-2k.webp")]) < 6.5e6);
-  assert.ok(weight([...others, "terrain.bin", ...sized.map((n) => n + ".webp")]) < 9e6);
+  assert.ok(weight([...others, "terrain.bin", ...sized.map((n) => n + "-2k.webp")]) < 5.5e6);
+  assert.ok(weight([...others, "terrain.bin", ...sized.map((n) => n + ".webp")]) < 7.5e6);
 });
 
 test("Les formes du terrain vague tiennent dans leur fichier et ne pointent que sur leurs propres points", () => {

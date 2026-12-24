@@ -124,10 +124,10 @@ cooler(up(3.45, 4.95), .35, near, blue_p, white_p, dark); b = Build(); b.turned(
 for x, y in ((4.12, 4.22), (3.98, 4.05), (4.1, 4.5)): b.turned([(.0, 0), (.026, 0), (.032, .1), (.029, .1), (.0, .02)], x, y, .69, white_p, 12)
 b.done(col=near, name="glasses"); sofa(up(-4.0, 5.2), math.pi / 2 + .12, near, worn("velvet", "#7d4a34", "#5e3526", .95, "#a68a6a", .5, 4, .002), flat("foam", "#d9b95e", .95), sleeper)
 tyres(-3.65, 9.0, near, dark, rnd); tyres(4.1, 12.2, near, dark, rnd, 2)
-def panel(x, y, z, w, h, name, turn=0, frame=pale, t=.03, tilt=0):
+def panel(x, y, z, w, h, name, turn=0, frame=pale, t=.03, tilt=0):   # 3 cm in front of its board: closer, they mix when seen from far
     o = mesh("panel", [(-w / 2, 0, -h / 2), (w / 2, 0, -h / 2), (w / 2, 0, h / 2), (-w / 2, 0, h / 2)], [(0, 1, 2, 3)], cloth(name), near); l = o.data.uv_layers.new()
     for i, uv in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))): l.data[i].uv = uv
-    o.location, o.rotation_euler = (x, y, z), (0, tilt, turn); d = Vector((math.sin(turn), -math.cos(turn), 0)); q = box(*(Vector((x, y, z)) - d * (t / 2 + .004)), w + .04, t, h + .04, frame, near, turn, .004); q.rotation_euler[1] = tilt
+    o.location, o.rotation_euler = (x, y, z), (0, tilt, turn); d = Vector((math.sin(turn), -math.cos(turn), 0)); q = box(*(Vector((x, y, z)) - d * (t / 2 + .03)), w + .04, t, h + .04, frame, near, turn, .004); q.rotation_euler[1] = tilt
 # The club's board, painted by hand, on two stakes.
 panel(-4.3, 1.3, 1.25, 1.5, .58, "boulodrome", .62, pale, .025, .04)
 for q in (-.55, .55): box(-4.3 + q * math.cos(.62), 1.3 + q * math.sin(.62) + .05, .6, .06, .05, 1.35, pale, near, .62)

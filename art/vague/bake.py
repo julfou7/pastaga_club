@@ -31,7 +31,7 @@ if "court" in what:
     for kind in ("bare", "hard", "soft"):
         zones.mask(TEX + f"zones-{kind}.png", court=kind); im.filepath = TEX + f"zones-{kind}.png"; im.reload(); render(OUT + f"court-{kind}.png", 1024, 3300, 20)
     crowns.hide_render = False; im.filepath = TEX + "zones-bare.png"; im.reload(); log("court")
-if "ground" in what: unseen(o for o in bpy.data.objects if o.type != "LIGHT" and not floor(o)); trees_seen(False); ortho(0, 6, 40, 40); render(OUT + "ground.png", 2048, 2048, 18); log("ground")
+if "ground" in what: unseen(o for o in bpy.data.objects if o.type != "LIGHT" and not floor(o) and not o.name.startswith("tuft")); trees_seen(False); ortho(0, 6, 40, 40); render(OUT + "ground.png", 2048, 2048, 12); log("ground")
 if "around" in what:
     # Two halves, from the middle of the court: the houses, then the works.
     unseen([*close, *crowns.objects, *(o for o in near.objects if o.name.startswith("bush-in"))]); trees_seen(False); r = math.radians
