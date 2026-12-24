@@ -30,6 +30,7 @@ import {
   MessageCircle,
   ChartNoAxesColumn,
   Drum,
+  Share2,
 } from "lucide-react";
 import {
   teams,
@@ -85,6 +86,7 @@ import { distances, shots, tirWindow } from "../lib/tir.mjs";
 import { isCut, Presence } from "./Presence";
 import { Bursts, Talk, TalkBar, useKnock } from "./Reactions";
 import { LiveStats } from "./LiveStats";
+import { Recap } from "./Recap";
 import { useMedia } from "../hooks/use-media";
 import { TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
 import { DefiEnd, DefiNote, DefiScore } from "./Defi";
@@ -1547,6 +1549,11 @@ export default function Board({
                 Mène suivante
               </button>
             )}
+            {stage === "won" && (
+              <button className="btn compact" onClick={() => setPanel("recap")}>
+                <Share2 /> Partager le résumé
+              </button>
+            )}
             {stage === "won" && update && <UpdateButton playing />}
             <button className="link" onClick={() => open("exit")}>
               Quitter la partie
@@ -1557,6 +1564,7 @@ export default function Board({
       {panel === "stats" && (
         <LiveStats g={g} score={score} close={() => setPanel("")} measure={() => setPanel("measure")} />
       )}
+      {panel === "recap" && <Recap g={g} close={() => setPanel("")} />}
       {panel === "measure" && <Measure g={g} close={() => setPanel("")} />}
       {panel === "turn" && tir && <TirSheet g={g} close={() => setPanel("")} />}
       {panel === "turn" && !tir && (

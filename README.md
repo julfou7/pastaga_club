@@ -51,6 +51,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - En ligne, un chat permet d’écrire et d’envoyer des réactions en emoji : en bas à gauche sur ordinateur, dans le champ toujours visible en bas de l'écran sur téléphone. Le menu de la partie permet de le couper.
 - Jouer fait monter ton niveau et débloque des boules, des boules de plage aux OBTUS en or, et des ronds de lancer. Ils changent seulement d’aspect.
 - **Mon profil**, en haut à gauche de l’accueil, garde ton pseudo, ton niveau, tes stats, tes boules, ton rond et ton compte Google : tu n’as plus à les redonner avant chaque partie.
+- À la fin d’une partie, **Partager le résumé** crée une image à envoyer aux copains : score, joueurs, plus beau coup, pire boule et une phrase de Dédé.
 - Le mètre affiche les distances qui déterminent les points.
 
 Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule et les collisions. Leur comportement est une simulation de jeu. En ligne, après une minute, l’ordinateur joue le coup en attente. Si un joueur a fermé son onglet, l’ordinateur joue plus vite à sa place ; il la retrouve en rouvrant le lien du salon dans le même navigateur, ou le jeu installé.
@@ -71,6 +72,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/howto.mjs](lib/howto.mjs) | Textes de « Comment jouer », dessins dans [app/HowTo.jsx](app/HowTo.jsx) |
 | [lib/collection.mjs](lib/collection.mjs) | Niveaux, expérience et séries de boules, écrans dans [app/Collection.jsx](app/Collection.jsx) |
 | [lib/stats.mjs](lib/stats.mjs) | Statistiques des parties finies, écran dans [app/Profile.jsx](app/Profile.jsx) |
+| [lib/recap.mjs](lib/recap.mjs) | Résumé d’une partie à partager, image dessinée par [lib/postcard.js](lib/postcard.js), écran dans [app/Recap.jsx](app/Recap.jsx) |
 | [lib/boules.js](lib/boules.js) | Aspect 3D des boules, vignettes dessinées par [scripts/vignettes.mjs](scripts/vignettes.mjs) |
 | [lib/obtus.mjs](lib/obtus.mjs) | Logos OBTUS, la marque parodique |
 | [lib/brands.mjs](lib/brands.mjs) | Logos des autres marques parodiques : DÉCATHLONG, COCHONNOU, ORANGINETTE, PASTAG TV, RICARREAU |

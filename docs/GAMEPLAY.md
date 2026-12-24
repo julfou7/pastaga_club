@@ -773,6 +773,18 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - **Elles commencent à la première partie finie avec cette version** et la date est affichée. Les parties d'avant n'étaient pas enregistrées. Une partie commencée avant et finie après ne compte ses tirs et ses écarts qu'à partir de la mise à jour.
 - Elles restent sur l'appareil, et suivent le joueur s'il a connecté son compte Google. Deux appareils ne s'additionnent pas : ceux qui ont joué chacun de leur côté gardent les stats comptant le plus de boules. Rien n'est vérifié par le serveur.
 
+## Partager le résumé d'une partie
+
+À la fin d'une partie, sur le même écran comme en ligne, **« Partager le résumé »** ouvre une image à envoyer aux copains. **Aucun effet sur le jeu.**
+
+- **Sur l'image** : le terrain, le format, le score visé, la date, les vainqueurs, le score, les joueurs, le plus beau coup, la pire boule, une phrase de Dédé la Mesure et l'adresse du jeu. Une Fanny a son étiquette, en 13 comme en 7.
+- **Le plus beau coup**, du plus fort au moins fort : carreau, carambolage, biberon, palet, puis la boule pointée la plus près du cochonnet quand elle s'arrête. **La pire boule** : on a tué le chien, nari, boule nulle, trou, casquette, puis la boule pointée la plus loin, à plus de 50 cm. Ce sont les [beaux coups](#beaux-coups) du jeu. À égalité, la plus près (ou la plus loin) l'emporte, sinon la dernière. Sans coup à citer, la case disparaît.
+- Les coups des ordis comptent, avec la mention « (ordi) ». Un coup joué par l'ordi à la place d'une personne absente ou trop lente ne compte pas.
+- **La phrase de Dédé** se lit, elle ne s'entend pas. À zéro, elle parle de la Fanny. Sinon, elle vient du score (remontée de 5 points en 13 ou de 4 en 7, défaite contre les ordis, un point d'écart, écart d'au moins 8 ou 5 points) ou de la pire boule, si c'est celle d'une personne. Tous les joueurs d'un salon ont la même.
+- **Partager** ouvre le partage du téléphone, ou de l'ordinateur s'il en a un. **Télécharger l'image** est toujours proposé. L'image est un JPEG de 1080 × 1350.
+- L'image est fabriquée sur l'appareil. Le jeu ne l'envoie pas au serveur et n'en garde pas de copie.
+- Le résumé se ferme si le capitaine lance la revanche. Une partie commencée avant cette version n'a ni plus beau coup ni pire boule. Le tir de précision et le défi du jour n'ont pas ce résumé.
+
 ## Reconnaître son équipe
 
 - Les Cigales sont en **bleu**, Les Fadas en **orange**. Le score, le bandeau du tour, le bouton de lancer et l'anneau des boules au sol prennent la couleur de l'équipe. Le jaune, le crème et le blanc n'appartiennent à personne.
@@ -864,6 +876,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, chacun voit 
 | Niveaux, expérience, séries de boules | `lib/collection.mjs`, écrans dans `app/Collection.jsx` |
 | Stats du joueur : calcul et lecture | `lib/stats.mjs`, écran dans `app/Profile.jsx` |
 | Stats en direct de la partie | `liveOf` dans `lib/stats.mjs`, écran dans `app/LiveStats.jsx` |
+| Résumé à partager : choix des coups, phrases de Dédé | `lib/recap.mjs`, dessin dans `lib/postcard.js`, écran dans `app/Recap.jsx` |
 | Position de l'aiguille retenue pour un geste | `lib/gauge.mjs` |
 | Vert du tir : marges de ligne et de force | `lineMargin` et `shotWindow` dans `lib/physics.mjs` |
 | Vitesse du repère sous le doigt | `lib/drag.mjs` |
@@ -985,3 +998,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Le Vieux-Port devient le lieu de la grande finale : nouveau décor, tribunes pleines, caméras et score façon télé, ambiance du public. Il se joue aussi la nuit, sous les projecteurs. Le sol et les réglages ne changent pas (#249). |
 | 2026-12-24 | Le public réaliste du Candou remplit aussi les tribunes du Vieux-Port, de jour et la nuit : les mêmes personnes, en habits d'été marseillais. Rien ne change dans le jeu (#251). |
 | 2026-12-24 | On voit le décor en jouant : la caméra vise plus haut quand on joue, quand la boule roule et au lancer du cochonnet. Sur téléphone, « On pointe / On tire » rejoint la ligne des lancers, l'annonce d'un coup tient sur une ligne et le score perd sa troisième ligne une fois le cochonnet posé (#248). |
+| 2026-12-24 | En fin de partie, une image à partager : score, joueurs, plus beau coup, pire boule et une phrase de Dédé (#102). |
