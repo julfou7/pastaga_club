@@ -1,5 +1,5 @@
 "use client";
-import { anyMap, drawMap, mapChoiceOf, mapName, maps } from "../lib/maps.mjs";
+import { anyMap, drawMap, mapChoiceOf, mapName, maps, nightOf, placeOf, places } from "../lib/maps.mjs";
 import { useEffect, useRef, useState } from "react";
 import {
   UsersRound,
@@ -31,11 +31,13 @@ import {
   Play,
   LogOut,
   RotateCcw,
+  Sailboat,
   Maximize,
   Minimize,
   CircleHelp,
   Download,
   Lightbulb,
+  Lock,
   UserRoundPlus,
 } from "lucide-react";
 import {
@@ -280,42 +282,71 @@ function MapChoice({ map, change }) {
     if (map === "port" || map === "nuit")
       import("../lib/port.js").then(({ preload }) => preload(map === "nuit")).catch(() => {});
   }, [map]);
+  const place = placeOf(map),
+    night = nightOf(map),
+    dark = map === night,
+    // The moment last picked, for the player who looks at another place and comes back.
+    [late, setLate] = useState(dark);
+  const pickMoment = (id) => {
+    setLate(id === night);
+    change(id);
+  };
   return (
-    <div className="options places" role="group" aria-label="Le terrain">
-      {Object.entries(maps).map(([id, { name, note }]) => (
+    <>
+      <div className="options places" role="group" aria-label="Le terrain">
+        {places.map((id) => {
+          const shown = (place === id ? dark : late) ? nightOf(id) ?? id : id;
+          return (
+            <button
+              type="button"
+              key={id}
+              onClick={() => change(shown)}
+              aria-pressed={place === id}
+              className={"choice place " + (place === id ? "on" : "")}
+              title={maps[shown].note}
+            >
+              <i
+                aria-hidden="true"
+                style={{ backgroundImage: `url(/terrain-${shown}.webp)` }}
+              />
+              {place === id && <Check className="place-check" />}
+              <span>
+                {id === "port" ? <Sailboat /> : <TreeDeciduous />}
+                {maps[id].name}
+              </span>
+            </button>
+          );
+        })}
         <button
           type="button"
-          key={id}
-          onClick={() => change(id)}
-          aria-pressed={map === id}
-          className={"choice place " + (map === id ? "on" : "")}
-          title={note}
+          onClick={() => change(anyMap)}
+          aria-pressed={map === anyMap}
+          className={"choice place anyplace " + (map === anyMap ? "on" : "")}
+          title="Un terrain tiré au sort"
         >
-          <i
-            aria-hidden="true"
-            style={{ backgroundImage: `url(/terrain-${id}.webp)` }}
-          />
-          {map === id && <Check className="place-check" />}
-          <span>
-            {id === "port" ? <Sun /> : id === "nuit" ? <Moon /> : <TreeDeciduous />}
-            {name}
-          </span>
+          <i aria-hidden="true">
+            <Dices />
+          </i>
+          {map === anyMap && <Check className="place-check" />}
+          <span>Au hasard</span>
         </button>
-      ))}
-      <button
-        type="button"
-        onClick={() => change(anyMap)}
-        aria-pressed={map === anyMap}
-        className={"choice place anyplace " + (map === anyMap ? "on" : "")}
-        title="Un terrain tiré au sort"
-      >
-        <i aria-hidden="true">
-          <Dices />
-        </i>
-        {map === anyMap && <Check className="place-check" />}
-        <span>Au hasard</span>
-      </button>
-    </div>
+      </div>
+      <div className="moment">
+        <div className="match-options" role="group" aria-label="Le moment">
+          <button type="button" disabled={map === anyMap} aria-pressed={map !== anyMap && !dark} onClick={() => pickMoment(place)}>
+            <Sun /> Jour
+          </button>
+          <button type="button" disabled={!night} aria-pressed={dark} onClick={() => pickMoment(night)}>
+            {night || map === anyMap ? <Moon /> : <Lock />} Nuit
+          </button>
+        </div>
+        {!night && (
+          <p className="note">
+            {map === anyMap ? "Au Vieux-Port, le moment est tiré au sort aussi." : "La nuit se joue seulement au Vieux-Port."}
+          </p>
+        )}
+      </div>
+    </>
   );
 }
 function Seat({ p, look, alone, me, host, away, edit, remove, seat, local, picked, pick }) {
