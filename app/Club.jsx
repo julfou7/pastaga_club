@@ -278,6 +278,7 @@ function MapChoice({ map, change }) {
   useEffect(() => {
     if (map === "candou") import("../lib/candou.js").then(({ preload }) => preload()).catch(() => {});
     if (map === "vague") import("../lib/vague.js").then(({ preload }) => preload()).catch(() => {});
+    if (map === "finale") import("../lib/ciotat.js").then(({ preload }) => preload()).catch(() => {});
     if (map === "port" || map === "nuit")
       import("../lib/port.js").then(({ preload }) => preload(map === "nuit")).catch(() => {});
   }, [map]);
@@ -298,7 +299,7 @@ function MapChoice({ map, change }) {
           />
           {map === id && <Check className="place-check" />}
           <span>
-            {id === "port" ? <Sun /> : id === "candou" ? <TreeDeciduous /> : id === "vague" ? <Construction /> : <Moon />}
+            {id === "port" ? <Sun /> : id === "nuit" ? <Moon /> : id === "vague" ? <Construction /> : <TreeDeciduous />}
             {name}
           </span>
         </button>

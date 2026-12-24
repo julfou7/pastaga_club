@@ -31,7 +31,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Lance le cochonnet : appuie sur le terrain, tire en arrière et lâche. La flèche montre ta force, pas où il tombe : à toi de juger pour qu’il s’arrête entre 6 et 10 m. Au clavier, choisis la direction avec les flèches, maintiens espace et relâche. Raté, il passe à l’équipe adverse. Pour les boules, choisis **Pointer** ou **Portée** pour pointer, **Au fer** ou **Raspaille** pour tirer. La raspaille roule au ras du sol, et ça passe ou ça casse : l’aiguille est plus lente, mais le gravier la dévie, un caillou la fait sauter et elle emporte ce qui est devant, même tes boules.
 - Pour pointer, on vise l’endroit où la boule **tombe**, pas le cochonnet : elle roule ensuite, longtemps avec **Pointer**, dont le geste pardonne, presque pas avec **Portée**, un pari : bien dosée, l’effet rétro l’arrête sur place, trop forte, elle file. À toi de juger combien. Le vert veut dire que la boule part comme tu l’as voulu.
 - Chaque lancer se joue en deux temps : une première jauge cale la ligne, une seconde dose la force. Pour chacune, maintiens **Lancer** ou la barre d’espace et relâche dans le vert. Tu peux aussi appuyer une fois pour démarrer la jauge et une fois pour arrêter le curseur. **Annuler** (ou Échap) ramène à la visée pour changer de lancer, tant que la ligne n’est pas calée.
-- Le terrain compte : il penche un peu, ses cailloux gris dévient une boule qui roule, et les trous des boules précédentes peuvent dévier la tienne. Il reste le même toute la partie, alors regarde rouler les boules. Le Vieux-Port, de jour comme la nuit, est bosselé et plein de cailloux, La finale est plate, propre et roule plus vite. Le terrain vague penche, file sur ses plaques claires et freine dans sa terre brune. Au fer, un tir passe au-dessus de tout ça.
+- Le terrain compte : il penche un peu, ses cailloux gris dévient une boule qui roule, et les trous des boules précédentes peuvent dévier la tienne. Il reste le même toute la partie, alors regarde rouler les boules. Le Vieux-Port, de jour comme la nuit, est bosselé et plein de cailloux, La Ciotat est plate, propre et roule plus vite. Le terrain vague penche, file sur ses plaques claires et freine dans sa terre brune. Au fer, un tir passe au-dessus de tout ça.
 - Plus la cible est proche, plus le lancer est simple : le vert des deux jauges s’élargit de près et rétrécit de loin, pour tous les lancers.
 - Une ligne un peu ratée se rattrape en partie avec une très bonne force. Au fer, un tir un peu court peut encore toucher au rebond.
 - Reprendre le point en pointant est difficile quand la boule adverse est tout près du but : c’est souvent le moment de tirer.
@@ -51,6 +51,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - En ligne, un chat permet d’écrire et d’envoyer des réactions en emoji : en bas à gauche sur ordinateur, dans le champ toujours visible en bas de l'écran sur téléphone. Le menu de la partie permet de le couper.
 - Jouer fait monter ton niveau et débloque des boules, des boules de plage aux OBTUS en or, et des ronds de lancer. Ils changent seulement d’aspect.
 - **Mon profil**, en haut à gauche de l’accueil, garde ton pseudo, ton niveau, tes stats, tes boules, ton rond et ton compte Google : tu n’as plus à les redonner avant chaque partie.
+- À la fin d’une partie, **Partager le résumé** crée une image à envoyer aux copains : score, joueurs, plus beau coup, pire boule et une phrase de Dédé.
 - Le mètre affiche les distances qui déterminent les points.
 
 Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule et les collisions. Leur comportement est une simulation de jeu. En ligne, après une minute, l’ordinateur joue le coup en attente. Si un joueur a fermé son onglet, l’ordinateur joue plus vite à sa place ; il la retrouve en rouvrant le lien du salon dans le même navigateur, ou le jeu installé.
@@ -71,9 +72,9 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/howto.mjs](lib/howto.mjs) | Textes de « Comment jouer », dessins dans [app/HowTo.jsx](app/HowTo.jsx) |
 | [lib/collection.mjs](lib/collection.mjs) | Niveaux, expérience et séries de boules, écrans dans [app/Collection.jsx](app/Collection.jsx) |
 | [lib/stats.mjs](lib/stats.mjs) | Statistiques des parties finies, écran dans [app/Profile.jsx](app/Profile.jsx) |
+| [lib/recap.mjs](lib/recap.mjs) | Résumé d’une partie à partager, image dessinée par [lib/postcard.js](lib/postcard.js), écran dans [app/Recap.jsx](app/Recap.jsx) |
 | [lib/boules.js](lib/boules.js) | Aspect 3D des boules, vignettes dessinées par [scripts/vignettes.mjs](scripts/vignettes.mjs) |
 | [lib/obtus.mjs](lib/obtus.mjs) | Logos OBTUS, la marque parodique |
-| [lib/brands.mjs](lib/brands.mjs) | Logos des autres marques parodiques : DÉCATHLONG, COCHONNOU, ORANGINETTE, PASTAG TV, RICARREAU |
 | [lib/tag.mjs](lib/tag.mjs) | Place de l’étiquette « Le point » autour de la meilleure boule |
 | [lib/physics.mjs](lib/physics.mjs) | Trajectoires, masses, rebonds, impacts et réglages de difficulté (`tuning`) |
 | [lib/ground.mjs](lib/ground.mjs) | Sol de la partie : pente, cailloux, gravier et effet des trous sur les boules |
@@ -86,8 +87,8 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/port.js](lib/port.js) | Décor du Vieux-Port, de jour et la nuit, fait dans Blender : [art/port](art/port) |
 | [lib/vague.js](lib/vague.js) | Décor du terrain vague, fait dans Blender : [art/vague](art/vague) |
 | [lib/candou.js](lib/candou.js) | Décor du parc du Candou, fait dans Blender : [art/candou](art/candou) |
-| [lib/arena.js](lib/arena.js) | Décor de la finale : tribunes, bâches, projecteurs ([spec](docs/MISE-EN-SCENE.md)) |
-| [lib/crowd.js](lib/crowd.js) | Public de tous les terrains, gestes dans [lib/supporters.js](lib/supporters.js) et modèles dans [lib/wardrobe.js](lib/wardrobe.js) |
+| [lib/ciotat.js](lib/ciotat.js) | Décor de La Ciotat, fait dans Blender : [art/ciotat](art/ciotat) |
+| [lib/gens.js](lib/gens.js) | Public de tous les terrains, gestes dans [lib/supporters.js](lib/supporters.js), fabrication dans [art/public](art/public/README.md) |
 | [lib/cameras.mjs](lib/cameras.mjs) | Caméras de retransmission et ralenti du carreau |
 | [lib/service.mjs](lib/service.mjs) | Validation et enregistrement des actions en ligne |
 | [lib/salon.mjs](lib/salon.mjs) | Salon en ligne : prévient les joueurs quand le jeu change (Durable Object) |

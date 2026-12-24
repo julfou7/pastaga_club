@@ -35,7 +35,11 @@ def build(p):
             extra = {k: spec.pop(k) for k in ("boutons", "plis", "bretelles") if k in spec}
             if spec.pop("poche", None):
                 extra["poche"] = t.j["spine_03"][0][2] + 0.075 * t.size
-            mat = fabric(key, spec.pop("tissu"), **extra)
+            cloth = spec.pop("tissu")
+            if cloth[0] == "maillot":
+                a, b = t.j["upperarm_l"]
+                cloth = (*cloth, t.j["spine_03"][0][2] + 0.035 * t.size, float(np.linalg.norm(b - a)) * spec.get("sleeve", 0.55))
+            mat = fabric(key, cloth, **extra)
             ob = {"bas": t.pants, "jupe": t.skirt, "haut": t.top}[key](mat, **spec)
             out[key] = ob
     if p.get("col"):
@@ -79,7 +83,7 @@ def build(p):
             out["lunettes%d" % i] = ob
     if "bas" in out and "haut" in out:
         conceal(out["bas"], [out["haut"]], 2)
-    conceal(flesh, [out[k] for k in ("bas", "jupe", "haut", "chaussures") if k in out], 2)
+    conceal(flesh, [out[k] for k in ("bas", "jupe", "haut", "chaussures") if k in out], 2, t.j)
     conceal(flesh, [ob for k, ob in out.items() if k.startswith("chapeau")], 2)
     return out, v
 
@@ -132,7 +136,7 @@ def straw(color):
     return m.finish(col, 0.85)
 
 
-def conceal(flesh, clothes, margin=3):
+def conceal(flesh, clothes, margin=3, joints=None):
     """Removes the skin nobody can see, so that it never shows through the clothes."""
     dg = bpy.context.evaluated_depsgraph_get()
     trees = []
@@ -146,6 +150,10 @@ def conceal(flesh, clothes, margin=3):
     hidden = np.array([any(t.ray_cast(Vector(a - b * 0.012), Vector(b), 0.09)[0] for t in trees) for a, b in zip(v, n)])
     # The arms stay whole: one that goes up must not show an empty sleeve.
     arms = weights(flesh)[:, [index("upperarm_l"), index("upperarm_r")]].sum(1) > 0.35
+    if joints:  # except close to the shoulder: under the armpit, the skin would cross the cloth
+        for side in "lr":
+            a, b = (np.array(q) for q in joints["upperarm_" + side])
+            arms &= ~((v[:, 0] * a[0] > 0) & ((v - a) @ (b - a) / ((b - a) @ (b - a)) < 0.3))
     bm = bmesh.new()
     bm.from_mesh(flesh.data)
     bm.verts.ensure_lookup_table()

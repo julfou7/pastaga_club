@@ -30,6 +30,7 @@ import {
   MessageCircle,
   ChartNoAxesColumn,
   Drum,
+  Share2,
 } from "lucide-react";
 import {
   teams,
@@ -85,6 +86,7 @@ import { distances, shots, tirWindow } from "../lib/tir.mjs";
 import { isCut, Presence } from "./Presence";
 import { Bursts, Talk, TalkBar, useKnock } from "./Reactions";
 import { LiveStats } from "./LiveStats";
+import { Recap } from "./Recap";
 import { useMedia } from "../hooks/use-media";
 import { TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
 import { DefiEnd, DefiNote, DefiScore } from "./Defi";
@@ -105,7 +107,7 @@ const Mine = ({ g, t, mine }) =>
     <em className="mine">{isDuel(g) ? "Toi" : "Ton équipe"}</em>
   );
 // Colours behind the scenery, which only show without WebGL: those of the port otherwise.
-const sky = { candou: " candou", vague: " candou", nuit: " night", finale: " night" };
+const sky = { candou: " candou", vague: " candou", finale: " candou", nuit: " night" };
 // Top of a phone, on all maps: the score also tells whose turn it is, the time left, who is
 // connected and what the mène would bring now (`p`, from `points`).
 function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy, crew, setCrew, order, measure }) {
@@ -1547,6 +1549,11 @@ export default function Board({
                 Mène suivante
               </button>
             )}
+            {stage === "won" && (
+              <button className="btn compact" onClick={() => setPanel("recap")}>
+                <Share2 /> Partager le résumé
+              </button>
+            )}
             {stage === "won" && update && <UpdateButton playing />}
             <button className="link" onClick={() => open("exit")}>
               Quitter la partie
@@ -1557,6 +1564,7 @@ export default function Board({
       {panel === "stats" && (
         <LiveStats g={g} score={score} close={() => setPanel("")} measure={() => setPanel("measure")} />
       )}
+      {panel === "recap" && <Recap g={g} close={() => setPanel("")} />}
       {panel === "measure" && <Measure g={g} close={() => setPanel("")} />}
       {panel === "turn" && tir && <TirSheet g={g} close={() => setPanel("")} />}
       {panel === "turn" && !tir && (

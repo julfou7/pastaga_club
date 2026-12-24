@@ -94,7 +94,7 @@ Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-
 ### Rond de lancer
 
 - Sept ronds OBTUS (`lib/rings.mjs`), d'après les modèles du commerce : **pliants** à huit segments (tricolore, noir et jaune, rouge) et **rigides** (corail, jaune, rouge, vert). Tous font 50 cm à l'intérieur et 56,6 cm à l'extérieur : **le choix ne change rien aux lancers**. Tout le monde commence avec le corail ; les autres se débloquent avec les [niveaux](#niveaux-et-collection-de-boules).
-- Le rond se choisit dans [« Mon profil »](#mon-profil). Les ronds à débloquer y sont montrés avec leur niveau. L'appareil retient le dernier choisi. Sans choix, ou si le rond choisi n'est pas encore débloqué, on joue avec le corail, sur tous les terrains. Une partie où personne n'a de rond prend celui du terrain : jaune à la finale, corail ailleurs.
+- Le rond se choisit dans [« Mon profil »](#mon-profil). Les ronds à débloquer y sont montrés avec leur niveau. L'appareil retient le dernier choisi. Sans choix, ou si le rond choisi n'est pas encore débloqué, on joue avec le corail, sur tous les terrains. Une partie où personne n'a de rond prend aussi le corail.
 - **Sur le même écran**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision et au défi du jour.
 - **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet en premier, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
 - Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
@@ -120,9 +120,9 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 
 - **Rien n'est tiré au sort pendant un lancer.** Le sol est tiré une fois, au début de la partie, et tout en découle. Le même geste au même endroit donne le même résultat.
 - Le sol reste le même toute la partie. Les équipes changent de côté à chaque mène, le sol ne bouge pas. La revanche en a un nouveau.
-- **Chaque terrain a son sol** (`ground` dans `lib/maps.mjs`) : vitesse de roule, pente de tout le terrain, sur le côté ou dans la longueur, ondulations, cailloux, gravier et [zones](#zones-du-terrain-vague). **Le Vieux-Port est terroir, La finale est un beau terrain** (Julian, 24 décembre 2026). Le Vieux-Port se joue de jour ou **la nuit** : c'est le même sol, avec les mêmes réglages. Le parc du Candou est un sable fin, tassé : il roule encore plus vite, avec quelques ondulations. **Le terrain vague est pourri** : penché, plein de gros cailloux, dur par endroits et mou à d'autres. Le sol de référence sert au défi du jour.
+- **Chaque terrain a son sol** (`ground` dans `lib/maps.mjs`) : vitesse de roule, pente de tout le terrain, sur le côté ou dans la longueur, ondulations, cailloux, gravier et [zones](#zones-du-terrain-vague). **Le Vieux-Port est terroir, La Ciotat est un beau terrain** (Julian, 24 décembre 2026). Le Vieux-Port se joue de jour ou **la nuit** : c'est le même sol, avec les mêmes réglages. Le parc du Candou est un sable fin, tassé : il roule encore plus vite, avec quelques ondulations. **Le terrain vague est pourri** : penché, plein de gros cailloux, dur par endroits et mou à d'autres. Le sol de référence sert au défi du jour.
 
-| | Le Vieux-Port, de jour et la nuit | Parc du Candou | Le terrain vague | La finale | Référence |
+| | Le Vieux-Port, de jour et la nuit | Parc du Candou | Le terrain vague | La Ciotat | Référence |
 | --- | --- | --- | --- | --- | --- |
 | Description avant la partie | « Bosselé, plein de cailloux » | « Rapide, peu de cailloux » | « Penché sur le côté, dur par endroits, mou à d'autres, plein de cailloux » | « Rapide, bien plat, peu de cailloux » | |
 | Vitesse | 100 | **120** | 100, et **de 40 à 160 dans les zones** | 115 | 100 |
@@ -133,7 +133,7 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 
 - Seul le terrain vague penche d'un côté.
 - Vitesse 125 : une boule roule 25 % plus loin une fois au sol. **La jauge, le vert et la visée n'en tiennent pas compte** : au joueur de le sentir.
-- Un terrain qui penche s'inverse pour les équipes quand elles changent de côté. Au parc du Candou, **le décor se retourne aussi** : les mènes impaires se jouent face aux arcades, les mènes paires face au pavillon. Le terrain vague fait pareil : les pavillons, puis le chantier. Le tir de précision reste du premier côté.
+- Un terrain qui penche s'inverse pour les équipes quand elles changent de côté. Au parc du Candou et à La Ciotat, **le décor se retourne aussi** : les mènes impaires se jouent face aux arcades du parc ou au mur de pierre de La Ciotat, les mènes paires face au pavillon ou au bar. Le terrain vague fait pareil : les pavillons, puis le chantier. Le tir de précision reste face aux arcades, au mur ou aux pavillons.
 - Avant la partie, le jeu décrit le sol du terrain choisi en quelques mots, sans conseiller un coup.
 
 | Ce qui dévie | Ce qu'on en voit | Effet |
@@ -171,7 +171,7 @@ Trois sortes de zones changent la vitesse de roule (`zones`, dans `lib/maps.mjs`
 
 Pour un geste **sans erreur** du Milieu, à 8 m (500 sols) : où la boule s'arrête par rapport au sol de référence, puis à combien de cet arrêt habituel elle finit, un lancer sur deux / neuf sur dix :
 
-| | Le Vieux-Port | Parc du Candou | Le terrain vague | La finale | Référence |
+| | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat | Référence |
 | --- | --- | --- | --- | --- | --- |
 | **Pointer** : arrêt habituel | Au même endroit | **32 cm plus loin** | 7 cm plus court, et **17 cm du côté qui descend** | **24 cm plus loin** | |
 | **Pointer** : écart, 0 ou 1 caillou sur le passage | 13 / 28 cm | 8 / 17 cm, quels que soient les cailloux | **34 / 125 cm**, tout compris | 4 / 8 cm | 9 / 21 cm |
@@ -180,7 +180,7 @@ Pour un geste **sans erreur** du Milieu, à 8 m (500 sols) : où la boule s'arr�
 | **Portée** : arrêt habituel | Au même endroit | 2 cm plus loin | Au même endroit, 5 cm du côté qui descend | 2 cm plus loin | |
 | **Portée** : écart, quels que soient les cailloux | 5 / 9 cm | 2 / 5 cm | **5 / 19 cm** | 2 / 4 cm | 3 / 6 cm |
 
-À La finale, et plus encore au parc du Candou, il faut donc viser plus court. Au Vieux-Port, il faut **regarder où sont les cailloux** : passer à côté, ou porter par-dessus. Avant, ils ne comptaient presque pas : 12 cm sans caillou, 14 cm avec deux ou trois (Julian, 24 décembre 2026). Au terrain vague, **la portée est le coup sûr** : pointer est un pari.
+À La Ciotat, et plus encore au parc du Candou, il faut donc viser plus court. Au Vieux-Port, il faut **regarder où sont les cailloux** : passer à côté, ou porter par-dessus. Avant, ils ne comptaient presque pas : 12 cm sans caillou, 14 cm avec deux ou trois (Julian, 24 décembre 2026). Au terrain vague, **la portée est le coup sûr** : pointer est un pari.
 
 « Pointer » roule 1,5 à 3 m : le sol agit donc plus qu'avec « Portée ». L'erreur du joueur pèse plus : en « Pointer », 21 à 32 cm d'écart médian au but à 35 ms.
 
@@ -477,7 +477,7 @@ Le Milieu en tête-à-tête sert de référence. Le joueur simulé juge la roula
 
 | Situation, à 25 ms d'erreur sur chaque jauge | But à 6,5 m | 8 m | 9,2 m |
 | --- | --- | --- | --- |
-| Passage propre, La finale | **61** / 58 % | **50** / 46 % | **39** / 36 % |
+| Passage propre, La Ciotat | **61** / 58 % | **50** / 46 % | **39** / 36 % |
 | Passage propre, Le Vieux-Port | **60** / 57 % | **54** / 46 % | **38** / 34 % |
 | 4 cailloux ou plus sur le passage | 48 / **58** % | 39 / **46** % | 23 / **34** % |
 | Une boule dans l'axe, 80 cm avant le but | 43 / **57** % | 33 / **45** % | 21 / **35** % |
@@ -545,10 +545,10 @@ L'autre façon de tirer, « à la raspe ». **Ça passe ou ça casse** (Julian, 
 | Raspaille, **Parc du Candou** | 56 % | 65 % | 55 % | 46 % | 35 % |
 | Raspaille, **Le terrain vague**, droit dessus | 11 % | 20 % | 19 % | 17 % | 14 % |
 | La même, visée 10 cm plus haut dans la pente | 19 % | 25 % | 23 % | 19 % | 17 % |
-| Raspaille, **La finale** | 61 % | 66 % | 56 % | 48 % | 38 % |
+| Raspaille, **La Ciotat** | 61 % | 66 % | 56 % | 48 % | 38 % |
 | Au fer, partout | 100 % | 81 % | 56 % | 36 % | 22 % |
 
-En tête-à-tête en 13, un joueur simulé qui tire toujours à la raspaille gagne contre le même qui tire toujours au fer : au Vieux-Port, 13 % des parties à 25 ms et 31 % à 35 ms ; au parc du Candou, 34 % et 49 % ; à La finale, 36 % et 51 % (150 à 240 parties par case, donc à 8 points près, mesuré avant le regroupement des cailloux au Vieux-Port, #244). Elle reste un coup risqué partout. **Au terrain vague, elle est presque injouable** : un geste parfait rate quatre fois sur cinq. À La finale, une main moyenne peut la tenter sans y perdre.
+En tête-à-tête en 13, un joueur simulé qui tire toujours à la raspaille gagne contre le même qui tire toujours au fer : au Vieux-Port, 13 % des parties à 25 ms et 31 % à 35 ms ; au parc du Candou, 34 % et 49 % ; à La Ciotat, 36 % et 51 % (150 à 240 parties par case, donc à 8 points près, mesuré avant le regroupement des cailloux au Vieux-Port, #244). Elle reste un coup risqué partout. **Au terrain vague, elle est presque injouable** : un geste parfait rate quatre fois sur cinq. À La Ciotat, une main moyenne peut la tenter sans y perdre.
 
 Les mesures suivantes sont faites sur le **sol de référence**.
 
@@ -625,10 +625,11 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 | Pointage (`…-pointage`) | Une boule se pose bas, rebondit ou retombe après un choc | Chutes légères de Paris, puis la boule qui frotte le sol |
 | But, boutons, point marqué, [message ou réaction](#chat-et-réactions) d'un autre joueur (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
 | Fond du parc du Candou (`cigales`), en attendant ses propres sons | Les mêmes cigales, deux fois plus basses : 0,16, 0,12 pendant un lancer, 0,24 entre deux mènes | Cigales aux Docks de Marseille |
+| Fond de La Ciotat (`cigales`) | Les mêmes cigales, un peu plus basses que la prise d'origine : 0,26, 0,18 pendant un lancer, 0,36 entre deux mènes | Cigales aux Docks de Marseille |
 | Fond du terrain vague (`cigales`), en attendant ses propres sons | Les mêmes cigales, encore plus basses : 0,11, 0,08 pendant un lancer, 0,17 entre deux mènes | Cigales aux Docks de Marseille |
 | Fond du Vieux-Port, de jour (`cigales`) | Sous l'ambiance de grande finale ([détail](MISE-EN-SCENE.md#son)), en boucle de 36 s, à 0,22 du volume de la prise, 0,15 pendant un lancer, 0,26 entre deux mènes. La nuit, l'air du soir les remplace. Il s'efface quand une boule touche ou que le commentateur parle | Cigales aux Docks de Marseille |
 
-**Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port et au terrain vague, stabilisé au parc du Candou et dans la finale. Le gravier vient de pas sur des graviers, le stabilisé de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
+**Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port et au terrain vague, stabilisé au parc du Candou et à La Ciotat. Le gravier vient de pas sur des graviers, le stabilisé de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
 
 **Sources**
 
@@ -666,7 +667,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 | Distance où il envisage le tir | 20 cm | 30 cm | 32 cm |
 | Il annonce « on tire », Tireur puis Milieu | 60 %, 30 % | 86 %, 54 % | 93 %, 65 % |
 | Il tire à la raspaille si le passage est libre, Pointeur, Milieu puis Tireur | 30, 20, 10 % | 15, 10, 5 % | Jamais |
-| Part de la vitesse et de la pente du terrain qu'il corrige au point (à La finale et au parc du Candou, la vitesse ; au terrain vague, la pente, jamais les zones ; rien à corriger au Vieux-Port) | 40 % | 70 % | 90 % |
+| Part de la vitesse et de la pente du terrain qu'il corrige au point (à La Ciotat et au parc du Candou, la vitesse ; au terrain vague, la pente, jamais les zones ; rien à corriger au Vieux-Port) | 40 % | 70 % | 90 % |
 | Il confond Pointer et Portée, ou ne voit pas ce qui bloque une raspaille | 30 % | 15 % | 6 % |
 
 L'écart de jauge est une part de la demi-jauge. L'écart du point visé vaut à 8 m et suit l'[effet de la distance](#plus-cest-proche-plus-cest-simple) : un ordi aussi est plus précis de près.
@@ -795,6 +796,18 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - **Elles commencent à la première partie finie avec cette version** et la date est affichée. Les parties d'avant n'étaient pas enregistrées. Une partie commencée avant et finie après ne compte ses tirs et ses écarts qu'à partir de la mise à jour.
 - Elles restent sur l'appareil, et suivent le joueur s'il a connecté son compte Google. Deux appareils ne s'additionnent pas : ceux qui ont joué chacun de leur côté gardent les stats comptant le plus de boules. Rien n'est vérifié par le serveur.
 
+## Partager le résumé d'une partie
+
+À la fin d'une partie, sur le même écran comme en ligne, **« Partager le résumé »** ouvre une image à envoyer aux copains. **Aucun effet sur le jeu.**
+
+- **Sur l'image** : le terrain, le format, le score visé, la date, les vainqueurs, le score, les joueurs, le plus beau coup, la pire boule, une phrase de Dédé la Mesure et l'adresse du jeu. Une Fanny a son étiquette, en 13 comme en 7.
+- **Le plus beau coup**, du plus fort au moins fort : carreau, carambolage, biberon, palet, puis la boule pointée la plus près du cochonnet quand elle s'arrête. **La pire boule** : on a tué le chien, nari, boule nulle, trou, casquette, puis la boule pointée la plus loin, à plus de 50 cm. Ce sont les [beaux coups](#beaux-coups) du jeu. À égalité, la plus près (ou la plus loin) l'emporte, sinon la dernière. Sans coup à citer, la case disparaît.
+- Les coups des ordis comptent, avec la mention « (ordi) ». Un coup joué par l'ordi à la place d'une personne absente ou trop lente ne compte pas.
+- **La phrase de Dédé** se lit, elle ne s'entend pas. À zéro, elle parle de la Fanny. Sinon, elle vient du score (remontée de 5 points en 13 ou de 4 en 7, défaite contre les ordis, un point d'écart, écart d'au moins 8 ou 5 points) ou de la pire boule, si c'est celle d'une personne. Tous les joueurs d'un salon ont la même.
+- **Partager** ouvre le partage du téléphone, ou de l'ordinateur s'il en a un. **Télécharger l'image** est toujours proposé. L'image est un JPEG de 1080 × 1350.
+- L'image est fabriquée sur l'appareil. Le jeu ne l'envoie pas au serveur et n'en garde pas de copie.
+- Le résumé se ferme si le capitaine lance la revanche. Une partie commencée avant cette version n'a ni plus beau coup ni pire boule. Le tir de précision et le défi du jour n'ont pas ce résumé.
+
 ## Reconnaître son équipe
 
 - Les Cigales sont en **bleu**, Les Fadas en **orange**. Le score, le bandeau du tour, le bouton de lancer et l'anneau des boules au sol prennent la couleur de l'équipe. Le jaune, le crème et le blanc n'appartiennent à personne.
@@ -874,7 +887,8 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, chacun voit 
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
 | Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
 | Caméras des grandes finales, ralenti du carreau, vue du dessus | `lib/cameras.mjs` |
-| Décor de la finale, tribunes, marques parodiques | `lib/arena.js`, public dans `lib/crowd.js` |
+| Public de tous les terrains, tenues de chaque lieu | Affichage dans `lib/gens.js`, gestes dans `lib/supporters.js`, places dans `lib/candou.js`, `lib/port.js` et `lib/ciotat.js`, scripts Blender dans `art/public` |
+| Décor de La Ciotat | `lib/ciotat.js`, scripts Blender dans `art/ciotat` |
 | Tirage du terrain (`drawMap`) | `lib/maps.mjs` |
 | Sol : tirage, vitesse, pente, cailloux, zones, description | `lib/ground.mjs`, valeurs de référence dans `tuning.ground` (`lib/physics.mjs`), différences d'un terrain dans `ground` (`lib/maps.mjs`) |
 | Trous des boules : seuil, taille et profondeur | `lib/holes.mjs`, dessin dans `holePaint` (`lib/court.js`) |
@@ -886,6 +900,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, chacun voit 
 | Niveaux, expérience, séries de boules | `lib/collection.mjs`, écrans dans `app/Collection.jsx` |
 | Stats du joueur : calcul et lecture | `lib/stats.mjs`, écran dans `app/Profile.jsx` |
 | Stats en direct de la partie | `liveOf` dans `lib/stats.mjs`, écran dans `app/LiveStats.jsx` |
+| Résumé à partager : choix des coups, phrases de Dédé | `lib/recap.mjs`, dessin dans `lib/postcard.js`, écran dans `app/Recap.jsx` |
 | Position de l'aiguille retenue pour un geste | `lib/gauge.mjs` |
 | Vert du tir : marges de ligne et de force | `lineMargin` et `shotWindow` dans `lib/physics.mjs` |
 | Vitesse du repère sous le doigt | `lib/drag.mjs` |
@@ -1005,5 +1020,8 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Nouveau terrain : le parc du Candou, à Carmaux. Sol fin et rapide, peu de cailloux. Le décor se retourne avec les équipes : une mène face au pavillon, la suivante face aux arcades (#154). |
 | 2026-12-24 | Terrain « Au hasard », tiré au lancement (#255). À 3 ou à 5, on peut jouer sans ordis, 6 boules par équipe (#256). En ligne, les équipes sont tirées au sort, sauf si le capitaine choisit « À la main » (#257). |
 | 2026-12-24 | Le Vieux-Port devient le lieu de la grande finale : nouveau décor, tribunes pleines, caméras et score façon télé, ambiance du public. Il se joue aussi la nuit, sous les projecteurs. Le sol et les réglages ne changent pas (#249). |
+| 2026-12-24 | Le public réaliste du Candou remplit aussi les tribunes du Vieux-Port, de jour et la nuit : les mêmes personnes, en habits d'été marseillais. À La Ciotat, une vingtaine d'habitués, sur les bancs, au bar et le long des planches. Rien ne change dans le jeu (#251). |
+| 2026-12-24 | « La finale » devient La Ciotat, sur le modèle du boulodrome Jules Le Noir, où la pétanque est née : mur de pierre d'un côté, bar de l'autre, sous les platanes. Un lieu calme, sans tribunes ni caméras télé : la grande finale est au Vieux-Port. Le sol ne change pas, les parties en cours continuent (#250). |
 | 2026-12-24 | On voit le décor en jouant : la caméra vise plus haut quand on joue, quand la boule roule et au lancer du cochonnet. Sur téléphone, « On pointe / On tire » rejoint la ligne des lancers, l'annonce d'un coup tient sur une ligne et le score perd sa troisième ligne une fois le cochonnet posé (#248). |
+| 2026-12-24 | En fin de partie, une image à partager : score, joueurs, plus beau coup, pire boule et une phrase de Dédé (#102). |
 | 2026-12-24 | Nouveau terrain : le terrain vague, derrière un lotissement. Sol penché, plein de gros cailloux, avec des plaques dures, des zones molles et des touffes d'herbe à lire avant de jouer. Pointer y est un pari, la raspaille presque injouable, la portée le coup sûr. Le décor se retourne avec les équipes (#152, #110). |

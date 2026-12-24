@@ -1665,3 +1665,32 @@ input.code:not([type="checkbox"]) {
   background: var(--deep);
   border-radius: 10px;
 }
+/* The picture of a finished game, whole at a glance: the buttons stay in sight under it. */
+.recap img,
+.recapwait {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: max(200px, 100dvh - 330px);
+  aspect-ratio: 4 / 5;
+  margin: 0 auto;
+  border-radius: 16px;
+}
+.recapwait {
+  display: grid;
+  place-items: center;
+  height: 540px;
+  background: #0b3a78;
+  color: #fff;
+  font-weight: 800;
+}
+.recap a {
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.recap a.btn {
+  text-decoration: none;
+}

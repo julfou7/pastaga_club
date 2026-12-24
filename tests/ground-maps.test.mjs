@@ -42,7 +42,7 @@ test("Le défi du jour et le tir de précision gardent le sol de référence sur
   });
 });
 
-test("La finale est lisse et rapide, le Vieux-Port plus accidenté, et l’adresse reste ce qui compte", () => {
+test("La Ciotat est lisse et rapide, le Vieux-Port plus accidenté, et l’adresse reste ce qui compte", () => {
   const { z } = landing(1, 0, { x: 0, z: 8 });
   const played = (id) => {
     const ends = Array.from({ length: 200 }, (_, i) =>

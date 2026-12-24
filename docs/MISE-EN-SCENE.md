@@ -1,6 +1,6 @@
 # Spec de mise en scène
 
-Le Vieux-Port, de jour comme de nuit, et « La finale » se regardent comme une finale filmée pour la télévision (`televised`, dans `lib/maps.mjs`). Ce document dit ce que la référence montre, puis ce que le jeu en fait. Les règles restent dans [GAMEPLAY.md](GAMEPLAY.md).
+Le Vieux-Port, de jour comme de nuit, se regarde comme une finale filmée pour la télévision (`televised`, dans `lib/maps.mjs`). Ce document dit ce que la référence montre, puis ce que le jeu en fait. Les règles restent dans [GAMEPLAY.md](GAMEPLAY.md).
 
 ## La référence
 
@@ -40,26 +40,16 @@ Le Vieux-Port, de jour comme de nuit, et « La finale » se regardent comme une 
 
 ## Les maps
 
-- « Le Vieux-Port » est la map par défaut. « Le Vieux-Port, la nuit », « Parc du Candou », « Le terrain vague » et « La finale » se choisissent avant la partie, sur le même écran comme en ligne. En ligne, celui qui crée le salon choisit pour tous.
-- Les règles, la visée et la jauge sont identiques partout. Chaque map a son propre [sol](GAMEPLAY.md#sol), et il se voit : terre usée, taches et gravette au Vieux-Port, de jour comme de nuit, sable fin sous les taches de soleil au parc du Candou, terre battue, plaques craquelées et terre retournée au terrain vague, sable clair, lissé et presque nu à la finale.
-- La liste est dans `lib/maps.mjs`. Le décor du Vieux-Port est dans `lib/port.js`, celui du parc du Candou dans `lib/candou.js`, celui du terrain vague dans `lib/vague.js`, celui de la finale dans `lib/arena.js`. Une partie sans map enregistrée se joue au Vieux-Port.
+- « Le Vieux-Port » est la map par défaut. « Le Vieux-Port, la nuit », « Parc du Candou », « Le terrain vague » et « La Ciotat » se choisissent avant la partie, sur le même écran comme en ligne. En ligne, celui qui crée le salon choisit pour tous.
+- Les règles, la visée et la jauge sont identiques partout. Chaque map a son propre [sol](GAMEPLAY.md#sol), et il se voit : terre usée, taches et gravette au Vieux-Port, de jour comme de nuit, sable fin sous les taches de soleil au parc du Candou, terre battue, plaques craquelées et terre retournée au terrain vague, gravette pâle, lissée et presque nue à La Ciotat.
+- La liste est dans `lib/maps.mjs`. Le décor du Vieux-Port est dans `lib/port.js`, celui du parc du Candou dans `lib/candou.js`, celui du terrain vague dans `lib/vague.js`, celui de La Ciotat dans `lib/ciotat.js`. La Ciotat garde dans le code la clé `finale`, son ancien nom : les parties et les choix déjà enregistrés continuent. Une partie sans map enregistrée se joue au Vieux-Port.
 
 ## Décor
 
-Cette partie décrit « La finale », sauf quand un autre terrain est nommé.
-
-- La finale : la partie est **la finale du Vieux-Port**, de nuit. Le port reste au fond, éteint.
-- Le terrain est la seule zone très claire : les boules, les anneaux et la visée doivent s'y lire aussi bien que de jour.
-- Tribune de 5 rangs à droite, de 3 rangs à gauche, et de 5 rangs au fond : c'est celle qu'un téléphone montre pendant qu'on joue. Les places sont dans `seats` (`lib/arena.js`).
+- Le terrain est la zone la plus claire : les boules, les anneaux et la visée doivent s'y lire aussi bien de nuit que de jour. Sa bordure reste sobre (Julian, 24 décembre 2026 : « Attention à pas trop faire sapin de Noël »).
 - Le panneau à chiffres, visible des deux côtés, affiche le **vrai score**, aux couleurs des équipes, une fois les boules arrêtées.
-- Une serviette vert foncé OBTUS est posée sur la bordure de gauche de chaque terrain (`towel`, `lib/gear.js`).
-- **Marques parodiques**, à la façon de GTA (décision de Julian, 23 décembre 2026) : on reprend une marque en changeant un détail pour qu'elle reste reconnaissable. Aujourd'hui : OBTUS, PASTAG TV, DÉCATHLONG, COCHONNOU, ORANGINETTE et RICARREAU. Le logo OBTUS est dessiné dans `lib/obtus.mjs`, le même que sur les boules, les autres dans `lib/brands.mjs` d'après des images envoyées par Julian le 24 décembre 2026. Ne reprends jamais un vrai nom ni un vrai logo sur les bâches.
-  - **DÉCATHLONG** : le symbole avec une boule qui roule sur la pente, un accent et un G en plus.
-  - **COCHONNOU** : le saucisson jaune, dont la ficelle finit sur un cochonnet. Le logo rond dit « Le bon point, depuis 13-0 ».
-  - **ORANGINETTE** : les lettres blanches cernées de bleu, une boule orange dans le O, et la bouteille imprimée en trois couleurs décalées, avec les stries d'une boule.
-  - **PASTAG TV** : l'écriture crème et jaune du logo de Pastaga Club, avec son ombre bleue.
-  - **RICARREAU** : un soleil strié comme une boule, au-dessus de la plaque bleue.
-- En finale, les cinq marques tournent sur la bordure du terrain. **Elle reste sobre** (Julian, 24 décembre 2026 : « Attention à pas trop faire sapin de Noël ») : fond bleu uni, un logo tous les 1,72 m, un vide plus large que chaque logo, ni étoiles, ni slogan, ni panneau de couleur. Les logos complets sont sur les trois bâches blanches derrière le lanceur, que montre la caméra principale quand l'adversaire joue. Au fond restent MASSILIA, OBTUS et VIEUX-PORT.
+- Une serviette vert foncé OBTUS est posée sur la bordure de gauche de chaque terrain (`towel`, `lib/gear.js`). C'est, avec PASTAG TV dans le bandeau de fin de mène, la dernière marque parodique : le logo est dans `lib/obtus.mjs`, le même que sur les boules.
+- **Dans les décors, les marques sont inventées**, drôles et locales, et loin des vraies. Vérifie sur le web qu'aucune entreprise ne porte déjà le nom.
 
 ### Le Vieux-Port
 
@@ -68,7 +58,7 @@ Un terrain de terre posé sur le quai pour la grande finale d'un concours, d'apr
 - **La grande finale est ici** (Julian, 24 décembre 2026) : tribunes pleines, caméra de télé, projecteurs, oriflammes et panneaux de score. Tribune de 6 rangs à gauche, de 3 rangs à droite et de 5 rangs au fond à gauche. Rien de haut dans l'axe : le bassin et la colline restent visibles.
 - **Ce qui fait reconnaître le lieu** : le bassin et ses mâts, les longues façades claires du quai, la navette, la colline et la Bonne Mère.
 - **Deux moments** (Julian, 24 décembre 2026 : « prévoir la night session aussi ») : la fin d'après-midi, soleil bas à droite derrière le joueur, et la nuit, sous les projecteurs, façades et basilique éclairées, dernier bleu dans le ciel. C'est le même décor : seules les images de lumière changent (`port` et `nuit`, dans `lib/port.js`).
-- **Les marques sont inventées** : SAVON LA GLISSADE, LE GRAND CAGNARD, NAVETTES PEUT-ÊTRE, SARDINE TRANSPORTS, ANIS MÉDISANT et le BAR DES MAUVAIS PERDANTS. Les marques parodiques de La finale n'y sont pas, sauf la serviette.
+- **Les marques sont inventées** : SAVON LA GLISSADE, LE GRAND CAGNARD, NAVETTES PEUT-ÊTRE, SARDINE TRANSPORTS, ANIS MÉDISANT et le BAR DES MAUVAIS PERDANTS.
 - **La bordure reste blanche et nue**, pour ne pas distraire des boules.
 - Tout est modélisé dans Blender, comme [le parc du Candou](#le-parc-du-candou). Les scripts sont dans `art/port`, avec leur mode d'emploi, les fichiers du jeu dans `public/port`. Quand ils changent, il faut changer le numéro de `files` dans `lib/port.js`.
 - Le terrain a sa propre image, à 5 mm par point, sous un grain de gravette de 4 mm au plus. Rien de plus gros n'y est peint : les vrais cailloux sont dessinés par le jeu.
@@ -81,7 +71,7 @@ Le parc de Carmaux un jour de grand concours, l'après-midi, d'après des photos
 
 - **Les platanes géants sont la signature du lieu.** Pelouse, massifs de fleurs et public debout sur les côtés, barrières et banderoles aux deux bouts, une seule petite tribune.
 - **Deux côtés** : le mur d'arcades avec ses marches et l'immeuble blanc et orange d'un côté, le pavillon courbe à colonnes de l'autre. Le décor se retourne à chaque mène (`turns`, `lib/candou.js`). La mène s'ouvre sur un plan large (`parkView`, `lib/cameras.mjs`), pour le voir.
-- **Les marques sont inventées et locales** : COUP D'GRISOU, VERRES KASSÉ, CHAUFFAGE LE MINEUR, GARAGE DU TERRIL et BOULANGERIE LA GALERIE. Le concours s'appelle « Les Maîtres du Bouchon ». Les marques parodiques des autres maps n'y sont pas, sauf la serviette.
+- **Les marques sont inventées et locales** : COUP D'GRISOU, VERRES KASSÉ, CHAUFFAGE LE MINEUR, GARAGE DU TERRIL et BOULANGERIE LA GALERIE. Le concours s'appelle « Les Maîtres du Bouchon ».
 - **Tout est modélisé dans Blender, et la lumière est calculée une fois pour toutes** : ombres, reflets de la pelouse sous les arbres, soleil entre les feuilles. Elle est peinte sur les images. Le téléphone ne fait que les afficher, sans aucune lumière à calculer sur le décor.
 - Les scripts sont dans `art/candou`, avec leur mode d'emploi. Les fichiers du jeu sont dans `public/candou`. Le téléphone les garde un an : quand ils changent, il faut changer le numéro de `files` dans `lib/candou.js`. Le chargement et l'affichage sont dans `lib/scenery.js`, partagés avec le Vieux-Port.
 - Un téléphone reçoit des images plus petites qu'un ordinateur (2 048 points de côté au lieu de 3 072) et un tiers de bouquets de feuilles en moins : 4,6 Mo à télécharger une fois, contre 5,6 Mo.
@@ -100,29 +90,41 @@ Un terrain derrière un lotissement, à la fin d'un après-midi d'été. Le lieu
 - Les scripts sont dans `art/vague`, avec leur mode d'emploi, les fichiers du jeu dans `public/vague`. Quand ils changent, il faut changer le numéro de `files` dans `lib/vague.js`.
 - Le grain du sol vient du Vieux-Port, le public est celui du parc du Candou.
 
+### La Ciotat
+
+Le boulodrome Jules Le Noir, où la pétanque est née en 1910, d'après des photos envoyées par Julian. Elles n'ont servi que de modèle et ne sont pas dans le dépôt : leurs droits sont inconnus. Le plan est déduit des photos, il n'a pas été vérifié sur place.
+
+- **Un lieu calme** (Julian, 24 décembre 2026 : la grande finale est au Vieux-Port) : les cigales, l'ombre des platanes taillés, quelques habitués sur les bancs et au bord du terrain.
+- **Deux côtés**, et le décor se retourne à chaque mène, comme au parc du Candou : le grand mur de pierre avec ses panneaux d'un côté, le bar à toit de tuiles « Berceau de la Pétanque » et sa terrasse de l'autre. Sur les côtés, l'abri au bord vert avec ses scooters et la pergola de roseaux.
+- **Les marques sont inventées** : CHANTIER TANQUÉ, MUTUELLE DU BUT NUL, CINÉ L'ARRIVÉE DU BUS et BOULANGERIE LA CROÛTE.
+- Tout est modélisé dans Blender, comme les autres terrains. Les scripts sont dans `art/ciotat`, avec leur mode d'emploi, les fichiers du jeu dans `public/ciotat`. Quand ils changent, il faut changer le numéro de `files` dans `lib/ciotat.js`.
+
 ## Public
 
 ![Les habitués et le reste du public en tribune, rendu de contrôle avec éclairage simplifié](tontons.jpg)
 
-### Les personnes du parc du Candou et du terrain vague
+### Les personnes
 
-Ces deux terrains ont un public fabriqué dans Blender, comme leur décor. Les autres terrains gardent les silhouettes décrites plus bas, en attendant de passer au même système ([#251](https://github.com/devo-gangz/pastaga-club/issues/251)).
+Tous les terrains ont un public fabriqué dans Blender comme leur décor. À La Ciotat, une vingtaine d'habitués se tiennent sur les bancs, au bar et le long des planches. Au terrain vague, ils sont cinq. Seule la vue de secours sans WebGL garde les silhouettes décrites plus bas.
 
 - **Une base homme et une base femme**, de [MakeHuman](https://static.makehumancommunity.org/about/license.html) (CC0, usage commercial permis). Une personne est une recette de quelques lignes dans `art/public/gens.py` : âge, corpulence, taille, visage, peau, cheveux, barbe, chapeau, lunettes, tenue, couleurs, objet et attitude. Mode d'emploi : `art/public/README.md`.
 - **Ce sont des personnes inventées.** Ne reproduis jamais un visage pris sur une photo.
 - Vingt personnes de 7 à 80 ans. Les vêtements sont coupés sur le corps, puis tombent par simulation de tissu. Chaque visage a ses propres traits, et ses deux moitiés diffèrent un peu.
-- **Le détail vient d'un modèle complet**, peint sur un modèle léger : une image pour les couleurs, une autre (`relief.webp`) pour l'orientation des plis, des coutures et de la peau, que la lumière suit.
-- `people` (`lib/candou.js`) dit qui se tient où. En tribune et derrière les barrières du pavillon, les mêmes reviennent dans une autre attitude et d'autres couleurs (`dye`).
-- La lumière (`air`) reprend le soleil du décor : les taches de soleil passent sur les gens comme sur le sol, un liseré clair suit leur contour à contre-jour, et la peau laisse passer un peu de rouge au bord de l'ombre.
+- **Le détail vient d'un modèle complet**, peint sur un modèle léger : une image pour les couleurs, une autre (`gens-relief.webp`) pour l'orientation des plis, des coutures et de la peau, que la lumière suit.
+- **D'un terrain à l'autre, ce sont les mêmes personnes : seuls les habits changent** (Julian, 24 décembre 2026). Les tenues de chaque lieu sont dans `TENUES` (`art/public/gens.py`), et le terrain choisit la sienne avec `wear`. Chaque tenue a ses propres fichiers dans `public/gens`, chargés seulement avec son terrain.
+- **À Marseille, c'est l'été** : shorts, robes à fleurs, chapeaux de paille, et partout le maillot de la ville, blanc et bleu ciel, bleu ciel ou marine. Le sponsor « Sardine Transports » et l'écusson, une sardine qui saute une boule, sont inventés (`art/public/maillot.py`). Ne mets jamais l'écusson, le nom ou le sponsor d'un vrai club, ni la marque d'un vrai équipementier.
+- **Les tribunes du Vieux-Port sont pleines** : environ 240 personnes, placées par `lib/port.js` sur les places du décor. Ceux qui ont la même forme sont dessinés d'un seul coup (`batch`, `lib/gens.js`). Deux voisins ne sont jamais la même personne.
+- `people` (`lib/candou.js`, `lib/port.js`, `lib/ciotat.js`) dit qui se tient où. En tribune et derrière les barrières du pavillon, les mêmes reviennent dans une autre attitude et d'autres couleurs (`dye`).
+- La lumière (`air`) reprend le soleil du décor : les taches de soleil passent sur les gens comme sur le sol, un liseré clair suit leur contour à contre-jour, et la peau laisse passer un peu de rouge au bord de l'ombre. La nuit, elle vient des deux paires de projecteurs.
 - **Leur ombre est la vraie**, dessinée une fois par image depuis le soleil (`shades`, `lib/gens.js`). Elle n'assombrit que les taches de soleil, nette aux pieds et floue à la tête. Derrière les barrières, il n'y en a pas : elle ne se verrait pas.
-- Trois niveaux de détail selon la distance : environ 7 000 triangles à moins de 9,50 m, 2 100 jusqu'à 16 m, 650 au-delà. L'image des couleurs est plus petite sur téléphone.
+- Trois niveaux de détail selon la distance : environ 7 000 triangles à moins de 9,50 m, 2 100 jusqu'à 16 m, 650 au-delà. Au Vieux-Port, où la foule est plus dense, ces distances sont de 6,50 m et 11 m (`steps`). L'image des couleurs est plus petite sur téléphone.
 - Ils respirent, bougent un peu et suivent la boule du regard, avec les mêmes réactions que les silhouettes ci-dessous (`gesture`) : applaudir, lever les bras, porter la main à la tempe, boire, lever son verre. Une main prise par une boule, un téléphone ou une canne ne fait rien d'autre.
 - Des rayons de soleil et une brume légère (`dust`, `lib/candou.js`) passent sous les feuilles, loin du joueur. Ils ne s'affichent pas dans la vue du dessus.
 - Quand les fichiers de `public/gens` changent, change `version` dans `lib/gens.js`.
 
 ### Silhouettes et gestes
 
-Le Vieux-Port et la finale utilisent les mêmes personnages. Au Vieux-Port, environ 230 personnes remplissent les tribunes, et quelques-unes se tiennent au fond et près des parasols. Dans les tribunes, les tontons en sabots et en marinière se mêlent au reste du public. La distribution reste stable quand la caméra change ou qu’un joueur se reconnecte.
+Seule la vue de secours sans WebGL utilise ces personnages. Dans les tribunes, les tontons en sabots et en marinière se mêlent au reste du public. La distribution reste stable quand la caméra change ou qu’un joueur se reconnecte.
 
 - Les tailles, les carrures et les tenues varient. Deux voisins proches ont des visages différents. La majorité des spectateurs gardent les mains libres. Certains tiennent une bière, une bouteille d’eau ou un sandwich.
 - Au repos, ils respirent, se penchent, discutent, boivent ou mangent. Pendant le lancer, les regards suivent la boule et les bustes se penchent vers la piste. Un carreau déclenche des applaudissements, des bras levés et des verres levés. Un point suscite une réaction plus discrète. Un raté fait baisser la tête ou porter la main à la tempe.
@@ -130,8 +132,7 @@ Le Vieux-Port et la finale utilisent les mêmes personnages. Au Vieux-Port, envi
 
 ### Rendu
 
-- `lib/port.js` et `lib/arena.js` indiquent les places en mètres, leur orientation en radians, la hauteur du banc et le rang. `lib/supporters.js` distribue les personnages et calcule les gestes. La vue de secours sans WebGL reprend les portraits et les gestes des premiers rangs sur le terrain simplifié.
-- `lib/wardrobe.js` définit les volumes du corps, des vêtements et des accessoires. `lib/crowd.js` articule les bras et regroupe les pièces identiques pour les dessiner ensemble. Il ignore les personnages hors champ et simplifie les doigts, semelles et plis des rangs éloignés.
+- Les fichiers des décors (`lib/port.js`, `lib/candou.js`, `lib/ciotat.js`) indiquent les places en mètres, leur orientation en radians, la hauteur du banc et le rang. `lib/supporters.js` distribue les personnages et calcule les gestes. La vue de secours sans WebGL reprend les portraits et les gestes des premiers rangs sur le terrain simplifié.
 - `public/visages.webp` contient seize portraits vus sous cinq angles. Ils proviennent des deux planches du jeu (`public/finale/assis.webp` et `public/finale/ovation.webp`) rendues à partir de modèles [MakeHuman](https://static.makehumancommunity.org/oldsite/faq/what_changed_regarding_the_license_in_2020.html) sous licence CC0. Les visages sont orientés en fonction de la caméra et du regard. Ne pas ajouter de modèle sans vérifier sa licence.
 
 ## Caméras
@@ -149,7 +150,7 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Quand on
 | Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact, qui se relève pour suivre la boule chassée |
 | Fin de mène | Vue plongeante sur les boules, au-dessus du bandeau |
 
-- **Le décor doit se voir pendant la partie, pas seulement au plan large** (Julian, 24 décembre 2026). Les vues qui suivent un lancer visent donc plus haut que les boules, avec un angle de 58° : gros plan à 1,80 m du sol (1,60 m sur ordinateur) sur les terrains filmés façon télé (`televised`, `lib/maps.mjs`), caméra à 1,45 m et 2,85 m derrière le cochonnet au Candou (`followView`). Les boules restent dans la moitié basse, au-dessus du message.
+- **Le décor doit se voir pendant la partie, pas seulement au plan large** (Julian, 24 décembre 2026). Les vues qui suivent un lancer visent donc plus haut que les boules, avec un angle de 58° : gros plan à 1,80 m du sol (1,60 m sur ordinateur) sur les terrains filmés façon télé (`televised`, `lib/maps.mjs`), caméra à 1,45 m et 2,85 m derrière le cochonnet au parc du Candou et à La Ciotat (`followView`). Les boules restent dans la moitié basse, au-dessus du message.
 - Sur le même écran, la vue du dessus ne sert que pour les ordis : entre personnes, la vue reste celle du rond.
 - La vue du dessus est la seule qui glisse : elle s'ouvre et se resserre avec la boule. Y entrer ou en sortir est une coupe franche.
 - Quand un autre ouvre la mène, le plan large laisse place à la vue du dessus, sans le plan du rond.
@@ -186,7 +187,7 @@ Le commentateur et les boules passent avant tout (Julian, 24 décembre 2026). Le
 
 **L'enjeu** va de 0 à 1 (`stakes`, dans `lib/stakes.mjs`). Il suit le score de l'équipe en tête, et compte environ deux fois plus quand les deux équipes sont à égalité : 0 à 0-0, 0,5 à 6-6 en 13, 0,45 à 12-3, 1 à 12-12. Le tir de précision et le défi du jour restent à 0,3. Les gestes le suivent aussi : à 0-0 environ une personne sur huit réagit, tout le public à partir de 0,88.
 
-Dans le menu, **Couper le public et l'ambiance** les coupe pour la partie en cours, sans toucher aux boules ni au commentateur. Une fin de mène et une victoire prennent alors les petits airs du parc du Candou.
+Dans le menu, **Couper le public et l'ambiance** les coupe pour la partie en cours, sans toucher aux boules ni au commentateur. Une fin de mène et une victoire prennent alors les petits airs des terrains calmes.
 
 La réaction à chaque coup est dans `moodFor` (`lib/calls.mjs`).
 
