@@ -4,17 +4,17 @@ import { audioOn, cancelPendingLine, quiet, speak } from "../lib/sound.mjs";
 
 // A fake audio clock and a delayed response, without playing any sound.
 test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant", async (t) => {
-  const starts = [], stops = [], waiting = new Map();
+  const starts = [], froms = [], stops = [], waiting = new Map();
   let hide;
   const gain = () => ({ setTargetAtTime() {}, cancelScheduledValues() {} });
   const node = () => ({
     connect: (dest) => dest,
     gain: gain(),
     playbackRate: {},
-    start: (at) => starts.push(at),
+    start: (at, from) => { starts.push(at); froms.push(from); },
     stop: (at) => stops.push(at),
   });
-  let clock = 10;
+  let clock = 10, output = 0;
   class Context {
     get currentTime() { return clock; }
     state = "running";
@@ -26,7 +26,12 @@ test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant",
       ...node(), threshold: {}, knee: {}, ratio: {}, attack: {}, release: {},
     });
     createBuffer = () => ({ getChannelData: () => [] });
-    decodeAudioData = async () => ({ duration: 1 });
+    get outputLatency() { return output; }
+    baseLatency = 0;
+    // 100 ms of silence, then a voice.
+    decodeAudioData = async () => ({
+      duration: 1.1, sampleRate: 1000, getChannelData: () => Array.from({ length: 1100 }, (_, i) => (i < 100 ? 0 : 0.5)),
+    });
   }
   globalThis.window = { AudioContext: Context };
   globalThis.document = { hidden: false, addEventListener: (_, fn) => (hide = fn) };
@@ -59,6 +64,8 @@ test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant",
   // Une réplique attend sa seconde. Doser avant elle l'annule.
   await speak([say("frappe", 2)]);
   assert.deepEqual(starts, [clock + 2]);
+  // Le silence en tête du fichier est sauté, à 10 ms près.
+  assert.ok(Math.abs(froms[0] - 0.09) < 1e-9);
   cancelPendingLine();
   assert.deepEqual(stops, [undefined]);
   // Une phrase commencée se finit. Celle du lancer suivant prend son tour, sans la couper.
@@ -92,4 +99,10 @@ test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant",
   assert.deepEqual(stops, [undefined]);
   quiet();
   assert.deepEqual(stops, [undefined, clock + 0.15]);
+  // Le calcul du lancer et le retard du haut-parleur sont rattrapés.
+  starts.length = 0;
+  clock = 40;
+  output = 0.1;
+  await speak([say("frappe", 1)], false, 0.2);
+  assert.ok(Math.abs(starts[0] - 40.7) < 1e-9, `${starts}`);
 });
