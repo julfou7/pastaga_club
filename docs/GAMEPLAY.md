@@ -747,7 +747,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - **En tête-à-tête, pas de nom d'équipe** : les prénoms le remplacent partout (score, bandeaux, annonces, astuces, résultat) et l'étiquette disparaît. Si les deux joueurs ont le même prénom, une étiquette « Toi » reste. Dans le salon, les places s'appellent « En bleu » et « En orange ». Le tir de précision et le défi du jour gardent leur propre affichage.
 - **Sur téléphone, tout est dans le tableau de score**, en haut à gauche, sur les deux terrains. Il n'y a ni bandeau du tour ni bandeau de qui a le point.
   - **Le tour** : une flèche jaune marque le côté qui joue, l'autre est assombri. En ligne, les secondes restantes sont à côté du nom, en rouge sous 11 s.
-  - **Le point** : du côté qui l'a, un « **+n** » en pointillés, juste à gauche du score, dit ce que la mène rapporterait si elle s'arrêtait là. Il n'est pas encore gagné. Le toucher ouvre [les mesures](#voir-qui-a-le-point). Il se cache pendant un lancer et ne dit pas la distance.
+  - **Le point** : du côté qui l'a, un « **+n** » en pointillés, juste à droite du score, à l'opposé des boules restantes, dit ce que la mène rapporterait si elle s'arrêtait là. Il n'est pas encore gagné. Le toucher ouvre [les mesures](#voir-qui-a-le-point). Il se cache pendant un lancer et ne dit pas la distance.
   - **En équipe**, une deuxième ligne montre le prénom de celui qui joue, et pour l'autre équipe ceux de ses joueurs. Toucher ce prénom affiche l'ordre de jeu, les rôles et le poids des boules. En ligne, toucher le nom de l'équipe montre qui est connecté. L'étiquette est « Toi ».
   - Sous les deux lignes : « Premier à 13 » ou « Premier à 7 », et la mène.
   - Le tir de précision et le défi du jour gardent leur affichage. L'ordinateur garde ses bandeaux, car il a la place.
@@ -938,3 +938,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Sur téléphone, le tour, le temps et le « +n » passent dans le tableau de score, sans la distance, et Stats et Loupe rejoignent le menu en haut. « Premier à 7 » remplace « Finale en 7 » (#228). |
 | 2026-12-24 | Pendant le tour d'un autre, le jeu se voit du dessus sur les deux maps : écart de chaque boule, cercles à 50 cm et 1 m, trace du lancer. Remplace le contrechamp de la finale et la vue du rond du Vieux-Port (#223). |
 | 2026-12-24 | Les deux terrains ne se jouent plus pareil : le Vieux-Port est bosselé et plein de cailloux, La finale est plate, propre et un peu plus rapide. L'aspect du sol suit (#240). |
+| 2026-12-24 | Sur téléphone, le « +n » provisoire passe à droite du score : à côté des boules restantes, il se lisait comme des boules en plus (#236). |
