@@ -5,6 +5,7 @@ import { landing, reread, restOf, simulate, sweetSpot, dist, tuning } from "../l
 import { feelOf, soilOf, stonesOf } from "../lib/ground.mjs";
 import { maps } from "../lib/maps.mjs";
 import { startDefi } from "../lib/defi.mjs";
+import { startTir } from "../lib/tir.mjs";
 
 const origin = { x: 0, z: 1.05 };
 // No wave, no stone, no gravel: only what is being tested.
@@ -31,15 +32,30 @@ function match(map, level) {
   return g;
 }
 
-test("Les deux terrains actuels et le défi du jour gardent le sol de référence", () => {
-  for (const id of ["port", "finale"]) {
-    assert.equal(maps[id].ground, undefined);
-    assert.equal(soilOf(match(id)).set, undefined);
-  }
+test("Le défi du jour et le tir de précision gardent le sol de référence sur tous les terrains", () => {
   onMap({ speed: 1.5 }, () => {
     assert.equal(soilOf(match("essai")).set.speed, 1.5);
-    assert.equal(soilOf(startDefi("Nine", "essai", 4)).set, undefined);
+    for (const id of Object.keys(maps)) {
+      assert.equal(soilOf(startDefi("Nine", id, 4)).set, undefined);
+      assert.equal(soilOf(startTir("Nine", id)), undefined);
+    }
   });
+});
+
+test("La finale est lisse et rapide, le Vieux-Port plus accidenté, et l’adresse reste ce qui compte", () => {
+  const { z } = landing(1, 0, { x: 0, z: 8 });
+  const played = (id) => {
+    const ends = Array.from({ length: 200 }, (_, i) =>
+      point(0, { seed: 1 + i * 7919, side: i % 2 ? 1 : -1, set: maps[id].ground }, z)).filter(Boolean);
+    const middle = (list) => list.sort((a, b) => a - b)[list.length >> 1],
+      stop = middle(ends.map((p) => p.z));
+    return { stop, off: middle(ends.map((p) => dist(p, { x: 0, z: stop }))) };
+  };
+  const [port, finale] = ["port", "finale"].map(played);
+  assert.ok(finale.stop > port.stop + 0.15 && finale.stop < port.stop + 0.35);
+  assert.ok(port.off > 2 * finale.off);
+  // A perfect gesture still brings the boule close to the jack, even on the bumps.
+  assert.ok(port.off < 0.16, `écart médian ${port.off}`);
 });
 
 test("Sur un sol à 125, une boule roule un quart plus loin, et la jauge n’en dit rien", () => {
@@ -127,5 +143,7 @@ test("Le sol se décrit en quelques mots, sans conseiller un coup", () => {
   const { ground } = tuning;
   assert.equal(feelOf(ground), "Ni lent ni rapide, quelques cailloux");
   assert.equal(feelOf({ ...ground, speed: 1.5, stones: 0 }), "Très rapide, presque sans cailloux");
+  assert.equal(feelOf({ ...ground, ...maps.port.ground }), "Bosselé, plein de cailloux");
+  assert.equal(feelOf({ ...ground, ...maps.finale.ground }), "Rapide, bien plat, peu de cailloux");
   assert.equal(feelOf({ ...ground, speed: 0.85, lean: [-0.04, 0], stones: 400 }), "Lent, penché sur le côté, plein de cailloux");
 });
