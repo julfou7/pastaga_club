@@ -6,7 +6,7 @@ import { audioOn, cancelPendingLine, quiet, speak } from "../lib/sound.mjs";
 test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant", async (t) => {
   const starts = [], stops = [], waiting = new Map();
   let hide;
-  const gain = () => ({ setTargetAtTime() {} });
+  const gain = () => ({ setTargetAtTime() {}, cancelScheduledValues() {} });
   const node = () => ({
     connect: (dest) => dest,
     gain: gain(),
