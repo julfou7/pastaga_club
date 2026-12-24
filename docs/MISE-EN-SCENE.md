@@ -94,7 +94,7 @@ Le parc de Carmaux un jour de grand concours, l'après-midi, d'après des photos
 
 ### Les personnes du parc du Candou
 
-Le parc du Candou a son propre public, fabriqué dans Blender comme son décor. Les deux autres terrains gardent les silhouettes décrites plus bas, en attendant de passer au même système ([#251](https://github.com/devo-gangz/pastaga-club/issues/251)).
+Le parc du Candou a son propre public, fabriqué dans Blender comme son décor. Les autres terrains gardent les silhouettes décrites plus bas, en attendant de passer au même système ([#251](https://github.com/devo-gangz/pastaga-club/issues/251)).
 
 - **Une base homme et une base femme**, de [MakeHuman](https://static.makehumancommunity.org/about/license.html) (CC0, usage commercial permis). Une personne est une recette de quelques lignes dans `art/public/gens.py` : âge, corpulence, taille, visage, peau, cheveux, barbe, chapeau, lunettes, tenue, couleurs, objet et attitude. Mode d'emploi : `art/public/README.md`.
 - **Ce sont des personnes inventées.** Ne reproduis jamais un visage pris sur une photo.
