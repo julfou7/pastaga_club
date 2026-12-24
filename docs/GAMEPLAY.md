@@ -64,7 +64,7 @@ Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-
 - **Le geste, à la souris ou au doigt** : comme un lance-pierre. On appuie n'importe où sur le terrain, on tire en arrière, vers le bas de l'écran, et on lâche. **Plus on tire, plus le cochonnet part loin**, et il part à l'opposé du geste, tel qu'on le voit à l'écran. Un seul geste suffit, sans bouton.
   - La distance va de 5 à 12 m et grandit régulièrement avec la longueur du geste : 5 m quand on a tiré de 5 % de la hauteur de l'écran, 12 m à 24 % et au-delà. Le geste tient donc sous le rond, sur téléphone comme sur ordinateur.
   - Pendant le geste, on voit l'élastique, la direction, l'endroit où le cochonnet va s'arrêter et sa distance, en vert entre 6 et 10 m, en rouge sinon. Deux traits au sol marquent 6 et 10 m. Le vert ne regarde que la distance : il ne prévient ni d'une sortie, ni d'un cochonnet trop près de la ligne du fond.
-  - L'annonce d'un jet raté s'efface dès que le joueur suivant commence son geste.
+  - L'annonce d'un jet raté reste 3 s au plus et s'efface dès que le joueur suivant commence son geste.
   - **Annuler** : revenir à moins de 5 % sous le point de départ et lâcher, ou Échap. Tirer vers le haut ou seulement sur le côté ne lance rien. Annuler ne compte pas comme un essai.
 - **Au clavier** : les flèches choisissent la direction. On maintient la barre d'espace, le cochonnet file de 5 à 12 m en 1,5 s, puis revient, sans fin, et on relâche à la bonne distance. On peut aussi appuyer une fois pour partir et une fois pour arrêter. Il accélère avec la distance : un long est plus dur à arrêter. Échap annule.
 - La direction reste dans le terrain, à 8,25 m devant le rond.
@@ -142,11 +142,12 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 
 - Une fois toutes les boules jouées, chaque boule mieux placée que la meilleure boule adverse vaut 1 point. L'écart se mesure entre les bords de la boule et du cochonnet.
 - Si les meilleures boules des deux équipes sont à égalité, la mène est nulle.
+- **Suspens** : le score affiché, celui du panneau de la finale, le résultat de la mène, le nom du coup, la voix et la réaction du public attendent l'arrêt de toutes les boules, plus 0,75 s. En ligne aussi, où chaque joueur voit d'abord le lancer jusqu'au bout. Deux choses suivent les boules en direct, car elles se voient déjà sur le terrain : l'étiquette « Le point » et le claquement d'un [carreau](#bruits-et-aspect-des-boules).
 - **But nul** : la mène s'arrête si le cochonnet sort ou se retrouve à moins de 3 m du rond. Si une seule équipe a encore des boules, elle marque 1 point par boule restante. Sinon, la mène est nulle.
 
 ## Beaux coups
 
-Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène est finie, le nom s'affiche dans le panneau du résultat. Un coup ordinaire ne déclenche rien. L'annonce ne change ni les points ni le tour. L'annonce reste 4,6 s à l'écran, sans couvrir les bandeaux. Un seul nom par lancer, le premier qui convient dans l'ordre du tableau.
+Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène est finie, le nom s'affiche dans le panneau du résultat. Un coup ordinaire ne déclenche rien. L'annonce ne change ni les points ni le tour, et n'empêche pas de jouer. Elle reste **1,8 s** à l'écran, 3 s pour un cochonnet raté, à la place du bandeau du tour : elle ne couvre ni le terrain, ni la visée. Elle s'efface dès que le joueur déplace sa visée ou commence son geste. Un seul nom par lancer, le premier qui convient dans l'ordre du tableau.
 
 | Coup | Condition |
 | --- | --- |
@@ -191,7 +192,7 @@ Une épreuve à jouer seul, depuis l'accueil, d'après le [règlement FIPJP 2025
 - **Atelier 3** : si la cible et un obstacle sortent tous les deux, 0.
 - Une boule est sortie du cercle quand son point d'appui passe la ligne, comme pour les limites du terrain.
 - **Le vert** montre ce qui rapporte au moins 1 point sur cet atelier, en visant la cible. Viser la cible sur le côté le rétrécit, comme en partie. Entre deux boules, il est donc très étroit.
-- Les points et leur raison s'affichent après chaque tir, puis le tir suivant arrive seul au bout de 3,4 s, ou tout de suite avec le bouton ou la barre d'espace. Toucher le nom de l'atelier ouvre la feuille de marque.
+- Les points et leur raison s'affichent après chaque tir, puis le tir suivant arrive seul au bout de 2,4 s, ou tout de suite avec le bouton ou la barre d'espace. Toucher le nom de l'atelier ouvre la feuille de marque.
 - Le **record** est gardé sur l'appareil, et suit le joueur s'il a connecté son compte Google. Une série quittée en route ne compte pas.
 - La cible a un anneau jaune, la boule tirée un anneau bleu, les obstacles aucun.
 - Écarts avec le règlement : pas de limite de temps, et les boules obstacles sont celles du Tireur, sombres comme demandé mais de 75 mm au lieu de 74.
@@ -703,7 +704,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - Des astuces courtes expliquent, pendant la partie, ce qui est évident quand on connaît la pétanque : à quoi sert le cochonnet, qui a le point, pourquoi la même équipe rejoue, ce que veulent dire pointer et tirer, comment se comptent les points.
 - **Au choix de chacun.** La case « Astuces pour débutants » est sous les équipes avant la partie, et le menu permet de les couper ou de les remettre en jouant. Elles sont activées par défaut. Le choix reste dans le navigateur : en ligne, chaque joueur a le sien et les autres ne le voient pas.
 - Une astuce au plus par tour, et chacune une seule fois par partie, revanche comprise. Les couper puis les remettre les fait toutes revenir.
-- Un cochonnet raté, puis un cochonnet à poser, ont chacun leur astuce. Sur téléphone, les astuces passent en bas pendant le lancer du cochonnet, pour laisser voir la zone de 6 à 10 m.
+- Un cochonnet raté, puis un cochonnet à poser, ont chacun leur astuce. Sur téléphone debout, toutes les astuces et la consigne du défi du jour sont en bas, juste au-dessus des commandes : elles laissent voir le cochonnet et les boules, et la zone de 6 à 10 m pendant le lancer du cochonnet.
 - Elles attendent le tour d'une personne : les ordis jouent trop vite pour laisser le temps de lire. Pointer et tirer ne sont expliqués qu'à la personne qui joue.
 - L'astuce s'efface pendant la jauge, pendant l'annonce d'un beau coup et avec la loupe. Une croix la ferme. Elle ne couvre ni le guide, ni l'anneau, ni les boutons.
 - À la fin de chaque mène, une phrase explique le nombre de points marqués.
@@ -829,4 +830,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | « Mon profil » rassemble pseudo, niveau, stats, boules, rond et compte. Créer ou rejoindre une partie ne les demande plus (#182). |
 | 2026-12-24 | Au point, on vise l'endroit où la boule tombe, plusieurs mètres avant le but, et on juge soi-même la roulade. « Pointer » devient une vraie demi-portée. Zone de chute floue, plus d'anneau d'arrivée ni de distance chiffrée (#187). |
 | 2026-12-24 | Le cochonnet se lance d'un seul geste, à la souris ou au doigt : on tire en arrière et on lâche. L'ancien geste reste au clavier (#190). |
+| 2026-12-24 | Les annonces des beaux coups durent 1,8 s au lieu de 4,6 s, à la place du bandeau du tour, et s'effacent quand on vise. Le score attend l'arrêt des boules. Sur téléphone, les astuces descendent au-dessus des commandes. Au tir de précision, le tir suivant arrive au bout de 2,4 s (#193). |
 | 2026-12-24 | L'aiguille de la portée passe de 1,13 à 0,9 s par traversée : la portée n'est plus le meilleur choix partout, « Pointer » redevient utile quand le passage est libre (#197). |
