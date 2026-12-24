@@ -1,0 +1,313 @@
+/* « Comment jouer ». Texts: lib/howto.mjs. The base styles are in globals.css. */
+.panel.howto {
+  display: flex;
+  flex-direction: column;
+  height: min(100%, 780px);
+  overflow: hidden;
+  padding-bottom: clamp(18px, 3vh, 28px);
+}
+.panel.howto h2 {
+  margin-bottom: 14px;
+}
+.chapters {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  flex: none;
+  border: 2px solid;
+  border-radius: 14px;
+  background: var(--ink);
+  gap: 1.5px;
+  overflow: hidden;
+}
+.chapters button {
+  min-height: 44px;
+  background: #fffdf6;
+  font: 1.02rem/1.1 var(--display);
+}
+.chapters button[aria-selected="true"] {
+  background: #ffda46;
+  box-shadow: inset 0 -3px #ffb820;
+}
+.howto .chapters button:is(:hover, :active):not(:disabled) {
+  transform: none;
+}
+.chapters button:focus-visible {
+  outline-offset: -5px;
+}
+.chapter {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 18px 6px 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.chapter b {
+  font-weight: 1000;
+}
+.chapter .lead {
+  font: 1.35rem/1.2 var(--display);
+  text-align: center;
+  text-wrap: balance;
+}
+.panel .chapter h3 {
+  font-size: 1.3rem;
+  margin: 22px 0 10px;
+}
+.drawing {
+  margin: 14px auto 0;
+  max-width: 440px;
+}
+.drawing > svg {
+  display: block;
+  width: 100%;
+  border: 2px solid;
+  border-radius: 14px;
+  background: #ecd3a0;
+}
+.steps {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 10px;
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--w);
+  font: 1rem var(--display);
+}
+.steps span {
+  padding-top: 4px;
+}
+.chapter .aside {
+  margin-top: 14px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: #fbe3ae;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.cards.n4 {
+  grid-template-columns: 1fr 1fr;
+}
+.cards > div {
+  padding: 11px 13px;
+  border: 2px solid;
+  border-radius: 14px;
+  background: #fffdf6;
+}
+.cards svg {
+  display: block;
+  width: 100%;
+  margin-bottom: 6px;
+}
+.cards b {
+  font: 1.12rem var(--display);
+}
+.cards p {
+  font-size: 0.95rem;
+}
+.terms {
+  margin: 14px 0 0;
+}
+.terms div {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 2px 16px;
+  padding: 9px 0;
+  border-bottom: 1.5px solid #e0c48c;
+}
+.terms div:last-child {
+  border-bottom: 0;
+}
+.terms dt {
+  font: 1.08rem/1.25 var(--display);
+}
+.terms dd {
+  margin: 0;
+}
+.howto > .btn {
+  flex: none;
+  margin-top: 12px;
+}
+.howto .chapter .note {
+  margin: 12px auto 0;
+}
+/* Drawings */
+.howto svg .t0,
+.howto svg .t1,
+.howto svg .but {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.howto svg .t0 {
+  fill: #1283e9;
+}
+.howto svg .t1 {
+  fill: #ef572b;
+}
+.howto svg .but {
+  fill: #d6202f;
+}
+.howto svg path,
+.howto svg .reach,
+.howto svg .ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.howto svg .path,
+.howto svg .gap {
+  stroke-dasharray: 2 7;
+}
+.howto svg .soil {
+  stroke: #b98f4b;
+  stroke-width: 4;
+}
+.howto svg .reach {
+  fill: #ffffff70;
+  stroke-dasharray: 7 6;
+}
+.howto svg .ring {
+  stroke: #fffdf6;
+  stroke-width: 4;
+}
+.howto svg text {
+  fill: #fff;
+  font: 13px var(--display);
+  text-anchor: middle;
+}
+.howto svg .word {
+  fill: var(--ink);
+}
+.demo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding: 12px 14px 16px;
+  border: 2px solid;
+  border-radius: 14px;
+  background: #fffdf6;
+}
+.demo span {
+  font: 1rem var(--display);
+}
+.track {
+  position: relative;
+  height: 20px;
+  margin-top: 6px;
+  border: 2px solid;
+  border-radius: 10px;
+  background: #f3dcae;
+  container-type: inline-size;
+}
+.track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.track .green {
+  left: 42%;
+  width: 16%;
+  background: #35b34a;
+}
+.track .pin {
+  left: calc(50% - 2px);
+  top: -5px;
+  bottom: -5px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The needle sweeps, then stops in the green: the line first, the force next. */
+  .track .pin {
+    animation: howto-line 6s infinite linear;
+  }
+  .track.g1 .pin {
+    animation-name: howto-force;
+  }
+}
+@keyframes howto-line {
+  0% { transform: translateX(-49cqw); }
+  18% { transform: translateX(49cqw); }
+  27%, 96% { transform: none; }
+  100% { transform: translateX(-49cqw); }
+}
+@keyframes howto-force {
+  0%, 38% { transform: translateX(-49cqw); }
+  56% { transform: translateX(49cqw); }
+  65%, 96% { transform: none; }
+  100% { transform: translateX(-49cqw); }
+}
+/* On the home screen of a phone, the button of the header has no room for its name. */
+.menu .howtolink {
+  display: none;
+}
+@media (max-aspect-ratio: 4/5) and (max-width: 680px) {
+  .menu .howtolink {
+    display: block;
+    justify-self: center;
+    padding: 4px 16px;
+    min-height: 36px;
+    border-radius: 18px;
+    background: #071c43c9;
+    color: #fff6dd;
+    font: 1.1rem var(--display);
+  }
+}
+@media (max-width: 680px) {
+  .chapters {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .chapters button {
+    min-height: 42px;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  .cards.n4 {
+    gap: 8px;
+  }
+  .cards.n4 > div {
+    padding: 9px;
+  }
+  .cards.n4 p {
+    font-size: 0.88rem;
+    line-height: 1.3;
+  }
+  .terms div {
+    grid-template-columns: 1fr;
+  }
+}
+/* A phone on its side: everything scrolls together. */
+@media (max-height: 530px) {
+  .panel.howto {
+    display: block;
+    overflow: auto;
+  }
+  .chapter {
+    overflow: visible;
+  }
+}

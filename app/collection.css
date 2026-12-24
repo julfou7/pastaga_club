@@ -1,0 +1,370 @@
+/* Level of the player, boules to unlock and what a game brings. */
+.boule {
+  display: block;
+  width: 52px;
+  height: auto;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.xpbar {
+  display: block;
+  height: 9px;
+  border-radius: 9px;
+  background: #071c4326;
+  overflow: hidden;
+}
+.xpbar i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: linear-gradient(#ffd93a, #f5a800);
+  animation: grow 0.9s 0.25s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+@keyframes grow {
+  from {
+    width: var(--from);
+  }
+}
+.playerchip {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 50px;
+  padding: 3px 16px 3px 4px;
+  text-align: left;
+  color: var(--ink);
+  background: var(--w);
+  border: var(--line);
+  border-radius: 100px;
+  box-shadow:
+    0 4px 0 var(--ink),
+    inset 0 2px #fff9,
+    inset 0 -3px #e6bd78a3;
+}
+.playerchip .boule {
+  width: 38px;
+}
+.playerchip > span {
+  display: grid;
+  gap: 2px;
+  min-width: 74px;
+  max-width: 190px;
+}
+.playerchip b {
+  font: 1rem/1.1 var(--display);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.playerchip small {
+  font: 900 0.72rem/1 var(--font);
+}
+.playerchip .xpbar {
+  height: 6px;
+}
+.seriespick {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.seriespick button {
+  padding: 4px;
+  border-radius: 50%;
+  border: 2.5px solid transparent;
+}
+.seriespick .boule {
+  width: 40px;
+}
+.seriespick .on {
+  border-color: var(--ink);
+  background: #ffda46;
+}
+.collection {
+  display: grid;
+  gap: 16px;
+}
+.rank {
+  display: grid;
+  gap: 7px;
+}
+.rank > b {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: 1.35rem/1.1 var(--display);
+}
+.rank em {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffda46;
+  border: 2.5px solid var(--ink);
+  font: 1.1rem/1 var(--display);
+}
+.rank .xpbar {
+  height: 12px;
+}
+.rank small {
+  font: 800 0.88rem/1.3 var(--font);
+}
+.stand {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding: 16px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 27% 42%, #35528a, #0d2350 72%);
+  color: #fff6dd;
+}
+.showcase {
+  position: relative;
+  width: min(100%, 270px);
+  aspect-ratio: 1;
+  margin: auto;
+}
+.showcase > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.showcase .boule {
+  inset: 4.5%;
+  width: 91%;
+  height: 91%;
+}
+.showcase canvas {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.showcase canvas:active {
+  cursor: grabbing;
+}
+.card {
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+  min-height: 218px;
+  align-content: center;
+}
+.card h3 {
+  font: 1.45rem/1.1 var(--display);
+}
+.card p {
+  font: 800 0.98rem/1.35 var(--font);
+}
+.card .joke {
+  opacity: 0.86;
+  font-weight: 650;
+}
+.card small {
+  font: 750 0.84rem/1.3 var(--font);
+}
+.card .btn {
+  margin-top: 6px;
+  min-height: 48px;
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+.maker {
+  height: 40px;
+  fill: #ffef12;
+}
+.maker.old {
+  height: 44px;
+}
+.card .locked {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+  padding: 9px 13px;
+  border-radius: 12px;
+  background: #ffffff1f;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.shelf button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 6px;
+  border-radius: 15px;
+  border: 2.5px solid transparent;
+}
+.shelf .on {
+  border-color: var(--ink);
+  background: #fffaf1;
+}
+.shelf .boule {
+  width: 100%;
+  max-width: 72px;
+}
+.shelf .shut .boule {
+  filter: grayscale(0.15) brightness(0.68);
+}
+.shelf small {
+  position: absolute;
+  bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: #fff6dd;
+  font: 900 0.68rem/1.2 var(--font);
+  white-space: nowrap;
+}
+.shelf .worn {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  padding: 3px;
+  stroke-width: 4;
+  border-radius: 50%;
+  background: #ffda46;
+  border: 2px solid var(--ink);
+}
+.collection details {
+  font: 750 0.95rem/1.45 var(--font);
+}
+.collection summary {
+  cursor: pointer;
+  font: 1.08rem var(--display);
+  padding: 4px 0;
+}
+.collection ol {
+  list-style: none;
+  margin: 10px 0;
+  padding: 0;
+  columns: 2;
+  column-gap: 24px;
+}
+.collection li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 6px;
+  border-radius: 7px;
+  break-inside: avoid;
+}
+.collection .here {
+  background: #ffda46;
+}
+.gain {
+  display: grid;
+  gap: 9px;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: #ffffffa8;
+  text-align: left;
+}
+.gain.up {
+  background: #ffe88a;
+}
+.panel.small .newlevel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: 1.15rem/1.2 var(--display);
+}
+.newlevel b {
+  font-weight: inherit;
+}
+.gainline {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.gainline > b {
+  font: 1.6rem/1 var(--display);
+}
+.gainline > span {
+  flex: 1;
+  display: grid;
+  gap: 5px;
+}
+.gain small {
+  font: 800 0.8rem/1.3 var(--font);
+}
+.unlocked {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 14px 7px 7px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #fff6dd;
+  text-align: left;
+}
+.unlocked .boule {
+  width: 58px;
+  animation: pop 0.55s 0.9s cubic-bezier(0.12, 1.78, 0.6, 1) backwards;
+}
+.unlocked span {
+  display: grid;
+}
+.unlocked b {
+  font: 1.15rem/1.15 var(--display);
+}
+@keyframes pop {
+  from {
+    transform: scale(0) rotate(-120deg);
+  }
+}
+@media (max-width: 560px) {
+  .stand {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 10px 14px 16px;
+  }
+  .showcase {
+    width: min(56vw, 31vh);
+  }
+  .card {
+    justify-items: center;
+    text-align: center;
+    min-height: 196px;
+    align-content: start;
+  }
+  .maker,
+  .maker.old {
+    height: 32px;
+  }
+  .shelf {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .collection ol {
+    columns: 1;
+  }
+  .playerchip {
+    padding-right: 13px;
+  }
+  .playerchip > span {
+    max-width: 104px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xpbar i,
+  .unlocked .boule {
+    animation: none;
+  }
+}

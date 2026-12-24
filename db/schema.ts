@@ -5,7 +5,9 @@ export const rooms = sqliteTable('rooms', {
   data: text('data').notNull(),
   updated: integer('updated').notNull(),
 }, t => [index('rooms_updated').on(t.updated)]);
-// A nickname held by one device. The device's secret is only kept as a hash.
+// A player. `google` is the number of their Google account, null while the nickname lives on one
+// device only. `secret` and `push` are those of the first device, unused since `devices`: they
+// stay so that the previous version of the game can come back.
 export const players = sqliteTable('players', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   secret: text('secret').notNull().unique(),
@@ -13,7 +15,19 @@ export const players = sqliteTable('players', {
   slug: text('slug').notNull().unique(),
   push: text('push'),
   seen: integer('seen').notNull(),
+  google: text('google').unique(),
+  tir: integer('tir').notNull().default(0), // record of precision shooting
+  defi: integer('defi').notNull().default(0), // latest daily challenge finished, and its points
+  points: integer('points').notNull().default(0),
+  xp: integer('xp').notNull().default(0), // experience, from which the level comes
 });
+// The devices where a player is signed in. A device's secret is only kept as a hash.
+export const devices = sqliteTable('devices', {
+  secret: text('secret').primaryKey(),
+  player: integer('player').notNull(),
+  push: text('push'),
+  seen: integer('seen').notNull(),
+}, t => [index('devices_player').on(t.player)]);
 // One row per request, from the player who asked. state: 0 waiting, 1 accepted, 2 refused.
 export const friends = sqliteTable('friends', {
   asker: integer('asker').notNull(),

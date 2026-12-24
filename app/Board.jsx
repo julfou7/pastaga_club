@@ -63,11 +63,14 @@ import {
   types,
   isShot,
 } from "../lib/physics.mjs";
+import { draw, seenAt } from "../lib/gauge.mjs";
 import { cancelPendingLine, fx, hush, quiet, setPlace, speak } from "../lib/sound.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
 import { calls } from "../lib/calls.mjs";
+import { levels as ranks } from "../lib/collection.mjs";
 import { tipFor, resultTip } from "../lib/tips.mjs";
 import { distances, tirWindow } from "../lib/tir.mjs";
+import { Presence } from "./Presence";
 import { TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
 import { DefiEnd, DefiNote, DefiScore } from "./Defi";
 import { UpdateButton } from "./Update";
@@ -125,6 +128,23 @@ function FinaleScore({ g, mine }) {
         <span>Mène {g.round}</span>
       </div>
     </div>
+  );
+}
+// Online, tells at all times who is really there: the others, opponents first.
+function Attendance({ g, me, away }) {
+  const others = g.players
+    .map((p, i) => ({ p, i }))
+    .filter(({ i }) => i !== me)
+    .sort((a, b) => ((a.i + me) % 2 === 0) - ((b.i + me) % 2 === 0));
+  return (
+    <ul className="attendance" aria-label="Joueurs en ligne">
+      {others.map(({ p, i }) => (
+        <li key={i} className={"t" + (i % 2)}>
+          <b>{p.name}</b>
+          <Presence p={p} away={away?.[i]} />
+        </li>
+      ))}
+    </ul>
   );
 }
 // Banner at the bottom of the screen between two mènes, so that the boules stay in sight.
@@ -241,7 +261,7 @@ function LineupPopup({ g, shoot, close }) {
                   {g.size > 1 ? kits[p.kit].role : formats[1].name}
                   <small>
                     {p.name}
-                    {p.bot ? " · Ordi" : ""} · {kits[p.kit].gram} g
+                    {p.bot ? " · Ordi" : ranks[p.level - 1] ? " · " + ranks[p.level - 1].name : ""} · {kits[p.kit].gram} g
                   </small>
                 </span>
                 <b>
@@ -309,9 +329,6 @@ function ContactIcon({ side, thin }) {
 const contactName = ({ thin }, margin) =>
   thin >= 1 ? "À côté" : !margin ? "Trop fin" : thin < 0.2 ? "Plein fer" : thin < 0.6 ? "Sur le côté" : "Tout fin";
 const ease = ["À sa main", "Se débrouille", "Pas son fort"];
-// Needle position from 0 to 1. `charge.step` is "line" then "force" for a shot, "force" otherwise.
-const needleAt = (charge, now) =>
-  1 - Math.abs(1 - (((now - charge.start) / charge.sweep) % 2));
 export default function Board({
   room,
   busy,
@@ -330,6 +347,8 @@ export default function Board({
   tips,
   toggleTips,
   leave,
+  gain,
+  friends,
 }) {
   const { game: g, me, local } = room,
     // Solo precision shooting. See lib/tir.mjs.
@@ -590,7 +609,7 @@ export default function Board({
     let rid;
     function frame() {
       if (!charge.current) return;
-      const v = needleAt(charge.current, performance.now());
+      const v = draw(charge.current, performance.now());
       if (pin.current) pin.current.style.left = 100 * v + "%";
       if (charge.current.step === "line") court.current?.swing(v * 2 - 1);
       rid = requestAnimationFrame(frame);
@@ -598,11 +617,10 @@ export default function Board({
     frame();
     return () => cancelAnimationFrame(rid);
   }, [charging]);
-  function shoot() {
+  // `time`: when the player made the gesture, which a busy device handles later.
+  function shoot(time) {
     if (!may) return;
-    let pos = charge.current
-      ? needleAt(charge.current, performance.now())
-      : 0.5;
+    const pos = charge.current ? seenAt(charge.current, time) : 0.5;
     // First step: keep the line, then set the force.
     if (charge.current?.step === "line") {
       const line = pos * 2 - 1;
@@ -624,17 +642,17 @@ export default function Board({
       },
     });
   }
-  function press() {
+  function press(time) {
     if (!may) return;
     if (stage === "jack" || charge.current) {
-      shoot();
+      shoot(time);
       return;
     }
     startGauge("line");
     if (g.left[turn] > 1) fx("hand", { k: kit });
   }
-  function release() {
-    if (charge.current && performance.now() - charge.current.start > 235) shoot();
+  function release(time) {
+    if (charge.current && time - charge.current.start > 235) shoot(time);
   }
   function down(e) {
     if (!may || charging) return;
@@ -699,7 +717,7 @@ export default function Board({
       if (!may || document.activeElement?.tagName === "INPUT") return;
       if (e.code === "Space") {
         e.preventDefault();
-        if (!e.repeat) press();
+        if (!e.repeat) press(e.timeStamp);
         return;
       }
       if (charging) return;
@@ -720,7 +738,7 @@ export default function Board({
     function keyUp(e) {
       if (e.code === "Space") {
         e.preventDefault();
-        release();
+        release(e.timeStamp);
       }
     }
     document.addEventListener("keydown", key);
@@ -746,12 +764,12 @@ export default function Board({
         if (e.button !== 0) return;
         e.preventDefault();
         e.currentTarget.setPointerCapture(e.pointerId);
-        press();
+        press(e.timeStamp);
       }}
-      onPointerUp={release}
+      onPointerUp={(e) => release(e.timeStamp)}
       onPointerCancel={releaseGate}
       onClick={(e) => {
-        if (e.detail === 0) press();
+        if (e.detail === 0) press(e.timeStamp);
       }}
     >
       {busy
@@ -769,7 +787,10 @@ export default function Board({
   );
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
-    <div className={"board" + (finale ? " finale" : "")}>
+    <div
+      className={"board" + (finale ? " finale" : "")}
+      style={{ "--others": g.players.length - 1 }}
+    >
       <div ref={back} className="vista"></div>
       <canvas className="scene" ref={cvs} />
       <canvas
@@ -803,6 +824,7 @@ export default function Board({
           </button>
         </div>
       </div>
+      {!local && me >= 0 && <Attendance g={g} me={me} away={room.away} />}
       {!loaded && (
         <div className="loader">
           {rendererError ? (
@@ -924,7 +946,7 @@ export default function Board({
           <span>
             {player.name}{" "}
             {room.away?.[turn]
-              ? "est absent, l’ordi va jouer"
+              ? "n’est plus en ligne, l’ordi va jouer"
               : stage === "jack"
                 ? "lance le cochonnet"
                 : "prépare son coup"}
@@ -1046,11 +1068,13 @@ export default function Board({
       {tirDone && <TirShot g={g} next={() => send({ action: "next" })} />}
       {tir && stage === "won" && (
         <TirEnd g={g} again={() => send({ action: "again" })} exit={() => open("exit")}>
+          {gain}
           {update && <UpdateButton playing />}
         </TirEnd>
       )}
       {stopped && defi && (
-        <DefiEnd g={g} pop={pop} look={() => setPanel("measure")} exit={leave}>
+        <DefiEnd g={g} pop={pop} look={() => setPanel("measure")} exit={leave} friends={friends} open={() => open("friends")}>
+          {gain}
           {update && <UpdateButton playing />}
         </DefiEnd>
       )}
@@ -1114,6 +1138,7 @@ export default function Board({
                 {teams[g.lead]} ouvrent la prochaine mène.
               </p>
             )}
+            {stage === "won" && gain}
             {tips && stage !== "won" && (
               <p className="tipline">{resultTip(g)}</p>
             )}
@@ -1186,7 +1211,7 @@ export default function Board({
                 open("rules");
               }}
             >
-              <BookOpen /> Règles du jeu
+              <BookOpen /> Comment jouer
             </button>
             <button className="link" onClick={toggle}>
               {sound ? <Volume2 /> : <VolumeX />}

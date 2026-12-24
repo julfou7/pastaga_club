@@ -17,7 +17,6 @@ import {
   Copy,
   UserRound,
   Globe2,
-  Trophy,
   Crown,
   ChevronRight,
   Dices,
@@ -27,7 +26,6 @@ import {
   Share2,
   Sun,
   Play,
-  Target,
   LogOut,
   RotateCcw,
   Maximize,
@@ -57,16 +55,21 @@ import {
   fmtM,
 } from "../lib/game.mjs";
 import { kits } from "../lib/physics.mjs";
+import { levels as ranks, series, seriesFor } from "../lib/collection.mjs";
 import { audioOn, fx } from "../lib/sound.mjs";
 import { freshSession, isInstalled } from "../lib/install.mjs";
 import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
 import { FriendInvites, Friends, InviteCard, useFriends } from "./Friends";
+import { RingChoice } from "./Rings";
 import Board from "./Board";
+import { Presence } from "./Presence";
+import HowTo from "./HowTo";
+import { Boule, Collection, Gain, PlayerChip, SeriesPick, useCollection } from "./Collection";
 import { startTir, total } from "../lib/tir.mjs";
 import { TirRules, TirSetup } from "./Tir";
-import { attemptOf, isDone, numberOf, startDefi } from "../lib/defi.mjs";
+import { attemptOf, isDone, numberOf, scoreOf, startDefi } from "../lib/defi.mjs";
 import { DefiRules, DefiSetup } from "./Defi";
 const names = ["Marcel", "Fanette", "Jeannot", "Magali", "Loulou", "Mireille"];
 const titles = ["Pointeur", "Milieu", "Tireur"];
@@ -124,66 +127,54 @@ function Panel({
     </div>
   );
 }
-function Ball({ k = 0 }) {
-  return (
-    <span aria-hidden className={"boule b" + k}>
-      <i />
-      <b>OBUT</b>
-      <em>{kits[k].gram}</em>
-    </span>
-  );
-}
-function KitChoice({ value, onChange, size = 3, holders = {}, children }) {
-  const roles = rolesFor(size);
-  if (roles.length < 2)
-    return (
-      <p className="note kitnote">
-        <b>
-          Boules Obut {kits[roles[0]].model} · {kits[roles[0]].gram} g
-        </b>
-        <br />
-        En tête-à-tête, tu pointes et tu tires. Tout le monde a les mêmes boules.
-      </p>
-    );
+// `boules`: series worn, `xp`: what opens the others, `dress(id)`: picks one.
+function KitChoice({ value, onChange, size = 3, holders = {}, team = 0, boules, xp, dress, children }) {
+  const roles = rolesFor(size),
+    alone = roles.length < 2,
+    kit = alone ? roles[0] : value,
+    { name, finish } = series[boules];
   return (
     <div>
-      <div className="label">Ton rôle et tes boules Obut</div>
-      <div className={"options " + (roles.length > 2 ? "kits" : "")}>
-        {roles.map((i) => [kits[i], i]).map(([k, i]) => (
-          <button
-            key={i}
-            type="button"
-            className={"choice " + (value === i ? "on" : "")}
-            aria-pressed={value === i}
-            onClick={() => onChange(i)}
-          >
-            <Ball k={i} />
-            <strong>{k.role}</strong>
-            <b>{k.gram} g</b>
-            <small>
-              {holders[i] && value !== i ? "Pris : " + holders[i] : `Ø ${k.mm} mm`}
-            </small>
-          </button>
-        ))}
-      </div>
+      <div className="label">{alone ? "Tes boules" : "Ton rôle et tes boules"}</div>
+      {!alone && (
+        <div className={"options " + (roles.length > 2 ? "kits" : "")}>
+          {roles.map((i) => [kits[i], i]).map(([k, i]) => (
+            <button
+              key={i}
+              type="button"
+              className={"choice " + (value === i ? "on" : "")}
+              aria-pressed={value === i}
+              onClick={() => onChange(i)}
+            >
+              <Boule set={boules} kit={i} team={team} />
+              <strong>{k.role}</strong>
+              <b>{k.gram} g</b>
+              <small>
+                {holders[i] && value !== i ? "Pris : " + holders[i] : `Ø ${k.mm} mm`}
+              </small>
+            </button>
+          ))}
+        </div>
+      )}
+      <SeriesPick xp={xp} value={boules} kit={kit} team={team} onChange={dress} />
       <p className="note kitnote">
         <b>
-          Obut {kits[value].model} · {kits[value].finish}
+          {name} · {finish}
         </b>
         <br />
-        {
-          [
-            "Bonne accroche, roule moins loin sur le gravier.",
-            "Une roule régulière pour alterner point et tir.",
-            "Départ plus vif à effort égal, rebond amorti.",
-          ][value]
-        }
+        {alone
+          ? "En tête-à-tête, tu pointes et tu tires. Vos boules ont le même poids et la même taille."
+          : [
+              "Bonne accroche, roule moins loin sur le gravier.",
+              "Une roule régulière pour alterner point et tir.",
+              "Départ plus vif à effort égal, rebond amorti.",
+            ][value]}
       </p>
       {children && <p className="note">{children}</p>}
     </div>
   );
 }
-function MatchOptions({ size, goal, map, onSize, onGoal, onMap }) {
+function MatchOptions({ size, goal, map, onSize, onGoal, onMap, children }) {
   return (
     <div className="match-settings">
       <section className="prep-section">
@@ -222,6 +213,7 @@ function MatchOptions({ size, goal, map, onSize, onGoal, onMap }) {
           </div>
         </div>
       </section>
+      {children}
     </div>
   );
 }
@@ -272,7 +264,7 @@ function MapChoice({ map, change }) {
     </div>
   );
 }
-function Seat({ p, alone, me, host, edit, remove, seat, local }) {
+function Seat({ p, look, alone, me, host, away, edit, remove, seat, local }) {
   return (
     <div className="seat">
       <button
@@ -282,17 +274,20 @@ function Seat({ p, alone, me, host, edit, remove, seat, local }) {
       >
         {p ? (
           <>
-            {!local && <Ball k={p.kit} />}
+            {!local && <Boule {...look} />}
             <span>
-              <b>
-                {p.name}
-                {me ? " (toi)" : ""}
-              </b>
+              <span className="who">
+                <b>
+                  {p.name}
+                  {me ? " (toi)" : ""}
+                </b>
+                {!local && !me && <Presence p={p} away={away} />}
+              </span>
               <small>
                 {p.bot && "Ordi · "}
                 {local
                   ? (alone ? "Polyvalent" : titles[p.kit])
-                  : `${alone ? "" : titles[p.kit] + " · "}${kits[p.kit].gram} g`}
+                  : `${alone ? "" : titles[p.kit] + " · "}${ranks[p.level - 1]?.name ?? kits[p.kit].gram + " g"}`}
               </small>
             </span>
             {host && <Crown size={18} />} {edit && <Pencil size={15} />}
@@ -316,7 +311,7 @@ function Seat({ p, alone, me, host, edit, remove, seat, local }) {
     </div>
   );
 }
-function Teams({ g, local, me, edit, send }) {
+function Teams({ g, local, me, away, edit, send }) {
   return (
     <div className="teams">
       {teams.map((name, t) => (
@@ -331,10 +326,12 @@ function Teams({ g, local, me, edit, send }) {
                 <Seat
                   key={i}
                   p={p}
+                  look={p && { set: seriesFor(g, i, p.kit), kit: p.kit, team: t }}
                   local={local}
                   alone={g.size === 1}
                   host={!local && g.host === i}
                   me={!local && me === i}
+                  away={away?.[i]}
                   edit={local || me === i ? () => edit(i) : null}
                   seat={!p ? () => send({ action: "seat", index: i }) : null}
                   remove={
@@ -351,127 +348,10 @@ function Teams({ g, local, me, edit, send }) {
   );
 }
 // Before a game is chosen, `g` is absent: the rules then describe every format.
-function Instructions({ g, close }) {
+// The credits and the privacy page stay reachable from here.
+function Credits() {
   return (
-    <Panel title="La règle du jeu" kicker="Pastaga Club" close={close} wide>
-      <div className="rules">
-        <div>
-          <h3>
-            <Trophy />
-            La première à {goalOf(g?.goal)}
-          </h3>
-          <p>
-            La partie se joue en 13 points, ou en 7 pour faire court. En
-            tête-à-tête et en doublette, chacun joue 3 boules. En triplette,
-            chacun en joue 2.
-          </p>
-          <h3>
-            <Sun />
-            Qui commence ?
-          </h3>
-          <p>
-            Le tirage au sort désigne une équipe. Elle lance le cochonnet entre
-            6 et 10 m, puis la première boule. On joue depuis le rond de 50 cm.
-            La visée du but est limitée à la zone réglementaire.
-          </p>
-          <h3>
-            <UsersRound />À qui le tour ?
-          </h3>
-          <p>
-            L’équipe qui n’a pas le point rejoue. Si elle est à sec, l’autre
-            finit ses boules. Avant chaque boule, l’équipe se décide.{" "}
-            <b>On pointe</b> : le pointeur joue, puis le milieu et le tireur
-            quand il n’a plus de boules. <b>On tire</b> : c’est l’ordre inverse.
-            Les rôles se choisissent avant la partie et ne changent plus. En
-            tête-à-tête, pas de rôle : tu pointes et tu tires toi-même.
-          </p>
-        </div>
-        <div>
-          <h3>
-            <Target />
-            Le geste
-          </h3>
-          <p>
-            Glisse le doigt ou la souris sur le terrain pour viser.{" "}
-            <b>Pointer</b> laisse rouler, la <b>portée</b> tombe de haut,{" "}
-            un tir <b>au fer</b> vole droit sur une boule, la <b>raspaille</b> y roule
-            au ras du sol. Zoome pour affiner.
-          </p>
-          <p>
-            Chaque lancer se joue en deux temps : cale d’abord la <b>ligne</b>,
-            puis dose la <b>force</b>. À chaque fois, maintiens <b>Lancer</b> et
-            relâche dans le vert, ou tape une fois au départ et une fois au bon
-            moment.
-          </p>
-          <p>
-            Reprendre le point tout près du but est difficile : face à une boule
-            bien placée, pense à tirer. Une boule qui roule a besoin d’un passage
-            libre.
-            Une portée saute par-dessus les boules, mais sa longueur est dure à
-            doser. Lis le terrain avant de choisir.
-          </p>
-          <p>
-            <b>Le sol compte</b> : il penche un peu, et ses cailloux gris ou les
-            trous des boules peuvent dévier la tienne. Il reste le même toute la
-            partie : regarde rouler les boules.
-          </p>
-          <p>
-            Au tir, le vert montre la marge pour chasser la boule : plus elle est
-            loin, plus la ligne doit être précise. Vise-la sur un côté pour
-            l’envoyer de l’autre et t’ouvrir un passage : plus tu la prends fin,
-            plus le vert est étroit.
-          </p>
-          <p>
-            La <b>raspaille</b> pardonne plus sur la force, moins sur la ligne.
-            Une boule devant l’arrête, le sol la dévie et elle ne reste presque
-            jamais sur place. Au fer, tu passes par-dessus et tu peux faire un
-            carreau.
-          </p>
-          <p>
-            <b>Chacun son geste</b> : au tir, le tireur a le vert le plus large
-            et le pointeur le plus étroit. Au point, c’est l’inverse. Le milieu
-            se débrouille partout.
-          </p>
-          <h3>
-            <BookOpen />
-            La mesure
-          </h3>
-          <p>
-            Chaque boule mieux placée que la meilleure adverse vaut un point.
-            L’équipe qui marque ouvre la mène suivante. À égalité, la dernière
-            équipe rejoue, puis on alterne. Si l’égalité tient, la mène est
-            nulle.
-          </p>
-          <p>
-            Une boule est <b>nulle</b> dès que son point d’appui sort du
-            terrain, comme dans le règlement 2027.
-          </p>
-          <p>
-            <b>But nul</b> si le cochonnet sort ou revient à moins de 3 m. Seule
-            l’équipe qui a encore des boules marque, à condition d’être la seule
-            à en avoir. Sinon, mène nulle.
-          </p>
-        </div>
-      </div>
-      <p className="note">
-        Seul ? Le <b>tir de précision</b>, à l’accueil, se joue en 20 tirs sur
-        100 points, avec le geste du tireur. Le <b>défi du jour</b> donne à tous
-        la même situation : trois boules, un seul essai.
-      </p>
-      <p className="note">
-        Les ordis ont trois niveaux, à choisir avant la partie : <b>Apéro</b>{" "}
-        pour débuter, <b>Club</b> et <b>National</b>. Ils visent mieux et
-        choisissent mieux leurs coups, avec les mêmes règles que toi.
-      </p>
-      <p className="note">
-        En ligne, invite un copain par notification : touche <b>Amis</b> à
-        l’accueil, choisis un pseudo et ajoute le sien. Il arrive dans ton salon
-        en touchant la notif.
-      </p>
-      <p className="note">
-        En ligne, après une minute, l’ordi joue le coup. En local, prends le
-        temps de finir ta sieste. Les modèles Obut sont simulés pour le jeu.
-      </p>
+    <>
       {/* Asked by ZapSplat's free licence. */}
       <p className="note">
         Fond sonore de « La finale » : Félix Blume, sur{" "}
@@ -482,10 +362,11 @@ function Instructions({ g, close }) {
         Au micro, Dédé la Mesure : voix de synthèse créée avec{" "}
         <a href="https://elevenlabs.io" target="_blank" rel="noreferrer">ElevenLabs</a>.
       </p>
-      <button className="btn gold" onClick={close}>
-        Ça roule !
-      </button>
-    </Panel>
+      <p className="note">
+        OBTUS est une marque inventée pour le jeu.{" "}
+        <a href="/confidentialite" target="_blank" rel="noreferrer">Confidentialité</a>
+      </p>
+    </>
   );
 }
 async function request(payload) {
@@ -548,12 +429,15 @@ export default function Club() {
     [tips, setTips] = useState(true),
     [full, setFull] = useState(false),
     [canExpand, setCanExpand] = useState(false);
-  const app = useInstall();
+  const app = useInstall(),
+    collection = useCollection();
   const [size, setSize] = useState(2),
     [map, setMap] = useState("port"),
     [goal, setGoal] = useState(goals[0]),
     [level, setLevel] = useState(levelOf()),
     [user, setUser] = useState({ name: "", kit: 0 }),
+    // Throwing ring of this player. None chosen: the one of the map.
+    [rond, setRond] = useState(null),
     [code, setCode] = useState(""),
     [record, setRecord] = useState(0),
     // Attempt at the daily challenge kept on this device, maybe from another day.
@@ -580,7 +464,20 @@ export default function Club() {
     clearTimeout(noticeTimer.current);
     noticeTimer.current = setTimeout(() => noticeSet(""), 3600);
   };
-  const friends = useFriends({ pop, playing: !!live });
+  const best = useRef(0);
+  const friends = useFriends({
+    pop,
+    playing: !!live,
+    record: best,
+    xp: collection.xp,
+    foundXp: collection.found,
+    daily: () => {
+      const game = attemptOf(prefs("defi", null));
+      return game && isDone(game) ? { n: game.defi.n, points: scoreOf(game) } : null;
+    },
+    back: () => setDialog("friends"),
+    found: keepRecord,
+  });
   const open = (d) => {
     setDialog(d);
     if (!d && !room) changeURL(null);
@@ -599,6 +496,7 @@ export default function Club() {
   }
   useEffect(() => {
     setCanExpand(!!document.fullscreenEnabled && !isInstalled(window));
+    collection.load();
     setSound(prefs("audio", true));
     setComments(prefs("comments", true));
     setTips(prefs("tips", true));
@@ -606,7 +504,9 @@ export default function Club() {
     setMap(mapOf(prefs("map", "port")));
     setGoal(goalOf(prefs("goal")));
     setLevel(levelOf(prefs("level")));
-    setRecord(Number(prefs("tir", 0)) || 0);
+    setRond(prefs("rond", null));
+    best.current = Number(prefs("tir", 0)) || 0;
+    setRecord(best.current);
     setDefi(prefs("defi", null));
     const invite = new URL(location.href).searchParams
       .get("salon")
@@ -708,6 +608,16 @@ export default function Club() {
     save("level", id);
     if (local) commit({ ...room, game: { ...g, level: id } });
   }
+  // On one device, the ring goes to the first seat: it then serves every mène.
+  function chooseRing(id) {
+    setRond(id);
+    save("rond", id);
+    if (local)
+      commit({
+        ...room,
+        game: { ...g, players: g.players.map((p, i) => (i ? p : { ...p, rond: id })) },
+      });
+  }
   function localSetup(n) {
     setSize(n);
     const fresh = lobby(n, map, goal, level);
@@ -719,15 +629,39 @@ export default function Club() {
             name: i === 0 && user.name ? user.name : names[i],
             bot: false,
             kit: i === 0 ? user.kit : bot(i).kit,
+            // Everyone around the screen may use the boules of the house. The level is its owner's.
+            boules: collection.set,
+            ...(i === 0 && { level: collection.level }),
           },
     );
+    fresh.players[0].rond = rond ?? undefined;
     assignRoles(fresh);
     commit({ local: true, game: fresh, me: -1, version: 1 });
     setDialog(null);
   }
+  // The record of precision shooting stays on this device, and follows the Google account.
+  function keepRecord(n) {
+    best.current = n;
+    setRecord(n);
+    save("tir", n);
+  }
+  // Puts the boules of the player of this device on the ground, in a game played here.
+  function dressed(game, boules = collection.set) {
+    const [p, ...others] = game.players;
+    return p.bot
+      ? game
+      : { ...game, players: [{ ...p, level: collection.level, boules }, ...others] };
+  }
+  // Boules picked in the collection. A room that has started keeps what everyone came with.
+  function wear(boules) {
+    if (local) commit({ ...room, game: dressed(g, boules) });
+    else if (g?.phase === "lobby")
+      send({ action: "kit", name: g.players[me].name, kit: g.players[me].kit, level: collection.level, boules });
+    pop(series[boules].name + " : c’est noté !");
+  }
   function playTir() {
     const name = user.name.trim() || names[0];
-    commit({ local: true, game: startTir(name, map, record), me: -1, version: 1 });
+    commit({ local: true, game: dressed({ ...startTir(name, map, record), rond }), me: -1, version: 1 });
     setDialog(null);
   }
   // The attempt is kept from the first look at the ground: leaving the game does not give another one.
@@ -738,9 +672,9 @@ export default function Club() {
   function playDefi() {
     // An attempt made in another tab counts too.
     const game =
-      attemptOf(prefs("defi", defi)) ?? startDefi(user.name.trim() || names[0], map);
+      attemptOf(prefs("defi", defi)) ?? { ...startDefi(user.name.trim() || names[0], map), rond };
     keepDefi(game);
-    commit({ local: true, game, me: -1, version: 1, skip: game.last?.id });
+    commit({ local: true, game: dressed(game), me: -1, version: 1, skip: game.last?.id });
     changeURL(null);
     setDialog(null);
   }
@@ -767,7 +701,9 @@ export default function Club() {
         map,
         goal,
         token,
+        rond: prefs("rond", null),
         ...who,
+        ...collection.dress(),
         name: who.name?.trim() || names[Math.floor(Math.random() * 6)],
       });
       commit({ ...data, token, stamp: Date.now() });
@@ -849,12 +785,14 @@ export default function Club() {
           op,
           ["start", "again"].includes(op.action) ? g.host : g.turn,
         );
-        // The record of precision shooting stays on this device.
-        if (game.tir && game.phase === "won" && total(game) > record) {
-          setRecord(total(game));
-          save("tir", total(game));
+        if (game.tir && game.phase === "won" && total(game) > best.current) {
+          keepRecord(total(game));
+          friends.keepRecord();
         }
-        if (game.defi) keepDefi(game);
+        if (game.defi) {
+          keepDefi(game);
+          if (isDone(game) && !isDone(g)) friends.keepDefi({ n: game.defi.n, points: scoreOf(game) });
+        }
         commit({
           ...prev,
           game,
@@ -882,6 +820,13 @@ export default function Club() {
       setBusy(false);
     }
   }
+  // What a finished game brings to the player of this device. On the same screen, the first seat.
+  const seat = local ? 0 : me,
+    over = g && (g.phase === "won" || (g.defi && isDone(g)));
+  useEffect(() => {
+    if (over && seat >= 0 && g.players[seat] && !g.players[seat].bot && collection.count(g, seat))
+      friends.keepRecord();
+  }, [over, g?.id, seat]);
   useEffect(() => {
     if (!room || local) return;
     return follow({
@@ -922,6 +867,9 @@ export default function Club() {
       name: edit.name.trim() || names[edit.i],
       kit: edit.kit,
       bot: !!edit.bot,
+      ...(!edit.bot && { boules: edit.boules ?? collection.set }),
+      ...(!edit.bot && (!local || edit.i === 0) && { level: collection.level }),
+      rond: edit.rond,
     };
     if (local) {
       let game = structuredClone(g);
@@ -934,10 +882,12 @@ export default function Club() {
       commit({ ...room, game });
     } else if (!(await send({ ...p, action: "kit" }))) return;
     if (!p.bot && (!local || edit.i === 0)) {
+      collection.choose(p.boules);
       const u = { name: p.name, kit: g.size > 1 ? p.kit : user.kit };
       setUser(u);
       save("user", u);
     }
+    if (!local && edit.rond) chooseRing(edit.rond);
     setDialog(null);
   }
   async function invite() {
@@ -993,12 +943,16 @@ export default function Club() {
       )}
       {!live && (
         <header className="header">
-          <div className="location">
-            <MapPin size={20} fill="#ffca16" />
-            <span>
-              Vieux-Port<i>, Marseille</i>
-            </span>
-          </div>
+          {room ? (
+            <div className="location">
+              <MapPin size={20} fill="#ffca16" />
+              <span>
+                Vieux-Port<i>, Marseille</i>
+              </span>
+            </div>
+          ) : (
+            <PlayerChip collection={collection} open={() => open("collection")} />
+          )}
           <div className="toolset">
             <button
               className={"round rulebtn " + (friends.news ? "news" : "")}
@@ -1010,11 +964,11 @@ export default function Club() {
             </button>
             <button
               className="round rulebtn"
-              aria-label="Règles du jeu"
+              aria-label="Comment jouer"
               onClick={() => open("rules")}
             >
               <BookOpen />
-              <span>Règles</span>
+              <span>Comment jouer</span>
             </button>
             <button
               className="round"
@@ -1084,6 +1038,9 @@ export default function Club() {
                 Tir de précision
               </button>
             </div>
+            <button className="howtolink" onClick={() => open("rules")}>
+              Comment jouer ?
+            </button>
           </div>
         </main>
       )}
@@ -1127,7 +1084,9 @@ export default function Club() {
                 onSize={localSetup}
                 onGoal={chooseGoal}
                 onMap={chooseMap}
-              />
+              >
+                <RingChoice value={g.players[0].rond} map={g.map} change={chooseRing} />
+              </MatchOptions>
             ) : (
               <div className="share">
                 <div>
@@ -1154,7 +1113,7 @@ export default function Club() {
                   <small>Joueurs et ordis</small>
                 </h3>
               )}
-              <Teams g={g} local={local} me={me} edit={editSeat} send={send} />
+              <Teams g={g} local={local} me={me} away={room.away} edit={editSeat} send={send} />
               {!local && (
                 <p className="note">
                   {slots
@@ -1215,6 +1174,8 @@ export default function Club() {
           tips={tips}
           toggleTips={toggleTips}
           leave={exitRoom}
+          friends={friends}
+          gain={<Gain gain={collection.gainOf(g)} open={() => open("collection")} />}
         />
       )}
       {resume && (
@@ -1246,7 +1207,9 @@ export default function Club() {
                 onSize={setSize}
                 onGoal={chooseGoal}
                 onMap={chooseMap}
-              />
+              >
+                <RingChoice value={rond} map={map} change={chooseRing} />
+              </MatchOptions>
             ) : (
               <label className="label">
                 Code du salon
@@ -1284,10 +1247,14 @@ export default function Club() {
                 }
                 size={dialog === "create" ? size : 3}
                 onChange={(kit) => setUser({ ...user, kit })}
+                boules={collection.set}
+                xp={collection.total}
+                dress={collection.choose}
               >
                 {dialog === "join" &&
                   "Si le rôle est déjà pris dans ton équipe, tu en reçois un libre."}
               </KitChoice>
+              {dialog === "join" && <RingChoice value={rond} map={map} change={chooseRing} />}
               <button className="btn gold" disabled={busy} type="submit">
                 {dialog === "create" ? "Créer le salon" : "Rejoindre la partie"}
               </button>
@@ -1318,10 +1285,21 @@ export default function Club() {
               size={g.size}
               holders={holders}
               onChange={(kit) => setEdit({ ...edit, kit })}
+              team={edit.i % 2}
+              boules={edit.boules ?? collection.set}
+              xp={collection.total}
+              dress={(boules) => setEdit({ ...edit, boules })}
             >
               {holders[edit.kit] &&
                 `${holders[edit.kit]} jouera ${titles[g.players[edit.i].kit].toLowerCase()}.`}
             </KitChoice>
+            {!local && (
+              <RingChoice
+                value={edit.rond}
+                map={g.map}
+                change={(rond) => setEdit({ ...edit, rond })}
+              />
+            )}
             <button className="btn gold" disabled={busy} type="submit">
               <Check />
               Valider
@@ -1356,6 +1334,16 @@ export default function Club() {
           <button className="btn gold" onClick={() => open(null)}>
             Ça roule !
           </button>
+        </Panel>
+      )}
+      {dialog === "collection" && (
+        <Panel title="Mes boules" close={() => open(null)} wide>
+          <Collection
+            collection={collection}
+            name={g?.players[seat]?.name ?? user.name}
+            apply={room ? wear : () => {}}
+            later={live && !local}
+          />
         </Panel>
       )}
       {dialog === "friends" && (
@@ -1403,7 +1391,7 @@ export default function Club() {
       )}
       {dialog === "defi" && (
         <Panel title="Défi du jour" kicker={"N° " + numberOf()} close={() => open(null)} small>
-          <DefiSetup n={numberOf()} saved={attemptOf(defi)} play={playDefi} pop={pop} />
+          <DefiSetup n={numberOf()} saved={attemptOf(defi)} play={playDefi} pop={pop} friends={friends} open={() => open("friends")} />
         </Panel>
       )}
       {dialog === "rules" && g?.defi && (
@@ -1416,7 +1404,13 @@ export default function Club() {
           <TirRules close={() => open(null)} />
         </Panel>
       )}
-      {dialog === "rules" && !g?.tir && !g?.defi && <Instructions g={g} close={() => open(null)} />}
+      {dialog === "rules" && !g?.tir && !g?.defi && (
+        <Panel title="Comment jouer" close={() => open(null)} wide className="howto">
+          <HowTo close={() => open(null)}>
+            <Credits />
+          </HowTo>
+        </Panel>
+      )}
       {dialog === "exit" && (
         <Panel title="Tu files déjà ?" small close={() => open(null)}>
           <p>

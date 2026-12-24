@@ -1040,6 +1040,96 @@
     width: 18px;
   }
 }
+/* Online, who is really there. Never in the way of a gesture on the court. */
+.attendance {
+  position: absolute;
+  z-index: 4;
+  left: max(2.4%, env(safe-area-inset-left));
+  /* Grows upwards, just above the team that has the point. */
+  bottom: calc(60% - 6px);
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.attendance li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 8px;
+  color: var(--ink);
+  background: var(--w);
+  border: 2px solid var(--ink);
+  border-left: 8px solid var(--team);
+  border-radius: 12px;
+}
+.attendance b {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 0.95rem/1.1 var(--display);
+}
+/* On a phone the list stays over the backdrop, and a tip opens under it. */
+@media (max-width: 705px) {
+  .attendance {
+    left: 3%;
+    top: max(166px, calc(env(safe-area-inset-top) + 158px));
+    bottom: auto;
+  }
+  .finale .attendance {
+    top: max(196px, calc(env(safe-area-inset-top) + 184px));
+  }
+}
+@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .attendance {
+    left: max(9px, env(safe-area-inset-left));
+    top: 101px;
+    bottom: auto;
+  }
+  .finale .attendance {
+    top: 131px;
+  }
+}
+@media (max-width: 705px), (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .attendance {
+    gap: 3px;
+  }
+  .attendance li {
+    gap: 6px;
+    height: 24px;
+    padding: 0 8px 0 6px;
+    border-left-width: 6px;
+    border-radius: 9px;
+  }
+  .attendance b {
+    max-width: 100px;
+    font-size: 0.85rem;
+  }
+  .attendance .presence {
+    font-size: 0.75rem;
+  }
+  .attendance .away {
+    padding-block: 0;
+  }
+  .attendance ~ .tip {
+    margin-top: calc(var(--others) * 27px);
+  }
+}
+/* Lying down there is no room under the list, so the tip opens beside it. */
+@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .attendance ~ .tip {
+    left: calc(max(9px, env(safe-area-inset-left)) + 156px);
+    width: 185px;
+    margin-top: 0;
+  }
+  .attendance b {
+    max-width: 76px;
+  }
+}
 /* How the shot meets the boule: a small drawing, then a word. */
 .aimer .contact {
   display: inline-flex;

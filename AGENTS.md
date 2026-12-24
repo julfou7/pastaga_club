@@ -14,13 +14,16 @@ Jeu de pétanque 3D en ligne et sur le même écran. Ce fichier s'adresse à tou
 ## Règles de travail
 
 - **Une fusion sur `main` est une mise en ligne publique.** Passe par une branche et une pull request. Un agent ne fusionne pas et ne pousse pas sur `main` sans l'accord explicite d'une personne de l'équipe.
-- **Un changement de gameplay met à jour `docs/GAMEPLAY.md` dans la même pull request.** Si le code et la spec se contredisent, signale-le au lieu de choisir en silence.
+- **Toute modification du gameplay met à jour `docs/GAMEPLAY.md` dans la même pull request, systématiquement.** Cela vaut pour une règle, une valeur, la difficulté, une commande, les ordis, un mode ou un temps de jeu.
+  - Corrige la section concernée et ajoute une ligne au journal. Sans cela, la pull request n'est pas prête à fusionner.
+  - S'il manque dans la spec un comportement que tu as lu dans le code, ajoute-le. Décris ce que fait le jeu, pas une idée encore en issue.
+  - Si le code et la spec se contredisent, préviens la personne qui t'a confié le travail **avant** de choisir lequel corriger.
 - **Chaque bug ou évolution traité a son issue GitHub.** Un agent la crée de lui-même avant de commencer, sans attendre qu'on le demande :
   - Cherche d'abord une issue existante, ouverte ou fermée, pour éviter un doublon.
   - Décris le problème du point de vue du joueur et le résultat attendu. Mets le label `bug`, `enhancement` ou `documentation`.
   - Écris `Closes #N` dans la pull request : l'issue se ferme à la fusion. Si le travail est déjà fusionné sans issue, crée-la, cite la pull request, puis ferme-la.
   - Une retouche mineure (faute de frappe, lien) n'a pas besoin d'issue.
-- Un changement de règle ou de geste touche aussi l'aide affichée dans le jeu (`Instructions` dans `app/Club.jsx`) et la partie « Jouer » du README.
+- Un changement de règle ou de geste touche aussi l'espace « Comment jouer » du jeu (`lib/howto.mjs`) et la partie « Jouer » du README.
 - L'interface, la documentation et les messages de commit sont en français.
 - Aucun secret, jeton ou identifiant de base dans le dépôt.
 
@@ -59,10 +62,11 @@ npm run deploy -- --dry-run  # après le build, ne contacte pas Cloudflare
 - La netteté du terrain est réglée par `sharpness` dans `lib/court.js`. Si un lancer passe sous 50 images par seconde, le décor se dessine avec moins de points jusqu'à la fin de la partie.
 - Le serveur parle seulement quand le jeu change. Chaque joueur garde un WebSocket ouvert vers son salon ([`lib/live.mjs`](lib/live.mjs)) et reçoit l'état après un coup, une annonce, une arrivée ou une absence. Ses propres actions passent toujours par `POST /api/club`.
 - Un salon a son Durable Object ([`lib/salon.mjs`](lib/salon.mjs)). Il traite un événement à la fois, prévient les joueurs et se réveille par une alarme pour le tour de l'ordi, la fin d'un tour ou une absence. Le reste du temps, il dort. **N'y mets ni `setInterval` ni `setTimeout`** : ils l'empêchent de dormir et consomment l'offre gratuite.
-- Toutes les 10 s, le jeu envoie `ping`. Cloudflare répond `pong` sans réveiller le salon, et l'heure du dernier `ping` sert de preuve de présence.
+- Toutes les 10 s, le jeu envoie `ping`. Cloudflare répond `pong` sans réveiller le salon, et l'heure du dernier `ping` sert de preuve de présence. Le salon ne se réveille pour chercher un joueur silencieux que si au moins deux personnes sont là : au plus toutes les 15 s pendant un tour, une fois par minute hors du jeu.
 - Si le WebSocket est impossible, le jeu interroge le serveur toutes les 2 s en attendant de se reconnecter.
 - Un jeu ouvert compare sa version à `/version.json`, écrit à la compilation ([`scripts/version.mjs`](scripts/version.mjs)). Il regarde au démarrage, au retour sur le jeu et à un changement d'écran, au plus une fois par minute, jamais en boucle. Ce fichier statique est servi par Cloudflare sans réveiller le Worker, donc sans entamer l'offre gratuite.
-- Les pseudos, les amis et les invitations passent par `POST /api/amis` ([`lib/friends.mjs`](lib/friends.mjs)), une requête à l'ouverture du jeu puis une par action, jamais en boucle. L'appareil garde un secret dans `pc-friend`, le serveur seulement son empreinte. **N'envoie une notification qu'à un ami qui a accepté.**
+- Les pseudos, les amis et les invitations passent par `POST /api/amis` ([`lib/friends.mjs`](lib/friends.mjs)), une requête à l'ouverture du jeu puis une par action, jamais en boucle. Chaque appareil garde un secret dans `pc-friend`, le serveur seulement son empreinte (table `devices`). **N'envoie une notification qu'à un ami qui a accepté.**
+- Le joueur est une ligne de `players`. Quand il connecte Google, `players.google` garde le numéro du compte, et chaque appareil connecté mène à cette même ligne. La connexion ([`lib/google.mjs`](lib/google.mjs)) n'a **aucun secret** : Google signe, le serveur vérifie la signature. **Ne demande rien de plus que `openid`** : ni e-mail, ni nom. Toute nouvelle donnée gardée sur un joueur s'ajoute à `app/confidentialite/page.tsx` et disparaît avec `removal`.
 - Les notifications partent du Worker vers Google, Mozilla, Apple ou Microsoft, sans service payant ([`lib/push.mjs`](lib/push.mjs)). La clé qui les signe est créée au premier usage et gardée dans la table `settings` : rien à configurer. **Ne la supprime pas** : chaque joueur devrait rouvrir le jeu pour recevoir à nouveau les invitations.
 - [`public/sw.js`](public/sw.js) ne fait que recevoir les notifications. N'y ajoute pas de cache : il cacherait les nouvelles versions du jeu.
 - Un salon est une ligne de la table `rooms` : l'état complet en JSON, plus une `version` qui empêche deux écritures simultanées de s'écraser.

@@ -2,7 +2,7 @@
 
 Ce document décrit comment le jeu doit se comporter. Il sert de référence commune à toutes les personnes et à tous les agents qui travaillent dessus. Il décrit la version de `main`, celle qui est en ligne.
 
-**Mode d'emploi.** Lis la section concernée avant de coder. Si ta pull request change un comportement ou une valeur décrits ici, mets la spec à jour dans la même pull request et ajoute une ligne au [journal](#journal). Une idée non décidée va dans [Pistes](#pistes-non-décidées), jamais dans les règles.
+**Mode d'emploi.** Lis la section concernée avant de coder. Si ta pull request change un comportement ou une valeur décrits ici, mets la spec à jour dans la même pull request et ajoute une ligne au [journal](#journal). S'il manque ici un comportement du jeu, ajoute-le. Si le code et la spec se contredisent, préviens l'équipe avant de choisir. Une idée non décidée va dans [Pistes](#pistes-non-décidées), jamais dans les règles.
 
 ## Partie
 
@@ -29,13 +29,44 @@ Longueur moyenne d'une partie entre ordis, cochonnets compris (30 parties par ca
 - Avant la partie, prendre le rôle d'un coéquipier lui donne celui qui reste. Un joueur qui rejoint une équipe où son rôle est pris en reçoit un libre.
 - L'ordi qui remplace un joueur parti garde son rôle.
 
+## Tête-à-tête
+
+Les règles et les réglages ci-dessous sont les mêmes pour les deux joueurs, sur le même écran comme en ligne.
+
+- **Boules** : 3 chacun, celles du profil Milieu (710 g, 74 mm). Une mène rapporte donc 3 points au plus.
+- **Gestes** : chacun a les quatre [lancers](#lancer), Pointer, Portée, Au fer et Raspaille. Avant chaque boule, il choisit seul entre « on pointe » et « on tire », et peut changer d'avis jusqu'à son lancer. Il faut une boule adverse en jeu pour tirer.
+- **Tours** : le tirage au sort désigne celui qui lance le premier cochonnet et la première boule. Ensuite, celui qui n'a pas le point joue, et le gagnant de la mène ouvre la suivante, comme dans les autres formats.
+- **Jauges** : la ligne puis la force, à la même vitesse pour les deux. La jauge affiche « Se débrouille » pour tous les gestes. Le guide montre 50 % de ce qui tient à l'écran au point, 40 % au tir.
+- **Contre un ordi** : il a les mêmes boules et les mêmes effets d'écart. Seuls sa précision et ses choix dépendent du [niveau](#ordis). Il suit la colonne du Milieu.
+
+Effet d'un écart d'une demi-jauge et largeur du vert, en part de la jauge entière, selon la distance :
+
+| Geste | Traversée | Effet : ligne, force | Vert de la ligne à 6, 8 et 10 m | Vert de la force à 6, 8 et 10 m |
+| --- | --- | --- | --- | --- |
+| **Pointer** | 1,13 s | ±0,5 rad, ±54 % | 4,8, 3,6 et 2,9 % | 3,7 % partout |
+| **Portée** | 1,13 s | ±0,38 rad, ±95 % | 6,3, 4,8 et 3,9 % | 2,1 % partout |
+| **Au fer** | 0,9 s | ±0,1 rad, ±26 % | 11,1, 8,2 et 6,4 % | 11,4, 8,8 et 7,2 % |
+| **Raspaille** | 0,9 s | ±0,13 rad, ±68 % | 8,6, 6,8 et 5,4 % | 35,9, 33 et 29 % |
+
+À 8 m, l'aiguille reste donc environ 40 ms dans chaque vert avec « Pointer », et 75 à 80 ms avec « Au fer ». À titre de repère, 20 ms de retard à chaque geste suffisent pour perdre 60 % des mènes contre un joueur d'adresse égale, et 40 ms pour en perdre 80 % (joueurs simulés, 25 ms d'écart type, 1 500 mènes au point). C'est pourquoi [le geste compte là où l'aiguille se voyait](#lancer). Le vert du point et celui du tir ne promettent pas la même chose : au point, il donne une marge autour de l'endroit visé, sans garantir le point. Au tir, il montre ce qui chasse une boule isolée, sur un sol plat.
+
 ## Terrain et cochonnet
 
-- Le terrain mesure 4 × 15 m. On joue depuis un rond de 50 cm. Les distances de lancer se mesurent depuis le bord du rond.
+- Le terrain mesure 4 × 15 m. On joue depuis un [rond](#rond-de-lancer) de 50 cm. Les distances de lancer se mesurent depuis le bord du rond.
 - L'équipe qui ouvre lance le cochonnet, puis la première boule.
 - Le cochonnet s'arrête toujours **entre 6 et 10 m**, dans le terrain : la visée est limitée à cette zone. Il se lance sans jauge et sans erreur.
+- On vise ensuite n'importe où dans le terrain, à partir de 1,30 m du centre du rond.
 - À la mène suivante, on joue dans l'autre sens depuis l'endroit où était le cochonnet. Le rond est déplacé si besoin pour garder la place d'un lancer de 10 m. Si le cochonnet est sorti, on repart du rond de départ.
 - **Sortie (règlement FIPJP 2027, art. 9 et 19)** : une boule ou un cochonnet est nul dès que son point d'appui au sol passe la ligne, même s'il pouvait revenir. À cheval sur la ligne avec l'appui dedans, il reste bon. En l'air, il n'est pas encore sorti. [Texte du règlement](https://www.ffpjp06.fr/wp-content/uploads/2026/12/FIPJP-Reglement-officiel-du-jeu-de-petanque-version-2027-FR.pdf).
+
+### Rond de lancer
+
+- Sept ronds OBTUS (`lib/rings.mjs`), d'après les modèles du commerce : **pliants** à huit segments (tricolore, noir et jaune, rouge) et **rigides** (corail, jaune, rouge, vert). Tous font 50 cm à l'intérieur et 56,6 cm à l'extérieur : **le choix ne change rien aux lancers**. Tous sont libres dès le départ.
+- Le rond se choisit en préparant la partie, à la création d'un salon, en le rejoignant ou au vestiaire. L'appareil retient le dernier choisi. Sans choix, il est corail au Vieux-Port et jaune à la finale.
+- **Sur le même écran**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision et au défi du jour.
+- **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
+- Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
+- Au début de chaque mène, la caméra montre le rond pendant 1,3 s, puis revient à la vue de jeu. Dans la finale, ce plan suit le plan large. Au tir de précision, il n'apparaît qu'avant le premier tir. Viser ou lancer le termine tout de suite.
 
 ## Tours
 
@@ -143,7 +174,7 @@ Une épreuve à jouer seul, depuis l'accueil, d'après le [règlement FIPJP 2025
 - Une boule est sortie du cercle quand son point d'appui passe la ligne, comme pour les limites du terrain.
 - **Le vert** montre ce qui rapporte au moins 1 point sur cet atelier, en visant la cible. Viser la cible sur le côté le rétrécit, comme en partie. Entre deux boules, il est donc très étroit.
 - Les points et leur raison s'affichent après chaque tir, puis le tir suivant arrive seul au bout de 3,4 s, ou tout de suite avec le bouton ou la barre d'espace. Toucher le nom de l'atelier ouvre la feuille de marque.
-- Le **record** est gardé sur l'appareil. Une série quittée en route ne compte pas.
+- Le **record** est gardé sur l'appareil, et suit le joueur s'il a connecté son compte Google. Une série quittée en route ne compte pas.
 - La cible a un anneau jaune, la boule tirée un anneau bleu, les obstacles aucun.
 - Écarts avec le règlement : pas de limite de temps, et les boules obstacles sont celles du Tireur, sombres comme demandé mais de 75 mm au lieu de 74.
 - Les schémas officiels n'ont pas pu être ouverts. La place des obstacles vient du texte du règlement et de [Pétanque Academy](https://petanqueacademy.fr/en/precision-shooting/), qui donne aussi la règle de l'impact devant l'obstacle.
@@ -156,13 +187,15 @@ Score médian d'un joueur simulé, sur 40 séries. L'écart est l'erreur type su
 
 ## Défi du jour
 
-Chaque jour, une situation déjà en place, la même pour tout le monde, à jouer seul depuis l'accueil. Elle se joue sans appel au serveur, sur la dernière map choisie.
+Chaque jour, une situation déjà en place, la même pour tout le monde, à jouer seul depuis l'accueil. Elle se joue sans appel au serveur, sur la dernière map choisie. Seul le résultat final est envoyé, si le joueur a un pseudo.
 
 - **La situation vient de la date seule**, au millimètre près. Elle change à minuit, heure de Paris. Le défi n° 1 est celui du 23 décembre 2026.
 - Le joueur est aux Cigales. Il lui reste **3 boules**, l'adversaire n'en a plus. Il pointe ou tire, avec les boules et la jauge du **Milieu**, comme en tête-à-tête. Les règles sont celles d'une mène, but nul compris.
 - **Le score est le nombre de points marqués.** Si l'adversaire garde le point ou si la mène est nulle, c'est 0. Le maximum affiché compte les 3 boules et celles du joueur déjà au sol.
 - **Un seul essai.** Il est gardé sur l'appareil après chaque boule : recharger ou quitter ne rend pas une boule, et on reprend où on en était jusqu'à minuit. Effacer les données du navigateur permet de rejouer : c'est accepté entre amis.
 - **Le résultat s'envoie en texte** : numéro, points et écart de la meilleure boule, jamais la situation ni les coups joués. Le lien se termine par `?defi` et ouvre directement le défi.
+- **Les amis.** Avant de jouer et à la fin, le joueur voit quels amis ont fait le défi du jour. Leurs points restent cachés tant que son propre essai n'est pas terminé. Il faut un pseudo et des amis qui ont accepté ; sans pseudo, le défi se joue de la même façon.
+  - Le premier résultat envoyé dans la journée reste, même si le joueur recommence sur un autre appareil. Un défi fini sans réseau est envoyé à la prochaine ouverture du jeu, le même jour.
 - Les astuces pour débutants n'apparaissent pas dans le défi.
 
 Un genre de situation par jour, toujours dans le même ordre. La place des boules change à chaque fois. Points marqués par un joueur simulé, selon son erreur type sur chaque jauge (28 jours, 48 essais par case à 35 ms, 32 à 70 ms). À confirmer en jouant.
@@ -226,6 +259,10 @@ Au Vieux-Port comme en finale, **Dédé la Mesure**, un vieux râleur à la voix
 | **Raspaille** | Un tir : la boule se pose tôt et roule vite, au ras du sol, jusqu'à la boule visée. |
 
 - On vise d'abord un point, puis on joue **deux jauges**, au point comme au tir : la première cale la **ligne** (le guide balaie le terrain), la seconde dose la **force**. Pour chacune : maintenir et relâcher, ou appuyer pour démarrer et pour arrêter. Échap annule.
+- Une pression de plus de 0,235 s compte comme « maintenir et relâcher ». Plus courte, elle démarre la jauge, et la pression suivante l'arrête.
+- **Viser** : glisser sur le terrain, toucher un point, ou utiliser les flèches (Maj pour aller plus finement). Au tir, toucher une boule adverse ou la sienne cale la visée sur elle. Les touches 1 à 4 choisissent le lancer, la barre d'espace lance, Z rapproche la vue. On ne peut plus changer la visée ni le lancer quand la jauge tourne.
+- **Visée proposée** : au point, 15 cm avant le cochonnet et 8,5 cm sur le côté, le côté opposé pour l'autre équipe. Au tir, la meilleure boule adverse. Un bouton y revient.
+- **Le geste compte là où l'aiguille se voyait** à l'écran au moment où le doigt ou la touche a bougé, pas au moment où l'appareil le traite. Un téléphone qui affiche peu d'images par seconde ne décale donc plus le lancer (`lib/gauge.mjs`).
 - Les deux gestes sont séparés : réussir l'un ne rattrape pas l'autre. Une erreur de ligne coûte autant à gauche qu'à droite.
 - Il n'y a pas de tirage au sort caché dans le lancer : à visée, dosage et sol identiques, le résultat est le même. La chance vient du [sol](#sol).
 
@@ -347,11 +384,15 @@ Tirer sur tout reste perdant avec la raspaille : 10, 20 et 24 % de parties gagn�
 
 ## Boules
 
+Le rôle fixe le poids, la taille et le comportement de la boule. La [série](#niveaux-et-collection-de-boules) choisie par le joueur ne change que son aspect.
+
 | Profil | Masse | Diamètre | Caractère |
 | --- | --- | --- | --- |
 | **Pointeur** | 730 g | 73 mm | Accroche plus, roule moins loin |
-| **Milieu** | 710 g | 74 mm | Référence, vert toujours centré |
+| **Milieu** | 710 g | 74 mm | Référence, vert de la force centré au point, un peu à gauche au tir |
 | **Tireur** | 690 g | 75 mm | Part plus vite à effort égal, rebondit moins, reste plus près de l'impact au tir |
+
+Pour le Milieu, le dosage qui envoie la boule exactement au point visé est toujours au milieu de la jauge. Au tir, le vert montre ce qui chasse la boule, et la marge est plus grande du côté faible : à 8 m, son centre est à 48 % de la jauge au fer et à 43 % à la raspaille.
 
 Les valeurs physiques sont dans `kits` (`lib/physics.mjs`).
 
@@ -362,10 +403,14 @@ Les bruits du jeu et l'aspect des boules suivent de vrais modèles. Ils ne chang
 **Références**
 
 - Règlement FIPJP : boule de 70,5 à 80 mm et de 650 à 800 g, avec la marque, le modèle, le poids et un numéro de jeu gravés, et des stries de 1 mm de profondeur au plus. But de 30 ± 1 mm et de 10 à 18 g. Sources : [agrément des boules](https://fipjp.org/images/pdf/2023/reglement_agrement_boulesF.pdf), [boules et buts](https://petanque-lavernose-lacasse.kalisport.com/public/6804/upload/files/bloc-lien/118/reglement-boules-buts-cercles-de-jeu-tenues_1.pdf).
-- **Pointeur** et **Milieu** : [Obut Match IT](https://www.obut.com/en/match-it-striation-0.html), inox satiné, demi-tendre. Strié pour le Pointeur, lisse pour le Milieu.
-- **Tireur** : [Obut Match+](https://www.obut.com/en/match-plus-striation-0.html), acier au carbone, « Amorti + ». Son noir satiné s'use et laisse voir le métal.
+- **OBTUS Match Hic** : d'après l'[Obut Match IT](https://www.obut.com/en/match-it-striation-0.html), inox satiné.
+- **OBTUS Match++** : d'après l'[Obut Match+](https://www.obut.com/en/match-plus-striation-0.html), acier au carbone. Son noir satiné s'use et laisse voir le métal.
+- **OBTUS APX** : d'après l'[Obut ATX](https://www.obut.com/en/atx-striation-0.html), inox à finition or satiné.
+- Les quatre autres séries n'ont pas de modèle précis : plastique de plage, chromées de loisir, acier rouillé, or poli.
 
-- Les stries et le marquage suivent les photos d'Obut : quatre faces marquées, chacune entourée d'un cercle creusé sur la boule striée.
+- Le satiné, les traits de polissage croisés, la gravure penchée et les stries suivent les photos d'Obut. Chaque boule a quatre faces marquées. Celles du **Pointeur** sont striées : un cercle creusé entoure chaque face, sauf sur les boules de plage, striées pour tous les rôles.
+- **La marque est OBTUS**, jamais le vrai nom ni le vrai logo (`lib/obtus.mjs`). Le logo reprend les hautes lettres du logo actuel ; l'ancien ovale est réservé aux vieilles boules du papé.
+- Les vignettes de `public/boules` sont dessinées avec les mêmes textures. Après un changement d'aspect, relance `node scripts/vignettes.mjs`.
 
 **Bruits**
 
@@ -432,13 +477,18 @@ L'écart de jauge est une part de la demi-jauge.
 Écart médian au but quand l'ordi pointe : 57, 35 et 24 cm. Tirs qui touchent une boule : environ 32, 57 et 77 %.
 
 - Quand des ordis complètent les équipes, ils prennent les [rôles](#rôles) encore libres.
+- L'ordi lance le cochonnet au hasard entre 6,3 et 9,8 m environ, quel que soit son niveau.
 
 ## Sur le même écran et en ligne
 
 - **Sur le même écran** : pas de limite de temps. Chaque place est jouée par une personne ou un ordi, avec au moins une personne.
+- **Mène suivante** : elle attend qu'on touche le bouton. En ligne, n'importe quel joueur du salon peut le faire. Seul le capitaine lance la revanche.
+- **Le salon avant la partie** : un nouveau joueur prend la première place libre, une équipe après l'autre. Chacun peut passer à une autre place libre. Le capitaine peut retirer un joueur.
 - **En ligne** : un salon a un code de 6 caractères et un capitaine, qui lance la partie et la revanche. Les places libres peuvent être confiées aux ordis au lancement. Aucun nouveau joueur ne rejoint une partie commencée.
 - Chaque tour en ligne dure **60 s** après la fin de l'animation. Ensuite, l'ordi joue le coup.
-- **Absence** : un joueur dont le jeu ne répond plus depuis 25 s (onglet fermé, téléphone en veille) est absent. Son tour ne dure plus que 6 s avant que l'ordi joue. Les autres voient qu'il est absent. Il garde sa place et reprend la main dès son retour.
+- **Absence** : un joueur dont le jeu ne répond plus depuis 25 s (onglet fermé, téléphone en veille) est absent. Son tour ne dure plus que 6 s avant que l'ordi joue. Il garde sa place et reprend la main dès son retour.
+- **Qui est vraiment là** : en ligne, chaque joueur voit en permanence l'état de tous les autres, adversaires en premier. **En ligne** (point vert) : son jeu est connecté. **Déco** : il est absent et l'ordi joue à sa place jusqu'à son retour. **Ordi** (robot) : aucune personne ne tient cette place. L'état est à côté du prénom. Sur téléphone, le point vert et le robot suffisent, seul « Déco » s'écrit. Sur un grand écran, les trois s'écrivent. Le salon l'affiche aussi avant la partie.
+- L'état suit la connexion, pas l'attention : un joueur connecté qui ne joue pas reste « En ligne », même si l'ordi joue son coup après 60 s. Le jeu donne un signe de vie toutes les 10 s et l'absence compte 25 s après le dernier : elle s'affiche donc 15 à 25 s après la coupure, même hors du tour de l'absent. Dans le salon et entre deux mènes, le serveur ne cherche un joueur silencieux qu'une fois par minute : un onglet fermé s'affiche dans le même délai, un téléphone endormi en 85 s au plus. Un retour s'affiche aussitôt.
 - **Retour** : rouvrir le lien ou retaper le code dans le même navigateur rend la même place, jusqu'à 8 h après. Deux onglets du même navigateur sont le même joueur.
 - Un joueur qui quitte la partie avec le bouton libère sa place et est remplacé par un ordi. Si c'est le capitaine, un autre joueur le devient.
 - Un coup, une annonce ou une arrivée s'affiche chez les autres dès que le serveur l'a validé.
@@ -448,12 +498,53 @@ L'écart de jauge est une part de la demi-jauge.
 ### Amis et invitations
 
 - **Un pseudo, facultatif.** On joue toujours sans. Pour avoir des amis, on choisit un pseudo de 2 à 16 caractères, sans e-mail ni mot de passe. Les accents, les majuscules, les espaces et la ponctuation ne comptent pas : « Théo » et « T-H-E-O » sont le même pseudo, et il n'appartient qu'à un joueur.
-- **Lié à l'appareil.** Il est perdu si le joueur change d'appareil ou efface les données du navigateur. Un pseudo inutilisé depuis un an redevient libre. Le joueur peut supprimer le sien, avec sa liste d'amis.
+- **Le compte Google est le joueur.** La connexion est facultative et se trouve dans « Amis ». Le même pseudo, les mêmes amis et le même record de tir de précision se retrouvent alors sur tous les appareils connectés (10 au plus). Le jeu ne demande à Google ni e-mail, ni nom, ni photo.
+  - Un pseudo déjà choisi sur l'appareil rejoint le compte. Si le compte a déjà le sien, le jeu demande l'accord du joueur : le pseudo du compte reste, l'autre est supprimé et ses amis suivent.
+  - Le meilleur record et la plus haute [expérience](#niveaux-et-collection-de-boules) gagnent. Le défi du jour, les réglages et une partie en cours restent sur l'appareil.
+  - « Déconnecter » ne concerne que l'appareil. « Supprimer mon compte » efface tout, partout.
+- **Sans compte, le pseudo est lié à l'appareil.** Il est perdu si le joueur change d'appareil ou efface les données du navigateur. Un pseudo inutilisé depuis un an redevient libre. Le joueur peut supprimer le sien, avec sa liste d'amis.
 - **Amis d'un commun accord.** On ajoute un ami avec son pseudo ou son lien. Il accepte ou refuse, sans que le refus soit annoncé. Une demande ne déclenche aucune notification : un point jaune sur « Amis » la signale. 50 amis au plus.
-- **Inviter** : dans un salon où il reste une place, avant la partie, toucher un ami lui envoie une notification, au plus une par minute. Seul un joueur assis dans le salon peut inviter, et seulement un ami qui a accepté.
+- **Inviter** : dans un salon où il reste une place, avant la partie, toucher un ami lui envoie une notification sur tous ses appareils qui les acceptent, au plus une par minute. Seul un joueur assis dans le salon peut inviter, et seulement un ami qui a accepté.
 - **Répondre** : toucher la notification installe le joueur dans le salon, avec son pseudo et son dernier rôle. S'il joue déjà, le jeu demande avant de quitter sa partie.
 - L'invitation s'affiche aussi à l'accueil pendant 30 minutes, tant que la partie n'a pas commencé. Un ami sans notifications la voit donc en ouvrant le jeu.
-- **iPhone et iPad** : les notifications ne marchent que dans le jeu installé sur l'écran d'accueil (iOS 16.4 ou plus). Le jeu l'explique et ne propose le pseudo qu'une fois installé, car Safari et le jeu installé ne partagent pas leurs données.
+- **iPhone et iPad** : les notifications ne marchent que dans le jeu installé sur l'écran d'accueil (iOS 16.4 ou plus). Safari et le jeu installé ne partagent pas leurs données : hors du jeu installé, le jeu l'explique et propose seulement la connexion Google, pas de pseudo sans compte.
+
+## Niveaux et collection de boules
+
+Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des séries de boules. **Tout est visuel** : ni le niveau ni la série ne change un lancer, et personne ne perd un niveau. À ne pas confondre avec les niveaux des [ordis](#ordis).
+
+| Niveau | Nom | Expérience | Boules débloquées |
+| --- | --- | --- | --- |
+| 1 | **Fanny** | 0 | Boules de plage, en plastique brillant à la couleur de l'équipe |
+| 2 | **Biberon** | 40 | Le coffre de tonton, chromées |
+| 3 | **Bouliste du dimanche** | 130 | Les vieilles du papé, rouillées, avec l'ancien logo ovale |
+| 4 | **Licencié** | 280 | OBTUS Match Hic, inox satiné |
+| 5 | **Terreur du gravier** | 500 | |
+| 6 | **As du palet** | 850 | OBTUS Match++, noir satiné |
+| 7 | **Roi du carreau** | 1 350 | OBTUS APX, or satiné |
+| 8 | **Maître du Vieux-Port** | 2 100 | |
+| 9 | **Légende de la pétanque** | 3 300 | OBTUS Bonne Mère, or poli |
+
+| Ce qui rapporte | Expérience |
+| --- | --- |
+| Chaque boule jouée, cochonnet non compris | 1 |
+| Victoire | 20, ou 10 en partie courte |
+| Carreau | 5 |
+| Biberon | 3 |
+| Palet, carambolage, contre, bec | 2 |
+| Série de tir de précision finie | 10, plus 1 tous les 5 points |
+| Défi du jour fini | 10, plus 3 par point |
+
+- **Il faut finir la partie.** Une partie quittée ne rapporte rien. Chaque partie compte une seule fois, même après avoir rechargé la page ; la revanche en est une autre.
+- Seules comptent les boules que la personne a jouées elle-même, jamais celles de l'ordi qui l'a remplacée. Une partie contre des ordis rapporte autant.
+- **Sur le même écran**, l'expérience va au joueur de la première place, celui de l'appareil. Si c'est un ordi, personne n'en gagne.
+- La fin de partie montre l'expérience gagnée, le nouveau niveau et les boules débloquées.
+- **« Mes boules »** s'ouvre depuis l'accueil, en haut à gauche. On y voit son niveau et toutes les séries, à faire tourner du doigt, même celles qui restent à débloquer. Sans choix du joueur, le jeu prend la plus belle série débloquée. On peut aussi changer de boules en choisissant son rôle.
+- Les trois séries OBTUS les plus rares sont **gravées au pseudo** du joueur.
+- **En ligne**, les autres voient les boules et le niveau de chacun. Ils sont fixés au départ de la partie, revanche comprise. L'ordi qui remplace un joueur garde ses boules.
+- Les autres personnes du même écran peuvent prendre les séries débloquées sur l'appareil. Les ordis ont le coffre de tonton (Apéro), les Match Hic (Club) ou les Match++ (National).
+- L'**anneau au sol** reste à la couleur de l'équipe pour toutes les séries : c'est lui qui dit à qui est la boule.
+- L'expérience reste sur l'appareil, et suit le joueur s'il a connecté son compte Google. Entre deux appareils, la plus haute gagne. Le choix des boules reste sur l'appareil. Rien n'est vérifié par le serveur : c'est accepté entre amis, pas pour un classement.
 
 ## Reconnaître son équipe
 
@@ -465,8 +556,9 @@ L'écart de jauge est une part de la demi-jauge.
 
 - Au Vieux-Port, et dans la finale quand on joue, la caméra est en hauteur, à distance constante du cochonnet, pour distinguer les boules qui l'entourent. Les autres plans de la finale sont décrits dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#caméras). Le bouton loupe donne une vue presque à la verticale.
 - Les boules qui marqueraient si la mène s'arrêtait là ont un anneau épais, les autres un anneau fin. L'anneau est peint au sol, à la couleur de l'équipe : les boules le cachent, jamais l'inverse. Au loin, une boule garde un rayon d'au moins 6,2 points à l'écran, et le cochonnet grandit d'autant : 30 mm contre 73 à 75 mm pour les boules. Les distances mesurées ne changent pas. Une flèche blanche aide à le trouver. Un bandeau dit quelle équipe a le point, à quelle distance et pour combien de points.
+- **Le mètre** : pendant un tour et à la fin d'une mène, chacun peut ouvrir la liste des boules en jeu, de la plus proche à la plus éloignée, avec leur écart et celles qui marqueraient.
 - L'étiquette « **Le point** », à la couleur de l'équipe, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni le guide, ni l'anneau : elle se décale autour de sa boule, reliée par un trait.
-- Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer pour la boule en cours. C'est au joueur de le deviner. Les [astuces](#astuces-pour-débutants) suivent la même règle.
+- Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer pour la boule en cours. C'est au joueur de le deviner. Les [astuces](#astuces-pour-débutants) suivent la même règle. Seule exception, voulue : les indices de [Dédé la Mesure](#commentateur).
 
 ## Astuces pour débutants
 
@@ -478,6 +570,13 @@ L'écart de jauge est une part de la demi-jauge.
 - À la fin de chaque mène, une phrase explique le nombre de points marqués.
 - **Elles expliquent, elles ne conseillent pas.** Une astuce ne dit jamais quoi jouer pour la boule en cours et ne cite aucun réglage de difficulté.
 - Un changement de règle met aussi à jour les textes de `lib/tips.mjs`.
+
+## Comment jouer
+
+- L'aide du jeu s'appelle « Comment jouer ». On l'ouvre depuis l'accueil, le salon et le menu de la partie. Pendant le défi du jour et le tir de précision, le même bouton du menu montre les règles de l'épreuve.
+- Elle a six chapitres courts : le but, le lancer, les tours, les points, les modes et les mots. On les lit dans l'ordre avec le bouton du bas, ou on touche leur nom.
+- **Elle résume cette spec** pour quelqu'un qui n'a jamais joué. Elle explique les règles, les gestes et les commandes, sans pourcentage ni réglage de difficulté.
+- Un changement de règle, de geste ou de mode met aussi à jour `lib/howto.mjs`. Les nombres de boules, les scores, les niveaux, les terrains et les beaux coups y viennent du code du jeu.
 
 ## Où sont les réglages
 
@@ -499,12 +598,15 @@ L'écart de jauge est une part de la demi-jauge.
 | Sol : tirage, pente, cailloux | `lib/ground.mjs`, valeurs dans `tuning.ground` (`lib/physics.mjs`) |
 | Trous des boules : seuil, taille et profondeur | `lib/holes.mjs`, dessin dans `holePaint` (`lib/court.js`) |
 | Décor du Vieux-Port, brise dans les arbres | `lib/port.js` |
-| Aspect des boules | `skin` dans `lib/court.js` |
+| Aspect des boules | `metals`, `plastics` et `skin` dans `lib/boules.js`, logos dans `lib/obtus.mjs` |
+| Niveaux, expérience, séries de boules | `lib/collection.mjs`, écrans dans `app/Collection.jsx` |
+| Position de l'aiguille retenue pour un geste | `lib/gauge.mjs` |
 | Tir sur le côté : prise de la boule et marge de ligne | `contactOf`, `lineMargin` et `shotWindow` dans `lib/physics.mjs`, mots dans `contactName` (`app/Board.jsx`) |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
-| Temps de tour, salons | `lib/service.mjs` |
-| Pseudos, amis, durée d'une invitation | `lib/friends.mjs`, écran dans `app/Friends.jsx` |
-| Aide affichée dans le jeu | `Instructions` dans `app/Club.jsx` |
+| Temps de tour, salons, délais d'absence (`awayAfter`, `awayTurn`, `restCheck`) | `lib/service.mjs` |
+| État affiché de chaque joueur en ligne | `app/Presence.jsx`, liste `Attendance` dans `app/Board.jsx` |
+| Pseudos, comptes, amis, durée d'une invitation | `lib/friends.mjs`, connexion dans `lib/google.mjs`, écran dans `app/Friends.jsx` |
+| « Comment jouer » : textes et dessins | `lib/howto.mjs`, `app/HowTo.jsx` |
 
 Tout changement de règle ou de physique s'accompagne d'un test dans `tests/`.
 
@@ -562,4 +664,14 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Cigales du Vieux-Port un peu moins fortes, au repos comme pendant un lancer (#130). |
 | 2026-12-24 | À un contre un, le commentateur ne dit plus « ils » et ne nomme plus d'équipe (#136). |
 | 2026-12-24 | Pseudo facultatif, liste d'amis et invitation par notification, qui installe l'ami dans le salon (#133). |
+| 2026-12-24 | Connexion Google facultative : le compte devient le joueur, avec son pseudo, ses amis et son record de tir sur tous ses appareils (#106). |
+| 2026-12-24 | Défi du jour : on voit quels amis l'ont fait, et leurs points après son propre essai (#141). |
+| 2026-12-24 | Spec complétée d'après le jeu en ligne, sans changement de règle : tête-à-tête, commandes, visée proposée, mètre, salon et mène suivante (#138). |
+| 2026-12-24 | La jauge retient la position de l'aiguille vue à l'écran : un appareil lent ne décale plus les lancers (#143). |
+| 2026-12-24 | Spec corrigée, le jeu ne change pas : au tir, le vert de la force du Milieu est un peu à gauche du centre (#138). |
+| 2026-12-24 | L'aide devient « Comment jouer » : six chapitres avec des dessins, sur l'accueil et dans le menu de la partie (#146). |
+| 2026-12-24 | La connexion Google est ouverte à tous les joueurs, dans « Amis » (#106). |
+| 2026-12-24 | Niveaux du joueur et sept séries de boules à débloquer, seulement visuelles. La marque des boules devient OBTUS (#128, #161). |
+| 2026-12-24 | Sept ronds de lancer OBTUS au choix, montrés au début de chaque mène. Aucun effet sur les lancers (#160). |
+| 2026-12-24 | En ligne, chacun voit qui est en ligne, déconnecté ou un ordi, dans le salon et pendant toute la partie (#132). |
 | 2026-12-24 | Au tir, le vert de la ligne rétrécit quand on prend une boule sur le côté, et le jeu montre comment elle sera touchée (#87). |
