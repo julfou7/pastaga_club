@@ -1,6 +1,6 @@
 "use client";
-import { CalendarDays, Share2, Trophy } from "lucide-react";
-import { useState } from "react";
+import { CalendarDays, Check, Share2, Trophy, UserRoundPlus } from "lucide-react";
+import { useEffect, useState } from "react";
 import { fmtGap, points } from "../lib/game.mjs";
 import { bestOf, boules, isDone, scoreOf, shareText, situationOf } from "../lib/defi.mjs";
 
@@ -43,7 +43,45 @@ const verdicts = [
   "Joli ! Il y en a qui vont se taire à l’apéro.",
   "Oh fan ! Ça, c’est de la mène.",
 ];
-function Result({ g, pop }) {
+// Which friends played today. Their points stay hidden until the player's own attempt is over.
+function DefiFriends({ friends, mine, open }) {
+  const { me, refresh } = friends;
+  useEffect(() => {
+    refresh();
+  }, []);
+  if (!me?.friends.length)
+    return (
+      <button className="link callfriend" onClick={open}>
+        <UserRoundPlus />
+        {me ? "Ajouter un ami pour comparer" : "Comparer avec mes amis"}
+      </button>
+    );
+  const list = me.friends.toSorted((a, b) => b.done - a.done || (b.points ?? 0) - (a.points ?? 0)),
+    done = list.filter((f) => f.done).length;
+  return (
+    <section className="defifriends">
+      <h3>{done ? `Tes amis : ${done} sur ${list.length} ont joué` : "Aucun ami n’a encore joué"}</h3>
+      <ul>
+        {list.map((f) => (
+          <li key={f.name} className={f.done ? "done" : ""}>
+            <b>{f.name}</b>
+            {!f.done ? (
+              <small>Pas encore</small>
+            ) : mine && f.points !== null ? (
+              <span>{plural(f.points)}</span>
+            ) : (
+              <span>
+                <Check /> Fait
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {!mine && done > 0 && <p className="note">Leurs points s’affichent quand tu as fini.</p>}
+    </section>
+  );
+}
+function Result({ g, pop, friends, open }) {
   // The text to copy by hand, when the browser refuses to copy it.
   const [text, setText] = useState("");
   const score = scoreOf(g),
@@ -76,6 +114,7 @@ function Result({ g, pop }) {
           : verdicts[Math.min(score, verdicts.length - 1)]}
       </p>
       {best !== null && <p>Ta meilleure boule : {fmtGap(best)} du bouchon</p>}
+      <DefiFriends friends={friends} mine open={open} />
       <button className="btn gold" onClick={share}>
         <Share2 />
         Envoyer mon résultat
@@ -95,11 +134,11 @@ function Result({ g, pop }) {
   );
 }
 // `saved`: the attempt of the day on this device, or null.
-export function DefiSetup({ n, saved, play, pop }) {
+export function DefiSetup({ n, saved, play, pop, friends, open }) {
   if (saved && isDone(saved))
     return (
       <div className="tirsetup">
-        <Result g={saved} pop={pop} />
+        <Result g={saved} pop={pop} friends={friends} open={open} />
         <button className="link" onClick={play}>
           Revoir le terrain
         </button>
@@ -114,6 +153,7 @@ export function DefiSetup({ n, saved, play, pop }) {
         <CalendarDays />
         {saved ? "Reprendre mon essai" : "Jouer mon essai"}
       </button>
+      <DefiFriends friends={friends} open={open} />
     </div>
   );
 }
@@ -155,7 +195,7 @@ export function DefiNote({ g }) {
     </aside>
   );
 }
-export function DefiEnd({ g, pop, look, exit, children }) {
+export function DefiEnd({ g, pop, look, exit, friends, open, children }) {
   return (
     <div className="veil resultveil">
       <div className="panel small defiend">
@@ -168,7 +208,7 @@ export function DefiEnd({ g, pop, look, exit, children }) {
               ? "Tu marques !"
               : "Pas de point"}
         </h2>
-        <Result g={g} pop={pop} />
+        <Result g={g} pop={pop} friends={friends} open={open} />
         {children}
         <button className="link" onClick={look}>
           Voir les mesures

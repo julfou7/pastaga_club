@@ -24,7 +24,8 @@ export default function Privacy() {
         </p>
         <h2>Ce que le jeu garde en ligne</h2>
         <ul>
-          <li>Avec un pseudo : le pseudo, tes amis, tes invitations et ta dernière visite.</li>
+          <li>Avec un pseudo : le pseudo, tes amis, tes invitations, ta dernière visite et ton
+            dernier défi du jour.</li>
           <li>Avec un compte Google : son numéro et ton record de tir de précision.</li>
           <li>
             Si tu actives les notifications : l’adresse que ton navigateur nous donne pour les
@@ -33,7 +34,8 @@ export default function Privacy() {
           <li>Pour chaque appareil connecté : l’empreinte d’un code secret qui te reconnaît.</li>
           <li>Pour une partie en ligne : les prénoms des joueurs et le jeu, environ 8 heures.</li>
         </ul>
-        <p>Tes amis voient ton pseudo et si tu reçois les notifications. Rien n’est vendu.</p>
+        <p>Tes amis voient ton pseudo, si tu reçois les notifications et ton résultat au défi du
+          jour. Rien n’est vendu.</p>
         <h2>Ce qui reste sur ton appareil</h2>
         <p>
           Ton prénom, tes réglages, tes records, le défi du jour et le code secret de ton pseudo
@@ -48,7 +50,7 @@ export default function Privacy() {
         <h2>Effacer tes données</h2>
         <p>
           Dans le jeu, ouvre <b>Amis</b>, puis touche <b>Supprimer mon compte</b> ou{" "}
-          <b>Supprimer mon pseudo</b>. Pseudo, amis, invitations, record et numéro de compte sont
+          <b>Supprimer mon pseudo</b>. Pseudo, amis, invitations, record, défi et numéro de compte sont
           effacés tout de suite. Un pseudo inutilisé depuis un an peut aussi être effacé quand un
           autre joueur le demande.
         </p>
