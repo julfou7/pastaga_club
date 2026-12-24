@@ -865,8 +865,9 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, chacun voit 
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
 | Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
 | Caméras des grandes finales, ralenti du carreau, vue du dessus | `lib/cameras.mjs` |
+| Public du Candou et du Vieux-Port, tenues de chaque lieu | Affichage dans `lib/gens.js`, places dans `lib/candou.js` et `lib/port.js`, scripts Blender dans `art/public` |
 | Décor de La Ciotat | `lib/ciotat.js`, scripts Blender dans `art/ciotat` |
-| Public du Vieux-Port et de La Ciotat | `lib/crowd.js` |
+| Public de La Ciotat | `lib/crowd.js` |
 | Tirage du terrain (`drawMap`) | `lib/maps.mjs` |
 | Sol : tirage, vitesse, pente, cailloux, description | `lib/ground.mjs`, valeurs de référence dans `tuning.ground` (`lib/physics.mjs`), différences d'un terrain dans `ground` (`lib/maps.mjs`) |
 | Trous des boules : seuil, taille et profondeur | `lib/holes.mjs`, dessin dans `holePaint` (`lib/court.js`) |
@@ -997,6 +998,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Nouveau terrain : le parc du Candou, à Carmaux. Sol fin et rapide, peu de cailloux. Le décor se retourne avec les équipes : une mène face au pavillon, la suivante face aux arcades (#154). |
 | 2026-12-24 | Terrain « Au hasard », tiré au lancement (#255). À 3 ou à 5, on peut jouer sans ordis, 6 boules par équipe (#256). En ligne, les équipes sont tirées au sort, sauf si le capitaine choisit « À la main » (#257). |
 | 2026-12-24 | Le Vieux-Port devient le lieu de la grande finale : nouveau décor, tribunes pleines, caméras et score façon télé, ambiance du public. Il se joue aussi la nuit, sous les projecteurs. Le sol et les réglages ne changent pas (#249). |
+| 2026-12-24 | Le public réaliste du Candou remplit aussi les tribunes du Vieux-Port, de jour et la nuit : les mêmes personnes, en habits d'été marseillais. Rien ne change dans le jeu (#251). |
 | 2026-12-24 | « La finale » devient La Ciotat, sur le modèle du boulodrome Jules Le Noir, où la pétanque est née : mur de pierre d'un côté, bar de l'autre, sous les platanes. Un lieu calme, sans tribunes ni caméras télé : la grande finale est au Vieux-Port. Le sol ne change pas, les parties en cours continuent (#250). |
 | 2026-12-24 | On voit le décor en jouant : la caméra vise plus haut quand on joue, quand la boule roule et au lancer du cochonnet. Sur téléphone, « On pointe / On tire » rejoint la ligne des lancers, l'annonce d'un coup tient sur une ligne et le score perd sa troisième ligne une fois le cochonnet posé (#248). |
 | 2026-12-24 | En fin de partie, une image à partager : score, joueurs, plus beau coup, pire boule et une phrase de Dédé (#102). |
