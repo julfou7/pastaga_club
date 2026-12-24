@@ -36,7 +36,7 @@ if "around" in what:
     # Two halves, from the middle of the court: the houses, then the works.
     unseen([*close, *crowns.objects, *(o for o in near.objects if o.name.startswith("bush-in"))]); trees_seen(False); r = math.radians
     for name, turn in (("around-houses", 0), ("around-works", math.pi)):
-        o = camera(0, 7.5, 2.2, turn, 0, 50); o.data.type = "PANO"; o.data.panorama_type = "EQUIRECTANGULAR"; o.data.longitude_min, o.data.longitude_max, o.data.latitude_min, o.data.latitude_max = r(-90), r(90), r(-14), r(56); render(OUT + name + ".png", 5120, 1991, 14); log(name)
+        o = camera(0, 7.5, 2.2, turn, 0, 50); o.data.type = "PANO"; o.data.panorama_type = "EQUIRECTANGULAR"; o.data.longitude_min, o.data.longitude_max, o.data.latitude_min, o.data.latitude_max = r(-90), r(90), r(-14), r(56); render(OUT + name + ".png", 5120, 1991, 10); log(name)
     unseen(()); trees_seen(True); o = camera(0, 7.5, 2.2, 0, 0, 50); o.data.type = "PANO"; o.data.panorama_type = "EQUIRECTANGULAR"; render(OUT + "round.png", 1024, 512, 20)   # what the boules reflect
 if "trunks" in what:
     obs = trunks_of(KINDS, PLACED, TWIGS, bark_, lambda x, y: abs(x) > 10); o = merge(obs, .0012); export(o, "trunks")

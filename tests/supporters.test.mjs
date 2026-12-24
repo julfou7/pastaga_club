@@ -5,10 +5,11 @@ import { maps } from "../lib/maps.mjs";
 import { nuit, port } from "../lib/port.js";
 import { finale } from "../lib/arena.js";
 import { candou } from "../lib/candou.js";
+import { vague } from "../lib/vague.js";
 import { createCrowd } from "../lib/crowd.js";
 import { gesture, lineup } from "../lib/supporters.js";
 
-const scenes = { port, nuit, candou, finale };
+const scenes = { port, nuit, candou, vague, finale };
 const rest = { time: .6, age: 9, mood: null, calm: false, target: { x: 0, z: 9 } };
 
 test("Sur chaque terrain le public est varié, majoritairement les mains libres et hors piste", () => {

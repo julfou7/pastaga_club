@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { candou } from "../lib/candou.js";
+import { vague } from "../lib/vague.js";
 import { levelAt, steps } from "../lib/gens.js";
 import { unpack } from "../lib/pack.mjs";
 
@@ -11,9 +12,9 @@ const folder = new URL("../public/gens/", import.meta.url),
   data = gunzipSync(readFileSync(new URL("gens.bin", folder))),
   { head, list } = unpack(data.buffer.slice(data.byteOffset, data.byteOffset + data.length));
 
-test("Le public du parc existe, avec l'attitude demandée, et reste hors du terrain", () => {
+test("Le public du parc et du terrain vague existe, avec l'attitude demandée, et reste hors du terrain", () => {
   assert.ok(new Set(candou.people.map((p) => p.who)).size >= 18);
-  for (const p of candou.people) {
+  for (const p of [...candou.people, ...vague.people]) {
     const who = head.people[p.who];
     assert.ok(who, p.who);
     assert.ok(who.poses[p.pose ?? "soi"], `${p.who} ${p.pose}`);
