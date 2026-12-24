@@ -126,12 +126,12 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 | Ce qui dévie | Ce qu'on en voit | Effet |
 | --- | --- | --- |
 | **Pente** des ondulations | Presque rien, comme en vrai : elle se lit en regardant rouler les boules | Une boule qui roule dérive doucement |
-| **Cailloux** | Des cailloux gris à moitié enterrés. Au Vieux-Port, les zones abîmées sont des **taches grises de gravier**, visibles depuis le rond | Une boule pointée qui roule dessus part de l'autre côté, de 0,5 rad (29°) au plus (`veer`), ou perd jusqu'à 35 % de sa vitesse si elle le prend en plein (`drag`). C'est pour un caillou de 3,6 cm, moins pour un plus petit. Une portée n'en touche presque jamais |
+| **Cailloux** | Des cailloux gris à moitié enterrés. Au Vieux-Port, les zones abîmées sont des **taches grises de gravier**, visibles depuis le rond | Une boule pointée qui roule dessus part de l'autre côté, de 0,5 rad (29°) au plus (`veer`), ou perd jusqu'à 35 % de sa vitesse si elle le prend en plein (`drag`). C'est pour un caillou de 3,6 cm, un peu plus pour les plus gros du Vieux-Port, moins pour les petits. Une portée n'en touche presque jamais |
 | **Trous** des boules de la mène | L'[empreinte](#trous-des-boules) | Une boule qui tombe au bord est ramenée vers le fond, de 5 cm au plus environ |
 | **Gravier** | Le grain du sol | À chaque rebond, le sol renvoie un peu de travers, jamais pareil d'un centimètre à l'autre |
 
 - Une boule lente est plus déviée qu'une boule rapide. Rien ne la dévie en vol : **un tir au fer ne dépend pas du sol**. Un tir trop court qui rebondit, si. Une [raspaille](#raspaille) roule vite : le gravier la dévie et les cailloux la font sauter, bien plus qu'une boule pointée.
-- Les petites pierres claires, les taches et la gravette peintes dans le sable font partie du décor et ne comptent pas.
+- Les petites pierres claires, les ombres et la gravette peintes dans le sable font partie du décor et ne comptent pas. Seules les **taches grises** du Vieux-Port annoncent de vrais cailloux.
 - Le **cochonnet** s'arrête toujours où on l'envoie, quel que soit le terrain. Une fois touché par une boule, il suit le sol.
 - **En ligne**, tout le monde a le même sol et voit le même lancer, même après avoir rechargé la page.
 - Le **défi du jour** a le même sol pour tous, tiré de la date, à partir du défi n° 4. Le **tir de précision** se joue sur un sol plat, pour que les records se comparent. Les deux gardent les réglages de référence, quel que soit le terrain choisi.
@@ -396,6 +396,7 @@ Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est mo
 
 - **Pour tous les lancers et tous les rôles**, un même écart de jauge coûte moins cher quand la cible est proche, sur la ligne comme sur la force. Le vert s'élargit d'autant.
 - L'effet d'un écart est multiplié par **(distance / 8)^1,5** jusqu'à 8 m et par **(distance / 8)^3** au-delà, la distance allant du centre du rond à la cible d'un tir, ou à l'endroit où une boule bien dosée s'arrêterait. Il vaut donc 0,65 à 6 m, 1 à 8 m et 1,42 à 9 m : à 9 m, un lancer doit rester difficile, même avec le [rattrapage](#lancer). Il ne change plus en dessous de 6 m ni au-delà de 9 m, où seule la géométrie joue encore. Les effets donnés par rôle dans cette spec sont ceux à 8 m.
+- **La portée y est moins sensible** : ce facteur y est élevé à la puissance 0,25 (`steady`). Il vaut 0,90 à 6 m et 1,09 à 9 m : elle reste plus simple de près, mais elle est dure partout.
 - C'est la même règle pour les deux équipes, les ordis, le tir de précision et le défi du jour. La vitesse de l'aiguille et le cercle de visée n'en dépendent pas. À la [raspaille](#raspaille), la distance compte deux fois : plus elle roule, plus le sol la dévie.
 
 Joueur simulé (35 ms d'écart type sur chaque jauge) qui juge parfaitement la roulade, sur sol plat, distance mesurée depuis le bord du rond. À confirmer en jouant.
@@ -505,15 +506,15 @@ L'autre façon de tirer, « à la raspe ». **Ça passe ou ça casse** (Julian, 
 - Par demi-jauge d'écart (Pointeur, Milieu, Tireur) : ligne ±0,19, ±0,145 et ±0,115 rad, force ±110, ±100 et ±90 %.
 - **Intention d'équilibre** : à geste égal, le tir au fer est le meilleur choix dans la plupart des cas, même pour un joueur peu précis. La raspaille ne le rattrape que pour une main très peu sûre, ou pour un Pointeur qui doit tirer.
 
-**Le terrain change tout pour elle.** Milieu à 8 m, passage libre, 500 tirs par case. Le tir au fer ne change pas d'un terrain à l'autre :
+**Le terrain change tout pour elle.** Milieu à 8 m, passage libre, 500 tirs par case, 2 500 au Vieux-Port, où les cailloux regroupés la gênent un peu plus qu'avant (43 % à 35 ms). Le tir au fer ne change pas d'un terrain à l'autre :
 
 | Erreur sur chaque jauge | Aucune | 20 ms | 35 ms | 50 ms | 70 ms |
 | --- | --- | --- | --- | --- | --- |
-| Raspaille, **Vieux-Port** | 39 % | 48 % | 43 % | 36 % | 23 % |
+| Raspaille, **Vieux-Port** | 30 % | 42 % | 36 % | 30 % | 22 % |
 | Raspaille, **La finale** | 61 % | 66 % | 56 % | 48 % | 38 % |
 | Au fer, les deux | 100 % | 81 % | 56 % | 36 % | 22 % |
 
-En tête-à-tête en 13, un joueur simulé qui tire toujours à la raspaille gagne contre le même qui tire toujours au fer : au Vieux-Port, 13 % des parties à 25 ms et 31 % à 35 ms ; à La finale, 36 % et 51 % (150 à 240 parties par case, donc à 8 points près). Elle reste un coup risqué partout. À La finale, une main moyenne peut la tenter sans y perdre.
+En tête-à-tête en 13, un joueur simulé qui tire toujours à la raspaille gagne contre le même qui tire toujours au fer : au Vieux-Port, 13 % des parties à 25 ms et 31 % à 35 ms ; à La finale, 36 % et 51 % (150 à 240 parties par case, donc à 8 points près, mesuré avant le regroupement des cailloux, #244). Elle reste un coup risqué partout. À La finale, une main moyenne peut la tenter sans y perdre.
 
 Les mesures suivantes sont faites sur le **sol de référence**.
 
