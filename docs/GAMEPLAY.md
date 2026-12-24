@@ -442,7 +442,10 @@ Au fer, même joueur simulé que plus haut, 900 tirs par case. À la [raspaille]
 - **Un tir un peu court touche encore au rebond.** Il repart avec 24 % de sa vitesse de chute. Le vert de la force compte ce rebond : il est donc plus large du côté faible, et sa limite de ce côté n'est pas nette. Dans le vert, 95 % des forces au moins chassent la boule.
 - **Rater coûte cher** : une boule vraiment trop courte saute par-dessus la cible, et un trou sort du terrain dans plus de neuf cas sur dix.
 - **L'impact porte** : plein fer, la boule tirée sort du terrain ou recule de plus de 5 m. Tous tirs réussis confondus, à 7, 8 et 9 m, elle recule de plus de 3 m ou sort 7 fois sur 10. Une boule touchée de haut ou de biais recule moins. La tireuse est freinée par son effet rétro.
-- Une boule sortie se voit rouler jusqu'aux bordures, puis disparaît. Elle ne touche plus rien.
+- **Une boule nulle reste visible hors du terrain** jusqu'à la mène suivante (au tir de précision, jusqu'au tir suivant), sans anneau de couleur. Le cochonnet sorti aussi, sauf après un jet raté : il est ramassé.
+  - Elle ne repasse jamais la ligne. Les bordures, à 50 cm des lignes de côté, 40 cm derrière le rond et 43 cm au fond, lui rendent au plus 25 % de sa vitesse et 0,8 m/s. Sortie de justesse, elle roule jusqu'à être tout entière dehors. En l'air au-delà des bordures, elle retombe à leur pied.
+  - Elle ne touche ni les boules en jeu ni le cochonnet, et ne compte pas. Entre elles, les boules nulles se poussent pour ne pas se chevaucher.
+  - Le lancer dure jusqu'à son arrêt, au plus 2 s après celui des autres boules. Dehors, elle freine 1,8 fois plus fort.
 - **Intention d'équilibre** : tirer doit payer pour un joueur précis qui choisit bien sa cible, et perdre pour qui tire sur tout. Cet équilibre n'a été mesuré qu'avec des joueurs simulés. Il reste à confirmer en jouant.
 
 ### Raspaille
@@ -876,4 +879,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | On vise de plus bas, comme depuis le rond : caméra à 2,3 m du sol au lieu de 4,2 m sur ordinateur et 5,4 m sur téléphone, tournée vers le cochonnet (#211). |
 | 2026-12-24 | La visée suit le doigt : vive quand le geste est vif, fine quand il est lent. Au tir comme au point, un cercle flou, sans petite boule jaune, ni pointillés, ni distance, ni mot sur la prise. Le vert ne dit plus si une boule sera prise sur le côté (#214). |
 | 2026-12-24 | Le fond ne se tait plus jamais tout à fait : une ambiance très légère tourne en continu, seule pendant qu'un joueur joue. L'ambiance complète revient entre deux mènes et quelques secondes après chaque boule (#25). |
+| 2026-12-24 | Une boule nulle reste visible hors du terrain jusqu'à la mène suivante, et ne repasse plus la ligne en rebondissant sur la bordure (#218). |
 | 2026-12-24 | Les ronds de lancer se débloquent avec les niveaux, comme les boules : corail au départ, puis un nouveau aux niveaux 2, 3, 4, 5, 7 et 8. Avant, tous étaient libres (#217). |

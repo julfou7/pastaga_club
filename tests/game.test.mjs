@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import {
   lobby, start, begin, bot, remaining, jack, throwBall,
   automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam,
-  levels, levelOf, levelName, startAim, scoreShown
+  levels, levelOf, levelName, startAim, scoreShown, ranking
 } from "../lib/game.mjs";
-import { dist, gap, simulate, sweetSpot, shotWindow, pointWindow, landing, sweepOf, tuning, isShot } from "../lib/physics.mjs";
+import { bounds, dist, gap, radius, simulate, sweetSpot, shotWindow, pointWindow, landing, sweepOf, tuning, isShot } from "../lib/physics.mjs";
 
 function match(size = 2, goal) {
   const g = lobby(size, "port", goal);
@@ -406,6 +406,55 @@ test("Une boule sortie roule jusqu'aux bordures à l'image, sans changer le rés
   const gone = filmed.frames.flat().filter((p) => p.out);
   assert.ok(gone.length > 5);
   assert.ok(gone.every((p) => p.z <= 13.95 + 0.43 && Math.abs(p.x) <= 2.5));
+});
+
+test("Une boule nulle reste visible dehors, sans jamais repasser la ligne ni gêner le jeu", () => {
+  const origin = { x: 0, z: 1.05 },
+    b = bounds(origin),
+    past = (p) => Math.max(b.left - p.x, p.x - b.right, b.near - p.z, p.z - b.far);
+  for (let n = 0; n < 120; n++) {
+    const k = n % 3, z = 6 + (n % 7) * 0.6, x = ((n % 11) - 5) * 0.3;
+    const move = {
+      k, actor: 0, id: 9, origin, soil: { seed: 1 + n * 7919, side: 1 },
+      before: [{ id: 0, k: 3, player: 1, x: x + 0.2, z: z - 0.2 }, { id: 1, k: 1, player: 1, x, z }],
+      aim: { x, z, style: 2, line: ((n % 5) - 2) * 0.3, error: sweetSpot(k, 2, z) + ((n % 4) - 1) * 0.2 },
+    };
+    const film = simulate(move, true),
+      out = new Set();
+    let last;
+    for (const list of film.frames) {
+      for (const p of list) {
+        assert.ok(p.x >= b.left - 0.5 && p.x <= b.right + 0.5 && p.z >= b.near - 0.4 && p.z <= b.far + 0.43);
+        if (out.has(p.id)) assert.ok(p.out && past(p) >= 0);
+        if (p.out) out.add(p.id);
+      }
+      if (last) assert.equal(list.length, last.length);
+      last = list;
+    }
+    // At rest, all of the boule is outside, exactly where the film leaves it.
+    for (const p of film.gone) assert.ok(past(p) >= radius(p.k));
+    assert.deepEqual(last.filter((p) => p.out), film.gone);
+    assert.equal(film.end.length + film.gone.length, 3);
+    // The null boules of the previous throws change nothing.
+    const gone = Array.from({ length: 6 }, (_, i) => ({ id: 20 + i, k: i % 3, player: i % 2, x: -1 + i * 0.4, z: b.far + 0.2, out: true })),
+      crowded = simulate({ ...move, gone });
+    assert.deepEqual(crowded.end, film.end);
+    assert.deepEqual(crowded.contacts, film.contacts);
+    assert.equal(crowded.gone.length, film.gone.length + 6);
+  }
+});
+
+test("Les boules nulles restent à l'écran jusqu'à la mène suivante, sans compter", () => {
+  const g = match();
+  throwBall(g, shot);
+  const wide = { x: 1.9, z: 8, style: 0, line: 1, error: 1 };
+  for (let n = 0; n < 20 && g.phase === "play"; n++) throwBall(g, wide);
+  assert.ok(g.gone.length > 1);
+  assert.equal(new Set([...g.balls, ...g.gone].map((p) => p.id)).size, g.balls.length + g.gone.length);
+  assert.ok(ranking(g).every((p) => !g.gone.some((q) => q.id === p.id)));
+  assert.equal(g.phase, "end");
+  begin(g);
+  assert.deepEqual(g.gone, []);
 });
 
 test("Une ligne de tir invalide est refusée", () => {
