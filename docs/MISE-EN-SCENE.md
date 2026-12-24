@@ -78,9 +78,22 @@ Le parc de Carmaux un jour de grand concours, l'après-midi, d'après des photos
 
 ![Les habitués et le reste du public en tribune, rendu de contrôle avec éclairage simplifié](tontons.jpg)
 
+### Les personnes du parc du Candou
+
+Le parc du Candou a son propre public, fabriqué dans Blender comme son décor. Les deux autres terrains gardent les silhouettes décrites plus bas, en attendant de passer au même système ([#251](https://github.com/devo-gangz/pastaga-club/issues/251)).
+
+- **Une base homme et une base femme**, de [MakeHuman](https://static.makehumancommunity.org/about/license.html) (CC0, usage commercial permis). Une personne est une recette de quelques lignes dans `art/public/gens.py` : âge, corpulence, taille, visage, peau, cheveux, barbe, chapeau, lunettes, tenue, couleurs, objet et attitude. Mode d'emploi : `art/public/README.md`.
+- **Ce sont des personnes inventées.** Ne reproduis jamais un visage pris sur une photo.
+- Douze personnes de 7 à 76 ans. Les vêtements sont coupés sur le corps, puis tombent par simulation de tissu.
+- `people` (`lib/candou.js`) dit qui se tient où. En tribune et derrière les barrières du pavillon, les mêmes reviennent dans une autre attitude et d'autres couleurs (`dye`).
+- La lumière (`air`) reprend le soleil du décor : les taches de soleil passent sur les gens comme sur le sol.
+- Trois niveaux de détail selon la distance : environ 6 300 triangles à moins de 9,50 m, 2 100 jusqu'à 16 m, 650 au-delà. Une seule image pour tout le monde, plus petite sur téléphone.
+- Ils respirent, bougent un peu et suivent la boule du regard. Ceux qui ont les mains libres applaudissent. Les autres réactions (bras levés, main à la tempe, boire) n'existent pas encore ici.
+- Quand les fichiers de `public/gens` changent, change `version` dans `lib/gens.js`.
+
 ### Silhouettes et gestes
 
-Tous les terrains utilisent les mêmes personnages. Au Vieux-Port, douze habitués se partagent les bancs, les abords des parasols et le fond de piste. En finale, les tontons en sabots et en marinière se mêlent au reste du public. La distribution reste stable quand la caméra change ou qu’un joueur se reconnecte.
+Le Vieux-Port et la finale utilisent les mêmes personnages. Au Vieux-Port, douze habitués se partagent les bancs, les abords des parasols et le fond de piste. En finale, les tontons en sabots et en marinière se mêlent au reste du public. La distribution reste stable quand la caméra change ou qu’un joueur se reconnecte.
 
 - Les tailles, les carrures et les tenues varient. Deux voisins proches ont des visages différents. La majorité des spectateurs gardent les mains libres. Certains tiennent une bière, une bouteille d’eau ou un sandwich.
 - Au repos, ils respirent, se penchent, discutent, boivent ou mangent. Pendant le lancer, les regards suivent la boule et les bustes se penchent vers la piste. Un carreau déclenche des applaudissements, des bras levés et des verres levés. Un point suscite une réaction plus discrète. Un raté fait baisser la tête ou porter la main à la tempe.
