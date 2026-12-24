@@ -1394,3 +1394,26 @@ input.code:not([type="checkbox"]) {
     height: 86px;
   }
 }
+/* Who really plays an online seat: a connected person, an absent one, or the computer.
+   The label always says it in words, the mark is only a reminder. */
+.presence {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  font: 900 0.8rem/1.2 var(--font);
+  white-space: nowrap;
+}
+.presence i {
+  width: 10px;
+  height: 10px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.presence.here i {
+  border-color: var(--ink);
+  background: #2fc46b;
+}
+.presence.away {
+  opacity: 0.75;
+}

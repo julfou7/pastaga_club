@@ -418,7 +418,9 @@ L'écart de jauge est une part de la demi-jauge.
 - **Sur le même écran** : pas de limite de temps. Chaque place est jouée par une personne ou un ordi, avec au moins une personne.
 - **En ligne** : un salon a un code de 6 caractères et un capitaine, qui lance la partie et la revanche. Les places libres peuvent être confiées aux ordis au lancement. Aucun nouveau joueur ne rejoint une partie commencée.
 - Chaque tour en ligne dure **60 s** après la fin de l'animation. Ensuite, l'ordi joue le coup.
-- **Absence** : un joueur dont le jeu ne répond plus depuis 25 s (onglet fermé, téléphone en veille) est absent. Son tour ne dure plus que 6 s avant que l'ordi joue. Les autres voient qu'il est absent. Il garde sa place et reprend la main dès son retour.
+- **Absence** : un joueur dont le jeu ne répond plus depuis 25 s (onglet fermé, téléphone en veille) est absent. Son tour ne dure plus que 6 s avant que l'ordi joue. Il garde sa place et reprend la main dès son retour.
+- **Qui est vraiment là** : en ligne, chaque joueur voit en permanence l'état de tous les autres, adversaires en premier. **En ligne** : son jeu est connecté. **Absent** : l'ordi joue à sa place jusqu'à son retour. **Ordi** : aucune personne ne tient cette place. L'état s'écrit en toutes lettres à côté du prénom. Le salon l'affiche aussi avant la partie.
+- L'état suit la connexion, pas l'attention : un joueur connecté qui ne joue pas reste « En ligne », même si l'ordi joue son coup après 60 s. Une absence s'affiche environ 25 s après la coupure, même hors de son tour. Entre deux mènes ou dans le salon, un téléphone endormi peut mettre jusqu'à 90 s à passer absent. Un retour s'affiche aussitôt.
 - **Retour** : rouvrir le lien ou retaper le code dans le même navigateur rend la même place, jusqu'à 8 h après. Deux onglets du même navigateur sont le même joueur.
 - Un joueur qui quitte la partie avec le bouton libère sa place et est remplacé par un ordi. Si c'est le capitaine, un autre joueur le devient.
 - Un coup, une annonce ou une arrivée s'affiche chez les autres dès que le serveur l'a validé.
@@ -527,3 +529,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Deuxième façon de tirer, la raspaille : elle roule au ras du sol, force plus facile à doser, ligne plus dure, arrêtée par une boule devant. « Tirer » s'appelle maintenant « Au fer » (#94). |
 | 2026-12-23 | Fond sonore de « La finale » : une vraie partie de pétanque à la place du marché (#25). |
 | 2026-12-23 | Nouveau commentateur, Dédé la Mesure, seul au micro : près de 850 répliques, tous les scores annoncés, vannes selon le joueur et son prénom, tension en fin de partie, gags à épisodes, indices, phrases propres à chaque mode (#98). |
+| 2026-12-24 | En ligne, chacun voit qui est en ligne, absent ou un ordi, dans le salon et pendant toute la partie (#132). |

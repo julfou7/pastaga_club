@@ -62,6 +62,7 @@ import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
 import Board from "./Board";
+import { Presence } from "./Presence";
 import { startTir, total } from "../lib/tir.mjs";
 import { TirRules, TirSetup } from "./Tir";
 import { attemptOf, isDone, numberOf, startDefi } from "../lib/defi.mjs";
@@ -270,7 +271,7 @@ function MapChoice({ map, change }) {
     </div>
   );
 }
-function Seat({ p, alone, me, host, edit, remove, seat, local }) {
+function Seat({ p, alone, me, host, away, edit, remove, seat, local }) {
   return (
     <div className="seat">
       <button
@@ -292,6 +293,7 @@ function Seat({ p, alone, me, host, edit, remove, seat, local }) {
                   ? (alone ? "Polyvalent" : titles[p.kit])
                   : `${alone ? "" : titles[p.kit] + " · "}${kits[p.kit].gram} g`}
               </small>
+              {!local && !me && <Presence p={p} away={away} />}
             </span>
             {host && <Crown size={18} />} {edit && <Pencil size={15} />}
           </>
@@ -314,7 +316,7 @@ function Seat({ p, alone, me, host, edit, remove, seat, local }) {
     </div>
   );
 }
-function Teams({ g, local, me, edit, send }) {
+function Teams({ g, local, me, away, edit, send }) {
   return (
     <div className="teams">
       {teams.map((name, t) => (
@@ -333,6 +335,7 @@ function Teams({ g, local, me, edit, send }) {
                   alone={g.size === 1}
                   host={!local && g.host === i}
                   me={!local && me === i}
+                  away={away?.[i]}
                   edit={local || me === i ? () => edit(i) : null}
                   seat={!p ? () => send({ action: "seat", index: i }) : null}
                   remove={
@@ -1086,7 +1089,7 @@ export default function Club() {
                   <small>Joueurs et ordis</small>
                 </h3>
               )}
-              <Teams g={g} local={local} me={me} edit={editSeat} send={send} />
+              <Teams g={g} local={local} me={me} away={room.away} edit={editSeat} send={send} />
               {!local && (
                 <p className="note">
                   {slots
