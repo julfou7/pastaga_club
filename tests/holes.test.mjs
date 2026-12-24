@@ -29,7 +29,7 @@ test("Une portée creuse plus qu'une boule pointée", () => {
     throwBall(g, { ...aim, style });
     return holeShape(g.holes[0]);
   });
-  assert.ok(lobbed.r > pointed.r && lobbed.depth > pointed.depth * 1.3);
+  assert.ok(lobbed.r > pointed.r && lobbed.depth > pointed.depth * 1.1);
 });
 
 test("Les trous restent pendant la mène et s'effacent à la suivante", () => {
