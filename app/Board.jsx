@@ -901,7 +901,10 @@ export default function Board({
     if (charge.current && time - charge.current.start > 235) shoot(time);
   }
   function down(e) {
-    if (!may || charging) return;
+    if (!may || charging) {
+      court.current?.skip();
+      return;
+    }
     if (launching && (e.button !== 0 || !e.isPrimary)) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     if (circling) {
