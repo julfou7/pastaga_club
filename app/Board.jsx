@@ -29,6 +29,7 @@ import {
   Minimize,
   Lightbulb,
   MessageCircle,
+  Drum,
 } from "lucide-react";
 import {
   teams,
@@ -69,6 +70,7 @@ import {
 import { faults, headTo, placing, runAt, spotAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt } from "../lib/gauge.mjs";
 import { cancelPendingLine, fx, hush, quiet, setPlace, speak } from "../lib/sound.mjs";
+import { stakes } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import { calls } from "../lib/calls.mjs";
@@ -402,6 +404,8 @@ export default function Board({
   toggle,
   comments,
   toggleComments,
+  crowd,
+  toggleCrowd,
   full,
   expand,
   blocked,
@@ -693,7 +697,7 @@ export default function Board({
   useEffect(() => {
     if (!stopped) return;
     if (g.phase === "won") fx("win");
-    else if (!tir || g.result.points) fx("score");
+    else if (!tir || g.result.points) fx("score", { heat: stakes(g) });
   }, [stopped, stage === "won"]);
   // Twenty shots in a row: the next one comes by itself, unless a window is open.
   const tirDone = tir && stopped && stage === "end";
@@ -1426,6 +1430,12 @@ export default function Board({
               {sound ? <Volume2 /> : <VolumeX />}
               {sound ? "Couper le son" : "Activer le son"}
             </button>
+            {sound && (
+              <button className="link" onClick={toggleCrowd}>
+                <Drum />
+                {crowd ? "Couper le public et l'ambiance" : "Activer le public et l'ambiance"}
+              </button>
+            )}
             {sound && (
               <button className="link" onClick={toggleComments}>
                 {comments ? <Mic /> : <MicOff />}

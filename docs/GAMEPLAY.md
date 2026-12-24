@@ -277,7 +277,8 @@ Au Vieux-Port comme en finale, **Dédé la Mesure**, un vieux râleur à la voix
 - **Tir de précision.** Dédé commente les tirs à 3 ou 5 points et les tirs dans le vide, avec les vannes au prénom du joueur. Il distingue le score du tir, le carreau, le palet et la sortie du but. Le vingtième tir conclut la série : belle à partir de 50 points, ratée sous 20. Aucune annonce de mène, de marque ni de victoire en solo.
 - **Défi du jour.** Le résultat annoncé est celui du joueur, avec des phrases pour un zéro et pour le maximum. Les points de l'adversaire ne sont jamais annoncés, et Dédé ne propose pas de recommencer le même jour.
 - **Lecture.** Une phrase commencée se finit, même si le lancer suivant part. La suivante attend son tour, 1,2 s pour une remarque et jusqu'à 4 s pour un résultat, puis elle est abandonnée. Un carreau, une gagne ou un point perdu en roulant coupent la phrase en cours. Doser ou lancer annule celles qui n'ont pas commencé, y compris la marque. Un téléchargement trop tardif est abandonné. Masquer l'onglet, couper le son ou quitter la partie interrompt la voix.
-- **Couper le commentateur** dans le menu coupe la voix et garde les autres sons. La préférence reste sur l'appareil. Réactiver la voix ne rejoue pas le coup précédent.
+- **Couper le commentateur** dans le menu coupe la voix et garde les autres sons. Réactiver la voix ne rejoue pas le coup précédent.
+- **Couper le public et l'ambiance**, juste au-dessus, coupe le fond et la foule. Les boules et la voix restent. Les deux réglages sont indépendants. **Chaque nouvelle partie recommence avec les deux** : le choix vaut pour la partie en cours, même après un rechargement.
 - Les répliques de `lib/commentary-lines.mjs`, les scores et les prénoms ont chacun un MP3 dans `public/sons/voix`, chargé à la demande. Celles de `live-`, `tir-`, `moyenne-`, `profil-` et `emoji-` servent aux règles ci-dessus. Elles ont été générées avec la voix « Gronk - The Cave-Dwelling Elf » d'ElevenLabs, découpées, relues par reconnaissance vocale et équilibrées pour le jeu. Les conditions sont dans `lib/commentary.mjs`.
 - Les transcriptions de [Martigues](https://www.dailymotion.com/video/x8rw0dl) (2 min 44 et 5 min 20), [Nyons](https://www.dailymotion.com/video/x8oc6wl) (3 min 46) et [Rumilly](https://www.dailymotion.com/video/x8lnxe7) (15 min 15) ont servi à vérifier le vocabulaire et les situations. Aucun extrait sonore de ces retransmissions n'est intégré.
 
@@ -537,7 +538,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 | Portée (`…-portee`) | Une boule tombe de haut, ou un tir tombe à terre | Chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle |
 | Pointage (`…-pointage`) | Une boule se pose bas, rebondit ou retombe après un choc | Chutes légères de Paris, puis la boule qui frotte le sol |
 | But, boutons, point marqué, [message ou réaction](#chat-et-réactions) d'un autre joueur (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
-| Fond du Vieux-Port (`cigales`) | En boucle de 36 s, discret, encore plus bas pendant un lancer | Cigales aux Docks de Marseille |
+| Fond du Vieux-Port (`cigales`) | En boucle de 36 s, à 0,25 du volume de la prise, 0,15 pendant un lancer. Il s'efface quand une boule touche ou que le commentateur parle | Cigales aux Docks de Marseille |
 
 **Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port, stabilisé dans la finale. Le gravier vient de pas sur des graviers, le stabilisé de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
 
@@ -752,7 +753,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 | Défi du jour : situations, tirage, texte à partager | `lib/defi.mjs`, écrans dans `app/Defi.jsx` |
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
-| Bruits et foule | `lib/sound.mjs`, enregistrements dans `public/sons` |
+| Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
 | Caméras de la finale, ralenti du carreau | `lib/cameras.mjs` |
 | Décor de la finale, tribunes, marques parodiques | `lib/arena.js`, public dans `lib/crowd.js` |
 | Sol : tirage, pente, cailloux | `lib/ground.mjs`, valeurs dans `tuning.ground` (`lib/physics.mjs`) |
@@ -855,3 +856,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Sur téléphone, le tour et l'équipe qui a le point tiennent sur une seule ligne (#192). |
 | 2026-12-24 | Les niveaux montent bien plus lentement, et chacun est plus long que le précédent : 220 d'expérience pour le niveau 2 au lieu de 40, 11 700 pour le dernier au lieu de 3 300. Une série de tir de précision finie rapporte 2 au lieu de 10, plus ses points. L'expérience déjà gagnée est gardée, le niveau est recalculé (#201). |
 | 2026-12-24 | Dédé commente pendant que la boule roule, donne les stats en direct, se souvient des parties d'avant, connaît le profil du joueur et répond aux réactions. 133 phrases de plus, et les déjà entendues passent en dernier (#199). |
+| 2026-12-24 | Le commentateur et les boules passent devant : fond plus bas et varié avec de vrais silences dans « La finale », cigales plus basses. Le public réagit selon l'enjeu, presque rien à 0-0, fort en fin de partie serrée. Clameur du Vélodrome retirée. Public et commentateur se coupent séparément dans le menu, pour la partie en cours seulement (#25). |
