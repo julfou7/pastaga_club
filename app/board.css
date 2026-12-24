@@ -23,6 +23,10 @@
   background: url("/port.webp") center 62%/100% 100% no-repeat;
   background-color: #3e99d5;
 }
+/* The park has its own sky: this only shows without WebGL. */
+.board.candou .vista {
+  background: linear-gradient(#69b4ea, #cbe9f6 60%, #3a6634 61%);
+}
 .board .hud.drag {
   cursor: crosshair;
   touch-action: none;

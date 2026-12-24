@@ -71,3 +71,8 @@ yarn-error.log*
 **/.impeccable/live/*.png
 **/.impeccable/critique/*
 !**/.impeccable/critique/ignore.md
+
+# Blender: intermediate files
+art/candou/tex/
+art/candou/out/
+__pycache__/

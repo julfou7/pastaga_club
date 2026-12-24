@@ -1,0 +1,17 @@
+"""Gathers the meshes in one small file: a line of JSON, then 16-bit numbers."""
+import numpy as np, json, sys, os
+O = "out/"; D = "../../public/candou/"; os.makedirs(D, exist_ok=True)
+head, blobs, at = {}, [], 0
+def put(a):
+    global at
+    b = a.tobytes(); b += b"\0" * (-len(b) % 4); blobs.append(b); s = at; at += len(b); return [s, a.size, a.dtype.name]
+def flip(p): return np.c_[p[:, 0], p[:, 2], -p[:, 1]]
+def squeeze(p):
+    lo, hi = p.min(0), p.max(0); s = (hi - lo) / 65535; return np.round((p - lo) / s).astype(np.uint16), lo.tolist(), (hi - lo).tolist()
+for name in sys.argv[1:]:
+    d = np.load(O + name + ".npz"); q, lo, size = squeeze(flip(d["p"])); i = d["i"]
+    head[name] = {"at": lo, "size": size, "p": put(q), "uv": put(np.round(d["uv"] * 65535).astype(np.uint16)), "i": put(i.astype(np.uint32 if len(q) > 65535 else np.uint16))}
+d = np.load(O + "crown.npz"); o = np.random.default_rng(1).permutation(len(d["p"])); q, lo, size = squeeze(flip(d["p"])[o])
+head["crown"] = {"at": lo, "size": size, "p": put(q), "own": put(np.round(np.c_[d["size"] / 3, d["sun"], d["sky"], np.random.default_rng(2).random(len(o))][o] * 255).clip(0, 255).astype(np.uint8))}
+h = json.dumps(head).encode(); h += b" " * (-(len(h) + 4) % 4)
+import gzip; z = gzip.compress(len(h).to_bytes(4, "little") + h + b"".join(blobs), 9, mtime=0); open(D + "parc.bin", "wb").write(z); print("parc.bin", len(z) // 1024, "KB", {k: v["p"][1] // 3 for k, v in head.items()})
