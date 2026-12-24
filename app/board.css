@@ -1246,15 +1246,31 @@
   gap: 4px;
 }
 /* 16 px, or an iPhone zooms in when one writes. */
-.talk input:not([type="checkbox"]) {
+.talk textarea {
   flex: 1;
-  height: 40px;
-  padding: 0 10px;
-  font: 750 1rem var(--font);
+  min-width: 0;
+  /* A long message grows up to three lines, then scrolls. */
+  field-sizing: content;
+  min-height: 40px;
+  max-height: 80px;
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  color: inherit;
+  font: 750 1rem/20px var(--font);
+  background: #fff;
+  border: 2px solid #243b5a;
+  border-radius: 13px;
+  resize: none;
+  scrollbar-width: none;
+  overflow-wrap: anywhere;
+  touch-action: pan-y;
   user-select: text;
 }
-.talk input:focus-visible {
-  outline-width: 3px;
+.talk textarea::placeholder {
+  white-space: nowrap;
+}
+.talk textarea:focus-visible {
+  outline: 3px solid #009cff;
   outline-offset: 0;
 }
 .talk form button {
@@ -1720,16 +1736,17 @@
 }
 .talkbar form {
   gap: 0;
-  height: 46px;
+  align-items: flex-end;
+  min-height: 46px;
   background: var(--w);
   border: 2px solid var(--ink);
   border-radius: 23px;
 }
-.talkbar .talk input:not([type="checkbox"]) {
-  min-width: 0;
-  height: 100%;
+.talkbar .talk textarea {
+  min-height: 42px;
+  max-height: 82px;
   margin: 0;
-  padding: 0 4px;
+  padding: 11px 4px;
   background: none;
   border: 0;
   outline: none;
@@ -1737,7 +1754,7 @@
 .talkbar .talk form button {
   flex: none;
   width: 46px;
-  height: 100%;
+  height: 42px;
   background: none;
   border: 0;
 }
@@ -1767,6 +1784,21 @@
   z-index: 11;
   inset: 0;
   touch-action: none;
+}
+/* Under the field, in one row: a phone may cover it with the bar of its keyboard, up to 80 px. */
+@media (min-height: 551px), (max-aspect-ratio: 1/1) {
+  .talkbar .talk .reactions {
+    order: 1;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0;
+  }
+  .talkbar .talk .reactions button {
+    height: 56px;
+  }
+  .talkbar .talk .reactions small {
+    white-space: normal;
+    text-align: center;
+  }
 }
 .board .resultveil {
   padding-bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--foot));

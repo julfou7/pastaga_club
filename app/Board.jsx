@@ -897,7 +897,7 @@ export default function Board({
   }
   useEffect(() => {
     // Letters, digits, arrows and the space bar belong to the message being written.
-    const writing = (e) => e.target.tagName === "INPUT";
+    const writing = (e) => /^(INPUT|TEXTAREA)$/.test(e.target.tagName);
     function key(e) {
       if (writing(e)) {
         if (e.key === "Escape") e.target.blur();
@@ -921,7 +921,7 @@ export default function Board({
         setZoom(!zoom);
         return;
       }
-      if (!may || document.activeElement?.tagName === "INPUT") return;
+      if (!may || writing({ target: document.activeElement ?? document.body })) return;
       if (e.code === "Space") {
         e.preventDefault();
         if (!e.repeat && !drag.current?.pull) press(e.timeStamp);
