@@ -292,7 +292,7 @@ Au Vieux-Port comme en finale, **Dédé la Mesure**, un vieux râleur à la voix
 | **Au fer** | Un tir : la boule vole jusqu'à la boule visée. |
 | **Raspaille** | Un tir : la boule se pose tôt et roule vite, au ras du sol, jusqu'à la boule visée. |
 
-- On vise d'abord, puis on joue **deux jauges**, au point comme au tir : la première cale la **ligne** (le guide balaie le terrain), la seconde dose la **force**. Pour chacune : maintenir et relâcher, ou appuyer pour démarrer et pour arrêter. On peut [annuler](#annuler-un-lancer) avant que la boule parte.
+- On vise d'abord, puis on joue **deux jauges**, au point comme au tir : la première cale la **ligne** (le guide balaie le terrain), la seconde dose la **force**. Pour chacune : maintenir et relâcher, ou appuyer pour démarrer et pour arrêter. On peut [annuler](#annuler-un-lancer) tant que la ligne n'est pas calée.
 - Une pression de plus de 0,235 s compte comme « maintenir et relâcher ». Plus courte, elle démarre la jauge, et la pression suivante l'arrête.
 - **Viser** : toucher un point du terrain, glisser, ou utiliser les flèches (Maj pour aller plus finement). Le premier geste pose le repère sous le doigt, les suivants le déplacent. Il ne se cale jamais tout seul sur une boule : la prendre plein fer, c'est au joueur de le faire. Les touches 1 à 4 choisissent le lancer, la barre d'espace lance, Z rapproche la vue. On ne peut plus changer la visée ni le lancer quand la jauge tourne.
 - **Ce qu'on vise** : au point, l'endroit où la boule **tombe**, jamais celui où elle s'arrête ([la donnée](#la-donnée-et-la-roulade)). Au tir, la boule à toucher.
@@ -309,9 +309,9 @@ Au Vieux-Port comme en finale, **Dédé la Mesure**, un vieux râleur à la voix
 
 ### Annuler un lancer
 
-- Pendant les jauges, un bouton **Annuler** remplace « On pointe » et « On tire ». Il ramène à la visée, repère et lancer gardés. Échap fait pareil. Quand on maintient « Lancer », on peut aussi glisser jusqu'à « Annuler » et lâcher.
-- **Tant que la ligne n'est pas calée**, on annule autant qu'on veut : rien n'est encore joué.
-- **Une fois la ligne calée**, on n'annule qu'**une fois par boule**. Sinon, il suffirait de recommencer jusqu'à une ligne parfaite. Ensuite, le bouton reste gris et la boule doit partir.
+- Annuler sert à corriger un mauvais choix, par exemple un tir lancé alors qu'on voulait pointer (Julian, 24 décembre 2026).
+- **Pendant la première jauge seulement**, celle de la ligne, un bouton **Annuler** remplace « On pointe » et « On tire ». Il ramène à la visée, repère gardé, et on peut choisir un autre lancer. Échap fait pareil. Quand on maintient « Lancer », on peut aussi glisser jusqu'à « Annuler » et lâcher. On annule autant qu'on veut : rien n'est encore joué.
+- **Dès que la ligne est calée, on n'annule plus** : la boule doit partir. Sinon, il suffirait de recommencer jusqu'à une ligne parfaite.
 - Le menu et les mesures sont fermés pendant les jauges. Une fois la boule partie, rien ne s'annule.
 - En ligne, rien n'est envoyé avant le lancer : l'adversaire ne voit pas l'annulation, et le temps du tour continue.
 - C'est la même règle pour tous les joueurs et dans tous les modes. Le [cochonnet](#lancer-du-cochonnet) a la sienne.
@@ -875,4 +875,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Dédé commente pendant que la boule roule, donne les stats en direct, se souvient des parties d'avant, connaît le profil du joueur et répond aux réactions. 133 phrases de plus, et les déjà entendues passent en dernier (#199). |
 | 2026-12-24 | Rien n'est visé au départ, au point comme au tir, et le repère reste en place quand on change de lancer. Bouton « Annuler » pendant les jauges. « Pointer » roule moins loin et pardonne plus, la portée devient le geste dur. Le tir est un peu plus exigeant (#206). |
 | 2026-12-24 | Le commentateur et les boules passent devant : fond plus bas et varié avec de vrais silences dans « La finale », cigales plus basses. Le public réagit selon l'enjeu, presque rien à 0-0, fort en fin de partie serrée. Clameur du Vélodrome retirée. Public et commentateur se coupent séparément dans le menu, pour la partie en cours seulement (#25). |
+| 2026-12-24 | « Annuler » ne sert plus que pendant la première jauge, pour changer de lancer. Une fois la ligne calée, la boule doit partir (#208). |
 | 2026-12-24 | En tête-à-tête, les prénoms remplacent les noms d'équipe. Sur téléphone, les annonces descendent à la place de « … prépare son coup », les outils forment une barre avec leur nom, et le champ du chat reste toujours en bas. Nouveau bouton de stats en direct (#203). |
