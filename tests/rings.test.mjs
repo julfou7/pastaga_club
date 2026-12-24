@@ -17,10 +17,10 @@ test("Tous les ronds font 50 cm à l’intérieur, un pliant a huit segments", (
   for (const { fold, colors } of Object.values(rings)) assert.equal(colors.length, fold ? 8 : 1);
 });
 
-test("Sans choix ou avec un rond inconnu, chaque map garde le sien", () => {
-  assert.equal(ringOf(undefined, "port"), "corail");
-  assert.equal(ringOf("constructor", "finale"), "jaune");
-  assert.equal(ringOf("vert", "finale"), "vert");
+test("Sans choix ou avec un rond inconnu, on joue avec le corail", () => {
+  assert.equal(ringOf(undefined), "corail");
+  assert.equal(ringOf("constructor"), "corail");
+  assert.equal(ringOf("vert"), "vert");
 });
 
 test("On commence avec un seul rond, et chaque niveau débloque des boules ou un rond", () => {

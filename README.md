@@ -31,7 +31,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Lance le cochonnet : appuie sur le terrain, tire en arrière et lâche. La flèche montre ta force, pas où il tombe : à toi de juger pour qu’il s’arrête entre 6 et 10 m. Au clavier, choisis la direction avec les flèches, maintiens espace et relâche. Raté, il passe à l’équipe adverse. Pour les boules, choisis **Pointer** ou **Portée** pour pointer, **Au fer** ou **Raspaille** pour tirer. La raspaille roule au ras du sol, et ça passe ou ça casse : l’aiguille est plus lente, mais le gravier la dévie, un caillou la fait sauter et elle emporte ce qui est devant, même tes boules.
 - Pour pointer, on vise l’endroit où la boule **tombe**, pas le cochonnet : elle roule ensuite, longtemps avec **Pointer**, dont le geste pardonne, presque pas avec **Portée**, un pari : bien dosée, l’effet rétro l’arrête sur place, trop forte, elle file. À toi de juger combien. Le vert veut dire que la boule part comme tu l’as voulu.
 - Chaque lancer se joue en deux temps : une première jauge cale la ligne, une seconde dose la force. Pour chacune, maintiens **Lancer** ou la barre d’espace et relâche dans le vert. Tu peux aussi appuyer une fois pour démarrer la jauge et une fois pour arrêter le curseur. **Annuler** (ou Échap) ramène à la visée pour changer de lancer, tant que la ligne n’est pas calée.
-- Le terrain compte : il penche un peu, ses cailloux gris dévient une boule qui roule, et les trous des boules précédentes peuvent dévier la tienne. Il reste le même toute la partie, alors regarde rouler les boules. Le Vieux-Port, de jour comme la nuit, est bosselé et plein de cailloux, La finale est plate, propre et roule plus vite. Au fer, un tir passe au-dessus de tout ça.
+- Le terrain compte : il penche un peu, ses cailloux gris dévient une boule qui roule, et les trous des boules précédentes peuvent dévier la tienne. Il reste le même toute la partie, alors regarde rouler les boules. Le Vieux-Port, de jour comme la nuit, est bosselé et plein de cailloux, La Ciotat est plate, propre et roule plus vite. Au fer, un tir passe au-dessus de tout ça.
 - Plus la cible est proche, plus le lancer est simple : le vert des deux jauges s’élargit de près et rétrécit de loin, pour tous les lancers.
 - Une ligne un peu ratée se rattrape en partie avec une très bonne force. Au fer, un tir un peu court peut encore toucher au rebond.
 - Reprendre le point en pointant est difficile quand la boule adverse est tout près du but : c’est souvent le moment de tirer.
@@ -75,7 +75,6 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/recap.mjs](lib/recap.mjs) | Résumé d’une partie à partager, image dessinée par [lib/postcard.js](lib/postcard.js), écran dans [app/Recap.jsx](app/Recap.jsx) |
 | [lib/boules.js](lib/boules.js) | Aspect 3D des boules, vignettes dessinées par [scripts/vignettes.mjs](scripts/vignettes.mjs) |
 | [lib/obtus.mjs](lib/obtus.mjs) | Logos OBTUS, la marque parodique |
-| [lib/brands.mjs](lib/brands.mjs) | Logos des autres marques parodiques : DÉCATHLONG, COCHONNOU, ORANGINETTE, PASTAG TV, RICARREAU |
 | [lib/tag.mjs](lib/tag.mjs) | Place de l’étiquette « Le point » autour de la meilleure boule |
 | [lib/physics.mjs](lib/physics.mjs) | Trajectoires, masses, rebonds, impacts et réglages de difficulté (`tuning`) |
 | [lib/ground.mjs](lib/ground.mjs) | Sol de la partie : pente, cailloux, gravier et effet des trous sur les boules |
@@ -87,7 +86,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/scenery.js](lib/scenery.js) | Chargement et affichage des décors faits dans Blender |
 | [lib/port.js](lib/port.js) | Décor du Vieux-Port, de jour et la nuit, fait dans Blender : [art/port](art/port) |
 | [lib/candou.js](lib/candou.js) | Décor du parc du Candou, fait dans Blender : [art/candou](art/candou) |
-| [lib/arena.js](lib/arena.js) | Décor de la finale : tribunes, bâches, projecteurs ([spec](docs/MISE-EN-SCENE.md)) |
+| [lib/ciotat.js](lib/ciotat.js) | Décor de La Ciotat, fait dans Blender : [art/ciotat](art/ciotat) |
 | [lib/crowd.js](lib/crowd.js) | Public de tous les terrains, gestes dans [lib/supporters.js](lib/supporters.js) et modèles dans [lib/wardrobe.js](lib/wardrobe.js) |
 | [lib/cameras.mjs](lib/cameras.mjs) | Caméras de retransmission et ralenti du carreau |
 | [lib/service.mjs](lib/service.mjs) | Validation et enregistrement des actions en ligne |
