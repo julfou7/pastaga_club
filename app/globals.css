@@ -1506,3 +1506,49 @@ input.code:not([type="checkbox"]) {
     height: 86px;
   }
 }
+/* Who really plays an online seat: a connected person, an absent one, or the computer.
+   Being cut off stands out, since the computer then plays instead. */
+.presence {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  font: 900 0.8rem/1.2 var(--font);
+  white-space: nowrap;
+}
+.presence i {
+  width: 10px;
+  height: 10px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.presence.here i {
+  border-color: var(--ink);
+  background: #2fc46b;
+}
+.presence.away {
+  padding: 2px 6px;
+  border-radius: 8px;
+  color: white;
+  background: var(--ink);
+}
+.presence.away i {
+  display: none;
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+/* A phone has no room for words: a green dot, a robot, and only "Déco" in full.
+   The words stay there for screen readers. */
+@media (max-width: 705px), (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .presence:not(.away) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
