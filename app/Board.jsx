@@ -440,9 +440,7 @@ export default function Board({
     [zoom, setZoom] = useState(false),
     [crew, setCrew] = useState(-1),
     [panel, setPanel] = useState(""),
-    [charging, setCharging] = useState(""),
-    // Boule whose set line has already been taken back.
-    [taken, setTaken] = useState(-1);
+    [charging, setCharging] = useState("");
   const [played, setPlayed] = useState(room.skip || -1),
     [loaded, setLoaded] = useState(false),
     [secs, setSecs] = useState(60);
@@ -481,7 +479,6 @@ export default function Board({
   const shooting = stage === "play" && isShot(aiming.style),
     lining = charging !== "force",
     length = dist(aiming);
-  const cancelable = charging !== "force" || taken !== g.seq;
   // How full the shot meets the boule it aims at, to the millimetre. It narrows the green.
   const contact = shooting
       ? contactOf(aiming, kit, tir ? [target] : g.balls.filter((p) => p.k !== 3))
@@ -540,12 +537,10 @@ export default function Board({
     court.current?.run(null);
     setCharging("");
   }
-  // Takes the throw back before the boule leaves. Nothing is known while the line needle runs: it is
-  // free. Once the line is set, only once for each boule, or a player would start again until it is perfect.
+  // Back to the aim, for a player who chose the wrong throw. Only while the first needle runs: once
+  // the line is set, the boule must leave, or a player would start again until it is perfect.
   function cancel() {
-    if (!cancelable) return;
-    if (charging === "force") setTaken(g.seq);
-    releaseGate();
+    if (charging !== "force") releaseGate();
   }
   function startGauge(step, line) {
     charge.current = {
@@ -1205,15 +1200,15 @@ export default function Board({
             </span>
             )}
           </div>
-          {(charging === "line" || charging === "force") && (
+          {charging === "line" && (
             <div className="call">
-              <button type="button" className="cancel" disabled={!cancelable} onClick={cancel}>
+              <button type="button" className="cancel" onClick={cancel}>
                 Annuler
-                <small>{charging === "line" ? "revenir à la visée" : cancelable ? "une fois par boule" : "déjà fait"}</small>
+                <small>changer de lancer</small>
               </button>
             </div>
           )}
-          {target && !tir && !charging && (
+          {target && !tir && charging !== "line" && (
             <div className="call" role="group" aria-label="On pointe ou on tire ?">
               {[false, true].map((shoot) => (
                 <button
