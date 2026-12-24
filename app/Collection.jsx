@@ -15,6 +15,8 @@ import {
   xpOf,
 } from "../lib/collection.mjs";
 import { isAhead, statsOf, withGame } from "../lib/stats.mjs";
+import { ringWith, rings, ringsAt } from "../lib/rings.mjs";
+import { Ring } from "./Rings";
 import { logo, oldLogo } from "../lib/obtus.mjs";
 
 const figure = (n) => n.toLocaleString("fr-FR");
@@ -69,7 +71,11 @@ export function useCollection() {
     // shows on screen.
     dress() {
       const { xp } = ledger();
-      return { level: levelAt(xp).n, boules: seriesOf(read("boules"), xp) };
+      return {
+        level: levelAt(xp).n,
+        boules: seriesOf(read("boules"), xp),
+        rond: ringWith(read("rond"), xp),
+      };
     },
     choose(id) {
       setChoice(id);
@@ -306,19 +312,20 @@ export function Collection({ collection, name, apply, later }) {
             </li>
           ))}
         </ol>
-        <p>Les boules changent seulement d’aspect : elles ne font pas mieux jouer.</p>
+        <p>Les niveaux débloquent aussi des ronds de lancer, dans « Mon profil ». Tout change seulement d’aspect : rien ne fait mieux jouer.</p>
       </details>
     </div>
   );
 }
 // At the end of a game: what it brought, and the new level when there is one.
-export function Gain({ gain, open }) {
+export function Gain({ gain, open, rings: openRings }) {
   if (!gain) return null;
   const before = progress(gain.from),
     after = progress(gain.to),
     up = after.level.n > before.level.n,
-    fresh = levels.slice(before.level.n, after.level.n).flatMap((l) => unlockedAt(l.n)),
-    shown = fresh.at(-1);
+    passed = levels.slice(before.level.n, after.level.n),
+    shown = passed.flatMap((l) => unlockedAt(l.n)).at(-1),
+    ring = passed.flatMap((l) => ringsAt(l.n)).at(-1);
   return (
     <div className={"gain " + (up ? "up" : "")}>
       {up && (
@@ -340,6 +347,15 @@ export function Gain({ gain, open }) {
           <span>
             <small>Nouvelles boules</small>
             <b>{series[shown].name}</b>
+          </span>
+        </button>
+      )}
+      {ring && (
+        <button className="unlocked" onClick={openRings}>
+          <Ring id={ring} />
+          <span>
+            <small>Nouveau rond de lancer</small>
+            <b>{rings[ring].name}</b>
           </span>
         </button>
       )}

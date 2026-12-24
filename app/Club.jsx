@@ -55,6 +55,7 @@ import {
   fmtM,
 } from "../lib/game.mjs";
 import { kits } from "../lib/physics.mjs";
+import { ringWith } from "../lib/rings.mjs";
 import { levels as ranks, series, seriesFor } from "../lib/collection.mjs";
 import { ambience, audioOn, fx } from "../lib/sound.mjs";
 import { freshSession, isInstalled } from "../lib/install.mjs";
@@ -452,12 +453,13 @@ export default function Club() {
     [user, setUser] = useState({ name: "", kit: 0 }),
     // Typed before the first game, by someone who has no name yet.
     [firstName, setFirstName] = useState(""),
-    // Throwing ring of this player. None chosen: the one of the map.
-    [rond, setRond] = useState(null),
+    // Throwing ring this player picked, maybe not unlocked: `rond` is the one they play with.
+    [ring, setRing] = useState(null),
     [code, setCode] = useState(""),
     [record, setRecord] = useState(0),
     // Attempt at the daily challenge kept on this device, maybe from another day.
     [defi, setDefi] = useState(null);
+  const rond = ringWith(ring, collection.total);
   const [room, setRoom] = useState(null),
     [busy, setBusy] = useState(false),
     [notice, noticeSet] = useState(""),
@@ -558,7 +560,7 @@ export default function Club() {
     setMap(mapOf(prefs("map", "port")));
     setGoal(goalOf(prefs("goal")));
     setLevel(levelOf(prefs("level")));
-    setRond(prefs("rond", null));
+    setRing(prefs("rond", null));
     best.current = Number(prefs("tir", 0)) || 0;
     setRecord(best.current);
     setDefi(prefs("defi", null));
@@ -670,7 +672,7 @@ export default function Club() {
     if (local) commit({ ...room, game: { ...g, level: id } });
   }
   function chooseRing(id) {
-    setRond(id);
+    setRing(id);
     save("rond", id);
   }
   function localSetup(n) {
@@ -689,7 +691,7 @@ export default function Club() {
             ...(i === 0 && { level: collection.level }),
           },
     );
-    fresh.players[0].rond = rond ?? undefined;
+    fresh.players[0].rond = rond;
     assignRoles(fresh);
     commit({ local: true, game: fresh, me: -1, version: 1 });
     setDialog(null);
@@ -730,7 +732,7 @@ export default function Club() {
       name: user.name.trim() || p.name,
       level: collection.level,
       boules: collection.set,
-      ...(rond && { rond }),
+      rond,
     };
     if (Object.keys(next).every((key) => next[key] === p[key])) return;
     if (local) commit({ ...room, game: { ...g, players: [next, ...g.players.slice(1)] } });
@@ -785,7 +787,6 @@ export default function Club() {
         map,
         goal,
         token,
-        rond: prefs("rond", null),
         ...who,
         ...collection.dress(),
         name: who.name?.trim() || names[Math.floor(Math.random() * 6)],
@@ -963,7 +964,7 @@ export default function Club() {
       bot: !!edit.bot,
       ...(!edit.bot && { boules: mine ? collection.set : (edit.boules ?? collection.set) }),
       ...(!edit.bot && mine && { level: collection.level }),
-      rond: (mine && rond) || edit.rond,
+      rond: mine ? rond : edit.rond,
     };
     if (local) {
       let game = structuredClone(g);
@@ -1013,7 +1014,6 @@ export default function Club() {
       name={user.name}
       collection={collection}
       rond={rond}
-      map={g?.map ?? map}
       open={() => visit("profile")}
     />
   );
@@ -1284,7 +1284,7 @@ export default function Club() {
           leave={exitRoom}
           stats={collection.stats}
           friends={friends}
-          gain={<Gain gain={collection.gainOf(g)} open={() => open("collection")} />}
+          gain={<Gain gain={collection.gainOf(g)} open={() => open("collection")} rings={() => open("profile")} />}
         />
       )}
       {resume && (
@@ -1458,7 +1458,6 @@ export default function Club() {
               worn(id);
             }}
             rond={rond}
-            map={g?.map ?? map}
             chooseRing={chooseRing}
             friends={friends}
           />

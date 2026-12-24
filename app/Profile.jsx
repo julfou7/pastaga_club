@@ -84,7 +84,7 @@ function Name({ name, busy, rename }) {
   );
 }
 // What belongs to the player and does not change from one game to the next.
-export function Profile({ name, rename, collection, boules, rond, map, chooseRing, friends, wear }) {
+export function Profile({ name, rename, collection, boules, rond, chooseRing, friends, wear }) {
   return (
     <div className="profile">
       {/* A nickname that comes from the account, or a new one, starts the field again. */}
@@ -102,7 +102,7 @@ export function Profile({ name, rename, collection, boules, rond, map, chooseRin
           <ChevronRight />
         </button>
       </section>
-      <RingChoice value={rond} map={map} change={chooseRing} title="Mon rond" />
+      <RingChoice value={rond} xp={collection.total} change={chooseRing} />
       <section className="prep-section">
         <h3>
           <KeyRound />Mon compte
@@ -113,11 +113,11 @@ export function Profile({ name, rename, collection, boules, rond, map, chooseRin
   );
 }
 // Before a game: who is about to play, and the way to change it.
-export function ProfileRow({ name, collection, rond, map, open }) {
+export function ProfileRow({ name, collection, rond, open }) {
   return (
     <button type="button" className="profilerow" onClick={open}>
       <Boule set={collection.set} />
-      <Ring id={rond} map={map} />
+      <Ring id={rond} />
       <span>
         <b>{name || "Mon profil"}</b>
         <small>Niveau {levelAt(collection.total).n} · modifier</small>
