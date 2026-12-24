@@ -2,10 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { bounds, simulate } from "../lib/physics.mjs";
 import { durationFor } from "../lib/game.mjs";
+import { outer } from "../lib/rings.mjs";
 import {
   closeView,
   playView,
   resultView,
+  ringView,
   reverseView,
   shotView,
   slowExtra,
@@ -59,6 +61,12 @@ test("Le contrechamp montre aussi le lanceur dans le rond", () => {
       const p = seen(reverseView(jack, b, narrow), { x: 0, y: 0.9, z: 0 }, aspect);
       assert.ok(inside(p), `${narrow} ${JSON.stringify(jack)} ${JSON.stringify(p)}`);
     }
+});
+
+test("Le début de mène montre tout le rond de lancer", () => {
+  for (const [narrow, aspect] of [[false, 16 / 9], [true, 390 / 844]])
+    for (const [x, z] of [[outer, 0], [-outer, 0], [0, outer], [0, -outer]])
+      assert.ok(inside(seen(ringView(narrow), { x, z }, aspect), 0.85), `${narrow} ${x} ${z}`);
 });
 
 test("Le plan large montre le terrain", () => {
