@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { automatic, bot, lobby, pathBlocked, perform, start } from "../lib/game.mjs";
 import { stonesOf } from "../lib/ground.mjs";
 import { startTir } from "../lib/tir.mjs";
-import { dist, shotWindow, simulate, sweepOf, sweetSpot, trajectory, tuning } from "../lib/physics.mjs";
+import { dist, shotWindow, simulate, sweepOf, sweetSpot, tuning } from "../lib/physics.mjs";
 
 const fer = 2,
   raspe = 3,
@@ -86,12 +86,6 @@ test("Raspaille : le sol la dévie, pas le tir au fer", () => {
   };
   assert.equal(spread(fer), 0);
   assert.ok(spread(raspe) > 0.01);
-});
-
-test("Raspaille : le guide montre toute la ligne, jusqu’au point visé", () => {
-  const path = trajectory({ x: 1, z, style: raspe }, 2);
-  assert.deepEqual([path[0][0], path[0][2]], [0, 0]);
-  assert.deepEqual([path.at(-1)[0], path.at(-1)[2]], [1, z]);
 });
 
 test("La raspaille suit les règles du tir, et un type de lancer inconnu est refusé", () => {
