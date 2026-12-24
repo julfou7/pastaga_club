@@ -66,7 +66,7 @@ import { FriendInvites, Friends, InviteCard, useFriends } from "./Friends";
 import Board from "./Board";
 import { startTir, total } from "../lib/tir.mjs";
 import { TirRules, TirSetup } from "./Tir";
-import { attemptOf, isDone, numberOf, startDefi } from "../lib/defi.mjs";
+import { attemptOf, isDone, numberOf, scoreOf, startDefi } from "../lib/defi.mjs";
 import { DefiRules, DefiSetup } from "./Defi";
 const names = ["Marcel", "Fanette", "Jeannot", "Magali", "Loulou", "Mireille"];
 const titles = ["Pointeur", "Milieu", "Tireur"];
@@ -586,6 +586,10 @@ export default function Club() {
     pop,
     playing: !!live,
     record: best,
+    daily: () => {
+      const game = attemptOf(prefs("defi", null));
+      return game && isDone(game) ? { n: game.defi.n, points: scoreOf(game) } : null;
+    },
     back: () => setDialog("friends"),
     found: keepRecord,
   });
@@ -868,7 +872,10 @@ export default function Club() {
           keepRecord(total(game));
           friends.keepRecord(total(game));
         }
-        if (game.defi) keepDefi(game);
+        if (game.defi) {
+          keepDefi(game);
+          if (isDone(game) && !isDone(g)) friends.keepDefi({ n: game.defi.n, points: scoreOf(game) });
+        }
         commit({
           ...prev,
           game,
@@ -1229,6 +1236,7 @@ export default function Club() {
           tips={tips}
           toggleTips={toggleTips}
           leave={exitRoom}
+          friends={friends}
         />
       )}
       {resume && (
@@ -1417,7 +1425,7 @@ export default function Club() {
       )}
       {dialog === "defi" && (
         <Panel title="Défi du jour" kicker={"N° " + numberOf()} close={() => open(null)} small>
-          <DefiSetup n={numberOf()} saved={attemptOf(defi)} play={playDefi} pop={pop} />
+          <DefiSetup n={numberOf()} saved={attemptOf(defi)} play={playDefi} pop={pop} friends={friends} open={() => open("friends")} />
         </Panel>
       )}
       {dialog === "rules" && g?.defi && (

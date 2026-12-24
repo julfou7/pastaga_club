@@ -178,13 +178,15 @@ Score médian d'un joueur simulé, sur 40 séries. L'écart est l'erreur type su
 
 ## Défi du jour
 
-Chaque jour, une situation déjà en place, la même pour tout le monde, à jouer seul depuis l'accueil. Elle se joue sans appel au serveur, sur la dernière map choisie.
+Chaque jour, une situation déjà en place, la même pour tout le monde, à jouer seul depuis l'accueil. Elle se joue sans appel au serveur, sur la dernière map choisie. Seul le résultat final est envoyé, si le joueur a un pseudo.
 
 - **La situation vient de la date seule**, au millimètre près. Elle change à minuit, heure de Paris. Le défi n° 1 est celui du 23 décembre 2026.
 - Le joueur est aux Cigales. Il lui reste **3 boules**, l'adversaire n'en a plus. Il pointe ou tire, avec les boules et la jauge du **Milieu**, comme en tête-à-tête. Les règles sont celles d'une mène, but nul compris.
 - **Le score est le nombre de points marqués.** Si l'adversaire garde le point ou si la mène est nulle, c'est 0. Le maximum affiché compte les 3 boules et celles du joueur déjà au sol.
 - **Un seul essai.** Il est gardé sur l'appareil après chaque boule : recharger ou quitter ne rend pas une boule, et on reprend où on en était jusqu'à minuit. Effacer les données du navigateur permet de rejouer : c'est accepté entre amis.
 - **Le résultat s'envoie en texte** : numéro, points et écart de la meilleure boule, jamais la situation ni les coups joués. Le lien se termine par `?defi` et ouvre directement le défi.
+- **Les amis.** Avant de jouer et à la fin, le joueur voit quels amis ont fait le défi du jour. Leurs points restent cachés tant que son propre essai n'est pas terminé. Il faut un pseudo et des amis qui ont accepté ; sans pseudo, le défi se joue de la même façon.
+  - Le premier résultat envoyé dans la journée reste, même si le joueur recommence sur un autre appareil. Un défi fini sans réseau est envoyé à la prochaine ouverture du jeu, le même jour.
 - Les astuces pour débutants n'apparaissent pas dans le défi.
 
 Un genre de situation par jour, toujours dans le même ordre. La place des boules change à chaque fois. Points marqués par un joueur simulé, selon son erreur type sur chaque jauge (28 jours, 48 essais par case à 35 ms, 32 à 70 ms). À confirmer en jouant.
@@ -576,4 +578,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | À un contre un, le commentateur ne dit plus « ils » et ne nomme plus d'équipe (#136). |
 | 2026-12-24 | Pseudo facultatif, liste d'amis et invitation par notification, qui installe l'ami dans le salon (#133). |
 | 2026-12-24 | Connexion Google facultative : le compte devient le joueur, avec son pseudo, ses amis et son record de tir sur tous ses appareils (#106). |
+| 2026-12-24 | Défi du jour : on voit quels amis l'ont fait, et leurs points après son propre essai (#141). |
 | 2026-12-24 | Spec complétée d'après le jeu en ligne, sans changement de règle : tête-à-tête, commandes, visée proposée, mètre, salon et mène suivante (#138). |

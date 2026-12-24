@@ -17,6 +17,8 @@ export const players = sqliteTable('players', {
   seen: integer('seen').notNull(),
   google: text('google').unique(),
   tir: integer('tir').notNull().default(0), // record of precision shooting
+  defi: integer('defi').notNull().default(0), // latest daily challenge finished, and its points
+  points: integer('points').notNull().default(0),
 });
 // The devices where a player is signed in. A device's secret is only kept as a hash.
 export const devices = sqliteTable('devices', {

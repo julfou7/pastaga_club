@@ -65,8 +65,9 @@ async function subscribe(key) {
   }
 }
 // `record`: best series of precision shooting on this device. `back(data)` runs when the player
-// comes back from Google, `found(record)` when the account knows a better one.
-export function useFriends({ pop, playing, record, back, found }) {
+// comes back from Google, `found(record)` when the account knows a better one. `daily()` gives the
+// finished challenge of the day, { n, points }, or null.
+export function useFriends({ pop, playing, record, daily, back, found }) {
   const [me, setMe] = useState(null),
     [bell, setBell] = useState(""),
     [busy, setBusy] = useState(false),
@@ -94,10 +95,7 @@ export function useFriends({ pop, playing, record, back, found }) {
     if (!token || Date.now() - last.current < pause) return;
     last.current = Date.now();
     try {
-      const data = take(await ask(token, "list"));
-      // A record made without network, or before the account.
-      if (data.google && record.current > data.tir)
-        take(await ask(token, "record", { tir: record.current }));
+      const data = await sync(token, take(await ask(token, "list")));
       // Browsers renew their address from time to time, without telling anyone.
       if (read(bellKey) && bellState() === "granted") {
         const sub = await subscribe(data.key);
@@ -106,6 +104,14 @@ export function useFriends({ pop, playing, record, back, found }) {
     } catch (e) {
       if (e.status === 404) forget();
     }
+  }
+  // What was played without network, or before the nickname.
+  async function sync(token, data) {
+    if (data.google && record.current > data.tir)
+      data = take(await ask(token, "record", { tir: record.current }));
+    const today = daily();
+    if (today && data.defi === null) data = take(await ask(token, "defi", today));
+    return data;
   }
   async function keepBell(token, sub) {
     take(await ask(token, "bell", { subscription: sub.toJSON() }));
@@ -142,6 +148,7 @@ export function useFriends({ pop, playing, record, back, found }) {
         setPending(null);
         take(data);
         pop("Compte Google connecté !");
+        sync(token, data).catch(() => {});
       }
       back(data);
       return data;
@@ -216,6 +223,14 @@ export function useFriends({ pop, playing, record, back, found }) {
         take(await ask(read(secretKey), "record", { tir }));
       } catch {}
     },
+    refresh,
+    // The attempt of the day is over: the friends may know, and their points can show.
+    async keepDefi(result) {
+      if (!me) return;
+      try {
+        take(await ask(read(secretKey), "defi", result));
+      } catch {}
+    },
     invite: me?.invites[0],
     news: !!me && me.requests.length > 0,
     create: (name) =>
@@ -223,7 +238,9 @@ export function useFriends({ pop, playing, record, back, found }) {
         const token = newSecret();
         const data = await ask(token, "create", { name });
         write(secretKey, token);
-        return take(data);
+        take(data);
+        sync(token, data).catch(() => {});
+        return data;
       }),
     remove: () =>
       run(async (token) => {

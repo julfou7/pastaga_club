@@ -316,6 +316,7 @@ export default function Board({
   tips,
   toggleTips,
   leave,
+  friends,
 }) {
   const { game: g, me, local } = room,
     // Solo precision shooting. See lib/tir.mjs.
@@ -1025,7 +1026,7 @@ export default function Board({
         </TirEnd>
       )}
       {stopped && defi && (
-        <DefiEnd g={g} pop={pop} look={() => setPanel("measure")} exit={leave}>
+        <DefiEnd g={g} pop={pop} look={() => setPanel("measure")} exit={leave} friends={friends} open={() => open("friends")}>
           {update && <UpdateButton playing />}
         </DefiEnd>
       )}
