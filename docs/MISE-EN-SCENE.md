@@ -81,7 +81,7 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Rien ne 
 | Début de mène | Plan large de l'arène, 1,5 s. Viser ou appuyer le termine tout de suite |
 | Juste après | [Rond de lancer](GAMEPLAY.md#rond-de-lancer) à nos pieds, 1,3 s. Au Vieux-Port, c'est le premier plan de la mène, puis la caméra remonte. Même règle pour le terminer |
 | Lancer du cochonnet | Vue reculée, le rond en bas et le terrain jusqu'à 12 m. Le décor situé au-delà des tribunes, derrière le lanceur, est effacé, sauf le sol. Les tribunes et leur public restent entiers |
-| On joue | Vue du rond, en hauteur. C'est la seule vue où l'on vise |
+| On joue | En hauteur derrière le lanceur, du rond au cochonnet, avec la loupe sur les boules. C'est la seule vue où l'on vise |
 | Un autre joue | Contrechamp : la caméra est derrière le cochonnet, les boules devant, le rond au fond. Elle y reste pendant son lancer |
 | Notre boule pointée | Vue du rond, puis gros plan sur le cochonnet : quand la boule arrive à 2,20 m de lui en « Pointer », juste avant qu'elle touche le sol en portée. Une boule restée plus loin garde la vue du rond |
 | Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact, qui se relève pour suivre la boule chassée |
