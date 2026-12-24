@@ -91,3 +91,46 @@ GENS = {
                   haut=dict(tissu=("rayures", "#f7f3ea", "#3f9c8c", 0.03), sleeve=0.5, hem=0.02, ease=0.014, droit=0.6), bas=dict(tissu="#5f7fa6", length=0.72, ease=0.018), chaussures=("shoes01", "#e9c94f"),
                   pose=dict(bras=("applaudit", "applaudit"), hanche=0.6, tete=(-0.1, 0.02, 0.03))),
 }
+
+CIEL, MARINE = "#3fa9dd", "#22395c"
+OM, DEHORS = ("maillot", "#f4f4f0", CIEL), ("maillot", CIEL, "#f4f4f0")
+COL = dict(sleeve=0.62, ease=0.017, droit=0.9)
+
+
+def court(color, **more):
+    return dict(tissu=color, **{"length": 0.92, "ease": 0.021, **more})
+
+
+# The same people elsewhere: only their clothes change. `None` takes something off.
+TENUES = {
+    # Summer in Marseille, by the sea: the shirts of the town, invented sponsor included, linen, swimming trunks.
+    "marseille": {
+        "rene": dict(haut=dict(tissu=OM, **COL), col=CIEL, bas=court(MARINE), chaussures=("shoes01", "#e8e2d4")),
+        "josette": dict(haut=dict(tissu=("fleurs", "#5fb3d9", "#ffffff", "#f6d66b"), sleeve=0.4, hem=-0.1, ease=0.012), jupe=dict(tissu=("fleurs", "#5fb3d9", "#ffffff", "#f6d66b"), length=0.52),
+                        chapeau=("capeline", "#f0e2bd", "#ffffff")),
+        "marcel": dict(haut=dict(tissu="#f1ece0", sleeve=0.62, ease=0.018, droit=1, boutons="#b9a98a", poche=1), col="#f1ece0", bas=court("#b0a07c", length=0.96), chaussures=("shoes01", "#3f6f9a")),
+        "nadia": dict(haut=dict(tissu=MARINE, sleeve=0.0, hem=0.02, ease=0.011, neck=0.02), bas=court("#efeade", length=0.62)),
+        "leo": dict(haut=dict(tissu=OM, **{**COL, "sleeve": 0.72}), col=CIEL, bas=court(CIEL), chapeau=("casquette", "#f4f4f0", CIEL)),
+        "yvon": dict(haut=dict(tissu=("rayures", "#f3efe4", MARINE, 0.032, 0.4), sleeve=0.6, ease=0.017, droit=0.9), col=None, bas=dict(tissu="#8f9aa3", length=1.9, ease=0.015), chapeau=("casquette", "#f0ead9", "#2f4a63")),
+        "moussa": dict(haut=dict(tissu=DEHORS, **COL), col="#f4f4f0", bas=court("#f1efe8", length=0.95)),
+        "colette": dict(haut=dict(tissu="#fbf6ea", sleeve=0.6, hem=0.05, ease=0.018, droit=0.7, boutons="#cdbf9f"), bas=dict(tissu="#4fa3a5", length=1.7, ease=0.018), chapeau=("capeline", "#efe0b9", "#2f7f9a")),
+        "patrick": dict(haut=dict(tissu=OM, **COL), col=CIEL, bas=court("#4a5f78", length=0.95), chapeau=("bob", CIEL)),
+        "ines": dict(haut=dict(tissu=OM, sleeve=0.5, hem=0.0, ease=0.012), jupe=dict(tissu="#4f7396", top=0.11, length=0.42, flare=0.45)),
+        "lucie": dict(haut=dict(tissu="#f6cf52", sleeve=0.0, hem=-0.1, ease=0.012), jupe=dict(tissu="#f6cf52", length=0.5, flare=0.55), chaussures=("shoes01", "#ffffff")),
+        "gerard": dict(haut=dict(tissu=("verticales", "#f4f2ea", "#6fb4d8", 0.04), sleeve=0.62, ease=0.018, droit=1, boutons="#ffffff", poche=1), col="#f4f2ea", bas=court("#cdbf9c", length=0.96), chapeau=("casquette", "#f2efe6", "#f2efe6")),
+        "lucien": dict(haut=dict(tissu="#f3f0e6", sleeve=0.0, ease=0.014, droit=0.8, neck=0.02, bretelles=MARINE), col=None, bas=dict(tissu="#8a8064", length=1.9, ease=0.017), chapeau=("paille", "#ecd8a6", CIEL)),
+        "sylvie": dict(haut=dict(tissu=("fleurs", "#fbf8f0", "#4f9fc8", "#2f5f94", 24), sleeve=0.4, hem=-0.1, ease=0.013), jupe=dict(tissu=("fleurs", "#fbf8f0", "#4f9fc8", "#2f5f94", 24), length=0.62, flare=0.42)),
+        "karim": dict(haut=dict(tissu=("maillot", MARINE, "#7fd0ee"), **COL), col="#7fd0ee", bas=court("#33373d", length=0.95)),
+        "aminata": dict(haut=dict(tissu="#f2a93b", sleeve=0.0, hem=-0.1, ease=0.011), jupe=dict(tissu="#f2a93b", length=0.78, flare=0.45)),
+        "mei": dict(haut=dict(tissu=OM, sleeve=0.6, hem=0.04, ease=0.015, droit=0.6), col=CIEL, bas=court("#5d7f9e", length=0.75)),
+        "theo": dict(haut=dict(tissu=OM, **{**COL, "sleeve": 0.7, "hem": 0.11}), col=CIEL, bas=court(MARINE, length=0.95), lunettes=("#22262b", "#1c2a33")),
+        "bruno": dict(haut=dict(tissu=DEHORS, **COL), col="#f4f4f0", bas=court("#e9e4d6", length=0.95), chapeau=("bob", "#f4f4f0")),
+        "manon": dict(haut=dict(tissu=DEHORS, sleeve=0.6, hem=0.02, ease=0.015, droit=0.6), col="#f4f4f0", bas=court("#5f7fa6", length=0.7)),
+    },
+}
+
+
+def recipe(name):
+    """"rene", or "rene@marseille" for the same person in the clothes of another terrain."""
+    who, _, place = name.partition("@")
+    return {k: v for k, v in {**GENS[who], **(TENUES[place][who] if place else {})}.items() if v is not None}

@@ -35,7 +35,11 @@ def build(p):
             extra = {k: spec.pop(k) for k in ("boutons", "plis", "bretelles") if k in spec}
             if spec.pop("poche", None):
                 extra["poche"] = t.j["spine_03"][0][2] + 0.075 * t.size
-            mat = fabric(key, spec.pop("tissu"), **extra)
+            cloth = spec.pop("tissu")
+            if cloth[0] == "maillot":
+                a, b = t.j["upperarm_l"]
+                cloth = (*cloth, t.j["spine_03"][0][2] + 0.035 * t.size, float(np.linalg.norm(b - a)) * spec.get("sleeve", 0.55))
+            mat = fabric(key, cloth, **extra)
             ob = {"bas": t.pants, "jupe": t.skirt, "haut": t.top}[key](mat, **spec)
             out[key] = ob
     if p.get("col"):
