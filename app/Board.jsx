@@ -101,25 +101,78 @@ const Mine = ({ g, t, mine }) =>
   t === mine && (!isDuel(g) || sideName(g, 0) === sideName(g, 1)) && (
     <em className="mine">{isDuel(g) ? "Toi" : "Ton équipe"}</em>
   );
-// One against one on a phone, the score also tells whose turn it is, the time left and who is
-// connected: the other banners are gone.
-function Side({ t, duel }) {
-  if (!duel) return null;
-  const { seated, me, away, g, turn, secs } = duel,
-    p = g.players[t];
+// Top of a phone, on both maps: the score also tells whose turn it is, the time left, who is
+// connected and what the mène would bring now (`p`, from `points`).
+function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy, crew, setCrew, order, measure }) {
+  const duel = isDuel(g),
+    time = secs != null && <time className={secs < 11 ? "low" : ""}>{secs} s</time>;
   return (
-    <>
-      {seated && t !== me && <Presence p={p} away={away?.[t]} />}
-      {turn === t && (
-        <span className={"clock" + (secs != null && secs < 11 ? " low" : "")}>
-          <Timer size={13} aria-hidden />
-          {secs == null ? "Joue" : secs + " s"}
-        </span>
-      )}
-    </>
+    <div className={"topscore" + (up < 0 ? "" : " live")}>
+      {[0, 1].map((t) => {
+        const names = g.players.filter((_, i) => i % 2 === t).map((one) => one.name).join(" · ");
+        return (
+          <div key={t} className={"line t" + t + (up === t ? " up" : "")} aria-current={up === t || undefined}>
+            {duel ? (
+              <div className="whose name">
+                <b>{sideName(g, t)}</b>
+                <Mine g={g} t={t} mine={mine} />
+                {seated && t !== me && <Presence p={g.players[t]} away={away?.[t]} />}
+                {up === t && time}
+              </div>
+            ) : (
+              <div className="whose">
+                {seated ? (
+                  <button
+                    className="name crewname"
+                    aria-expanded={crew === t}
+                    aria-label={"Joueurs de l’équipe " + teams[t]}
+                    onClick={() => setCrew(crew === t ? -1 : t)}
+                  >
+                    <b>{teams[t]}</b>
+                    <ChevronDown size={14} aria-hidden />
+                    {t === mine && <em className="mine">Toi</em>}
+                  </button>
+                ) : (
+                  <div className="name">
+                    <b>{teams[t]}</b>
+                    {t === mine && <em className="mine">Toi</em>}
+                  </div>
+                )}
+                {up === t ? (
+                  <button className="thrower" aria-label={thrower + ". Voir l’ordre de jeu"} disabled={busy} onClick={order}>
+                    <span>{thrower}</span>
+                    {time}
+                  </button>
+                ) : (
+                  <div className="thrower">
+                    <span>{names}</span>
+                  </div>
+                )}
+              </div>
+            )}
+            <Pips g={g} t={t} />
+            {p?.team === t && (
+              <button
+                className="held"
+                aria-label={`${sideName(g, t)} ${duel ? "a" : "ont"} le point, plus ${p.n} si la mène s’arrête là. Voir les mesures`}
+                disabled={busy}
+                onClick={measure}
+              >
+                +{p.n}
+              </button>
+            )}
+            <strong>{score[t]}</strong>
+          </div>
+        );
+      })}
+      <div className="goal">
+        <span>Premier à {goalOf(g.goal)}</span>
+        <span>Mène {g.round}</span>
+      </div>
+    </div>
   );
 }
-function PortScore({ g, score, mine, duel, children }) {
+function PortScore({ g, score, mine }) {
   return (
     <div className="score">
       {[0, 1].map((t) => (
@@ -127,7 +180,6 @@ function PortScore({ g, score, mine, duel, children }) {
           <Mine g={g} t={t} mine={mine} />
           <div>
             <b>{sideName(g, t)}</b>
-            <Side t={t} duel={duel} />
             <span
               className="pips"
               aria-label={remaining(g, t) + " boules restantes"}
@@ -142,9 +194,8 @@ function PortScore({ g, score, mine, duel, children }) {
       ))}
       <div className="inning">
         Mène {g.round}
-        <small>sur {goalOf(g.goal)} pts</small>
+        <small>Premier à {goalOf(g.goal)}</small>
       </div>
-      {children}
     </div>
   );
 }
@@ -158,23 +209,21 @@ function Pips({ g, t }) {
   );
 }
 // Score of a televised final: one line per team, boules left to play, then the mène.
-function FinaleScore({ g, score, mine, duel, children }) {
+function FinaleScore({ g, score, mine }) {
   return (
     <div className="score">
       {[0, 1].map((t) => (
         <div key={t} className={"scoreteam t" + t}>
           <b>{sideName(g, t)}</b>
           <Mine g={g} t={t} mine={mine} />
-          <Side t={t} duel={duel} />
           <Pips g={g} t={t} />
           <strong>{score[t]}</strong>
         </div>
       ))}
       <div className="inning">
-        <span>Finale en {goalOf(g.goal)}</span>
+        <span>Premier à {goalOf(g.goal)}</span>
         <span>Mène {g.round}</span>
       </div>
-      {children}
     </div>
   );
 }
@@ -201,20 +250,6 @@ function Attendance({ g, me, away, crew }) {
       ))}
     </ul>
   );
-}
-// On a phone, each half of the score opens the list of its team.
-function CrewButtons({ crew, setCrew }) {
-  return [0, 1].map((t) => (
-    <button
-      key={t}
-      className={"crew c" + t}
-      aria-expanded={crew === t}
-      aria-label={"Joueurs de l’équipe " + teams[t]}
-      onClick={() => setCrew(crew === t ? -1 : t)}
-    >
-      <ChevronDown size={13} aria-hidden />
-    </button>
-  ));
 }
 // Banner at the bottom of the screen between two mènes, so that the boules stay in sight.
 function Interlude({ g, mine, tips, busy, next, measure, exit }) {
@@ -1001,19 +1036,12 @@ export default function Board({
               : "Lancer"}
     </button>
   );
-  const crews = seated && !duel && <CrewButtons crew={crew} setCrew={setCrew} />,
+  // A phone has one scoreboard and one bar of tools. The two solo modes have their own display.
+  const compact = small && !tir && !defi,
     // Lines of the list on a phone. A tip opens under them.
     listed = seated
       ? g.players.filter((p, i) => crew === i % 2 || isCut(p, room.away?.[i])).length
       : 0;
-  const sides = duel && {
-    g,
-    seated,
-    me,
-    away: room.away,
-    turn: active ? turn : -1,
-    secs: local || player.bot ? null : Math.min(60, secs),
-  };
   // On a phone, what is said about a throw takes the place of the line under the ground, or of the
   // labels over the commands. Elsewhere, of the banner of the turn.
   const said = shout && !stopped && !moved && shout,
@@ -1024,10 +1052,28 @@ export default function Board({
       </div>
     );
   useKnock(reactions.log, me, !talks || !!charging);
+  const statsTool = (
+      <button className="round" aria-label="Stats en direct" disabled={!active || !!charging} onClick={() => setPanel("stats")}>
+        <ChartNoAxesColumn />
+        <span aria-hidden>Stats</span>
+      </button>
+    ),
+    zoomTool = (
+      <button
+        className="round"
+        aria-label={zoom ? "Vue du cercle" : "Zoomer sur le jeu"}
+        aria-pressed={zoom}
+        disabled={!active}
+        onClick={() => setZoom(!zoom)}
+      >
+        {zoom ? <ZoomOut /> : <ZoomIn />}
+        <span aria-hidden>Loupe</span>
+      </button>
+    );
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
     <div
-      className={"board" + (finale ? " finale" : "") + (duel ? " duel" : "")}
+      className={"board" + (finale ? " finale" : "") + (compact ? " compact" : "") + (compact && !duel ? " squad" : "")}
       style={{ "--listed": listed, "--foot": foot + "px" }}
     >
       <div ref={back} className="vista"></div>
@@ -1046,7 +1092,33 @@ export default function Board({
       />
       <div className="matchbar">
         <img className="mini" src="/logo.webp" alt="Pastaga Club" />
-        {tir ? <TirScore g={g} anim={anim} /> : defi ? <DefiScore g={g} anim={anim} /> : finale ? <FinaleScore g={g} score={score} mine={mine} duel={sides}>{crews}</FinaleScore> : <PortScore g={g} score={score} mine={mine} duel={sides}>{crews}</PortScore>}
+        {tir ? (
+          <TirScore g={g} anim={anim} />
+        ) : defi ? (
+          <DefiScore g={g} anim={anim} />
+        ) : compact ? (
+          <TopScore
+            g={g}
+            score={score}
+            mine={mine}
+            me={me}
+            seated={seated}
+            away={room.away}
+            up={stopped ? -1 : actor % 2}
+            thrower={name}
+            secs={!active || local || player.bot ? null : Math.min(60, secs)}
+            p={active ? p : null}
+            busy={!active || !!charging}
+            crew={crew}
+            setCrew={setCrew}
+            order={() => setPanel("turn")}
+            measure={() => setPanel("measure")}
+          />
+        ) : finale ? (
+          <FinaleScore g={g} score={score} mine={mine} />
+        ) : (
+          <PortScore g={g} score={score} mine={mine} />
+        )}
         <div className="toolset">
           <button
             className="round aud"
@@ -1055,6 +1127,12 @@ export default function Board({
           >
             {sound ? <Volume2 /> : <VolumeX />}
           </button>
+          {compact && (
+            <>
+              {statsTool}
+              {zoomTool}
+            </>
+          )}
           <button
             className={"round" + (update ? " news" : "")}
             disabled={!!charging}
@@ -1064,6 +1142,7 @@ export default function Board({
             }
           >
             <Menu />
+            {compact && <span aria-hidden>Menu</span>}
           </button>
         </div>
       </div>
@@ -1100,7 +1179,7 @@ export default function Board({
       {tir && stage !== "won" && (
         <TirBar g={g} disabled={!!charging} open={() => setPanel("turn")} />
       )}
-      {!stopped && !tir && (
+      {!stopped && !tir && !compact && (
         <div className={"turnbar t" + (actor % 2)}>
           <button
             className="player"
@@ -1142,26 +1221,13 @@ export default function Board({
           )}
         </div>
       )}
-      {active && (
+      {active && !compact && (
         <div className="side" role="group" aria-label="Outils">
-          {!tir && !defi && (
-            <button className="round" aria-label="Stats en direct" disabled={!!charging} onClick={() => setPanel("stats")}>
-              <ChartNoAxesColumn />
-              <span aria-hidden>Stats</span>
-            </button>
-          )}
-          <button
-            className="round"
-            aria-label={zoom ? "Vue du cercle" : "Zoomer sur le jeu"}
-            aria-pressed={zoom}
-            onClick={() => setZoom(!zoom)}
-          >
-            {zoom ? <ZoomOut /> : <ZoomIn />}
-            <span aria-hidden>Loupe</span>
-          </button>
+          {!tir && !defi && statsTool}
+          {zoomTool}
           {!!rank.length && (
             <button
-              className="round measure-tool"
+              className="round"
               aria-label="Mesurer les boules"
               disabled={!!charging}
               onClick={() => setPanel("measure")}
@@ -1172,7 +1238,7 @@ export default function Board({
           )}
         </div>
       )}
-      {active && p.team >= 0 && (
+      {active && !compact && p.team >= 0 && (
         <button
           className={"leading t" + p.team}
           aria-label={`${sideName(g, p.team)} ${duel ? "a" : "ont"} le point à ${fmtGap(rank[0].d)}, plus ${p.n}. Voir les mesures`}
@@ -1493,7 +1559,7 @@ export default function Board({
               {!tir && !defi && levelName(g) && " · Ordis niveau " + levelName(g)}
             </div>
             <h2>
-              {tir ? "Tir de précision" : defi ? "Défi du jour" : `${formats[g.size].name} en ${goalOf(g.goal)}`}
+              {tir ? "Tir de précision" : defi ? "Défi du jour" : `${formats[g.size].name}, premier à ${goalOf(g.goal)}`}
             </h2>
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre

@@ -202,7 +202,7 @@ function MatchOptions({ size, goal, map, onSize, onGoal, onMap }) {
           ))}
         </div>
         <div className="match-goal">
-          <span>Victoire à</span>
+          <span>Premier à</span>
           <div className="match-options" role="group" aria-label="Le score à atteindre">
             {goals.map((n) => (
               <button type="button" key={n} onClick={() => onGoal(n)} aria-pressed={goal === n}>
@@ -1176,7 +1176,7 @@ export default function Club() {
             <div className="eyebrow">
               {local
                 ? "Partie locale"
-                : `Salon en ligne · ${maps[mapOf(g.map)].name} · ${goalOf(g.goal)} points`}
+                : `Salon en ligne · ${maps[mapOf(g.map)].name} · Premier à ${goalOf(g.goal)}`}
             </div>
             <h2>{local ? "Préparer la partie" : formats[g.size].name + " entre amis"}</h2>
             {local ? (

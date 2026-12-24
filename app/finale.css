@@ -348,39 +348,16 @@
   .board.finale .interlude .after .btn {
     min-height: 44px;
   }
-  .board.finale .leading,
-  .board.duel.finale .leading {
+  .board.finale .leading {
     top: 96px;
   }
-  .board.finale .tip,
-  .board.duel.finale .tip {
+  .board.finale .tip {
     top: 136px;
   }
 }
-/* One against one on a phone: the clock hangs on the side of the player's line. */
 @media (max-width: 705px), (max-height: 550px) and (min-aspect-ratio: 1/1) {
   .board.finale .watch.flight:has(.said) {
     width: min(94%, 440px);
-  }
-  .board.finale .clock {
-    position: absolute;
-    left: calc(100% + 4px);
-    top: 50%;
-    transform: translateY(-50%);
-  }
-  .board.finale.duel .scoreteam b {
-    flex: 0 1 auto;
-  }
-  .board.finale.duel .pips {
-    margin-left: auto;
-  }
-}
-@media (max-width: 705px) {
-  .board.duel.finale .side {
-    top: max(112px, calc(env(safe-area-inset-top) + 100px));
-  }
-  .board.duel.finale .leading {
-    top: max(118px, calc(env(safe-area-inset-top) + 106px));
   }
 }
 @keyframes interlude {

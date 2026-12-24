@@ -155,7 +155,7 @@
   left: 50%;
   transform: translateX(-50%);
   color: var(--w);
-  width: 70px;
+  width: 88px;
   height: 100%;
   background: var(--ink);
   font-size: 0.97rem;
@@ -1093,8 +1093,7 @@
   font: 400 0.95rem/1.1 var(--display);
 }
 /* A computer has room for the whole list, except the player's own name. */
-.attendance .self,
-.crew {
+.attendance .self {
   display: none;
 }
 /* On a phone the list stays over the backdrop, and a tip opens under it. */
@@ -1104,18 +1103,12 @@
     top: max(113px, calc(env(safe-area-inset-top) + 105px));
     bottom: auto;
   }
-  .finale .attendance {
-    top: max(157px, calc(env(safe-area-inset-top) + 145px));
-  }
 }
 @media (max-height: 550px) and (min-aspect-ratio: 1/1) {
   .attendance {
     left: max(9px, env(safe-area-inset-left));
     top: 101px;
     bottom: auto;
-  }
-  .finale .attendance {
-    top: 131px;
   }
 }
 @media (max-width: 705px), (max-height: 550px) and (min-aspect-ratio: 1/1) {
@@ -1127,48 +1120,6 @@
   }
   .attendance .self:not(.calm) {
     display: flex;
-  }
-  .crew {
-    display: block;
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: calc(50% - 27px);
-    pointer-events: auto;
-  }
-  .crew.c0 {
-    left: 0;
-  }
-  .crew.c1 {
-    right: 0;
-  }
-  .crew svg {
-    position: absolute;
-    bottom: -8px;
-    left: calc(50% - 12px);
-    width: 24px;
-    height: 13px;
-    color: var(--ink);
-    background: var(--w);
-    border: 1.5px solid var(--ink);
-    border-radius: 7px;
-  }
-  .crew[aria-expanded="true"] svg {
-    rotate: 180deg;
-  }
-  .finale .crew {
-    left: 0;
-    right: 0;
-    width: auto;
-    height: 36%;
-    bottom: auto;
-  }
-  .finale .crew.c1 {
-    top: 36%;
-  }
-  .finale .crew svg {
-    top: calc(50% - 7px);
-    bottom: auto;
   }
   .attendance li {
     gap: 6px;
@@ -1489,9 +1440,6 @@
     margin-top: calc(var(--listed) * 27px);
     justify-items: start;
   }
-  .finale .bursts {
-    top: max(160px, calc(env(safe-area-inset-top) + 148px));
-  }
   /* The result fills the screen: reactions go above its title. */
   .board:has(.resultveil) .bursts {
     top: max(12px, env(safe-area-inset-top));
@@ -1523,11 +1471,6 @@
   }
 }
 
-/* The figures only the phone needs in the score of a one against one. */
-.duel .score .presence,
-.clock {
-  display: none;
-}
 .board .side .round span {
   display: none;
 }
@@ -1604,108 +1547,6 @@
   .board .side .round:active {
     background: #ffffff2b;
     transform: none;
-  }
-  /* One against one: no team, so the score says whose turn it is and the other banners go. */
-  .duel .turnbar {
-    display: none;
-  }
-  .duel .score .presence {
-    display: inline-flex;
-    padding: 0;
-    color: white;
-    background: none;
-  }
-  .duel .score .presence span {
-    display: none;
-  }
-  .duel .score .presence.away i {
-    display: block;
-    border-color: var(--ink);
-    background: #c9c4b8;
-  }
-  .clock {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 3px 8px;
-    color: var(--ink);
-    background: var(--w);
-    border: 2px solid var(--ink);
-    border-radius: 10px;
-    font: 900 0.8rem/1 var(--font);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .clock.low {
-    color: white;
-    background: #a3182b;
-  }
-  .duel .scoreteam > div {
-    display: grid;
-    grid-template-columns: minmax(0, auto) auto;
-    align-items: center;
-    justify-content: center;
-    column-gap: 5px;
-    min-width: 0;
-  }
-  .duel .scoreteam b {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .duel .scoreteam .pips {
-    grid-column: 1 / -1;
-  }
-  .duel:not(.finale) .clock {
-    position: absolute;
-    top: calc(100% - 3px);
-    left: 25%;
-    transform: translateX(-50%);
-  }
-  .duel:not(.finale) .t1 .clock {
-    left: 75%;
-  }
-  /* The banner opens the same list. */
-  .board.duel:has(.leading) .side .measure-tool {
-    display: none;
-  }
-  .duel .leading > span:nth-child(2) {
-    display: flex;
-    min-width: 0;
-    white-space: pre;
-  }
-  .duel .leading .holder {
-    display: block;
-    max-width: 110px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .leading .chip,
-  .pluspt {
-    flex: none;
-  }
-  .board.duel .attendance {
-    margin-top: 10px;
-  }
-  .board.duel .bursts {
-    translate: 0 8px;
-  }
-  .duel .leading .holder i {
-    display: none;
-  }
-}
-/* One against one on an upright phone: who holds the point and the tools share a line. */
-@media (max-width: 705px) {
-  .board.duel .side {
-    flex-direction: row;
-    top: max(76px, calc(env(safe-area-inset-top) + 68px));
-    transform: none;
-  }
-  .board.duel .leading {
-    left: 3%;
-    right: auto;
-    top: max(82px, calc(env(safe-area-inset-top) + 74px));
-    max-width: calc(94% - 164px);
   }
 }
 /* The field of the chat, always ready. The rest opens over it. */
@@ -1822,11 +1663,5 @@
   }
   .talkbar .talk .reactions {
     order: -1;
-  }
-  .board.duel .leading {
-    top: 14px;
-  }
-  .board.duel .tip {
-    top: 56px;
   }
 }
