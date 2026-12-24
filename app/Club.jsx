@@ -35,6 +35,7 @@ import {
   CircleHelp,
   Download,
   Lightbulb,
+  UserRoundPlus,
 } from "lucide-react";
 import {
   lobby,
@@ -61,6 +62,7 @@ import { freshSession, isInstalled } from "../lib/install.mjs";
 import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
+import { FriendInvites, Friends, InviteCard, useFriends } from "./Friends";
 import Board from "./Board";
 import { startTir, total } from "../lib/tir.mjs";
 import { TirRules, TirSetup } from "./Tir";
@@ -460,6 +462,11 @@ function Instructions({ g, close }) {
         choisissent mieux leurs coups, avec les mêmes règles que toi.
       </p>
       <p className="note">
+        En ligne, invite un copain par notification : touche <b>Amis</b> à
+        l’accueil, choisis un pseudo et ajoute le sien. Il arrive dans ton salon
+        en touchant la notif.
+      </p>
+      <p className="note">
         En ligne, après une minute, l’ordi joue le coup. En local, prends le
         temps de finir ta sieste. Les modèles Obut sont simulés pour le jeu.
       </p>
@@ -564,11 +571,14 @@ export default function Club() {
     local = room?.local,
     host = local || me === g?.host;
   const update = useUpdate(g?.phase);
+  // Room where a friend expects this player, who is already in another game.
+  const [called, setCalled] = useState(null);
   const pop = (s) => {
     noticeSet(s);
     clearTimeout(noticeTimer.current);
     noticeTimer.current = setTimeout(() => noticeSet(""), 3600);
   };
+  const friends = useFriends({ pop, playing: !!live });
   const open = (d) => {
     setDialog(d);
     if (!d && !room) changeURL(null);
@@ -635,8 +645,12 @@ export default function Club() {
       }
     } else if (invite) {
       setCode(invite);
-      setDialog("join");
+      // From a notification, the player already said yes.
+      if (new URL(location.href).searchParams.has("invite"))
+        enter("join", invite, prefs("user", {}));
+      else setDialog("join");
     } else if (new URL(location.href).searchParams.has("defi")) setDialog("defi");
+    else if (new URL(location.href).searchParams.has("ami")) setDialog("friends");
     const fullscreen = () => setFull(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", fullscreen);
     return () => {
@@ -728,39 +742,68 @@ export default function Club() {
     changeURL(null);
     setDialog(null);
   }
-  async function connect(e) {
+  function connect(e) {
     e.preventDefault();
+    enter(dialog, code, user);
+  }
+  async function enter(action, code, who) {
     if (lock.current) return;
     const token =
-      (dialog === "join" && seats()[code]?.token) ||
+      (action === "join" && seats()[code]?.token) ||
       crypto.randomUUID?.() ||
       Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
         b.toString(16).padStart(2, "0"),
       ).join("");
-    save("user", user);
+    save("user", who);
     setBusy(true);
     lock.current = true;
     try {
       const data = await request({
-        action: dialog,
+        action,
         code,
         size,
         map,
         goal,
         token,
-        ...user,
-        name: user.name.trim() || names[Math.floor(Math.random() * 6)],
+        ...who,
+        name: who.name?.trim() || names[Math.floor(Math.random() * 6)],
       });
       commit({ ...data, token, stamp: Date.now() });
       setDialog(null);
       changeURL(data.code);
+      if (action === "join") friends.seen(data.code);
     } catch (e) {
       pop(e.message);
+      if (!dialog) changeURL(null);
     } finally {
       lock.current = false;
       setBusy(false);
     }
   }
+  function answerInvite(code) {
+    const now = current.current;
+    if (now?.code === code) return;
+    if (now) {
+      setCalled(code);
+      setDialog("called");
+    } else {
+      setDialog(null);
+      enter("join", code, prefs("user", user));
+    }
+  }
+  // The notification was touched while the game was open.
+  const answer = useRef(answerInvite);
+  useEffect(() => {
+    answer.current = answerInvite;
+  });
+  useEffect(() => {
+    const worker = navigator.serviceWorker;
+    if (!worker) return;
+    const hear = ({ data }) => data?.invite && answer.current(data.invite);
+    worker.addEventListener("message", hear);
+    worker.startMessages();
+    return () => worker.removeEventListener("message", hear);
+  }, []);
   function exitRoom() {
     const old = current.current;
     sessionId.current++;
@@ -956,6 +999,14 @@ export default function Club() {
           </div>
           <div className="toolset">
             <button
+              className={"round rulebtn " + (friends.news ? "news" : "")}
+              aria-label={friends.news ? "Amis, du nouveau" : "Amis"}
+              onClick={() => open("friends")}
+            >
+              <UserRoundPlus />
+              <span>Amis</span>
+            </button>
+            <button
               className="round rulebtn"
               aria-label="Règles du jeu"
               onClick={() => open("rules")}
@@ -1034,12 +1085,20 @@ export default function Club() {
           </div>
         </main>
       )}
-      {!room && !dialog && !resume && update && (
+      {!room && !dialog && !resume && friends.invite && (
+        <InviteCard
+          invite={friends.invite}
+          busy={busy}
+          join={() => answerInvite(friends.invite.code)}
+          close={() => friends.seen(friends.invite.code)}
+        />
+      )}
+      {!room && !dialog && !resume && !friends.invite && update && (
         <div className="updatecard">
           <UpdateButton />
         </div>
       )}
-      {!room && !dialog && !resume && !update && app.suggest && (
+      {!room && !dialog && !resume && !friends.invite && !update && app.suggest && (
         <InstallCard install={install} close={app.later} />
       )}
       {room && !live && (
@@ -1078,6 +1137,13 @@ export default function Club() {
                   Inviter
                 </button>
               </div>
+            )}
+            {!local && slots > 0 && (
+              <FriendInvites
+                friends={friends}
+                room={room}
+                open={() => open("friends")}
+              />
             )}
             <div className={local ? "match-roster" : undefined}>
               {local && (
@@ -1287,6 +1353,42 @@ export default function Club() {
           <InstallSteps os={app.os} />
           <button className="btn gold" onClick={() => open(null)}>
             Ça roule !
+          </button>
+        </Panel>
+      )}
+      {dialog === "friends" && (
+        <Panel title="Mes amis" kicker="Pétanque en ligne" close={() => open(null)}>
+          <Friends
+            friends={friends}
+            name={user.name}
+            named={(name) => {
+              if (user.name.trim()) return;
+              setUser({ ...user, name });
+              save("user", { ...user, name });
+            }}
+            pop={pop}
+          />
+        </Panel>
+      )}
+      {dialog === "called" && (
+        <Panel title="Un ami t’attend !" small close={() => open(null)}>
+          <p>
+            {local || !live
+              ? "Pour le rejoindre, tu quittes la partie en cours."
+              : "Pour le rejoindre, tu quittes la partie en cours. L’ordi reprendra ta place."}
+          </p>
+          <button
+            className="btn gold"
+            disabled={busy}
+            onClick={() => {
+              exitRoom();
+              enter("join", called, user);
+            }}
+          >
+            Quitter et rejoindre
+          </button>
+          <button className="link" onClick={() => open(null)}>
+            Rester
           </button>
         </Panel>
       )}
