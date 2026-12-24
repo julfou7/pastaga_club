@@ -14,7 +14,10 @@ Jeu de pétanque 3D en ligne et sur le même écran. Ce fichier s'adresse à tou
 ## Règles de travail
 
 - **Une fusion sur `main` est une mise en ligne publique.** Passe par une branche et une pull request. Un agent ne fusionne pas et ne pousse pas sur `main` sans l'accord explicite d'une personne de l'équipe.
-- **Un changement de gameplay met à jour `docs/GAMEPLAY.md` dans la même pull request.** Si le code et la spec se contredisent, signale-le au lieu de choisir en silence.
+- **Toute modification du gameplay met à jour `docs/GAMEPLAY.md` dans la même pull request, systématiquement.** Cela vaut pour une règle, une valeur, la difficulté, une commande, les ordis, un mode ou un temps de jeu.
+  - Corrige la section concernée et ajoute une ligne au journal. Sans cela, la pull request n'est pas prête à fusionner.
+  - S'il manque dans la spec un comportement que tu as lu dans le code, ajoute-le. Décris ce que fait le jeu, pas une idée encore en issue.
+  - Si le code et la spec se contredisent, préviens la personne qui t'a confié le travail **avant** de choisir lequel corriger.
 - **Chaque bug ou évolution traité a son issue GitHub.** Un agent la crée de lui-même avant de commencer, sans attendre qu'on le demande :
   - Cherche d'abord une issue existante, ouverte ou fermée, pour éviter un doublon.
   - Décris le problème du point de vue du joueur et le résultat attendu. Mets le label `bug`, `enhancement` ou `documentation`.

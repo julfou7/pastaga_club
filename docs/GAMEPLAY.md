@@ -2,7 +2,7 @@
 
 Ce document décrit comment le jeu doit se comporter. Il sert de référence commune à toutes les personnes et à tous les agents qui travaillent dessus. Il décrit la version de `main`, celle qui est en ligne.
 
-**Mode d'emploi.** Lis la section concernée avant de coder. Si ta pull request change un comportement ou une valeur décrits ici, mets la spec à jour dans la même pull request et ajoute une ligne au [journal](#journal). Une idée non décidée va dans [Pistes](#pistes-non-décidées), jamais dans les règles.
+**Mode d'emploi.** Lis la section concernée avant de coder. Si ta pull request change un comportement ou une valeur décrits ici, mets la spec à jour dans la même pull request et ajoute une ligne au [journal](#journal). S'il manque ici un comportement du jeu, ajoute-le. Si le code et la spec se contredisent, préviens l'équipe avant de choisir. Une idée non décidée va dans [Pistes](#pistes-non-décidées), jamais dans les règles.
 
 ## Partie
 
@@ -29,11 +29,33 @@ Longueur moyenne d'une partie entre ordis, cochonnets compris (30 parties par ca
 - Avant la partie, prendre le rôle d'un coéquipier lui donne celui qui reste. Un joueur qui rejoint une équipe où son rôle est pris en reçoit un libre.
 - L'ordi qui remplace un joueur parti garde son rôle.
 
+## Tête-à-tête
+
+Les règles et les réglages ci-dessous sont les mêmes pour les deux joueurs, sur le même écran comme en ligne.
+
+- **Boules** : 3 chacun, celles du profil Milieu (710 g, 74 mm). Une mène rapporte donc 3 points au plus.
+- **Gestes** : chacun a les quatre [lancers](#lancer), Pointer, Portée, Au fer et Raspaille. Avant chaque boule, il choisit seul entre « on pointe » et « on tire », et peut changer d'avis jusqu'à son lancer. Il faut une boule adverse en jeu pour tirer.
+- **Tours** : le tirage au sort désigne celui qui lance le premier cochonnet et la première boule. Ensuite, celui qui n'a pas le point joue, et le gagnant de la mène ouvre la suivante, comme dans les autres formats.
+- **Jauges** : la ligne puis la force, à la même vitesse pour les deux. La jauge affiche « Se débrouille » pour tous les gestes. Le guide montre 50 % de ce qui tient à l'écran au point, 40 % au tir.
+- **Contre un ordi** : il a les mêmes boules et les mêmes effets d'écart. Seuls sa précision et ses choix dépendent du [niveau](#ordis). Il suit la colonne du Milieu.
+
+Effet d'un écart d'une demi-jauge et largeur du vert, en part de la jauge entière, selon la distance :
+
+| Geste | Traversée | Effet : ligne, force | Vert de la ligne à 6, 8 et 10 m | Vert de la force à 6, 8 et 10 m |
+| --- | --- | --- | --- | --- |
+| **Pointer** | 1,13 s | ±0,5 rad, ±54 % | 4,8, 3,6 et 2,9 % | 3,7 % partout |
+| **Portée** | 1,13 s | ±0,38 rad, ±95 % | 6,3, 4,8 et 3,9 % | 2,1 % partout |
+| **Au fer** | 0,9 s | ±0,1 rad, ±26 % | 11,1, 8,2 et 6,4 % | 11,4, 8,8 et 7,2 % |
+| **Raspaille** | 0,9 s | ±0,13 rad, ±68 % | 8,6, 6,8 et 5,4 % | 35,9, 33 et 29 % |
+
+À 8 m, l'aiguille reste donc environ 40 ms dans chaque vert avec « Pointer », et 75 à 80 ms avec « Au fer ». Le vert du point et celui du tir ne promettent pas la même chose : au point, il donne une marge autour de l'endroit visé, sans garantir le point. Au tir, il montre ce qui chasse une boule isolée, sur un sol plat.
+
 ## Terrain et cochonnet
 
 - Le terrain mesure 4 × 15 m. On joue depuis un rond de 50 cm. Les distances de lancer se mesurent depuis le bord du rond.
 - L'équipe qui ouvre lance le cochonnet, puis la première boule.
 - Le cochonnet s'arrête toujours **entre 6 et 10 m**, dans le terrain : la visée est limitée à cette zone. Il se lance sans jauge et sans erreur.
+- On vise ensuite n'importe où dans le terrain, à partir de 1,30 m du centre du rond.
 - À la mène suivante, on joue dans l'autre sens depuis l'endroit où était le cochonnet. Le rond est déplacé si besoin pour garder la place d'un lancer de 10 m. Si le cochonnet est sorti, on repart du rond de départ.
 - **Sortie (règlement FIPJP 2027, art. 9 et 19)** : une boule ou un cochonnet est nul dès que son point d'appui au sol passe la ligne, même s'il pouvait revenir. À cheval sur la ligne avec l'appui dedans, il reste bon. En l'air, il n'est pas encore sorti. [Texte du règlement](https://www.ffpjp06.fr/wp-content/uploads/2026/12/FIPJP-Reglement-officiel-du-jeu-de-petanque-version-2027-FR.pdf).
 
@@ -143,7 +165,7 @@ Une épreuve à jouer seul, depuis l'accueil, d'après le [règlement FIPJP 2025
 - Une boule est sortie du cercle quand son point d'appui passe la ligne, comme pour les limites du terrain.
 - **Le vert** montre ce qui rapporte au moins 1 point sur cet atelier, en visant la cible. Entre deux boules, il est donc très étroit.
 - Les points et leur raison s'affichent après chaque tir, puis le tir suivant arrive seul au bout de 3,4 s, ou tout de suite avec le bouton ou la barre d'espace. Toucher le nom de l'atelier ouvre la feuille de marque.
-- Le **record** est gardé sur l'appareil. Une série quittée en route ne compte pas.
+- Le **record** est gardé sur l'appareil, et suit le joueur s'il a connecté son compte Google. Une série quittée en route ne compte pas.
 - La cible a un anneau jaune, la boule tirée un anneau bleu, les obstacles aucun.
 - Écarts avec le règlement : pas de limite de temps, et les boules obstacles sont celles du Tireur, sombres comme demandé mais de 75 mm au lieu de 74.
 - Les schémas officiels n'ont pas pu être ouverts. La place des obstacles vient du texte du règlement et de [Pétanque Academy](https://petanqueacademy.fr/en/precision-shooting/), qui donne aussi la règle de l'impact devant l'obstacle.
@@ -226,6 +248,9 @@ Au Vieux-Port comme en finale, **Dédé la Mesure**, un vieux râleur à la voix
 | **Raspaille** | Un tir : la boule se pose tôt et roule vite, au ras du sol, jusqu'à la boule visée. |
 
 - On vise d'abord un point, puis on joue **deux jauges**, au point comme au tir : la première cale la **ligne** (le guide balaie le terrain), la seconde dose la **force**. Pour chacune : maintenir et relâcher, ou appuyer pour démarrer et pour arrêter. Échap annule.
+- Une pression de plus de 0,235 s compte comme « maintenir et relâcher ». Plus courte, elle démarre la jauge, et la pression suivante l'arrête.
+- **Viser** : glisser sur le terrain, toucher un point, ou utiliser les flèches (Maj pour aller plus finement). Au tir, toucher une boule adverse ou la sienne cale la visée sur elle. Les touches 1 à 4 choisissent le lancer, la barre d'espace lance, Z rapproche la vue. On ne peut plus changer la visée ni le lancer quand la jauge tourne.
+- **Visée proposée** : au point, 15 cm avant le cochonnet et 8,5 cm sur le côté, le côté opposé pour l'autre équipe. Au tir, la meilleure boule adverse. Un bouton y revient.
 - Les deux gestes sont séparés : réussir l'un ne rattrape pas l'autre. Une erreur de ligne coûte autant à gauche qu'à droite.
 - Il n'y a pas de tirage au sort caché dans le lancer : à visée, dosage et sol identiques, le résultat est le même. La chance vient du [sol](#sol).
 
@@ -413,10 +438,13 @@ L'écart de jauge est une part de la demi-jauge.
 Écart médian au but quand l'ordi pointe : 57, 35 et 24 cm. Tirs qui touchent une boule : environ 32, 57 et 77 %.
 
 - Quand des ordis complètent les équipes, ils prennent les [rôles](#rôles) encore libres.
+- L'ordi lance le cochonnet au hasard entre 6,3 et 9,8 m environ, quel que soit son niveau.
 
 ## Sur le même écran et en ligne
 
 - **Sur le même écran** : pas de limite de temps. Chaque place est jouée par une personne ou un ordi, avec au moins une personne.
+- **Mène suivante** : elle attend qu'on touche le bouton. En ligne, n'importe quel joueur du salon peut le faire. Seul le capitaine lance la revanche.
+- **Le salon avant la partie** : un nouveau joueur prend la première place libre, une équipe après l'autre. Chacun peut passer à une autre place libre. Le capitaine peut retirer un joueur.
 - **En ligne** : un salon a un code de 6 caractères et un capitaine, qui lance la partie et la revanche. Les places libres peuvent être confiées aux ordis au lancement. Aucun nouveau joueur ne rejoint une partie commencée.
 - Chaque tour en ligne dure **60 s** après la fin de l'animation. Ensuite, l'ordi joue le coup.
 - **Absence** : un joueur dont le jeu ne répond plus depuis 25 s (onglet fermé, téléphone en veille) est absent. Son tour ne dure plus que 6 s avant que l'ordi joue. Les autres voient qu'il est absent. Il garde sa place et reprend la main dès son retour.
@@ -450,8 +478,9 @@ L'écart de jauge est une part de la demi-jauge.
 
 - Au Vieux-Port, et dans la finale quand on joue, la caméra est en hauteur, à distance constante du cochonnet, pour distinguer les boules qui l'entourent. Les autres plans de la finale sont décrits dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#caméras). Le bouton loupe donne une vue presque à la verticale.
 - Les boules qui marqueraient si la mène s'arrêtait là ont un anneau épais, les autres un anneau fin. L'anneau est peint au sol, à la couleur de l'équipe : les boules le cachent, jamais l'inverse. Au loin, une boule garde un rayon d'au moins 6,2 points à l'écran, et le cochonnet grandit d'autant : 30 mm contre 73 à 75 mm pour les boules. Les distances mesurées ne changent pas. Une flèche blanche aide à le trouver. Un bandeau dit quelle équipe a le point, à quelle distance et pour combien de points.
+- **Le mètre** : pendant un tour et à la fin d'une mène, chacun peut ouvrir la liste des boules en jeu, de la plus proche à la plus éloignée, avec leur écart et celles qui marqueraient.
 - L'étiquette « **Le point** », à la couleur de l'équipe, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni le guide, ni l'anneau : elle se décale autour de sa boule, reliée par un trait.
-- Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer pour la boule en cours. C'est au joueur de le deviner. Les [astuces](#astuces-pour-débutants) suivent la même règle.
+- Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer pour la boule en cours. C'est au joueur de le deviner. Les [astuces](#astuces-pour-débutants) suivent la même règle. Seule exception, voulue : les indices de [Dédé la Mesure](#commentateur).
 
 ## Astuces pour débutants
 
@@ -547,3 +576,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | À un contre un, le commentateur ne dit plus « ils » et ne nomme plus d'équipe (#136). |
 | 2026-12-24 | Pseudo facultatif, liste d'amis et invitation par notification, qui installe l'ami dans le salon (#133). |
 | 2026-12-24 | Connexion Google facultative : le compte devient le joueur, avec son pseudo, ses amis et son record de tir sur tous ses appareils (#106). |
+| 2026-12-24 | Spec complétée d'après le jeu en ligne, sans changement de règle : tête-à-tête, commandes, visée proposée, mètre, salon et mène suivante (#138). |
