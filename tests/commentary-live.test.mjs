@@ -15,7 +15,7 @@ function dice(seed) {
 }
 const zoe = { name: "Ludo", kit: 1, bot: false };
 // Une partie à deux, contre un ordi. `then` reçoit la partie après chaque lancer.
-function played(seed, then, { players = [zoe, game.bot(1)], goal = 7 } = {}) {
+function played(seed, then, { players = [zoe, game.bot(1)], goal = 7, roll = false } = {}) {
   const random = dice(seed),
     g = game.lobby(1, "port", goal);
   g.players = structuredClone(players);
@@ -29,6 +29,7 @@ function played(seed, then, { players = [zoe, game.bot(1)], goal = 7 } = {}) {
     }
     if (g.phase === "play" && !g.players[g.turn].bot && random() < 0.4 && game.foe(g)) g.call = true;
     const aim = game.automatic(g, random);
+    if (roll && aim.style === 2) aim.style = 3;
     if (aim.style < 2 && !g.players[g.turn].bot) aim.error += (random() - 0.5) * 0.7;
     game.throwBall(g, aim, random);
     then(g);
@@ -169,4 +170,26 @@ test("Le carnet de l'appareil garde les phrases récentes et compte chaque parti
   assert.equal(diary().past.length, 1);
   store["pc-dede"] = "{";
   assert.deepEqual(diary(), { heard: [], past: [] });
+});
+
+test("Chaque raspaille est chambrée, même dans une fin serrée, et les phrases tournent", () => {
+  let rolled = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const say = createCommentator(), other = createCommentator(), said = [];
+    played(seed, (g) => {
+      const play = playOf(g),
+        cues = say.live(g, play);
+      assert.deepEqual(cues, other.live(g, play), "la même phrase chez tous les joueurs");
+      if (g.last.k === 3 || g.last.aim.style !== 3 || g.phase === "won") return;
+      rolled++;
+      const cue = cues.find(({ ids }) => /^(raspe|trou)-/.test(ids.at(-1)));
+      assert.ok(cue, `raspaille sans moquerie : ${g.last.call}`);
+      const id = cue.ids.at(-1);
+      assert.equal(id.startsWith("raspe-bien"), Boolean(g.last.hit), id);
+      assert.ok(cue.at <= play.over + 0.3, "pendant le lancer");
+      assert.notEqual(id, said.at(-1), "jamais deux fois de suite");
+      said.push(id);
+    }, { roll: true });
+  }
+  assert.ok(rolled > 30, `${rolled} raspailles`);
 });

@@ -267,14 +267,14 @@ Au Vieux-Port comme en finale, **Dédé la Mesure**, un vieux râleur à la voix
 - **Mémoire et gags.** Dédé se souvient de la partie. Ces blagues se taisent dans une fin serrée :
   - il répond au coup d'avant : deux boules courtes, longues ou dehors d'affilée, trois reprises de suite, un tireur qui se rattrape ou qui retombe. Ces réponses peuvent suivre une intervention sans attendre un lancer ;
   - il répète exprès « À côté. » en quatre épisodes joués dans l'ordre, à partir du deuxième raté d'affilée d'un joueur (« À côté. Je l'ai déjà dit, non ? »). C'est la seule répétition voulue ;
-  - à partir de 5 points d'écart (4 en partie courte), il s'ennuie et part prendre un pastis, un épisode par mène. Il revient si l'écart retombe à 2, ou s'étonne que la partie soit déjà finie ;
-  - une raspaille réussie ou ratée est chambrée une fois sur deux.
+  - à partir de 5 points d'écart (4 en partie courte), il s'ennuie et part prendre un pastis, un épisode par mène. Il revient si l'écart retombe à 2, ou s'étonne que la partie soit déjà finie .
 - **Statistiques en direct.** Sur celui qui vient de jouer, avec au moins quatre numéros de lancer entre deux :
   - sa réussite au tir, de 2 à 7 tirs (« Deux sur trois au tir. »), parfois suivie d'un avis à partir de 3 tirs : en forme dès 75 %, en panne à 25 % ou moins ;
   - à partir de 6 tirs, ses trois derniers comparés aux précédents : il s'améliore ou il baisse ;
   - au point, dès 4 boules, sa distance moyenne au bouchon si elle tombe à 2 cm ou 12 % près d'une des moyennes enregistrées (10 à 60 cm), et sa progression à partir de 6 boules, une fois par partie ;
   - le meilleur tireur ou le meilleur pointeur de la partie, ordis compris.
   - Les chiffres viennent de `deeds`, comme [les stats du profil](#mon-profil). Une boule jouée par l'ordi à la place d'un joueur ne compte pas, et rien n'est annoncé pour les ordis.
+- **Raspaille.** Chaque raspaille se fait chambrer, touchée ou ratée, celle d'un joueur comme celle d'un ordi, même dans une fin serrée (Julian, 24 décembre 2026). Seule la fin de la partie passe avant. Le résultat de la mène suit la moquerie. Trois phrases quand la boule touche, trois quand elle rate, complétées par six moqueries des tirs dans le vide. Elles tournent : la moins récente sort d'abord, jamais la même deux fois de suite.
 - **D'une partie à l'autre.** Au premier bouchon, il salue une revanche, ou rappelle la victoire, la défaite ou la Fanny de la partie d'avant. À la fin, il note la revanche prise ou ratée, et les séries contre les ordis. En local, l'appareil retient les 10 dernières parties, sans compte (`lib/diary.mjs`). En ligne, seules comptent les parties jouées à la suite dans le même salon, pour que tout le monde entende la même chose.
 - **Profil.** Une fois par partie, une remarque tirée des stats du joueur de l'appareil : trois victoires ou trois défaites de suite au moins, un joueur qui tire moins de 12 % ou plus de la moitié de ses boules (dès 40 boules), une réussite au tir sous 25 % ou au-dessus de 60 % (dès 15 tirs). Ces stats sont privées : seul son appareil le dit.
 - **Chat et réactions.** Boules arrêtées, Dédé peut répondre à une réaction, une fois sur deux, et pas plus d'une fois tous les trois numéros de lancer. La réponse dépend du coup : « La chatte ? Moi, je trouve ça beau. » suit un beau coup, « Applaudir ça ? C'est cruel. » suit un raté. Pour un message écrit, il reconnaît quelques mots (chance, rire, apéro, bravo) et sinon remarque que ça chambre. Couper les réactions coupe aussi ses réponses.
@@ -912,3 +912,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Sur téléphone, le tour, le temps et le « +n » passent dans le tableau de score, sans la distance, et Stats et Loupe rejoignent le menu en haut. « Premier à 7 » remplace « Finale en 7 » (#228). |
 | 2026-12-24 | Pendant le tour d'un autre, le jeu se voit du dessus sur les deux maps : écart de chaque boule, cercles à 50 cm et 1 m, trace du lancer. Remplace le contrechamp de la finale et la vue du rond du Vieux-Port (#223). |
 | 2026-12-24 | Sur téléphone, le « +n » provisoire passe à droite du score : à côté des boules restantes, il se lisait comme des boules en plus (#236). |
+| 2026-12-24 | Dédé chambre chaque raspaille, touchée ou ratée, au lieu d'une sur deux (#238). |
