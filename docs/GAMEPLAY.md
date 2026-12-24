@@ -108,19 +108,23 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 
 - **Rien n'est tiré au sort pendant un lancer.** Le sol est tiré une fois, au début de la partie, et tout en découle. Le même geste au même endroit donne le même résultat.
 - Le sol reste le même toute la partie. Les équipes changent de côté à chaque mène, le sol ne bouge pas. La revanche en a un nouveau.
+- **Chaque terrain peut avoir son sol** (`ground` dans `lib/maps.mjs`) : vitesse de roule, pente de tout le terrain, sur le côté ou dans la longueur, ondulations, cailloux et gravier. **Le Vieux-Port et La finale gardent le même, le sol de référence** : ils se jouent pareil. Ses valeurs : vitesse 100, terrain à plat, et le tableau ci-dessous.
+  - Vitesse 125 : une boule roule 25 % plus loin une fois au sol. **La jauge, le vert et la visée n'en tiennent pas compte** : au joueur de le sentir.
+  - Un terrain qui penche s'inverse pour les équipes quand elles changent de côté.
+  - Avant la partie, le jeu décrit le sol du terrain choisi en quelques mots, sans conseiller un coup. Pour les deux terrains actuels : « Ni lent ni rapide, quelques cailloux ».
 
 | Ce qui dévie | Ce qu'on en voit | Effet |
 | --- | --- | --- |
-| **Pente** | Presque rien, comme en vrai : elle se lit en regardant rouler les boules | 4,5 % au plus. Une boule qui roule dérive doucement |
+| **Pente** des ondulations | Presque rien, comme en vrai : elle se lit en regardant rouler les boules | 4,5 % au plus. Une boule qui roule dérive doucement |
 | **Cailloux** | 140 cailloux gris à moitié enterrés, de 1,4 à 3,6 cm | Une boule pointée sur deux en touche un en roulant, une portée presque jamais. Le plus souvent 1 cm d'écart, rarement plus de 30 |
 | **Trous** des boules de la mène | L'[empreinte](#trous-des-boules) | Une boule qui tombe au bord est ramenée vers le fond, de 5 cm au plus environ |
 | **Gravier** | Le grain du sol | À chaque rebond, le sol renvoie un peu de travers, jamais pareil d'un centimètre à l'autre |
 
 - Une boule lente est plus déviée qu'une boule rapide. Rien ne la dévie en vol : **un tir au fer ne dépend pas du sol**. Un tir trop court qui rebondit, si. Une [raspaille](#raspaille) roule vite : le gravier la dévie et les cailloux la font sauter, bien plus qu'une boule pointée.
 - Les petites pierres claires peintes dans le sable font partie du décor et ne comptent pas.
-- Le **cochonnet** s'arrête toujours où on l'envoie. Une fois touché par une boule, il suit le sol.
+- Le **cochonnet** s'arrête toujours où on l'envoie, quel que soit le terrain. Une fois touché par une boule, il suit le sol.
 - **En ligne**, tout le monde a le même sol et voit le même lancer, même après avoir rechargé la page.
-- Le **défi du jour** a le même sol pour tous, tiré de la date, à partir du défi n° 4. Le **tir de précision** se joue sur un sol plat, pour que les records se comparent.
+- Le **défi du jour** a le même sol pour tous, tiré de la date, à partir du défi n° 4. Le **tir de précision** se joue sur un sol plat, pour que les records se comparent. Les deux gardent les réglages de référence, quel que soit le terrain choisi.
 - La visée et le vert ne tiennent pas compte du sol : au joueur de le lire.
 - Une partie commencée avant l'arrivée du sol finit sa mène sur un sol plat.
 
@@ -573,7 +577,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 - **Trois niveaux** : **Apéro** pour débuter, **Club** par défaut, **National** pour les bons joueurs. Tous les ordis d'une partie ont le même. Le niveau change leur précision et la qualité de leurs choix, jamais les règles, la physique ni leurs boules.
 - Le niveau se choisit avant la partie : sous les équipes sur le même écran dès qu'une place est confiée à l'ordi, ou par le capitaine en ligne quand il complète les places libres. Il tient jusqu'à la fin, revanche comprise. L'appareil retient le dernier choisi. Le menu de la partie le rappelle.
 - **L'ordi qui remplace une personne** (absente, partie ou hors temps) joue toujours au niveau Club, quel que soit le niveau choisi. Une partie commencée avant ce choix continue au niveau Club.
-- Il envisage le tir si la meilleure boule est adverse et assez près du cochonnet. L'équipe annonce alors « on tire » selon le tableau, jamais si c'est au Pointeur de tirer. Si une personne a choisi pour lui, l'ordi suit ce choix. Sinon il pointe : en portée si une boule gêne le passage entre la donnée et le but, en « Pointer » sinon. Il choisit sa donnée pour finir près du but sur un sol plat, à l'écart du tableau près, et ne tient pas compte de la pente. S'il tire et que rien ne gêne le passage, il choisit rarement la raspaille, jamais au niveau National, sinon il tire au fer. Son écart sur la jauge est alors plus petit, dans le rapport des vitesses d'aiguille (0,9 / 1,3). En portée, son écart est plus grand, pour la même raison (1,25 / 0,9). Il pose sa visée d'un coup, avec l'écart du tableau. Il se trompe parfois de geste.
+- Il envisage le tir si la meilleure boule est adverse et assez près du cochonnet. L'équipe annonce alors « on tire » selon le tableau, jamais si c'est au Pointeur de tirer. Si une personne a choisi pour lui, l'ordi suit ce choix. Sinon il pointe : en portée si une boule gêne le passage entre la donnée et le but, en « Pointer » sinon. Il choisit sa donnée pour finir près du but sur un sol plat, à l'écart du tableau près, et ne tient pas compte des ondulations ni des cailloux. Sur un terrain qui a son propre sol, il corrige une part de la vitesse et de la pente du terrain, selon son niveau, et tire d'autant moins à la raspaille qu'il y a de cailloux. S'il tire et que rien ne gêne le passage, il choisit rarement la raspaille, jamais au niveau National, sinon il tire au fer. Son écart sur la jauge est alors plus petit, dans le rapport des vitesses d'aiguille (0,9 / 1,3). En portée, son écart est plus grand, pour la même raison (1,25 / 0,9). Il pose sa visée d'un coup, avec l'écart du tableau. Il se trompe parfois de geste.
 
 | | Apéro | Club | National |
 | --- | --- | --- | --- |
@@ -583,6 +587,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 | Distance où il envisage le tir | 20 cm | 30 cm | 32 cm |
 | Il annonce « on tire », Tireur puis Milieu | 60 %, 30 % | 86 %, 54 % | 93 %, 65 % |
 | Il tire à la raspaille si le passage est libre, Pointeur, Milieu puis Tireur | 30, 20, 10 % | 15, 10, 5 % | Jamais |
+| Part de la vitesse et de la pente du terrain qu'il corrige au point (sans effet sur les deux terrains actuels) | 40 % | 70 % | 90 % |
 | Il confond Pointer et Portée, ou ne voit pas ce qui bloque une raspaille | 30 % | 15 % | 6 % |
 
 L'écart de jauge est une part de la demi-jauge. L'écart du point visé vaut à 8 m et suit l'[effet de la distance](#plus-cest-proche-plus-cest-simple) : un ordi aussi est plus précis de près.
@@ -769,7 +774,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 | Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
 | Caméras de la finale, ralenti du carreau | `lib/cameras.mjs` |
 | Décor de la finale, tribunes, marques parodiques | `lib/arena.js`, public dans `lib/crowd.js` |
-| Sol : tirage, pente, cailloux | `lib/ground.mjs`, valeurs dans `tuning.ground` (`lib/physics.mjs`) |
+| Sol : tirage, vitesse, pente, cailloux, description | `lib/ground.mjs`, valeurs de référence dans `tuning.ground` (`lib/physics.mjs`), différences d'un terrain dans `ground` (`lib/maps.mjs`) |
 | Trous des boules : seuil, taille et profondeur | `lib/holes.mjs`, dessin dans `holePaint` (`lib/court.js`) |
 | Décor du Vieux-Port, brise dans les arbres | `lib/port.js` |
 | Aspect des boules | `metals`, `plastics` et `skin` dans `lib/boules.js`, logos dans `lib/obtus.mjs` |
@@ -884,3 +889,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Boules presque à leur vraie taille au loin : au plus 1,5 fois à 10 m, au lieu de 3 fois. La loupe montre toujours la boule qui a le point (#224). |
 | 2026-12-24 | Sur téléphone, on voit ce qu'on écrit dans le chat : le champ n'est plus caché par la barre du clavier, et les réactions passent dessous (#221). |
 | 2026-12-24 | Sur téléphone, le chat monte assez pour montrer le champ et toutes les réactions. Il se ferme avec la touche retour et dès qu'un message ou une réaction part (#226). |
+| 2026-12-24 | Un terrain peut avoir son propre sol : vitesse, pente, cailloux. Le Vieux-Port, La finale, le défi du jour et le tir de précision ne changent pas. Le sol est décrit en quelques mots avant la partie (#150). |

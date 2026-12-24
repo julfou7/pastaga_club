@@ -41,7 +41,7 @@ La map « La finale » se regarde comme une finale filmée pour la télévision.
 ## Deux maps
 
 - « Le Vieux-Port » est la map par défaut. « La finale » se choisit avant la partie, sur le même écran comme en ligne. En ligne, celui qui crée le salon choisit pour tous.
-- Les règles, la visée et la physique sont identiques sur les deux.
+- Les règles, la visée et la jauge sont identiques partout. Chaque map peut avoir son propre sol (`ground` dans `lib/maps.mjs`). Ces deux-là gardent le sol de référence, donc elles se jouent pareil.
 - La liste est dans `lib/maps.mjs`. Le décor du Vieux-Port est dans `lib/port.js`, celui de la finale dans `lib/arena.js`. Une partie sans map enregistrée se joue au Vieux-Port.
 
 ## Décor
