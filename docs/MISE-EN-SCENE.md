@@ -51,6 +51,7 @@ La map « La finale » se regarde comme une finale filmée pour la télévision.
 - Le terrain est la seule zone très claire : les boules, les anneaux et la visée doivent s'y lire aussi bien que de jour.
 - Tribune de 5 rangs à droite, de 3 rangs à gauche, et de 5 rangs au fond : c'est celle qu'un téléphone montre pendant qu'on joue. Les places sont dans `seats` (`lib/arena.js`).
 - Le panneau à chiffres, visible des deux côtés, affiche le **vrai score**, aux couleurs des équipes.
+- Une serviette vert foncé OBTUS est posée sur la bordure de gauche des deux terrains (`towel`, `lib/gear.js`).
 - **Marques parodiques**, à la façon de GTA (décision de Julian, 23 décembre 2026) : on reprend une marque en changeant un détail pour qu'elle reste reconnaissable. Aujourd'hui : OBTUS, PASTAG TV, DÉCATHLONG, COCHONNOU, ORANGINETTE. Ne reprends jamais un vrai nom ni un vrai logo sur les bâches.
 
 ## Public
@@ -78,6 +79,7 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Rien ne 
 | Moment | Plan |
 | --- | --- |
 | Début de mène | Plan large de l'arène, 1,5 s. Viser ou appuyer le termine tout de suite |
+| Juste après | [Rond de lancer](GAMEPLAY.md#rond-de-lancer) à nos pieds, 1,3 s. Au Vieux-Port, c'est le premier plan de la mène, puis la caméra remonte. Même règle pour le terminer |
 | On joue | Vue du rond, en hauteur. C'est la seule vue où l'on vise |
 | Un autre joue | Contrechamp : la caméra est derrière le cochonnet, les boules devant, le rond au fond. Elle y reste pendant son lancer |
 | Notre boule pointée | Vue du rond, puis gros plan sur le cochonnet juste avant que la boule touche le sol |
