@@ -82,11 +82,11 @@ Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-
 ### Rond de lancer
 
 - Sept ronds OBTUS (`lib/rings.mjs`), d'après les modèles du commerce : **pliants** à huit segments (tricolore, noir et jaune, rouge) et **rigides** (corail, jaune, rouge, vert). Tous font 50 cm à l'intérieur et 56,6 cm à l'extérieur : **le choix ne change rien aux lancers**. Tout le monde commence avec le corail ; les autres se débloquent avec les [niveaux](#niveaux-et-collection-de-boules).
-- Le rond se choisit dans [« Mon profil »](#mon-profil). Les ronds à débloquer y sont montrés avec leur niveau. L'appareil retient le dernier choisi. Sans choix, ou si le rond choisi n'est pas encore débloqué, on joue avec le corail, sur tous les terrains. Une partie où personne n'a de rond prend celui du terrain : corail au Vieux-Port, jaune à la finale.
+- Le rond se choisit dans [« Mon profil »](#mon-profil). Les ronds à débloquer y sont montrés avec leur niveau. L'appareil retient le dernier choisi. Sans choix, ou si le rond choisi n'est pas encore débloqué, on joue avec le corail, sur tous les terrains. Une partie où personne n'a de rond prend celui du terrain : jaune à la finale, corail ailleurs.
 - **Sur le même écran**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision et au défi du jour.
 - **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet en premier, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
 - Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
-- Au début de chaque mène, la caméra montre le rond pendant 1,3 s, puis revient à la vue de jeu. Dans la finale et au parc du Candou, ce plan suit un plan large. Au tir de précision, il n'apparaît qu'avant le premier tir. Viser ou lancer le termine tout de suite. Celui qui attend ne voit pas ce plan : il a déjà la [vue du dessus](#quand-un-autre-joue).
+- Au début de chaque mène, la caméra montre le rond pendant 1,3 s, puis revient à la vue de jeu. Il suit un plan large du lieu, sur tous les terrains. Au tir de précision, il n'apparaît qu'avant le premier tir. Viser ou lancer le termine tout de suite. Celui qui attend ne voit pas ce plan : il a déjà la [vue du dessus](#quand-un-autre-joue).
 - **Pendant le lancer du cochonnet**, la caméra recule : on voit le rond en bas et le terrain jusqu'à 12 m. Une fois le cochonnet posé, le rond reste à l'image à chaque lancer : sa distance au cochonnet aide à juger la force.
 
 ## Tours
@@ -108,9 +108,9 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 
 - **Rien n'est tiré au sort pendant un lancer.** Le sol est tiré une fois, au début de la partie, et tout en découle. Le même geste au même endroit donne le même résultat.
 - Le sol reste le même toute la partie. Les équipes changent de côté à chaque mène, le sol ne bouge pas. La revanche en a un nouveau.
-- **Chaque terrain a son sol** (`ground` dans `lib/maps.mjs`) : vitesse de roule, pente de tout le terrain, sur le côté ou dans la longueur, ondulations, cailloux et gravier. **Le Vieux-Port est terroir, La finale est un beau terrain** (Julian, 24 décembre 2026). Le parc du Candou est un sable fin, tassé : il roule encore plus vite, avec quelques ondulations. Le sol de référence sert au défi du jour.
+- **Chaque terrain a son sol** (`ground` dans `lib/maps.mjs`) : vitesse de roule, pente de tout le terrain, sur le côté ou dans la longueur, ondulations, cailloux et gravier. **Le Vieux-Port est terroir, La finale est un beau terrain** (Julian, 24 décembre 2026). Le Vieux-Port se joue de jour ou **la nuit** : c'est le même sol, avec les mêmes réglages. Le parc du Candou est un sable fin, tassé : il roule encore plus vite, avec quelques ondulations. Le sol de référence sert au défi du jour.
 
-| | Le Vieux-Port | Parc du Candou | La finale | Référence |
+| | Le Vieux-Port, de jour et la nuit | Parc du Candou | La finale | Référence |
 | --- | --- | --- | --- | --- |
 | Description avant la partie | « Bosselé, plein de cailloux » | « Rapide, peu de cailloux » | « Rapide, bien plat, peu de cailloux » | |
 | Vitesse | 100 | **120** | 115 | 100 |
@@ -165,7 +165,7 @@ Pour un geste **sans erreur** du Milieu, à 8 m (500 sols) : où la boule s'arr�
 
 - Une fois toutes les boules jouées, chaque boule mieux placée que la meilleure boule adverse vaut 1 point. L'écart se mesure entre les bords de la boule et du cochonnet.
 - Si les meilleures boules des deux équipes sont à égalité, la mène est nulle.
-- **Suspens** : le score affiché, celui du panneau de la finale, le résultat de la mène, le nom du coup, la voix et la réaction du public attendent l'arrêt de toutes les boules, plus 0,75 s. En ligne aussi, où chaque joueur voit d'abord le lancer jusqu'au bout. Deux choses suivent les boules en direct, car elles se voient déjà sur le terrain : l'étiquette « Le point » et le claquement d'un [carreau](#bruits-et-aspect-des-boules).
+- **Suspens** : le score affiché, celui des panneaux au bord du terrain, le résultat de la mène, le nom du coup, la voix et la réaction du public attendent l'arrêt de toutes les boules, plus 0,75 s. En ligne aussi, où chaque joueur voit d'abord le lancer jusqu'au bout. Deux choses suivent les boules en direct, car elles se voient déjà sur le terrain : l'étiquette « Le point » et le claquement d'un [carreau](#bruits-et-aspect-des-boules).
 - **But nul** : la mène s'arrête si le cochonnet sort ou se retrouve à moins de 3 m du rond. Si une seule équipe a encore des boules, elle marque 1 point par boule restante. Sinon, la mène est nulle.
 
 ## Beaux coups
@@ -258,7 +258,7 @@ Un genre de situation par jour, toujours dans le même ordre. La place des boule
 
 ## Commentateur
 
-Au Vieux-Port comme en finale, **Dédé la Mesure**, un vieux râleur à la voix rocailleuse, commente pendant que la boule roule, puis conclut quand tout s'arrête. Il chambre, il félicite, il annonce la marque, il sort ses statistiques et il se souvient des parties d'avant. Il lâche parfois un indice sur le jeu. Sa voix est synthétique.
+Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocailleuse, commente pendant que la boule roule, puis conclut quand tout s'arrête. Il chambre, il félicite, il annonce la marque, il sort ses statistiques et il se souvient des parties d'avant. Il lâche parfois un indice sur le jeu. Sa voix est synthétique.
 
 - **En direct.** Le résultat du lancer est connu dès le départ de la boule, donc chaque phrase tombe à la seconde où elle devient vraie à l'écran (`lib/commentary-live.mjs`) : 0,35 s après l'impact d'un tir, quand la boule manquée passe la cible, à la sortie du terrain, ou quand il reste moins de 25 cm à rouler et que le point ne bouge plus. Le résultat de la mène attend toujours l'arrêt des boules.
   - **« Elle l'avait, et elle l'a plus ! »** : quand la boule jouée tient le point au moins 0,3 s en roulant, puis le rend à l'autre équipe.
@@ -592,7 +592,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 | Pointage (`…-pointage`) | Une boule se pose bas, rebondit ou retombe après un choc | Chutes légères de Paris, puis la boule qui frotte le sol |
 | But, boutons, point marqué, [message ou réaction](#chat-et-réactions) d'un autre joueur (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
 | Fond du parc du Candou (`cigales`), en attendant ses propres sons | Les mêmes cigales, deux fois plus basses : 0,16, 0,12 pendant un lancer, 0,24 entre deux mènes | Cigales aux Docks de Marseille |
-| Fond du Vieux-Port (`cigales`) | En boucle de 36 s, à 0,32 du volume de la prise, 0,24 pendant un lancer, 0,42 entre deux mènes. Il s'efface quand une boule touche ou que le commentateur parle | Cigales aux Docks de Marseille |
+| Fond du Vieux-Port, de jour (`cigales`) | Sous l'ambiance de grande finale ([détail](MISE-EN-SCENE.md#son)), en boucle de 36 s, à 0,22 du volume de la prise, 0,15 pendant un lancer, 0,26 entre deux mènes. La nuit, l'air du soir les remplace. Il s'efface quand une boule touche ou que le commentateur parle | Cigales aux Docks de Marseille |
 
 **Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port, stabilisé dans la finale. Le gravier vient de pas sur des graviers, le stabilisé de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
 
@@ -607,7 +607,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 | BigSoundBank : [chute de pierres](https://bigsoundbank.com/fall-of-stone-s1022.html), [pas sur graviers](https://bigsoundbank.com/footsteps-on-gravels-2-s1117.html), [pelle](https://bigsoundbank.com/sound-1305-dig-with-a-shovel.html) | Joseph Sardin | CC0 | |
 
 - Les prises ont été débarrassées du bruit de fond, accordées entre elles (timbre et niveau) et superposées.
-- Tous les sons passent par le même écho léger de plein air, plus marqué dans la finale, et par un limiteur. C'est ce qui les place au même endroit.
+- Tous les sons passent par le même écho léger de plein air, plus marqué dans les grandes finales, et par un limiteur. C'est ce qui les place au même endroit.
 - Un choc lent est moins fort et plus sourd qu'un choc rapide.
 - **Un choc est sec et plein, il ne tinte pas** : 9/10 de son énergie passe dans les 15 premières millisecondes. Une version avec un tintement ajouté sonnait « casserole » (Julian, 23 décembre 2026). La vraie boule résonne vers 18 kHz, presque hors de portée de l'oreille.
 - N'ajoute pas de gravier fabriqué, il sonnait faux. Le frottement de la boule qui roule reste très discret.
@@ -774,7 +774,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 ## Voir qui a le point
 
-- Au Vieux-Port, et dans la finale quand on joue, la caméra est derrière le rond, à 2,3 m du sol, tournée vers le cochonnet, et cadre de l'un à l'autre : le rond juste au-dessus des boutons, le cochonnet à 42 % de la hauteur de l'écran sur téléphone droit, à 35 % sur ordinateur et téléphone couché. Au-dessus, le décor se voit : le fond du terrain est à 32 à 39 % de la hauteur sur téléphone droit, à 24 à 32 % ailleurs. Elle recule quand le cochonnet est loin, de 3 à 5 m derrière le centre du rond. Même cadrage sur tous les terrains (`playView`, `lib/cameras.mjs`). Au tir de précision, elle reste plus proche et ne montre pas le rond. Les autres plans de la finale sont décrits dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#caméras). Le bouton loupe donne une vue presque à la verticale.
+- Quand on joue, la caméra est derrière le rond, à 2,3 m du sol, tournée vers le cochonnet, et cadre de l'un à l'autre : le rond juste au-dessus des boutons, le cochonnet à 42 % de la hauteur de l'écran sur téléphone droit, à 35 % sur ordinateur et téléphone couché. Au-dessus, le décor se voit : le fond du terrain est à 32 à 39 % de la hauteur sur téléphone droit, à 24 à 32 % ailleurs. Elle recule quand le cochonnet est loin, de 3 à 5 m derrière le centre du rond. Même cadrage sur tous les terrains (`playView`, `lib/cameras.mjs`). Au tir de précision, elle reste plus proche et ne montre pas le rond. Les autres plans sont décrits dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#caméras). Le bouton loupe donne une vue presque à la verticale.
 - **Loupe** : quand on joue, entre les lancers, un cadre montre d'en haut le cochonnet, les boules à moins de 90 cm de lui et toujours celle qui a le point, même plus loin. Il couvre au moins 1 m de terrain et s'élargit selon l'écart des boules, qui y sont à leur vraie taille tant qu'il ne couvre pas trop large. Il est à droite sur ordinateur et téléphone couché, et du côté laissé libre par le cochonnet sur téléphone debout, à mi-hauteur, sous le cochonnet et le décor. Il disparaît pendant un lancer, avec le zoom, au tir de précision et dans les fenêtres presque carrées.
 - Les boules qui marqueraient si la mène s'arrêtait là ont un anneau épais, les autres un anneau fin. L'anneau est peint au sol, à la couleur de l'équipe : les boules le cachent, jamais l'inverse. Boules, cochonnet et rond sont dessinés à la même échelle : 73 à 75 mm, 30 mm et 50 cm à l'intérieur. En jeu, une boule est à sa vraie taille jusqu'à 6 m, puis elle est un peu agrandie pour rester visible : environ 1,2 fois à 8 m et 1,5 fois à 10 m (rayon d'au moins 3 points à l'écran). Le cochonnet et les cailloux grandissent d'autant. Les distances mesurées ne changent pas. Une flèche blanche aide à le trouver. Sur ordinateur, un bandeau dit quelle équipe a le point, à quelle distance et pour combien de points. Sur téléphone, c'est le « +n » du [score](#reconnaître-son-équipe).
 - **Sur téléphone, les commandes tiennent en deux lignes** : « On pointe », « On tire » et les deux lancers côte à côte, puis la jauge et le bouton. Chaque bouton garde 44 points de haut. Sur ordinateur, « On pointe » et « On tire » restent au-dessus. Le tir de précision garde ses commandes.
@@ -837,11 +837,12 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, chacun voit 
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
 | Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
-| Caméras de la finale, ralenti du carreau, vue du dessus | `lib/cameras.mjs` |
+| Caméras des grandes finales, ralenti du carreau, vue du dessus | `lib/cameras.mjs` |
 | Décor de la finale, tribunes, marques parodiques | `lib/arena.js`, public dans `lib/crowd.js` |
 | Sol : tirage, vitesse, pente, cailloux, description | `lib/ground.mjs`, valeurs de référence dans `tuning.ground` (`lib/physics.mjs`), différences d'un terrain dans `ground` (`lib/maps.mjs`) |
 | Trous des boules : seuil, taille et profondeur | `lib/holes.mjs`, dessin dans `holePaint` (`lib/court.js`) |
-| Décor du Vieux-Port, brise dans les arbres | `lib/port.js` |
+| Décor du Vieux-Port, de jour et la nuit, brise dans les pins | `lib/port.js`, scripts Blender dans `art/port` |
+| Affichage des décors faits dans Blender | `lib/scenery.js` |
 | Décor du parc du Candou | `lib/candou.js`, scripts Blender dans `art/candou` |
 | Aspect des boules | `metals`, `plastics` et `skin` dans `lib/boules.js`, logos dans `lib/obtus.mjs` |
 | Niveaux, expérience, séries de boules | `lib/collection.mjs`, écrans dans `app/Collection.jsx` |
@@ -964,4 +965,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Dédé relève les mauvais choix flagrants après le lancer : pointer au lieu de tirer, tirer pour rien, rouler dans un passage bouché (#242). |
 | 2026-12-24 | La portée devient un pari : force dans le vert, l'effet rétro arrête la boule près de sa chute ; trop forte, elle rebondit et file. Les cailloux dévient vraiment une boule qui roule. Au Vieux-Port, ils se regroupent en zones à lire avant de choisir (#244). |
 | 2026-12-24 | Nouveau terrain : le parc du Candou, à Carmaux. Sol fin et rapide, peu de cailloux. Le décor se retourne avec les équipes : une mène face au pavillon, la suivante face aux arcades (#154). |
+| 2026-12-24 | Le Vieux-Port devient le lieu de la grande finale : nouveau décor, tribunes pleines, caméras et score façon télé, ambiance du public. Il se joue aussi la nuit, sous les projecteurs. Le sol et les réglages ne changent pas (#249). |
 | 2026-12-24 | On voit le décor en jouant : la caméra vise plus haut quand on joue, quand la boule roule et au lancer du cochonnet. Sur téléphone, « On pointe / On tire » rejoint la ligne des lancers, l'annonce d'un coup tient sur une ligne et le score perd sa troisième ligne une fois le cochonnet posé (#248). |

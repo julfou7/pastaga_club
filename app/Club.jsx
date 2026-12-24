@@ -242,9 +242,11 @@ function LevelChoice({ level, change }) {
   );
 }
 function MapChoice({ map, change }) {
-  // Its scenery is heavier than the others: it comes while the player is still in the menu.
+  // The sceneries are heavy: the one that is picked comes while the player is still in the menu.
   useEffect(() => {
     if (map === "candou") import("../lib/candou.js").then(({ preload }) => preload()).catch(() => {});
+    if (map === "port" || map === "nuit")
+      import("../lib/port.js").then(({ preload }) => preload(map === "nuit")).catch(() => {});
   }, [map]);
   return (
     <div className="options places" role="group" aria-label="Le terrain">
@@ -363,7 +365,7 @@ function Credits() {
     <>
       {/* Asked by ZapSplat's free licence. */}
       <p className="note">
-        Fond sonore de « La finale » : Félix Blume, sur{" "}
+        Fond sonore des grandes finales : Félix Blume, sur{" "}
         <a href="https://www.zapsplat.com" target="_blank" rel="noreferrer">ZapSplat</a>.
       </p>
       {/* ElevenLabs asks for this credit on its free plan. */}

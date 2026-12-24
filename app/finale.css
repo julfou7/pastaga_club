@@ -1,9 +1,9 @@
-/* Broadcast look of the map « La finale ». The base styles are in board.css. */
-.board.finale {
+/* Broadcast look of the big finals. The base styles are in board.css. */
+.board.night {
   background: #0a0f1f;
 }
 /* The Vieux-Port after dark. */
-.board.finale .vista {
+.board.night .vista {
   background-color: #0b1330;
   filter: brightness(0.3) saturate(0.75) hue-rotate(14deg);
 }
@@ -193,7 +193,7 @@
   padding: 9px 20px;
 }
 @media (max-aspect-ratio: 1/1) {
-  .board.finale .vista {
+  .board.night .vista {
     background-size: cover;
     background-position: center 55%;
   }

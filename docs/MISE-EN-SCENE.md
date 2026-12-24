@@ -1,6 +1,6 @@
 # Spec de mise en scène
 
-La map « La finale » se regarde comme une finale filmée pour la télévision. Ce document dit ce que la référence montre, puis ce que le jeu en fait. Le Vieux-Port accueille aussi des spectateurs. Il conserve son décor de jour, sa caméra quand on joue, son affichage et son ambiance. Les règles restent dans [GAMEPLAY.md](GAMEPLAY.md).
+Le Vieux-Port, de jour comme de nuit, et « La finale » se regardent comme une finale filmée pour la télévision (`televised`, dans `lib/maps.mjs`). Ce document dit ce que la référence montre, puis ce que le jeu en fait. Les règles restent dans [GAMEPLAY.md](GAMEPLAY.md).
 
 ## La référence
 
@@ -40,14 +40,14 @@ La map « La finale » se regarde comme une finale filmée pour la télévision.
 
 ## Les maps
 
-- « Le Vieux-Port » est la map par défaut. « Parc du Candou » et « La finale » se choisissent avant la partie, sur le même écran comme en ligne. En ligne, celui qui crée le salon choisit pour tous.
-- Les règles, la visée et la jauge sont identiques partout. Chaque map a son propre [sol](GAMEPLAY.md#sol), et il se voit : terre usée, taches et gravette au Vieux-Port, sable fin sous les taches de soleil au parc du Candou, sable clair, lissé et presque nu à la finale.
+- « Le Vieux-Port » est la map par défaut. « Le Vieux-Port, la nuit », « Parc du Candou » et « La finale » se choisissent avant la partie, sur le même écran comme en ligne. En ligne, celui qui crée le salon choisit pour tous.
+- Les règles, la visée et la jauge sont identiques partout. Chaque map a son propre [sol](GAMEPLAY.md#sol), et il se voit : terre usée, taches et gravette au Vieux-Port, de jour comme de nuit, sable fin sous les taches de soleil au parc du Candou, sable clair, lissé et presque nu à la finale.
 - La liste est dans `lib/maps.mjs`. Le décor du Vieux-Port est dans `lib/port.js`, celui du parc du Candou dans `lib/candou.js`, celui de la finale dans `lib/arena.js`. Une partie sans map enregistrée se joue au Vieux-Port.
 
 ## Décor
 
-- Au Vieux-Port, l'ombre des arbres bouge comme sous une brise légère : les branches de 6 cm au plus, les feuilles de 1 cm. Elle est immobile avec la loupe et si l'appareil demande de réduire les animations. La finale se joue de nuit, sans ombre d'arbre.
-- Les arbres du Vieux-Port ont de vrais bouquets de feuilles (`leaves`, `lib/port.js`), avec l'image du parc du Candou : ils se voient maintenant pendant qu'on joue.
+Cette partie décrit « La finale », sauf quand un autre terrain est nommé.
+
 - La finale : la partie est **la finale du Vieux-Port**, de nuit. Le port reste au fond, éteint.
 - Le terrain est la seule zone très claire : les boules, les anneaux et la visée doivent s'y lire aussi bien que de jour.
 - Tribune de 5 rangs à droite, de 3 rangs à gauche, et de 5 rangs au fond : c'est celle qu'un téléphone montre pendant qu'on joue. Les places sont dans `seats` (`lib/arena.js`).
@@ -60,7 +60,20 @@ La map « La finale » se regarde comme une finale filmée pour la télévision.
   - **PASTAG TV** : l'écriture crème et jaune du logo de Pastaga Club, avec son ombre bleue.
   - **RICARREAU** : un soleil strié comme une boule, au-dessus de la plaque bleue.
 - En finale, les cinq marques tournent sur la bordure du terrain. **Elle reste sobre** (Julian, 24 décembre 2026 : « Attention à pas trop faire sapin de Noël ») : fond bleu uni, un logo tous les 1,72 m, un vide plus large que chaque logo, ni étoiles, ni slogan, ni panneau de couleur. Les logos complets sont sur les trois bâches blanches derrière le lanceur, que montre la caméra principale quand l'adversaire joue. Au fond restent MASSILIA, OBTUS et VIEUX-PORT.
-- Au Vieux-Port, RICARREAU est la seule marque ajoutée au décor : une plaque sur chaque pan blanc du parasol bleu, et un panneau posé par terre à droite, derrière la bordure (`lib/port.js`).
+
+### Le Vieux-Port
+
+Un terrain de terre posé sur le quai pour la grande finale d'un concours, d'après des photos envoyées par Julian. Elles n'ont servi que de modèle et ne sont pas dans le dépôt : leurs droits sont inconnus.
+
+- **La grande finale est ici** (Julian, 24 décembre 2026) : tribunes pleines, caméra de télé, projecteurs, oriflammes et panneaux de score. Tribune de 6 rangs à gauche, de 3 rangs à droite et de 5 rangs au fond à gauche. Rien de haut dans l'axe : le bassin et la colline restent visibles.
+- **Ce qui fait reconnaître le lieu** : le bassin et ses mâts, les longues façades claires du quai, la navette, la colline et la Bonne Mère.
+- **Deux moments** (Julian, 24 décembre 2026 : « prévoir la night session aussi ») : la fin d'après-midi, soleil bas à droite derrière le joueur, et la nuit, sous les projecteurs, façades et basilique éclairées, dernier bleu dans le ciel. C'est le même décor : seules les images de lumière changent (`port` et `nuit`, dans `lib/port.js`).
+- **Les marques sont inventées** : SAVON LA GLISSADE, LE GRAND CAGNARD, NAVETTES PEUT-ÊTRE, SARDINE TRANSPORTS, ANIS MÉDISANT et le BAR DES MAUVAIS PERDANTS. Les marques parodiques de La finale n'y sont pas, sauf la serviette.
+- **La bordure reste blanche et nue**, pour ne pas distraire des boules.
+- Tout est modélisé dans Blender, comme [le parc du Candou](#le-parc-du-candou). Les scripts sont dans `art/port`, avec leur mode d'emploi, les fichiers du jeu dans `public/port`. Quand ils changent, il faut changer le numéro de `files` dans `lib/port.js`.
+- Le terrain a sa propre image, à 5 mm par point, sous un grain de gravette de 4 mm au plus. Rien de plus gros n'y est peint : les vrais cailloux sont dessinés par le jeu.
+- L'ombre des pins sur le terrain bouge comme sous une brise légère : les branches de 6 cm au plus, les aiguilles de 1 cm. Elle est immobile avec la loupe et si l'appareil demande de réduire les animations.
+- Ce qui est loin est une image prise du milieu du terrain, posée à la distance réelle des façades de gauche, pour que rien ne glisse quand la caméra bouge.
 
 ### Le parc du Candou
 
@@ -70,22 +83,38 @@ Le parc de Carmaux un jour de grand concours, l'après-midi, d'après des photos
 - **Deux côtés** : le mur d'arcades avec ses marches et l'immeuble blanc et orange d'un côté, le pavillon courbe à colonnes de l'autre. Le décor se retourne à chaque mène (`turns`, `lib/candou.js`). La mène s'ouvre sur un plan large (`parkView`, `lib/cameras.mjs`), pour le voir.
 - **Les marques sont inventées et locales** : COUP D'GRISOU, VERRES KASSÉ, CHAUFFAGE LE MINEUR, GARAGE DU TERRIL et BOULANGERIE LA GALERIE. Le concours s'appelle « Les Maîtres du Bouchon ». Les marques parodiques des autres maps n'y sont pas, sauf la serviette.
 - **Tout est modélisé dans Blender, et la lumière est calculée une fois pour toutes** : ombres, reflets de la pelouse sous les arbres, soleil entre les feuilles. Elle est peinte sur les images. Le téléphone ne fait que les afficher, sans aucune lumière à calculer sur le décor.
-- Les scripts sont dans `art/candou`, avec leur mode d'emploi. Les fichiers du jeu sont dans `public/candou`. Le téléphone les garde un an : quand ils changent, il faut changer `version` dans `lib/candou.js`.
+- Les scripts sont dans `art/candou`, avec leur mode d'emploi. Les fichiers du jeu sont dans `public/candou`. Le téléphone les garde un an : quand ils changent, il faut changer le numéro de `files` dans `lib/candou.js`. Le chargement et l'affichage sont dans `lib/scenery.js`, partagés avec le Vieux-Port.
 - Un téléphone reçoit des images plus petites qu'un ordinateur (2 048 points de côté au lieu de 3 072) et un tiers de bouquets de feuilles en moins : 4,6 Mo à télécharger une fois, contre 5,6 Mo.
 - Le feuillage bouge un peu avec le vent, sauf si l'appareil demande de réduire les animations. Il disparaît dans la vue du dessus, pour ne pas cacher le jeu.
-- Les fichiers se chargent dès que le parc est choisi. S'ils arrivent après le début de la partie, le plan large les attend, 5 s au plus (`timing.patience`).
+- Les fichiers se chargent dès que le terrain est choisi. S'ils arrivent après le début de la partie, le plan large les attend, 5 s au plus (`timing.patience`).
 
 ## Public
 
 ![Les habitués et le reste du public en tribune, rendu de contrôle avec éclairage simplifié](tontons.jpg)
 
+### Les personnes du parc du Candou
+
+Le parc du Candou a son propre public, fabriqué dans Blender comme son décor. Les autres terrains gardent les silhouettes décrites plus bas, en attendant de passer au même système ([#251](https://github.com/devo-gangz/pastaga-club/issues/251)).
+
+- **Une base homme et une base femme**, de [MakeHuman](https://static.makehumancommunity.org/about/license.html) (CC0, usage commercial permis). Une personne est une recette de quelques lignes dans `art/public/gens.py` : âge, corpulence, taille, visage, peau, cheveux, barbe, chapeau, lunettes, tenue, couleurs, objet et attitude. Mode d'emploi : `art/public/README.md`.
+- **Ce sont des personnes inventées.** Ne reproduis jamais un visage pris sur une photo.
+- Vingt personnes de 7 à 80 ans. Les vêtements sont coupés sur le corps, puis tombent par simulation de tissu. Chaque visage a ses propres traits, et ses deux moitiés diffèrent un peu.
+- **Le détail vient d'un modèle complet**, peint sur un modèle léger : une image pour les couleurs, une autre (`relief.webp`) pour l'orientation des plis, des coutures et de la peau, que la lumière suit.
+- `people` (`lib/candou.js`) dit qui se tient où. En tribune et derrière les barrières du pavillon, les mêmes reviennent dans une autre attitude et d'autres couleurs (`dye`).
+- La lumière (`air`) reprend le soleil du décor : les taches de soleil passent sur les gens comme sur le sol, un liseré clair suit leur contour à contre-jour, et la peau laisse passer un peu de rouge au bord de l'ombre.
+- **Leur ombre est la vraie**, dessinée une fois par image depuis le soleil (`shades`, `lib/gens.js`). Elle n'assombrit que les taches de soleil, nette aux pieds et floue à la tête. Derrière les barrières, il n'y en a pas : elle ne se verrait pas.
+- Trois niveaux de détail selon la distance : environ 7 000 triangles à moins de 9,50 m, 2 100 jusqu'à 16 m, 650 au-delà. L'image des couleurs est plus petite sur téléphone.
+- Ils respirent, bougent un peu et suivent la boule du regard, avec les mêmes réactions que les silhouettes ci-dessous (`gesture`) : applaudir, lever les bras, porter la main à la tempe, boire, lever son verre. Une main prise par une boule, un téléphone ou une canne ne fait rien d'autre.
+- Des rayons de soleil et une brume légère (`dust`, `lib/candou.js`) passent sous les feuilles, loin du joueur. Ils ne s'affichent pas dans la vue du dessus.
+- Quand les fichiers de `public/gens` changent, change `version` dans `lib/gens.js`.
+
 ### Silhouettes et gestes
 
-Tous les terrains utilisent les mêmes personnages. Au Vieux-Port, douze habitués se partagent les bancs, les abords des parasols et le fond de piste. En finale, les tontons en sabots et en marinière se mêlent au reste du public. La distribution reste stable quand la caméra change ou qu’un joueur se reconnecte.
+Le Vieux-Port et la finale utilisent les mêmes personnages. Au Vieux-Port, environ 230 personnes remplissent les tribunes, et quelques-unes se tiennent au fond et près des parasols. Dans les tribunes, les tontons en sabots et en marinière se mêlent au reste du public. La distribution reste stable quand la caméra change ou qu’un joueur se reconnecte.
 
 - Les tailles, les carrures et les tenues varient. Deux voisins proches ont des visages différents. La majorité des spectateurs gardent les mains libres. Certains tiennent une bière, une bouteille d’eau ou un sandwich.
 - Au repos, ils respirent, se penchent, discutent, boivent ou mangent. Pendant le lancer, les regards suivent la boule et les bustes se penchent vers la piste. Un carreau déclenche des applaudissements, des bras levés et des verres levés. Un point suscite une réaction plus discrète. Un raté fait baisser la tête ou porter la main à la tempe.
-- Le temps écoulé détermine les gestes. Chaque spectateur a son propre délai de réaction. En mode de réduction des animations, une pose fixe remplace chaque mouvement. Le zoom suspend les mouvements de repos. Les réactions sonores restent propres à la finale.
+- Le temps écoulé détermine les gestes. Chaque spectateur a son propre délai de réaction. En mode de réduction des animations, une pose fixe remplace chaque mouvement. Le zoom suspend les mouvements de repos. Les réactions sonores restent propres aux grandes finales.
 
 ### Rendu
 
@@ -99,8 +128,8 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Quand on
 
 | Moment | Plan |
 | --- | --- |
-| Début de mène | Plan large de l'arène, ou du parc du Candou, 1,5 s. Viser ou appuyer le termine tout de suite |
-| Juste après | [Rond de lancer](GAMEPLAY.md#rond-de-lancer) à nos pieds, 1,3 s. Au Vieux-Port, c'est le premier plan de la mène, puis la caméra remonte. Même règle pour le terminer |
+| Début de mène | Plan large du lieu, 1,5 s. Viser ou appuyer le termine tout de suite |
+| Juste après | [Rond de lancer](GAMEPLAY.md#rond-de-lancer) à nos pieds, 1,3 s. Même règle pour le terminer |
 | Lancer du cochonnet | Vue reculée, à 4,6 m du sol, le rond en bas et le terrain jusqu'à 12 m. Le décor situé au-delà des tribunes, derrière le lanceur, est effacé, sauf le sol. Les tribunes et leur public restent entiers |
 | On joue | À 2,3 m du sol derrière le rond, du rond au cochonnet, avec la loupe sur les boules. Le décor occupe le haut de l'écran, environ un tiers sur téléphone droit ([cadrage](GAMEPLAY.md#voir-qui-a-le-point)). C'est la seule vue où l'on vise |
 | Un autre joue | [Vue du dessus](GAMEPLAY.md#quand-un-autre-joue), sur toutes les maps, pendant son lancer aussi. Choix de Julian (24 décembre 2026), à la place du contrechamp |
@@ -108,17 +137,17 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Quand on
 | Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact, qui se relève pour suivre la boule chassée |
 | Fin de mène | Vue plongeante sur les boules, au-dessus du bandeau |
 
-- **Le décor doit se voir pendant la partie, pas seulement au plan large** (Julian, 24 décembre 2026). Les vues qui suivent un lancer visent donc plus haut que les boules, avec un angle de 58° : gros plan à 1,80 m du sol (1,60 m sur ordinateur) en finale, caméra à 1,45 m et 2,85 m derrière le cochonnet au Vieux-Port et au Candou (`followView`). Les boules restent dans la moitié basse, au-dessus du message.
+- **Le décor doit se voir pendant la partie, pas seulement au plan large** (Julian, 24 décembre 2026). Les vues qui suivent un lancer visent donc plus haut que les boules, avec un angle de 58° : gros plan à 1,80 m du sol (1,60 m sur ordinateur) sur les terrains filmés façon télé (`televised`, `lib/maps.mjs`), caméra à 1,45 m et 2,85 m derrière le cochonnet au Candou (`followView`). Les boules restent dans la moitié basse, au-dessus du message.
 - Sur le même écran, la vue du dessus ne sert que pour les ordis : entre personnes, la vue reste celle du rond.
 - La vue du dessus est la seule qui glisse : elle s'ouvre et se resserre avec la boule. Y entrer ou en sortir est une coupe franche.
-- Quand un autre ouvre la mène, le plan large de la finale laisse place à la vue du dessus, sans le plan du rond.
+- Quand un autre ouvre la mène, le plan large laisse place à la vue du dessus, sans le plan du rond.
 - Le cochonnet reste à l'image dans tous ces plans, sur ordinateur et sur téléphone. `tests/cameras.test.mjs` le vérifie : complète-le si tu ajoutes un plan.
 - **Carreau (choix du jeu)** : l'image passe à 35 % de sa vitesse de 0,12 s avant l'impact à 0,36 s après. Le tour suivant attend, en ligne aussi.
 - Si l'appareil demande de réduire les animations, le gros plan n'avance pas vers les boules.
 
 ## Affichage
 
-- **Score** en haut à gauche : une ligne par équipe avec sa couleur, ses boules restantes et ses points, puis la mène. L'étiquette « Ton équipe » dépasse à droite de la bonne ligne. En tête-à-tête, les prénoms remplacent les équipes et l'étiquette disparaît. Sur téléphone, le même tableau sert sur les deux terrains et contient aussi le tour, le temps et le « +n » provisoire ([détails](GAMEPLAY.md#reconnaître-son-équipe)). Aucun texte sous 12 px.
+- **Score** en haut à gauche : une ligne par équipe avec sa couleur, ses boules restantes et ses points, puis la mène. L'étiquette « Ton équipe » dépasse à droite de la bonne ligne. En tête-à-tête, les prénoms remplacent les équipes et l'étiquette disparaît. Sur téléphone, le même tableau sert sur tous les terrains et contient aussi le tour, le temps et le « +n » provisoire ([détails](GAMEPLAY.md#reconnaître-son-équipe)). Aucun texte sous 12 px.
 - **Bandeau de fin de mène** en bas : équipes, joueurs, points marqués, score, numéro de la mène et bouton « Mène suivante ». Les boules restent visibles au-dessus.
 - La fin de la partie garde son panneau, au centre.
 
@@ -130,7 +159,7 @@ Le commentateur et les boules passent avant tout (Julian, 24 décembre 2026). Le
 
 | Moment | Son |
 | --- | --- |
-| Tout le temps | Un fond très léger : un public au loin, sans voix qui se détache, et l'air du soir. Deux prises de 47 et 61 s qui tournent ensemble et ne se retrouvent pas avant 47 minutes. À 0,22 du volume des prises |
+| Tout le temps | Un fond très léger : un public au loin, sans voix qui se détache, et l'air du soir. Deux prises de 47 et 61 s qui tournent ensemble et ne se retrouvent pas avant 47 minutes. Au Vieux-Port, de jour, des cigales de 36 s remplacent l'air du soir. À 0,22 du volume des prises |
 | Entre deux mènes, jusqu'au lancer du but, et à la fin de la partie | L'ambiance complète : huit passages de partie de pétanque de 17 ou 18 s, à 0,42, fondus l'un dans l'autre et tous entendus avant qu'un seul revienne. Le fond léger monte à 0,26 |
 | Une boule vient de s'arrêter | Les mêmes passages, à 0,2, s'effacent après 5 s |
 | Un joueur dose ou lance | Seul le fond léger reste, à 0,15 : le règlement demande le silence pendant un lancer |
@@ -145,7 +174,7 @@ Le commentateur et les boules passent avant tout (Julian, 24 décembre 2026). Le
 
 **L'enjeu** va de 0 à 1 (`stakes`, dans `lib/stakes.mjs`). Il suit le score de l'équipe en tête, et compte environ deux fois plus quand les deux équipes sont à égalité : 0 à 0-0, 0,5 à 6-6 en 13, 0,45 à 12-3, 1 à 12-12. Le tir de précision et le défi du jour restent à 0,3. Les gestes le suivent aussi : à 0-0 environ une personne sur huit réagit, tout le public à partir de 0,88.
 
-Dans le menu, **Couper le public et l'ambiance** les coupe pour la partie en cours, sans toucher aux boules ni au commentateur. Une fin de mène et une victoire prennent alors les petits airs du Vieux-Port.
+Dans le menu, **Couper le public et l'ambiance** les coupe pour la partie en cours, sans toucher aux boules ni au commentateur. Une fin de mène et une victoire prennent alors les petits airs du parc du Candou.
 
 La réaction à chaque coup est dans `moodFor` (`lib/calls.mjs`).
 

@@ -2,17 +2,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import { maps } from "../lib/maps.mjs";
-import { port } from "../lib/port.js";
+import { nuit, port } from "../lib/port.js";
 import { finale } from "../lib/arena.js";
 import { candou } from "../lib/candou.js";
 import { createCrowd } from "../lib/crowd.js";
 import { gesture, lineup } from "../lib/supporters.js";
 
-const scenes = { port, candou, finale };
+const scenes = { port, nuit, candou, finale };
 const rest = { time: .6, age: 9, mood: null, calm: false, target: { x: 0, z: 9 } };
 
 test("Sur chaque terrain le public est varié, majoritairement les mains libres et hors piste", () => {
-  for (const id of Object.keys(maps)) {
+  // Les terrains qui ont les personnes de lib/gens.js sont vérifiés dans gens.test.mjs.
+  for (const id of Object.keys(maps).filter((id) => !scenes[id].people)) {
     const places = scenes[id].supporters;
     const people = lineup(places);
     assert.deepEqual(people, lineup(places));
