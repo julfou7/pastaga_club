@@ -79,7 +79,7 @@ Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-
 - **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet en premier, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
 - Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
 - Au début de chaque mène, la caméra montre le rond pendant 1,3 s, puis revient à la vue de jeu. Dans la finale, ce plan suit le plan large. Au tir de précision, il n'apparaît qu'avant le premier tir. Viser ou lancer le termine tout de suite.
-- **Pendant le lancer du cochonnet**, la caméra recule : on voit le rond en bas et le terrain jusqu'à 12 m. Dès que le cochonnet est posé, elle se rapproche pour que les boules restent lisibles, et le rond sort de l'image.
+- **Pendant le lancer du cochonnet**, la caméra recule : on voit le rond en bas et le terrain jusqu'à 12 m. Une fois le cochonnet posé, le rond reste à l'image à chaque lancer : sa distance au cochonnet aide à juger la force.
 
 ## Tours
 
@@ -633,7 +633,8 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 ## Voir qui a le point
 
-- Au Vieux-Port, et dans la finale quand on joue, la caméra est en hauteur, à distance constante du cochonnet, pour distinguer les boules qui l'entourent. Le cochonnet est au tiers haut de l'écran : on voit l'approche plutôt que le fond vide. Les autres plans de la finale sont décrits dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#caméras). Le bouton loupe donne une vue presque à la verticale.
+- Au Vieux-Port, et dans la finale quand on joue, la caméra est en hauteur derrière le lanceur et cadre du rond au cochonnet : le rond juste au-dessus des boutons, le cochonnet dans le quart ou le tiers haut. Elle recule donc quand le cochonnet est loin. Au tir de précision, elle reste plus proche et ne montre pas le rond. Les autres plans de la finale sont décrits dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#caméras). Le bouton loupe donne une vue presque à la verticale.
+- **Loupe** : entre les lancers, un cadre montre d'en haut le cochonnet et les boules à moins de 90 cm de lui, à leur taille réelle. Il couvre 1 à 2 m de terrain, selon l'écart des boules. Il est à droite sur ordinateur et téléphone couché, et du côté laissé libre par le cochonnet sur téléphone debout. Il disparaît pendant un lancer, avec le zoom, au tir de précision et dans les fenêtres presque carrées.
 - Les boules qui marqueraient si la mène s'arrêtait là ont un anneau épais, les autres un anneau fin. L'anneau est peint au sol, à la couleur de l'équipe : les boules le cachent, jamais l'inverse. Au loin, une boule garde un rayon d'au moins 6,2 points à l'écran, et le cochonnet grandit d'autant : 30 mm contre 73 à 75 mm pour les boules. Les distances mesurées ne changent pas. Une flèche blanche aide à le trouver. Un bandeau dit quelle équipe a le point, à quelle distance et pour combien de points.
 - **Le mètre** : pendant un tour et à la fin d'une mène, chacun peut ouvrir la liste des boules en jeu, de la plus proche à la plus éloignée, avec leur écart et celles qui marqueraient.
 - L'étiquette « **Le point** », à la couleur de l'équipe, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni le guide, ni l'anneau : elle se décale autour de sa boule, reliée par un trait.
@@ -765,4 +766,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Un ami invité apparaît sous son pseudo dans le salon, et le pseudo devient le nom en jeu (#168). |
 | 2026-12-24 | En ligne, huit réactions en emoji à envoyer aux autres joueurs, au plus une toutes les 3 s, que chacun peut couper (#100). |
 | 2026-12-24 | Une bonne force corrige jusqu'à 25 % d'une ligne ratée, et un tir un peu court rebondit plus bas et touche plus souvent. Au-delà de 8 m, l'erreur grandit plus vite : 9 m reste difficile (#174). |
+| 2026-12-24 | La vue cadre toujours du rond au cochonnet quand on joue une boule, avec une loupe sur les boules, sur ordinateur et téléphone (#184). |
 | 2026-12-24 | « Mon profil » rassemble pseudo, niveau, stats, boules, rond et compte. Créer ou rejoindre une partie ne les demande plus (#182). |
