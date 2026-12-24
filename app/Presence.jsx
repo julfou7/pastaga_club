@@ -1,10 +1,11 @@
 import { Bot } from "lucide-react";
 // Says who really plays a seat online: a connected person, an absent one, or the computer.
-export function Presence({ p, away }) {
+export const isCut = (p, away) => !p.bot && !!away;
+export function Presence({ p, away, waiting }) {
   const [state, label] = p.bot
     ? ["bot", "Ordi"]
-    : away
-      ? ["away", "Déco"]
+    : isCut(p, away)
+      ? ["away", waiting ? "Déco, en attente de reco" : "Déco"]
       : ["here", "En ligne"];
   return (
     <em className={"presence " + state}>

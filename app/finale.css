@@ -300,6 +300,9 @@
   .board.finale .tip {
     top: max(204px, calc(env(safe-area-inset-top) + 192px));
   }
+  .board.finale .tip.low {
+    top: auto;
+  }
   .board.finale .scoreteam.t1 {
     padding-left: 9px;
   }

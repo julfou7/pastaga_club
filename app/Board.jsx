@@ -71,12 +71,12 @@ import { calls } from "../lib/calls.mjs";
 import { levels as ranks } from "../lib/collection.mjs";
 import { tipFor, resultTip } from "../lib/tips.mjs";
 import { distances, tirWindow } from "../lib/tir.mjs";
-import { Presence } from "./Presence";
+import { isCut, Presence } from "./Presence";
 import { TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
 import { DefiEnd, DefiNote, DefiScore } from "./Defi";
 import { UpdateButton } from "./Update";
 
-function PortScore({ g, mine }) {
+function PortScore({ g, mine, children }) {
   return (
     <div className="score">
       {[0, 1].map((t) => (
@@ -100,6 +100,7 @@ function PortScore({ g, mine }) {
         Mène {g.round}
         <small>sur {goalOf(g.goal)} pts</small>
       </div>
+      {children}
     </div>
   );
 }
@@ -113,7 +114,7 @@ function Pips({ g, t }) {
   );
 }
 // Score of a televised final: one line per team, boules left to play, then the mène.
-function FinaleScore({ g, mine }) {
+function FinaleScore({ g, mine, children }) {
   return (
     <div className="score">
       {[0, 1].map((t) => (
@@ -128,25 +129,47 @@ function FinaleScore({ g, mine }) {
         <span>Finale en {goalOf(g.goal)}</span>
         <span>Mène {g.round}</span>
       </div>
+      {children}
     </div>
   );
 }
-// Online, tells at all times who is really there: the others, opponents first.
-function Attendance({ g, me, away }) {
-  const others = g.players
+// Online, tells who is really there, opponents first. A phone only shows the team that was
+// tapped, but a player who is cut off always shows.
+function Attendance({ g, me, away, crew }) {
+  const players = g.players
     .map((p, i) => ({ p, i }))
-    .filter(({ i }) => i !== me)
     .sort((a, b) => ((a.i + me) % 2 === 0) - ((b.i + me) % 2 === 0));
   return (
     <ul className="attendance" aria-label="Joueurs en ligne">
-      {others.map(({ p, i }) => (
-        <li key={i} className={"t" + (i % 2)}>
-          <b>{p.name}</b>
-          <Presence p={p} away={away?.[i]} />
+      {players.map(({ p, i }) => (
+        <li
+          key={i}
+          className={
+            "t" + (i % 2) +
+            (i === me ? " self" : "") +
+            (crew === i % 2 || isCut(p, away?.[i]) ? "" : " calm")
+          }
+        >
+          <b>{p.name}{i === me && " (toi)"}</b>
+          <Presence p={p} away={away?.[i]} waiting />
         </li>
       ))}
     </ul>
   );
+}
+// On a phone, each half of the score opens the list of its team.
+function CrewButtons({ crew, setCrew }) {
+  return [0, 1].map((t) => (
+    <button
+      key={t}
+      className={"crew c" + t}
+      aria-expanded={crew === t}
+      aria-label={"Joueurs de l’équipe " + teams[t]}
+      onClick={() => setCrew(crew === t ? -1 : t)}
+    >
+      <ChevronDown size={13} aria-hidden />
+    </button>
+  ));
 }
 // Banner at the bottom of the screen between two mènes, so that the boules stay in sight.
 function Interlude({ g, mine, tips, busy, next, measure, exit }) {
@@ -399,6 +422,7 @@ export default function Board({
     launching = throwing(g);
   const [aimChoice, setAimChoice] = useState(null),
     [zoom, setZoom] = useState(false),
+    [crew, setCrew] = useState(-1),
     [panel, setPanel] = useState(""),
     [charging, setCharging] = useState("");
   const [played, setPlayed] = useState(room.skip || -1),
@@ -839,11 +863,17 @@ export default function Board({
             : "Lancer"}
     </button>
   );
+  const seated = !local && me >= 0,
+    crews = seated && <CrewButtons crew={crew} setCrew={setCrew} />,
+    // Lines of the list on a phone. A tip opens under them.
+    listed = seated
+      ? g.players.filter((p, i) => crew === i % 2 || isCut(p, room.away?.[i])).length
+      : 0;
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
     <div
       className={"board" + (finale ? " finale" : "")}
-      style={{ "--others": g.players.length - 1 }}
+      style={{ "--listed": listed }}
     >
       <div ref={back} className="vista"></div>
       <canvas className="scene" ref={cvs} />
@@ -858,7 +888,7 @@ export default function Board({
       />
       <div className="matchbar">
         <img className="mini" src="/logo.webp" alt="Pastaga Club" />
-        {tir ? <TirScore g={g} anim={anim} /> : defi ? <DefiScore g={g} anim={anim} /> : finale ? <FinaleScore g={g} mine={mine} /> : <PortScore g={g} mine={mine} />}
+        {tir ? <TirScore g={g} anim={anim} /> : defi ? <DefiScore g={g} anim={anim} /> : finale ? <FinaleScore g={g} mine={mine}>{crews}</FinaleScore> : <PortScore g={g} mine={mine}>{crews}</PortScore>}
         <div className="toolset">
           <button
             className="round aud"
@@ -878,7 +908,7 @@ export default function Board({
           </button>
         </div>
       </div>
-      {!local && me >= 0 && <Attendance g={g} me={me} away={room.away} />}
+      {seated && <Attendance g={g} me={me} away={room.away} crew={crew} />}
       {!loaded && (
         <div className="loader">
           {rendererError ? (

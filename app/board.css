@@ -1086,6 +1086,11 @@
   white-space: nowrap;
   font: 400 0.95rem/1.1 var(--display);
 }
+/* A computer has room for the whole list, except the player's own name. */
+.attendance .self,
+.crew {
+  display: none;
+}
 /* On a phone the list stays over the backdrop, and a tip opens under it. */
 @media (max-width: 705px) {
   .attendance {
@@ -1111,6 +1116,54 @@
   .attendance {
     gap: 3px;
   }
+  .attendance .calm {
+    display: none;
+  }
+  .attendance .self:not(.calm) {
+    display: flex;
+  }
+  .crew {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: calc(50% - 27px);
+    pointer-events: auto;
+  }
+  .crew.c0 {
+    left: 0;
+  }
+  .crew.c1 {
+    right: 0;
+  }
+  .crew svg {
+    position: absolute;
+    bottom: -8px;
+    left: calc(50% - 12px);
+    width: 24px;
+    height: 13px;
+    color: var(--ink);
+    background: var(--w);
+    border: 1.5px solid var(--ink);
+    border-radius: 7px;
+  }
+  .crew[aria-expanded="true"] svg {
+    rotate: 180deg;
+  }
+  .finale .crew {
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 36%;
+    bottom: auto;
+  }
+  .finale .crew.c1 {
+    top: 36%;
+  }
+  .finale .crew svg {
+    top: calc(50% - 7px);
+    bottom: auto;
+  }
   .attendance li {
     gap: 6px;
     height: 24px;
@@ -1129,18 +1182,7 @@
     padding-block: 0;
   }
   .attendance ~ .tip {
-    margin-top: calc(var(--others) * 27px);
-  }
-}
-/* Lying down there is no room under the list, so the tip opens beside it. */
-@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
-  .attendance ~ .tip {
-    left: calc(max(9px, env(safe-area-inset-left)) + 156px);
-    width: 185px;
-    margin-top: 0;
-  }
-  .attendance b {
-    max-width: 76px;
+    margin-top: calc(var(--listed) * 27px);
   }
 }
 /* How the shot meets the boule: a small drawing, then a word. */
