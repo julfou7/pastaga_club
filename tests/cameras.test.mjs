@@ -148,21 +148,16 @@ test("La simulation donne l’instant de l’impact aux caméras", () => {
   assert.ok(hit > timing.lead && hit < sim.duration);
 });
 
-test("Vue serrée sur ordinateur : la chute d’une portée et le cochonnet restent visibles", () => {
-  for (const aspect of [4 / 3, 16 / 9, 2.4])
-    for (const x of [-1.9, 0, 1.9])
+test("Quand on vise, on voit tout le rond et le cochonnet, au-dessus des boutons", () => {
+  for (const [narrow, w, h] of [[false, 1887, 994], [false, 1280, 720], [false, 1000, 1000], [false, 844, 390], [true, 390, 844], [true, 360, 640], [true, 430, 932]])
+    for (const x of [-3, -1.2, 0, 1.2, 3])
       for (const z of [6, 8, 10]) {
-        const jack = { x, z },
-          cam = playView(jack, false, true),
-          wide = playView(jack, false);
-        for (const p of [jack, { x: x * 0.8, z: z - 2 }, { x, z: z + 0.6 }]) {
-          const at = seen(cam, p, aspect);
-          // Between the banners at the top and the throw panel at the bottom.
-          assert.ok(inside(at) && at.y > -0.5 && at.y < 0.75, JSON.stringify([aspect, p, at]));
+        const cam = playView({ x, z }, narrow, h),
+          floor = h - (narrow ? 236 : h > 550 ? 175 : 152);
+        for (const p of [{ x, z }, { x: outer, z: 0 }, { x: -outer, z: 0 }, { x: 0, z: -outer }, { x: 0, z: outer }]) {
+          const at = seen(cam, p, w / h);
+          assert.ok(inside(at) && at.y < 0.6 && (0.5 - at.y / 2) * h < floor, JSON.stringify([w, h, x, z, p, at]));
         }
-        const far = (v) => Math.hypot(v.y, z - v.z);
-        assert.ok(far(cam) < far(wide) * 0.8);
-        assert.deepEqual(playView(jack, true, true), playView(jack, true));
       }
 });
 
