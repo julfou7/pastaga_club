@@ -199,6 +199,14 @@ test("La loupe montre toutes les boules qui comptent autour du cochonnet", () =>
       assert.ok(Math.abs(at.x * zoom) < 0.96 && Math.abs(at.y * zoom) < 0.96, `${d} ${JSON.stringify(at)}`);
     }
   }
-  // A boule far away does not shrink the others.
+  // A boule far away does not shrink the others, unless it holds the point.
   assert.equal(lensView(jack, [{ x: 0.5, z: 8 }, { x: 0.4, z: 11 }]).span, 1);
+  for (const [x, z] of [[1.57, 8], [0.4, 9.3], [-1.6, 5], [0.4, 14]]) {
+    const cam = lensView(jack, [{ x, z }, { x: 8, z: 14 }]),
+      zoom = Math.tan((21 * Math.PI) / 180) / Math.tan((lensFov * Math.PI) / 360);
+    for (const p of [jack, { x, z }]) {
+      const at = seen(cam, p, 1);
+      assert.ok(Math.abs(at.x * zoom) < 0.97 && Math.abs(at.y * zoom) < 0.97, `${x} ${z} ${JSON.stringify(at)}`);
+    }
+  }
 });
