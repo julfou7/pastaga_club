@@ -103,8 +103,11 @@ test("Un coup arrive aussitôt chez les autres, sans qu’ils demandent", async 
 
 test("Rien ne circule quand personne ne joue", async (t) => {
   const { a, b, start, turnOf, wait, wakes } = await table(t);
+  const quiet = [a.got.length, b.got.length];
   await wait(600);
-  assert.equal(wakes(), 0);
+  // In the lobby, one look a minute for a player who went silent.
+  assert.ok(wakes() <= 10);
+  assert.deepEqual([a.got.length, b.got.length], quiet);
   await start();
   await turnOf(b);
   await wait(6);
@@ -156,6 +159,42 @@ for (const [name, vanish] of [
     assert.equal(back.state.away[1], false);
     assert.equal(a.state.away[1], false);
   });
+
+for (const [name, vanish, delay] of [
+  ["qui ferme son onglet", (ws) => ws.cut(), 26],
+  ["dont le téléphone s’endort", (ws) => { ws.alive = false; }, 90],
+])
+  test(`Dans le salon, on voit partir et revenir un joueur ${name}`, async (t) => {
+    const { a, b, wait, connect } = await table(t);
+    await wait(30);
+    assert.deepEqual(a.state.away, [false, false, false, false]);
+    await vanish(b);
+    await wait(delay);
+    assert.equal(a.state.away[1], true);
+    await connect(ben);
+    assert.equal(a.state.away[1], false);
+  });
+
+test("Une absence se voit pendant le tour d’un autre joueur", async (t) => {
+  const { a, b, start, turnOf, wait } = await table(t);
+  await start();
+  await turnOf(a);
+  await wait(6);
+  const { version } = a.state;
+  b.alive = false;
+  await wait(42);
+  assert.equal(a.state.version, version, "toujours le tour d’Ana");
+  assert.equal(a.state.away[1], true);
+});
+
+test("Un joueur seul dans son salon ne réveille pas le serveur", async (t) => {
+  const { b, call, wait, wakes } = await table(t);
+  await call(ben, { action: "leave" });
+  const before = wakes();
+  await wait(300);
+  assert.equal(wakes(), before);
+  assert.ok(b);
+});
 
 test("Une partie que personne ne regarde s’arrête, puis reprend", async (t) => {
   const { a, b, start, wait, connect, alarm } = await table(t);

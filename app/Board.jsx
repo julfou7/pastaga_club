@@ -69,6 +69,7 @@ import { calls } from "../lib/calls.mjs";
 import { levels as ranks } from "../lib/collection.mjs";
 import { tipFor, resultTip } from "../lib/tips.mjs";
 import { distances, tirWindow } from "../lib/tir.mjs";
+import { Presence } from "./Presence";
 import { TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
 import { DefiEnd, DefiNote, DefiScore } from "./Defi";
 import { UpdateButton } from "./Update";
@@ -126,6 +127,23 @@ function FinaleScore({ g, mine }) {
         <span>Mène {g.round}</span>
       </div>
     </div>
+  );
+}
+// Online, tells at all times who is really there: the others, opponents first.
+function Attendance({ g, me, away }) {
+  const others = g.players
+    .map((p, i) => ({ p, i }))
+    .filter(({ i }) => i !== me)
+    .sort((a, b) => ((a.i + me) % 2 === 0) - ((b.i + me) % 2 === 0));
+  return (
+    <ul className="attendance" aria-label="Joueurs en ligne">
+      {others.map(({ p, i }) => (
+        <li key={i} className={"t" + (i % 2)}>
+          <b>{p.name}</b>
+          <Presence p={p} away={away?.[i]} />
+        </li>
+      ))}
+    </ul>
   );
 }
 // Banner at the bottom of the screen between two mènes, so that the boules stay in sight.
@@ -750,7 +768,10 @@ export default function Board({
   );
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
-    <div className={"board" + (finale ? " finale" : "")}>
+    <div
+      className={"board" + (finale ? " finale" : "")}
+      style={{ "--others": g.players.length - 1 }}
+    >
       <div ref={back} className="vista"></div>
       <canvas className="scene" ref={cvs} />
       <canvas
@@ -784,6 +805,7 @@ export default function Board({
           </button>
         </div>
       </div>
+      {!local && me >= 0 && <Attendance g={g} me={me} away={room.away} />}
       {!loaded && (
         <div className="loader">
           {rendererError ? (
@@ -905,7 +927,7 @@ export default function Board({
           <span>
             {player.name}{" "}
             {room.away?.[turn]
-              ? "est absent, l’ordi va jouer"
+              ? "n’est plus en ligne, l’ordi va jouer"
               : stage === "jack"
                 ? "lance le cochonnet"
                 : "prépare son coup"}
