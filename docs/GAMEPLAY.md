@@ -196,7 +196,8 @@ Au Vieux-Port comme en finale, **Dédé la Mesure**, un vieux râleur à la voix
   - une remarque sur le pointeur qui rate son tir ou le tireur qui pointe mal, une fois sur deux, hors tête-à-tête ;
   - une phrase au nom du Pastaga Gang, une fois sur neuf ;
   - une moquerie propre au joueur qui rate deux tirs de suite.
-- **Partie.** Le premier bouchon déclenche un mot d'accueil. Une mène sur deux peut attirer une moquerie sur l'équipe encore à zéro quand l'autre a 7 points (4 en partie courte), ou sur trois mènes gagnées d'affilée. À la fin, il relève une défaite contre une équipe d'ordis et une victoire après cinq points de retard ou plus. L'accueil peut dépendre de la partie : tête-à-tête, équipe d'ordis en face, ou des joueurs dans les deux camps. Une victoire contre une équipe d'ordis a aussi ses phrases.
+- **Partie.** Le premier bouchon déclenche un mot d'accueil. Une mène sur deux peut attirer une moquerie sur l'équipe encore à zéro quand l'autre a 7 points (4 en partie courte), ou sur trois mènes gagnées d'affilée. À la fin, il relève une défaite contre une équipe d'ordis et une victoire après cinq points de retard ou plus. L'accueil peut dépendre de la partie : tête-à-tête, équipe d'ordis en face en doublette ou en triplette, ou des joueurs dans les deux camps. Une victoire contre une équipe d'ordis a aussi ses phrases.
+- **À un contre un.** Aucune phrase ne dit « ils » ni ne nomme une équipe : elles sont listées dans `several`, et la marque est donnée sans nom. Au tir de précision et dans le défi du jour, celles de `opponent` se taisent aussi, puisque personne ne joue en face.
 - **Blagues et sérieux.** Les phrases sans blague sont listées dans `serious`. Dédé alterne : après une blague, une phrase sérieuse, et inversement, tant que la situation le permet.
 - **Tension.** Quand une équipe a au moins 10 points et que l'écart est de 3 au plus (5 points et 2 d'écart en partie courte), les vannes s'arrêtent et les phrases sérieuses passent devant. Après la marque, il peut le dire : « Là, plus personne rigole. » Quand l'écart atteint 6 points, il plaisante plus souvent.
 - **Mémoire et gags.** Dédé se souvient de la partie. Ces blagues se taisent dans une fin serrée :
@@ -358,7 +359,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 | Portée (`…-portee`) | Une boule tombe de haut, ou un tir tombe à terre | Chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle |
 | Pointage (`…-pointage`) | Une boule se pose bas, rebondit ou retombe après un choc | Chutes légères de Paris, puis la boule qui frotte le sol |
 | But, boutons, point marqué (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
-| Fond du Vieux-Port (`cigales`) | En boucle de 36 s, plus bas pendant un lancer | Cigales aux Docks de Marseille |
+| Fond du Vieux-Port (`cigales`) | En boucle de 36 s, discret, encore plus bas pendant un lancer | Cigales aux Docks de Marseille |
 
 **Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port, stabilisé dans la finale. Le gravier vient de pas sur des graviers, le stabilisé de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
 
@@ -420,12 +421,22 @@ L'écart de jauge est une part de la demi-jauge.
 - Chaque tour en ligne dure **60 s** après la fin de l'animation. Ensuite, l'ordi joue le coup.
 - **Absence** : un joueur dont le jeu ne répond plus depuis 25 s (onglet fermé, téléphone en veille) est absent. Son tour ne dure plus que 6 s avant que l'ordi joue. Il garde sa place et reprend la main dès son retour.
 - **Qui est vraiment là** : en ligne, chaque joueur voit en permanence l'état de tous les autres, adversaires en premier. **En ligne** : son jeu est connecté. **Absent** : l'ordi joue à sa place jusqu'à son retour. **Ordi** : aucune personne ne tient cette place. L'état s'écrit en toutes lettres à côté du prénom. Le salon l'affiche aussi avant la partie.
-- L'état suit la connexion, pas l'attention : un joueur connecté qui ne joue pas reste « En ligne », même si l'ordi joue son coup après 60 s. Une absence s'affiche environ 25 s après la coupure, même hors de son tour. Entre deux mènes ou dans le salon, un téléphone endormi peut mettre jusqu'à 90 s à passer absent. Un retour s'affiche aussitôt.
+- L'état suit la connexion, pas l'attention : un joueur connecté qui ne joue pas reste « En ligne », même si l'ordi joue son coup après 60 s. Le jeu donne un signe de vie toutes les 10 s et l'absence compte 25 s après le dernier : elle s'affiche donc 15 à 25 s après la coupure, même hors du tour de l'absent. Dans le salon et entre deux mènes, le serveur ne cherche un joueur silencieux qu'une fois par minute : un onglet fermé s'affiche dans le même délai, un téléphone endormi en 85 s au plus. Un retour s'affiche aussitôt.
 - **Retour** : rouvrir le lien ou retaper le code dans le même navigateur rend la même place, jusqu'à 8 h après. Deux onglets du même navigateur sont le même joueur.
 - Un joueur qui quitte la partie avec le bouton libère sa place et est remplacé par un ordi. Si c'est le capitaine, un autre joueur le devient.
 - Un coup, une annonce ou une arrivée s'affiche chez les autres dès que le serveur l'a validé.
 - Si plus personne n'est présent dans le salon, la partie se fige et reprend au premier retour.
 - Tous les joueurs d'un salon voient les mêmes positions et le même score : c'est le serveur qui simule.
+
+### Amis et invitations
+
+- **Un pseudo, facultatif.** On joue toujours sans. Pour avoir des amis, on choisit un pseudo de 2 à 16 caractères, sans e-mail ni mot de passe. Les accents, les majuscules, les espaces et la ponctuation ne comptent pas : « Théo » et « T-H-E-O » sont le même pseudo, et il n'appartient qu'à un joueur.
+- **Lié à l'appareil.** Il est perdu si le joueur change d'appareil ou efface les données du navigateur. Un pseudo inutilisé depuis un an redevient libre. Le joueur peut supprimer le sien, avec sa liste d'amis.
+- **Amis d'un commun accord.** On ajoute un ami avec son pseudo ou son lien. Il accepte ou refuse, sans que le refus soit annoncé. Une demande ne déclenche aucune notification : un point jaune sur « Amis » la signale. 50 amis au plus.
+- **Inviter** : dans un salon où il reste une place, avant la partie, toucher un ami lui envoie une notification, au plus une par minute. Seul un joueur assis dans le salon peut inviter, et seulement un ami qui a accepté.
+- **Répondre** : toucher la notification installe le joueur dans le salon, avec son pseudo et son dernier rôle. S'il joue déjà, le jeu demande avant de quitter sa partie.
+- L'invitation s'affiche aussi à l'accueil pendant 30 minutes, tant que la partie n'a pas commencé. Un ami sans notifications la voit donc en ouvrant le jeu.
+- **iPhone et iPad** : les notifications ne marchent que dans le jeu installé sur l'écran d'accueil (iOS 16.4 ou plus). Le jeu l'explique et ne propose le pseudo qu'une fois installé, car Safari et le jeu installé ne partagent pas leurs données.
 
 ## Reconnaître son équipe
 
@@ -473,7 +484,9 @@ L'écart de jauge est une part de la demi-jauge.
 | Décor du Vieux-Port, brise dans les arbres | `lib/port.js` |
 | Aspect des boules | `skin` dans `lib/court.js` |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
-| Temps de tour, salons | `lib/service.mjs` |
+| Temps de tour, salons, délais d'absence (`awayAfter`, `awayTurn`, `restCheck`) | `lib/service.mjs` |
+| État affiché de chaque joueur en ligne | `app/Presence.jsx`, liste `Attendance` dans `app/Board.jsx` |
+| Pseudos, amis, durée d'une invitation | `lib/friends.mjs`, écran dans `app/Friends.jsx` |
 | Aide affichée dans le jeu | `Instructions` dans `app/Club.jsx` |
 
 Tout changement de règle ou de physique s'accompagne d'un test dans `tests/`.
@@ -529,4 +542,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Deuxième façon de tirer, la raspaille : elle roule au ras du sol, force plus facile à doser, ligne plus dure, arrêtée par une boule devant. « Tirer » s'appelle maintenant « Au fer » (#94). |
 | 2026-12-23 | Fond sonore de « La finale » : une vraie partie de pétanque à la place du marché (#25). |
 | 2026-12-23 | Nouveau commentateur, Dédé la Mesure, seul au micro : près de 850 répliques, tous les scores annoncés, vannes selon le joueur et son prénom, tension en fin de partie, gags à épisodes, indices, phrases propres à chaque mode (#98). |
+| 2026-12-24 | Cigales du Vieux-Port un peu moins fortes, au repos comme pendant un lancer (#130). |
+| 2026-12-24 | À un contre un, le commentateur ne dit plus « ils » et ne nomme plus d'équipe (#136). |
+| 2026-12-24 | Pseudo facultatif, liste d'amis et invitation par notification, qui installe l'ami dans le salon (#133). |
 | 2026-12-24 | En ligne, chacun voit qui est en ligne, absent ou un ordi, dans le salon et pendant toute la partie (#132). |

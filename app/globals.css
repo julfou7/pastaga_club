@@ -389,6 +389,103 @@ button:active:not(:disabled) {
   width: 28px;
   height: 28px;
 }
+.friends,
+.friends ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.friends ul {
+  gap: 8px;
+}
+.friendrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 5px 13px;
+  border: 2px solid #d5bb94;
+  border-radius: 15px;
+  background: #fff;
+}
+.friendrow > :first-child:not(svg),
+.friendrow > svg + b {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.friendrow.request {
+  border-color: #37749e;
+  background: #e1f4fc;
+}
+.friendrow .remove {
+  min-width: 44px;
+  min-height: 44px;
+  margin-right: -13px;
+  padding: 0;
+  justify-content: center;
+}
+.friendrow svg,
+.friends .note svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.friends .note svg {
+  display: inline;
+  vertical-align: -4px;
+}
+.friends .link,
+.callfriend {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.panel .addfriend {
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 10px;
+}
+.addfriend .label {
+  flex: 1;
+}
+.callfriend {
+  width: 100%;
+  margin-top: 8px;
+}
+.callfriend svg,
+.friend svg {
+  width: 19px;
+  height: 19px;
+}
+.callfriends {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-height: 156px;
+  margin-top: 12px;
+  overflow: auto;
+}
+.friend {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+  font-weight: 950;
+}
+.friend.done {
+  border-color: #37749e;
+  background: #e1f4fc;
+}
 .update {
   text-align: center;
 }
@@ -1123,6 +1220,11 @@ input.code:not([type="checkbox"]) {
 @media (max-width: 430px) {
   .location i {
     display: none;
+  }
+}
+@media (max-width: 380px) {
+  .toolset {
+    gap: 5px;
   }
 }
 
