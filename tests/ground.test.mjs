@@ -48,7 +48,9 @@ test("Le film d’un lancer finit où le serveur a posé les boules, même relu 
     if (g.phase === "end") begin(g);
     throwBall(g, automatic(g));
     const read = JSON.parse(JSON.stringify(g));
-    assert.deepEqual(simulate(read.last, true).end, read.balls);
+    // A missed jack is seen where it stopped, then picked up for the next throw.
+    if (read.last.fault) assert.deepEqual(read.balls, []);
+    else assert.deepEqual(simulate(read.last, true).end, read.balls);
   }
 });
 
