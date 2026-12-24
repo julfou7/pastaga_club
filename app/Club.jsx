@@ -472,6 +472,7 @@ export default function Club() {
     },
     back: () => setDialog("friends"),
     found: keepRecord,
+    named,
   });
   const open = (d) => {
     setDialog(d);
@@ -544,7 +545,7 @@ export default function Club() {
       setCode(invite);
       // From a notification, the player already said yes.
       if (new URL(location.href).searchParams.has("invite"))
-        enter("join", invite, prefs("user", {}));
+        joinFriend(invite, prefs("user", {}));
       else setDialog("join");
     } else if (new URL(location.href).searchParams.has("defi")) setDialog("defi");
     else if (new URL(location.href).searchParams.has("ami")) setDialog("friends");
@@ -634,6 +635,13 @@ export default function Club() {
     commit({ local: true, game: fresh, me: -1, version: 1 });
     setDialog(null);
   }
+  // The nickname is also the name in the games. A name typed for a game stays, unless the player
+  // has just chosen a nickname or signed in.
+  function named(name, chosen) {
+    const saved = prefs("user", { name: "", kit: 0 });
+    if (chosen || !saved.name?.trim()) save("user", { ...saved, name });
+    setUser((u) => (chosen || !u.name?.trim() ? { ...u, name } : u));
+  }
   // The record of precision shooting stays on this device, and follows the Google account.
   function keepRecord(n) {
     best.current = n;
@@ -675,7 +683,13 @@ export default function Club() {
   }
   function connect(e) {
     e.preventDefault();
+    save("user", user);
     enter(dialog, code, user);
+  }
+  // A friend called this player by nickname: that is the name to show in the room.
+  async function joinFriend(code, who) {
+    const name = (await friends.nickname()) ?? who.name;
+    enter("join", code, { ...who, name });
   }
   async function enter(action, code, who) {
     if (lock.current) return;
@@ -685,7 +699,6 @@ export default function Club() {
       Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
         b.toString(16).padStart(2, "0"),
       ).join("");
-    save("user", who);
     setBusy(true);
     lock.current = true;
     try {
@@ -721,7 +734,7 @@ export default function Club() {
       setDialog("called");
     } else {
       setDialog(null);
-      enter("join", code, prefs("user", user));
+      joinFriend(code, prefs("user", user));
     }
   }
   // The notification was touched while the game was open.
@@ -1346,11 +1359,6 @@ export default function Club() {
           <Friends
             friends={friends}
             name={user.name}
-            named={(name) => {
-              if (user.name.trim()) return;
-              setUser({ ...user, name });
-              save("user", { ...user, name });
-            }}
             pop={pop}
           />
         </Panel>
@@ -1367,7 +1375,7 @@ export default function Club() {
             disabled={busy}
             onClick={() => {
               exitRoom();
-              enter("join", called, user);
+              joinFriend(called, user);
             }}
           >
             Quitter et rejoindre
