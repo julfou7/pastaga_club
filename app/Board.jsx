@@ -988,11 +988,18 @@ export default function Board({
                 {launching ? "Glisse pour la direction" : "Glisse pour viser"}
               </span>
             )}
-            {charging !== "jack" && <span className="distance">
+            {launching && !charging && (
+              <span className="distance">
+                <Target size={17} />6 à 10 m<small>un seul essai</small>
+              </span>
+            )}
+            {!launching && (
+            <span className="distance">
               <Target size={17} />
-              {launching ? "6 à 10 m" : fmtM(dist(aiming) - 0.25)}
-              {launching ? <small>un seul essai</small> : stage === "jack" && <small>6 à 10 m</small>}
-            </span>}
+              {fmtM(dist(aiming) - 0.25)}
+              {stage === "jack" && <small>6 à 10 m</small>}
+            </span>
+            )}
           </div>
           {target && !tir && (
             <div className="call" role="group" aria-label="On pointe ou on tire ?">
