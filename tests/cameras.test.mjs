@@ -31,7 +31,7 @@ function seen(cam, { x, y = 0, z }, aspect) {
     depth = ahead * Math.cos(cam.pitch) - dy * Math.sin(cam.pitch),
     up = ahead * Math.sin(cam.pitch) + dy * Math.cos(cam.pitch);
   if (depth <= 0.05) return null;
-  const f = 1 / Math.tan((21 * Math.PI) / 180);
+  const f = 1 / Math.tan(((cam.fov ?? 42) * Math.PI) / 360);
   return { x: (right / depth) * (f / aspect), y: (up / depth) * f };
 }
 const inside = (p, m = 1) => p && Math.abs(p.x) < m && Math.abs(p.y) < m;
