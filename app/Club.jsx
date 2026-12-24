@@ -74,6 +74,7 @@ import { FriendInvites, Friends, InviteCard, useFriends } from "./Friends";
 import { Profile, ProfileRow } from "./Profile";
 import Board from "./Board";
 import { useReactions } from "./Reactions";
+import { OpenGameCard, OpenGameList, useOpenGames } from "./OpenGames";
 import { Presence } from "./Presence";
 import HowTo from "./HowTo";
 import { Boule, Collection, Gain, PlayerChip, SeriesPick, useCollection } from "./Collection";
@@ -540,6 +541,7 @@ export default function Club() {
     [notice, noticeSet] = useState(""),
     [edit, setEdit] = useState(null);
   const [resume, setResume] = useState(null);
+  const openGames = useOpenGames(!room && !resume);
   // Tells which map came out, once the game starts.
   const drawing = useRef(false);
   const current = useRef(null),
@@ -854,6 +856,17 @@ export default function Club() {
   async function joinFriend(code, who) {
     const name = (await friends.nickname()) ?? who.name;
     enter("join", code, { ...who, name });
+  }
+  // From the list of open rooms. Someone without a name first gets the screen where to type it.
+  function joinOpen(code) {
+    const who = { ...user, name: user.name.trim() || firstName.trim() };
+    if (!who.name && dialog !== "join") {
+      setCode(code);
+      return open("join");
+    }
+    setUser(who);
+    save("user", who);
+    enter("join", code, who);
   }
   async function enter(action, code, who) {
     if (lock.current) return;
@@ -1225,6 +1238,11 @@ export default function Club() {
             >
               <Ticket />
               Rejoindre un salon
+              {openGames.length > 0 && (
+                <span className="count" aria-label={openGames.length + " en attente"}>
+                  {openGames.length}
+                </span>
+              )}
             </button>
             <button className="btn blue" onClick={() => localSetup(size)}>
               <Gamepad2 />
@@ -1257,7 +1275,10 @@ export default function Club() {
           <UpdateButton />
         </div>
       )}
-      {!room && !dialog && !resume && !friends.invite && !update && app.suggest && (
+      {!room && !dialog && !resume && !friends.invite && !update && openGames.length > 0 && (
+        <OpenGameCard games={openGames} busy={busy} join={joinOpen} all={() => open("join")} />
+      )}
+      {!room && !dialog && !resume && !friends.invite && !update && !openGames.length && app.suggest && (
         <InstallCard install={install} close={app.later} />
       )}
       {room && !live && (
@@ -1327,7 +1348,7 @@ export default function Club() {
                 <p className="note">
                   {slots
                     ? (slots === 1 ? "Il reste une place." : slots + " places libres.") +
-                      " Partage le lien ou le code du salon."
+                      " Les joueurs à l’accueil voient ce salon. Tu peux aussi partager son lien ou son code."
                     : "Au complet, les collègues !"}
                   <br />
                   {g.map === anyMap ? "Le terrain" : "Le sol"} : {groundNote(mapChoiceOf(g.map)).toLowerCase()}.
@@ -1414,6 +1435,7 @@ export default function Club() {
           className={dialog === "create" ? "match-prep" : ""}
           close={() => open(null)}
         >
+          {dialog === "join" && <OpenGameList games={openGames} busy={busy} join={joinOpen} />}
           <form
             onSubmit={connect}
             className={dialog === "create" ? "create-match" : ""}
@@ -1433,7 +1455,7 @@ export default function Club() {
                 <input
                   type="text"
                   className="code"
-                  autoFocus
+                  autoFocus={!code && !openGames.length}
                   autoComplete="off"
                   autoCapitalize="characters"
                   maxLength={6}
