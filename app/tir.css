@@ -279,6 +279,8 @@
     min-height: 48px;
   }
   .board .tip.tirnote {
+    right: 3%;
+    bottom: auto;
     top: max(128px, calc(env(safe-area-inset-top) + 120px));
     max-width: 300px;
   }

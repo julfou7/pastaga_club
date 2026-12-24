@@ -41,6 +41,7 @@ import {
   caller,
   foe,
   points,
+  scoreShown,
   jack,
   ranking,
   durationFor,
@@ -79,7 +80,9 @@ import { TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
 import { DefiEnd, DefiNote, DefiScore } from "./Defi";
 import { UpdateButton } from "./Update";
 
-function PortScore({ g, mine, children }) {
+// Time on screen of what is said about a throw, in ms. The next one is played meanwhile.
+const shoutFor = { call: 1800, fault: 3000 };
+function PortScore({ g, score, mine, children }) {
   return (
     <div className="score">
       {[0, 1].map((t) => (
@@ -96,7 +99,7 @@ function PortScore({ g, mine, children }) {
               ))}
             </span>
           </div>
-          <strong>{g.score[t]}</strong>
+          <strong>{score[t]}</strong>
         </div>
       ))}
       <div className="inning">
@@ -117,7 +120,7 @@ function Pips({ g, t }) {
   );
 }
 // Score of a televised final: one line per team, boules left to play, then the mène.
-function FinaleScore({ g, mine, children }) {
+function FinaleScore({ g, score, mine, children }) {
   return (
     <div className="score">
       {[0, 1].map((t) => (
@@ -125,7 +128,7 @@ function FinaleScore({ g, mine, children }) {
           <b>{teams[t]}</b>
           {t === mine && <em className="mine">Ton équipe</em>}
           <Pips g={g} t={t} />
-          <strong>{g.score[t]}</strong>
+          <strong>{score[t]}</strong>
         </div>
       ))}
       <div className="inning">
@@ -509,6 +512,10 @@ export default function Board({
   const name = flying ? g.players[g.last.actor].name : player.name;
   const actor = flying ? g.last.actor : turn;
   const stopped = !isLive(g) && !anim;
+  // The state already knows how the throw ends: the score waits for the boules.
+  const score = scoreShown(g, anim);
+  // The player got on with the next throw: nothing about the last one stays in the way.
+  const moved = canPlay && (!!charging || aimChoice?.seq === g.seq);
   function setAim(next) {
     setAimChoice({
       ...aiming,
@@ -615,13 +622,13 @@ export default function Board({
             `${faults[fault][1]} ${teams[1 - (actor % 2)]} ${placing(g) ? "le posent à la main" : "le lancent à leur tour"}.`,
           ]
         : calls[call];
-      if (text) setShout({ id, text, team: actor % 2 });
+      if (text) setShout({ id, text, team: actor % 2, lasts: shoutFor[fault ? "fault" : "call"] });
     }, 80);
     return () => clearTimeout(t);
   }, [anim, g, loaded]);
   useEffect(() => {
     if (!shout) return;
-    const t = setTimeout(() => setShout(null), 4600);
+    const t = setTimeout(() => setShout(null), shout.lasts);
     return () => clearTimeout(t);
   }, [shout]);
   // Consume each settled throw once, even when muted or reconnecting mid-game.
@@ -672,7 +679,7 @@ export default function Board({
   const tirDone = tir && stopped && stage === "end";
   useEffect(() => {
     if (!tirDone || blocked || panel) return;
-    const t = setTimeout(() => send({ action: "next" }), 3400);
+    const t = setTimeout(() => send({ action: "next" }), 2400);
     return () => clearTimeout(t);
   }, [tirDone, blocked, panel]);
   useEffect(() => {
@@ -932,7 +939,7 @@ export default function Board({
       />
       <div className="matchbar">
         <img className="mini" src="/logo.webp" alt="Pastaga Club" />
-        {tir ? <TirScore g={g} anim={anim} /> : defi ? <DefiScore g={g} anim={anim} /> : finale ? <FinaleScore g={g} mine={mine}>{crews}</FinaleScore> : <PortScore g={g} mine={mine}>{crews}</PortScore>}
+        {tir ? <TirScore g={g} anim={anim} /> : defi ? <DefiScore g={g} anim={anim} /> : finale ? <FinaleScore g={g} score={score} mine={mine}>{crews}</FinaleScore> : <PortScore g={g} score={score} mine={mine}>{crews}</PortScore>}
         <div className="toolset">
           <button
             className="round aud"
@@ -1113,8 +1120,12 @@ export default function Board({
         </div>
       )}
       <div className="shoutzone" aria-live="polite">
-        {shout && !stopped && !(launching && charging) && (
-          <div key={shout.id} className={"shout t" + shout.team}>
+        {shout && !stopped && !moved && (
+          <div
+            key={shout.id}
+            className={"shout t" + shout.team}
+            style={{ "--lasts": shout.lasts + "ms" }}
+          >
             <b>{shout.text[0]}</b>
             <span>{shout.text[1]}</span>
           </div>

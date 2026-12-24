@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   lobby, start, begin, bot, remaining, jack, throwBall,
   automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam,
-  levels, levelOf, levelName, defaultAim
+  levels, levelOf, levelName, defaultAim, scoreShown
 } from "../lib/game.mjs";
 import { dist, gap, simulate, sweetSpot, shotWindow, contactOf, pointWindow, guideShare, landing, tuning, isShot } from "../lib/physics.mjs";
 
@@ -39,6 +39,21 @@ for (const [size, goal, each] of [[1, 13, 3], [1, 7, 3], [2, 13, 3], [2, 7, 3], 
     assert.equal(Math.max(...g.score), goal);
   });
 }
+
+test("Le score affiché attend l'arrêt des boules, partie gagnée comprise", () => {
+  const g = match(2, 7);
+  let seed = 5, ends = 0;
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+  while (g.phase !== "won") {
+    if (g.phase === "end") begin(g);
+    const before = [...g.score];
+    throwBall(g, automatic(g, random), random);
+    assert.deepEqual(scoreShown(g, true), before);
+    assert.deepEqual(scoreShown(g, false), g.score);
+    if (String(before) !== String(g.score)) ends++;
+  }
+  assert.ok(ends > 1);
+});
 
 test("En 7 points, le score est plafonné à 7, revanche comprise", () => {
   const g = match(2, 7);
