@@ -151,17 +151,19 @@ function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy
               </div>
             )}
             <Pips g={g} t={t} />
-            {p?.team === t && (
-              <button
-                className="held"
-                aria-label={`${sideName(g, t)} ${duel ? "a" : "ont"} le point, plus ${p.n} si la mène s’arrête là. Voir les mesures`}
-                disabled={busy}
-                onClick={measure}
-              >
-                +{p.n}
-              </button>
-            )}
-            <strong>{score[t]}</strong>
+            <div className="mark">
+              <strong>{score[t]}</strong>
+              {p?.team === t && (
+                <button
+                  className="held"
+                  aria-label={`${sideName(g, t)} ${duel ? "a" : "ont"} le point, plus ${p.n} si la mène s’arrête là. Voir les mesures`}
+                  disabled={busy}
+                  onClick={measure}
+                >
+                  +{p.n}
+                </button>
+              )}
+            </div>
           </div>
         );
       })}

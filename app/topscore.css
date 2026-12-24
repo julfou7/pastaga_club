@@ -160,18 +160,24 @@
   display: grid;
   grid-template-columns: repeat(3, 8px);
 }
-.topscore strong {
+/* The score, then room for the provisional points: never beside the boules, where they would read as
+   more of them. */
+.topscore .mark {
   flex: none;
   align-self: stretch;
   display: grid;
-  place-items: center;
-  width: 34px;
-  font: 400 1.35rem/1 var(--display);
+  grid-template-columns: 34px 32px;
+  align-items: center;
   background: #071c43d9;
+}
+.topscore strong {
+  text-align: center;
+  font: 400 1.35rem/1 var(--display);
 }
 /* What the mène would bring if it stopped now: dashed, because it is not won yet. */
 .topscore .held {
-  flex: none;
+  position: relative;
+  justify-self: start;
   min-width: 27px;
   height: 22px;
   padding: 0 4px;
@@ -257,6 +263,13 @@
   }
   .board.compact:not(.squad) .topscore {
     right: 133px;
+  }
+  .topscore .mark {
+    grid-template-columns: 30px 30px;
+  }
+  .topscore .line {
+    gap: 5px;
+    padding-left: 6px;
   }
 }
 /* Held sideways. */
