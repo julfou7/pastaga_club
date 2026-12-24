@@ -56,6 +56,17 @@ const drawings = {
       ))}
     </div>
   ),
+  ring: (
+    <svg viewBox="0 0 320 110" role="img" aria-label="Le rond de la mène suivante se pose là où était le cochonnet, et on joue dans l’autre sens.">
+      <path className="path" d="M62 40H222" />
+      <circle className="ring" cx="36" cy="40" r="22" />
+      <circle className="ring" cx="256" cy="40" r="22" />
+      <circle className="but" cx="256" cy="40" r="6" />
+      <path className="path" d="M230 56H92" />
+      <text className="word" x="36" y="84">Le rond</text>
+      <text className="word" x="256" y="84">Le rond d’après</text>
+    </svg>
+  ),
   turn: (
     <svg viewBox="0 0 320 110" role="img" aria-label="La boule bleue est la plus près du cochonnet : c’est à l’équipe orange de jouer.">
       <circle className="ring" cx="36" cy="58" r="24" />

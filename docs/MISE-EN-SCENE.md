@@ -40,7 +40,7 @@ Le Vieux-Port, de jour comme de nuit, se regarde comme une finale filmée pour l
 
 ## Les maps
 
-- « Le Vieux-Port » est la map par défaut. « Le Vieux-Port, la nuit », « Parc du Candou », « Le terrain vague » et « La Ciotat » se choisissent avant la partie, sur le même écran comme en ligne. En ligne, celui qui crée le salon choisit pour tous.
+- « Le Vieux-Port » est la map par défaut. « Parc du Candou », « Le terrain vague » et « La Ciotat » se choisissent avant la partie, sur le même écran comme en ligne. Le Vieux-Port a deux moments, jour et nuit, choisis sous les terrains : dans le code, la nuit reste une map à part, `nuit`, rattachée à `port` par `day` (`lib/maps.mjs`). Le bouton « Nuit » est grisé sur les autres terrains. En ligne, celui qui crée le salon choisit pour tous.
 - Les règles, la visée et la jauge sont identiques partout. Chaque map a son propre [sol](GAMEPLAY.md#sol), et il se voit : terre usée, taches et gravette au Vieux-Port, de jour comme de nuit, sable fin sous les taches de soleil au parc du Candou, terre battue, plaques craquelées et terre retournée au terrain vague, gravette pâle, lissée et presque nue à La Ciotat.
 - La liste est dans `lib/maps.mjs`. Le décor du Vieux-Port est dans `lib/port.js`, celui du parc du Candou dans `lib/candou.js`, celui du terrain vague dans `lib/vague.js`, celui de La Ciotat dans `lib/ciotat.js`. La Ciotat garde dans le code la clé `finale`, son ancien nom : les parties et les choix déjà enregistrés continuent. Une partie sans map enregistrée se joue au Vieux-Port.
 
@@ -143,14 +143,16 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Quand on
 | --- | --- |
 | Début de mène | Plan large du lieu, 1,5 s. Viser ou appuyer le termine tout de suite |
 | Juste après | [Rond de lancer](GAMEPLAY.md#rond-de-lancer) à nos pieds, 1,3 s. Même règle pour le terminer |
+| Choix de la [place du rond](GAMEPLAY.md#place-du-rond), première mène | Vue fixe derrière et au-dessus du bout du terrain, à 6 m du sol sur téléphone droit, 5 m ailleurs. Elle remplace le plan du rond |
 | Lancer du cochonnet | Vue reculée, à 4,6 m du sol, le rond en bas et le terrain jusqu'à 12 m. Le décor situé au-delà des tribunes, derrière le lanceur, est effacé, sauf le sol. Les tribunes et leur public restent entiers |
 | On joue | À 2,3 m du sol derrière le rond, du rond au cochonnet, avec la loupe sur les boules. Le décor occupe le haut de l'écran, environ un tiers sur téléphone droit ([cadrage](GAMEPLAY.md#voir-qui-a-le-point)). C'est la seule vue où l'on vise |
-| Un autre joue | [Vue du dessus](GAMEPLAY.md#quand-un-autre-joue), sur toutes les maps, pendant son lancer aussi. Choix de Julian (24 décembre 2026), à la place du contrechamp |
+| Un autre joue | De temps en temps un plan large, puis [vue du dessus](GAMEPLAY.md#quand-un-autre-joue), sur toutes les maps, pendant son lancer aussi. Choix de Julian (24 décembre 2026), à la place du contrechamp |
 | Notre boule pointée | Vue du rond, puis gros plan sur le cochonnet : quand la boule arrive à 2,20 m de lui en « Pointer », juste avant qu'elle touche le sol en portée. Une boule restée plus loin garde la vue du rond |
 | Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact, qui se relève pour suivre la boule chassée |
-| Fin de mène | Vue plongeante sur les boules, au-dessus du bandeau |
+| Fin de mène | Vue plongeante sur les boules, au-dessus du bandeau, 3 s, puis plan large du lieu sur les terrains `televised`. Toucher le terrain ramène les boules. Ailleurs, le panneau du résultat couvre l'image |
 
 - **Le décor doit se voir pendant la partie, pas seulement au plan large** (Julian, 24 décembre 2026). Les vues qui suivent un lancer visent donc plus haut que les boules, avec un angle de 58° : gros plan à 1,80 m du sol (1,60 m sur ordinateur) sur les terrains filmés façon télé (`televised`, `lib/maps.mjs`), caméra à 1,45 m et 2,85 m derrière le cochonnet au parc du Candou et à La Ciotat (`followView`). Les boules restent dans la moitié basse, au-dessus du message.
+- **Les plans larges** (Julian, 24 décembre 2026 : « comme sur un match de foot, variation rend le truc vivant ») sont dans `stands` (`lib/cameras.mjs`) : deux à quatre angles par terrain, choisis à l'œil pour éviter arbres et projecteurs. La caméra y avance lentement, sauf si l'appareil demande de réduire les animations. L'angle dépend du numéro du lancer ou de la mène, sans hasard. Un nouveau terrain ajoute les siens. Ils passent seulement quand le joueur n'a rien à jouer : ils ne retardent jamais un lancer.
 - Sur le même écran, la vue du dessus ne sert que pour les ordis : entre personnes, la vue reste celle du rond.
 - La vue du dessus est la seule qui glisse : elle s'ouvre et se resserre avec la boule. Y entrer ou en sortir est une coupe franche.
 - Quand un autre ouvre la mène, le plan large laisse place à la vue du dessus, sans le plan du rond.

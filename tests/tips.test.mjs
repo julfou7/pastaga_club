@@ -22,7 +22,8 @@ const seen = (...ids) => new Set(ids);
 
 test("La première astuce présente le cochonnet, puis la première boule", () => {
   const g = game();
-  assert.equal(tipFor(g).id, "but");
+  assert.equal(tipFor(g).id, "rond");
+  assert.equal(tipFor(g, { seen: seen("rond") }).id, "but");
   g.phase = "play";
   g.balls = [jack];
   g.last = { actor: 0, before: [] };
@@ -93,9 +94,11 @@ test("Une mène nulle ne dit pas que l’équipe a marqué", () => {
   const g = game([jack, boule(1, 0, 0.5), boule(2, 1, -0.5)], 1, [0, 0, 0, 0]);
   begin(g);
   assert.match(tipFor(g).text, /Personne n’a marqué/);
-  assert.match(tipFor(g).text, /arriver à 13 points/);
+  g.round = 3;
+  const next = () => tipFor(g, { seen: seen("mene") }).text;
+  assert.match(next(), /arriver à 13 points/);
   g.goal = 7;
-  assert.match(tipFor(g).text, /arriver à 7 points/);
+  assert.match(next(), /arriver à 7 points/);
 });
 
 test("En tête-à-tête, les prénoms remplacent les équipes", () => {

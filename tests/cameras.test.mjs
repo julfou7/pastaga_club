@@ -3,6 +3,8 @@ import { PerspectiveCamera, Vector3 } from "three";
 import assert from "node:assert/strict";
 import { bounds, landing, simulate } from "../lib/physics.mjs";
 import { durationFor } from "../lib/game.mjs";
+import { home, room } from "../lib/circle.mjs";
+import { maps } from "../lib/maps.mjs";
 import { outer } from "../lib/rings.mjs";
 import {
   closeView,
@@ -20,7 +22,9 @@ import {
   startAt,
   throwTime,
   timing,
-  wideView,
+  traceView,
+  grandView,
+  wideTurn,
 } from "../lib/cameras.mjs";
 
 // Where a point falls on the screen, from -1 to 1 on both axes, or null behind the camera.
@@ -170,9 +174,25 @@ test("Derrière le lanceur, rien n’est dessiné, et personne n’est coupé da
   }
 });
 
-test("Le plan large montre le terrain", () => {
-  const b = bounds({ x: 0, z: 0.8 });
-  assert.ok(inside(seen(wideView(b, false), { x: 0, z: 8 }, 16 / 9)));
+test("Sur chaque terrain, les plans larges montrent le cochonnet, du début à la fin de leur mouvement", () => {
+  for (const map of Object.keys(maps))
+    for (const [narrow, aspect] of [[false, 16 / 9], [true, 390 / 844], [true, 360 / 640]])
+      for (const origin of [{ x: 0, z: 0.8 }, { x: 1.6, z: 4.2 }, { x: -1.6, z: 2.5 }])
+        for (let id = 1; id < 30; id++)
+          for (const push of [0, 1])
+            for (const z of [6.5, 9])
+              assert.ok(inside(seen(grandView(map, id, origin, { x: -origin.x, z }, narrow, push), { x: -origin.x, z }, aspect)), JSON.stringify([map, narrow, origin, id, push, z]));
+});
+
+test("Le plan large d’un lancer revient une fois sur deux environ, sans rythme régulier, et change d’angle", () => {
+  for (const step of [1, 2, 3]) {
+    const turns = Array.from({ length: 60 }, (_, i) => wideTurn(5 + i * step)),
+      share = turns.filter(Boolean).length / 60;
+    assert.ok(share > 0.35 && share < 0.65, `${step} ${share}`);
+    assert.ok(!turns.some((_, i) => i > 3 && turns.slice(i - 4, i + 1).every((v) => v === turns[i])));
+  }
+  for (const map of Object.keys(maps))
+    assert.ok(new Set(Array.from({ length: 30 }, (_, id) => grandView(map, id, { x: 0, z: 1 }, null, true).x)).size >= 2);
 });
 
 test("Le ralenti du carreau ne perd ni ne répète aucune image", () => {
@@ -272,4 +292,14 @@ test("La loupe montre toutes les boules qui comptent autour du cochonnet", () =>
       assert.ok(Math.abs(at.x * zoom) < 0.97 && Math.abs(at.y * zoom) < 0.97, `${x} ${z} ${JSON.stringify(at)}`);
     }
   }
+});
+
+test("Toute la zone où poser le rond se voit, au-dessus des commandes", () => {
+  for (const [narrow, aspect] of [[false, 16 / 9], [false, 844 / 390], [true, 390 / 844]])
+    for (const origin of [home, { x: room.side, z: room.far }])
+      for (const x of [-room.side - outer, room.side + outer])
+        for (const z of [room.near - outer, room.far + outer]) {
+          const at = seen(traceView(bounds(origin), narrow), { x: x - origin.x, z: z - origin.z }, aspect);
+          assert.ok(inside(at) && at.y > -0.42 && at.y < 0.5, JSON.stringify({ narrow, x, z, at }));
+        }
 });
