@@ -1,5 +1,5 @@
 "use client";
-import { maps, mapOf } from "../lib/maps.mjs";
+import { anyMap, drawMap, mapChoiceOf, mapName, maps } from "../lib/maps.mjs";
 import { useEffect, useRef, useState } from "react";
 import {
   UsersRound,
@@ -20,6 +20,8 @@ import {
   Crown,
   ChevronRight,
   Dices,
+  Hand,
+  RefreshCw,
   Pencil,
   Bot,
   CirclePlus,
@@ -48,6 +50,10 @@ import {
   perform,
   bot,
   assignRoles,
+  canGather,
+  crewOf,
+  crewText,
+  hasRole,
   rolesFor,
   automatic,
   throwBall,
@@ -176,8 +182,33 @@ function KitChoice({ value, onChange, size = 3, holders = {}, team = 0, boules, 
   );
 }
 // How the ground of a map plays, in a few words.
-const groundNote = (map) => feelOf({ ...tuning.ground, ...maps[map].ground });
-function MatchOptions({ size, goal, map, onSize, onGoal, onMap }) {
+const groundNote = (map) =>
+  map === anyMap ? "Tiré au sort au lancement" : feelOf({ ...tuning.ground, ...maps[map].ground });
+// Online, the teams are drawn unless the captain picks them. Everyone reads which one it is.
+function TeamsChoice({ draw, host, busy, send }) {
+  if (!host)
+    return <p className="note teamsnote">{draw ? "Équipes tirées au sort" : "Équipes choisies par le capitaine"}</p>;
+  return (
+    <div className="teamschoice">
+      <div className="match-options" role="group" aria-label="Le choix des équipes">
+        <button type="button" disabled={busy} aria-pressed={draw} onClick={() => !draw && send({ action: "teams", draw: true })}>
+          <Dices /> Équipes au hasard
+        </button>
+        <button type="button" disabled={busy} aria-pressed={!draw} onClick={() => draw && send({ action: "teams", draw: false })}>
+          <Hand /> À la main
+        </button>
+      </div>
+      {draw ? (
+        <button type="button" className="link" disabled={busy} onClick={() => send({ action: "teams", draw: true })}>
+          <RefreshCw /> Refaire le tirage
+        </button>
+      ) : (
+        <p className="note teamsnote">Touche un joueur, puis la place où le mettre.</p>
+      )}
+    </div>
+  );
+}
+function MatchOptions({ size, crew, goal, map, onSize, onGoal, onMap }) {
   return (
     <div className="match-settings">
       <section className="prep-section">
@@ -191,7 +222,7 @@ function MatchOptions({ size, goal, map, onSize, onGoal, onMap }) {
         <h3>
           <SlidersHorizontal />Format
           <small aria-live="polite">
-            {size} contre {size} · {formats[size].boules} boules chacun
+            {crew ?? `${size} contre ${size} · ${formats[size].boules} boules chacun`}
           </small>
         </h3>
         <div className="match-options" role="group" aria-label="Le format">
@@ -271,15 +302,29 @@ function MapChoice({ map, change }) {
           </span>
         </button>
       ))}
+      <button
+        type="button"
+        onClick={() => change(anyMap)}
+        aria-pressed={map === anyMap}
+        className={"choice place anyplace " + (map === anyMap ? "on" : "")}
+        title="Un terrain tiré au sort"
+      >
+        <i aria-hidden="true">
+          <Dices />
+        </i>
+        {map === anyMap && <Check className="place-check" />}
+        <span>Au hasard</span>
+      </button>
     </div>
   );
 }
-function Seat({ p, look, alone, me, host, away, edit, remove, seat, local }) {
+function Seat({ p, look, alone, me, host, away, edit, remove, seat, local, picked, pick }) {
   return (
-    <div className="seat">
+    <div className={"seat" + (picked ? " picked" : "")}>
       <button
-        disabled={p ? !edit : !seat}
-        onClick={p ? edit : seat}
+        disabled={!(pick ?? (p ? edit : seat))}
+        onClick={pick ?? (p ? edit : seat)}
+        aria-pressed={pick ? picked : undefined}
         className="rowname"
       >
         {p ? (
@@ -304,8 +349,8 @@ function Seat({ p, look, alone, me, host, away, edit, remove, seat, local }) {
           </>
         ) : (
           <>
-            <CirclePlus size={22} />
-            Prendre la place
+            {(pick ?? seat) && <CirclePlus size={22} />}
+            {local ? "Ajouter un joueur" : pick ? "Le mettre ici" : seat ? "Prendre la place" : "Place libre"}
           </>
         )}
       </button>
@@ -323,7 +368,20 @@ function Seat({ p, look, alone, me, host, away, edit, remove, seat, local }) {
 }
 // One against one, there is no team: only the color of each player.
 const colors = ["En bleu", "En orange"];
-function Teams({ g, local, me, away, edit, send }) {
+function Teams({ g, local, me, away, edit, send, add, drop }) {
+  // The captain picks a player, then the seat to give them.
+  const [picked, setPicked] = useState(null);
+  const drawn = !local && !!g.draw,
+    moves = !local && !drawn && me === g.host && g.size > 1,
+    from = moves && picked ? g.players.findIndex((p, i) => p && i === picked.i && p.name === picked.name) : -1;
+  function pickFor(p, i) {
+    if (!moves) return null;
+    if (from < 0) return p && i !== me ? () => setPicked({ i, name: p.name }) : null;
+    return async () => {
+      setPicked(null);
+      if (i !== from) await send({ action: "swap", from, to: i });
+    };
+  }
   return (
     <div className="teams">
       {teams.map((name, t) => (
@@ -340,16 +398,21 @@ function Teams({ g, local, me, away, edit, send }) {
                   p={p}
                   look={p && { set: seriesFor(g, i, p.kit), kit: p.kit, team: t }}
                   local={local}
-                  alone={g.size === 1}
+                  alone={p ? !hasRole(g, i) : g.size === 1}
+                  picked={i === from}
+                  pick={pickFor(p, i)}
                   host={!local && g.host === i}
                   me={!local && me === i}
                   away={away?.[i]}
                   edit={local || me === i ? () => edit(i) : null}
-                  seat={!p ? () => send({ action: "seat", index: i }) : null}
+                  seat={p || drawn ? null : local ? () => add(i) : () => send({ action: "seat", index: i })}
                   remove={
-                    !local && p && me === g.host && i !== me
-                      ? () => send({ action: "remove", index: i })
-                      : null
+                    local
+                      ? // The first seat is the player of this device, and nobody plays against no one.
+                        p && i > 0 && crewOf(g, t) > 1 ? () => drop(i) : null
+                      : p && me === g.host && i !== me
+                        ? () => send({ action: "remove", index: i })
+                        : null
                   }
                 />
               ),
@@ -477,6 +540,8 @@ export default function Club() {
     [notice, noticeSet] = useState(""),
     [edit, setEdit] = useState(null);
   const [resume, setResume] = useState(null);
+  // Tells which map came out, once the game starts.
+  const drawing = useRef(false);
   const current = useRef(null),
     lock = useRef(false),
     noticeTimer = useRef(0),
@@ -569,7 +634,7 @@ export default function Club() {
     setTips(prefs("tips", true));
     setChat(prefs("reactions", true));
     setUser(prefs("user", { name: "", kit: 0 }));
-    setMap(mapOf(prefs("map", "port")));
+    setMap(mapChoiceOf(prefs("map", "port")));
     setGoal(goalOf(prefs("goal")));
     setLevel(levelOf(prefs("level")));
     setRing(prefs("rond", null));
@@ -687,6 +752,22 @@ export default function Club() {
     setRing(id);
     save("rond", id);
   }
+  // Someone new around this screen.
+  const guest = (i) => ({
+    name: i === 0 && user.name ? user.name : names[i],
+    bot: false,
+    kit: i === 0 ? user.kit : bot(i).kit,
+    // Everyone around the screen may use the boules of the house. The level is its owner's.
+    boules: collection.set,
+    ...(i === 0 && { level: collection.level }),
+  });
+  // Without a player, the seat stays free: the game is then played without them, and no computer.
+  function localSeat(i, p) {
+    const game = structuredClone(g);
+    game.players[i] = p;
+    if (game.players.every((x) => !x || x.bot)) return pop("Garde au moins un joueur humain, fada !");
+    commit({ ...room, game: assignRoles(game, i) });
+  }
   function localSetup(n) {
     setSize(n);
     const fresh = lobby(n, map, goal, level);
@@ -694,14 +775,7 @@ export default function Club() {
       local && g?.players[i]
         ? // After a tête-à-tête, where nobody has a role, everyone gets theirs back.
           { ...g.players[i], kit: g.size > 1 ? g.players[i].kit : i ? bot(i).kit : user.kit }
-        : {
-            name: i === 0 && user.name ? user.name : names[i],
-            bot: false,
-            kit: i === 0 ? user.kit : bot(i).kit,
-            // Everyone around the screen may use the boules of the house. The level is its owner's.
-            boules: collection.set,
-            ...(i === 0 && { level: collection.level }),
-          },
+        : guest(i),
     );
     fresh.players[0].rond = rond;
     assignRoles(fresh);
@@ -752,7 +826,7 @@ export default function Club() {
   }
   function playTir() {
     const name = user.name.trim() || names[0];
-    commit({ local: true, game: dressed({ ...startTir(name, map, record), rond }), me: -1, version: 1 });
+    commit({ local: true, game: dressed({ ...startTir(name, drawMap(map), record), rond }), me: -1, version: 1 });
     setDialog(null);
   }
   // The attempt is kept from the first look at the ground: leaving the game does not give another one.
@@ -763,7 +837,7 @@ export default function Club() {
   function playDefi() {
     // An attempt made in another tab counts too.
     const game =
-      attemptOf(prefs("defi", defi)) ?? { ...startDefi(user.name.trim() || names[0], map), rond };
+      attemptOf(prefs("defi", defi)) ?? { ...startDefi(user.name.trim() || names[0], drawMap(map)), rond };
     keepDefi(game);
     commit({ local: true, game: dressed(game), me: -1, version: 1, skip: game.last?.id });
     changeURL(null);
@@ -798,6 +872,8 @@ export default function Club() {
         size,
         map,
         goal,
+        // The captain can then pick the teams in the room.
+        draw: true,
         token,
         ...who,
         ...collection.dress(),
@@ -917,6 +993,7 @@ export default function Club() {
       setBusy(false);
     }
   }
+  const slots = g?.players.filter((p) => !p).length;
   // What a finished game brings to the player of this device. On the same screen, the first seat.
   const seat = local ? 0 : me,
     over = g && (g.phase === "won" || (g.defi && isDone(g)));
@@ -962,6 +1039,13 @@ export default function Club() {
     );
     return () => clearTimeout(t);
   }, [room, dialog]);
+  useEffect(() => {
+    if (g?.phase === "lobby") drawing.current = g.map === anyMap;
+    else if (drawing.current) {
+      drawing.current = false;
+      if (g) pop("Terrain : " + mapName(g.map));
+    }
+  }, [g?.phase, g?.map]);
   function editSeat(i) {
     // Online, a tête-à-tête leaves no role to choose.
     if (!local && g.size === 1) return visit("profile");
@@ -982,7 +1066,7 @@ export default function Club() {
       let game = structuredClone(g);
       game.players[edit.i] = p;
       assignRoles(game, edit.i, true);
-      if (game.players.every((x) => x.bot)) {
+      if (game.players.every((x) => !x || x.bot)) {
         pop("Garde au moins un joueur humain, fada !");
         return;
       }
@@ -1013,12 +1097,13 @@ export default function Club() {
     }
   }
   // Teammates by role, for the player being edited.
-  const holders = {};
+  // Online, the teams may be drawn again while the dressing room is open: the seat follows the player.
+  const edited = edit && (local ? edit.i : me),
+    holders = {};
   if (edit)
     g?.players.forEach((p, i) => {
-      if (p && i !== edit.i && i % 2 === edit.i % 2) holders[p.kit] = p.name;
+      if (p && i !== edited && i % 2 === edited % 2) holders[p.kit] = p.name;
     });
-  const slots = g?.players.filter((p) => !p).length;
   // The seat being edited is the one of the player of this device.
   const mine = !!edit && (!local || edit.i === 0);
   const profileRow = (
@@ -1188,14 +1273,15 @@ export default function Club() {
             <div className="eyebrow">
               {local
                 ? "Partie locale"
-                : `Salon en ligne · ${maps[mapOf(g.map)].name} · Premier à ${goalOf(g.goal)}`}
+                : `Salon en ligne · ${mapName(g.map)} · Premier à ${goalOf(g.goal)}`}
             </div>
             <h2>{local ? "Préparer la partie" : formats[g.size].name + " entre amis"}</h2>
             {local ? (
               <MatchOptions
                 size={g.size}
+                crew={crewText(g)}
                 goal={goalOf(g.goal)}
-                map={mapOf(g.map)}
+                map={mapChoiceOf(g.map)}
                 onSize={localSetup}
                 onGoal={chooseGoal}
                 onMap={chooseMap}
@@ -1226,7 +1312,17 @@ export default function Club() {
                   <small>Joueurs et ordis</small>
                 </h3>
               )}
-              <Teams g={g} local={local} me={me} away={room.away} edit={editSeat} send={send} />
+              {!local && g.size > 1 && <TeamsChoice draw={!!g.draw} host={host} busy={busy} send={send} />}
+              <Teams
+                g={g}
+                local={local}
+                me={me}
+                away={room.away}
+                edit={editSeat}
+                send={send}
+                add={(i) => localSeat(i, guest(i))}
+                drop={(i) => localSeat(i, null)}
+              />
               {!local && (
                 <p className="note">
                   {slots
@@ -1234,7 +1330,7 @@ export default function Club() {
                       " Partage le lien ou le code du salon."
                     : "Au complet, les collègues !"}
                   <br />
-                  Le sol : {groundNote(mapOf(g.map)).toLowerCase()}.
+                  {g.map === anyMap ? "Le terrain" : "Le sol"} : {groundNote(mapChoiceOf(g.map)).toLowerCase()}.
                 </p>
               )}
               {local && levelName(g) && (
@@ -1253,11 +1349,11 @@ export default function Club() {
                   disabled={busy}
                   className="btn gold"
                   onClick={() =>
-                    slots ? open("fill") : send({ action: "start" })
+                    slots && !local ? open("fill") : send({ action: "start", gaps: !!local })
                   }
                 >
                   <Play fill="currentColor" />
-                  {slots ? "Jouer avec des ordis" : "Lancer la partie"}
+                  {slots && !local && g.players.length - slots < 2 ? "Jouer avec des ordis" : "Lancer la partie"}
                 </button>
               ) : (
                 <div className="waiting">
@@ -1384,7 +1480,7 @@ export default function Club() {
       {dialog === "edit" && edit && (
         <Panel
           title="Le vestiaire"
-          kicker={(g.size === 1 ? colors : teams)[edit.i % 2]}
+          kicker={(g.size === 1 ? colors : teams)[edited % 2]}
           close={() => open(null)}
         >
           <form onSubmit={applyEdit}>
@@ -1406,13 +1502,13 @@ export default function Club() {
               size={g.size}
               holders={holders}
               onChange={(kit) => setEdit({ ...edit, kit })}
-              team={edit.i % 2}
+              team={edited % 2}
               boules={mine ? collection.set : (edit.boules ?? collection.set)}
               xp={collection.total}
               dress={mine ? null : (boules) => setEdit({ ...edit, boules })}
             >
-              {holders[edit.kit] &&
-                `${holders[edit.kit]} jouera ${titles[g.players[edit.i].kit].toLowerCase()}.`}
+              {holders[edit.kit] && g.players[edited] &&
+                `${holders[edit.kit]} jouera ${titles[g.players[edited].kit].toLowerCase()}.`}
             </KitChoice>
             <button className="btn gold" disabled={busy} type="submit">
               <Check />
@@ -1422,21 +1518,37 @@ export default function Club() {
         </Panel>
       )}
       {dialog === "fill" && (
-        <Panel title="On complète ?" close={() => open(null)} small>
-          <p>
-            Les places libres seront confiées à l’ordi pour toute la partie. Les
-            amis en retard devront attendre la prochaine.
-          </p>
+        <Panel title={!slots ? "Au complet !" : slots > 1 ? "Il reste des places" : "Il reste une place"} close={() => open(null)} small>
+          {canGather(g) ? (
+            <>
+              <button
+                className="btn gold"
+                disabled={busy}
+                onClick={async () => {
+                  if (await send({ action: "start", gaps: true })) open(null);
+                }}
+              >
+                {slots ? "Jouer sans ordis" : "Lancer la partie"}
+              </button>
+              <p className="note crewnote">{crewText(g)}</p>
+            </>
+          ) : (
+            g.players.length - slots > 1 && (
+              <p>Pour jouer sans ordis, il faut un joueur d’écart au plus entre les équipes.</p>
+            )
+          )}
+          {slots > 0 && (<>
           <LevelChoice level={level} change={chooseLevel} />
           <button
-            className="btn gold"
+            className={"btn " + (canGather(g) ? "cream" : "gold")}
             disabled={busy}
             onClick={async () => {
               if (await send({ action: "start", fill: true, level })) open(null);
             }}
           >
-            Compléter et jouer
+            Compléter avec des ordis
           </button>
+          </>)}
           <button className="link" onClick={() => open(null)}>
             Attendre mes amis
           </button>

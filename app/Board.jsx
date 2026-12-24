@@ -36,6 +36,8 @@ import {
   isDuel,
   sideName,
   formats,
+  formatName,
+  hasRole,
   goalOf,
   levelName,
   boulesOf,
@@ -112,7 +114,7 @@ function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy
   return (
     <div className={"topscore" + (up < 0 ? "" : " live")}>
       {[0, 1].map((t) => {
-        const names = g.players.filter((_, i) => i % 2 === t).map((one) => one.name).join(" · ");
+        const names = g.players.filter((one, i) => one && i % 2 === t).map((one) => one.name).join(" · ");
         return (
           <div key={t} className={"line t" + t + (up === t ? " up" : "")} aria-current={up === t || undefined}>
             {duel ? (
@@ -237,6 +239,7 @@ function FinaleScore({ g, score, mine }) {
 function Attendance({ g, me, away, crew }) {
   const players = g.players
     .map((p, i) => ({ p, i }))
+    .filter(({ p }) => p)
     .sort((a, b) => ((a.i + me) % 2 === 0) - ((b.i + me) % 2 === 0));
   return (
     <ul className="attendance" aria-label="Joueurs en ligne">
@@ -278,7 +281,7 @@ function Interlude({ g, mine, tips, busy, next, measure, exit }) {
               {!isDuel(g) && (
                 <small>
                   {g.players
-                    .filter((_, i) => i % 2 === t)
+                    .filter((p, i) => p && i % 2 === t)
                     .map((p) => p.name)
                     .join(" · ")}
                 </small>
@@ -369,7 +372,7 @@ function LineupPopup({ g, shoot, close }) {
                 }
               >
                 <span>
-                  {g.size > 1 ? kits[p.kit].role : formats[1].name}
+                  {hasRole(g, i) ? kits[p.kit].role : isDuel(g) ? formats[1].name : "Polyvalent"}
                   <small>
                     {p.name}
                     {p.bot ? " · Ordi" : ranks[p.level - 1] ? " · " + ranks[p.level - 1].name : ""} · {kits[p.kit].gram} g
@@ -385,7 +388,9 @@ function LineupPopup({ g, shoot, close }) {
         </div>
         <p>
           {order.length < 2
-            ? "En tête-à-tête, chacun pointe et tire lui-même."
+            ? isDuel(g)
+              ? "En tête-à-tête, chacun pointe et tire lui-même."
+              : "Seul dans l’équipe, on pointe et on tire soi-même."
             : shoot
               ? "Pour pointer, c’est l’ordre inverse."
               : "Pour tirer, c’est l’ordre inverse."}
@@ -1044,7 +1049,7 @@ export default function Board({
   const compact = small && !tir && !defi,
     // Lines of the list on a phone. A tip opens under them.
     listed = seated
-      ? g.players.filter((p, i) => crew === i % 2 || isCut(p, room.away?.[i])).length
+      ? g.players.filter((p, i) => p && (crew === i % 2 || isCut(p, room.away?.[i]))).length
       : 0;
   // On a phone, what is said about a throw takes the place of the line under the ground, or of the
   // labels over the commands. Elsewhere, of the banner of the turn.
@@ -1197,7 +1202,7 @@ export default function Board({
             <span className="playerkit">
               {(flying ? g.last.k : kit) === 3
                 ? "Cochonnet"
-                : (g.size > 1 ? kits[g.players[actor].kit].role + " · " : "") +
+                : (hasRole(g, actor) ? kits[g.players[actor].kit].role + " · " : "") +
                   kits[g.players[actor].kit].gram +
                   " g"}
             </span>
@@ -1367,7 +1372,7 @@ export default function Board({
                   onClick={() => shooting !== shoot && setType(shoot ? 2 : 0)}
                 >
                   {shoot ? "On tire" : "On pointe"}
-                  {g.size > 1 && (
+                  {hasRole(g, turn) && (
                     <small>{g.players[caller(g, shoot)].name}</small>
                   )}
                 </button>
@@ -1563,7 +1568,7 @@ export default function Board({
               {!tir && !defi && levelName(g) && " · Ordis niveau " + levelName(g)}
             </div>
             <h2>
-              {tir ? "Tir de précision" : defi ? "Défi du jour" : `${formats[g.size].name}, premier à ${goalOf(g.goal)}`}
+              {tir ? "Tir de précision" : defi ? "Défi du jour" : `${formatName(g)}, premier à ${goalOf(g.goal)}`}
             </h2>
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre

@@ -8,6 +8,17 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 
 - Deux équipes, **Les Cigales** et **Les Fadas**. La première au score choisi gagne : **13 points** par défaut, ou **7** pour une partie courte. Le score est plafonné à cette valeur.
 - **Tête-à-tête** : 1 contre 1, 3 boules chacun. **Doublette** : 2 contre 2, 3 boules chacun, par défaut. **Triplette** : 3 contre 3, 2 boules chacun. Il y a donc 3 boules par équipe en tête-à-tête, 6 dans les autres formats.
+- **Sans ordis, quand il reste des places** : le format suit le nombre de joueurs, avec un joueur d'écart au plus entre les équipes. Hors tête-à-tête, chaque équipe garde 6 boules, partagées également.
+
+| Joueurs | Partie | Boules de chacun |
+| --- | --- | --- |
+| **2** | Tête-à-tête | 3 |
+| **3** | 2 contre 1 | 3 pour les deux, **6** pour la personne seule |
+| **4** | Doublette | 3 |
+| **5** | 3 contre 2 | 2 pour les trois, 3 pour les deux |
+
+- Une mène rapporte donc au plus 6 points à 3 comme à 5. Les [tours](#tours) ne changent pas : c'est l'équipe qui n'a pas le point qui joue, quel que soit le nombre de joueurs.
+- **Le terrain** se choisit avant la partie. **« Au hasard »** en tire un au lancement, parmi tous ceux du menu, avec les mêmes chances. En ligne, c'est le serveur qui tire : tout le monde a le même. Son nom s'affiche au début de la partie, et la revanche le garde. Au tir de précision et au défi du jour, le tirage se fait à l'ouverture de l'épreuve.
 - Le format et le score se choisissent avant la partie, sur le même écran ou à la création du salon. Ils tiennent jusqu'à la fin, revanche comprise. L'appareil retient le dernier score choisi. Une partie commencée avant ce choix continue en 13.
 - Une équipe qui perd sans marquer est **Fanny**, en 13 comme en 7. Le commentateur ne le dit qu'en 13, car ses enregistrements disent « treize à zéro ».
 
@@ -25,8 +36,9 @@ Longueur moyenne d'une partie entre ordis, cochonnets compris (30 parties par ca
 
 - En doublette, chaque équipe a un **pointeur** et un **tireur**. En triplette, un **pointeur**, un **milieu** et un **tireur**. Jamais deux fois le même rôle dans une équipe.
 - **En tête-à-tête, personne n'a de rôle** : chacun pointe et tire, avec les boules et la jauge du profil **Milieu**, les mêmes pour les deux joueurs. Le jeu n'affiche pas de rôle.
+- **À 3 contre 2**, l'équipe de deux a un pointeur et un tireur : au lancement, un milieu y prend le rôle libre. **À 2 contre 1**, la personne seule n'a pas de rôle : comme en tête-à-tête, elle pointe et tire avec les boules et la jauge du **Milieu**. Le jeu l'appelle « Polyvalent ».
 - Les rôles se choisissent avant la partie et tiennent jusqu'à la fin, revanche comprise. Chaque rôle vient avec ses [boules](#boules).
-- Avant la partie, prendre le rôle d'un coéquipier lui donne celui qui reste. Un joueur qui rejoint une équipe où son rôle est pris en reçoit un libre.
+- Avant la partie, prendre le rôle d'un coéquipier lui donne celui qui reste. Un joueur qui rejoint une équipe où son rôle est pris en reçoit un libre. Le salon retient le rôle demandé : si les équipes changent, le joueur le retrouve dès qu'il est libre.
 - L'ordi qui remplace un joueur parti garde son rôle.
 
 ## Tête-à-tête
@@ -652,10 +664,12 @@ Leur niveau n'a pas bougé de façon mesurable. Écart médian au but quand l'or
 
 ## Sur le même écran et en ligne
 
-- **Sur le même écran** : pas de limite de temps. Chaque place est jouée par une personne ou un ordi, avec au moins une personne.
+- **Sur le même écran** : pas de limite de temps. Chaque place est jouée par une personne ou un ordi, avec au moins une personne. La croix d'un joueur retire sa place, pour jouer [sans ordis](#partie) à 3 ou à 5 ; « Ajouter un joueur » la rend. La première place, celle de l'appareil, reste, et chaque équipe garde au moins un joueur. Avec deux joueurs d'écart, la partie ne se lance pas.
 - **Mène suivante** : elle attend qu'on touche le bouton. En ligne, n'importe quel joueur du salon peut le faire. Seul le capitaine lance la revanche.
-- **Le salon avant la partie** : un nouveau joueur prend la première place libre, une équipe après l'autre. Chacun peut passer à une autre place libre. Le capitaine peut retirer un joueur.
-- **En ligne** : un salon a un code de 6 caractères et un capitaine, qui lance la partie et la revanche. Les places libres peuvent être confiées aux ordis au lancement. Aucun nouveau joueur ne rejoint une partie commencée.
+- **Les équipes en ligne sont tirées au sort**, sauf en tête-à-tête. Le tirage se refait à chaque arrivée et à chaque départ avant la partie, avec un joueur d'écart au plus, et tout le monde voit le même dans le salon. Les équipes affichées au lancement sont celles de la partie, revanche comprise. Le capitaine peut refaire le tirage. Pendant ce temps, personne ne change de place.
+- **« À la main »**, dans le salon, arrête le tirage. Le capitaine touche un joueur, puis la place où le mettre : libre, il s'y installe ; prise, les deux échangent. Chacun peut aussi passer lui-même à une place libre, et un nouveau joueur prend la première. Le capitaine seul choisit entre « Équipes au hasard » et « À la main ». Un salon ouvert avant ce choix reste à la main.
+- Le capitaine peut retirer un joueur.
+- **En ligne** : un salon a un code de 6 caractères et un capitaine, qui lance la partie et la revanche. S'il reste des places au lancement, il choisit : **« Jouer sans ordis »**, avec un joueur d'écart au plus et au moins une personne par équipe, ou **« Compléter avec des ordis »**. Aucun nouveau joueur ne rejoint une partie commencée.
 - Chaque tour en ligne dure **60 s** après la fin de l'animation. Ensuite, l'ordi joue le coup.
 - **Absence** : un joueur dont le jeu ne répond plus depuis 25 s (onglet fermé, téléphone en veille) est absent. Son tour ne dure plus que 6 s avant que l'ordi joue. Il garde sa place et reprend la main dès son retour.
 - **Qui est vraiment là** : en ligne, chaque joueur peut voir l'état de tous les autres, adversaires en premier. **En ligne** (point vert) : son jeu est connecté. **Déco** : il est absent et l'ordi joue à sa place jusqu'à son retour. **Ordi** (robot) : aucune personne ne tient cette place. L'état est à côté du prénom. Le salon l'affiche aussi avant la partie, où le téléphone n'écrit que « Déco ».
@@ -825,7 +839,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, chacun voit 
 
 | Sujet | Code |
 | --- | --- |
-| Formats (`formats`), scores au choix (`goals`), rôles, tours, points, noms des niveaux d'ordis (`levels`) | `lib/game.mjs` |
+| Formats (`formats`), partage des boules (`shareOf`), tirage des équipes (`drawTeams`), partie sans ordis (`gather`), scores au choix (`goals`), rôles, tours, points, noms des niveaux d'ordis (`levels`) | `lib/game.mjs` |
 | Boules, trajectoires, chocs | `lib/physics.mjs` |
 | Lancer du cochonnet : zone valable, jet raté, geste en arrière, course au clavier | `lib/jack.mjs`, direction du geste dans `opposite` (`lib/cameras.mjs`), longueur du geste et vitesse dans `tuning.jack` et erreur des ordis dans `tuning.bots` (`lib/physics.mjs`) |
 | Beaux coups : noms et seuils | `lib/calls.mjs` |
@@ -840,6 +854,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, chacun voit 
 | Caméras des grandes finales, ralenti du carreau, vue du dessus | `lib/cameras.mjs` |
 | Décor de La Ciotat | `lib/ciotat.js`, scripts Blender dans `art/ciotat` |
 | Public du Vieux-Port et de La Ciotat | `lib/crowd.js` |
+| Tirage du terrain (`drawMap`) | `lib/maps.mjs` |
 | Sol : tirage, vitesse, pente, cailloux, description | `lib/ground.mjs`, valeurs de référence dans `tuning.ground` (`lib/physics.mjs`), différences d'un terrain dans `ground` (`lib/maps.mjs`) |
 | Trous des boules : seuil, taille et profondeur | `lib/holes.mjs`, dessin dans `holePaint` (`lib/court.js`) |
 | Décor du Vieux-Port, de jour et la nuit, brise dans les pins | `lib/port.js`, scripts Blender dans `art/port` |
@@ -966,5 +981,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Dédé relève les mauvais choix flagrants après le lancer : pointer au lieu de tirer, tirer pour rien, rouler dans un passage bouché (#242). |
 | 2026-12-24 | La portée devient un pari : force dans le vert, l'effet rétro arrête la boule près de sa chute ; trop forte, elle rebondit et file. Les cailloux dévient vraiment une boule qui roule. Au Vieux-Port, ils se regroupent en zones à lire avant de choisir (#244). |
 | 2026-12-24 | Nouveau terrain : le parc du Candou, à Carmaux. Sol fin et rapide, peu de cailloux. Le décor se retourne avec les équipes : une mène face au pavillon, la suivante face aux arcades (#154). |
+| 2026-12-24 | Terrain « Au hasard », tiré au lancement (#255). À 3 ou à 5, on peut jouer sans ordis, 6 boules par équipe (#256). En ligne, les équipes sont tirées au sort, sauf si le capitaine choisit « À la main » (#257). |
 | 2026-12-24 | Le Vieux-Port devient le lieu de la grande finale : nouveau décor, tribunes pleines, caméras et score façon télé, ambiance du public. Il se joue aussi la nuit, sous les projecteurs. Le sol et les réglages ne changent pas (#249). |
 | 2026-12-24 | « La finale » devient La Ciotat, sur le modèle du boulodrome Jules Le Noir, où la pétanque est née : mur de pierre d'un côté, bar de l'autre, sous les platanes. Un lieu calme, sans tribunes ni caméras télé : la grande finale est au Vieux-Port. Le sol ne change pas, les parties en cours continuent (#250). |
