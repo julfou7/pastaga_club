@@ -12,8 +12,12 @@ def cover(name, back, ink, big, small, size=128):
 cover("savon", "#f4efe2", "#2a6b50", "SAVON LA GLISSADE", "Lave tout, sauf une Fanny")
 cover("cagnard", "#c8452c", "#fbeecb", "LE GRAND CAGNARD", "Concours du Vieux-Port")
 cover("navettes", "#1f5f94", "#fff4d8", "NAVETTES PEUT-ÊTRE", "Des biscuits, quand on arrive")
+# Behind the first circle, as large words as those of the flags.
+cover("cover-red", "#c5402c", "#fbeecb", "LE GRAND CAGNARD", "Ici, on finit toujours à l'ombre")
+cover("cover-yellow", "#f2bd1d", "#1d4f86", "SARDINE TRANSPORTS", "On bloque le port, pas votre colis", 92)
+cover("cover-blue", "#23689f", "#fff4d8", "ANIS MÉDISANT", "Il délie les langues")
 def tall(name, back, ink, big, small):
-    im = Image.new("RGB", (2048, 340), back); d = ImageDraw.Draw(im); text(d, (900, 150), big, 190, ink, 1450); d.text((720, 276), small, ink, font(56), "lm")   # further on, the flag is too narrow; im.save(f"tex/tall-{name}.png")
+    im = Image.new("RGB", (2048, 340), back); d = ImageDraw.Draw(im); text(d, (900, 150), big, 190, ink, 1450); d.text((720, 276), small, ink, font(56), "lm"); im.save(f"tex/tall-{name}.png")   # further on, the flag is too narrow
 tall("yellow", "#f2bd1d", "#1d4f86", "SARDINE TRANSPORTS", "On bloque le port, pas votre colis")
 tall("blue", "#23689f", "#fff4d8", "ANIS MÉDISANT", "Il délie les langues")
 tall("red", "#c5402c", "#fbeecb", "LE GRAND CAGNARD", "Vieux-Port")
