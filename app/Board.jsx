@@ -1159,7 +1159,7 @@ export default function Board({
                 open("rules");
               }}
             >
-              <BookOpen /> Règles du jeu
+              <BookOpen /> Comment jouer
             </button>
             <button className="link" onClick={toggle}>
               {sound ? <Volume2 /> : <VolumeX />}

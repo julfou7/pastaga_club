@@ -26,6 +26,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 
 ## Jouer
 
+- Le bouton **Comment jouer**, à l’accueil et dans le menu de la partie, explique le jeu en six chapitres.
 - Vise au doigt, à la souris ou avec les flèches du clavier. **Z** rapproche la caméra.
 - Lance le cochonnet entre 6 et 10 m. Pour les boules, choisis **Pointer** ou **Portée** pour pointer, **Au fer** ou **Raspaille** pour tirer. La raspaille roule au ras du sol : sa force est plus facile à doser, mais une boule devant l’arrête et le sol la dévie.
 - Chaque lancer se joue en deux temps : une première jauge cale la ligne, une seconde dose la force. Pour chacune, maintiens **Lancer** ou la barre d’espace et relâche dans le vert. Tu peux aussi appuyer une fois pour démarrer la jauge et une fois pour arrêter le curseur.
@@ -57,6 +58,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/tir.mjs](lib/tir.mjs) | Tir de précision : ateliers et barème, écrans dans [app/Tir.jsx](app/Tir.jsx) |
 | [lib/defi.mjs](lib/defi.mjs) | Défi du jour : situations tirées de la date, écrans dans [app/Defi.jsx](app/Defi.jsx) |
 | [lib/calls.mjs](lib/calls.mjs) | Nom des beaux coups : carreau, palet, biberon… |
+| [lib/howto.mjs](lib/howto.mjs) | Textes de « Comment jouer », dessins dans [app/HowTo.jsx](app/HowTo.jsx) |
 | [lib/tag.mjs](lib/tag.mjs) | Place de l’étiquette « Le point » autour de la meilleure boule |
 | [lib/physics.mjs](lib/physics.mjs) | Trajectoires, masses, rebonds, impacts et réglages de difficulté (`tuning`) |
 | [lib/ground.mjs](lib/ground.mjs) | Sol de la partie : pente, cailloux, gravier et effet des trous sur les boules |

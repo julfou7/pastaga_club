@@ -17,7 +17,6 @@ import {
   Copy,
   UserRound,
   Globe2,
-  Trophy,
   Crown,
   ChevronRight,
   Dices,
@@ -27,7 +26,6 @@ import {
   Share2,
   Sun,
   Play,
-  Target,
   LogOut,
   RotateCcw,
   Maximize,
@@ -64,6 +62,7 @@ import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
 import { FriendInvites, Friends, InviteCard, useFriends } from "./Friends";
 import Board from "./Board";
+import HowTo from "./HowTo";
 import { startTir, total } from "../lib/tir.mjs";
 import { TirRules, TirSetup } from "./Tir";
 import { attemptOf, isDone, numberOf, scoreOf, startDefi } from "../lib/defi.mjs";
@@ -351,125 +350,10 @@ function Teams({ g, local, me, edit, send }) {
   );
 }
 // Before a game is chosen, `g` is absent: the rules then describe every format.
-function Instructions({ g, close }) {
+// The credits and the privacy page stay reachable from here.
+function Credits() {
   return (
-    <Panel title="La règle du jeu" kicker="Pastaga Club" close={close} wide>
-      <div className="rules">
-        <div>
-          <h3>
-            <Trophy />
-            La première à {goalOf(g?.goal)}
-          </h3>
-          <p>
-            La partie se joue en 13 points, ou en 7 pour faire court. En
-            tête-à-tête et en doublette, chacun joue 3 boules. En triplette,
-            chacun en joue 2.
-          </p>
-          <h3>
-            <Sun />
-            Qui commence ?
-          </h3>
-          <p>
-            Le tirage au sort désigne une équipe. Elle lance le cochonnet entre
-            6 et 10 m, puis la première boule. On joue depuis le rond de 50 cm.
-            La visée du but est limitée à la zone réglementaire.
-          </p>
-          <h3>
-            <UsersRound />À qui le tour ?
-          </h3>
-          <p>
-            L’équipe qui n’a pas le point rejoue. Si elle est à sec, l’autre
-            finit ses boules. Avant chaque boule, l’équipe se décide.{" "}
-            <b>On pointe</b> : le pointeur joue, puis le milieu et le tireur
-            quand il n’a plus de boules. <b>On tire</b> : c’est l’ordre inverse.
-            Les rôles se choisissent avant la partie et ne changent plus. En
-            tête-à-tête, pas de rôle : tu pointes et tu tires toi-même.
-          </p>
-        </div>
-        <div>
-          <h3>
-            <Target />
-            Le geste
-          </h3>
-          <p>
-            Glisse le doigt ou la souris sur le terrain pour viser.{" "}
-            <b>Pointer</b> laisse rouler, la <b>portée</b> tombe de haut,{" "}
-            un tir <b>au fer</b> vole droit sur une boule, la <b>raspaille</b> y roule
-            au ras du sol. Zoome pour affiner.
-          </p>
-          <p>
-            Chaque lancer se joue en deux temps : cale d’abord la <b>ligne</b>,
-            puis dose la <b>force</b>. À chaque fois, maintiens <b>Lancer</b> et
-            relâche dans le vert, ou tape une fois au départ et une fois au bon
-            moment.
-          </p>
-          <p>
-            Reprendre le point tout près du but est difficile : face à une boule
-            bien placée, pense à tirer. Une boule qui roule a besoin d’un passage
-            libre.
-            Une portée saute par-dessus les boules, mais sa longueur est dure à
-            doser. Lis le terrain avant de choisir.
-          </p>
-          <p>
-            <b>Le sol compte</b> : il penche un peu, et ses cailloux gris ou les
-            trous des boules peuvent dévier la tienne. Il reste le même toute la
-            partie : regarde rouler les boules.
-          </p>
-          <p>
-            Au tir, le vert montre la marge pour chasser la boule : plus elle est
-            loin, plus la ligne doit être précise.
-          </p>
-          <p>
-            La <b>raspaille</b> pardonne plus sur la force, moins sur la ligne.
-            Une boule devant l’arrête, le sol la dévie et elle ne reste presque
-            jamais sur place. Au fer, tu passes par-dessus et tu peux faire un
-            carreau.
-          </p>
-          <p>
-            <b>Chacun son geste</b> : au tir, le tireur a le vert le plus large
-            et le pointeur le plus étroit. Au point, c’est l’inverse. Le milieu
-            se débrouille partout.
-          </p>
-          <h3>
-            <BookOpen />
-            La mesure
-          </h3>
-          <p>
-            Chaque boule mieux placée que la meilleure adverse vaut un point.
-            L’équipe qui marque ouvre la mène suivante. À égalité, la dernière
-            équipe rejoue, puis on alterne. Si l’égalité tient, la mène est
-            nulle.
-          </p>
-          <p>
-            Une boule est <b>nulle</b> dès que son point d’appui sort du
-            terrain, comme dans le règlement 2027.
-          </p>
-          <p>
-            <b>But nul</b> si le cochonnet sort ou revient à moins de 3 m. Seule
-            l’équipe qui a encore des boules marque, à condition d’être la seule
-            à en avoir. Sinon, mène nulle.
-          </p>
-        </div>
-      </div>
-      <p className="note">
-        Seul ? Le <b>tir de précision</b>, à l’accueil, se joue en 20 tirs sur
-        100 points, avec le geste du tireur. Le <b>défi du jour</b> donne à tous
-        la même situation : trois boules, un seul essai.
-      </p>
-      <p className="note">
-        Les ordis ont trois niveaux, à choisir avant la partie : <b>Apéro</b>{" "}
-        pour débuter, <b>Club</b> et <b>National</b>. Ils visent mieux et
-        choisissent mieux leurs coups, avec les mêmes règles que toi.
-      </p>
-      <p className="note">
-        En ligne, invite un copain par notification : touche <b>Amis</b> à
-        l’accueil, choisis un pseudo et ajoute le sien. Il arrive dans ton salon
-        en touchant la notif.
-      </p>
-      <p className="note">
-        En ligne, après une minute, l’ordi joue le coup. En local, prends le
-        temps de finir ta sieste. Les modèles Obut sont simulés pour le jeu.
-      </p>
+    <>
       {/* Asked by ZapSplat's free licence. */}
       <p className="note">
         Fond sonore de « La finale » : Félix Blume, sur{" "}
@@ -481,12 +365,10 @@ function Instructions({ g, close }) {
         <a href="https://elevenlabs.io" target="_blank" rel="noreferrer">ElevenLabs</a>.
       </p>
       <p className="note">
+        Les modèles Obut sont simulés pour le jeu.{" "}
         <a href="/confidentialite" target="_blank" rel="noreferrer">Confidentialité</a>
       </p>
-      <button className="btn gold" onClick={close}>
-        Ça roule !
-      </button>
-    </Panel>
+    </>
   );
 }
 async function request(payload) {
@@ -1031,11 +913,11 @@ export default function Club() {
             </button>
             <button
               className="round rulebtn"
-              aria-label="Règles du jeu"
+              aria-label="Comment jouer"
               onClick={() => open("rules")}
             >
               <BookOpen />
-              <span>Règles</span>
+              <span>Comment jouer</span>
             </button>
             <button
               className="round"
@@ -1105,6 +987,9 @@ export default function Club() {
                 Tir de précision
               </button>
             </div>
+            <button className="howtolink" onClick={() => open("rules")}>
+              Comment jouer ?
+            </button>
           </div>
         </main>
       )}
@@ -1438,7 +1323,13 @@ export default function Club() {
           <TirRules close={() => open(null)} />
         </Panel>
       )}
-      {dialog === "rules" && !g?.tir && !g?.defi && <Instructions g={g} close={() => open(null)} />}
+      {dialog === "rules" && !g?.tir && !g?.defi && (
+        <Panel title="Comment jouer" close={() => open(null)} wide className="howto">
+          <HowTo close={() => open(null)}>
+            <Credits />
+          </HowTo>
+        </Panel>
+      )}
       {dialog === "exit" && (
         <Panel title="Tu files déjà ?" small close={() => open(null)}>
           <p>

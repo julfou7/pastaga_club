@@ -498,6 +498,13 @@ L'écart de jauge est une part de la demi-jauge.
 - **Elles expliquent, elles ne conseillent pas.** Une astuce ne dit jamais quoi jouer pour la boule en cours et ne cite aucun réglage de difficulté.
 - Un changement de règle met aussi à jour les textes de `lib/tips.mjs`.
 
+## Comment jouer
+
+- L'aide du jeu s'appelle « Comment jouer ». On l'ouvre depuis l'accueil, le salon et le menu de la partie. Pendant le défi du jour et le tir de précision, le même bouton du menu montre les règles de l'épreuve.
+- Elle a six chapitres courts : le but, le lancer, les tours, les points, les modes et les mots. On les lit dans l'ordre avec le bouton du bas, ou on touche leur nom.
+- **Elle résume cette spec** pour quelqu'un qui n'a jamais joué. Elle explique les règles, les gestes et les commandes, sans pourcentage ni réglage de difficulté.
+- Un changement de règle, de geste ou de mode met aussi à jour `lib/howto.mjs`. Les nombres de boules, les scores, les niveaux, les terrains et les beaux coups y viennent du code du jeu.
+
 ## Où sont les réglages
 
 | Sujet | Code |
@@ -523,7 +530,7 @@ L'écart de jauge est une part de la demi-jauge.
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
 | Temps de tour, salons | `lib/service.mjs` |
 | Pseudos, comptes, amis, durée d'une invitation | `lib/friends.mjs`, connexion dans `lib/google.mjs`, écran dans `app/Friends.jsx` |
-| Aide affichée dans le jeu | `Instructions` dans `app/Club.jsx` |
+| « Comment jouer » : textes et dessins | `lib/howto.mjs`, `app/HowTo.jsx` |
 
 Tout changement de règle ou de physique s'accompagne d'un test dans `tests/`.
 
@@ -586,3 +593,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Spec complétée d'après le jeu en ligne, sans changement de règle : tête-à-tête, commandes, visée proposée, mètre, salon et mène suivante (#138). |
 | 2026-12-24 | La jauge retient la position de l'aiguille vue à l'écran : un appareil lent ne décale plus les lancers (#143). |
 | 2026-12-24 | Spec corrigée, le jeu ne change pas : au tir, le vert de la force du Milieu est un peu à gauche du centre (#138). |
+| 2026-12-24 | L'aide devient « Comment jouer » : six chapitres avec des dessins, sur l'accueil et dans le menu de la partie (#146). |
