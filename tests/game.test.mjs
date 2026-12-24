@@ -562,7 +562,7 @@ test("Le vert d'un tir de côté chasse vraiment la boule", () => {
     for (const l of [line[0] * 0.95, 0, line[1] * 0.95]) {
       const target = simulate({
         k, actor: 0, id: 1, origin: { x: 0, z: 1.05 }, before: [{ id: 0, k: 1, player: 1, x: side, z: 8 }],
-        aim: { x: 0, z: 8, style, line: l, error: sweetSpot(k, style, 8) },
+        aim: { x: 0, z: 8, style, line: l, error: sweetSpot(k, style, 8) }, strict: true,
       }).end.find((p) => p.id === 0);
       assert.ok(!target || dist(target, { x: side, z: 8 }) > 0.2);
     }

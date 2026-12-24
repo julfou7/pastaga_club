@@ -36,7 +36,7 @@ Les règles et les réglages ci-dessous sont les mêmes pour les deux joueurs, s
 - **Boules** : 3 chacun, celles du profil Milieu (710 g, 74 mm). Une mène rapporte donc 3 points au plus.
 - **Gestes** : chacun a les quatre [lancers](#lancer), Pointer, Portée, Au fer et Raspaille. Avant chaque boule, il choisit seul entre « on pointe » et « on tire », et peut changer d'avis jusqu'à son lancer. Il faut une boule adverse en jeu pour tirer.
 - **Tours** : le tirage au sort désigne celui qui lance le premier cochonnet et la première boule. Ensuite, celui qui n'a pas le point joue, et le gagnant de la mène ouvre la suivante, comme dans les autres formats.
-- **Jauges** : la ligne puis la force, à la même vitesse pour les deux. La jauge affiche « Se débrouille » pour tous les gestes. Le guide montre 50 % des [derniers mètres](#lancer) au point, 40 % au tir.
+- **Jauges** : la ligne puis la force, à la même vitesse pour les deux joueurs. La jauge affiche « Se débrouille » pour tous les gestes. Le guide montre 50 % des [derniers mètres](#lancer) au point, 40 % au tir.
 - **Contre un ordi** : il a les mêmes boules et les mêmes effets d'écart. Seuls sa précision et ses choix dépendent du [niveau](#ordis). Il suit la colonne du Milieu.
 
 Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-cest-proche-plus-cest-simple), et largeur du vert, en part de la jauge entière :
@@ -46,9 +46,9 @@ Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-
 | **Pointer** | 1,13 s | ±0,5 rad, ±54 % | 6,9, 3,3 et 2,1 % | 5,4, 3,4 et 2,6 % |
 | **Portée** | 1,13 s | ±0,38 rad, ±95 % | 9,1, 4,4 et 2,7 % | 3, 1,9 et 1,5 % |
 | **Au fer** | 0,9 s | ±0,1 rad, ±26 % | 15,9, 7,5 et 4,5 % | 24,7, 11,3 et 7 % |
-| **Raspaille** | 0,9 s | ±0,13 rad, ±68 % | 12,4, 6 et 3,8 % | 51,7, 30,1 et 21,9 % |
+| **Raspaille** | 1,3 s | ±0,13 rad, ±90 % | 12,4, 6 et 3,8 % | 35,4, 20,3 et 13,5 % |
 
-À 8 m, l'aiguille reste donc environ 40 ms dans chaque vert avec « Pointer », et 70 à 100 ms avec « Au fer ». À titre de repère, 20 ms de retard à chaque geste suffisent pour perdre 55 % des mènes contre un joueur d'adresse égale, et 40 ms pour en perdre 80 % (joueurs simulés, 25 ms d'écart type, 1 500 mènes au point). C'est pourquoi [le geste compte là où l'aiguille se voyait](#lancer). Le vert du point et celui du tir ne promettent pas la même chose : au point, il donne une marge autour de l'endroit visé, sans garantir le point. Au tir, il montre ce qui chasse une boule isolée, sur un sol plat.
+À 8 m, l'aiguille reste donc environ 40 ms dans chaque vert avec « Pointer », et 70 à 100 ms avec « Au fer ». À titre de repère, 20 ms de retard à chaque geste suffisent pour perdre 55 % des mènes contre un joueur d'adresse égale, et 40 ms pour en perdre 80 % (joueurs simulés, 25 ms d'écart type, 1 500 mènes au point). C'est pourquoi [le geste compte là où l'aiguille se voyait](#lancer). Le vert du point et celui du tir ne promettent pas la même chose : au point, il donne une marge autour de l'endroit visé, sans garantir le point. Au tir, il montre ce qui chasse une boule isolée, sur un sol plat. À la [raspaille](#raspaille), il ne compte ni le gravier ni les cailloux.
 
 ## Terrain et cochonnet
 
@@ -108,7 +108,7 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 | **Trous** des boules de la mène | L'[empreinte](#trous-des-boules) | Une boule qui tombe au bord est ramenée vers le fond, de 5 cm au plus environ |
 | **Gravier** | Le grain du sol | À chaque rebond, le sol renvoie un peu de travers, jamais pareil d'un centimètre à l'autre |
 
-- Une boule lente est plus déviée qu'une boule rapide. Rien ne la dévie en vol : **un tir au fer ne dépend pas du sol**. Un tir trop court qui rebondit, si. Une [raspaille](#raspaille) roule : elle est déviée, comme une boule pointée.
+- Une boule lente est plus déviée qu'une boule rapide. Rien ne la dévie en vol : **un tir au fer ne dépend pas du sol**. Un tir trop court qui rebondit, si. Une [raspaille](#raspaille) roule vite : le gravier la dévie et les cailloux la font sauter, bien plus qu'une boule pointée.
 - Les petites pierres claires peintes dans le sable font partie du décor et ne comptent pas.
 - Le **cochonnet** s'arrête toujours où on l'envoie. Une fois touché par une boule, il suit le sol.
 - **En ligne**, tout le monde a le même sol et voit le même lancer, même après avoir rechargé la page.
@@ -308,7 +308,7 @@ Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est mo
 
 - **Pour tous les lancers et tous les rôles**, un même écart de jauge coûte moins cher quand la cible est proche, sur la ligne comme sur la force. Le vert s'élargit d'autant.
 - L'effet d'un écart est multiplié par **(distance / 8)^1,5** jusqu'à 8 m et par **(distance / 8)^3** au-delà, la distance allant du centre du rond au point visé. Il vaut donc 0,65 à 6 m, 1 à 8 m et 1,42 à 9 m : à 9 m, un lancer doit rester difficile, même avec le [rattrapage](#lancer). Il ne change plus en dessous de 6 m ni au-delà de 9 m, où seule la géométrie joue encore. Les effets donnés par rôle dans cette spec sont ceux à 8 m.
-- C'est la même règle pour les deux équipes, les ordis, le tir de précision et le défi du jour. La vitesse de l'aiguille et le guide n'en dépendent pas.
+- C'est la même règle pour les deux équipes, les ordis, le tir de précision et le défi du jour. La vitesse de l'aiguille et le guide n'en dépendent pas. À la [raspaille](#raspaille), la distance compte deux fois : plus elle roule, plus le sol la dévie.
 
 Joueur simulé (35 ms d'écart type sur chaque jauge), sur sol plat, distance mesurée depuis le bord du rond. À confirmer en jouant.
 
@@ -317,9 +317,9 @@ Joueur simulé (35 ms d'écart type sur chaque jauge), sur sol plat, distance me
 | **Au fer** : boule chassée | Pointeur | 75 % | 55 % | 35 % | 20 % |
 | | Milieu | 89 % | 73 % | 52 % | 33 % |
 | | Tireur | 94 % | 85 % | 68 % | 47 % |
-| **Raspaille** : boule chassée | Pointeur | 87 % | 71 % | 52 % | 35 % |
-| | Milieu | 95 % | 85 % | 67 % | 47 % |
-| | Tireur | 100 % | 94 % | 80 % | 61 % |
+| **Raspaille** : boule chassée | Pointeur | 82 % | 62 % | 51 % | 40 % |
+| | Milieu | 84 % | 67 % | 56 % | 43 % |
+| | Tireur | 87 % | 67 % | 57 % | 47 % |
 | **Pointer** : écart médian au point visé | Pointeur | 13 cm | 19 cm | 28 cm | 41 cm |
 | | Milieu | 16 cm | 24 cm | 36 cm | 52 cm |
 | | Tireur | 20 cm | 29 cm | 42 cm | 62 cm |
@@ -380,7 +380,7 @@ Points repris à 8 m sur un adversaire à 15 cm du but, avec la meilleure visée
 | Part de la jauge de ligne en vert | 11 % | 8 % | 5 % | 1,5 % | 0 % |
 | Boule chassée, avec 35 ms d'erreur | 74 % | 71 % | 60 % | 44 % | 36 % |
 
-Au fer, même joueur simulé que plus haut, 1 500 tirs par case. À la [raspaille](#raspaille), le vert rétrécit de la même façon : 9 % de la jauge plein fer, 4 % à 4 cm, 1,5 % à 6 cm, avec 85, 72 et 57 % de boules chassées sur un sol plat. « Chassée » compte aussi les boules parties dans une autre direction que prévu. À confirmer en jouant.
+Au fer, même joueur simulé que plus haut, 1 500 tirs par case. À la [raspaille](#raspaille), le vert rétrécit de la même façon : 9 % de la jauge plein fer, 4 % à 4 cm, 1,3 % à 6 cm. Le sol y compte plus que la prise : 37, 36 et 32 % de boules chassées. « Chassée » compte aussi les boules parties dans une autre direction que prévu. À confirmer en jouant.
 
 - **Un tir un peu court touche encore au rebond.** Il repart avec 24 % de sa vitesse de chute. Le vert de la force compte ce rebond : il est donc plus large du côté faible, et sa limite de ce côté n'est pas nette. Dans le vert, 95 % des forces au moins chassent la boule.
 - **Rater coûte cher** : une boule vraiment trop courte saute par-dessus la cible, et un trou sort du terrain dans plus de neuf cas sur dix.
@@ -390,39 +390,58 @@ Au fer, même joueur simulé que plus haut, 1 500 tirs par case. À la [raspaill
 
 ### Raspaille
 
-L'autre façon de tirer, « à la raspe ». **Le choix compte**, comme entre pointer et portée, et le jeu ne dit jamais lequel faire.
+L'autre façon de tirer, « à la raspe ». **Ça passe ou ça casse** (Julian, 24 décembre 2026) : c'est un coup de dépannage, qui ne doit pas donner envie. Le jeu ne dit jamais lequel des deux tirs faire.
 
 | | Au fer | Raspaille |
 | --- | --- | --- |
-| Force | Dure à doser | Facile : le vert est environ 1,7 à 3,6 fois plus large |
-| Ligne | Référence | Plus dure : le vert est 10 à 30 % plus étroit |
-| Une boule devant | Passe par-dessus | L'arrête |
+| Aiguille | 0,9 s par traversée | **1,3 s** : plus lente, donc plus facile à arrêter. C'est son seul vrai atout |
+| Force | Référence | Le vert est 1,1 à 2,6 fois plus large |
+| Ligne | Référence | Le vert est 15 à 25 % plus étroit |
+| Geste parfait à 8 m, passage libre | Chasse toujours la boule | La chasse environ quatre fois sur dix |
+| Une boule devant | Passe par-dessus | L'arrête, ou part avec elle, même si c'est la sienne |
 | Le but devant | Passe par-dessus | Il est emporté, avec un risque de but nul |
-| [Sol](#sol) | Aucun effet en vol | Pente, cailloux et trous la dévient |
+| [Sol](#sol) | Aucun effet en vol | Pente, cailloux, trous et gravier |
 | Après le choc | Freinée par son effet rétro : palets et carreaux | Continue de rouler derrière la cible : presque jamais de palet |
 
 - Elle part de bas, se pose à environ 3 m du rond sans rebondir et roule jusqu'à la cible. Bien dosée, elle y arrive à 5,5 m/s.
+- **Le gravier la dévie** : tous les 30 cm, il la tourne de 0,016 rad (0,9°) au plus, à gauche ou à droite, jusqu'à ce qu'elle touche une boule. Un centimètre plus loin, l'effet est différent. C'est vrai aussi sur un sol plat, comme les premiers défis du jour.
+- **Un caillou la fait sauter** : si elle passe à moins de 1 cm de son bord, elle décolle, d'autant plus haut que le caillou est gros et qu'elle va vite, et part de l'autre côté, de 0,12 rad (7°) au plus. Elle peut alors sauter par-dessus la cible. Les cailloux gris se voient : au joueur de regarder sa ligne.
+- **Rien n'est tiré au sort pendant le lancer** : même geste, même sol, même résultat, et tout le monde voit la même chose en ligne.
 - **Trop forte, elle rebondit** et saute par-dessus la cible. **Trop faible**, elle pousse la boule sans la chasser.
-- L'aiguille va à la même vitesse qu'au fer. Le vert est honnête de la même façon, sur un sol plat et sans boule devant. De près, il peut aller jusqu'au bout de la jauge de force.
-- Par demi-jauge d'écart (Pointeur, Milieu, Tireur) : ligne ±0,17, ±0,13 et ±0,1 rad, force ±80, ±68 et ±56 %.
-- Une raspaille ratée finit presque toujours loin de la cible, souvent hors du terrain. Elle ne sert pas non plus à pointer : même avec la meilleure force, l'écart médian au but est plus grand qu'avec « Pointer », pour tous les rôles.
-- **Intention d'équilibre** : aucun des deux tirs ne remplace l'autre. La raspaille aide les mains peu sûres et les rôles qui tirent moins bien. Le fer rapporte plus à un joueur précis, qui garde souvent sa boule en jeu.
+- **Le vert ne compte pas ces risques** : il est mesuré sur un sol lisse, sans boule devant. Être dans les deux verts ne garantit donc rien. De près, il peut aller jusqu'au bout de la jauge de force.
+- Par demi-jauge d'écart (Pointeur, Milieu, Tireur) : ligne ±0,17, ±0,13 et ±0,1 rad, force ±100, ±90 et ±80 %.
+- **Intention d'équilibre** : à geste égal, le tir au fer est le meilleur choix dans la plupart des cas, même pour un joueur peu précis. La raspaille ne le rattrape que pour une main très peu sûre, ou pour un Pointeur qui doit tirer.
 
-Boule adverse chassée à 8 m, 600 tirs par case sur 60 sols, par un joueur simulé (35 ms sur chaque jauge), au fer / à la raspaille :
+Boule adverse chassée à 8 m avec un **geste parfait**, sur 1 500 sols :
 
-| Devant la cible | Pointeur | Milieu | Tireur |
+| Raspaille | Pointeur | Milieu | Tireur |
 | --- | --- | --- | --- |
-| Rien | 41 % / 57 % | 60 % / 69 % | 75 % / 80 % |
-| Une boule à 50 cm, en plein passage | 42 % / 9 % | 60 % / 13 % | 75 % / 13 % |
-| Une boule à 50 cm, 6 cm de côté | 41 % / 30 % | 61 % / 35 % | 75 % / 42 % |
+| Sans caillou sur la ligne (6 sols sur 10) | 66 % | 63 % | 60 % |
+| Avec un caillou sur la ligne | 35 % | 28 % | 28 % |
+
+Boule adverse chassée à 8 m selon l'erreur type du joueur simulé sur chaque jauge, passage libre, 400 tirs par case, au fer / à la raspaille :
+
+| Erreur | 20 ms | 35 ms | 50 ms | 70 ms |
+| --- | --- | --- | --- | --- |
+| **Pointeur** | 81 % / 42 % | 44 % / 40 % | 24 % / 32 % | 13 % / 32 % |
+| **Milieu** | 93 % / 43 % | 64 % / 39 % | 45 % / 37 % | 23 % / 31 % |
+| **Tireur** | 99 % / 44 % | 84 % / 37 % | 61 % / 39 % | 41 % / 31 % |
+
+**Le danger pour ses propres boules**, mesuré avec une boule à soi 50 cm devant la cible, Milieu à 35 ms, 600 tirs par case :
+
+| Sa boule | Cible chassée, au fer / à la raspaille | Sa boule perdue, au fer / à la raspaille |
+| --- | --- | --- |
+| En plein passage | 67 % / 8 % | 8 % / 48 % |
+| 6 cm de côté | 67 % / 22 % | 4 % / 39 % |
+| 15 cm de côté | 65 % / 45 % | 1 % / 16 % |
 
 Parties gagnées en doublette par une équipe qui tire à la raspaille quand le passage est libre, contre une équipe qui tire toujours au fer (200 parties par case, à 7 points près) :
 
-| Erreur des joueurs | 20 ms | 35 ms | 50 ms |
-| --- | --- | --- | --- |
-| **Parties gagnées** | 27 % | 51 % | 61 % |
+| Erreur des joueurs | 20 ms | 35 ms | 50 ms | 70 ms |
+| --- | --- | --- | --- | --- |
+| **Parties gagnées** | 5 % | 20 % | 41 % | 51 % |
 
-Tirer sur tout reste perdant avec la raspaille : 5, 1 et 1 % de parties gagnées contre une équipe qui choisit ses cibles. À confirmer en jouant.
+Elle reste utile : à 35 ms, l'équipe qui tire à la raspaille les boules proches du but gagne environ 8 parties sur 10 contre une équipe qui ne tire jamais (60 parties). Tirer sur tout à la raspaille perd presque toujours : 0, 3 et 21 % de parties gagnées à 20, 35 et 50 ms (100 parties par case). À confirmer en jouant.
 
 ## Boules
 
@@ -494,7 +513,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 - **Trois niveaux** : **Apéro** pour débuter, **Club** par défaut, **National** pour les bons joueurs. Tous les ordis d'une partie ont le même. Le niveau change leur précision et la qualité de leurs choix, jamais les règles, la physique ni leurs boules.
 - Le niveau se choisit avant la partie : sous les équipes sur le même écran dès qu'une place est confiée à l'ordi, ou par le capitaine en ligne quand il complète les places libres. Il tient jusqu'à la fin, revanche comprise. L'appareil retient le dernier choisi. Le menu de la partie le rappelle.
 - **L'ordi qui remplace une personne** (absente, partie ou hors temps) joue toujours au niveau Club, quel que soit le niveau choisi. Une partie commencée avant ce choix continue au niveau Club.
-- Il envisage le tir si la meilleure boule est adverse et assez près du cochonnet. L'équipe annonce alors « on tire » selon le tableau, jamais si c'est au Pointeur de tirer. Si une personne a choisi pour lui, l'ordi suit ce choix. Sinon il pointe : en portée si une boule gêne le passage devant le but, en roulant sinon. S'il tire et que rien ne gêne le passage, il choisit parfois la raspaille, sinon il tire au fer. Il se trompe parfois de geste.
+- Il envisage le tir si la meilleure boule est adverse et assez près du cochonnet. L'équipe annonce alors « on tire » selon le tableau, jamais si c'est au Pointeur de tirer. Si une personne a choisi pour lui, l'ordi suit ce choix. Sinon il pointe : en portée si une boule gêne le passage devant le but, en roulant sinon. S'il tire et que rien ne gêne le passage, il choisit rarement la raspaille, jamais au niveau National, sinon il tire au fer. Son écart sur la jauge est alors plus petit, dans le rapport des vitesses d'aiguille (0,9 / 1,3). Il se trompe parfois de geste.
 
 | | Apéro | Club | National |
 | --- | --- | --- | --- |
@@ -503,7 +522,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 | Écart maximal du point visé, Pointeur puis les autres | 26, 33 cm | 17,5, 23 cm | 12, 16 cm |
 | Distance où il envisage le tir | 20 cm | 30 cm | 32 cm |
 | Il annonce « on tire », Tireur puis Milieu | 60 %, 30 % | 86 %, 54 % | 93 %, 65 % |
-| Il tire à la raspaille si le passage est libre, Pointeur, Milieu puis Tireur | 100, 70, 30 % | 100, 70, 30 % | 100, 70, 30 % |
+| Il tire à la raspaille si le passage est libre, Pointeur, Milieu puis Tireur | 30, 20, 10 % | 15, 10, 5 % | Jamais |
 | Il confond Pointer et Portée, ou ne voit pas ce qui bloque une raspaille | 30 % | 15 % | 6 % |
 
 L'écart de jauge est une part de la demi-jauge. L'écart du point visé vaut à 8 m et suit l'[effet de la distance](#plus-cest-proche-plus-cest-simple) : un ordi aussi est plus précis de près.
@@ -766,5 +785,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Un ami invité apparaît sous son pseudo dans le salon, et le pseudo devient le nom en jeu (#168). |
 | 2026-12-24 | En ligne, huit réactions en emoji à envoyer aux autres joueurs, au plus une toutes les 3 s, que chacun peut couper (#100). |
 | 2026-12-24 | Une bonne force corrige jusqu'à 25 % d'une ligne ratée, et un tir un peu court rebondit plus bas et touche plus souvent. Au-delà de 8 m, l'erreur grandit plus vite : 9 m reste difficile (#174). |
+| 2026-12-24 | La raspaille devient un pari : aiguille plus lente (1,3 s), mais le gravier la dévie, les cailloux la font sauter et elle emporte souvent ses propres boules. Le tir au fer redevient le meilleur choix dans la plupart des cas, et les ordis ne la jouent presque plus (#183). |
 | 2026-12-24 | La vue cadre toujours du rond au cochonnet quand on joue une boule, avec une loupe sur les boules, sur ordinateur et téléphone (#184). |
 | 2026-12-24 | « Mon profil » rassemble pseudo, niveau, stats, boules, rond et compte. Créer ou rejoindre une partie ne les demande plus (#182). |

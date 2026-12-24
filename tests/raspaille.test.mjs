@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { automatic, bot, lobby, pathBlocked, perform, start } from "../lib/game.mjs";
+import { stonesOf } from "../lib/ground.mjs";
 import { startTir } from "../lib/tir.mjs";
-import { dist, shotWindow, simulate, sweetSpot, trajectory, tuning } from "../lib/physics.mjs";
+import { dist, shotWindow, simulate, sweepOf, sweetSpot, trajectory, tuning } from "../lib/physics.mjs";
 
 const fer = 2,
   raspe = 3,
@@ -27,12 +28,13 @@ function game(balls) {
 }
 const jack = { id: 0, k: 3, player: 0, x: 0.3, z: 8.1 };
 
-test("Raspaille : la force est plus facile à doser qu’au fer, la ligne plus dure", () => {
+test("Raspaille : l’aiguille est plus lente qu’au fer, le vert de la ligne plus étroit", () => {
   const width = ([lo, hi]) => hi - lo;
+  assert.ok(sweepOf(raspe) > 1.3 * sweepOf(fer));
   for (const k of [0, 1, 2]) for (const len of [6.25, 8, 10]) {
     const a = shotWindow(k, len, fer),
       b = shotWindow(k, len, raspe);
-    assert.ok(width(b.force) > 1.5 * width(a.force));
+    assert.ok(width(b.force) > width(a.force));
     assert.ok(width(b.line) < width(a.line));
     // The green stays inside the gauge, and its best spot inside the green.
     assert.ok(b.force[0] >= -1 && b.force[1] <= 1);
@@ -44,8 +46,8 @@ test("Raspaille : la force est plus facile à doser qu’au fer, la ligne plus d
 test("Raspaille : une boule devant l’arrête, le tir au fer passe par-dessus", () => {
   const before = [foe, { ...foe, id: 2, player: 0, x: 0.03, z: 7.4 }];
   for (const k of [0, 1, 2]) {
-    assert.ok(driven(shoot(raspe, k)));
-    assert.ok(!driven(shoot(raspe, k, { before })));
+    assert.ok(driven(shoot(raspe, k, { strict: true })));
+    assert.ok(!driven(shoot(raspe, k, { before, strict: true })));
     assert.ok(driven(shoot(fer, k, { before })));
   }
 });
@@ -114,9 +116,59 @@ test("L’ordi ne tire à la raspaille que si le passage est libre", () => {
     shut = game([jack, foe, { ...foe, id: 2, player: 0, x: 0.05, z: 7 }]);
   assert.ok(!pathBlocked(open, foe));
   assert.ok(pathBlocked(shut, foe));
-  const { roll, misread } = tuning.bots.club,
-    draw = (roll[2] + misread) / 2; // sees what is in the way, and likes to roll
-  assert.equal(automatic(open, () => draw).style, raspe);
-  assert.equal(automatic(shut, () => draw).style, fer);
-  assert.equal(automatic(open, () => 0.99).style, fer);
+  // Draws in turn: only for a blocked way, whether the computer sees it, then whether it likes to roll.
+  const draws = (...list) => () => list.shift() ?? 0.5;
+  assert.equal(automatic(open, draws(0)).style, raspe);
+  assert.equal(automatic(open, draws(0.99)).style, fer);
+  assert.equal(automatic(shut, draws(0.99, 0)).style, fer);
+  // The better it plays, the less it gambles.
+  const { apero, club, national } = tuning.bots;
+  for (const k of [0, 1, 2]) assert.ok(apero.roll[k] > club.roll[k] && club.roll[k] > national.roll[k]);
+});
+
+// Share of the grounds on which a perfect gesture drives the foe away.
+const soils = Array.from({ length: 200 }, (_, i) => ({ seed: 1 + i * 7919, side: 1 }));
+const share = (test) => soils.filter(test).length / soils.length;
+
+test("Raspaille : ça passe ou ça casse, même avec un geste parfait. Au fer, ça passe", () => {
+  for (const k of [0, 1, 2]) {
+    const lucky = share((soil) => driven(shoot(raspe, k, { soil })));
+    assert.ok(lucky > 0.3 && lucky < 0.6, `${lucky}`);
+    assert.equal(share((soil) => driven(shoot(fer, k, { soil }))), 1);
+  }
+});
+
+test("Raspaille : sa propre boule sur le passage est souvent emportée", () => {
+  const mine = { ...foe, id: 2, player: 0, x: 0, z: 7.5 };
+  const lost = (style) =>
+    share((soil) => {
+      const p = shoot(style, 1, { soil, before: [foe, mine] }).end.find((p) => p.id === mine.id);
+      return !p || dist(p, mine) > 0.2;
+    });
+  assert.ok(lost(raspe) > 0.35);
+  assert.equal(lost(fer), 0);
+});
+
+test("Raspaille : même geste et même sol, même résultat", () => {
+  for (const soil of soils.slice(0, 20))
+    assert.deepEqual(shoot(raspe, 1, { soil }).end, shoot(raspe, 1, { soil }).end);
+});
+
+test("Raspaille : un caillou sur la ligne la fait sauter, et il se voit", () => {
+  const origin = { x: 0, z: 1.05 };
+  // Height the boule reaches once it rolls, before the spot aimed at.
+  const highest = (soil) =>
+    Math.max(
+      ...simulate({ k: 1, actor: 0, id: 9, before: [], origin, soil, aim: { x: 0, z, style: raspe, line: 0, error: 0 } }, true)
+        .frames.map((list) => list.find((p) => p.id === 9))
+        .filter((p) => p && p.z > 3.6 && p.z < z)
+        .map((p) => p.y),
+    );
+  const near = (soil, margin) =>
+    stonesOf(soil, origin, tuning.ground).some((s) => s.z > 2.5 && s.z < z && Math.abs(s.x) < margin);
+  const rough = soils.filter((soil) => stonesOf(soil, origin, tuning.ground).some((s) => s.z > 3.7 && s.z < 4.5 && Math.abs(s.x) < 0.004)),
+    clean = soils.filter((soil) => !near(soil, 0.12));
+  assert.ok(rough.length && clean.length);
+  for (const soil of rough) assert.ok(highest(soil) > 0.05);
+  for (const soil of clean) assert.ok(highest(soil) < 0.038);
 });

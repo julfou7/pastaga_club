@@ -63,6 +63,7 @@ import {
   kits,
   types,
   isShot,
+  sweepOf,
 } from "../lib/physics.mjs";
 import { faults, headTo, placing, runAt, spotAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt } from "../lib/gauge.mjs";
@@ -526,7 +527,7 @@ export default function Board({
       step,
       line,
       start: performance.now(),
-      sweep: tuning[step === "jack" ? "jack" : shooting ? "shot" : "point"].sweep,
+      sweep: step === "jack" ? tuning.jack.sweep : sweepOf(aiming.style),
     };
     setCharging(step);
   }
