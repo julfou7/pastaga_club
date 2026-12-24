@@ -73,6 +73,7 @@ yarn-error.log*
 !**/.impeccable/critique/ignore.md
 
 # Blender: intermediate files
-art/candou/tex/
-art/candou/out/
+art/*/tex/
+art/*/out/
+art/*/out-night/
 __pycache__/
