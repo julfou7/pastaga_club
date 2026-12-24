@@ -44,10 +44,10 @@ L’offre gratuite de Cloudflare accepte 100 000 requêtes par jour, et le jeu n
 
 ### Connexion Google, une seule fois
 
-Tant que `clientId` est vide dans [`lib/google.mjs`](lib/google.mjs), le jeu cache la connexion.
+C’est fait depuis le 24 décembre 2026 : le projet Google s’appelle `Pastaga Club` et son ID client est dans [`lib/google.mjs`](lib/google.mjs). Ces étapes servent à le refaire. Si `clientId` est vide, le jeu cache la connexion.
 
 1. Dans la [console Google Cloud](https://console.cloud.google.com/auth/overview), crée un projet `Pastaga Club`, puis configure **Google Auth Platform** : public **Externe**, page d’accueil `https://pastaga-club.julianfouillade.workers.dev`, règles de confidentialité à la même adresse suivie de `/confidentialite`. N’ajoute ni logo ni champ d’application (scope).
-2. Dans **Clients**, crée un client **Application Web**. URI de redirection autorisés, avec la barre finale : `https://pastaga-club.julianfouillade.workers.dev/` et `http://localhost:5173/`.
+2. Dans **Clients**, crée un client **Application Web**. URI de redirection autorisé, avec la barre finale : `https://pastaga-club.julianfouillade.workers.dev/`. Pour essayer la connexion en local, ajoute aussi `http://localhost:5173/` : il n’est pas enregistré aujourd’hui.
 3. Dans **Audience**, publie l’application. En mode test, seuls les comptes invités peuvent se connecter.
 4. Copie l’**ID client** (`….apps.googleusercontent.com`) dans `clientId`. Il est public. Le jeu ne se sert pas du code secret : ne le copie nulle part.
 
