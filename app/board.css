@@ -1591,9 +1591,15 @@
   .reacting {
     top: calc(44% - 93px);
   }
+  /* Under a tip, on the left of the ground. */
   .bursts {
-    left: 235px;
-    top: 58px;
+    left: max(9px, env(safe-area-inset-left));
+    top: 212px;
+    justify-items: start;
+  }
+  .bursts .line {
+    max-width: 215px;
+    font-size: 0.88rem;
   }
   /* The keyboard leaves little: the field comes first. */
   .reacting .talk {
