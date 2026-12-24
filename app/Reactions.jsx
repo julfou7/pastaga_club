@@ -99,11 +99,12 @@ export function Talk({ players, chat, busy, react, say, sent, locked, more, hint
   useEffect(() => {
     if (lines.current) lines.current.scrollTop = lines.current.scrollHeight;
   }, [last]);
-  function send() {
-    if (waiting || !cleanLine(text) || !say(text)) return;
-    setText("");
-    // The keyboard goes back to the game.
+  function send(line = text) {
+    if (cleanLine(line) && (waiting || !say(line))) return;
+    // The keyboard goes back to the game, also when there is nothing to send. It leaves first: a phone
+    // may still write the word it was suggesting.
     form.current.elements.line.blur();
+    setText("");
     sent?.();
   }
   return (
@@ -170,9 +171,11 @@ export function Talk({ players, chat, busy, react, say, sent, locked, more, hint
             send();
           }}
           onChange={(e) => {
-            // Some keyboards of phones only tell that a new line was typed.
-            if (e.nativeEvent.inputType === "insertLineBreak") send();
-            else setText(e.target.value.replace(/\s*\n\s*/g, " "));
+            const line = e.target.value.replace(/\s*\n\s*/g, " "),
+              { inputType } = e.nativeEvent;
+            setText(line);
+            // Some keyboards of phones only tell that a new line was typed, in one way or another.
+            if (line !== e.target.value && !/Paste|Drop/.test(inputType)) send(line);
           }}
         />
         <button type="submit" aria-label="Envoyer" disabled={waiting || !cleanLine(text)}>
@@ -185,6 +188,7 @@ export function Talk({ players, chat, busy, react, say, sent, locked, more, hint
 // Elsewhere, only the field stays in sight, always ready: at the very bottom of the screen, or at
 // the top of a phone held sideways. The latest lines open over it and the reactions under it, so that
 // whatever a phone adds above its keyboard covers the reactions, never what is being written.
+const keyboardMin = 120; // Less than that is a bar of the browser, not a keyboard.
 export function TalkBar({ me, chat, busy, ...rest }) {
   const [open, setOpen] = useState(false),
     box = useRef(),
@@ -208,14 +212,30 @@ export function TalkBar({ me, chat, busy, ...rest }) {
       e.stopPropagation();
       close();
     };
-    // The keyboard of a phone covers the bottom of the page: the field goes above it.
+    // The keyboard of a phone covers the bottom of the page: the chat goes above it. Android may
+    // announce a keyboard shorter than it is, without its bar of tools: `spare` makes up for it.
     const view = window.visualViewport,
-      lift = () =>
-        box.current?.style.setProperty(
-          "--lift",
-          Math.max(0, Math.round(innerHeight - view.height * view.scale - view.offsetTop)) + "px",
-        );
+      spare = /Android/.test(navigator.userAgent) ? 72 : 0;
+    let full = innerHeight,
+      width = innerWidth,
+      typing = false;
+    const lift = () => {
+      full = innerWidth === width ? Math.max(full, innerHeight) : innerHeight;
+      width = innerWidth;
+      const height = view.height * view.scale,
+        up = full - height > keyboardMin;
+      // The back button of a phone first puts the keyboard away: the chat leaves with it.
+      if (typing && !up) return close();
+      typing = up;
+      box.current?.style.setProperty(
+        "--lift",
+        Math.max(0, Math.round(innerHeight - height - view.offsetTop)) + (up ? spare : 0) + "px",
+      );
+    };
     lift();
+    // Without a keyboard, the back button closes the chat instead of leaving the game.
+    const back = window.CloseWatcher && new window.CloseWatcher();
+    if (back) back.onclose = close;
     document.addEventListener("keydown", key, true);
     view.addEventListener("resize", lift);
     view.addEventListener("scroll", lift);
@@ -223,6 +243,7 @@ export function TalkBar({ me, chat, busy, ...rest }) {
       document.removeEventListener("keydown", key, true);
       view.removeEventListener("resize", lift);
       view.removeEventListener("scroll", lift);
+      back?.destroy();
       box.current?.style.removeProperty("--lift");
       // An iPhone leaves the page where the keyboard pushed it.
       scrollTo(0, 0);
