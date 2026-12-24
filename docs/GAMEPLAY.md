@@ -173,7 +173,7 @@ Une épreuve à jouer seul, depuis l'accueil, d'après le [règlement FIPJP 2025
 - **Impact valable** : si la boule tirée touche le sol avant la cible, l'impact doit être dans le cercle, sans toucher la ligne (marge de 3 cm), et derrière l'obstacle de devant. Sinon, 0.
 - **Atelier 3** : si la cible et un obstacle sortent tous les deux, 0.
 - Une boule est sortie du cercle quand son point d'appui passe la ligne, comme pour les limites du terrain.
-- **Le vert** montre ce qui rapporte au moins 1 point sur cet atelier, en visant la cible. Entre deux boules, il est donc très étroit.
+- **Le vert** montre ce qui rapporte au moins 1 point sur cet atelier, en visant la cible. Viser la cible sur le côté le rétrécit, comme en partie. Entre deux boules, il est donc très étroit.
 - Les points et leur raison s'affichent après chaque tir, puis le tir suivant arrive seul au bout de 3,4 s, ou tout de suite avec le bouton ou la barre d'espace. Toucher le nom de l'atelier ouvre la feuille de marque.
 - Le **record** est gardé sur l'appareil, et suit le joueur s'il a connecté son compte Google. Une série quittée en route ne compte pas.
 - La cible a un anneau jaune, la boule tirée un anneau bleu, les obstacles aucun.
@@ -323,6 +323,25 @@ Points repris à 8 m sur un adversaire à 15 cm du but, avec la meilleure visée
 - L'aiguille est plus rapide qu'au point : 0,9 s par traversée.
 - L'effet d'un écart de ligne ou de force dépend du [rôle](#à-chacun-son-geste). La force n'a pas d'effet sur la ligne.
 - **Le vert est honnête** : il montre la marge réelle qui déplace de plus de 20 cm une boule isolée, calculée avec la physique du jeu. La marge de ligne rétrécit avec la distance.
+- **Prendre une boule sur le côté est plus dur que plein fer.** Touchée à droite, elle part à gauche : c'est le moyen de s'ouvrir un passage. Plus la touche est fine, plus le vert de la ligne est étroit. Il montre la marge qui chasse encore la boule, la même des deux côtés de la ligne visée. Plein fer, rien ne change.
+  - Près de la distance, un dessin et un mot disent comment la boule sera prise. Le mot dépend du décalage entre la ligne visée et le centre de la boule, en part de la somme des deux rayons (7,45 cm entre une boule du Milieu et une du Tireur) :
+    - **Plein fer** : moins de 20 %.
+    - **Sur le côté** : de 20 à 60 %.
+    - **Tout fin** : 60 % et plus, tant qu'un geste parfait chasse la boule de plus de 20 cm.
+    - **Trop fin** : elle serait touchée sans être chassée. La ligne n'a plus de vert.
+    - **À côté** : 100 % et plus, rien n'est touché. La ligne n'a plus de vert.
+  - La boule considérée est la plus proche du point visé, à moins de 30 cm, de n'importe quelle équipe. Sans boule aussi près, le mot disparaît et le vert est celui d'un tir plein fer. Au tir de précision, seule la cible compte, jamais un obstacle.
+  - La difficulté vient seulement de la géométrie du choc. L'aiguille n'accélère pas et aucune erreur n'est ajoutée : sortir du vert du côté plein chasse encore la boule, mais dans une autre direction. Les ordis visent toujours plein fer.
+  - La boule touchée part sur la ligne qui joint les deux centres. Pour un décalage `d` entre centres et des rayons `r1` et `r2`, l'angle de départ suit `sin(angle) = d / (r1 + r2)`. Il change donc de plus en plus vite quand la touche s'affine. Au billard, une boule prise à 60° demande [environ deux fois plus de précision](https://billiards.colostate.edu/technical_proofs/TP_3-4.pdf) que de face.
+
+| Tireur, à 8 m | Plein fer | 2 cm de côté | 4 cm | 6 cm | 7 cm |
+| --- | --- | --- | --- | --- | --- |
+| Angle de départ, geste parfait | 0° | 22° | 39° | 68° | Pas chassée |
+| Part de la jauge de ligne en vert | 11 % | 8 % | 5 % | 1,5 % | 0 % |
+| Boule chassée, avec 35 ms d'erreur | 70 % | 69 % | 58 % | 45 % | 35 % |
+
+Au fer, même joueur simulé que plus haut, 600 tirs par case. À la [raspaille](#raspaille), le vert rétrécit de la même façon : 9 % de la jauge plein fer, 4 % à 4 cm, 1,5 % à 6 cm, avec 75, 68 et 57 % de boules chassées sur un sol plat. « Chassée » compte aussi les boules parties dans une autre direction que prévu. À confirmer en jouant.
+
 - **Rater coûte cher** : une boule trop courte saute par-dessus la cible au lieu de glisser dedans, et un trou sort du terrain dans plus de neuf cas sur dix. Un tir court peut encore toucher au rebond.
 - **L'impact porte** : plein fer, la boule tirée sort du terrain ou recule de plus de 5 m. Tous tirs réussis confondus, à 7, 8 et 9 m, elle recule de plus de 3 m ou sort 7 fois sur 10. Une boule touchée de haut ou de biais recule moins. La tireuse est freinée par son effet rétro.
 - Une boule sortie se voit rouler jusqu'aux bordures, puis disparaît. Elle ne touche plus rien.
@@ -583,6 +602,7 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 | Aspect des boules | `metals`, `plastics` et `skin` dans `lib/boules.js`, logos dans `lib/obtus.mjs` |
 | Niveaux, expérience, séries de boules | `lib/collection.mjs`, écrans dans `app/Collection.jsx` |
 | Position de l'aiguille retenue pour un geste | `lib/gauge.mjs` |
+| Tir sur le côté : prise de la boule et marge de ligne | `contactOf`, `lineMargin` et `shotWindow` dans `lib/physics.mjs`, mots dans `contactName` (`app/Board.jsx`) |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
 | Temps de tour, salons, délais d'absence (`awayAfter`, `awayTurn`, `restCheck`) | `lib/service.mjs` |
 | État affiché de chaque joueur en ligne | `app/Presence.jsx`, liste `Attendance` dans `app/Board.jsx` |
@@ -656,3 +676,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Sept ronds de lancer OBTUS au choix, montrés au début de chaque mène. Aucun effet sur les lancers (#160). |
 | 2026-12-24 | Le rond reste à l'image pendant le lancer du cochonnet, puis la caméra cadre plus bas : moins de terrain vide en haut. Guide de même longueur qu'avant (#166). |
 | 2026-12-24 | En ligne, chacun voit qui est en ligne, déconnecté ou un ordi, dans le salon et pendant toute la partie (#132). |
+| 2026-12-24 | Au tir, le vert de la ligne rétrécit quand on prend une boule sur le côté, et le jeu montre comment elle sera touchée (#87). |
