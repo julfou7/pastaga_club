@@ -102,15 +102,24 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Rien ne 
 
 Le [commentateur](GAMEPLAY.md#commentateur) utilise des prises courtes du jeu. Les transcriptions de compétitions ont guidé le choix des interventions. L'ambiance suit les demandes de Julian (#25) : de vrais enregistrements, homogènes, et un carreau satisfaisant.
 
+Le commentateur et les boules passent avant tout (Julian, 24 décembre 2026). Le fond reste derrière, avec de vrais silences.
+
 | Moment | Son |
 | --- | --- |
-| Au repos | Murmure de la foule, en boucle de 72 s |
-| Un joueur dose ou lance | La foule se tait presque : le règlement demande le silence pendant un lancer |
-| Beau coup (carreau, palet, biberon, bec…) | Clameur et applaudissements |
-| Boule qui prend le point | Quelques applaudissements |
-| Coup manqué (trou, nari, boule nulle…) | « Oh » de la foule |
-| Carreau | Un claquement à part, au moment du ralenti, pendant que la foule se tait ([détail](GAMEPLAY.md#bruits-et-aspect-des-boules)) |
-| Fin de mène, victoire | Applaudissements, puis ovation. La voix laisse passer le début de la réaction avant d’annoncer le résultat. |
+| Au repos | Un passage de partie de pétanque de 17 ou 18 s, à 0,2 du volume de la prise, puis 9 à 24 s de silence. Huit passages, tous entendus une fois avant qu'un seul revienne |
+| Un joueur dose ou lance | Le fond descend à 0,05 : le règlement demande le silence pendant un lancer |
+| Une boule touche le sol ou une autre boule | Le fond descend à 30 % pendant 0,6 s |
+| Le commentateur parle | Le fond et le public descendent à 35 % |
+| Boule qui prend le point | Rien tant que l'enjeu est sous 0,2, puis des applaudissements de plus en plus forts |
+| Beau coup (carreau, palet, biberon, bec…) | Quelques mains à 0-0. Au-dessus de 0,4 d'enjeu les bravos s'ajoutent, au-dessus de 0,75 ils durent |
+| Coup manqué (trou, nari, boule nulle…) | Silence, seuls les gestes répondent |
+| Carreau | Un claquement à part, au moment du ralenti ([détail](GAMEPLAY.md#bruits-et-aspect-des-boules)) |
+| Fin de mène | Applaudissements selon l'enjeu |
+| Victoire | Ovation |
+
+**L'enjeu** va de 0 à 1 (`stakes`, dans `lib/stakes.mjs`). Il suit le score de l'équipe en tête, et compte environ deux fois plus quand les deux équipes sont à égalité : 0 à 0-0, 0,5 à 6-6 en 13, 0,45 à 12-3, 1 à 12-12. Le tir de précision et le défi du jour restent à 0,3. Les gestes le suivent aussi : à 0-0 environ une personne sur huit réagit, tout le public à partir de 0,88.
+
+Dans le menu, **Couper le public et l'ambiance** les coupe pour la partie en cours, sans toucher aux boules ni au commentateur. Une fin de mène et une victoire prennent alors les petits airs du Vieux-Port.
 
 La réaction à chaque coup est dans `moodFor` (`lib/calls.mjs`).
 
@@ -118,9 +127,10 @@ La foule vient du Sud, parce que Julian veut une ambiance marseillaise (23 déce
 
 | Son | Prises |
 | --- | --- |
-| Murmure (`petanque-fond`) | Une partie de pétanque en France avec les joueurs qui discutent, par Félix Blume, fournie par Julian le 23 décembre 2026 à la place du marché. Elle vient de [ZapSplat](https://www.zapsplat.com/license-agreement), compte gratuit : le crédit en bas des règles du jeu est obligatoire, et le fichier ne doit pas être redistribué seul. Tout bas, les [cigales du soir à La Panouse](https://archive.org/details/aporee_73001_85226), à Marseille, par JF Cavro |
-| Clameur (`sud-ole`), déception (`sud-aie`) | [Abords du stade Vélodrome](https://archive.org/details/aporee_56066_64101) pendant la demi-finale France-Allemagne de l'Euro 2016, par JF Cavro |
-| Applaudissements (`sud-clap`, `sud-bravo`) | [Fin de spectacle à Sauve](https://archive.org/details/aporee_69882_81370), dans le Gard |
+| Fond (`fond-1` à `fond-4`) | Une partie de pétanque en France avec les joueurs qui discutent, par Félix Blume, fournie par Julian le 23 décembre 2026. Elle vient de [ZapSplat](https://www.zapsplat.com/license-agreement), compte gratuit : le crédit en bas des règles du jeu est obligatoire, et le fichier ne doit pas être redistribué seul |
+| Fond (`fond-5`, `fond-6`) | [La partie de boules, fin de journée](https://archive.org/details/aporee_62550_71976), au Puech dans les Cévennes, par JF Cavro |
+| Fond (`fond-7`, `fond-8`) | [Partie de pétanque à Leucate](https://archive.org/details/aporee_72925_85142) |
+| Applaudissements (`clap-1` à `clap-3`), bravos (`bravo-1`, `bravo-2`) | [Fin de spectacle à Sauve](https://archive.org/details/aporee_69882_81370), dans le Gard |
 
 Elles ont été coupées, mises à niveau et débarrassées des graves. Toute nouvelle prise doit venir du Sud, avec une licence vérifiée, et Julian l'écoute avant sa mise en ligne.
 

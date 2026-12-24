@@ -56,7 +56,7 @@ import {
 } from "../lib/game.mjs";
 import { kits } from "../lib/physics.mjs";
 import { levels as ranks, series, seriesFor } from "../lib/collection.mjs";
-import { audioOn, fx } from "../lib/sound.mjs";
+import { ambience, audioOn, fx } from "../lib/sound.mjs";
 import { freshSession, isInstalled } from "../lib/install.mjs";
 import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
@@ -401,6 +401,19 @@ function getSession() {
     return null;
   }
 }
+// Kept with the game, so that a reload does not bring the sounds back.
+function getMutes() {
+  try {
+    return JSON.parse(store().getItem("pastaga-mutes"));
+  } catch {
+    return null;
+  }
+}
+function putMutes(value) {
+  try {
+    store().setItem("pastaga-mutes", JSON.stringify(value));
+  } catch {}
+}
 // Seats survive a closed tab, so that the invitation link gives the place back.
 const seatLife = 8 * 3600000;
 const seats = () =>
@@ -424,7 +437,8 @@ function changeURL(c) {
 export default function Club() {
   const [dialog, setDialog] = useState(null),
     [sound, setSound] = useState(true),
-    [comments, setComments] = useState(true),
+    // What the player has turned off in one game, the crowd or the commentator. The next game starts with both.
+    [mutes, setMutes] = useState(null),
     [tips, setTips] = useState(true),
     [chat, setChat] = useState(true),
     [full, setFull] = useState(false),
@@ -458,6 +472,9 @@ export default function Club() {
     me = room?.me,
     local = room?.local,
     host = local || me === g?.host;
+  const off = live && mutes?.game === g.id ? mutes : null,
+    comments = !off?.comments,
+    crowd = !off?.crowd;
   const update = useUpdate(g?.phase);
   // Connection of an online game, and the chat that goes through it.
   const line = useRef(null),
@@ -534,7 +551,7 @@ export default function Club() {
     setCanExpand(!!document.fullscreenEnabled && !isInstalled(window));
     collection.load();
     setSound(prefs("audio", true));
-    setComments(prefs("comments", true));
+    setMutes(getMutes());
     setTips(prefs("tips", true));
     setChat(prefs("reactions", true));
     setUser(prefs("user", { name: "", kit: 0 }));
@@ -611,9 +628,12 @@ export default function Club() {
     save("audio", !sound);
     setSound(!sound);
   }
-  function toggleComments() {
-    save("comments", !comments);
-    setComments(!comments);
+  useEffect(() => ambience(crowd), [crowd]);
+  // `what`: "crowd" or "comments".
+  function toggleMute(what) {
+    const next = { ...off, game: g.id, [what]: !off?.[what] };
+    putMutes(next);
+    setMutes(next);
   }
   function toggleTips() {
     save("tips", !tips);
@@ -1245,7 +1265,9 @@ export default function Club() {
           sound={sound}
           toggle={toggle}
           comments={comments}
-          toggleComments={toggleComments}
+          toggleComments={() => toggleMute("comments")}
+          crowd={crowd}
+          toggleCrowd={() => toggleMute("crowd")}
           full={full}
           expand={canExpand ? expand : null}
           blocked={!!dialog}
