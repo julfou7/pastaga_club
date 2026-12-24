@@ -16,6 +16,7 @@ import {
 } from "../lib/collection.mjs";
 import { logo, oldLogo } from "../lib/obtus.mjs";
 
+const figure = (n) => n.toLocaleString("fr-FR");
 const read = (key) => {
   try {
     return JSON.parse(localStorage.getItem("pc-" + key));
@@ -208,8 +209,8 @@ export function Collection({ collection, name, apply, later }) {
         <Bar share={share} />
         <small>
           {next
-            ? `${total} points d’expérience, encore ${next.from - total} pour devenir ${next.name}`
-            : `${total} points d’expérience. Plus haut, il n’y a que la Bonne Mère.`}
+            ? `${figure(total)} points d’expérience, encore ${figure(next.from - total)} pour devenir ${next.name}`
+            : `${figure(total)} points d’expérience. Plus haut, il n’y a que la Bonne Mère.`}
         </small>
       </div>
       <div className="stand">
@@ -275,7 +276,7 @@ export function Collection({ collection, name, apply, later }) {
           {levels.map((l) => (
             <li key={l.n} className={l.n === level.n ? "here" : ""}>
               <span>{l.name}</span>
-              <small>{l.from}</small>
+              <small>{figure(l.from)}</small>
             </li>
           ))}
         </ol>
