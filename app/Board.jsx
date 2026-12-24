@@ -518,6 +518,7 @@ export default function Board({
   }
   function releaseGate() {
     charge.current = null;
+    if (drag.current?.pull) drag.current = null;
     court.current?.swing(0);
     court.current?.run(null);
     setCharging("");
@@ -694,6 +695,14 @@ export default function Board({
     frame();
     return () => cancelAnimationFrame(rid);
   }, [charging]);
+  // The jack leaves the way it was pulled back, as last seen on screen.
+  function letGo() {
+    const { shot } = drag.current;
+    releaseGate();
+    if (!shot || !may) return;
+    setAim(shot.aim);
+    send({ action: "throw", aim: { ...spotAt(shot.aim, shot.run), style: aiming.style, error: 0 } });
+  }
   // `time`: when the player made the gesture, which a busy device handles later.
   function shoot(time) {
     if (!may) return;
@@ -742,11 +751,23 @@ export default function Board({
   }
   function down(e) {
     if (!may || charging) return;
+    if (launching && (e.button !== 0 || !e.isPrimary)) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { x: e.clientX, y: e.clientY, a: aiming, moved: false };
+    if (!launching) return;
+    Object.assign(drag.current, { pull: true, id: e.pointerId, shot: null });
+    setZoom(false);
+    setCharging("rest");
+    court.current.pull(0, 0);
   }
   function move(e) {
     const start = drag.current;
+    if (start?.pull) {
+      if (e.pointerId !== start.id || !may) return;
+      start.shot = court.current.pull(e.clientX - start.x, e.clientY - start.y);
+      setCharging(start.shot ? "pull" : "rest");
+      return;
+    }
     if (!start || !may || charging) return;
     let dx = e.clientX - start.x,
       dy = e.clientY - start.y;
@@ -763,6 +784,10 @@ export default function Board({
   }
   function up(e) {
     if (!drag.current) return;
+    if (drag.current.pull) {
+      if (e.pointerId === drag.current.id) letGo();
+      return;
+    }
     if (!drag.current.moved && may && !charging) {
       const pick = court.current.pick(e.clientX, e.clientY);
       if (pick) {
@@ -803,7 +828,7 @@ export default function Board({
       if (!may || document.activeElement?.tagName === "INPUT") return;
       if (e.code === "Space") {
         e.preventDefault();
-        if (!e.repeat) press(e.timeStamp);
+        if (!e.repeat && !drag.current?.pull) press(e.timeStamp);
         return;
       }
       if (charging) return;
@@ -839,8 +864,8 @@ export default function Board({
       ref={meter}
       disabled={!may}
       aria-label={
-        stage === "jack" && !charging
-          ? placing(g) ? "Poser le cochonnet" : "Lancer le cochonnet"
+        stage === "jack"
+          ? "Poser le cochonnet"
           : charging
             ? "Relâcher"
             : "Lancer"
@@ -861,7 +886,7 @@ export default function Board({
       {busy
         ? "Envoi…"
         : stage === "jack"
-          ? charging ? "Lâche !" : placing(g) ? "Poser le cochonnet" : "Maintiens et lâche"
+          ? "Poser le cochonnet"
           : charging
             ? lining
               ? "Cale !"
@@ -889,11 +914,14 @@ export default function Board({
       <canvas
         className={"hud " + (may ? "drag" : "")}
         ref={hud}
-        aria-label="Boulodrome en 3D. Glisse pour viser, touche Z pour zoomer et espace pour lancer."
+        aria-label="Boulodrome en 3D. Glisse pour viser, touche Z pour zoomer et espace pour lancer. Pour le cochonnet, tire en arrière et lâche."
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
-        onPointerCancel={() => (drag.current = null)}
+        onPointerCancel={() => {
+          if (drag.current?.pull) releaseGate();
+          drag.current = null;
+        }}
       />
       <div className="matchbar">
         <img className="mini" src="/logo.webp" alt="Pastaga Club" />
@@ -1078,7 +1106,7 @@ export default function Board({
         </div>
       )}
       <div className="shoutzone" aria-live="polite">
-        {shout && !stopped && (
+        {shout && !stopped && !(launching && charging) && (
           <div key={shout.id} className={"shout t" + shout.team}>
             <b>{shout.text[0]}</b>
             <span>{shout.text[1]}</span>
@@ -1088,10 +1116,10 @@ export default function Board({
       {canPlay && !kept && (
         <div className={"controls t" + (turn % 2) + " " + (stage === "jack" ? "jack" : "")}>
           <div className="aimer">
-            {hint && !charging && (
+            {hint && !charging && !launching && (
               <span className="tips">
                 <Hand size={17} />
-                {launching ? "Glisse pour la direction" : "Glisse pour viser"}
+                Glisse pour viser
               </span>
             )}
             {launching && !charging && (
@@ -1132,7 +1160,20 @@ export default function Board({
               ))}
             </div>
           )}
-          {stage === "jack" ? (
+          {launching ? (
+            // Only a reminder: the gesture starts anywhere, even here.
+            charging !== "pull" && (
+              <p className="pullback">
+                {busy
+                  ? "Envoi…"
+                  : charging === "rest"
+                    ? "Tire vers toi, ou lâche pour annuler"
+                    : charging
+                      ? "Lâche !"
+                      : <><Hand size={22} />Tire en arrière et lâche</>}
+              </p>
+            )
+          ) : stage === "jack" ? (
             control
           ) : (
             <div className={"console" + (tir ? " single" : "")}>
