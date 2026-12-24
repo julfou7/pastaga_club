@@ -1,9 +1,11 @@
-"""Makes one person for the game: python fabrique.py out rene josette...
+"""Makes one person for the game: python fabrique.py out rene josette... rene@marseille: the same person in the clothes of Marseille.
 Few triangles, one picture with the colours, the soft shade of the folds and what is cut out, and the attitude."""
 import json, time
 from personne import *
-import objets, pose
-from gens import GENS
+import maillot, objets, pose
+from gens import recipe
+
+os.environ["MAILLOT"] = maillot.make()
 
 SIZE = 1024
 # Triangles kept near the camera, and share of the picture for one square centimetre.
@@ -237,7 +239,7 @@ def mesh_of(ob):
 
 
 def make(name, out):
-    t0, p = time.time(), {**GENS[name], "nom": name}
+    t0, p = time.time(), {**recipe(name), "nom": name.split("@")[0]}
     sc = reset()
     sc.render.engine = "CYCLES"
     sc.cycles.use_denoising = False
