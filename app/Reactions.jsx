@@ -115,7 +115,7 @@ export function Talk({ players, chat, busy, react, say, sent, locked, more, hint
           ))}
         </ol>
       ) : (
-        <p>Dis-leur quelque chose !</p>
+        <p>Dis quelque chose !</p>
       )}
       <div className="reactions" role="group" aria-label="Choisis une réaction">
         {Object.entries(reactions).map(([id, { emoji, name, said }]) => (
