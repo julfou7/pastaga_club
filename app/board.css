@@ -1785,20 +1785,18 @@
   inset: 0;
   touch-action: none;
 }
-/* Under the field, in one row: a phone may cover it with the bar of its keyboard, up to 80 px. */
-@media (min-height: 551px), (max-aspect-ratio: 1/1) {
-  .talkbar .talk .reactions {
-    order: 1;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 0;
-  }
-  .talkbar .talk .reactions button {
-    height: 56px;
-  }
-  .talkbar .talk .reactions small {
-    white-space: normal;
-    text-align: center;
-  }
+/* Under the field, in one row: whatever a phone adds over its keyboard covers them first. */
+.talkbar .talk .reactions {
+  order: 1;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0;
+}
+.talkbar .talk .reactions button {
+  height: 56px;
+}
+.talkbar .talk .reactions small {
+  white-space: normal;
+  text-align: center;
 }
 .board .resultveil {
   padding-bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--foot));
@@ -1817,9 +1815,12 @@
   }
   .talkbar.open .talk {
     top: 6px;
-    width: 300px;
+    width: 340px;
   }
   .talkbar .talk form {
+    order: -2;
+  }
+  .talkbar .talk .reactions {
     order: -1;
   }
   .board.duel .leading {
