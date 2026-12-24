@@ -329,6 +329,37 @@ function ContactIcon({ side, thin }) {
 const contactName = ({ thin }, margin) =>
   thin >= 1 ? "À côté" : !margin ? "Trop fin" : thin < 0.2 ? "Plein fer" : thin < 0.6 ? "Sur le côté" : "Tout fin";
 const ease = ["À sa main", "Se débrouille", "Pas son fort"];
+// Place of the green on a gauge, and of its best spot inside the green.
+const zoneOf = ([lo, hi], best) => ({
+  left: 50 * (1 + lo) + "%",
+  width: 50 * (hi - lo) + "%",
+  "--spot": (100 * (best - lo)) / (hi - lo || 1) + "%",
+});
+// Both gauges of the last throw, with the needles where the player stopped them.
+function Stroke({ line, error, zones, ideal }) {
+  const gauges = [
+    ["Ligne", line, zones.line, 0, ["À gauche", "À droite"]],
+    ["Force", error, zones.force, ideal, ["Trop faible", "Trop fort"]],
+  ];
+  return (
+    <div className="controls">
+      <div className="console kept" role="status">
+        {gauges.map(([name, at, zone, best, [under, over]]) => (
+          <div className="power" key={name}>
+            <div className="meterlabel">
+              <span>{name}</span>
+              <b>{at < zone[0] ? under : at > zone[1] ? over : "Dans le vert"}</b>
+            </div>
+            <div className="gauge">
+              <div style={zoneOf(zone, best)} className="perfect" />
+              <div className="needle" style={{ left: 50 * (1 + at) + "%" }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 export default function Board({
   room,
   busy,
@@ -385,6 +416,7 @@ export default function Board({
     pickLine = useRef(null),
     commented = useRef(room.skip || -1);
   const [shout, setShout] = useState(null);
+  const [stroke, setStroke] = useState(null);
   const [tip, setTip] = useState(null),
     tipsSeen = useRef(new Set());
   const anim = !!g.last && played !== g.last.id,
@@ -420,12 +452,14 @@ export default function Board({
   );
   // Green zone of the gauge, narrower out of one's role. For a shot it is the real range that
   // drives the target away.
-  const [lo, hi] = zones[lining ? "line" : "force"];
-  const zone = {
-    left: 50 * (1 + lo) + "%",
-    width: 50 * (hi - lo) + "%",
-    "--spot": (100 * ((lining ? 0 : ideal) - lo)) / (hi - lo || 1) + "%",
-  };
+  const zone = zoneOf(zones[lining ? "line" : "force"], lining ? 0 : ideal);
+  // What the player just did stays on screen until the boule has stopped, so that they can correct
+  // themselves. Online, it also covers the wait for the server.
+  const kept =
+    stroke &&
+    (anim
+      ? g.last.id === stroke.id && g.last.aim.error === stroke.error
+      : busy && g.seq + 1 === stroke.id);
   // Online, a teammate can step in to make the other call.
   const stepIn =
     active &&
@@ -628,7 +662,10 @@ export default function Board({
       startGauge("force", line);
       return;
     }
-    const line = charge.current?.line;
+    const line = charge.current?.line,
+      error = pos * 2 - 1;
+    // The jack has no gauge. A throw takes the next number of the game.
+    if (charge.current) setStroke({ id: g.seq + 1, line, error, zones, ideal });
     releaseGate();
     setHint(false);
     send({
@@ -638,7 +675,7 @@ export default function Board({
         z: aiming.z,
         style: aiming.style,
         line,
-        error: pos * 2 - 1,
+        error,
       },
     });
   }
@@ -963,7 +1000,8 @@ export default function Board({
           )}
         </div>
       )}
-      {anim && (
+      {kept && <Stroke {...stroke} />}
+      {anim && !kept && (
         <div className="watch flight">
           {flying.k === 3
             ? "Envoie le bouchon !"
@@ -982,7 +1020,7 @@ export default function Board({
           </div>
         )}
       </div>
-      {canPlay && (
+      {canPlay && !kept && (
         <div className={"controls t" + (turn % 2) + " " + (stage === "jack" ? "jack" : "")}>
           <div className="aimer">
             {hint && (

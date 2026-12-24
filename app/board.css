@@ -476,6 +476,14 @@
   box-shadow: var(--shadow);
   pointer-events: auto;
 }
+/* The gauges of the last throw, side by side. */
+.board .console.kept {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 22px;
+  padding: 12px 20px 17px;
+  pointer-events: none;
+}
 .call {
   display: flex;
   gap: 4px;
