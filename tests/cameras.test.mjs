@@ -12,7 +12,9 @@ import {
   jackView,
   lensFov,
   lensView,
-  reverseView,
+  planBox,
+  planReach,
+  planView,
   shotView,
   slowExtra,
   startAt,
@@ -47,7 +49,6 @@ test("Chaque caméra garde le cochonnet à l’image, sur ordinateur et sur tél
     for (const { b, jack } of spots) {
       if (Math.abs(jack.x) > 2.2) continue;
       const views = {
-        reverse: reverseView(jack, b, narrow),
         close: closeView(jack, 1, narrow),
         shot: shotView(jack, b, narrow),
         followed: shotView(jack, b, narrow, 1),
@@ -61,7 +62,7 @@ test("Chaque caméra garde le cochonnet à l’image, sur ordinateur et sur tél
 
 test("En « Pointer », on voit le cochonnet, l’endroit où tomber et un peu de sol avant", () => {
   for (const [narrow, aspect] of [[false, 16 / 9], [true, 390 / 844]])
-    for (const { b, jack } of spots) {
+    for (const { jack } of spots) {
       if (Math.abs(jack.x) > 2.2) continue;
       const cam = playView(jack, narrow, narrow ? 844 : 810);
       assert.ok(inside(seen(cam, jack, aspect)));
@@ -74,13 +75,55 @@ test("En « Pointer », on voit le cochonnet, l’endroit où tomber et un peu d
     }
 });
 
-test("Le contrechamp montre aussi le lanceur dans le rond", () => {
-  for (const [narrow, aspect] of [[false, 16 / 9], [true, 390 / 844]])
-    for (const { b, jack } of spots) {
-      if (Math.abs(jack.x) > 2.2) continue;
-      const p = seen(reverseView(jack, b, narrow), { x: 0, y: 0.9, z: 0 }, aspect);
-      assert.ok(inside(p), `${narrow} ${JSON.stringify(jack)} ${JSON.stringify(p)}`);
+// The screens and what their banners leave free, as in lib/court.js.
+const screens = [
+  [412, 892, { left: 8, right: 404, top: 128, bottom: 752 }],
+  [892, 412, { left: 8, right: 884, top: 56, bottom: 330 }],
+  [1440, 810, { left: 8, right: 1432, top: 84, bottom: 718 }],
+  [1887, 994, { left: 8, right: 1879, top: 84, bottom: 902 }],
+];
+const inArea = (cam, p, [W, H, area]) => {
+  const at = seen(cam, p, W / H),
+    x = ((at.x + 1) / 2) * W,
+    y = ((1 - at.y) / 2) * H;
+  return x > area.left - 1 && x < area.right + 1 && y > area.top - 1 && y < area.bottom + 1;
+};
+
+test("Le plan, quand un autre joue, montre le rond et le terrain jusqu’à 10 m au lancer du cochonnet", () => {
+  for (const screen of screens)
+    for (const { b } of spots) {
+      const cam = planView(planBox(null, [], null, b), screen[2], screen[0], screen[1]);
+      for (const p of [{ x: 0, z: -0.25 }, { x: 0, z: 10 }, { x: b.left, z: 8 }, { x: b.right, z: 8 }])
+        assert.ok(inArea(cam, p, screen), JSON.stringify([screen, b, p]));
     }
+});
+
+test("Le plan garde à l’image le cochonnet, les boules proches et la boule lancée, du rond à l’arrêt", () => {
+  for (const screen of screens)
+    for (const { b, jack } of spots) {
+      const boules = [{ x: jack.x + 0.4, z: jack.z - 0.9 }, { x: jack.x - 1.6, z: jack.z + 1.2 }],
+        still = planView(planBox(jack, boules, null, b), screen[2], screen[0], screen[1]);
+      for (const p of [jack, ...boules]) assert.ok(inArea(still, p, screen));
+      let last = Infinity;
+      for (const z of [0, 2, 4, 6]) {
+        const thrown = { x: 0, z },
+          cam = planView(planBox(jack, boules, thrown, b), screen[2], screen[0], screen[1]);
+        for (const p of [jack, thrown, ...boules]) assert.ok(inArea(cam, p, screen), JSON.stringify([screen, jack, z]));
+        // It only gets closer as the boule comes.
+        assert.ok(cam.y <= last + 1e-9);
+        last = cam.y;
+      }
+    }
+});
+
+test("Une boule trop loin du cochonnet ou sortie du terrain n’éloigne pas le plan", () => {
+  const b = bounds({ x: 0, z: 1 }),
+    jack = { x: 0, z: 8 },
+    alone = planBox(jack, [], null, b);
+  assert.deepEqual(planBox(jack, [{ x: 0, z: 3 }], null, b), alone);
+  assert.ok(planBox(jack, [], { x: 9, z: 30 }, b).far <= jack.z + planReach.most + 0.4);
+  assert.ok(planBox(jack, [], { x: 9, z: 30 }, b).right <= b.right + 0.4);
+  assert.equal(planBox(jack, [], null, b, true).right, planReach.zoom);
 });
 
 test("Le début de mène montre tout le rond de lancer", () => {
