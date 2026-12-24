@@ -61,8 +61,13 @@ Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-
 
 ### Lancer du cochonnet
 
-- **Le geste** : on glisse pour choisir la direction, on maintient le bouton (ou la barre d'espace) et le cochonnet file sur le terrain dans cette direction. On relâche quand il est à la bonne distance. Comme pour les jauges, on peut aussi appuyer une fois pour partir et une fois pour arrêter. Échap annule.
-- Il part de 5 m, va jusqu'à 12 m en 1,5 s, puis revient, sans fin. **Il accélère avec la distance** : un cochonnet court est facile à arrêter, un long est un pari. La distance s'affiche en direct, en vert si elle est bonne, en rouge sinon. Deux traits au sol marquent 6 et 10 m.
+- **Le geste, à la souris ou au doigt** : comme un lance-pierre. On appuie n'importe où sur le terrain, on tire en arrière, vers le bas de l'écran, et on lâche. **Plus on tire, plus le cochonnet part loin**, et il part à l'opposé du geste, tel qu'on le voit à l'écran. Un seul geste suffit, sans bouton.
+  - La distance va de 5 à 12 m et grandit régulièrement avec la longueur du geste : 5 m quand on a tiré de 5 % de la hauteur de l'écran, 12 m à 24 % et au-delà. Le geste tient donc sous le rond, sur téléphone comme sur ordinateur.
+  - Pendant le geste, on voit l'élastique, la direction, l'endroit où le cochonnet va s'arrêter et sa distance, en vert entre 6 et 10 m, en rouge sinon. Deux traits au sol marquent 6 et 10 m. Le vert ne regarde que la distance : il ne prévient ni d'une sortie, ni d'un cochonnet trop près de la ligne du fond.
+  - L'annonce d'un jet raté s'efface dès que le joueur suivant commence son geste.
+  - **Annuler** : revenir à moins de 5 % sous le point de départ et lâcher, ou Échap. Tirer vers le haut ou seulement sur le côté ne lance rien. Annuler ne compte pas comme un essai.
+- **Au clavier** : les flèches choisissent la direction. On maintient la barre d'espace, le cochonnet file de 5 à 12 m en 1,5 s, puis revient, sans fin, et on relâche à la bonne distance. On peut aussi appuyer une fois pour partir et une fois pour arrêter. Il accélère avec la distance : un long est plus dur à arrêter. Échap annule.
+- La direction reste dans le terrain, à 8,25 m devant le rond.
 - Il s'arrête là où on l'a relâché, quel que soit le sol. Le geste compte là où on le voyait à l'écran, comme pour l'aiguille.
 - **Jet raté** ([règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/2026/12/FIPJP-Reglement-officiel-du-jeu-de-petanque-version-2027-FR.pdf), art. 7 et 8) : trop court, trop long, à moins de 50 cm de la ligne du fond, ou sorti du terrain. Aucun minimum n'est demandé avec les lignes de côté. Le jeu annonce la raison.
   1. Chaque équipe n'a **qu'un essai**. Raté, le cochonnet passe à l'équipe adverse, qui le lance à son tour, du même rond.
@@ -587,7 +592,7 @@ L'écart de jauge est une part de la demi-jauge. L'écart du point visé vaut à
 En ligne, pendant la partie, un joueur envoie une réaction que tous les autres voient. **Aucun effet sur le jeu** : ni sur les lancers, ni sur le temps, ni sur le commentateur.
 
 - **Huit réactions** (`lib/reactions.mjs`) : 😂 Mort de rire, 👍 Bien joué, 👏 Bravo, 😱 Aïe, 🖕 Doigt d'honneur, 🐱 « La chatte ! », 🍻 Santé, 😴 Tu dors ?. Seule « La chatte ! » s'affiche avec son texte. Les dessins sont ceux de l'appareil : ils changent un peu d'un téléphone à l'autre.
-- **Envoyer** : le bouton rond au-dessus de la loupe ouvre le choix. Il se referme après l'envoi, en touchant ailleurs ou avec Échap. Il est bloqué tant qu'une jauge tourne ou que le cochonnet file. On peut réagir hors de son tour, pendant un lancer et sur l'écran du résultat.
+- **Envoyer** : le bouton rond au-dessus de la loupe ouvre le choix. Il se referme après l'envoi, en touchant ailleurs ou avec Échap. Il est bloqué tant qu'une jauge tourne, que l'on tire le cochonnet en arrière ou qu'il file. On peut réagir hors de son tour, pendant un lancer et sur l'écran du résultat.
 - **Voir** : la réaction s'affiche **4 s** à côté du prénom de son auteur, y compris chez lui. Sur téléphone, où la liste des joueurs est cachée, seule la ligne de l'auteur apparaît pendant ce temps. Une nouvelle réaction du même joueur remplace la précédente.
 - **Une réaction toutes les 3 s par joueur.** Le bouton se grise en attendant, et le serveur ignore ce qui arrive moins de 2,5 s après la précédente.
 - **Couper** : le menu de la partie permet de couper les réactions. On ne voit plus celles des autres et le bouton disparaît. L'appareil retient ce choix. Les autres joueurs ne sont pas prévenus.
@@ -709,7 +714,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 | --- | --- |
 | Formats (`formats`), scores au choix (`goals`), rôles, tours, points, noms des niveaux d'ordis (`levels`) | `lib/game.mjs` |
 | Boules, trajectoires, chocs | `lib/physics.mjs` |
-| Lancer du cochonnet : zone valable, jet raté, course à l'écran | `lib/jack.mjs`, vitesse dans `tuning.jack` et erreur des ordis dans `tuning.bots` (`lib/physics.mjs`) |
+| Lancer du cochonnet : zone valable, jet raté, geste en arrière, course au clavier | `lib/jack.mjs`, direction du geste dans `opposite` (`lib/cameras.mjs`), longueur du geste et vitesse dans `tuning.jack` et erreur des ordis dans `tuning.bots` (`lib/physics.mjs`) |
 | Beaux coups : noms et seuils | `lib/calls.mjs` |
 | Place de l'étiquette « Le point » | `lib/tag.mjs` |
 | Astuces pour débutants : textes, ordre et conditions | `lib/tips.mjs` |
@@ -814,3 +819,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | La vue cadre toujours du rond au cochonnet quand on joue une boule, avec une loupe sur les boules, sur ordinateur et téléphone (#184). |
 | 2026-12-24 | « Mon profil » rassemble pseudo, niveau, stats, boules, rond et compte. Créer ou rejoindre une partie ne les demande plus (#182). |
 | 2026-12-24 | Au point, on vise l'endroit où la boule tombe, plusieurs mètres avant le but, et on juge soi-même la roulade. « Pointer » devient une vraie demi-portée. Zone de chute floue, plus d'anneau d'arrivée ni de distance chiffrée (#187). |
+| 2026-12-24 | Le cochonnet se lance d'un seul geste, à la souris ou au doigt : on tire en arrière et on lâche. L'ancien geste reste au clavier (#190). |

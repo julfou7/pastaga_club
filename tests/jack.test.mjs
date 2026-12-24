@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { lobby, start, begin, bot, jack, throwBall, automatic, perform } from "../lib/game.mjs";
 import { bounds, dist, tuning } from "../lib/physics.mjs";
-import { faultOf, headTo, missesOf, placing, range, runAt, spotAt, throwing } from "../lib/jack.mjs";
+import { faultOf, headTo, missesOf, placing, pullAt, range, runAt, spotAt, throwing } from "../lib/jack.mjs";
+import { jackView, opposite } from "../lib/cameras.mjs";
 import { tipFor } from "../lib/tips.mjs";
 
 function match(size = 2, level = "club") {
@@ -125,4 +126,36 @@ test("L’astuce explique le cochonnet qui change de main", () => {
   assert.match(tipFor(g).text, /aux Fadas de le lancer.*Les Cigales joueront/);
   throwBall(g, at(5));
   assert.match(tipFor(g).text, /aux Cigales de poser/);
+});
+
+test("Plus on tire en arrière, plus le cochonnet part loin, et revenir au départ annule", () => {
+  for (const height of [390, 844, 1080]) {
+    const { rest, full } = tuning.jack.pull,
+      at = (share) => pullAt(0, share * height, height);
+    assert.equal(at(0), null);
+    assert.equal(at(rest * 0.9), null);
+    assert.equal(pullAt(200, 0, height), null);
+    assert.equal(pullAt(0, -200, height), null);
+    assert.ok(at(rest) < range[0] && at(full) > range[1]);
+    assert.equal(at(0.5), tuning.jack.to);
+    for (let s = rest; s < full - 0.01; s += 0.01) assert.ok(at(s + 0.01) > at(s));
+  }
+});
+
+test("Le cochonnet part à l’écran à l’opposé du geste", () => {
+  for (const narrow of [false, true])
+    for (const x of [-0.8, 0, 0.8]) {
+      const view = jackView({ x, z: 8.25 }, narrow),
+        screen = (px, pz) => {
+          const deep = Math.cos(view.pitch) * (pz - view.z) + Math.sin(view.pitch) * view.y;
+          return [(px - view.x) / deep, (Math.cos(view.pitch) * view.y - Math.sin(view.pitch) * (pz - view.z)) / deep];
+        };
+      for (const [dx, dy] of [[0, 100], [40, 120], [-60, 90]]) {
+        const to = opposite(view, dx, dy),
+          [x0, y0] = screen(0, 0),
+          [x1, y1] = screen((to.x / to.z) * 8, 8);
+        assert.ok(to.z > 0 && y1 < y0);
+        assert.ok(Math.abs((x1 - x0) / (y1 - y0) - dx / dy) < 1e-9);
+      }
+    }
 });
