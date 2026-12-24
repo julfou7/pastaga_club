@@ -734,7 +734,7 @@
   }
   .score {
     gap: 35px;
-    padding: 6px 11px;
+    padding: 3px 11px 4px;
     border-radius: 17px;
     border-width: 2px;
     box-shadow: 0 2px var(--ink);
@@ -747,7 +747,7 @@
     font-size: 0.92rem;
   }
   .scoreteam strong {
-    font-size: 1.92rem;
+    font-size: 1.75rem;
   }
   .scoreteam .mine {
     top: -15px;
@@ -769,9 +769,30 @@
   .inning small {
     font-size: 0.65rem;
   }
+  /* Whose turn it is and who holds the point share one line, under the score. */
   .turnbar {
-    top: max(80px, calc(env(safe-area-inset-top) + 72px));
+    top: max(67px, calc(env(safe-area-inset-top) + 59px));
     padding: 4px;
+  }
+  .turnbar:not(.tirbar) {
+    left: 3%;
+    transform: none;
+  }
+  .board:has(.leading) .turnbar {
+    max-width: calc(94% - 118px);
+  }
+  .turnbar:not(.tirbar) .playerkit,
+  .activeinfo .whose,
+  .activeinfo .whose + b i,
+  .leading .holder {
+    display: none;
+  }
+  .turnbar:not(.tirbar) .player {
+    min-width: 0;
+  }
+  .player .chip,
+  .player svg {
+    flex: none;
   }
   .player {
     gap: 5px;
@@ -793,14 +814,14 @@
     font-size: 0.86rem;
     padding: 4px 5px 4px 9px;
     gap: 6px;
-    top: max(128px, calc(env(safe-area-inset-top) + 120px));
-    left: 50%;
-    translate: -50% 0;
+    top: max(69px, calc(env(safe-area-inset-top) + 61px));
+    left: auto;
+    right: 3%;
     white-space: nowrap;
   }
-  /* Over the turn and, for a long text, who holds the point. */
+  /* Over the line of the turn. */
   .shoutzone {
-    top: max(78px, calc(env(safe-area-inset-top) + 70px));
+    top: max(65px, calc(env(safe-area-inset-top) + 57px));
   }
   .shout {
     flex-direction: column;
@@ -976,7 +997,6 @@
     top: 64px;
     font-size: 0.83rem;
     padding: 3px 5px 3px 9px;
-    translate: none;
   }
   /* On the left of the score, over the turn and who holds the point. */
   .shoutzone {
@@ -1127,11 +1147,11 @@
 @media (max-width: 705px) {
   .attendance {
     left: 3%;
-    top: max(166px, calc(env(safe-area-inset-top) + 158px));
+    top: max(113px, calc(env(safe-area-inset-top) + 105px));
     bottom: auto;
   }
   .finale .attendance {
-    top: max(196px, calc(env(safe-area-inset-top) + 184px));
+    top: max(157px, calc(env(safe-area-inset-top) + 145px));
   }
 }
 @media (max-height: 550px) and (min-aspect-ratio: 1/1) {
@@ -1230,8 +1250,90 @@
     display: none;
   }
 }
-/* Reactions: one round button above the others, whose choice opens towards the court. It stays
-   reachable over the result of a mène, but under the windows. */
+/* Chat, on a computer: the latest lines, the reactions and the field, always in sight in the bottom
+   left corner. On a low screen, a beginner tip may cover the latest lines, never the rest. It stays
+   reachable over the result of a mène, but under the windows. Elsewhere, a round button above the
+   others opens it. */
+.talk {
+  --edge: max(2.4%, env(safe-area-inset-left));
+  position: absolute;
+  z-index: 11;
+  left: var(--edge);
+  bottom: max(4.4vh, env(safe-area-inset-bottom));
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  width: 212px;
+  padding: 6px;
+  color: var(--ink);
+  background: var(--w);
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+.talk ol {
+  max-height: 230px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  list-style: none;
+}
+.talk li {
+  padding: 3px 6px;
+  font-size: 0.9rem;
+  font-weight: 750;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.talk li b,
+.bursts .line b {
+  margin-right: 3px;
+  font: 400 0.92rem/1.2 var(--display);
+  color: var(--deep);
+}
+.talk li i {
+  font-size: 1.15rem;
+}
+.talk li:last-child {
+  animation: reaction 0.28s ease-out;
+}
+.talk form {
+  display: flex;
+  gap: 4px;
+}
+/* 16 px, or an iPhone zooms in when one writes. */
+.talk input:not([type="checkbox"]) {
+  flex: 1;
+  height: 40px;
+  padding: 0 10px;
+  font: 750 1rem var(--font);
+  user-select: text;
+}
+.talk input:focus-visible {
+  outline-width: 3px;
+  outline-offset: 0;
+}
+.talk form button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  color: var(--ink);
+  background: var(--sun);
+  border: 2px solid var(--ink);
+  border-radius: 13px;
+}
+.talk form button:disabled {
+  opacity: 0.45;
+}
+.talk p {
+  padding: 5px 6px 3px;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
 .reacting {
   position: absolute;
   z-index: 11;
@@ -1242,18 +1344,21 @@
   opacity: 0.55;
 }
 .reactions {
-  position: absolute;
-  top: 50%;
-  right: calc(100% + 10px);
-  translate: 0 -50%;
   display: grid;
-  grid-template-columns: repeat(4, 52px);
+  grid-template-columns: repeat(4, 1fr);
   gap: 4px;
-  padding: 6px;
-  background: var(--w);
-  border: 2px solid var(--ink);
-  border-radius: 18px;
-  box-shadow: var(--shadow);
+}
+.reacting .talk {
+  left: auto;
+  right: calc(100% + 10px);
+  bottom: auto;
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  width: 250px;
+}
+.reacting .talk ol {
+  max-height: 120px;
 }
 .reactions button {
   display: grid;
@@ -1264,16 +1369,23 @@
   color: var(--ink);
   border-radius: 12px;
 }
+.talk .reactions button {
+  height: 44px;
+}
+.reactions button:disabled {
+  opacity: 0.45;
+}
 .reactions button:focus-visible {
   background: #ffe9a8;
 }
 @media (hover: hover) {
-  .reactions button:hover {
+  .reactions button:enabled:hover {
     background: #ffe9a8;
   }
 }
 .reactions i,
-.reaction i {
+.talk li i,
+.burst i {
   font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
   font-style: normal;
   line-height: 1.15;
@@ -1288,22 +1400,74 @@
 .reactions button:has(small) i {
   font-size: 1.3rem;
 }
-.attendance:has(.reacts) {
+/* A reaction that just came, in large, beside the track and never over it. */
+.bursts {
+  position: absolute;
   z-index: 11;
+  left: max(21%, 250px);
+  top: 150px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  pointer-events: none;
 }
-.attendance .self.reacts {
-  display: flex;
+.board:has(.resultveil) .bursts {
+  left: 2.4%;
 }
-.reaction {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font: 400 0.95rem/1 var(--display);
+.burst {
+  display: grid;
+  justify-items: center;
+  animation: burst 0.5s ease-out;
+}
+.burst i {
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  font-size: 3.9rem;
+  line-height: 1;
+  background: var(--w);
+  border: 4px solid var(--team);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--ink), 0 5px 0 2px var(--ink);
+}
+.burst b {
+  max-width: 130px;
+  margin-top: -8px;
+  padding: 4px 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
-  animation: reaction 0.28s ease-out;
+  font: 400 1rem/1.1 var(--display);
+  color: white;
+  background: var(--deep);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  z-index: 1;
 }
-.reaction i {
-  font-size: 1.5rem;
+.burst small {
+  margin-top: 3px;
+  padding: 2px 9px;
+  font: 400 1rem/1.2 var(--display);
+  background: var(--w);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+}
+/* A written message. */
+.bursts .line {
+  max-width: 235px;
+  padding: 7px 13px 8px;
+  font-size: 0.98rem;
+  font-weight: 750;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: var(--w);
+  border: 2px solid var(--ink);
+  border-left: 8px solid var(--team);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  animation: reaction 0.28s ease-out;
 }
 @keyframes reaction {
   from {
@@ -1311,9 +1475,81 @@
     scale: 0.5;
   }
 }
+@keyframes burst {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+    rotate: -18deg;
+  }
+  45% {
+    opacity: 1;
+    scale: 1.2;
+    rotate: 9deg;
+  }
+  72% {
+    scale: 0.95;
+    rotate: -4deg;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .reaction {
+  .burst,
+  .bursts .line,
+  .talk li:last-child {
     animation: none;
+  }
+}
+@media (min-width: 1000px) and (min-height: 551px) {
+  .talk {
+    display: flex;
+  }
+  .reacting {
+    display: none;
+  }
+  /* The gauges leave the corner to the reactions. */
+  .board:has(.talk) .controls:not(.jack) {
+    width: min(790px, calc(95.2% - 448px));
+  }
+  .board:has(.talk) .tip {
+    z-index: 12;
+  }
+  /* The lines leave their place to a tip. */
+  .talk ol {
+    max-height: clamp(76px, calc(55.6vh - 290px), 230px);
+  }
+  .board:has(.tip) .talk ol {
+    max-height: clamp(54px, calc(55.6vh - 366px), 230px);
+  }
+  /* The chat already shows it, unless a tip hides the lines. */
+  .bursts .line {
+    display: none;
+  }
+  /* The banner between two mènes takes the bottom of the screen. */
+  .board:has(.interlude) .talk {
+    bottom: calc(max(3.5vh, env(safe-area-inset-bottom)) + 200px);
+  }
+}
+@media (min-width: 1000px) and (min-height: 551px) and (max-height: 860px) {
+  .board:has(.tip) .bursts .line {
+    display: block;
+  }
+}
+@media (min-width: 1000px) and (max-width: 1199px) and (min-height: 551px) {
+  .board:has(.talk) .console {
+    gap: 10px;
+  }
+  .board:has(.talk) .styles {
+    gap: 0;
+  }
+  .board:has(.talk) .styles button {
+    min-width: 67px;
+    padding-inline: 5px;
+  }
+  .board:has(.talk) .launch {
+    width: 125px;
+  }
+  .board:has(.talk) .meterlabel {
+    font-size: 0.82rem;
+    white-space: nowrap;
   }
 }
 @media (max-width: 705px) {
@@ -1321,18 +1557,69 @@
     right: 3%;
     top: calc(47% - 98px);
   }
+  /* Under the banners rather than beside its button: a keyboard would cover it. */
+  .reacting .talk {
+    position: fixed;
+    left: 3%;
+    right: calc(3% + 54px);
+    top: max(113px, calc(env(safe-area-inset-top) + 105px));
+    width: auto;
+    translate: none;
+  }
+  .finale .reacting .talk {
+    top: max(157px, calc(env(safe-area-inset-top) + 145px));
+  }
+  /* Under the banners and the players listed there, before the far end of the ground. */
+  .bursts {
+    left: 3%;
+    top: max(120px, calc(env(safe-area-inset-top) + 112px));
+    margin-top: calc(var(--listed) * 27px);
+    justify-items: start;
+  }
+  .finale .bursts {
+    top: max(160px, calc(env(safe-area-inset-top) + 148px));
+  }
   /* The result fills the screen: reactions go above its title. */
-  .board:has(.resultveil) .attendance {
+  .board:has(.resultveil) .bursts {
     top: max(12px, env(safe-area-inset-top));
+    margin-top: 0;
+    left: 3%;
+    grid-auto-flow: column;
   }
 }
 @media (max-height: 550px) and (min-aspect-ratio: 1/1) {
   .reacting {
     top: calc(44% - 93px);
   }
+  /* Under a tip, on the left of the ground. */
+  .bursts {
+    left: max(9px, env(safe-area-inset-left));
+    top: 212px;
+    justify-items: start;
+  }
+  .bursts .line {
+    max-width: 215px;
+    font-size: 0.88rem;
+  }
+  /* The keyboard leaves little: the field comes first. */
+  .reacting .talk {
+    position: fixed;
+    right: calc(max(2.5%, env(safe-area-inset-right)) + 54px);
+    top: 8px;
+    width: 300px;
+    translate: none;
+  }
+  .reacting .talk form {
+    order: -1;
+  }
 }
 @media (max-width: 705px), (max-height: 550px) and (min-aspect-ratio: 1/1) {
-  .reaction i {
-    font-size: 1.15rem;
+  .burst i {
+    font-size: 2.6rem;
+    border-width: 3px;
+  }
+  .burst b,
+  .burst small {
+    font-size: 0.85rem;
   }
 }

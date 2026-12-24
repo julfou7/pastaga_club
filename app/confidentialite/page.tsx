@@ -34,7 +34,8 @@ export default function Privacy() {
           </li>
           <li>Pour chaque appareil connecté : l’empreinte d’un code secret qui te reconnaît.</li>
           <li>Pour une partie en ligne : les prénoms des joueurs, leur niveau, leurs boules et le jeu,
-            environ 8 heures.</li>
+            environ 8 heures. Les messages du chat ne sont pas enregistrés : ils passent d’un joueur à
+            l’autre.</li>
         </ul>
         <p>Tes amis voient ton pseudo, si tu reçois les notifications et ton résultat au défi du
           jour. Rien n’est vendu.</p>

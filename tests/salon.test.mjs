@@ -36,7 +36,7 @@ async function table(t) {
     const res = await salon.fetch(post(token, { code, ...op }));
     return { status: res.status, ...(await res.json()) };
   };
-  const connect = async (token) => {
+  const connect = async (token, chat = true) => {
     let note = { code };
     const ws = {
       ping: null, got: [], state: {}, alive: true,
@@ -48,7 +48,7 @@ async function table(t) {
         ws.state = { ...ws.state, ...m };
       },
       close: () => sockets.delete(ws),
-      hello: () => salon.webSocketMessage(ws, JSON.stringify({ token, version: ws.state.version })),
+      hello: () => salon.webSocketMessage(ws, JSON.stringify({ token, version: ws.state.version, ...(chat && { chat }) })),
       cut: async () => { sockets.delete(ws); await salon.webSocketClose(ws); },
     };
     sockets.add(ws);
@@ -68,6 +68,7 @@ async function table(t) {
     }
   };
   const react = (ws, id) => salon.webSocketMessage(ws, JSON.stringify({ react: id }));
+  const say = (ws, text) => salon.webSocketMessage(ws, JSON.stringify({ say: text }));
   await call(ben, { action: "join", name: "Ben" });
   const a = await connect(ana), b = await connect(ben);
   const start = () => call(ana, { action: "start", fill: true, version: a.state.version });
@@ -86,7 +87,7 @@ async function table(t) {
     }
     assert.fail("Le tour attendu n’arrive jamais.");
   };
-  return { a, b, call, react, connect, wait, start, turnOf, aim, code, sockets, alarm: () => alarm, wakes: () => wakes };
+  return { a, b, call, react, say, connect, wait, start, turnOf, aim, code, sockets, alarm: () => alarm, wakes: () => wakes };
 }
 
 test("Un coup arrive aussitôt chez les autres, sans qu’ils demandent", async (t) => {
@@ -254,4 +255,36 @@ test("Une réaction inconnue ou envoyée par un inconnu ne part pas", async (t) 
   await react(a, "<b>");
   await react(stranger, "rire");
   assert.deepEqual([a.got.length, b.got.length], seen);
+});
+
+test("Un message passe aux autres sans rien enregistrer, une fois nettoyé et raccourci", async (t) => {
+  const { a, b, say, connect, start, wait } = await table(t);
+  await start();
+  const said = (ws) => ws.got.filter((m) => m.say).map((m) => [m.by, m.say]);
+  const { version } = b.state;
+  await say(a, "  Bien\n joué \u202e<b>toi</b> !  ");
+  assert.deepEqual(said(b), [[a.state.me, "Bien joué <b>toi</b> !"]]);
+  assert.deepEqual(said(a), []);
+  // Too soon, then empty.
+  await say(a, "Et encore");
+  await wait(1);
+  await say(a, " \n ");
+  assert.equal(said(b).length, 1);
+  await say(a, "é".repeat(500));
+  assert.equal(said(b)[1][1], "é".repeat(120));
+  assert.equal(b.state.version, version);
+  // A game opened before the chat existed would take a message for the state of the room.
+  const old = await connect(ben, false);
+  await wait(1);
+  await say(a, "Tu me lis ?");
+  assert.equal(said(b).length, 3);
+  assert.deepEqual(said(old), []);
+});
+
+test("Le chat reste ouvert à un joueur après un nouvel état du salon", async (t) => {
+  const { a, b, say, start, wait } = await table(t);
+  await start();
+  await wait(30);
+  await say(b, "Toujours là");
+  assert.equal(a.got.filter((m) => m.say).length, 1);
 });

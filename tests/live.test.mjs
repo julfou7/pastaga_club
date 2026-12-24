@@ -5,7 +5,7 @@ import { follow } from "../lib/live.mjs";
 function page(t, { up = true, poll = async () => ({ version: 1 }) } = {}) {
   t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
   t.mock.method(Math, "random", () => 0.5);
-  const events = {}, sockets = [], log = { polls: 0, got: [], reacted: [], gone: null, trouble: 0 };
+  const events = {}, sockets = [], log = { polls: 0, got: [], reacted: [], told: [], gone: null, trouble: 0 };
   const net = { up, answers: true };
   globalThis.document = {
     hidden: false,
@@ -29,11 +29,12 @@ function page(t, { up = true, poll = async () => ({ version: 1 }) } = {}) {
     close() { this.closed = true; }
   };
   const room = { code: "ABCDEF", token: "a".repeat(32), version: 1 };
-  const { stop, react } = follow({
+  const { stop, react, say } = follow({
     current: () => room,
     poll: async () => { log.polls++; return poll(); },
     receive: (s) => log.got.push(s),
     reacted: (by, id) => log.reacted.push([by, id]),
+    told: (by, text) => log.told.push([by, text]),
     gone: (m) => { log.gone = m; },
     trouble: () => { log.trouble++; },
   });
@@ -45,7 +46,7 @@ function page(t, { up = true, poll = async () => ({ version: 1 }) } = {}) {
       await Promise.resolve();
     }
   };
-  return { net, events, sockets, log, wait, stop, react };
+  return { net, events, sockets, log, wait, stop, react, say };
 }
 const hellos = (ws) => ws.sent.filter((m) => m !== "ping").length;
 
@@ -135,4 +136,19 @@ test("Une réaction passe par la connexion ouverte, sans requête", async (t) =>
   assert.equal(log.polls, 0);
   stop();
   assert.equal(react("rire"), false);
+});
+
+test("Un message écrit passe par la même connexion", async (t) => {
+  const { net, sockets, log, wait, stop, say } = page(t);
+  assert.equal(say("Salut"), false);
+  await wait(100);
+  assert.equal(JSON.parse(sockets[0].sent[0]).chat, true);
+  const got = log.got.length;
+  net.state = { say: "Bien joué", by: 1 };
+  assert.equal(say("Salut"), true);
+  assert.equal(sockets[0].sent.at(-1), '{"say":"Salut"}');
+  await wait(100);
+  assert.deepEqual(log.told, [[1, "Bien joué"]]);
+  assert.equal(log.got.length, got);
+  stop();
 });
