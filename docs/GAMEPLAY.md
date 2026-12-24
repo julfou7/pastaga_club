@@ -74,7 +74,7 @@ Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-
 ### Rond de lancer
 
 - Sept ronds OBTUS (`lib/rings.mjs`), d'après les modèles du commerce : **pliants** à huit segments (tricolore, noir et jaune, rouge) et **rigides** (corail, jaune, rouge, vert). Tous font 50 cm à l'intérieur et 56,6 cm à l'extérieur : **le choix ne change rien aux lancers**. Tous sont libres dès le départ.
-- Le rond se choisit en préparant la partie, à la création d'un salon, en le rejoignant ou au vestiaire. L'appareil retient le dernier choisi. Sans choix, il est corail au Vieux-Port et jaune à la finale.
+- Le rond se choisit dans [« Mon profil »](#mon-profil). L'appareil retient le dernier choisi. Sans choix, il est corail au Vieux-Port et jaune à la finale.
 - **Sur le même écran**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision et au défi du jour.
 - **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet en premier, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
 - Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
@@ -553,12 +553,13 @@ En ligne, pendant la partie, un joueur envoie une réaction que tous les autres 
 ### Amis et invitations
 
 - **Un pseudo, facultatif.** On joue toujours sans. Pour avoir des amis, on choisit un pseudo de 2 à 16 caractères, sans e-mail ni mot de passe. Les accents, les majuscules, les espaces et la ponctuation ne comptent pas : « Théo » et « T-H-E-O » sont le même pseudo, et il n'appartient qu'à un joueur.
-- **Le compte Google est le joueur.** La connexion est facultative et se trouve dans « Amis ». Le même pseudo, les mêmes amis et le même record de tir de précision se retrouvent alors sur tous les appareils connectés (10 au plus). Le jeu ne demande à Google ni e-mail, ni nom, ni photo.
+- **Le compte Google est le joueur.** La connexion est facultative et se trouve dans [« Mon profil »](#mon-profil), et dans « Amis » tant qu'on n'a pas de pseudo. Le même pseudo, les mêmes amis et le même record de tir de précision se retrouvent alors sur tous les appareils connectés (10 au plus). Le jeu ne demande à Google ni e-mail, ni nom, ni photo.
   - Un pseudo déjà choisi sur l'appareil rejoint le compte. Si le compte a déjà le sien, le jeu demande l'accord du joueur : le pseudo du compte reste, l'autre est supprimé et ses amis suivent.
-  - Le meilleur record et la plus haute [expérience](#niveaux-et-collection-de-boules) gagnent. Le défi du jour, les réglages et une partie en cours restent sur l'appareil.
-  - « Déconnecter » ne concerne que l'appareil. « Supprimer mon compte » efface tout, partout.
-- **Le pseudo est aussi le nom en jeu.** Il remplit le nom du joueur dès qu'il le choisit ou connecte son compte Google, sur chaque appareil. On peut taper un autre nom avant une partie : il est gardé, sauf quand on rejoint un ami qui a invité.
-- **Sans compte, le pseudo est lié à l'appareil.** Il est perdu si le joueur change d'appareil ou efface les données du navigateur. Un pseudo inutilisé depuis un an redevient libre. Le joueur peut supprimer le sien, avec sa liste d'amis.
+  - Le meilleur record, la plus haute [expérience](#niveaux-et-collection-de-boules) et les [stats](#mon-profil) qui comptent le plus de boules gagnent. Le défi du jour, les réglages et une partie en cours restent sur l'appareil.
+  - « Se déconnecter » ne concerne que l'appareil, qui garde le nom, le niveau et les stats déjà là. « Supprimer mon compte » efface tout ce qui est en ligne.
+- **Le pseudo est aussi le nom en jeu.** Il remplace le nom du joueur dès qu'il le choisit, le change ou connecte son compte Google, et à chaque ouverture du jeu. On ne tape plus un autre nom pour une seule partie.
+- **Changer de pseudo** se fait dans « Mon profil ». Le nouveau doit être libre. Les amis restent, l'ancien pseudo redevient libre aussitôt.
+- **Sans compte, le pseudo est lié à l'appareil.** Il est perdu si le joueur change d'appareil ou efface les données du navigateur. Un pseudo inutilisé depuis un an redevient libre. Le joueur peut supprimer le sien dans « Mon profil », avec sa liste d'amis.
 - **Amis d'un commun accord.** On ajoute un ami avec son pseudo ou son lien. Il accepte ou refuse, sans que le refus soit annoncé. Une demande ne déclenche aucune notification : un point jaune sur « Amis » la signale. 50 amis au plus.
 - **Inviter** : dans un salon où il reste une place, avant la partie, toucher un ami lui envoie une notification sur tous ses appareils qui les acceptent, au plus une par minute. Seul un joueur assis dans le salon peut inviter, et seulement un ami qui a accepté.
 - **Répondre** : toucher la notification installe le joueur dans le salon, avec son pseudo et son dernier rôle, même s'il a joué sous un autre nom. S'il joue déjà, le jeu demande avant de quitter sa partie.
@@ -595,12 +596,34 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 - Seules comptent les boules que la personne a jouées elle-même, jamais celles de l'ordi qui l'a remplacée. Une partie contre des ordis rapporte autant.
 - **Sur le même écran**, l'expérience va au joueur de la première place, celui de l'appareil. Si c'est un ordi, personne n'en gagne.
 - La fin de partie montre l'expérience gagnée, le nouveau niveau et les boules débloquées.
-- **« Mes boules »** s'ouvre depuis l'accueil, en haut à gauche. On y voit son niveau et toutes les séries, à faire tourner du doigt, même celles qui restent à débloquer. Sans choix du joueur, le jeu prend la plus belle série débloquée. On peut aussi changer de boules en choisissant son rôle.
+- **« Mes boules »** s'ouvre depuis [« Mon profil »](#mon-profil). On y voit son niveau et toutes les séries, à faire tourner du doigt, même celles qui restent à débloquer. Sans choix du joueur, le jeu prend la plus belle série débloquée. « Mon profil » permet aussi de changer d'un geste entre les séries débloquées.
 - Les trois séries OBTUS les plus rares sont **gravées au pseudo** du joueur.
 - **En ligne**, les autres voient les boules et le niveau de chacun. Ils sont fixés au départ de la partie, revanche comprise. L'ordi qui remplace un joueur garde ses boules.
-- Les autres personnes du même écran peuvent prendre les séries débloquées sur l'appareil. Les ordis ont le coffre de tonton (Apéro), les Match Hic (Club) ou les Match++ (National).
+- Les autres personnes du même écran peuvent prendre les séries débloquées sur l'appareil, au vestiaire. Les ordis ont le coffre de tonton (Apéro), les Match Hic (Club) ou les Match++ (National).
 - L'**anneau au sol** reste à la couleur de l'équipe pour toutes les séries : c'est lui qui dit à qui est la boule.
 - L'expérience reste sur l'appareil, et suit le joueur s'il a connecté son compte Google. Entre deux appareils, la plus haute gagne. Le choix des boules reste sur l'appareil. Rien n'est vérifié par le serveur : c'est accepté entre amis, pas pour un classement.
+
+## Mon profil
+
+Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'ouvre par la carte en haut à gauche de l'accueil (pseudo et niveau), ou par la ligne à son nom quand on crée ou rejoint un salon et au vestiaire. Fermer le profil ramène à l'écran d'où l'on vient.
+
+- **On y trouve** : pseudo, niveau et expérience, stats, boules, rond de lancer, et compte Google (connexion, déconnexion, suppression).
+- **Avant une partie, il ne reste que ce qui change** : terrain, format, score et rôle. Un joueur qui n'a pas encore de nom peut le taper à la création du salon ou en le rejoignant.
+- **Dans un salon qui n'a pas commencé**, le pseudo, les boules et le rond changés dans le profil s'appliquent à sa fermeture. En tête-à-tête en ligne, toucher sa place ouvre directement le profil, car il n'y a pas de rôle à choisir.
+- **Sans compte ni pseudo réservé**, tout marche : le profil reste sur l'appareil. Le nom n'est alors pas unique.
+
+| Stat | Ce qu'elle compte |
+| --- | --- |
+| **Parties, victoires** | Les parties finies, en 13 comme en 7, sur le même écran comme en ligne, contre des ordis compris |
+| **Tirs réussis** | Part des tirs, au fer et à la raspaille, qui chassent au moins une boule adverse : déplacée de plus de 20 cm, ou sortie |
+| **Écart au but** | Distance moyenne, bord à bord, entre le cochonnet et la boule pointée ou portée, quand elle s'arrête. Une boule sortie n'entre pas dans la moyenne |
+| **Carreaux, biberons** | Les [beaux coups](#beaux-coups) de ce nom |
+| **Fannys** | Données et reçues |
+| **V et D** | Les 10 dernières parties, la plus récente à droite |
+
+- Les stats suivent les règles de l'[expérience](#niveaux-et-collection-de-boules) : partie finie, comptée une fois, seulement les boules jouées par la personne, et la première place sur le même écran. Le tir de précision et le défi du jour n'y entrent pas.
+- **Elles commencent à la première partie finie avec cette version** et la date est affichée. Les parties d'avant n'étaient pas enregistrées. Une partie commencée avant et finie après ne compte ses tirs et ses écarts qu'à partir de la mise à jour.
+- Elles restent sur l'appareil, et suivent le joueur s'il a connecté son compte Google. Deux appareils ne s'additionnent pas : ceux qui ont joué chacun de leur côté gardent les stats comptant le plus de boules. Rien n'est vérifié par le serveur.
 
 ## Reconnaître son équipe
 
@@ -658,6 +681,7 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 | Décor du Vieux-Port, brise dans les arbres | `lib/port.js` |
 | Aspect des boules | `metals`, `plastics` et `skin` dans `lib/boules.js`, logos dans `lib/obtus.mjs` |
 | Niveaux, expérience, séries de boules | `lib/collection.mjs`, écrans dans `app/Collection.jsx` |
+| Stats du joueur : calcul et lecture | `lib/stats.mjs`, écran dans `app/Profile.jsx` |
 | Position de l'aiguille retenue pour un geste | `lib/gauge.mjs` |
 | Tir sur le côté : prise de la boule et marge de ligne | `contactOf`, `lineMargin` et `shotWindow` dans `lib/physics.mjs`, mots dans `contactName` (`app/Board.jsx`) |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
@@ -741,3 +765,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Un ami invité apparaît sous son pseudo dans le salon, et le pseudo devient le nom en jeu (#168). |
 | 2026-12-24 | En ligne, huit réactions en emoji à envoyer aux autres joueurs, au plus une toutes les 3 s, que chacun peut couper (#100). |
 | 2026-12-24 | Une bonne force corrige jusqu'à 25 % d'une ligne ratée, et un tir un peu court rebondit plus bas et touche plus souvent. Au-delà de 8 m, l'erreur grandit plus vite : 9 m reste difficile (#174). |
+| 2026-12-24 | « Mon profil » rassemble pseudo, niveau, stats, boules, rond et compte. Créer ou rejoindre une partie ne les demande plus (#182). |

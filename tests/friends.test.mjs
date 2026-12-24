@@ -250,3 +250,14 @@ test("Les amis voient qui a fait le défi du jour, et les points seulement aprè
   t.mock.timers.tick(24 * 3600000);
   assert.deepEqual(await seen(ana), [["Ben", false, null]], "nouveau défi, tout repart");
 });
+test("Changer de pseudo garde les amis et libère l’ancien", async (t) => {
+  const { call, befriend } = await club(t);
+  await befriend();
+  assert.equal((await call(ana, "rename", { name: "b.e.n" })).status, 409);
+  assert.equal((await call(ana, "rename", { name: "!" })).status, 400);
+  // Its own nickname, written differently.
+  assert.equal((await call(ana, "rename", { name: "ANA" })).name, "ANA");
+  assert.equal((await call(ana, "rename", { name: "Anita" })).name, "Anita");
+  assert.deepEqual((await call(ben, "list")).friends.map((f) => f.name), ["Anita"]);
+  assert.equal((await call(eve, "create", { name: "Ana" })).status, 200);
+});
