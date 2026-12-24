@@ -154,7 +154,7 @@ test("Sans notifs, l’invitation attend dans le jeu", async (t) => {
   const { code } = await room(seat, { action: "create", size: 2, map: "finale", name: "Ana" });
   assert.match((await call(ana, "invite", { name: "Ben", code, seat })).notice, /ouverture du jeu/);
   assert.equal(rung.length, 0);
-  const expected = [{ name: "Ana", code, game: "Doublette · La finale" }];
+  const expected = [{ name: "Ana", code, game: "Doublette · La Ciotat" }];
   assert.deepEqual((await call(ben, "list")).invites, expected);
   assert.deepEqual((await call(ben, "seen", { code })).invites, []);
   t.mock.timers.tick(61000);
