@@ -27,6 +27,13 @@ test("Les niveaux se suivent, le premier est ouvert à zéro", () => {
   assert.equal(levelAt(levels[3].from).n, 4);
   assert.deepEqual([progress(0).share, progress(1e6).next], [0, null]);
 });
+test("Chaque niveau est nettement plus long que le précédent", () => {
+  const steps = levels.slice(1).map((l, i) => l.from - levels[i].from);
+  steps.slice(1).forEach((n, i) => assert.ok(n >= steps[i] * 1.3, levels[i + 2].name));
+  // A won game of 13 points with some fine shots: four are not enough for level 2.
+  const g = { goal: 13, lead: 0, deeds: [{ boules: 30, calls: { bec: 2 } }] };
+  assert.equal(levelAt(4 * sum(earned(g, 0))).n, 1);
+});
 test("On commence avec les boules de plage, chaque série s’ouvre à son niveau", () => {
   assert.deepEqual(unlockedAt(1), ["plage"]);
   for (const [id, { level }] of Object.entries(series)) {
@@ -86,7 +93,7 @@ test("La revanche est une autre partie, le tir de précision et le défi se comp
   const tir = startTir("Ana", "port");
   assert.ok(tir.id);
   tir.tir.marks = Array(20).fill(3);
-  assert.equal(sum(earned(tir, 0)), 22);
+  assert.equal(sum(earned(tir, 0)), 14);
   const defi = startDefi("Ana", "port", 5);
   assert.equal(defi.id, "defi-5");
   assert.equal(sum(earned({ ...defi, result: { team: 0, n: 3 } }, 0)), 19);

@@ -649,14 +649,14 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 | Niveau | Nom | Expérience | Boules débloquées |
 | --- | --- | --- | --- |
 | 1 | **Fanny** | 0 | Boules de plage, en plastique brillant à la couleur de l'équipe |
-| 2 | **Biberon** | 40 | Le coffre de tonton, chromées |
-| 3 | **Bouliste du dimanche** | 130 | Les vieilles du papé, rouillées, avec l'ancien logo ovale |
-| 4 | **Licencié** | 280 | OBTUS Match Hic, inox satiné |
-| 5 | **Terreur du gravier** | 500 | |
-| 6 | **As du palet** | 850 | OBTUS Match++, noir satiné |
-| 7 | **Roi du carreau** | 1 350 | OBTUS APX, or satiné |
-| 8 | **Maître du Vieux-Port** | 2 100 | |
-| 9 | **Légende de la pétanque** | 3 300 | OBTUS Bonne Mère, or poli |
+| 2 | **Biberon** | 220 | Le coffre de tonton, chromées |
+| 3 | **Bouliste du dimanche** | 600 | Les vieilles du papé, rouillées, avec l'ancien logo ovale |
+| 4 | **Licencié** | 1 150 | OBTUS Match Hic, inox satiné |
+| 5 | **Terreur du gravier** | 1 950 | |
+| 6 | **As du palet** | 3 150 | OBTUS Match++, noir satiné |
+| 7 | **Roi du carreau** | 5 000 | OBTUS APX, or satiné |
+| 8 | **Maître du Vieux-Port** | 7 700 | |
+| 9 | **Légende de la pétanque** | 11 700 | OBTUS Bonne Mère, or poli |
 
 | Ce qui rapporte | Expérience |
 | --- | --- |
@@ -665,9 +665,11 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 | Carreau | 5 |
 | Biberon | 3 |
 | Palet, carambolage, contre, bec | 2 |
-| Série de tir de précision finie | 10, plus 1 tous les 5 points |
+| Série de tir de précision finie | 2, plus 1 tous les 5 points |
 | Défi du jour fini | 10, plus 3 par point |
 
+- **Chaque niveau est plus long que le précédent.** Une partie normale en 13 points rapporte environ 45, donc à peu près 5 parties pour le niveau 2, 13 pour le 3, 26 pour le 4, 43 pour le 5, 70 pour le 6, 110 pour le 7, 170 pour le 8 et 260 pour le 9. C'est une moyenne mesurée en faisant jouer l'ordi à toutes les places : une victoire ou de beaux coups font aller plus vite.
+- Aucun mode n'est un raccourci : une partie courte rapporte environ la moitié d'une normale, et une série de tir de précision surtout selon ses points.
 - **Il faut finir la partie.** Une partie quittée ne rapporte rien. Chaque partie compte une seule fois, même après avoir rechargé la page ; la revanche en est une autre.
 - Seules comptent les boules que la personne a jouées elle-même, jamais celles de l'ordi qui l'a remplacée. Une partie contre des ordis rapporte autant.
 - **Sur le même écran**, l'expérience va au joueur de la première place, celui de l'appareil. Si c'est un ordi, personne n'en gagne.
@@ -851,4 +853,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | L'aiguille de la portée passe de 1,13 à 0,9 s par traversée : la portée n'est plus le meilleur choix partout, « Pointer » redevient utile quand le passage est libre (#197). |
 | 2026-12-24 | En ligne, un chat écrit rejoint les réactions : toujours visible en bas à gauche sur ordinateur, replié dans un bouton sur téléphone. Une réaction reçue s'affiche en grand, et on entend quand un autre joueur parle. Rien n'est enregistré (#192, #196). |
 | 2026-12-24 | Sur téléphone, le tour et l'équipe qui a le point tiennent sur une seule ligne (#192). |
+| 2026-12-24 | Les niveaux montent bien plus lentement, et chacun est plus long que le précédent : 220 d'expérience pour le niveau 2 au lieu de 40, 11 700 pour le dernier au lieu de 3 300. Une série de tir de précision finie rapporte 2 au lieu de 10, plus ses points. L'expérience déjà gagnée est gardée, le niveau est recalculé (#201). |
 | 2026-12-24 | Dédé commente pendant que la boule roule, donne les stats en direct, se souvient des parties d'avant, connaît le profil du joueur et répond aux réactions. 133 phrases de plus, et les déjà entendues passent en dernier (#199). |
