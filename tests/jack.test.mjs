@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { lobby, start, begin, bot, jack, throwBall, automatic, perform } from "../lib/game.mjs";
 import { bounds, dist, tuning } from "../lib/physics.mjs";
-import { faultOf, headTo, missesOf, placing, pullAt, range, runAt, spotAt, throwing } from "../lib/jack.mjs";
+import { landing, powerOf, tremble, faultOf, headTo, missesOf, placing, pullAt, range, runAt, spotAt, throwing } from "../lib/jack.mjs";
 import { jackView, opposite } from "../lib/cameras.mjs";
 import { tipFor } from "../lib/tips.mjs";
 
@@ -158,4 +158,31 @@ test("Le cochonnet part à l’écran à l’opposé du geste", () => {
         assert.ok(Math.abs((x1 - x0) / (y1 - y0) - dx / dy) < 1e-9);
       }
     }
+});
+
+test("La main tremble de plus en plus avec la force, sans jamais sortir de ce que le geste permet", () => {
+  const swing = (d) => {
+    let force = 0, line = 0;
+    for (let now = 0; now < 20000; now += 7) {
+      const real = tremble(d, now);
+      assert.ok(real.d >= tuning.jack.from && real.d <= tuning.jack.to);
+      force = Math.max(force, Math.abs(real.d - d));
+      line = Math.max(line, Math.abs(real.turn));
+    }
+    return { force, line };
+  };
+  const [short, middle, long] = [6, 8, 10].map(swing);
+  console.log("tremblement", { short, middle, long });
+  assert.ok(short.force < middle.force && middle.force < long.force && short.line < long.line);
+  // A throw aimed at the middle of the zone cannot be spoiled by the tremor alone.
+  assert.ok(middle.force < 2);
+});
+
+test("Le même instant donne le même lancer, et la flèche ne dit pas la distance", () => {
+  const aim = { x: 0.3, z: 8.25 };
+  assert.deepEqual(landing(aim, 8, 1234), landing(aim, 8, 1234));
+  assert.ok(Math.abs(dist(landing(aim, 8, 1234)) - 0.25 - tremble(8, 1234).d) < 1e-9);
+  // Its strength is even: nothing changes at the edges of the zone.
+  const step = (d) => powerOf(d + 0.1) - powerOf(d);
+  assert.ok(Math.abs(step(5.9) - step(7)) < 1e-9 && Math.abs(step(9.95) - step(7)) < 1e-9);
 });

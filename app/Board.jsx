@@ -69,7 +69,7 @@ import {
   isShot,
   sweepOf,
 } from "../lib/physics.mjs";
-import { faults, headTo, placing, runAt, spotAt, throwing } from "../lib/jack.mjs";
+import { faults, headTo, placing, runAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt } from "../lib/gauge.mjs";
 import { cancelPendingLine, fx, hush, quiet, setPlace, speak } from "../lib/sound.mjs";
 import { stakes } from "../lib/stakes.mjs";
@@ -672,7 +672,7 @@ export default function Board({
       const text = fault
         ? [
             faults[fault][0],
-            `${faults[fault][1]} ${sideName(g, 1 - (actor % 2))} ${
+            `${fault === "court" || fault === "long" ? fmtM(dist(g.last.aim) - 0.25) + ". " : ""}${faults[fault][1]} ${sideName(g, 1 - (actor % 2))} ${
               duel
                 ? placing(g) ? "le pose à la main" : "le lance à son tour"
                 : placing(g) ? "le posent à la main" : "le lancent à leur tour"
@@ -785,12 +785,13 @@ export default function Board({
     return () => cancelAnimationFrame(rid);
   }, [charging]);
   // The jack leaves the way it was pulled back, as last seen on screen.
-  function letGo() {
-    const { shot } = drag.current;
+  function letGo(time) {
+    const { shot } = drag.current,
+      spot = shot && court.current.letGo(time);
     releaseGate();
     if (!shot || !may) return;
     setAim(shot.aim);
-    send({ action: "throw", aim: { ...spotAt(shot.aim, shot.run), style: aiming.style, error: 0 } });
+    send({ action: "throw", aim: { ...spot, style: aiming.style, error: 0 } });
   }
   // `time`: when the player made the gesture, which a busy device handles later.
   function shoot(time) {
@@ -805,7 +806,7 @@ export default function Board({
     }
     const line = charge.current?.line,
       thrown = charge.current?.step === "jack",
-      spot = thrown ? spotAt(aiming, runAt(pos)) : aiming,
+      spot = thrown ? court.current.letGo(time) : aiming,
       error = pos * 2 - 1;
     // The jack has no gauge. A throw takes the next number of the game.
     if (charge.current && !thrown) setStroke({ id: g.seq + 1, line, error, zones, ideal });
@@ -880,7 +881,7 @@ export default function Board({
   function up(e) {
     if (!drag.current) return;
     if (drag.current.pull) {
-      if (e.pointerId === drag.current.id) letGo();
+      if (e.pointerId === drag.current.id) letGo(e.timeStamp);
       return;
     }
     if (!drag.current.moved && may && !charging) {

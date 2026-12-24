@@ -61,12 +61,15 @@ Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-
 
 ### Lancer du cochonnet
 
-- **Le geste, à la souris ou au doigt** : comme un lance-pierre. On appuie n'importe où sur le terrain, on tire en arrière, vers le bas de l'écran, et on lâche. **Plus on tire, plus le cochonnet part loin**, et il part à l'opposé du geste, tel qu'on le voit à l'écran. Un seul geste suffit, sans bouton.
-  - La distance va de 5 à 12 m et grandit régulièrement avec la longueur du geste : 5 m quand on a tiré de 5 % de la hauteur de l'écran, 12 m à 24 % et au-delà. Le geste tient donc sous le rond, sur téléphone comme sur ordinateur.
-  - Pendant le geste, on voit l'élastique, la direction, l'endroit où le cochonnet va s'arrêter et sa distance, en vert entre 6 et 10 m, en rouge sinon. Deux traits au sol marquent 6 et 10 m. Le vert ne regarde que la distance : il ne prévient ni d'une sortie, ni d'un cochonnet trop près de la ligne du fond.
+- **Le geste, à la souris ou au doigt** : on appuie n'importe où sur le terrain, on tire en arrière, vers le bas de l'écran, et on lâche. **Plus on tire, plus le cochonnet part loin**, et il part à l'opposé du geste, tel qu'on le voit à l'écran. Un seul geste suffit, sans bouton.
+  - La distance va de 3 à 13 m et grandit régulièrement avec la longueur du geste : 3 m quand on a tiré de 5 % de la hauteur de l'écran, 13 m à 24 % et au-delà. La zone valable occupe donc 40 % de la course. Le geste tient sous le rond, sur téléphone comme sur ordinateur.
+  - **Rien n'annonce le résultat** : ni l'endroit où le cochonnet va tomber, ni sa distance, ni une couleur pour dire que c'est bon. Le joueur juge sa force. Deux traits au sol marquent 6 et 10 m.
+  - **La flèche de puissance** part du rond, dans la direction du lancer. Elle grandit et passe du jaune au rouge avec la force. Sa pointe reste à moins de 3 m du rond : elle ne montre pas où le cochonnet tombe.
+  - **Elle tremble de plus en plus avec la force**, et le cochonnet avec : jusqu'à ±13 cm en longueur et ±0,4° en direction à 6 m, ±47 cm et ±1,5° à 10 m. Ce n'est pas un tirage au sort : c'est l'instant du lâcher qui compte, tel qu'on le voit à l'écran. Un petit frémissement en plus, à l'écran seulement, disparaît si les animations sont réduites.
+  - La distance s'affiche une fois le cochonnet arrêté, et l'annonce la rappelle s'il est trop court ou trop long.
   - L'annonce d'un jet raté reste 3 s au plus et s'efface dès que le joueur suivant commence son geste.
   - **Annuler** : revenir à moins de 5 % sous le point de départ et lâcher, ou Échap. Tirer vers le haut ou seulement sur le côté ne lance rien. Annuler ne compte pas comme un essai.
-- **Au clavier** : les flèches choisissent la direction. On maintient la barre d'espace, le cochonnet file de 5 à 12 m en 1,5 s, puis revient, sans fin, et on relâche à la bonne distance. On peut aussi appuyer une fois pour partir et une fois pour arrêter. Il accélère avec la distance : un long est plus dur à arrêter. Échap annule.
+- **Au clavier** : les flèches choisissent la direction. On maintient la barre d'espace, la même flèche monte de 3 à 13 m en 1,5 s, puis redescend, sans fin, et on relâche à la bonne force. On peut aussi appuyer une fois pour partir et une fois pour arrêter. Il accélère avec la distance : un long est plus dur à arrêter. Échap annule.
 - La direction reste dans le terrain, à 8,25 m devant le rond.
 - Il s'arrête là où on l'a relâché, quel que soit le sol. Le geste compte là où on le voyait à l'écran, comme pour l'aiguille.
 - **Jet raté** ([règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/2026/12/FIPJP-Reglement-officiel-du-jeu-de-petanque-version-2027-FR.pdf), art. 7 et 8) : trop court, trop long, à moins de 50 cm de la ligne du fond, ou sorti du terrain. Aucun minimum n'est demandé avec les lignes de côté. Le jeu annonce la raison.
@@ -877,3 +880,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Le commentateur et les boules passent devant : fond plus bas et varié avec de vrais silences dans « La finale », cigales plus basses. Le public réagit selon l'enjeu, presque rien à 0-0, fort en fin de partie serrée. Clameur du Vélodrome retirée. Public et commentateur se coupent séparément dans le menu, pour la partie en cours seulement (#25). |
 | 2026-12-24 | « Annuler » ne sert plus que pendant la première jauge, pour changer de lancer. Une fois la ligne calée, la boule doit partir (#208). |
 | 2026-12-24 | En tête-à-tête, les prénoms remplacent les noms d'équipe. Sur téléphone, les annonces descendent à la place de « … prépare son coup », les outils forment une barre avec leur nom, et le champ du chat reste toujours en bas. Nouveau bouton de stats en direct (#203). |
+| 2026-12-24 | Le cochonnet se lance à l'estime : plus de cercle ni de distance avant le lâcher, une flèche de puissance qui tremble remplace l'élastique (#210). |
