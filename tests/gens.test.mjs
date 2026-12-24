@@ -5,6 +5,7 @@ import { gunzipSync } from "node:zlib";
 import { candou } from "../lib/candou.js";
 import { ciotat } from "../lib/ciotat.js";
 import { nuit, port } from "../lib/port.js";
+import { vague } from "../lib/vague.js";
 import { levelAt, steps } from "../lib/gens.js";
 import { unpack } from "../lib/pack.mjs";
 
@@ -15,12 +16,13 @@ const folder = new URL("../public/gens/", import.meta.url),
     return unpack(data.buffer.slice(data.byteOffset, data.byteOffset + data.length));
   },
   packs = { gens: open("gens"), marseille: open("marseille") },
-  sites = { candou, port, ciotat };
+  sites = { candou, port, ciotat, vague };
 
 test("Le public existe, avec l'attitude demandée, et reste hors du terrain", () => {
   for (const site of Object.values(sites)) {
     const { head } = packs[site.wear ?? "gens"];
-    assert.ok(new Set(site.people.map((p) => p.who)).size >= 18);
+    // A handful of regulars on the waste ground, a crowd everywhere else.
+    assert.ok(new Set(site.people.map((p) => p.who)).size >= (site === vague ? 5 : 18));
     for (const p of site.people) {
       const who = head.people[p.who];
       assert.ok(who, p.who);

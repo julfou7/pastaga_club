@@ -108,7 +108,7 @@ const Mine = ({ g, t, mine }) =>
     <em className="mine">{isDuel(g) ? "Toi" : "Ton équipe"}</em>
   );
 // Colours behind the scenery, which only show without WebGL: those of the port otherwise.
-const sky = { candou: " candou", finale: " candou", nuit: " night" };
+const sky = { candou: " candou", vague: " candou", finale: " candou", nuit: " night" };
 // Top of a phone, on all maps: the score also tells whose turn it is, the time left, who is
 // connected and what the mène would bring now (`p`, from `points`).
 function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy, crew, setCrew, order, measure }) {

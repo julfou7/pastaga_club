@@ -28,6 +28,7 @@ import {
   Share2,
   Sun,
   TreeDeciduous,
+  Construction,
   Play,
   LogOut,
   RotateCcw,
@@ -281,6 +282,7 @@ function MapChoice({ map, change }) {
   // The sceneries are heavy: the one that is picked comes while the player is still in the menu.
   useEffect(() => {
     if (map === "candou") import("../lib/candou.js").then(({ preload }) => preload()).catch(() => {});
+    if (map === "vague") import("../lib/vague.js").then(({ preload }) => preload()).catch(() => {});
     if (map === "finale") import("../lib/ciotat.js").then(({ preload }) => preload()).catch(() => {});
     if (map === "port" || map === "nuit")
       import("../lib/port.js").then(({ preload }) => preload(map === "nuit")).catch(() => {});
@@ -314,7 +316,7 @@ function MapChoice({ map, change }) {
               />
               {place === id && <Check className="place-check" />}
               <span>
-                {id === "port" ? <Sailboat /> : <TreeDeciduous />}
+                {id === "port" ? <Sailboat /> : id === "vague" ? <Construction /> : <TreeDeciduous />}
                 {maps[id].name}
               </span>
             </button>
