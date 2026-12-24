@@ -70,7 +70,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/stats.mjs](lib/stats.mjs) | Statistiques des parties finies, écran dans [app/Profile.jsx](app/Profile.jsx) |
 | [lib/boules.js](lib/boules.js) | Aspect 3D des boules, vignettes dessinées par [scripts/vignettes.mjs](scripts/vignettes.mjs) |
 | [lib/obtus.mjs](lib/obtus.mjs) | Logos OBTUS, la marque parodique |
-| [lib/brands.mjs](lib/brands.mjs) | Logos des autres marques parodiques : DÉCATHLONG, COCHONNOU, ORANGINETTE, RICARREAU |
+| [lib/brands.mjs](lib/brands.mjs) | Logos des autres marques parodiques : DÉCATHLONG, COCHONNOU, ORANGINETTE, PASTAG TV, RICARREAU |
 | [lib/tag.mjs](lib/tag.mjs) | Place de l’étiquette « Le point » autour de la meilleure boule |
 | [lib/physics.mjs](lib/physics.mjs) | Trajectoires, masses, rebonds, impacts et réglages de difficulté (`tuning`) |
 | [lib/ground.mjs](lib/ground.mjs) | Sol de la partie : pente, cailloux, gravier et effet des trous sur les boules |
