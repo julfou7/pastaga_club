@@ -1552,3 +1552,44 @@ input.code:not([type="checkbox"]) {
     clip-path: inset(50%);
   }
 }
+
+/* Live figures of a game, side against side. */
+.livestats table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+}
+.livestats thead th {
+  width: 29%;
+  max-width: 0;
+  padding: 0 4px 8px;
+  color: var(--deep);
+  font: 400 1.1rem/1.1 var(--display);
+}
+.livestats thead span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.livestats thead strong {
+  font: 400 2rem/1 var(--display);
+}
+.livestats tbody tr {
+  border-top: 1px solid #d5bb94;
+}
+.livestats tbody th {
+  padding: 9px 4px;
+  text-align: left;
+  font: 800 0.92rem/1.2 var(--font);
+}
+.livestats tbody td {
+  font: 400 1.1rem/1 var(--display);
+}
+.livestats .best span {
+  display: inline-block;
+  padding: 5px 9px;
+  color: white;
+  background: var(--deep);
+  border-radius: 10px;
+}

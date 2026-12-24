@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { tipFor, resultTip } from "../lib/tips.mjs";
-import { lobby, start, begin, bot, adjudicate } from "../lib/game.mjs";
+import { lobby, start, begin, bot, adjudicate, sideName } from "../lib/game.mjs";
 
 const jack = { id: 50, k: 3, player: 0, x: 0, z: 7 };
 const boule = (id, player, x, z = 7) => ({ id, k: 1, player, x, z });
@@ -96,4 +96,22 @@ test("Une mène nulle ne dit pas que l’équipe a marqué", () => {
   assert.match(tipFor(g).text, /arriver à 13 points/);
   g.goal = 7;
   assert.match(tipFor(g).text, /arriver à 7 points/);
+});
+
+test("En tête-à-tête, les prénoms remplacent les équipes", () => {
+  const g = lobby(1);
+  g.players = ["Julian", "Ludo"].map((name, i) => ({ ...bot(i), name, bot: false }));
+  start(g, 0);
+  assert.equal(sideName(g, 1), "Ludo");
+  g.phase = "play";
+  g.balls = [jack, boule(1, 0, 0.5)];
+  g.left = [2, 3];
+  g.last = { actor: 0, before: [jack] };
+  adjudicate(g, 0, () => 0.99);
+  const tip = tipFor(g);
+  assert.equal(tip.title, "Julian a le point");
+  assert.match(tip.text, /à Ludo de jouer/);
+  g.result = { team: 0, n: 1, reason: "Mesure" };
+  for (const text of [resultTip(g), resultTip({ ...g, result: { team: 0, n: 2, reason: "But nul" } })]) assert.doesNotMatch(text, /Cigales|Fadas|undefined/);
+  assert.equal(sideName({ ...g, defi: {} }, 0), "Les Cigales");
 });
