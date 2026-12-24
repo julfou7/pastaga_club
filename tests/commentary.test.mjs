@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
-import { recordings, serious } from "../lib/commentary-lines.mjs";
+import { opponent, recordings, serious, several } from "../lib/commentary-lines.mjs";
 import { createCommentator, hintsOf, lines, momentOf } from "../lib/commentary.mjs";
 
 const jack = { id: 1, k: 3, player: 0, x: 0, z: 8 };
@@ -260,9 +260,27 @@ test("Le carreau de la gagne doit retourner le point et conclure la partie à la
   assert.equal(momentOf(g), "victoire");
 });
 
-test("Chaque réplique sérieuse existe", () => {
-  for (const [key, takes] of Object.entries(serious))
-    for (const n of takes) assert.ok(lines[`${key}-${n}`], `${key}-${n}`);
+test("Chaque réplique classée existe", () => {
+  for (const list of [serious, several, opponent])
+    for (const [key, takes] of Object.entries(list))
+      for (const n of takes) assert.ok(lines[`${key}-${n}`], `${key}-${n}`);
+});
+
+test("À un contre un, jamais « ils » ni le nom d'une équipe", () => {
+  const zoe = { name: "Zoé", kit: 1, bot: false }, bot = { ...zoe, name: "Nine", bot: true };
+  const history = [1, 2, 1].map((n) => ({ n, team: 0 }));
+  const heard = (players, size) => new Set([[1, 0], [2, 1], [4, 2], [6, 0], [8, 0], [10, 9], [12, 11], [13, 2], [13, 12], [2, 13]].flatMap((score) =>
+    [1, 2, 4, 5].flatMap((n) => samples((s) => {
+      const g = over(n, score);
+      g.result.team = score[0] > score[1] ? 0 : 1;
+      g.last.call = null;
+      return { ...g, players, size, history, ...s };
+    })),
+  ));
+  const plural = /\b(ils|eux|leur|ordis|équipe)\b|(pour les|des) (Cigales|Fadas)|Y en a qui/i;
+  for (const players of [[zoe, bot], [zoe, zoe]])
+    for (const id of heard(players, 1)) assert.doesNotMatch(lines[id], plural);
+  assert.ok([...heard([zoe, bot, zoe, bot], 2)].some((id) => plural.test(lines[id])));
 });
 
 test("Dans une fin serrée, plus de vannes. Quand c'est plié, elles reviennent", () => {
@@ -293,11 +311,12 @@ test("L'accueil et la fin s'adaptent aux ordis, aux amis et au tête-à-tête", 
     g.last.k = 3;
     return new Set(samples((s) => ({ ...g, players, size, ...s })).map((id) => id.replace(/-\d+$/, "")));
   };
-  assert.deepEqual(hello([zoe, bot], 1), new Set(["accueil", "accueil-duel", "accueil-ordis"]));
+  assert.deepEqual(hello([zoe, bot], 1), new Set(["accueil", "accueil-duel"]));
   assert.deepEqual(hello([zoe, zoe], 1), new Set(["accueil", "accueil-duel"]));
   assert.deepEqual(hello([zoe, zoe, zoe, bot], 2), new Set(["accueil", "accueil-amis"]));
   assert.deepEqual(hello([zoe, bot, bot, bot], 2), new Set(["accueil"]));
-  const won = samples((s) => ({ ...over(1, [13, 8]), players: [zoe, bot], size: 1, ...s }));
+  assert.deepEqual(hello([zoe, bot, zoe, bot], 2), new Set(["accueil", "accueil-ordis"]));
+  const won = samples((s) => ({ ...over(1, [13, 8]), players: [zoe, bot, zoe, bot], ...s }));
   assert.ok(won.some((id) => id.startsWith("bat-ordis-")));
 });
 
