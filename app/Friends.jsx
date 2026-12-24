@@ -67,8 +67,9 @@ async function subscribe(key) {
 // `record`: best series of precision shooting on this device. `back(data)` runs when the player
 // comes back from Google, `found(record)` when the account knows a better one. `daily()` gives the
 // finished challenge of the day, { n, points }, or null. `xp` and `foundXp`: same as `record` and
-// `found`, for the experience.
-export function useFriends({ pop, playing, record, xp, daily, back, found, foundXp }) {
+// `found`, for the experience. `named(name, chosen)` gives the nickname, `chosen` when the player
+// has just picked it or signed in.
+export function useFriends({ pop, playing, record, xp, daily, back, found, foundXp, named }) {
   const [me, setMe] = useState(null),
     [bell, setBell] = useState(""),
     [busy, setBusy] = useState(false),
@@ -80,8 +81,9 @@ export function useFriends({ pop, playing, record, xp, daily, back, found, found
   useEffect(() => {
     calm.current = !playing;
   }, [playing]);
-  function take(data) {
+  function take(data, chosen = false) {
     setMe(data);
+    named(data.name, chosen);
     setBell(bellState());
     if (data.google && data.tir > record.current) found(data.tir);
     if (data.google && data.xp > xp.current) foundXp(data.xp);
@@ -149,7 +151,7 @@ export function useFriends({ pop, playing, record, xp, daily, back, found, found
         write(secretKey, token);
         last.current = Date.now();
         setPending(null);
-        take(data);
+        take(data, true);
         pop("Compte Google connecté !");
         sync(token, data).catch(() => {});
       }
@@ -235,6 +237,14 @@ export function useFriends({ pop, playing, record, xp, daily, back, found, found
         take(await ask(read(secretKey), "defi", result));
       } catch {}
     },
+    // From a notification, the game has just opened and may not know it yet.
+    async nickname() {
+      const token = read(secretKey);
+      if (me || !token) return me?.name;
+      try {
+        return (await ask(token, "list")).name;
+      } catch {}
+    },
     invite: me?.invites[0],
     news: !!me && me.requests.length > 0,
     create: (name) =>
@@ -242,7 +252,7 @@ export function useFriends({ pop, playing, record, xp, daily, back, found, found
         const token = newSecret();
         const data = await ask(token, "create", { name });
         write(secretKey, token);
-        take(data);
+        take(data, true);
         sync(token, data).catch(() => {});
         return data;
       }),
@@ -445,7 +455,7 @@ function BellSwitch({ friends }) {
     </button>
   );
 }
-export function Friends({ friends, name, named, pop }) {
+export function Friends({ friends, name, pop }) {
   const { me, bell, busy, act, create, remove, pending, google, choose, cancel } = friends;
   // Name carried by a friend's link.
   const [wanted, setWanted] = useState(
@@ -485,8 +495,7 @@ export function Friends({ friends, name, named, pop }) {
       <form
         onSubmit={async (e) => {
           e.preventDefault();
-          const data = await (naming ? choose(nick) : create(nick));
-          if (data && !data.ask) named(data.name);
+          await (naming ? choose(nick) : create(nick));
         }}
       >
         {google && !naming && (
