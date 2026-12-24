@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { automatic, autoplay, begin, lobby, start, throwBall } from "../lib/game.mjs";
 import { startDefi } from "../lib/defi.mjs";
-import { isAhead, statsOf, tally, withGame } from "../lib/stats.mjs";
+import { liveOf, isAhead, statsOf, tally, withGame } from "../lib/stats.mjs";
 
 const played = (play = (g) => throwBall(g, automatic(g))) => {
   const g = lobby(1, "port", 7);
@@ -63,4 +63,17 @@ test("Des chiffres abîmés sont ignorés, les dix dernières parties restent", 
   assert.deepEqual(bad, statsOf());
   assert.equal(statsOf({ form: "D" + "V".repeat(10) }).form, "V".repeat(10));
   assert.ok(isAhead(statsOf({ boules: 2 }), statsOf({ boules: 1 })));
+});
+
+test("Les stats en direct additionnent un côté, ordis compris", () => {
+  const g = {
+    players: [{}, {}, { bot: true }, {}],
+    history: [{ team: 0, n: 2 }, { team: 1, n: 3 }, { team: 0, n: 1 }],
+    deeds: [{ boules: 2, calls: { carreau: 1 }, shots: 1, hits: 1, points: 1, gap: 100 }, { boules: 0, calls: {} }, { boules: 0, calls: {} }, { boules: 0, calls: {} }],
+    botDeeds: [0, 0, 1, 0].map((n) => ({ boules: n, calls: {}, points: n, gap: 300 * n })),
+  };
+  assert.deepEqual(liveOf(g, 0), { boules: 3, shots: 1, hits: 1, points: 2, gap: 0.2, carreaux: 1, biberons: 0, best: 2 });
+  assert.equal(liveOf(g, 1).gap, null);
+  // A game started before the computers were counted.
+  assert.equal(liveOf({ ...g, botDeeds: undefined }, 0).boules, 2);
 });

@@ -28,10 +28,13 @@ import {
   Minimize,
   Lightbulb,
   MessageCircle,
+  ChartNoAxesColumn,
   Drum,
 } from "lucide-react";
 import {
   teams,
+  isDuel,
+  sideName,
   formats,
   goalOf,
   levelName,
@@ -77,21 +80,54 @@ import { levels as ranks } from "../lib/collection.mjs";
 import { tipFor, resultTip } from "../lib/tips.mjs";
 import { distances, tirWindow } from "../lib/tir.mjs";
 import { isCut, Presence } from "./Presence";
-import { Bursts, Talk, TalkButton, useKnock } from "./Reactions";
+import { Bursts, Talk, TalkBar, useKnock } from "./Reactions";
+import { LiveStats } from "./LiveStats";
+import { useMedia } from "../hooks/use-media";
 import { TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
 import { DefiEnd, DefiNote, DefiScore } from "./Defi";
 import { UpdateButton } from "./Update";
 
 // Time on screen of what is said about a throw, in ms. The next one is played meanwhile.
 const shoutFor = { call: 1800, fault: 3000 };
-function PortScore({ g, score, mine, children }) {
+// Same conditions as in board.css. `sideways`: a phone held sideways.
+const sideways = "(max-height: 550px) and (min-aspect-ratio: 1/1)",
+  phone = `(max-width: 705px), ${sideways}`,
+  // Too small to keep the whole chat open.
+  folded = "(max-width: 999px), (max-height: 550px)",
+  // Height taken by the field of the chat at the bottom of the screen, in points.
+  chatHeight = 58;
+// The team of the player. One against one, their own name is enough, unless both have the same.
+const Mine = ({ g, t, mine }) =>
+  t === mine && (!isDuel(g) || sideName(g, 0) === sideName(g, 1)) && (
+    <em className="mine">{isDuel(g) ? "Toi" : "Ton équipe"}</em>
+  );
+// One against one on a phone, the score also tells whose turn it is, the time left and who is
+// connected: the other banners are gone.
+function Side({ t, duel }) {
+  if (!duel) return null;
+  const { seated, me, away, g, turn, secs } = duel,
+    p = g.players[t];
+  return (
+    <>
+      {seated && t !== me && <Presence p={p} away={away?.[t]} />}
+      {turn === t && (
+        <span className={"clock" + (secs != null && secs < 11 ? " low" : "")}>
+          <Timer size={13} aria-hidden />
+          {secs == null ? "Joue" : secs + " s"}
+        </span>
+      )}
+    </>
+  );
+}
+function PortScore({ g, score, mine, duel, children }) {
   return (
     <div className="score">
       {[0, 1].map((t) => (
         <div key={t} className={"scoreteam t" + t}>
-          {t === mine && <em className="mine">Ton équipe</em>}
+          <Mine g={g} t={t} mine={mine} />
           <div>
-            <b>{teams[t]}</b>
+            <b>{sideName(g, t)}</b>
+            <Side t={t} duel={duel} />
             <span
               className="pips"
               aria-label={remaining(g, t) + " boules restantes"}
@@ -122,13 +158,14 @@ function Pips({ g, t }) {
   );
 }
 // Score of a televised final: one line per team, boules left to play, then the mène.
-function FinaleScore({ g, score, mine, children }) {
+function FinaleScore({ g, score, mine, duel, children }) {
   return (
     <div className="score">
       {[0, 1].map((t) => (
         <div key={t} className={"scoreteam t" + t}>
-          <b>{teams[t]}</b>
-          {t === mine && <em className="mine">Ton équipe</em>}
+          <b>{sideName(g, t)}</b>
+          <Mine g={g} t={t} mine={mine} />
+          <Side t={t} duel={duel} />
           <Pips g={g} t={t} />
           <strong>{score[t]}</strong>
         </div>
@@ -196,14 +233,16 @@ function Interlude({ g, mine, tips, busy, next, measure, exit }) {
         {[0, 1].map((t) => (
           <div key={t} className={"t" + t}>
             <div>
-              <b>{teams[t]}</b>
-              {t === mine && <em className="mine">Ton équipe</em>}
-              <small>
-                {g.players
-                  .filter((_, i) => i % 2 === t)
-                  .map((p) => p.name)
-                  .join(" · ")}
-              </small>
+              <b>{sideName(g, t)}</b>
+              <Mine g={g} t={t} mine={mine} />
+              {!isDuel(g) && (
+                <small>
+                  {g.players
+                    .filter((_, i) => i % 2 === t)
+                    .map((p) => p.name)
+                    .join(" · ")}
+                </small>
+              )}
             </div>
             {team === t && <i className="scored">+{n}</i>}
             <strong>{g.score[t]}</strong>
@@ -427,6 +466,7 @@ export default function Board({
     // Daily challenge. See lib/defi.mjs.
     defi = g.defi,
     helped = tips && !tir && !defi,
+    duel = isDuel(g),
     // The finale has its own score, banner and sounds.
     finale = g.map === "finale",
     turn = g.turn,
@@ -458,6 +498,9 @@ export default function Board({
     announced = useRef(room.skip || -1),
     pickLine = useRef(null),
     commented = useRef(room.skip || -1);
+  const small = useMedia(phone),
+    lying = useMedia(sideways),
+    fold = useMedia(folded);
   const [shout, setShout] = useState(null);
   const [stroke, setStroke] = useState(null);
   const [tip, setTip] = useState(null),
@@ -589,9 +632,14 @@ export default function Board({
       court.current = null;
     };
   }, []);
+  const seated = !local && me >= 0,
+    talks = seated && chat,
+    // Under the commands and the messages, the field of the chat.
+    foot = talks && fold && !lying ? chatHeight : 0;
   useEffect(() => {
     if (loaded)
       court.current.update({
+        foot,
         g,
         aim: aiming,
         zoom,
@@ -600,7 +648,7 @@ export default function Board({
         // Someone else is throwing: the broadcast camera faces the thrower.
         rival: local ? g.players[actor].bot : actor !== me,
       });
-  }, [g, aimChoice, zoom, canPlay, anim, loaded]);
+  }, [g, aimChoice, zoom, canPlay, anim, loaded, foot]);
   useEffect(() => {
     if (blocked || panel || !canPlay) releaseGate();
   }, [canPlay, blocked, panel]);
@@ -624,7 +672,11 @@ export default function Board({
       const text = fault
         ? [
             faults[fault][0],
-            `${faults[fault][1]} ${teams[1 - (actor % 2)]} ${placing(g) ? "le posent à la main" : "le lancent à leur tour"}.`,
+            `${faults[fault][1]} ${sideName(g, 1 - (actor % 2))} ${
+              duel
+                ? placing(g) ? "le pose à la main" : "le lance à son tour"
+                : placing(g) ? "le posent à la main" : "le lancent à leur tour"
+            }.`,
           ]
         : calls[call];
       if (text) setShout({ id, text, team: actor % 2, lasts: shoutFor[fault ? "fault" : "call"] });
@@ -944,19 +996,34 @@ export default function Board({
               : "Lancer"}
     </button>
   );
-  const seated = !local && me >= 0,
-    crews = seated && <CrewButtons crew={crew} setCrew={setCrew} />,
-    talks = seated && chat,
+  const crews = seated && !duel && <CrewButtons crew={crew} setCrew={setCrew} />,
     // Lines of the list on a phone. A tip opens under them.
     listed = seated
       ? g.players.filter((p, i) => crew === i % 2 || isCut(p, room.away?.[i])).length
       : 0;
+  const sides = duel && {
+    g,
+    seated,
+    me,
+    away: room.away,
+    turn: active ? turn : -1,
+    secs: local || player.bot ? null : Math.min(60, secs),
+  };
+  // On a phone, what is said about a throw takes the place of the line under the ground, or of the
+  // labels over the commands. Elsewhere, of the banner of the turn.
+  const said = shout && !stopped && !moved && shout,
+    notice = small && said && (
+      <div key={said.id} className={"said t" + said.team} style={{ "--lasts": said.lasts + "ms" }}>
+        <b>{said.text[0]}</b>
+        <span>{said.text[1]}</span>
+      </div>
+    );
   useKnock(reactions.log, me, !talks || !!charging);
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
     <div
-      className={"board" + (finale ? " finale" : "")}
-      style={{ "--listed": listed }}
+      className={"board" + (finale ? " finale" : "") + (duel ? " duel" : "")}
+      style={{ "--listed": listed, "--foot": foot + "px" }}
     >
       <div ref={back} className="vista"></div>
       <canvas className="scene" ref={cvs} />
@@ -974,7 +1041,7 @@ export default function Board({
       />
       <div className="matchbar">
         <img className="mini" src="/logo.webp" alt="Pastaga Club" />
-        {tir ? <TirScore g={g} anim={anim} /> : defi ? <DefiScore g={g} anim={anim} /> : finale ? <FinaleScore g={g} score={score} mine={mine}>{crews}</FinaleScore> : <PortScore g={g} score={score} mine={mine}>{crews}</PortScore>}
+        {tir ? <TirScore g={g} anim={anim} /> : defi ? <DefiScore g={g} anim={anim} /> : finale ? <FinaleScore g={g} score={score} mine={mine} duel={sides}>{crews}</FinaleScore> : <PortScore g={g} score={score} mine={mine} duel={sides}>{crews}</PortScore>}
         <div className="toolset">
           <button
             className="round aud"
@@ -999,17 +1066,19 @@ export default function Board({
       {talks && (
         <>
           {!charging && <Bursts players={g.players} shown={reactions.shown} />}
-          <Talk players={g.players} chat={reactions} busy={!!charging} react={react} say={say} />
-          <TalkButton
-            // Starting a gesture closes the chat for good.
-            key={charging ? "aiming" : "free"}
-            me={me}
-            players={g.players}
-            chat={reactions}
-            busy={!!charging}
-            react={react}
-            say={say}
-          />
+          {fold ? (
+            <TalkBar
+              me={me}
+              players={g.players}
+              chat={reactions}
+              busy={!!charging}
+              react={react}
+              say={say}
+              hint={duel ? `Écrire à ${g.players[1 - me].name}…` : "Écrire aux autres…"}
+            />
+          ) : (
+            <Talk players={g.players} chat={reactions} busy={!!charging} react={react} say={say} />
+          )}
         </>
       )}
       {!loaded && (
@@ -1049,7 +1118,7 @@ export default function Board({
             <span className="activeinfo">
               <span className={mine < 0 || canPlay ? "" : "whose"}>
                 {mine < 0
-                  ? teams[turn % 2]
+                  ? duel ? "À toi de jouer" : teams[turn % 2]
                   : canPlay
                     ? local
                       ? "À toi de jouer"
@@ -1069,22 +1138,31 @@ export default function Board({
         </div>
       )}
       {active && (
-        <div className="side">
+        <div className="side" role="group" aria-label="Outils">
+          {!tir && !defi && (
+            <button className="round" aria-label="Stats en direct" disabled={!!charging} onClick={() => setPanel("stats")}>
+              <ChartNoAxesColumn />
+              <span aria-hidden>Stats</span>
+            </button>
+          )}
           <button
             className="round"
             aria-label={zoom ? "Vue du cercle" : "Zoomer sur le jeu"}
+            aria-pressed={zoom}
             onClick={() => setZoom(!zoom)}
           >
             {zoom ? <ZoomOut /> : <ZoomIn />}
+            <span aria-hidden>Loupe</span>
           </button>
           {!!rank.length && (
             <button
-              className="round"
+              className="round measure-tool"
               aria-label="Mesurer les boules"
               disabled={!!charging}
               onClick={() => setPanel("measure")}
             >
               <Ruler />
+              <span aria-hidden>Mètre</span>
             </button>
           )}
         </div>
@@ -1092,13 +1170,13 @@ export default function Board({
       {active && p.team >= 0 && (
         <button
           className={"leading t" + p.team}
-          aria-label={`${teams[p.team]} ont le point à ${fmtGap(rank[0].d)}, plus ${p.n}. Voir les mesures`}
+          aria-label={`${sideName(g, p.team)} ${duel ? "a" : "ont"} le point à ${fmtGap(rank[0].d)}, plus ${p.n}. Voir les mesures`}
           disabled={!!charging}
           onClick={() => setPanel("measure")}
         >
           <span className="chip" />
           <span>
-            <span className="holder">{teams[p.team]} <i>ont le point</i> · </span>
+            <span className="holder">{sideName(g, p.team)} <i>{duel ? "a" : "ont"} le point</i> · </span>
             {fmtGap(rank[0].d)}
           </span>
           <span className="pluspt">+{p.n}</span>
@@ -1125,7 +1203,7 @@ export default function Board({
       )}
       {active && !canPlay && (
         <div className="watch">
-          <span>
+          {notice || <span>
             {player.name}{" "}
             {room.away?.[turn]
               ? "n’est plus en ligne, l’ordi va jouer"
@@ -1133,7 +1211,7 @@ export default function Board({
                 ? placing(g) ? "pose le cochonnet" : "lance le cochonnet"
                 : "prépare son coup"}
             …
-          </span>
+          </span>}
           {stepIn && (
             <button
               className="btn gold compact"
@@ -1148,30 +1226,30 @@ export default function Board({
       {kept && <Stroke {...stroke} />}
       {anim && !kept && (
         <div className="watch flight">
-          {flying.k === 3
+          {notice || (flying.k === 3
             ? "Envoie le bouchon !"
             : isShot(flying.aim.style)
               ? flying.aim.style === 3 ? "À la raspaille !" : "Au fer !"
               : flying.aim.style === 1
                 ? "En portée !"
-                : "Ça roule…"}
+                : "Ça roule…")}
         </div>
       )}
       <div className="shoutzone" aria-live="polite">
-        {shout && !stopped && !moved && (
+        {!small && said && (
           <div
-            key={shout.id}
-            className={"shout t" + shout.team}
-            style={{ "--lasts": shout.lasts + "ms" }}
+            key={said.id}
+            className={"shout t" + said.team}
+            style={{ "--lasts": said.lasts + "ms" }}
           >
-            <b>{shout.text[0]}</b>
-            <span>{shout.text[1]}</span>
+            <b>{said.text[0]}</b>
+            <span>{said.text[1]}</span>
           </div>
         )}
       </div>
       {canPlay && !kept && (
         <div className={"controls t" + (turn % 2) + " " + (stage === "jack" ? "jack" : "")}>
-          <div className="aimer">
+          {notice || <div className="aimer">
             {(hint || aiming.idle) && !charging && !launching && (
               <span className="tips">
                 <Hand size={17} />
@@ -1199,7 +1277,7 @@ export default function Board({
               )}
             </span>
             )}
-          </div>
+          </div>}
           {charging === "line" && (
             <div className="call">
               <button type="button" className="cancel" onClick={cancel}>
@@ -1315,11 +1393,11 @@ export default function Board({
             {stage === "won" && <Trophy className="cup" />}
             <h2>
               {stage === "won"
-                ? teams[g.lead] + " gagnent !"
+                ? sideName(g, g.lead) + (duel ? " gagne !" : " gagnent !")
                 : g.result.team < 0
                   ? "Mène nulle"
-                  : teams[g.lead] +
-                    " marquent " +
+                  : sideName(g, g.lead) +
+                    (duel ? " marque " : " marquent ") +
                     g.result.n +
                     " point" +
                     (g.result.n > 1 ? "s" : "") +
@@ -1333,9 +1411,9 @@ export default function Board({
             <div className="results">
               {[0, 1].map((t) => (
                 <span key={t} className={"t" + t}>
-                  {teams[t]}
+                  {sideName(g, t)}
                   <b>{g.score[t]}</b>
-                  {t === mine && <em className="mine">Ton équipe</em>}
+                  <Mine g={g} t={t} mine={mine} />
                 </span>
               ))}
             </div>
@@ -1350,7 +1428,7 @@ export default function Board({
                 {g.result.reason === "But nul"
                   ? "Le bouchon a pris le large ! "
                   : ""}
-                {teams[g.lead]} ouvrent la prochaine mène.
+                {sideName(g, g.lead)} {duel ? "ouvre" : "ouvrent"} la prochaine mène.
               </p>
             )}
             {stage === "won" && gain}
@@ -1389,6 +1467,9 @@ export default function Board({
             </button>
           </div>
         </div>
+      )}
+      {panel === "stats" && (
+        <LiveStats g={g} score={score} close={() => setPanel("")} measure={() => setPanel("measure")} />
       )}
       {panel === "measure" && <Measure g={g} close={() => setPanel("")} />}
       {panel === "turn" && tir && <TirSheet g={g} close={() => setPanel("")} />}

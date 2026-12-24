@@ -308,6 +308,8 @@ function Seat({ p, look, alone, me, host, away, edit, remove, seat, local }) {
     </div>
   );
 }
+// One against one, there is no team: only the color of each player.
+const colors = ["En bleu", "En orange"];
 function Teams({ g, local, me, away, edit, send }) {
   return (
     <div className="teams">
@@ -315,7 +317,7 @@ function Teams({ g, local, me, away, edit, send }) {
         <section key={t} className={"team t" + t}>
           <h3>
             <span className="chip" />
-            {name}
+            {g.size === 1 ? colors[t] : name}
           </h3>
           {g.players.map(
             (p, i) =>
@@ -1368,7 +1370,7 @@ export default function Club() {
       {dialog === "edit" && edit && (
         <Panel
           title="Le vestiaire"
-          kicker={teams[edit.i % 2]}
+          kicker={(g.size === 1 ? colors : teams)[edit.i % 2]}
           close={() => open(null)}
         >
           <form onSubmit={applyEdit}>

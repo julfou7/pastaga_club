@@ -93,7 +93,7 @@
   position: absolute;
   z-index: 10;
   left: 50%;
-  bottom: max(3.5vh, env(safe-area-inset-bottom));
+  bottom: calc(max(3.5vh, env(safe-area-inset-bottom)) + var(--foot));
   width: min(94%, 860px);
   transform: translateX(-50%);
   color: white;
@@ -188,7 +188,7 @@
   top: max(18px, env(safe-area-inset-top));
 }
 .board.finale .watch.flight {
-  bottom: max(3vh, env(safe-area-inset-bottom));
+  bottom: calc(max(3vh, env(safe-area-inset-bottom)) + var(--foot));
   width: auto;
   padding: 9px 20px;
 }
@@ -296,9 +296,6 @@
   }
 }
 @media (max-width: 705px) {
-  .board.finale .shoutzone {
-    top: max(108px, calc(env(safe-area-inset-top) + 96px));
-  }
   .board.finale .scoreteam.t1 {
     padding-left: 9px;
   }
@@ -308,17 +305,6 @@
     left: 50%;
     top: 12px;
     transform: translateX(-50%);
-  }
-  /* The score is on the left here: the turn is in the middle. */
-  .board.finale .shoutzone {
-    left: 0;
-    right: 0;
-    top: 10px;
-    width: auto;
-    justify-items: center;
-  }
-  .board.finale .shout {
-    max-width: calc(100% - 460px);
   }
   .board.finale .score {
     width: 206px;
@@ -362,11 +348,39 @@
   .board.finale .interlude .after .btn {
     min-height: 44px;
   }
-  .board.finale .leading {
+  .board.finale .leading,
+  .board.duel.finale .leading {
     top: 96px;
   }
-  .board.finale .tip {
+  .board.finale .tip,
+  .board.duel.finale .tip {
     top: 136px;
+  }
+}
+/* One against one on a phone: the clock hangs on the side of the player's line. */
+@media (max-width: 705px), (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .board.finale .watch.flight:has(.said) {
+    width: min(94%, 440px);
+  }
+  .board.finale .clock {
+    position: absolute;
+    left: calc(100% + 4px);
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .board.finale.duel .scoreteam b {
+    flex: 0 1 auto;
+  }
+  .board.finale.duel .pips {
+    margin-left: auto;
+  }
+}
+@media (max-width: 705px) {
+  .board.duel.finale .side {
+    top: max(112px, calc(env(safe-area-inset-top) + 100px));
+  }
+  .board.duel.finale .leading {
+    top: max(118px, calc(env(safe-area-inset-top) + 106px));
   }
 }
 @keyframes interlude {
