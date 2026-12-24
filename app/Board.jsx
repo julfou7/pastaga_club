@@ -73,7 +73,7 @@ import {
 import { faults, headTo, placing, runAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt } from "../lib/gauge.mjs";
 import { follow } from "../lib/drag.mjs";
-import { mapOf } from "../lib/maps.mjs";
+import { mapOf, maps } from "../lib/maps.mjs";
 import { cancelPendingLine, fx, quiet, scene, setPlace, speak } from "../lib/sound.mjs";
 import { stakes } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
@@ -104,7 +104,9 @@ const Mine = ({ g, t, mine }) =>
   t === mine && (!isDuel(g) || sideName(g, 0) === sideName(g, 1)) && (
     <em className="mine">{isDuel(g) ? "Toi" : "Ton équipe"}</em>
   );
-// Top of a phone, on both maps: the score also tells whose turn it is, the time left, who is
+// Colours behind the scenery, which only show without WebGL: those of the port otherwise.
+const sky = { candou: " candou", nuit: " night", finale: " night" };
+// Top of a phone, on all maps: the score also tells whose turn it is, the time left, who is
 // connected and what the mène would bring now (`p`, from `points`).
 function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy, crew, setCrew, order, measure }) {
   const duel = isDuel(g),
@@ -497,8 +499,8 @@ export default function Board({
     defi = g.defi,
     helped = tips && !tir && !defi,
     duel = isDuel(g),
-    // The finale has its own score, banner and sounds.
-    finale = g.map === "finale",
+    // A final has its own score, banner and sounds.
+    finale = maps[mapOf(g.map)].televised,
     turn = g.turn,
     stage = g.phase,
     mine = myTeam(room),
@@ -1080,7 +1082,7 @@ export default function Board({
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
     <div
-      className={"board" + (finale ? " finale" : g.map === "candou" ? " candou" : "") + (compact ? " compact" : "") + (compact && !duel ? " squad" : "")}
+      className={"board" + (finale ? " finale" : "") + (sky[g.map] ?? "") + (compact ? " compact" : "") + (compact && !duel ? " squad" : "")}
       style={{ "--listed": listed, "--foot": foot + "px" }}
     >
       <div ref={back} className="vista"></div>

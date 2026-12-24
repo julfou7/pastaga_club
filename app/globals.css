@@ -1305,6 +1305,13 @@ input.code:not([type="checkbox"]) {
   color: var(--ink);
   background: #ffe9a3;
 }
+/* Alone on its row, it takes the whole width. */
+.places .anyplace:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.match-prep .anyplace:nth-child(odd) > i {
+  height: 48px;
+}
 .anyplace > i svg {
   width: 38px;
   height: 38px;
