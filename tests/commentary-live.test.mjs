@@ -226,7 +226,7 @@ test("Un tir réussi se dit toujours au choc, même sur la dernière boule, et r
 
 test("Ce qu'un tir va faire dire est chargé pendant que le joueur vise", () => {
   let shots = 0, ready = 0;
-  for (let seed = 1; seed <= 6; seed++) {
+  for (let seed = 1; seed <= 14; seed++) {
     const say = createCommentator();
     let loaded = new Set();
     played(seed, (g) => {

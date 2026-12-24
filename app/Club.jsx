@@ -1,5 +1,5 @@
 "use client";
-import { anyMap, drawMap, mapChoiceOf, mapName, maps } from "../lib/maps.mjs";
+import { anyMap, drawMap, mapChoiceOf, mapName, maps, nightOf, placeOf, places } from "../lib/maps.mjs";
 import { useEffect, useRef, useState } from "react";
 import {
   UsersRound,
@@ -31,11 +31,13 @@ import {
   Play,
   LogOut,
   RotateCcw,
+  Sailboat,
   Maximize,
   Minimize,
   CircleHelp,
   Download,
   Lightbulb,
+  Lock,
   UserRoundPlus,
 } from "lucide-react";
 import {
@@ -56,11 +58,13 @@ import {
   hasRole,
   rolesFor,
   automatic,
+  automaticCircle,
   throwBall,
   isLive,
   durationFor,
   fmtM,
 } from "../lib/game.mjs";
+import { tracing } from "../lib/circle.mjs";
 import { feelOf } from "../lib/ground.mjs";
 import { kits, tuning } from "../lib/physics.mjs";
 import { ringWith } from "../lib/rings.mjs";
@@ -74,6 +78,7 @@ import { FriendInvites, Friends, InviteCard, useFriends } from "./Friends";
 import { Profile, ProfileRow } from "./Profile";
 import Board from "./Board";
 import { useReactions } from "./Reactions";
+import { OpenGameCard, OpenGameList, useOpenGames } from "./OpenGames";
 import { Presence } from "./Presence";
 import HowTo from "./HowTo";
 import { Boule, Collection, Gain, PlayerChip, SeriesPick, useCollection } from "./Collection";
@@ -280,42 +285,71 @@ function MapChoice({ map, change }) {
     if (map === "port" || map === "nuit")
       import("../lib/port.js").then(({ preload }) => preload(map === "nuit")).catch(() => {});
   }, [map]);
+  const place = placeOf(map),
+    night = nightOf(map),
+    dark = map === night,
+    // The moment last picked, for the player who looks at another place and comes back.
+    [late, setLate] = useState(dark);
+  const pickMoment = (id) => {
+    setLate(id === night);
+    change(id);
+  };
   return (
-    <div className="options places" role="group" aria-label="Le terrain">
-      {Object.entries(maps).map(([id, { name, note }]) => (
+    <>
+      <div className="options places" role="group" aria-label="Le terrain">
+        {places.map((id) => {
+          const shown = (place === id ? dark : late) ? nightOf(id) ?? id : id;
+          return (
+            <button
+              type="button"
+              key={id}
+              onClick={() => change(shown)}
+              aria-pressed={place === id}
+              className={"choice place " + (place === id ? "on" : "")}
+              title={maps[shown].note}
+            >
+              <i
+                aria-hidden="true"
+                style={{ backgroundImage: `url(/terrain-${shown}.webp)` }}
+              />
+              {place === id && <Check className="place-check" />}
+              <span>
+                {id === "port" ? <Sailboat /> : <TreeDeciduous />}
+                {maps[id].name}
+              </span>
+            </button>
+          );
+        })}
         <button
           type="button"
-          key={id}
-          onClick={() => change(id)}
-          aria-pressed={map === id}
-          className={"choice place " + (map === id ? "on" : "")}
-          title={note}
+          onClick={() => change(anyMap)}
+          aria-pressed={map === anyMap}
+          className={"choice place anyplace " + (map === anyMap ? "on" : "")}
+          title="Un terrain tiré au sort"
         >
-          <i
-            aria-hidden="true"
-            style={{ backgroundImage: `url(/terrain-${id}.webp)` }}
-          />
-          {map === id && <Check className="place-check" />}
-          <span>
-            {id === "port" ? <Sun /> : id === "nuit" ? <Moon /> : <TreeDeciduous />}
-            {name}
-          </span>
+          <i aria-hidden="true">
+            <Dices />
+          </i>
+          {map === anyMap && <Check className="place-check" />}
+          <span>Au hasard</span>
         </button>
-      ))}
-      <button
-        type="button"
-        onClick={() => change(anyMap)}
-        aria-pressed={map === anyMap}
-        className={"choice place anyplace " + (map === anyMap ? "on" : "")}
-        title="Un terrain tiré au sort"
-      >
-        <i aria-hidden="true">
-          <Dices />
-        </i>
-        {map === anyMap && <Check className="place-check" />}
-        <span>Au hasard</span>
-      </button>
-    </div>
+      </div>
+      <div className="moment">
+        <div className="match-options" role="group" aria-label="Le moment">
+          <button type="button" disabled={map === anyMap} aria-pressed={map !== anyMap && !dark} onClick={() => pickMoment(place)}>
+            <Sun /> Jour
+          </button>
+          <button type="button" disabled={!night} aria-pressed={dark} onClick={() => pickMoment(night)}>
+            {night || map === anyMap ? <Moon /> : <Lock />} Nuit
+          </button>
+        </div>
+        {!night && (
+          <p className="note">
+            {map === anyMap ? "Au Vieux-Port, le moment est tiré au sort aussi." : "La nuit se joue seulement au Vieux-Port."}
+          </p>
+        )}
+      </div>
+    </>
   );
 }
 function Seat({ p, look, alone, me, host, away, edit, remove, seat, local, picked, pick }) {
@@ -540,6 +574,7 @@ export default function Club() {
     [notice, noticeSet] = useState(""),
     [edit, setEdit] = useState(null);
   const [resume, setResume] = useState(null);
+  const openGames = useOpenGames(!room && !resume);
   // Tells which map came out, once the game starts.
   const drawing = useRef(false);
   const current = useRef(null),
@@ -855,6 +890,17 @@ export default function Club() {
     const name = (await friends.nickname()) ?? who.name;
     enter("join", code, { ...who, name });
   }
+  // From the list of open rooms. Someone without a name first gets the screen where to type it.
+  function joinOpen(code) {
+    const who = { ...user, name: user.name.trim() || firstName.trim() };
+    if (!who.name && dialog !== "join") {
+      setCode(code);
+      return open("join");
+    }
+    setUser(who);
+    save("user", who);
+    enter("join", code, who);
+  }
   async function enter(action, code, who) {
     if (lock.current) return;
     const token =
@@ -1033,7 +1079,7 @@ export default function Club() {
   useEffect(() => {
     if (!local || !isLive(g) || !g.players[g.turn].bot || dialog) return;
     const t = setTimeout(
-      () => send({ action: "throw", aim: automatic(g) }),
+      () => send(tracing(g) ? { action: "circle", spot: automaticCircle() } : { action: "throw", aim: automatic(g) }),
       // A call follows no throw, so there is no animation to wait for.
       (room.called ? 0 : durationFor(g)) + 1250,
     );
@@ -1225,6 +1271,11 @@ export default function Club() {
             >
               <Ticket />
               Rejoindre un salon
+              {openGames.length > 0 && (
+                <span className="count" aria-label={openGames.length + " en attente"}>
+                  {openGames.length}
+                </span>
+              )}
             </button>
             <button className="btn blue" onClick={() => localSetup(size)}>
               <Gamepad2 />
@@ -1257,7 +1308,10 @@ export default function Club() {
           <UpdateButton />
         </div>
       )}
-      {!room && !dialog && !resume && !friends.invite && !update && app.suggest && (
+      {!room && !dialog && !resume && !friends.invite && !update && openGames.length > 0 && (
+        <OpenGameCard games={openGames} busy={busy} join={joinOpen} all={() => open("join")} />
+      )}
+      {!room && !dialog && !resume && !friends.invite && !update && !openGames.length && app.suggest && (
         <InstallCard install={install} close={app.later} />
       )}
       {room && !live && (
@@ -1327,7 +1381,7 @@ export default function Club() {
                 <p className="note">
                   {slots
                     ? (slots === 1 ? "Il reste une place." : slots + " places libres.") +
-                      " Partage le lien ou le code du salon."
+                      " Les joueurs à l’accueil voient ce salon. Tu peux aussi partager son lien ou son code."
                     : "Au complet, les collègues !"}
                   <br />
                   {g.map === anyMap ? "Le terrain" : "Le sol"} : {groundNote(mapChoiceOf(g.map)).toLowerCase()}.
@@ -1414,6 +1468,7 @@ export default function Club() {
           className={dialog === "create" ? "match-prep" : ""}
           close={() => open(null)}
         >
+          {dialog === "join" && <OpenGameList games={openGames} busy={busy} join={joinOpen} />}
           <form
             onSubmit={connect}
             className={dialog === "create" ? "create-match" : ""}
@@ -1433,7 +1488,7 @@ export default function Club() {
                 <input
                   type="text"
                   className="code"
-                  autoFocus
+                  autoFocus={!code && !openGames.length}
                   autoComplete="off"
                   autoCapitalize="characters"
                   maxLength={6}

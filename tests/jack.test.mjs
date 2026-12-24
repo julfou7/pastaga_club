@@ -115,6 +115,7 @@ test("Les ordis ratent parfois le cochonnet, moins souvent s’ils sont forts", 
 test("Une partie commencée avant la règle continue", () => {
   const g = match();
   delete g.misses;
+  delete g.tracing;
   assert.ok(throwing(g));
   perform(g, { action: "throw", aim: at(5) }, g.turn);
   assert.equal(g.misses, 1);

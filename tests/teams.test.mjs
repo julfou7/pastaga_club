@@ -4,7 +4,7 @@ import {
   adjudicate, automatic, boulesOf, canGather, crewText, drawTeams, formatName, hasRole, lineup, lobby,
   perform, remaining, start, throwBall,
 } from "../lib/game.mjs";
-import { anyMap, drawMap, mapName, maps } from "../lib/maps.mjs";
+import { anyMap, drawMap, mapName, maps, nightOf, placeOf, places } from "../lib/maps.mjs";
 import { serve } from "../lib/service.mjs";
 import { database } from "./helpers.mjs";
 
@@ -119,10 +119,23 @@ test("Au tirage, chacun retrouve le rôle demandé dès qu’il est libre", () =
   assert.deepEqual(g.players.filter(Boolean).map((p) => [p.name, p.kit]).sort(), [["A", 0], ["B", 2]]);
 });
 
+test("Le menu montre un seul Vieux-Port, et lui seul a une nuit", () => {
+  assert.deepEqual(places.filter((id) => maps[id].name.startsWith("Le Vieux-Port")), ["port"]);
+  assert.deepEqual(places.filter(nightOf), ["port"]);
+  // Games and choices already saved at night go on.
+  assert.equal(drawMap("nuit"), "nuit");
+  assert.equal(lobby(1, "nuit").map, "nuit");
+  assert.equal(placeOf("nuit"), "port");
+  assert.equal(placeOf(anyMap), anyMap);
+});
+
 test("« Au hasard » tire parmi tous les terrains au lancement, puis n’en change plus", () => {
   const all = Object.keys(maps);
   assert.ok(!all.includes(anyMap));
-  assert.deepEqual(all.map((_, i) => drawMap(anyMap, () => (i + 0.5) / all.length)), all);
+  // Each place has one chance, whether or not it has a night; every map can come out.
+  const drawn = Array.from({ length: 2 * places.length }, (_, i) => drawMap(anyMap, () => (i + 0.5) / (2 * places.length)));
+  assert.deepEqual(new Set(drawn), new Set(all));
+  for (const id of places) assert.equal(drawn.filter((d) => placeOf(d) === id).length, 2);
   assert.equal(drawMap("finale"), "finale");
   assert.equal(mapName(anyMap), "Terrain au hasard");
   const g = lobby(1, anyMap);

@@ -132,7 +132,7 @@ def sheet(name, w, h, wave=.02, sag=0):
 for i, name in enumerate(("savon", "cagnard", "navettes")):
     x = (i - 1) * 2.12; o = sheet(name, 2.06, .62, .012); o.location = (x, 16.62, .37); b = Build()
     for z in (.06, .7): b.tube((x - 1.05, 16.66, z), (x + 1.05, 16.66, z), .018, .018, tube_, 8)
-    for q in (-1.05, 1.05): b.tube((x + q, 16.66, 0), (x + q, 16.66, .72), .018, .018, tube_, 8); b.tube((x + q, 16.42, .02), (x + q, 16.95, .02), .018, .018, tube_, 6)
+    for q in (-1.05, 1.05): b.tube((x + q, 16.66, 0), (x + q, 16.66, .72), .018, .018, tube_, 8); b.tube((x + q, 16.5, .02), (x + q, 16.95, .02), .018, .018, tube_, 6)
     b.done(col=near, name="barrier")
 def feather(x, y, name, high=4.9, turn=0):
     """A tall curved flag on its bent pole, with the words running up."""
@@ -357,3 +357,6 @@ def camera(x, y, z, yaw, pitch, fov):
     cam = bpy.data.cameras.new("c"); cam.sensor_fit = "VERTICAL"; cam.angle_y = math.radians(fov); cam.clip_end = 2000; o = link(bpy.data.objects.new("c", cam)); o.location = (x, y, z); o.rotation_euler = (math.pi / 2 - pitch, 0, -yaw); sc.camera = o; return o
 def render(path, w, h, samples):
     sc.render.resolution_x, sc.render.resolution_y, sc.cycles.samples = w, h, samples; sc.render.image_settings.file_format = "PNG"; sc.render.filepath = path; t = time.time(); bpy.ops.render.render(write_still=True); print("render", path, round(time.time() - t), "s", flush=True)
+
+# ——— the other end, behind the first circle
+exec(open(os.path.join(HERE, "cityhall.py")).read())
