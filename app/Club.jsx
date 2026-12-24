@@ -55,6 +55,7 @@ import {
   fmtM,
 } from "../lib/game.mjs";
 import { kits } from "../lib/physics.mjs";
+import { levels as ranks, series, seriesFor } from "../lib/collection.mjs";
 import { audioOn, fx } from "../lib/sound.mjs";
 import { freshSession, isInstalled } from "../lib/install.mjs";
 import { follow } from "../lib/live.mjs";
@@ -64,6 +65,7 @@ import { FriendInvites, Friends, InviteCard, useFriends } from "./Friends";
 import { RingChoice } from "./Rings";
 import Board from "./Board";
 import HowTo from "./HowTo";
+import { Boule, Collection, Gain, PlayerChip, SeriesPick, useCollection } from "./Collection";
 import { startTir, total } from "../lib/tir.mjs";
 import { TirRules, TirSetup } from "./Tir";
 import { attemptOf, isDone, numberOf, scoreOf, startDefi } from "../lib/defi.mjs";
@@ -124,60 +126,48 @@ function Panel({
     </div>
   );
 }
-function Ball({ k = 0 }) {
-  return (
-    <span aria-hidden className={"boule b" + k}>
-      <i />
-      <b>OBUT</b>
-      <em>{kits[k].gram}</em>
-    </span>
-  );
-}
-function KitChoice({ value, onChange, size = 3, holders = {}, children }) {
-  const roles = rolesFor(size);
-  if (roles.length < 2)
-    return (
-      <p className="note kitnote">
-        <b>
-          Boules Obut {kits[roles[0]].model} · {kits[roles[0]].gram} g
-        </b>
-        <br />
-        En tête-à-tête, tu pointes et tu tires. Tout le monde a les mêmes boules.
-      </p>
-    );
+// `boules`: series worn, `xp`: what opens the others, `dress(id)`: picks one.
+function KitChoice({ value, onChange, size = 3, holders = {}, team = 0, boules, xp, dress, children }) {
+  const roles = rolesFor(size),
+    alone = roles.length < 2,
+    kit = alone ? roles[0] : value,
+    { name, finish } = series[boules];
   return (
     <div>
-      <div className="label">Ton rôle et tes boules Obut</div>
-      <div className={"options " + (roles.length > 2 ? "kits" : "")}>
-        {roles.map((i) => [kits[i], i]).map(([k, i]) => (
-          <button
-            key={i}
-            type="button"
-            className={"choice " + (value === i ? "on" : "")}
-            aria-pressed={value === i}
-            onClick={() => onChange(i)}
-          >
-            <Ball k={i} />
-            <strong>{k.role}</strong>
-            <b>{k.gram} g</b>
-            <small>
-              {holders[i] && value !== i ? "Pris : " + holders[i] : `Ø ${k.mm} mm`}
-            </small>
-          </button>
-        ))}
-      </div>
+      <div className="label">{alone ? "Tes boules" : "Ton rôle et tes boules"}</div>
+      {!alone && (
+        <div className={"options " + (roles.length > 2 ? "kits" : "")}>
+          {roles.map((i) => [kits[i], i]).map(([k, i]) => (
+            <button
+              key={i}
+              type="button"
+              className={"choice " + (value === i ? "on" : "")}
+              aria-pressed={value === i}
+              onClick={() => onChange(i)}
+            >
+              <Boule set={boules} kit={i} team={team} />
+              <strong>{k.role}</strong>
+              <b>{k.gram} g</b>
+              <small>
+                {holders[i] && value !== i ? "Pris : " + holders[i] : `Ø ${k.mm} mm`}
+              </small>
+            </button>
+          ))}
+        </div>
+      )}
+      <SeriesPick xp={xp} value={boules} kit={kit} team={team} onChange={dress} />
       <p className="note kitnote">
         <b>
-          Obut {kits[value].model} · {kits[value].finish}
+          {name} · {finish}
         </b>
         <br />
-        {
-          [
-            "Bonne accroche, roule moins loin sur le gravier.",
-            "Une roule régulière pour alterner point et tir.",
-            "Départ plus vif à effort égal, rebond amorti.",
-          ][value]
-        }
+        {alone
+          ? "En tête-à-tête, tu pointes et tu tires. Vos boules ont le même poids et la même taille."
+          : [
+              "Bonne accroche, roule moins loin sur le gravier.",
+              "Une roule régulière pour alterner point et tir.",
+              "Départ plus vif à effort égal, rebond amorti.",
+            ][value]}
       </p>
       {children && <p className="note">{children}</p>}
     </div>
@@ -273,7 +263,7 @@ function MapChoice({ map, change }) {
     </div>
   );
 }
-function Seat({ p, alone, me, host, edit, remove, seat, local }) {
+function Seat({ p, look, alone, me, host, edit, remove, seat, local }) {
   return (
     <div className="seat">
       <button
@@ -283,7 +273,7 @@ function Seat({ p, alone, me, host, edit, remove, seat, local }) {
       >
         {p ? (
           <>
-            {!local && <Ball k={p.kit} />}
+            {!local && <Boule {...look} />}
             <span>
               <b>
                 {p.name}
@@ -293,7 +283,7 @@ function Seat({ p, alone, me, host, edit, remove, seat, local }) {
                 {p.bot && "Ordi · "}
                 {local
                   ? (alone ? "Polyvalent" : titles[p.kit])
-                  : `${alone ? "" : titles[p.kit] + " · "}${kits[p.kit].gram} g`}
+                  : `${alone ? "" : titles[p.kit] + " · "}${ranks[p.level - 1]?.name ?? kits[p.kit].gram + " g"}`}
               </small>
             </span>
             {host && <Crown size={18} />} {edit && <Pencil size={15} />}
@@ -332,6 +322,7 @@ function Teams({ g, local, me, edit, send }) {
                 <Seat
                   key={i}
                   p={p}
+                  look={p && { set: seriesFor(g, i, p.kit), kit: p.kit, team: t }}
                   local={local}
                   alone={g.size === 1}
                   host={!local && g.host === i}
@@ -367,7 +358,7 @@ function Credits() {
         <a href="https://elevenlabs.io" target="_blank" rel="noreferrer">ElevenLabs</a>.
       </p>
       <p className="note">
-        Les modèles Obut sont simulés pour le jeu.{" "}
+        OBTUS est une marque inventée pour le jeu.{" "}
         <a href="/confidentialite" target="_blank" rel="noreferrer">Confidentialité</a>
       </p>
     </>
@@ -433,7 +424,8 @@ export default function Club() {
     [tips, setTips] = useState(true),
     [full, setFull] = useState(false),
     [canExpand, setCanExpand] = useState(false);
-  const app = useInstall();
+  const app = useInstall(),
+    collection = useCollection();
   const [size, setSize] = useState(2),
     [map, setMap] = useState("port"),
     [goal, setGoal] = useState(goals[0]),
@@ -472,6 +464,8 @@ export default function Club() {
     pop,
     playing: !!live,
     record: best,
+    xp: collection.xp,
+    foundXp: collection.found,
     daily: () => {
       const game = attemptOf(prefs("defi", null));
       return game && isDone(game) ? { n: game.defi.n, points: scoreOf(game) } : null;
@@ -497,6 +491,7 @@ export default function Club() {
   }
   useEffect(() => {
     setCanExpand(!!document.fullscreenEnabled && !isInstalled(window));
+    collection.load();
     setSound(prefs("audio", true));
     setComments(prefs("comments", true));
     setTips(prefs("tips", true));
@@ -629,6 +624,9 @@ export default function Club() {
             name: i === 0 && user.name ? user.name : names[i],
             bot: false,
             kit: i === 0 ? user.kit : bot(i).kit,
+            // Everyone around the screen may use the boules of the house. The level is its owner's.
+            boules: collection.set,
+            ...(i === 0 && { level: collection.level }),
           },
     );
     fresh.players[0].rond = rond ?? undefined;
@@ -642,9 +640,23 @@ export default function Club() {
     setRecord(n);
     save("tir", n);
   }
+  // Puts the boules of the player of this device on the ground, in a game played here.
+  function dressed(game, boules = collection.set) {
+    const [p, ...others] = game.players;
+    return p.bot
+      ? game
+      : { ...game, players: [{ ...p, level: collection.level, boules }, ...others] };
+  }
+  // Boules picked in the collection. A room that has started keeps what everyone came with.
+  function wear(boules) {
+    if (local) commit({ ...room, game: dressed(g, boules) });
+    else if (g?.phase === "lobby")
+      send({ action: "kit", name: g.players[me].name, kit: g.players[me].kit, level: collection.level, boules });
+    pop(series[boules].name + " : c’est noté !");
+  }
   function playTir() {
     const name = user.name.trim() || names[0];
-    commit({ local: true, game: { ...startTir(name, map, record), rond }, me: -1, version: 1 });
+    commit({ local: true, game: dressed({ ...startTir(name, map, record), rond }), me: -1, version: 1 });
     setDialog(null);
   }
   // The attempt is kept from the first look at the ground: leaving the game does not give another one.
@@ -657,7 +669,7 @@ export default function Club() {
     const game =
       attemptOf(prefs("defi", defi)) ?? { ...startDefi(user.name.trim() || names[0], map), rond };
     keepDefi(game);
-    commit({ local: true, game, me: -1, version: 1, skip: game.last?.id });
+    commit({ local: true, game: dressed(game), me: -1, version: 1, skip: game.last?.id });
     changeURL(null);
     setDialog(null);
   }
@@ -686,6 +698,7 @@ export default function Club() {
         token,
         rond: prefs("rond", null),
         ...who,
+        ...collection.dress(),
         name: who.name?.trim() || names[Math.floor(Math.random() * 6)],
       });
       commit({ ...data, token, stamp: Date.now() });
@@ -769,7 +782,7 @@ export default function Club() {
         );
         if (game.tir && game.phase === "won" && total(game) > best.current) {
           keepRecord(total(game));
-          friends.keepRecord(total(game));
+          friends.keepRecord();
         }
         if (game.defi) {
           keepDefi(game);
@@ -802,6 +815,13 @@ export default function Club() {
       setBusy(false);
     }
   }
+  // What a finished game brings to the player of this device. On the same screen, the first seat.
+  const seat = local ? 0 : me,
+    over = g && (g.phase === "won" || (g.defi && isDone(g)));
+  useEffect(() => {
+    if (over && seat >= 0 && g.players[seat] && !g.players[seat].bot && collection.count(g, seat))
+      friends.keepRecord();
+  }, [over, g?.id, seat]);
   useEffect(() => {
     if (!room || local) return;
     return follow({
@@ -842,6 +862,8 @@ export default function Club() {
       name: edit.name.trim() || names[edit.i],
       kit: edit.kit,
       bot: !!edit.bot,
+      ...(!edit.bot && { boules: edit.boules ?? collection.set }),
+      ...(!edit.bot && (!local || edit.i === 0) && { level: collection.level }),
       rond: edit.rond,
     };
     if (local) {
@@ -855,6 +877,7 @@ export default function Club() {
       commit({ ...room, game });
     } else if (!(await send({ ...p, action: "kit" }))) return;
     if (!p.bot && (!local || edit.i === 0)) {
+      collection.choose(p.boules);
       const u = { name: p.name, kit: g.size > 1 ? p.kit : user.kit };
       setUser(u);
       save("user", u);
@@ -915,12 +938,16 @@ export default function Club() {
       )}
       {!live && (
         <header className="header">
-          <div className="location">
-            <MapPin size={20} fill="#ffca16" />
-            <span>
-              Vieux-Port<i>, Marseille</i>
-            </span>
-          </div>
+          {room ? (
+            <div className="location">
+              <MapPin size={20} fill="#ffca16" />
+              <span>
+                Vieux-Port<i>, Marseille</i>
+              </span>
+            </div>
+          ) : (
+            <PlayerChip collection={collection} open={() => open("collection")} />
+          )}
           <div className="toolset">
             <button
               className={"round rulebtn " + (friends.news ? "news" : "")}
@@ -1143,6 +1170,7 @@ export default function Club() {
           toggleTips={toggleTips}
           leave={exitRoom}
           friends={friends}
+          gain={<Gain gain={collection.gainOf(g)} open={() => open("collection")} />}
         />
       )}
       {resume && (
@@ -1214,6 +1242,9 @@ export default function Club() {
                 }
                 size={dialog === "create" ? size : 3}
                 onChange={(kit) => setUser({ ...user, kit })}
+                boules={collection.set}
+                xp={collection.total}
+                dress={collection.choose}
               >
                 {dialog === "join" &&
                   "Si le rôle est déjà pris dans ton équipe, tu en reçois un libre."}
@@ -1249,6 +1280,10 @@ export default function Club() {
               size={g.size}
               holders={holders}
               onChange={(kit) => setEdit({ ...edit, kit })}
+              team={edit.i % 2}
+              boules={edit.boules ?? collection.set}
+              xp={collection.total}
+              dress={(boules) => setEdit({ ...edit, boules })}
             >
               {holders[edit.kit] &&
                 `${holders[edit.kit]} jouera ${titles[g.players[edit.i].kit].toLowerCase()}.`}
@@ -1294,6 +1329,16 @@ export default function Club() {
           <button className="btn gold" onClick={() => open(null)}>
             Ça roule !
           </button>
+        </Panel>
+      )}
+      {dialog === "collection" && (
+        <Panel title="Mes boules" close={() => open(null)} wide>
+          <Collection
+            collection={collection}
+            name={g?.players[seat]?.name ?? user.name}
+            apply={room ? wear : () => {}}
+            later={live && !local}
+          />
         </Panel>
       )}
       {dialog === "friends" && (

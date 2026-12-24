@@ -365,6 +365,8 @@ Tirer sur tout reste perdant avec la raspaille : 10, 20 et 24 % de parties gagn�
 
 ## Boules
 
+Le rôle fixe le poids, la taille et le comportement de la boule. La [série](#niveaux-et-collection-de-boules) choisie par le joueur ne change que son aspect.
+
 | Profil | Masse | Diamètre | Caractère |
 | --- | --- | --- | --- |
 | **Pointeur** | 730 g | 73 mm | Accroche plus, roule moins loin |
@@ -382,10 +384,14 @@ Les bruits du jeu et l'aspect des boules suivent de vrais modèles. Ils ne chang
 **Références**
 
 - Règlement FIPJP : boule de 70,5 à 80 mm et de 650 à 800 g, avec la marque, le modèle, le poids et un numéro de jeu gravés, et des stries de 1 mm de profondeur au plus. But de 30 ± 1 mm et de 10 à 18 g. Sources : [agrément des boules](https://fipjp.org/images/pdf/2023/reglement_agrement_boulesF.pdf), [boules et buts](https://petanque-lavernose-lacasse.kalisport.com/public/6804/upload/files/bloc-lien/118/reglement-boules-buts-cercles-de-jeu-tenues_1.pdf).
-- **Pointeur** et **Milieu** : [Obut Match IT](https://www.obut.com/en/match-it-striation-0.html), inox satiné, demi-tendre. Strié pour le Pointeur, lisse pour le Milieu.
-- **Tireur** : [Obut Match+](https://www.obut.com/en/match-plus-striation-0.html), acier au carbone, « Amorti + ». Son noir satiné s'use et laisse voir le métal.
+- **OBTUS Match Hic** : d'après l'[Obut Match IT](https://www.obut.com/en/match-it-striation-0.html), inox satiné.
+- **OBTUS Match++** : d'après l'[Obut Match+](https://www.obut.com/en/match-plus-striation-0.html), acier au carbone. Son noir satiné s'use et laisse voir le métal.
+- **OBTUS APX** : d'après l'[Obut ATX](https://www.obut.com/en/atx-striation-0.html), inox à finition or satiné.
+- Les quatre autres séries n'ont pas de modèle précis : plastique de plage, chromées de loisir, acier rouillé, or poli.
 
-- Les stries et le marquage suivent les photos d'Obut : quatre faces marquées, chacune entourée d'un cercle creusé sur la boule striée.
+- Le satiné, les traits de polissage croisés, la gravure penchée et les stries suivent les photos d'Obut. Chaque boule a quatre faces marquées. Celles du **Pointeur** sont striées : un cercle creusé entoure chaque face, sauf sur les boules de plage, striées pour tous les rôles.
+- **La marque est OBTUS**, jamais le vrai nom ni le vrai logo (`lib/obtus.mjs`). Le logo reprend les hautes lettres du logo actuel ; l'ancien ovale est réservé aux vieilles boules du papé.
+- Les vignettes de `public/boules` sont dessinées avec les mêmes textures. Après un changement d'aspect, relance `node scripts/vignettes.mjs`.
 
 **Bruits**
 
@@ -473,7 +479,7 @@ L'écart de jauge est une part de la demi-jauge.
 - **Un pseudo, facultatif.** On joue toujours sans. Pour avoir des amis, on choisit un pseudo de 2 à 16 caractères, sans e-mail ni mot de passe. Les accents, les majuscules, les espaces et la ponctuation ne comptent pas : « Théo » et « T-H-E-O » sont le même pseudo, et il n'appartient qu'à un joueur.
 - **Le compte Google est le joueur.** La connexion est facultative et se trouve dans « Amis ». Le même pseudo, les mêmes amis et le même record de tir de précision se retrouvent alors sur tous les appareils connectés (10 au plus). Le jeu ne demande à Google ni e-mail, ni nom, ni photo.
   - Un pseudo déjà choisi sur l'appareil rejoint le compte. Si le compte a déjà le sien, le jeu demande l'accord du joueur : le pseudo du compte reste, l'autre est supprimé et ses amis suivent.
-  - Le meilleur record gagne. Le défi du jour, les réglages et une partie en cours restent sur l'appareil.
+  - Le meilleur record et la plus haute [expérience](#niveaux-et-collection-de-boules) gagnent. Le défi du jour, les réglages et une partie en cours restent sur l'appareil.
   - « Déconnecter » ne concerne que l'appareil. « Supprimer mon compte » efface tout, partout.
 - **Sans compte, le pseudo est lié à l'appareil.** Il est perdu si le joueur change d'appareil ou efface les données du navigateur. Un pseudo inutilisé depuis un an redevient libre. Le joueur peut supprimer le sien, avec sa liste d'amis.
 - **Amis d'un commun accord.** On ajoute un ami avec son pseudo ou son lien. Il accepte ou refuse, sans que le refus soit annoncé. Une demande ne déclenche aucune notification : un point jaune sur « Amis » la signale. 50 amis au plus.
@@ -481,6 +487,43 @@ L'écart de jauge est une part de la demi-jauge.
 - **Répondre** : toucher la notification installe le joueur dans le salon, avec son pseudo et son dernier rôle. S'il joue déjà, le jeu demande avant de quitter sa partie.
 - L'invitation s'affiche aussi à l'accueil pendant 30 minutes, tant que la partie n'a pas commencé. Un ami sans notifications la voit donc en ouvrant le jeu.
 - **iPhone et iPad** : les notifications ne marchent que dans le jeu installé sur l'écran d'accueil (iOS 16.4 ou plus). Safari et le jeu installé ne partagent pas leurs données : hors du jeu installé, le jeu l'explique et propose seulement la connexion Google, pas de pseudo sans compte.
+
+## Niveaux et collection de boules
+
+Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des séries de boules. **Tout est visuel** : ni le niveau ni la série ne change un lancer, et personne ne perd un niveau. À ne pas confondre avec les niveaux des [ordis](#ordis).
+
+| Niveau | Nom | Expérience | Boules débloquées |
+| --- | --- | --- | --- |
+| 1 | **Fanny** | 0 | Boules de plage, en plastique brillant à la couleur de l'équipe |
+| 2 | **Biberon** | 40 | Le coffre de tonton, chromées |
+| 3 | **Bouliste du dimanche** | 130 | Les vieilles du papé, rouillées, avec l'ancien logo ovale |
+| 4 | **Licencié** | 280 | OBTUS Match Hic, inox satiné |
+| 5 | **Terreur du gravier** | 500 | |
+| 6 | **As du palet** | 850 | OBTUS Match++, noir satiné |
+| 7 | **Roi du carreau** | 1 350 | OBTUS APX, or satiné |
+| 8 | **Maître du Vieux-Port** | 2 100 | |
+| 9 | **Légende de la pétanque** | 3 300 | OBTUS Bonne Mère, or poli |
+
+| Ce qui rapporte | Expérience |
+| --- | --- |
+| Chaque boule jouée, cochonnet non compris | 1 |
+| Victoire | 20, ou 10 en partie courte |
+| Carreau | 5 |
+| Biberon | 3 |
+| Palet, carambolage, contre, bec | 2 |
+| Série de tir de précision finie | 10, plus 1 tous les 5 points |
+| Défi du jour fini | 10, plus 3 par point |
+
+- **Il faut finir la partie.** Une partie quittée ne rapporte rien. Chaque partie compte une seule fois, même après avoir rechargé la page ; la revanche en est une autre.
+- Seules comptent les boules que la personne a jouées elle-même, jamais celles de l'ordi qui l'a remplacée. Une partie contre des ordis rapporte autant.
+- **Sur le même écran**, l'expérience va au joueur de la première place, celui de l'appareil. Si c'est un ordi, personne n'en gagne.
+- La fin de partie montre l'expérience gagnée, le nouveau niveau et les boules débloquées.
+- **« Mes boules »** s'ouvre depuis l'accueil, en haut à gauche. On y voit son niveau et toutes les séries, à faire tourner du doigt, même celles qui restent à débloquer. Sans choix du joueur, le jeu prend la plus belle série débloquée. On peut aussi changer de boules en choisissant son rôle.
+- Les trois séries OBTUS les plus rares sont **gravées au pseudo** du joueur.
+- **En ligne**, les autres voient les boules et le niveau de chacun. Ils sont fixés au départ de la partie, revanche comprise. L'ordi qui remplace un joueur garde ses boules.
+- Les autres personnes du même écran peuvent prendre les séries débloquées sur l'appareil. Les ordis ont le coffre de tonton (Apéro), les Match Hic (Club) ou les Match++ (National).
+- L'**anneau au sol** reste à la couleur de l'équipe pour toutes les séries : c'est lui qui dit à qui est la boule.
+- L'expérience reste sur l'appareil, et suit le joueur s'il a connecté son compte Google. Entre deux appareils, la plus haute gagne. Le choix des boules reste sur l'appareil. Rien n'est vérifié par le serveur : c'est accepté entre amis, pas pour un classement.
 
 ## Reconnaître son équipe
 
@@ -534,7 +577,8 @@ L'écart de jauge est une part de la demi-jauge.
 | Sol : tirage, pente, cailloux | `lib/ground.mjs`, valeurs dans `tuning.ground` (`lib/physics.mjs`) |
 | Trous des boules : seuil, taille et profondeur | `lib/holes.mjs`, dessin dans `holePaint` (`lib/court.js`) |
 | Décor du Vieux-Port, brise dans les arbres | `lib/port.js` |
-| Aspect des boules | `skin` dans `lib/court.js` |
+| Aspect des boules | `metals`, `plastics` et `skin` dans `lib/boules.js`, logos dans `lib/obtus.mjs` |
+| Niveaux, expérience, séries de boules | `lib/collection.mjs`, écrans dans `app/Collection.jsx` |
 | Position de l'aiguille retenue pour un geste | `lib/gauge.mjs` |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
 | Temps de tour, salons | `lib/service.mjs` |
@@ -604,4 +648,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Spec corrigée, le jeu ne change pas : au tir, le vert de la force du Milieu est un peu à gauche du centre (#138). |
 | 2026-12-24 | L'aide devient « Comment jouer » : six chapitres avec des dessins, sur l'accueil et dans le menu de la partie (#146). |
 | 2026-12-24 | La connexion Google est ouverte à tous les joueurs, dans « Amis » (#106). |
+| 2026-12-24 | Niveaux du joueur et sept séries de boules à débloquer, seulement visuelles. La marque des boules devient OBTUS (#128, #161). |
 | 2026-12-24 | Sept ronds de lancer OBTUS au choix, montrés au début de chaque mène. Aucun effet sur les lancers (#160). |

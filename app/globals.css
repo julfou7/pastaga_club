@@ -3,6 +3,7 @@
 @import "./tir.css";
 @import "./defi.css";
 @import "./howto.css";
+@import "./collection.css";
 :root {
   --ink: #071c43;
   --deep: #061737;
@@ -740,93 +741,6 @@ input.code:not([type="checkbox"]) {
     0 3px var(--ink),
     inset 0 -3px #ffb820;
 }
-.boule {
-  position: relative;
-  width: 52px;
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  border-radius: 50%;
-  isolation: isolate;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 30% 17%, white 0%, transparent 14%),
-    radial-gradient(
-      ellipse at 34% 30%,
-      transparent 32%,
-      #0b244947 55%,
-      #111934ad 77%,
-      #ffdda0 90%
-    ),
-    linear-gradient(
-      178deg,
-      #8296ad 2%,
-      #e0f0fb 31%,
-      #f4f4ed 39%,
-      #697c90 52%,
-      #ded0a6 56%,
-      #9b8773 98%
-    );
-  border: 1px solid #1d273d;
-  box-shadow:
-    inset 1px 2px 3px #fffc,
-    inset -2px -2px 3px #0816307d,
-    0 3px 4px #19140d42;
-  transform: rotate(-17deg);
-  font-family: Arial, sans-serif;
-  color: #142744;
-  margin: 2px 0 5px;
-}
-.boule.b2 {
-  background:
-    radial-gradient(circle at 31% 21%, #adc0cc, transparent 17%),
-    radial-gradient(
-      circle at 40% 15%,
-      #697989,
-      #2a3646 42%,
-      #151c25 48%,
-      #594e3f 58%,
-      #131519 85%
-    );
-  color: #d7ddd7;
-}
-.boule.b0 i {
-  position: absolute;
-  inset: 3% -17% 48%;
-  border-radius: 50%;
-  box-shadow:
-    0 1px #192535,
-    0 2px #ebe3dc,
-    0 3px #192535;
-  transform: rotate(-7deg);
-  z-index: -1;
-}
-.boule.b0 i:after {
-  content: "";
-  position: absolute;
-  inset: -5px 13px -28px;
-  border-radius: 50%;
-  box-shadow:
-    1px 0 #192535,
-    2px 0 #ebe3dc,
-    3px 0 #192535;
-  transform: translateX(-22%);
-}
-.boule b,
-.boule em {
-  position: absolute;
-  font:
-    bold 8.5px Arial,
-    sans-serif;
-  top: 26%;
-  text-shadow: 0 1px #e1e4db55;
-}
-.boule em {
-  font-size: 7px;
-  top: 63%;
-  font-weight: 900;
-}
 .note,
 .kitnote {
   font: 760 0.95rem/1.38 var(--font);
@@ -987,13 +901,7 @@ input.code:not([type="checkbox"]) {
   width: 39px;
   margin: 0;
 }
-.rowname > .boule b {
-  font-size: 6.5px;
-}
-.rowname > .boule em {
-  font-size: 5px;
-}
-.rowname > span:not(.boule) {
+.rowname > span {
   min-width: 0;
   flex: auto;
 }

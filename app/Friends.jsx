@@ -66,13 +66,15 @@ async function subscribe(key) {
 }
 // `record`: best series of precision shooting on this device. `back(data)` runs when the player
 // comes back from Google, `found(record)` when the account knows a better one. `daily()` gives the
-// finished challenge of the day, { n, points }, or null.
-export function useFriends({ pop, playing, record, daily, back, found }) {
+// finished challenge of the day, { n, points }, or null. `xp` and `foundXp`: same as `record` and
+// `found`, for the experience.
+export function useFriends({ pop, playing, record, xp, daily, back, found, foundXp }) {
   const [me, setMe] = useState(null),
     [bell, setBell] = useState(""),
     [busy, setBusy] = useState(false),
     // Signed in at Google, but the game needs an answer first: a nickname, or an agreement.
     [pending, setPending] = useState(null);
+  const best = () => ({ tir: record.current, xp: xp.current });
   const last = useRef(0),
     calm = useRef(true);
   useEffect(() => {
@@ -82,6 +84,7 @@ export function useFriends({ pop, playing, record, daily, back, found }) {
     setMe(data);
     setBell(bellState());
     if (data.google && data.tir > record.current) found(data.tir);
+    if (data.google && data.xp > xp.current) foundXp(data.xp);
     return data;
   }
   function forget() {
@@ -107,8 +110,8 @@ export function useFriends({ pop, playing, record, daily, back, found }) {
   }
   // What was played without network, or before the nickname.
   async function sync(token, data) {
-    if (data.google && record.current > data.tir)
-      data = take(await ask(token, "record", { tir: record.current }));
+    if (data.google && (record.current > data.tir || xp.current > data.xp))
+      data = take(await ask(token, "record", best()));
     const today = daily();
     if (today && data.defi === null) data = take(await ask(token, "defi", today));
     return data;
@@ -135,7 +138,7 @@ export function useFriends({ pop, playing, record, daily, back, found }) {
       const token = known ?? newSecret();
       let data;
       try {
-        data = await ask(token, "google", { ...pass, tir: record.current });
+        data = await ask(token, "google", { ...pass, ...best() });
       } catch (e) {
         // The pass is worth nothing any more: start again from Google.
         if (e.status === 401) setPending(null);
@@ -216,11 +219,12 @@ export function useFriends({ pop, playing, record, daily, back, found }) {
         forget();
         pop("Compte déconnecté de cet appareil.");
       }),
-    // A new record of precision shooting. Nothing to say if it fails: the next opening sends it.
-    async keepRecord(tir) {
+    // A new record of precision shooting, or experience won. Nothing to say if it fails: the next
+    // opening sends it.
+    async keepRecord() {
       if (!me?.google) return;
       try {
-        take(await ask(read(secretKey), "record", { tir }));
+        take(await ask(read(secretKey), "record", best()));
       } catch {}
     },
     refresh,

@@ -66,6 +66,7 @@ import { draw, seenAt } from "../lib/gauge.mjs";
 import { cancelPendingLine, fx, hush, quiet, setPlace, speak } from "../lib/sound.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
 import { calls } from "../lib/calls.mjs";
+import { levels as ranks } from "../lib/collection.mjs";
 import { tipFor, resultTip } from "../lib/tips.mjs";
 import { distances, tirWindow } from "../lib/tir.mjs";
 import { TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
@@ -241,7 +242,7 @@ function LineupPopup({ g, shoot, close }) {
                   {g.size > 1 ? kits[p.kit].role : formats[1].name}
                   <small>
                     {p.name}
-                    {p.bot ? " · Ordi" : ""} · {kits[p.kit].gram} g
+                    {p.bot ? " · Ordi" : ranks[p.level - 1] ? " · " + ranks[p.level - 1].name : ""} · {kits[p.kit].gram} g
                   </small>
                 </span>
                 <b>
@@ -314,6 +315,7 @@ export default function Board({
   tips,
   toggleTips,
   leave,
+  gain,
   friends,
 }) {
   const { game: g, me, local } = room,
@@ -1019,11 +1021,13 @@ export default function Board({
       {tirDone && <TirShot g={g} next={() => send({ action: "next" })} />}
       {tir && stage === "won" && (
         <TirEnd g={g} again={() => send({ action: "again" })} exit={() => open("exit")}>
+          {gain}
           {update && <UpdateButton playing />}
         </TirEnd>
       )}
       {stopped && defi && (
         <DefiEnd g={g} pop={pop} look={() => setPanel("measure")} exit={leave} friends={friends} open={() => open("friends")}>
+          {gain}
           {update && <UpdateButton playing />}
         </DefiEnd>
       )}
@@ -1087,6 +1091,7 @@ export default function Board({
                 {teams[g.lead]} ouvrent la prochaine mène.
               </p>
             )}
+            {stage === "won" && gain}
             {tips && stage !== "won" && (
               <p className="tipline">{resultTip(g)}</p>
             )}
