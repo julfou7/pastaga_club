@@ -58,3 +58,56 @@
     font-size: clamp(0.98rem, min(4.5vw, 2.2vh), 1.5rem);
   }
 }
+.defifriends {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+}
+.panel .defifriends h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  text-align: center;
+}
+.defifriends ul {
+  display: grid;
+  gap: 6px;
+  max-height: 190px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.defifriends li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  padding: 4px 13px;
+  border: 2px solid #d5bb94;
+  border-radius: 13px;
+  background: #fff;
+}
+.defifriends li.done {
+  border-color: #37749e;
+  background: #e1f4fc;
+}
+.defifriends li b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.defifriends li span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  font-weight: 900;
+}
+.defifriends li svg {
+  width: 18px;
+  height: 18px;
+}
+.panel .defifriends .note {
+  margin: 0;
+}

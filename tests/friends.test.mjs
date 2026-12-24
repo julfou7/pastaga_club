@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { inviteLife, nameOf, serveFriends, slugOf } from "../lib/friends.mjs";
+import { mostOf, numberOf } from "../lib/defi.mjs";
 import { serve } from "../lib/service.mjs";
 import { decode, encode } from "../lib/push.mjs";
 import { database } from "./helpers.mjs";
@@ -80,8 +81,8 @@ test("Une amitié demande l’accord des deux", async (t) => {
   assert.deepEqual([asked.requests, asked.friends], [["Ana"], []]);
   // Accepting one's own request does nothing.
   assert.deepEqual((await call(ana, "accept", { name: "Ben" })).friends, []);
-  assert.deepEqual((await call(ben, "accept", { name: "Ana" })).friends, [{ name: "Ana", bell: false }]);
-  assert.deepEqual((await call(ana, "list")).friends, [{ name: "Ben", bell: false }]);
+  assert.deepEqual((await call(ben, "accept", { name: "Ana" })).friends, [{ name: "Ana", bell: false, done: false, points: null }]);
+  assert.deepEqual((await call(ana, "list")).friends, [{ name: "Ben", bell: false, done: false, points: null }]);
   await call(ben, "remove", { name: "Ana" });
   assert.deepEqual((await call(ana, "list")).friends, []);
 });
@@ -94,7 +95,7 @@ test("Un refus tient, sans être annoncé, et celui qui a refusé peut changer d
   await call(ana, "remove", { name: "Ben" });
   await call(ana, "add", { name: "Ben" });
   assert.deepEqual((await call(ben, "list")).requests, []);
-  assert.deepEqual((await call(ben, "add", { name: "Ana" })).friends, [{ name: "Ana", bell: false }]);
+  assert.deepEqual((await call(ben, "add", { name: "Ana" })).friends, [{ name: "Ana", bell: false, done: false, points: null }]);
 });
 
 test("Se demander l’un l’autre suffit pour être amis", async (t) => {
@@ -229,4 +230,23 @@ test("Supprimer son pseudo efface tout et le libère", async (t) => {
   assert.equal((await call(ben, "list")).status, 404);
   const fresh = await call(eve, "create", { name: "Ben" });
   assert.deepEqual([fresh.status, fresh.friends], [200, []]);
+});
+
+test("Les amis voient qui a fait le défi du jour, et les points seulement après le leur", async (t) => {
+  const { call, befriend } = await club(t);
+  const n = numberOf();
+  const seen = async (token) => (await call(token, "list")).friends.map((f) => [f.name, f.done, f.points]);
+  await call(eve, "create", { name: "Eve" });
+  assert.equal((await call(ana, "defi", { n, points: 2 })).defi, 2);
+  await befriend();
+  assert.deepEqual(await seen(ben), [["Ana", true, null]]);
+  await call(ana, "defi", { n, points: 3 });
+  assert.equal((await call(ana, "list")).defi, 2, "le premier résultat reste");
+  for (const bad of [{ n: n - 1, points: 1 }, { n: n + 1, points: 1 }, { n, points: mostOf(n) + 1 }, { n, points: -1 }, { n, points: "2" }, {}])
+    assert.equal((await call(ben, "defi", bad)).defi, null, JSON.stringify(bad));
+  assert.deepEqual((await call(ben, "defi", { n, points: 0 })).friends[0], { name: "Ana", bell: false, done: true, points: 2 });
+  assert.deepEqual(await seen(ana), [["Ben", true, 0]]);
+  assert.deepEqual(await seen(eve), [], "seulement entre amis");
+  t.mock.timers.tick(24 * 3600000);
+  assert.deepEqual(await seen(ana), [["Ben", false, null]], "nouveau défi, tout repart");
 });

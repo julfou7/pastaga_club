@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Bell, BellOff, BellRing, Check, Share2, UserRoundPlus, X } from "lucide-react";
+import { answerOf, clientId, isInsideApp, signInURL } from "../lib/google.mjs";
 import { isInstalled, platform } from "../lib/install.mjs";
 import { InstallSteps } from "./Install";
 
@@ -17,7 +18,8 @@ function write(key, value) {
     else localStorage.removeItem(key);
   } catch {}
 }
-const secretKey = "pc-friend", // proves that the nickname belongs to this device
+const secretKey = "pc-friend", // proves who is playing on this device
+  proofKey = "pc-google", // kept while the player is at Google
   bellKey = "pc-bell"; // address where this browser receives notifications
 const pause = 60000;
 const newSecret = () =>
@@ -41,7 +43,7 @@ async function ask(token, action, fields) {
   return body;
 }
 // "install" on an iPhone outside the home screen, where Apple allows no notification and the
-// installed game would not find the nickname again.
+// installed game would not find a nickname without an account again.
 function bellState() {
   if (platform(navigator) === "ios" && !isInstalled(window)) return "install";
   if (!("serviceWorker" in navigator && "PushManager" in window && "Notification" in window))
@@ -62,10 +64,17 @@ async function subscribe(key) {
     return pushManager.subscribe(options);
   }
 }
-export function useFriends({ pop, playing }) {
+// `record`: best series of precision shooting on this device. `back(data)` runs when the player
+// comes back from Google, `found(record)` when the account knows a better one. `daily()` gives the
+// finished challenge of the day, { n, points }, or null. `xp` and `foundXp`: same as `record` and
+// `found`, for the experience.
+export function useFriends({ pop, playing, record, xp, daily, back, found, foundXp }) {
   const [me, setMe] = useState(null),
     [bell, setBell] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    // Signed in at Google, but the game needs an answer first: a nickname, or an agreement.
+    [pending, setPending] = useState(null);
+  const best = () => ({ tir: record.current, xp: xp.current });
   const last = useRef(0),
     calm = useRef(true);
   useEffect(() => {
@@ -74,6 +83,8 @@ export function useFriends({ pop, playing }) {
   function take(data) {
     setMe(data);
     setBell(bellState());
+    if (data.google && data.tir > record.current) found(data.tir);
+    if (data.google && data.xp > xp.current) foundXp(data.xp);
     return data;
   }
   function forget() {
@@ -87,7 +98,7 @@ export function useFriends({ pop, playing }) {
     if (!token || Date.now() - last.current < pause) return;
     last.current = Date.now();
     try {
-      const data = take(await ask(token, "list"));
+      const data = await sync(token, take(await ask(token, "list")));
       // Browsers renew their address from time to time, without telling anyone.
       if (read(bellKey) && bellState() === "granted") {
         const sub = await subscribe(data.key);
@@ -97,19 +108,69 @@ export function useFriends({ pop, playing }) {
       if (e.status === 404) forget();
     }
   }
+  // What was played without network, or before the nickname.
+  async function sync(token, data) {
+    if (data.google && (record.current > data.tir || xp.current > data.xp))
+      data = take(await ask(token, "record", best()));
+    const today = daily();
+    if (today && data.defi === null) data = take(await ask(token, "defi", today));
+    return data;
+  }
   async function keepBell(token, sub) {
     take(await ask(token, "bell", { subscription: sub.toJSON() }));
     write(bellKey, sub.endpoint);
   }
+  // Google sent the player back to the game, with its answer in the address.
+  async function comeBack() {
+    const answer = answerOf(location.hash);
+    if (!answer) return refresh();
+    history.replaceState(null, "", location.pathname + location.search);
+    const proof = read(proofKey);
+    write(proofKey, null);
+    if (proof && answer.credential) await signIn({ credential: answer.credential, proof });
+    else {
+      if (answer.error !== "access_denied") pop("La connexion avec Google n’a pas marché. Réessaie.");
+      refresh();
+    }
+  }
+  const signIn = (pass) =>
+    run(async (known) => {
+      const token = known ?? newSecret();
+      let data;
+      try {
+        data = await ask(token, "google", { ...pass, ...best() });
+      } catch (e) {
+        // The pass is worth nothing any more: start again from Google.
+        if (e.status === 401) setPending(null);
+        throw e;
+      }
+      if (data.ask) setPending({ ...pass, ...data });
+      else {
+        write(secretKey, token);
+        last.current = Date.now();
+        setPending(null);
+        take(data);
+        pop("Compte Google connecté !");
+        sync(token, data).catch(() => {});
+      }
+      back(data);
+      return data;
+    });
   useEffect(() => {
-    const first = setTimeout(refresh);
-    const back = () => !document.hidden && calm.current && refresh();
-    document.addEventListener("visibilitychange", back);
+    const first = setTimeout(comeBack);
+    const visible = () => !document.hidden && calm.current && refresh();
+    document.addEventListener("visibilitychange", visible);
     return () => {
       clearTimeout(first);
-      document.removeEventListener("visibilitychange", back);
+      document.removeEventListener("visibilitychange", visible);
     };
   }, []);
+  async function quiet() {
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration();
+      await (await reg?.pushManager?.getSubscription())?.unsubscribe();
+    } catch {}
+  }
   // Every action answers with the whole list. Returns it, or null after telling what went wrong.
   async function run(work) {
     if (busy) return null;
@@ -135,6 +196,45 @@ export function useFriends({ pop, playing }) {
     bell,
     busy,
     act,
+    pending,
+    google: !!clientId,
+    // Leaves the game for Google, which sends the player back.
+    connect: () =>
+      run(async () => {
+        if (isInsideApp(navigator.userAgent, isInstalled(window)))
+          throw new Error(
+            `Google bloque la connexion ici. Ouvre le jeu dans ${platform(navigator) === "ios" ? "Safari" : "Chrome"}.`,
+          );
+        const proof = newSecret();
+        write(proofKey, proof);
+        location.assign(await signInURL(location.origin, proof));
+      }),
+    choose: (name) => signIn({ credential: pending.credential, proof: pending.proof, name }),
+    merge: () => signIn({ credential: pending.credential, proof: pending.proof, merge: true }),
+    cancel: () => setPending(null),
+    leave: () =>
+      run(async (token) => {
+        await ask(token, "leave");
+        await quiet();
+        forget();
+        pop("Compte déconnecté de cet appareil.");
+      }),
+    // A new record of precision shooting, or experience won. Nothing to say if it fails: the next
+    // opening sends it.
+    async keepRecord() {
+      if (!me?.google) return;
+      try {
+        take(await ask(read(secretKey), "record", best()));
+      } catch {}
+    },
+    refresh,
+    // The attempt of the day is over: the friends may know, and their points can show.
+    async keepDefi(result) {
+      if (!me) return;
+      try {
+        take(await ask(read(secretKey), "defi", result));
+      } catch {}
+    },
     invite: me?.invites[0],
     news: !!me && me.requests.length > 0,
     create: (name) =>
@@ -142,7 +242,9 @@ export function useFriends({ pop, playing }) {
         const token = newSecret();
         const data = await ask(token, "create", { name });
         write(secretKey, token);
-        return take(data);
+        take(data);
+        sync(token, data).catch(() => {});
+        return data;
       }),
     remove: () =>
       run(async (token) => {
@@ -169,8 +271,7 @@ export function useFriends({ pop, playing }) {
       run(async (token) => {
         take(await ask(token, "bell"));
         write(bellKey, null);
-        const reg = await navigator.serviceWorker?.getRegistration();
-        await (await reg?.pushManager.getSubscription())?.unsubscribe();
+        await quiet();
       }),
     // An invitation that was answered or closed. Nothing to say if it fails.
     async seen(code) {
@@ -237,8 +338,82 @@ export function FriendInvites({ friends, room, open }) {
     </div>
   );
 }
+// Colours and words asked by Google for its button.
+function GoogleButton({ friends }) {
+  return (
+    <button type="button" className="googlebtn" disabled={friends.busy} onClick={friends.connect}>
+      <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden>
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+      </svg>
+      Continuer avec Google
+    </button>
+  );
+}
+const Privacy = () => (
+  <a href="/confidentialite" target="_blank" rel="noreferrer">
+    Confidentialité
+  </a>
+);
+function Account({ friends }) {
+  const { me, busy, google, leave } = friends;
+  if (me.google)
+    return (
+      <div className="friendrow">
+        <span>
+          <b>Compte Google connecté</b>
+        </span>
+        <button className="link" disabled={busy} onClick={leave}>
+          Déconnecter
+        </button>
+      </div>
+    );
+  if (!google) return null;
+  return (
+    <div className="account">
+      <GoogleButton friends={friends} />
+      <p className="note">
+        Pour retrouver ton pseudo, tes amis et ton record de tir sur tous tes
+        appareils. Sans compte, ils restent sur celui-ci. <Privacy />
+      </p>
+    </div>
+  );
+}
+// The nickname of this device meets an account that already has one.
+function Merge({ friends }) {
+  const { pending, busy, merge, cancel } = friends;
+  return (
+    <div className="friends">
+      <p>
+        Ton compte Google a déjà un pseudo : <b>{pending.name}</b>. Tu le
+        retrouves ici, et les amis de <b>{pending.lost}</b> le rejoignent.
+      </p>
+      <p className="note">
+        Le pseudo {pending.lost} sera supprimé. Tes amis te verront sous le nom
+        de {pending.name}.
+      </p>
+      <button className="btn gold" disabled={busy} onClick={merge}>
+        <Check />
+        Continuer avec {pending.name}
+      </button>
+      <button className="link" onClick={cancel}>
+        Annuler
+      </button>
+    </div>
+  );
+}
 function BellSwitch({ friends }) {
   const { me, bell, busy, ring, silence } = friends;
+  if (bell === "install")
+    return (
+      <p className="note">
+        <BellOff /> Sur iPhone et iPad, les notifs arrivent seulement dans le
+        jeu installé sur l’écran d’accueil. Installe-le et connecte le même
+        compte Google.
+      </p>
+    );
   if (bell === "none")
     return (
       <p className="note">
@@ -271,14 +446,16 @@ function BellSwitch({ friends }) {
   );
 }
 export function Friends({ friends, name, named, pop }) {
-  const { me, bell, busy, act, create, remove } = friends;
+  const { me, bell, busy, act, create, remove, pending, google, choose, cancel } = friends;
   // Name carried by a friend's link.
   const [wanted, setWanted] = useState(
     () => new URL(location.href).searchParams.get("ami")?.slice(0, 16) ?? "",
   );
   const [nick, setNick] = useState(name),
     [leaving, setLeaving] = useState(false);
-  if (bell === "install")
+  if (pending?.ask === "merge") return <Merge friends={friends} />;
+  const naming = pending?.ask === "name";
+  if (bell === "install" && !me && !naming)
     return (
       <div className="friends">
         <p>
@@ -293,6 +470,14 @@ export function Friends({ friends, name, named, pop }) {
           .
         </p>
         <InstallSteps os="ios" />
+        {google && (
+          <div className="account">
+            <GoogleButton friends={friends} />
+            <p className="note">
+              Pour jouer ici avec ton pseudo et tes amis. <Privacy />
+            </p>
+          </div>
+        )}
       </div>
     );
   if (!me)
@@ -300,10 +485,20 @@ export function Friends({ friends, name, named, pop }) {
       <form
         onSubmit={async (e) => {
           e.preventDefault();
-          const data = await create(nick);
-          if (data) named(data.name);
+          const data = await (naming ? choose(nick) : create(nick));
+          if (data && !data.ask) named(data.name);
         }}
       >
+        {google && !naming && (
+          <div className="account">
+            <GoogleButton friends={friends} />
+            <p className="note">
+              Le même pseudo, les mêmes amis et ton record de tir sur tous tes
+              appareils. <Privacy />
+            </p>
+            <p className="or">ou sans compte</p>
+          </div>
+        )}
         <label className="label">
           Ton pseudo
           <input
@@ -317,14 +512,19 @@ export function Friends({ friends, name, named, pop }) {
           />
         </label>
         <p className="note">
-          Il est unique : tes amis te trouvent avec. Pas d’e-mail ni de mot de
-          passe, il est lié à cet appareil. Si tu changes d’appareil ou effaces
-          les données du navigateur, il faudra en choisir un autre.
+          {naming
+            ? "Il est unique : tes amis te trouvent avec. Il suit ton compte Google sur tous tes appareils."
+            : "Il est unique : tes amis te trouvent avec. Pas d’e-mail ni de mot de passe, il est lié à cet appareil. Si tu changes d’appareil ou effaces les données du navigateur, il faudra en choisir un autre."}
         </p>
         <button className="btn gold" disabled={busy} type="submit">
           <Check />
           Choisir ce pseudo
         </button>
+        {naming && (
+          <button className="link" type="button" onClick={cancel}>
+            Annuler
+          </button>
+        )}
       </form>
     );
   async function shareName() {
@@ -428,9 +628,12 @@ export function Friends({ friends, name, named, pop }) {
           Ajoute un ami, attends qu’il accepte, puis invite-le depuis ton salon.
         </p>
       )}
+      <Account friends={friends} />
       {leaving ? (
         <p className="note">
-          Ton pseudo et ta liste d’amis seront effacés.{" "}
+          {me.google
+            ? "Ton compte Pastaga Club sera effacé sur tous tes appareils : pseudo, amis et record en ligne. Ton compte Google ne change pas. "
+            : "Ton pseudo et ta liste d’amis seront effacés. "}
           <button className="link" disabled={busy} onClick={remove}>
             Supprimer
           </button>{" "}
@@ -440,7 +643,7 @@ export function Friends({ friends, name, named, pop }) {
         </p>
       ) : (
         <button className="link" onClick={() => setLeaving(true)}>
-          Supprimer mon pseudo
+          {me.google ? "Supprimer mon compte" : "Supprimer mon pseudo"}
         </button>
       )}
     </div>

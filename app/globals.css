@@ -2,6 +2,8 @@
 @import "./finale.css";
 @import "./tir.css";
 @import "./defi.css";
+@import "./howto.css";
+@import "./collection.css";
 :root {
   --ink: #071c43;
   --deep: #061737;
@@ -453,6 +455,43 @@ button:active:not(:disabled) {
 .addfriend .label {
   flex: 1;
 }
+.account {
+  display: grid;
+  gap: 8px;
+}
+.panel .account .note {
+  margin: 0 auto;
+}
+.googlebtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 2px solid #747775;
+  border-radius: 15px;
+  background: #fff;
+  color: #1f1f1f;
+  font-weight: 800;
+}
+.googlebtn:disabled {
+  opacity: 0.6;
+}
+.or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #37445b;
+  font-weight: 800;
+}
+.or::before,
+.or::after {
+  content: "";
+  flex: 1;
+  border-top: 2px solid #d5bb94;
+}
 .callfriend {
   width: 100%;
   margin-top: 8px;
@@ -702,99 +741,49 @@ input.code:not([type="checkbox"]) {
     0 3px var(--ink),
     inset 0 -3px #ffb820;
 }
-.boule {
-  position: relative;
-  width: 52px;
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  border-radius: 50%;
-  isolation: isolate;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 30% 17%, white 0%, transparent 14%),
-    radial-gradient(
-      ellipse at 34% 30%,
-      transparent 32%,
-      #0b244947 55%,
-      #111934ad 77%,
-      #ffdda0 90%
-    ),
-    linear-gradient(
-      178deg,
-      #8296ad 2%,
-      #e0f0fb 31%,
-      #f4f4ed 39%,
-      #697c90 52%,
-      #ded0a6 56%,
-      #9b8773 98%
-    );
-  border: 1px solid #1d273d;
-  box-shadow:
-    inset 1px 2px 3px #fffc,
-    inset -2px -2px 3px #0816307d,
-    0 3px 4px #19140d42;
-  transform: rotate(-17deg);
-  font-family: Arial, sans-serif;
-  color: #142744;
-  margin: 2px 0 5px;
-}
-.boule.b2 {
-  background:
-    radial-gradient(circle at 31% 21%, #adc0cc, transparent 17%),
-    radial-gradient(
-      circle at 40% 15%,
-      #697989,
-      #2a3646 42%,
-      #151c25 48%,
-      #594e3f 58%,
-      #131519 85%
-    );
-  color: #d7ddd7;
-}
-.boule.b0 i {
-  position: absolute;
-  inset: 3% -17% 48%;
-  border-radius: 50%;
-  box-shadow:
-    0 1px #192535,
-    0 2px #ebe3dc,
-    0 3px #192535;
-  transform: rotate(-7deg);
-  z-index: -1;
-}
-.boule.b0 i:after {
-  content: "";
-  position: absolute;
-  inset: -5px 13px -28px;
-  border-radius: 50%;
-  box-shadow:
-    1px 0 #192535,
-    2px 0 #ebe3dc,
-    3px 0 #192535;
-  transform: translateX(-22%);
-}
-.boule b,
-.boule em {
-  position: absolute;
-  font:
-    bold 8.5px Arial,
-    sans-serif;
-  top: 26%;
-  text-shadow: 0 1px #e1e4db55;
-}
-.boule em {
-  font-size: 7px;
-  top: 63%;
-  font-weight: 900;
-}
 .note,
 .kitnote {
   font: 760 0.95rem/1.38 var(--font);
   text-align: center;
   color: #37445b;
   margin: 18px auto;
+}
+.privacy {
+  height: 100vh;
+  height: 100dvh;
+  overflow: auto;
+  padding: max(24px, env(safe-area-inset-top)) 18px 48px;
+  background: #fff3d4;
+  color: var(--ink);
+  font: 600 1rem/1.5 var(--font);
+}
+.privacy > div {
+  max-width: 68ch;
+  margin: 0 auto;
+}
+.privacy h1,
+.privacy h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.privacy h1 {
+  font-size: 2rem;
+  margin: 18px 0;
+}
+.privacy h2 {
+  font-size: 1.35rem;
+  margin: 28px 0 8px;
+}
+.privacy ul {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.privacy a {
+  color: inherit;
 }
 .note a {
   color: inherit;
@@ -912,13 +901,7 @@ input.code:not([type="checkbox"]) {
   width: 39px;
   margin: 0;
 }
-.rowname > .boule b {
-  font-size: 6.5px;
-}
-.rowname > .boule em {
-  font-size: 5px;
-}
-.rowname > span:not(.boule) {
+.rowname > span {
   min-width: 0;
   flex: auto;
 }
@@ -1354,6 +1337,33 @@ input.code:not([type="checkbox"]) {
 .match-options button:focus-visible {
   outline-offset: -5px;
 }
+.ringchoice {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.ringchoice button {
+  min-height: 44px;
+  padding: 2px;
+  display: grid;
+  place-items: center;
+  border: 2px solid transparent;
+  border-radius: 12px;
+}
+.ringchoice button[aria-pressed=true] {
+  border-color: var(--ink);
+  background: #ffda46;
+}
+.ringchoice svg {
+  width: 100%;
+  max-width: 44px;
+  fill: none;
+  stroke-width: 6;
+}
+.ringchoice .edge {
+  stroke: var(--ink);
+  stroke-width: 9;
+}
 .match-goal {
   display: grid;
   grid-template-columns: 1fr 2fr;
@@ -1497,7 +1507,7 @@ input.code:not([type="checkbox"]) {
   }
 }
 /* Who really plays an online seat: a connected person, an absent one, or the computer.
-   The label always says it in words, the mark is only a reminder. */
+   Being cut off stands out, since the computer then plays instead. */
 .presence {
   display: inline-flex;
   align-items: center;
@@ -1517,5 +1527,28 @@ input.code:not([type="checkbox"]) {
   background: #2fc46b;
 }
 .presence.away {
-  opacity: 0.75;
+  padding: 2px 6px;
+  border-radius: 8px;
+  color: white;
+  background: var(--ink);
+}
+.presence.away i {
+  display: none;
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+/* A phone has no room for words: a green dot, a robot, and only "Déco" in full.
+   The words stay there for screen readers. */
+@media (max-width: 705px), (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .presence:not(.away) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }

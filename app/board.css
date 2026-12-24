@@ -1112,6 +1112,9 @@
   .attendance .presence {
     font-size: 0.75rem;
   }
+  .attendance .away {
+    padding-block: 0;
+  }
   .attendance ~ .tip {
     margin-top: calc(var(--others) * 27px);
   }

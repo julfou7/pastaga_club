@@ -26,6 +26,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 
 ## Jouer
 
+- Le bouton **Comment jouer**, à l’accueil et dans le menu de la partie, explique le jeu en six chapitres.
 - Vise au doigt, à la souris ou avec les flèches du clavier. **Z** rapproche la caméra.
 - Lance le cochonnet entre 6 et 10 m. Pour les boules, choisis **Pointer** ou **Portée** pour pointer, **Au fer** ou **Raspaille** pour tirer. La raspaille roule au ras du sol : sa force est plus facile à doser, mais une boule devant l’arrête et le sol la dévie.
 - Chaque lancer se joue en deux temps : une première jauge cale la ligne, une seconde dose la force. Pour chacune, maintiens **Lancer** ou la barre d’espace et relâche dans le vert. Tu peux aussi appuyer une fois pour démarrer la jauge et une fois pour arrêter le curseur.
@@ -40,7 +41,8 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Tu débutes ? Laisse cochée la case **Astuces pour débutants** avant la partie : les règles s’expliquent au fil du jeu. Le menu permet de les couper ou de les remettre.
 - Sur téléphone, le jeu propose de s’installer sur l’écran d’accueil pour jouer en plein écran. Sur ordinateur, le plein écran est dans l’en-tête de l’accueil et dans le menu de la partie.
 - Quand une nouvelle version est en ligne, un bouton **Nouvelle version, recharger** apparaît à l’accueil, avant la partie et dans son menu, signalé par un point jaune. La partie en cours reprend après le rechargement.
-- Pour inviter un ami par notification, touche **Amis** à l’accueil, choisis un pseudo et ajoute le sien. Quand il a accepté, son nom apparaît dans ton salon : touche-le, et il te rejoint en touchant la notification. Sur iPhone, il faut d’abord installer le jeu sur l’écran d’accueil.
+- Pour inviter un ami par notification, touche **Amis** à l’accueil, choisis un pseudo et ajoute le sien. Quand il a accepté, son nom apparaît dans ton salon : touche-le, et il te rejoint en touchant la notification. Sur iPhone, il faut d’abord installer le jeu sur l’écran d’accueil. Pour garder le même pseudo et les mêmes amis sur plusieurs appareils, touche **Continuer avec Google** au même endroit.
+- Jouer fait monter ton niveau et débloque des boules, des boules de plage aux OBTUS en or. Touche ton niveau en haut de l’accueil pour les voir. Elles changent seulement d’aspect.
 - Le mètre affiche les distances qui déterminent les points.
 
 Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule et les collisions. Leur comportement est une simulation de jeu. En ligne, après une minute, l’ordinateur joue le coup en attente. Si un joueur a fermé son onglet, l’ordinateur joue plus vite à sa place ; il la retrouve en rouvrant le lien du salon dans le même navigateur, ou le jeu installé.
@@ -57,6 +59,10 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/tir.mjs](lib/tir.mjs) | Tir de précision : ateliers et barème, écrans dans [app/Tir.jsx](app/Tir.jsx) |
 | [lib/defi.mjs](lib/defi.mjs) | Défi du jour : situations tirées de la date, écrans dans [app/Defi.jsx](app/Defi.jsx) |
 | [lib/calls.mjs](lib/calls.mjs) | Nom des beaux coups : carreau, palet, biberon… |
+| [lib/howto.mjs](lib/howto.mjs) | Textes de « Comment jouer », dessins dans [app/HowTo.jsx](app/HowTo.jsx) |
+| [lib/collection.mjs](lib/collection.mjs) | Niveaux, expérience et séries de boules, écrans dans [app/Collection.jsx](app/Collection.jsx) |
+| [lib/boules.js](lib/boules.js) | Aspect 3D des boules, vignettes dessinées par [scripts/vignettes.mjs](scripts/vignettes.mjs) |
+| [lib/obtus.mjs](lib/obtus.mjs) | Logos OBTUS, la marque parodique |
 | [lib/tag.mjs](lib/tag.mjs) | Place de l’étiquette « Le point » autour de la meilleure boule |
 | [lib/physics.mjs](lib/physics.mjs) | Trajectoires, masses, rebonds, impacts et réglages de difficulté (`tuning`) |
 | [lib/ground.mjs](lib/ground.mjs) | Sol de la partie : pente, cailloux, gravier et effet des trous sur les boules |
@@ -72,6 +78,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/salon.mjs](lib/salon.mjs) | Salon en ligne : prévient les joueurs quand le jeu change (Durable Object) |
 | [lib/live.mjs](lib/live.mjs) | Connexion du joueur à son salon, reconnexion et secours |
 | [lib/friends.mjs](lib/friends.mjs) | Pseudos, amis et invitations, écrans dans [app/Friends.jsx](app/Friends.jsx) |
+| [lib/google.mjs](lib/google.mjs) | Connexion Google : adresse de départ et contrôle de la réponse |
 | [lib/push.mjs](lib/push.mjs) | Notifications : chiffrement, signature et envoi, réception dans [public/sw.js](public/sw.js) |
 | [db/schema.ts](db/schema.ts) | Schéma D1 et migrations dans `drizzle/` |
 
