@@ -468,6 +468,11 @@ function Instructions({ g, close }) {
         Fond sonore de « La finale » : Félix Blume, sur{" "}
         <a href="https://www.zapsplat.com" target="_blank" rel="noreferrer">ZapSplat</a>.
       </p>
+      {/* ElevenLabs asks for this credit on its free plan. */}
+      <p className="note">
+        Au micro, Dédé la Mesure : voix de synthèse créée avec{" "}
+        <a href="https://elevenlabs.io" target="_blank" rel="noreferrer">ElevenLabs</a>.
+      </p>
       <button className="btn gold" onClick={close}>
         Ça roule !
       </button>

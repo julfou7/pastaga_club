@@ -194,7 +194,7 @@ const people = (...names) => names.map((name, i) => ({ name, kit: i < 2 ? 0 : 2,
 const samples = (make) =>
   all(Array.from({ length: 60 }, (_, i) => createCommentator()(make({ soil: { seed: i } }))));
 
-test("Gronk chambre le joueur par son prénom, et félicite sur un beau coup", () => {
+test("Dédé chambre le joueur par son prénom, et félicite sur un beau coup", () => {
   const players = people("Victorien", "Kévin", "Zoé", "Marius");
   const missed = samples((g) => ({ ...play(null, { shot: true, call: "trou" }), players, ...g }));
   assert.ok(missed.some((id) => id.startsWith("victorien-mal-")));
@@ -320,7 +320,7 @@ test("Un indice est vrai, rare, et réservé aux joueurs", () => {
   assert.equal(mene.filter((id) => id.startsWith("indice-")).length, 1);
 });
 
-test("Le pastis se raconte en épisodes, et une remontée ramène Gronk", () => {
+test("Le pastis se raconte en épisodes, et une remontée ramène Dédé", () => {
   const pick = createCommentator();
   const after = (id, score) => {
     const g = over(1, score);
@@ -348,7 +348,7 @@ test("La phrase répétée exprès avance dans l'ordre, jamais deux fois la mêm
   assert.ok(Math.max(...heard) === 4);
 });
 
-test("Gronk se souvient du coup d'avant", () => {
+test("Dédé se souvient du coup d'avant", () => {
   const miss = (id) => play(null, { id, shot: true, call: "trou" });
   const carreau = (id) => play(0.3, { id, shot: true, call: "carreau", before: [target], balls: [] });
   let pick = createCommentator();
