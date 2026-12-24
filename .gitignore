@@ -77,3 +77,7 @@ art/*/tex/
 art/*/out/
 art/*/out-night/
 __pycache__/
+
+# What art/public reads and makes on the way.
+/art/public/sources
+/art/public/out

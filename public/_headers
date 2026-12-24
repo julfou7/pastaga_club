@@ -6,3 +6,6 @@
   Cache-Control: public, max-age=31536000, immutable
 /port/*
   Cache-Control: public, max-age=31536000, immutable
+# The people around the court: same rule, `version` in lib/gens.js.
+/gens/*
+  Cache-Control: public, max-age=31536000, immutable
