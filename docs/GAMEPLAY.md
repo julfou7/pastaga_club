@@ -479,7 +479,9 @@ L'écart de jauge est une part de la demi-jauge.
 - **Le salon avant la partie** : un nouveau joueur prend la première place libre, une équipe après l'autre. Chacun peut passer à une autre place libre. Le capitaine peut retirer un joueur.
 - **En ligne** : un salon a un code de 6 caractères et un capitaine, qui lance la partie et la revanche. Les places libres peuvent être confiées aux ordis au lancement. Aucun nouveau joueur ne rejoint une partie commencée.
 - Chaque tour en ligne dure **60 s** après la fin de l'animation. Ensuite, l'ordi joue le coup.
-- **Absence** : un joueur dont le jeu ne répond plus depuis 25 s (onglet fermé, téléphone en veille) est absent. Son tour ne dure plus que 6 s avant que l'ordi joue. Les autres voient qu'il est absent. Il garde sa place et reprend la main dès son retour.
+- **Absence** : un joueur dont le jeu ne répond plus depuis 25 s (onglet fermé, téléphone en veille) est absent. Son tour ne dure plus que 6 s avant que l'ordi joue. Il garde sa place et reprend la main dès son retour.
+- **Qui est vraiment là** : en ligne, chaque joueur voit en permanence l'état de tous les autres, adversaires en premier. **En ligne** (point vert) : son jeu est connecté. **Déco** : il est absent et l'ordi joue à sa place jusqu'à son retour. **Ordi** (robot) : aucune personne ne tient cette place. L'état est à côté du prénom. Sur téléphone, le point vert et le robot suffisent, seul « Déco » s'écrit. Sur un grand écran, les trois s'écrivent. Le salon l'affiche aussi avant la partie.
+- L'état suit la connexion, pas l'attention : un joueur connecté qui ne joue pas reste « En ligne », même si l'ordi joue son coup après 60 s. Le jeu donne un signe de vie toutes les 10 s et l'absence compte 25 s après le dernier : elle s'affiche donc 15 à 25 s après la coupure, même hors du tour de l'absent. Dans le salon et entre deux mènes, le serveur ne cherche un joueur silencieux qu'une fois par minute : un onglet fermé s'affiche dans le même délai, un téléphone endormi en 85 s au plus. Un retour s'affiche aussitôt.
 - **Retour** : rouvrir le lien ou retaper le code dans le même navigateur rend la même place, jusqu'à 8 h après. Deux onglets du même navigateur sont le même joueur.
 - Un joueur qui quitte la partie avec le bouton libère sa place et est remplacé par un ordi. Si c'est le capitaine, un autre joueur le devient.
 - Un coup, une annonce ou une arrivée s'affiche chez les autres dès que le serveur l'a validé.
@@ -594,7 +596,8 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 | Niveaux, expérience, séries de boules | `lib/collection.mjs`, écrans dans `app/Collection.jsx` |
 | Position de l'aiguille retenue pour un geste | `lib/gauge.mjs` |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
-| Temps de tour, salons | `lib/service.mjs` |
+| Temps de tour, salons, délais d'absence (`awayAfter`, `awayTurn`, `restCheck`) | `lib/service.mjs` |
+| État affiché de chaque joueur en ligne | `app/Presence.jsx`, liste `Attendance` dans `app/Board.jsx` |
 | Pseudos, comptes, amis, durée d'une invitation | `lib/friends.mjs`, connexion dans `lib/google.mjs`, écran dans `app/Friends.jsx` |
 | « Comment jouer » : textes et dessins | `lib/howto.mjs`, `app/HowTo.jsx` |
 
@@ -664,3 +667,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Niveaux du joueur et sept séries de boules à débloquer, seulement visuelles. La marque des boules devient OBTUS (#128, #161). |
 | 2026-12-24 | Sept ronds de lancer OBTUS au choix, montrés au début de chaque mène. Aucun effet sur les lancers (#160). |
 | 2026-12-24 | Le cochonnet se lance vraiment : direction, puis distance au relâcher. Raté, il passe à l'équipe adverse, règle FIPJP 2027 (#165). |
+| 2026-12-24 | En ligne, chacun voit qui est en ligne, déconnecté ou un ordi, dans le salon et pendant toute la partie (#132). |
