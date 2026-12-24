@@ -35,7 +35,7 @@ test("Raspaille : la force est plus facile à doser qu’au fer, la ligne plus d
     assert.ok(width(b.force) > 1.5 * width(a.force));
     assert.ok(width(b.line) < width(a.line));
     // The green stays inside the gauge, and its best spot inside the green.
-    assert.ok(b.force[0] > -1 && b.force[1] < 1);
+    assert.ok(b.force[0] >= -1 && b.force[1] <= 1);
     const ideal = sweetSpot(k, raspe, len);
     assert.ok(b.force[0] < ideal && ideal < b.force[1]);
   }

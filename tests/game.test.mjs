@@ -189,6 +189,27 @@ test("Le vert de la jauge correspond à la marge réelle et rétrécit avec la d
   }
 });
 
+test("Plus la cible est proche, plus le vert est large, pour tous les lancers et tous les rôles", () => {
+  const width = ([lo, hi]) => hi - lo;
+  for (const k of [0, 1, 2]) for (const style of [0, 1, 2, 3]) {
+    const [near, middle, far] = [6, 7.5, 9].map((len) =>
+      isShot(style) ? shotWindow(k, len, style) : pointWindow(k, style, len));
+    for (const gauge of ["line", "force"]) {
+      const [a, b, c] = [near, middle, far].map((zones) => width(zones[gauge]));
+      assert.ok(a > b && b > c, `${style} ${k} ${gauge} : ${a} ${b} ${c}`);
+      assert.ok(a > 1.8 * c, `${style} ${k} ${gauge} : ${a} à 6 m, ${c} à 9 m`);
+    }
+  }
+});
+
+test("Un tir à 6 m est beaucoup plus simple qu’à 9 m, avec la même main", () => {
+  const step = (2 * 35) / tuning.shot.sweep;
+  const hits = (len) => slices.flatMap((a) => slices.map((b) => clears(1, len, a * step, b * step)))
+    .filter(Boolean).length / slices.length ** 2;
+  assert.ok(hits(6) > 0.8, `${hits(6)}`);
+  assert.ok(hits(9) < 0.5, `${hits(9)}`);
+});
+
 test("À 45 ms d'erreur sur chaque jauge, un tir à 8 m reste incertain", () => {
   let hits = 0;
   const step = (2 * 45) / tuning.shot.sweep;
