@@ -118,7 +118,8 @@ def tinted(name, file, tint=None, grey=False, rough=0.8, alpha=False, gain=1.0, 
 
 
 def fabric(name, spec, boutons=None, poche=False, bretelles=None, plis=1.0):
-    """`spec`: a colour, or a pattern: ("rayures", a, b, step), ("carreaux", a, b, step), ("fleurs", ground, a, b).
+    """`spec`: a colour, or a pattern: ("rayures", a, b, step), ("carreaux", a, b, step), ("fleurs", ground, a, b),
+    ("maillot", ground, trim, height of the chest, length of a sleeve): a football shirt, its print comes from maillot.py.
     `boutons`: colour of the buttons of a shirt. `poche`: height of a pocket on the chest.
     `bretelles`: colour of the braces. `plis`: how much it creases."""
     m = Mat(name)
@@ -153,6 +154,18 @@ def fabric(name, spec, boutons=None, poche=False, bretelles=None, plis=1.0):
         hue = m.math("GREATER_THAN", m.node("SeparateColor", {"Color": cells.outputs["Color"]}).outputs[0], 0.5)
         col = m.mix(petals, a, m.mix(hue, more[0], more[1]))
         col = m.mix(m.math("LESS_THAN", cells.outputs["Distance"], 0.13), col, "#f2d36b")
+    elif kind == "maillot":
+        trim, chest, long = more
+        body = m.math("GREATER_THAN", z, 0.0)
+        # A stripe down each side, the end of the sleeves, and the print on the front.
+        turned = m.math("ABSOLUTE", m.math("ARCTAN2", left, m.math("SUBTRACT", 0.02, y)))
+        side = m.math("MULTIPLY", body, m.math("LESS_THAN", m.math("ABSOLUTE", m.math("SUBTRACT", turned, 1.62)), 0.2))
+        cuff = m.math("LESS_THAN", z, -10 - long + 0.028)
+        col = m.mix(m.math("MAXIMUM", side, cuff), a, trim)
+        place = m.node("CombineXYZ", {"X": m.math("ADD", m.math("DIVIDE", left, 0.34), 0.5), "Y": m.math("ADD", m.math("DIVIDE", m.math("SUBTRACT", z, chest), 0.34), 0.5)}).outputs[0]
+        print_ = m.image(os.environ["MAILLOT"], place)
+        print_.extension = "CLIP"
+        col = m.mix(m.math("MULTIPLY", front, print_.outputs[1]), col, trim)
     else:
         col = m.mix(0.0, a, a)
     worn_ = m.ramp(m.noise(9, 5, co=at), (0.3, 0.9), (0.7, 1.04))
@@ -489,7 +502,7 @@ def lathe(name, rows, mat, centre, radii, w, n=40, tilt=0.0):
         z = np.full(n, h)
         v.append(np.c_[x, y * math.cos(tilt) - z * math.sin(tilt), y * math.sin(tilt) + z * math.cos(tilt)] + centre)
     for k in range(len(rows) - 1):
-        faces += [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for i in range(n)]
+        faces += [(k * n + i, (k + 1) * n + i, (k + 1) * n + (i + 1) % n, k * n + (i + 1) % n) for i in range(n)]  # they look outwards
     v = np.concatenate(v)
     return piece(name, v, faces, np.repeat(w[None], len(v), 0), mat)
 
