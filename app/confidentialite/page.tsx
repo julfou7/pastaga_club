@@ -37,6 +37,8 @@ export default function Privacy() {
             environ 8 heures. Les messages du chat ne sont pas enregistrés : ils passent d’un joueur à
             l’autre.</li>
         </ul>
+        <p>Quand tu ouvres un salon en ligne, toute personne présente sur le site voit ton prénom ou ton
+          pseudo, le format, le terrain et les places libres, et peut le rejoindre, jusqu’au lancement.</p>
         <p>Tes amis voient ton pseudo, si tu reçois les notifications et ton résultat au défi du
           jour. Rien n’est vendu.</p>
         <h2>Ce qui reste sur ton appareil</h2>
