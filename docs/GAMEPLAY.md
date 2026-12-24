@@ -86,7 +86,7 @@ Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-
 - **Sur le même écran**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision et au défi du jour.
 - **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet en premier, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
 - Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
-- Au début de chaque mène, la caméra montre le rond pendant 1,3 s, puis revient à la vue de jeu. Dans la finale, ce plan suit le plan large. Au tir de précision, il n'apparaît qu'avant le premier tir. Viser ou lancer le termine tout de suite.
+- Au début de chaque mène, la caméra montre le rond pendant 1,3 s, puis revient à la vue de jeu. Dans la finale, ce plan suit le plan large. Au tir de précision, il n'apparaît qu'avant le premier tir. Viser ou lancer le termine tout de suite. Celui qui attend ne voit pas ce plan : il a déjà la [vue du dessus](#quand-un-autre-joue).
 - **Pendant le lancer du cochonnet**, la caméra recule : on voit le rond en bas et le terrain jusqu'à 12 m. Une fois le cochonnet posé, le rond reste à l'image à chaque lancer : sa distance au cochonnet aide à juger la force.
 
 ## Tours
@@ -725,11 +725,24 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 ## Voir qui a le point
 
 - Au Vieux-Port, et dans la finale quand on joue, la caméra est derrière le rond, à 2,3 m du sol, tournée vers le cochonnet, et cadre de l'un à l'autre : le rond juste au-dessus des boutons, le cochonnet dans le quart ou le tiers haut. Elle recule donc quand le cochonnet est loin. Au tir de précision, elle reste plus proche et ne montre pas le rond. Les autres plans de la finale sont décrits dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#caméras). Le bouton loupe donne une vue presque à la verticale.
-- **Loupe** : entre les lancers, un cadre montre d'en haut le cochonnet, les boules à moins de 90 cm de lui et toujours celle qui a le point, même plus loin. Il couvre au moins 1 m de terrain et s'élargit selon l'écart des boules, qui y sont à leur vraie taille tant qu'il ne couvre pas trop large. Il est à droite sur ordinateur et téléphone couché, et du côté laissé libre par le cochonnet sur téléphone debout. Il disparaît pendant un lancer, avec le zoom, au tir de précision et dans les fenêtres presque carrées.
+- **Loupe** : quand on joue, entre les lancers, un cadre montre d'en haut le cochonnet, les boules à moins de 90 cm de lui et toujours celle qui a le point, même plus loin. Il couvre au moins 1 m de terrain et s'élargit selon l'écart des boules, qui y sont à leur vraie taille tant qu'il ne couvre pas trop large. Il est à droite sur ordinateur et téléphone couché, et du côté laissé libre par le cochonnet sur téléphone debout. Il disparaît pendant un lancer, avec le zoom, au tir de précision et dans les fenêtres presque carrées.
 - Les boules qui marqueraient si la mène s'arrêtait là ont un anneau épais, les autres un anneau fin. L'anneau est peint au sol, à la couleur de l'équipe : les boules le cachent, jamais l'inverse. Boules, cochonnet et rond sont dessinés à la même échelle : 73 à 75 mm, 30 mm et 50 cm à l'intérieur. En jeu, une boule est à sa vraie taille jusqu'à 6 m, puis elle est un peu agrandie pour rester visible : environ 1,2 fois à 8 m et 1,5 fois à 10 m (rayon d'au moins 3 points à l'écran). Le cochonnet et les cailloux grandissent d'autant. Les distances mesurées ne changent pas. Une flèche blanche aide à le trouver. Sur ordinateur, un bandeau dit quelle équipe a le point, à quelle distance et pour combien de points. Sur téléphone, c'est le « +n » du [score](#reconnaître-son-équipe).
 - **Le mètre** : pendant un tour et à la fin d'une mène, chacun peut ouvrir la liste des boules en jeu, de la plus proche à la plus éloignée, avec leur écart et celles qui marqueraient.
-- L'étiquette « **Le point** », à la couleur de l'équipe, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni la visée : elle se décale autour de sa boule, reliée par un trait.
+- Quand on joue, l'étiquette « **Le point** », à la couleur de l'équipe, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni la visée : elle se décale autour de sa boule, reliée par un trait.
 - Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer pour la boule en cours. C'est au joueur de le deviner. Les [astuces](#astuces-pour-débutants) suivent la même règle. Seule exception, voulue : les indices de [Dédé la Mesure](#commentateur).
+
+### Quand un autre joue
+
+Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, chacun voit le jeu **du dessus**, le rond en bas comme quand on joue. C'est la même vue sur les deux maps, téléphone et ordinateur. Elle sert à lire le jeu avant son tour et à suivre le lancer. Les bords du terrain sont assombris et le public n'y est pas dessiné. Réglages : `planBox` et `planView` (`lib/cameras.mjs`).
+
+- **Il se prépare** : le plan est serré sur le cochonnet et sur les boules à moins de 2,25 m de lui. Il montre au moins 1,15 m autour du cochonnet. Deux cercles marquent 50 cm et 1 m. À côté de chaque boule à moins de 2,50 m, son écart au cochonnet, le même qu'au mètre ; un chiffre qui cacherait une boule ne s'affiche pas. L'étiquette « Le point » porte l'écart de la boule la mieux placée.
+- **Il lance** : le plan s'ouvre jusqu'au rond, puis se resserre à mesure que la boule approche. Sa trace est en pointillé en l'air et pleine au sol, et ne dépasse jamais la boule. Les écarts changent en direct pendant que les boules roulent.
+- **Il lance le cochonnet** : tout le terrain, du rond à 11 m, avec les lignes de 6 et 10 m. Le plan ne bouge pas avant l'arrêt : rien n'annonce où le cochonnet va finir. Il se resserre ensuite sur lui, ou reste large si le jet est raté.
+- **Loupe** : le bouton serre le plan à 60 cm autour du cochonnet.
+- Une boule partie loin sort de l'image. Au loin, une boule garde un rayon d'au moins 6 points à l'écran, le cochonnet 5.
+- **L'adversaire ne dévoile rien** : sa visée n'est ni envoyée ni montrée avant le lancer.
+- Si l'appareil demande de réduire les animations, le plan ne glisse pas : large pendant le lancer, serré ensuite.
+- Exceptions : entre personnes sur le même écran, la vue reste celle du rond. Sans WebGL aussi.
 
 ### Outils et stats en direct
 
@@ -773,7 +786,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
 | Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
-| Caméras de la finale, ralenti du carreau | `lib/cameras.mjs` |
+| Caméras de la finale, ralenti du carreau, vue du dessus | `lib/cameras.mjs` |
 | Décor de la finale, tribunes, marques parodiques | `lib/arena.js`, public dans `lib/crowd.js` |
 | Sol : tirage, pente, cailloux | `lib/ground.mjs`, valeurs dans `tuning.ground` (`lib/physics.mjs`) |
 | Trous des boules : seuil, taille et profondeur | `lib/holes.mjs`, dessin dans `holePaint` (`lib/court.js`) |
@@ -891,3 +904,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Sur téléphone, on voit ce qu'on écrit dans le chat : le champ n'est plus caché par la barre du clavier, et les réactions passent dessous (#221). |
 | 2026-12-24 | Sur téléphone, le chat monte assez pour montrer le champ et toutes les réactions. Il se ferme avec la touche retour et dès qu'un message ou une réaction part (#226). |
 | 2026-12-24 | Sur téléphone, le tour, le temps et le « +n » passent dans le tableau de score, sans la distance, et Stats et Loupe rejoignent le menu en haut. « Premier à 7 » remplace « Finale en 7 » (#228). |
+| 2026-12-24 | Pendant le tour d'un autre, le jeu se voit du dessus sur les deux maps : écart de chaque boule, cercles à 50 cm et 1 m, trace du lancer. Remplace le contrechamp de la finale et la vue du rond du Vieux-Port (#223). |

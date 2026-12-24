@@ -1,6 +1,6 @@
 # Spec de mise en scène
 
-La map « La finale » se regarde comme une finale filmée pour la télévision. Ce document dit ce que la référence montre, puis ce que le jeu en fait. Le Vieux-Port accueille aussi des spectateurs. Il conserve son décor de jour, sa caméra, son affichage et son ambiance. Les règles restent dans [GAMEPLAY.md](GAMEPLAY.md).
+La map « La finale » se regarde comme une finale filmée pour la télévision. Ce document dit ce que la référence montre, puis ce que le jeu en fait. Le Vieux-Port accueille aussi des spectateurs. Il conserve son décor de jour, sa caméra quand on joue, son affichage et son ambiance. Les règles restent dans [GAMEPLAY.md](GAMEPLAY.md).
 
 ## La référence
 
@@ -80,7 +80,7 @@ Les deux terrains utilisent les mêmes personnages. Au Vieux-Port, douze habitu�
 
 ## Caméras
 
-Un changement de caméra est une **coupe franche**, comme à la télé. Rien ne glisse d'un bout à l'autre du terrain.
+Un changement de caméra est une **coupe franche**, comme à la télé. Quand on joue, rien ne glisse d'un bout à l'autre du terrain.
 
 | Moment | Plan |
 | --- | --- |
@@ -88,13 +88,15 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Rien ne 
 | Juste après | [Rond de lancer](GAMEPLAY.md#rond-de-lancer) à nos pieds, 1,3 s. Au Vieux-Port, c'est le premier plan de la mène, puis la caméra remonte. Même règle pour le terminer |
 | Lancer du cochonnet | Vue reculée, le rond en bas et le terrain jusqu'à 12 m. Le décor situé au-delà des tribunes, derrière le lanceur, est effacé, sauf le sol. Les tribunes et leur public restent entiers |
 | On joue | À 2,3 m du sol derrière le rond, du rond au cochonnet, avec la loupe sur les boules. C'est la seule vue où l'on vise |
-| Un autre joue | Contrechamp : la caméra est derrière le cochonnet, les boules devant, le rond au fond. Elle y reste pendant son lancer |
+| Un autre joue | [Vue du dessus](GAMEPLAY.md#quand-un-autre-joue), sur les deux maps, pendant son lancer aussi. Choix de Julian (24 décembre 2026), à la place du contrechamp |
 | Notre boule pointée | Vue du rond, puis gros plan sur le cochonnet : quand la boule arrive à 2,20 m de lui en « Pointer », juste avant qu'elle touche le sol en portée. Une boule restée plus loin garde la vue du rond |
 | Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact, qui se relève pour suivre la boule chassée |
 | Fin de mène | Vue plongeante sur les boules, au-dessus du bandeau |
 
-- Sur le même écran, le contrechamp ne sert que pour les ordis : entre personnes, la vue reste celle du rond.
-- Le cochonnet reste à l'image dans tous ces plans, et le contrechamp montre aussi le rond, sur ordinateur et sur téléphone. `tests/cameras.test.mjs` le vérifie : complète-le si tu ajoutes un plan.
+- Sur le même écran, la vue du dessus ne sert que pour les ordis : entre personnes, la vue reste celle du rond.
+- La vue du dessus est la seule qui glisse : elle s'ouvre et se resserre avec la boule. Y entrer ou en sortir est une coupe franche.
+- Quand un autre ouvre la mène, le plan large de la finale laisse place à la vue du dessus, sans le plan du rond.
+- Le cochonnet reste à l'image dans tous ces plans, sur ordinateur et sur téléphone. `tests/cameras.test.mjs` le vérifie : complète-le si tu ajoutes un plan.
 - **Carreau (choix du jeu)** : l'image passe à 35 % de sa vitesse de 0,12 s avant l'impact à 0,36 s après. Le tour suivant attend, en ligne aussi.
 - Si l'appareil demande de réduire les animations, le gros plan n'avance pas vers les boules.
 
