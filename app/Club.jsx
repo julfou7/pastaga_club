@@ -54,7 +54,8 @@ import {
   durationFor,
   fmtM,
 } from "../lib/game.mjs";
-import { kits } from "../lib/physics.mjs";
+import { feelOf } from "../lib/ground.mjs";
+import { kits, tuning } from "../lib/physics.mjs";
 import { ringWith } from "../lib/rings.mjs";
 import { levels as ranks, series, seriesFor } from "../lib/collection.mjs";
 import { ambience, audioOn, fx } from "../lib/sound.mjs";
@@ -173,12 +174,15 @@ function KitChoice({ value, onChange, size = 3, holders = {}, team = 0, boules, 
     </div>
   );
 }
+// How the ground of a map plays, in a few words.
+const groundNote = (map) => feelOf({ ...tuning.ground, ...maps[map].ground });
 function MatchOptions({ size, goal, map, onSize, onGoal, onMap }) {
   return (
     <div className="match-settings">
       <section className="prep-section">
         <h3>
           <MapPin />Terrain
+          <small aria-live="polite">{groundNote(map)}</small>
         </h3>
         <MapChoice map={map} change={onMap} />
       </section>
@@ -1221,6 +1225,8 @@ export default function Club() {
                     ? (slots === 1 ? "Il reste une place." : slots + " places libres.") +
                       " Partage le lien ou le code du salon."
                     : "Au complet, les collègues !"}
+                  <br />
+                  Le sol : {groundNote(mapOf(g.map)).toLowerCase()}.
                 </p>
               )}
               {local && levelName(g) && (
