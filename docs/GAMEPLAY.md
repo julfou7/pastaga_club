@@ -53,18 +53,30 @@ Effet d'un écart d'une demi-jauge et largeur du vert, en part de la jauge enti�
 ## Terrain et cochonnet
 
 - Le terrain mesure 4 × 15 m. On joue depuis un [rond](#rond-de-lancer) de 50 cm. Les distances de lancer se mesurent depuis le bord du rond.
-- L'équipe qui ouvre lance le cochonnet, puis la première boule.
-- Le cochonnet s'arrête toujours **entre 6 et 10 m**, dans le terrain : la visée est limitée à cette zone. Il se lance sans jauge et sans erreur.
+- L'équipe qui ouvre [lance le cochonnet](#lancer-du-cochonnet), puis la première boule.
+- Le cochonnet doit s'arrêter **entre 6 et 10 m**, à 50 cm au moins de la ligne du fond et dans le terrain. Sinon, il est raté et passe à l'équipe adverse.
 - On vise ensuite n'importe où dans le terrain, à partir de 1,30 m du centre du rond.
 - À la mène suivante, on joue dans l'autre sens depuis l'endroit où était le cochonnet. Le rond est déplacé si besoin pour garder la place d'un lancer de 10 m. Si le cochonnet est sorti, on repart du rond de départ.
 - **Sortie (règlement FIPJP 2027, art. 9 et 19)** : une boule ou un cochonnet est nul dès que son point d'appui au sol passe la ligne, même s'il pouvait revenir. À cheval sur la ligne avec l'appui dedans, il reste bon. En l'air, il n'est pas encore sorti. [Texte du règlement](https://www.ffpjp06.fr/wp-content/uploads/2026/12/FIPJP-Reglement-officiel-du-jeu-de-petanque-version-2027-FR.pdf).
+
+### Lancer du cochonnet
+
+- **Le geste** : on glisse pour choisir la direction, on maintient le bouton (ou la barre d'espace) et le cochonnet file sur le terrain dans cette direction. On relâche quand il est à la bonne distance. Comme pour les jauges, on peut aussi appuyer une fois pour partir et une fois pour arrêter. Échap annule.
+- Il part de 5 m, va jusqu'à 12 m en 1,5 s, puis revient, sans fin. **Il accélère avec la distance** : un cochonnet court est facile à arrêter, un long est un pari. La distance s'affiche en direct, en vert si elle est bonne, en rouge sinon. Deux traits au sol marquent 6 et 10 m.
+- Il s'arrête là où on l'a relâché, quel que soit le sol. Le geste compte là où on le voyait à l'écran, comme pour l'aiguille.
+- **Jet raté** ([règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/2026/12/FIPJP-Reglement-officiel-du-jeu-de-petanque-version-2027-FR.pdf), art. 7 et 8) : trop court, trop long, à moins de 50 cm de la ligne du fond, ou sorti du terrain. Aucun minimum n'est demandé avec les lignes de côté. Le jeu annonce la raison.
+  1. Chaque équipe n'a **qu'un essai**. Raté, le cochonnet passe à l'équipe adverse, qui le lance à son tour, du même rond.
+  2. Si elle rate aussi, il revient à la première équipe, qui le **pose à la main** : elle choisit l'endroit exact, limité à la zone valable, sans risque.
+- **La première boule reste à l'équipe qui ouvre la mène**, même si l'autre a lancé le cochonnet (art. 7 et 16).
+- Dans chaque équipe, c'est le pointeur qui lance ou pose le cochonnet.
+- Écart avec le règlement : l'équipe adverse pourrait aussi poser le cochonnet au lieu de le lancer. Ici, elle le lance toujours.
 
 ### Rond de lancer
 
 - Sept ronds OBTUS (`lib/rings.mjs`), d'après les modèles du commerce : **pliants** à huit segments (tricolore, noir et jaune, rouge) et **rigides** (corail, jaune, rouge, vert). Tous font 50 cm à l'intérieur et 56,6 cm à l'extérieur : **le choix ne change rien aux lancers**. Tous sont libres dès le départ.
 - Le rond se choisit en préparant la partie, à la création d'un salon, en le rejoignant ou au vestiaire. L'appareil retient le dernier choisi. Sans choix, il est corail au Vieux-Port et jaune à la finale.
 - **Sur le même écran**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision et au défi du jour.
-- **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
+- **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet en premier, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
 - Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
 - Au début de chaque mène, la caméra montre le rond pendant 1,3 s, puis revient à la vue de jeu. Dans la finale, ce plan suit le plan large. Au tir de précision, il n'apparaît qu'avant le premier tir. Viser ou lancer le termine tout de suite.
 
@@ -77,7 +89,7 @@ Effet d'un écart d'une demi-jauge et largeur du vert, en part de la jauge enti�
 - Le choix fixe aussi le geste : « on pointe » donne Pointer ou Portée, « on tire » donne Au fer ou Raspaille. On ne peut tirer que s'il y a une boule adverse en jeu.
 - Par défaut, on pointe et le pointeur a la main. Il peut changer le choix jusqu'à son lancer. Si le joueur désigné pour pointer est un ordi et que celui désigné pour tirer est une personne, c'est elle qui a la main et qui décide.
 - En ligne, le joueur que désignerait l'autre choix peut aussi l'annoncer et prendre la main. Le premier changement laisse au moins 30 s pour jouer.
-- Le pointeur de l'équipe qui ouvre lance aussi le cochonnet.
+- Le pointeur de l'équipe qui ouvre lance aussi le cochonnet. S'il le rate, c'est au pointeur adverse.
 - Le règlement officiel n'impose aucun ordre entre coéquipiers : c'est une coutume, que le jeu rend obligatoire.
 - **Égalité** pendant la mène : l'équipe qui vient de jouer rejoue, puis on alterne tant que l'égalité tient. Exception : si la toute première boule sort et qu'il ne reste que le cochonnet, c'est à l'adversaire.
 
@@ -458,7 +470,7 @@ L'écart de jauge est une part de la demi-jauge.
 Écart médian au but quand l'ordi pointe : 57, 35 et 24 cm. Tirs qui touchent une boule : environ 32, 57 et 77 %.
 
 - Quand des ordis complètent les équipes, ils prennent les [rôles](#rôles) encore libres.
-- L'ordi lance le cochonnet au hasard entre 6,3 et 9,8 m environ, quel que soit son niveau.
+- L'ordi vise une distance de cochonnet au hasard entre 6,3 et 9,8 m, et se trompe de 1,2 m au plus (Apéro), 0,7 m (Club) ou 0,35 m (National). Il rate donc environ 11, 4 et 0,4 % de ses jets, et le cochonnet change d'équipe comme pour une personne.
 
 ## Sur le même écran et en ligne
 
@@ -563,6 +575,7 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 | --- | --- |
 | Formats (`formats`), scores au choix (`goals`), rôles, tours, points, noms des niveaux d'ordis (`levels`) | `lib/game.mjs` |
 | Boules, trajectoires, chocs | `lib/physics.mjs` |
+| Lancer du cochonnet : zone valable, jet raté, course à l'écran | `lib/jack.mjs`, vitesse dans `tuning.jack` et erreur des ordis dans `tuning.bots` (`lib/physics.mjs`) |
 | Beaux coups : noms et seuils | `lib/calls.mjs` |
 | Place de l'étiquette « Le point » | `lib/tag.mjs` |
 | Astuces pour débutants : textes, ordre et conditions | `lib/tips.mjs` |
@@ -650,3 +663,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | La connexion Google est ouverte à tous les joueurs, dans « Amis » (#106). |
 | 2026-12-24 | Niveaux du joueur et sept séries de boules à débloquer, seulement visuelles. La marque des boules devient OBTUS (#128, #161). |
 | 2026-12-24 | Sept ronds de lancer OBTUS au choix, montrés au début de chaque mène. Aucun effet sur les lancers (#160). |
+| 2026-12-24 | Le cochonnet se lance vraiment : direction, puis distance au relâcher. Raté, il passe à l'équipe adverse, règle FIPJP 2027 (#165). |

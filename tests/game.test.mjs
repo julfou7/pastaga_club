@@ -104,16 +104,6 @@ for (const size of [1, 2, 3])
     assert.equal(g.turn % 2, 1);
   });
 
-test("Le cochonnet reste dans la zone de 6 à 10 mètres", () => {
-  for (const z of [1, 8, 15]) {
-    const g = match();
-    throwBall(g, { ...shot, z });
-    const length = dist(jack(g)) - 0.25;
-    assert.ok(length >= 6 && length <= 10);
-    assert.equal(g.turn % 2, 0);
-  }
-});
-
 test("Le joueur adverse ne peut pas lancer à la place du titulaire", () => {
   const g = match();
   assert.throws(() => perform(g, { action: "throw", aim: shot }, 1), /tour/);

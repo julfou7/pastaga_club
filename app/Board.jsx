@@ -62,6 +62,7 @@ import {
   types,
   isShot,
 } from "../lib/physics.mjs";
+import { faults, headTo, placing, runAt, spotAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt } from "../lib/gauge.mjs";
 import { cancelPendingLine, fx, hush, quiet, setPlace, speak } from "../lib/sound.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
@@ -330,7 +331,9 @@ export default function Board({
     stage = g.phase,
     mine = myTeam(room),
     player = g.players[turn],
-    kit = stage === "jack" ? 3 : player.kit;
+    kit = stage === "jack" ? 3 : player.kit,
+    // The jack is thrown, not placed: only its direction is aimed.
+    launching = throwing(g);
   const [aimChoice, setAimChoice] = useState(null),
     [zoom, setZoom] = useState(false),
     [panel, setPanel] = useState(""),
@@ -405,7 +408,7 @@ export default function Board({
     setAimChoice({
       ...aiming,
       ...next,
-      ...legalAim(g, { ...aiming, ...next }),
+      ...(launching ? headTo(g, { ...aiming, ...next }) : legalAim(g, { ...aiming, ...next })),
       seq: g.seq,
       turn,
     });
@@ -413,6 +416,7 @@ export default function Board({
   function releaseGate() {
     charge.current = null;
     court.current?.swing(0);
+    court.current?.run(null);
     setCharging("");
   }
   function startGauge(step, line) {
@@ -420,7 +424,7 @@ export default function Board({
       step,
       line,
       start: performance.now(),
-      sweep: tuning[shooting ? "shot" : "point"].sweep,
+      sweep: tuning[step === "jack" ? "jack" : shooting ? "shot" : "point"].sweep,
     };
     setCharging(step);
   }
@@ -491,10 +495,16 @@ export default function Board({
   useEffect(() => {
     // A precision shot has its own banner, with its points.
     if (!loaded || anim || !g.last || tir || announced.current === g.last.id) return;
-    const { id, call, actor } = g.last;
+    const { id, call, actor, fault } = g.last;
     const t = setTimeout(() => {
       announced.current = id;
-      if (calls[call]) setShout({ id, call, team: actor % 2 });
+      const text = fault
+        ? [
+            faults[fault][0],
+            `${faults[fault][1]} ${teams[1 - (actor % 2)]} ${placing(g) ? "le posent à la main" : "le lancent à leur tour"}.`,
+          ]
+        : calls[call];
+      if (text) setShout({ id, text, team: actor % 2 });
     }, 80);
     return () => clearTimeout(t);
   }, [anim, g, loaded]);
@@ -574,6 +584,7 @@ export default function Board({
       if (!charge.current) return;
       const v = draw(charge.current, performance.now());
       if (pin.current) pin.current.style.left = 100 * v + "%";
+      if (charge.current.step === "jack") court.current?.run(runAt(v));
       if (charge.current.step === "line") court.current?.swing(v * 2 - 1);
       rid = requestAnimationFrame(frame);
     }
@@ -591,14 +602,15 @@ export default function Board({
       startGauge("force", line);
       return;
     }
-    const line = charge.current?.line;
+    const line = charge.current?.line,
+      spot = charge.current?.step === "jack" ? spotAt(aiming, runAt(pos)) : aiming;
     releaseGate();
     setHint(false);
     send({
       action: "throw",
       aim: {
-        x: aiming.x,
-        z: aiming.z,
+        x: spot.x,
+        z: spot.z,
         style: aiming.style,
         line,
         error: pos * 2 - 1,
@@ -607,8 +619,12 @@ export default function Board({
   }
   function press(time) {
     if (!may) return;
-    if (stage === "jack" || charge.current) {
+    if (placing(g) || charge.current) {
       shoot(time);
+      return;
+    }
+    if (launching) {
+      startGauge("jack");
       return;
     }
     startGauge("line");
@@ -716,8 +732,8 @@ export default function Board({
       ref={meter}
       disabled={!may}
       aria-label={
-        stage === "jack"
-          ? "Lancer le cochonnet"
+        stage === "jack" && !charging
+          ? placing(g) ? "Poser le cochonnet" : "Lancer le cochonnet"
           : charging
             ? "Relâcher"
             : "Lancer"
@@ -738,7 +754,7 @@ export default function Board({
       {busy
         ? "Envoi…"
         : stage === "jack"
-          ? "Lancer le cochonnet"
+          ? charging ? "Lâche !" : placing(g) ? "Poser le cochonnet" : "Maintiens et lâche"
           : charging
             ? lining
               ? "Cale !"
@@ -907,7 +923,7 @@ export default function Board({
             {room.away?.[turn]
               ? "est absent, l’ordi va jouer"
               : stage === "jack"
-                ? "lance le cochonnet"
+                ? placing(g) ? "pose le cochonnet" : "lance le cochonnet"
                 : "prépare son coup"}
             …
           </span>
@@ -936,25 +952,25 @@ export default function Board({
       <div className="shoutzone" aria-live="polite">
         {shout && !stopped && (
           <div key={shout.id} className={"shout t" + shout.team}>
-            <b>{calls[shout.call][0]}</b>
-            <span>{calls[shout.call][1]}</span>
+            <b>{shout.text[0]}</b>
+            <span>{shout.text[1]}</span>
           </div>
         )}
       </div>
       {canPlay && (
         <div className={"controls t" + (turn % 2) + " " + (stage === "jack" ? "jack" : "")}>
           <div className="aimer">
-            {hint && (
+            {hint && !charging && (
               <span className="tips">
                 <Hand size={17} />
-                Glisse pour viser
+                {launching ? "Glisse pour la direction" : "Glisse pour viser"}
               </span>
             )}
-            <span className="distance">
+            {charging !== "jack" && <span className="distance">
               <Target size={17} />
-              {fmtM(dist(aiming) - 0.25)}
-              {stage === "jack" && <small>6 à 10 m</small>}
-            </span>
+              {launching ? "6 à 10 m" : fmtM(dist(aiming) - 0.25)}
+              {launching ? <small>un seul essai</small> : stage === "jack" && <small>6 à 10 m</small>}
+            </span>}
           </div>
           {target && !tir && (
             <div className="call" role="group" aria-label="On pointe ou on tire ?">

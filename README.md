@@ -28,7 +28,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 
 - Le bouton **Comment jouer**, à l’accueil et dans le menu de la partie, explique le jeu en six chapitres.
 - Vise au doigt, à la souris ou avec les flèches du clavier. **Z** rapproche la caméra.
-- Lance le cochonnet entre 6 et 10 m. Pour les boules, choisis **Pointer** ou **Portée** pour pointer, **Au fer** ou **Raspaille** pour tirer. La raspaille roule au ras du sol : sa force est plus facile à doser, mais une boule devant l’arrête et le sol la dévie.
+- Lance le cochonnet : choisis la direction, maintiens le bouton, puis relâche quand il est entre 6 et 10 m. Raté, il passe à l’équipe adverse. Pour les boules, choisis **Pointer** ou **Portée** pour pointer, **Au fer** ou **Raspaille** pour tirer. La raspaille roule au ras du sol : sa force est plus facile à doser, mais une boule devant l’arrête et le sol la dévie.
 - Chaque lancer se joue en deux temps : une première jauge cale la ligne, une seconde dose la force. Pour chacune, maintiens **Lancer** ou la barre d’espace et relâche dans le vert. Tu peux aussi appuyer une fois pour démarrer la jauge et une fois pour arrêter le curseur.
 - Le terrain compte : il penche un peu, ses cailloux gris et les trous des boules précédentes peuvent dévier la tienne. Il reste le même toute la partie, alors regarde rouler les boules. Au fer, un tir passe au-dessus de tout ça.
 - Reprendre le point en pointant est difficile quand la boule adverse est tout près du but : c’est souvent le moment de tirer.
@@ -56,6 +56,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [app/Update.jsx](app/Update.jsx) | Bouton « Nouvelle version, recharger » (détection dans [lib/update.mjs](lib/update.mjs), numéro de version dans [scripts/version.mjs](scripts/version.mjs)) |
 | [app/Board.jsx](app/Board.jsx) | Commandes, chronomètre, jauge et score |
 | [lib/game.mjs](lib/game.mjs) | Tours, points, mènes et joueurs virtuels |
+| [lib/jack.mjs](lib/jack.mjs) | Lancer du cochonnet : geste, zone valable et jet raté |
 | [lib/tir.mjs](lib/tir.mjs) | Tir de précision : ateliers et barème, écrans dans [app/Tir.jsx](app/Tir.jsx) |
 | [lib/defi.mjs](lib/defi.mjs) | Défi du jour : situations tirées de la date, écrans dans [app/Defi.jsx](app/Defi.jsx) |
 | [lib/calls.mjs](lib/calls.mjs) | Nom des beaux coups : carreau, palet, biberon… |
