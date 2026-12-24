@@ -59,7 +59,6 @@ import {
   legalAim,
   sweetSpot,
   shotWindow,
-  contactOf,
   pointWindow,
   unease,
   tuning,
@@ -71,6 +70,7 @@ import {
 } from "../lib/physics.mjs";
 import { faults, headTo, placing, runAt, spotAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt } from "../lib/gauge.mjs";
+import { follow } from "../lib/drag.mjs";
 import { cancelPendingLine, fx, quiet, scene, setPlace, speak } from "../lib/sound.mjs";
 import { stakes } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
@@ -386,19 +386,6 @@ function Measure({ g, close }) {
     </div>
   );
 }
-// The two boules as the thrower sees them: the target in white, the thrown one in yellow over it.
-function ContactIcon({ side, thin }) {
-  const shift = Math.sign(side) * Math.min(thin, 1.15) * 7;
-  return (
-    <svg viewBox="0 0 32 16" width="32" height="16" aria-hidden>
-      <circle cx={16 + shift} cy="8" r="7" fill="#fff" />
-      <circle cx={16 - shift} cy="8" r="6.2" fill="#ffda22aa" stroke="#ffda22" strokeWidth="1.6" />
-    </svg>
-  );
-}
-// `margin`: half of the green of the line. Without any, even a perfect gesture fails.
-const contactName = ({ thin, ahead }, margin) =>
-  thin >= 1 ? "À côté" : !margin ? (thin > 0.6 ? "Trop fin" : ahead > 0 ? "Trop court" : "Trop long") : thin < 0.2 ? "Plein fer" : thin < 0.6 ? "Sur le côté" : "Tout fin";
 const ease = ["À sa main", "Se débrouille", "Pas son fort"];
 // Place of the green on a gauge, and of its best spot inside the green.
 const zoneOf = ([lo, hi], best) => ({
@@ -522,24 +509,23 @@ export default function Board({
   const shooting = stage === "play" && isShot(aiming.style),
     lining = charging !== "force",
     length = dist(aiming);
-  // How full the shot meets the boule it aims at, to the millimetre. It narrows the green.
-  const contact = shooting
-      ? contactOf(aiming, kit, tir ? [target] : g.balls.filter((p) => p.k !== 3))
-      : null,
-    side = contact ? Math.round(contact.side * 1000) / 1000 : 0,
-    ahead = contact ? Math.round(contact.ahead * 200) / 200 : 0;
+  // Simulating a green takes time on a phone: it waits for the finger to leave the marker, or the marker
+  // would lag behind. `reach`: distance of the marker once it is still.
+  const reach = aiming.idle || aiming.sliding ? null : length;
   const zones = useMemo(
     () =>
-      tir
-        ? tirWindow(tir.shot, side, ahead)
-        : shooting
-          ? shotWindow(kit, length, aiming.style, side, ahead)
-          : pointWindow(kit, aiming.style, length),
-    [tir?.shot, shooting, kit, aiming.style, length, side, ahead],
+      reach === null
+        ? null
+        : tir
+          ? tirWindow(tir.shot)
+          : shooting
+            ? shotWindow(kit, reach, aiming.style)
+            : pointWindow(kit, aiming.style, reach),
+    [tir?.shot, shooting, kit, aiming.style, reach],
   );
   // Green zone of the gauge, narrower out of one's role. For a shot it is the real range that
   // drives the target away.
-  const zone = zoneOf(zones[lining ? "line" : "force"], lining ? 0 : ideal);
+  const zone = zones && zoneOf(zones[lining ? "line" : "force"], lining ? 0 : ideal);
   // What the player just did stays on screen until the boule has stopped, so that they can correct
   // themselves. Online, it also covers the wait for the server.
   const kept =
@@ -569,16 +555,21 @@ export default function Board({
     setAimChoice({
       ...aiming,
       idle: false,
+      sliding: false,
       ...next,
       ...(launching ? headTo(g, { ...aiming, ...next }) : legalAim(g, { ...aiming, ...next })),
       seq: g.seq,
       turn,
     });
   }
+  // The finger leaves the marker, or the throw starts while it is still down.
+  function settle() {
+    if (drag.current?.moved) setAimChoice((aim) => aim && { ...aim, sliding: false });
+    drag.current = null;
+  }
   function releaseGate() {
     charge.current = null;
     if (drag.current?.pull) drag.current = null;
-    court.current?.swing(0);
     court.current?.run(null);
     setCharging("");
   }
@@ -781,7 +772,6 @@ export default function Board({
       const v = draw(charge.current, performance.now());
       if (pin.current) pin.current.style.left = 100 * v + "%";
       if (charge.current.step === "jack") court.current?.run(runAt(v));
-      if (charge.current.step === "line") court.current?.swing(v * 2 - 1);
       rid = requestAnimationFrame(frame);
     }
     frame();
@@ -802,7 +792,6 @@ export default function Board({
     // First step: keep the line, then set the force.
     if (charge.current?.step === "line") {
       const line = pos * 2 - 1;
-      court.current?.swing(line);
       startGauge("force", line);
       return;
     }
@@ -839,6 +828,7 @@ export default function Board({
       startGauge("jack");
       return;
     }
+    settle();
     startGauge("line");
     if (g.left[turn] > 1) fx("hand", { k: kit });
   }
@@ -851,9 +841,12 @@ export default function Board({
     e.currentTarget.setPointerCapture(e.pointerId);
     // The first gesture puts the marker under the finger. The next ones move it from where it is.
     const from = (aiming.idle && court.current.pick(e.clientX, e.clientY)) || aiming;
-    drag.current = { x: e.clientX, y: e.clientY, a: from, moved: false };
+    drag.current = {
+      id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, speed: 0,
+      a: from, at: court.current.where(from), moved: false, first: !!aiming.idle,
+    };
     if (!launching) return;
-    Object.assign(drag.current, { pull: true, id: e.pointerId, shot: null });
+    Object.assign(drag.current, { pull: true, shot: null });
     setZoom(false);
     setCharging("rest");
     court.current.pull(0, 0);
@@ -866,18 +859,26 @@ export default function Board({
       setCharging(start.shot ? "pull" : "rest");
       return;
     }
-    if (!start || !may || charging) return;
-    let dx = e.clientX - start.x,
+    if (!start || e.pointerId !== start.id || !may || charging) return;
+    const dx = e.clientX - start.x,
       dy = e.clientY - start.y;
     if (Math.hypot(dx, dy) < 4 && !start.moved) return;
-    start.moved = true;
-    const scale =
-      (zoom ? 0.00235 : stage === "jack" ? 0.013 : 0.0065) *
-      Math.max(1, 700 / innerHeight);
-    setAim({
-      x: start.a.x + dx * scale,
-      z: start.a.z - dy * scale * (zoom ? 1 : 1.55),
-    });
+    if (stage === "jack") {
+      // Placed by hand, the jack takes the camera along: it moves by a set distance.
+      start.moved = true;
+      const scale = 0.013 * Math.max(1, 700 / innerHeight);
+      setAim({ x: start.a.x + dx * scale, z: start.a.z - dy * scale * 1.55 });
+      return;
+    }
+    const next = { ...follow(start, { x: e.clientX, y: e.clientY, t: e.timeStamp }), moved: true },
+      spot = court.current.pick(next.at.x, next.at.y);
+    // Above the horizon or out of the terrain, the marker waits at the edge for the finger to come back.
+    if (spot) {
+      const aim = legalAim(g, spot);
+      setAim({ ...aim, sliding: true });
+      if (dist(aim, spot) > 0.001) next.at = court.current.where(aim);
+    } else next.at = start.at;
+    drag.current = next;
     setHint(false);
   }
   function up(e) {
@@ -891,7 +892,7 @@ export default function Board({
       // Never onto a boule: hitting its middle is the skill.
       if (pick) setAim(pick);
     }
-    drag.current = null;
+    settle();
   }
   useEffect(() => {
     // Letters, digits, arrows and the space bar belong to the message being written.
@@ -1039,7 +1040,7 @@ export default function Board({
         onPointerUp={up}
         onPointerCancel={() => {
           if (drag.current?.pull) releaseGate();
-          drag.current = null;
+          settle();
         }}
       />
       <div className="matchbar">
@@ -1266,19 +1267,13 @@ export default function Board({
                 <Target size={17} />6 à 10 m<small>un seul essai</small>
               </span>
             )}
-            {/* When pointing, no figure: the player reads the distance and the roll on the ground. */}
-            {!launching && !aiming.idle && (shooting || stage === "jack") && (
-            <span className="distance">
-              <Target size={17} />
-              {fmtM(dist(aiming) - 0.25)}
-              {stage === "jack" && <small>6 à 10 m</small>}
-              {contact && (
-                <small className="contact">
-                  <ContactIcon {...contact} />
-                  {contactName(contact, zones.line[1])}
-                </small>
-              )}
-            </span>
+            {/* No figure for a boule: the player reads the distance on the ground. */}
+            {placing(g) && stage === "jack" && (
+              <span className="distance">
+                <Target size={17} />
+                {fmtM(dist(aiming) - 0.25)}
+                <small>6 à 10 m</small>
+              </span>
             )}
           </div>}
           {charging === "line" && (
@@ -1348,7 +1343,7 @@ export default function Board({
                   <b>{ease[unease(kit, aiming.style)]}</b>
                 </div>
                 <div className="gauge">
-                  {!aiming.idle && <div style={zone} className="perfect" />}
+                  {zone && <div style={zone} className="perfect" />}
                   <div
                     ref={pin}
                     className="needle"

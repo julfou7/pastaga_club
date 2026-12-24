@@ -36,7 +36,7 @@ Les règles et les réglages ci-dessous sont les mêmes pour les deux joueurs, s
 - **Boules** : 3 chacun, celles du profil Milieu (710 g, 74 mm). Une mène rapporte donc 3 points au plus.
 - **Gestes** : chacun a les quatre [lancers](#lancer), Pointer, Portée, Au fer et Raspaille. Avant chaque boule, il choisit seul entre « on pointe » et « on tire », et peut changer d'avis jusqu'à son lancer. Il faut une boule adverse en jeu pour tirer.
 - **Tours** : le tirage au sort désigne celui qui lance le premier cochonnet et la première boule. Ensuite, celui qui n'a pas le point joue, et le gagnant de la mène ouvre la suivante, comme dans les autres formats.
-- **Jauges** : la ligne puis la force, à la même vitesse pour les deux joueurs. La jauge affiche « Se débrouille » pour tous les gestes. Le guide montre 50 % des [derniers mètres](#lancer) au point, 40 % au tir.
+- **Jauges** : la ligne puis la force, à la même vitesse pour les deux joueurs. La jauge affiche « Se débrouille » pour tous les gestes. Le [cercle de visée](#à-chacun-son-geste) fait 32 cm de rayon au point, 25 cm au tir.
 - **Contre un ordi** : il a les mêmes boules et les mêmes effets d'écart. Seuls sa précision et ses choix dépendent du [niveau](#ordis). Il suit la colonne du Milieu.
 
 Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-cest-proche-plus-cest-simple), et largeur du vert, en part de la jauge entière :
@@ -118,7 +118,7 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 - Le **cochonnet** s'arrête toujours où on l'envoie. Une fois touché par une boule, il suit le sol.
 - **En ligne**, tout le monde a le même sol et voit le même lancer, même après avoir rechargé la page.
 - Le **défi du jour** a le même sol pour tous, tiré de la date, à partir du défi n° 4. Le **tir de précision** se joue sur un sol plat, pour que les records se comparent.
-- Le guide et le vert ne tiennent pas compte du sol : au joueur de le lire.
+- La visée et le vert ne tiennent pas compte du sol : au joueur de le lire.
 - Une partie commencée avant l'arrivée du sol finit sa mène sur un sol plat.
 
 Écart entre l'arrêt prévu sur sol plat et l'arrêt réel, pour un geste **sans erreur**, à 8 m (400 sols) :
@@ -191,7 +191,7 @@ Une épreuve à jouer seul, depuis l'accueil, d'après le [règlement FIPJP 2025
 - **Impact valable** : si la boule tirée touche le sol avant la cible, l'impact doit être dans le cercle, sans toucher la ligne (marge de 3 cm), et derrière l'obstacle de devant. Sinon, 0.
 - **Atelier 3** : si la cible et un obstacle sortent tous les deux, 0.
 - Une boule est sortie du cercle quand son point d'appui passe la ligne, comme pour les limites du terrain.
-- **Le vert** montre ce qui rapporte au moins 1 point sur cet atelier, en visant la cible. Viser la cible sur le côté le rétrécit, comme en partie. Entre deux boules, il est donc très étroit.
+- **Le vert** montre ce qui rapporte au moins 1 point sur cet atelier, en visant la cible. Il ne dit pas si le repère est bien placé. Entre deux boules, il est donc très étroit.
 - Les points et leur raison s'affichent après chaque tir, puis le tir suivant arrive seul au bout de 2,4 s, ou tout de suite avec le bouton ou la barre d'espace. Toucher le nom de l'atelier ouvre la feuille de marque.
 - Le **record** est gardé sur l'appareil, et suit le joueur s'il a connecté son compte Google. Une série quittée en route ne compte pas.
 - La cible a un anneau jaune, la boule tirée un anneau bleu, les obstacles aucun.
@@ -292,9 +292,9 @@ Au Vieux-Port comme en finale, **Dédé la Mesure**, un vieux râleur à la voix
 | **Au fer** | Un tir : la boule vole jusqu'à la boule visée. |
 | **Raspaille** | Un tir : la boule se pose tôt et roule vite, au ras du sol, jusqu'à la boule visée. |
 
-- On vise d'abord, puis on joue **deux jauges**, au point comme au tir : la première cale la **ligne** (le guide balaie le terrain), la seconde dose la **force**. Pour chacune : maintenir et relâcher, ou appuyer pour démarrer et pour arrêter. On peut [annuler](#annuler-un-lancer) tant que la ligne n'est pas calée.
+- On vise d'abord, puis on joue **deux jauges**, au point comme au tir : la première cale la **ligne** (partir droit), la seconde dose la **force**. Pour chacune : maintenir et relâcher, ou appuyer pour démarrer et pour arrêter. On peut [annuler](#annuler-un-lancer) tant que la ligne n'est pas calée.
 - Une pression de plus de 0,235 s compte comme « maintenir et relâcher ». Plus courte, elle démarre la jauge, et la pression suivante l'arrête.
-- **Viser** : toucher un point du terrain, glisser, ou utiliser les flèches (Maj pour aller plus finement). Le premier geste pose le repère sous le doigt, les suivants le déplacent. Il ne se cale jamais tout seul sur une boule : la prendre plein fer, c'est au joueur de le faire. Les touches 1 à 4 choisissent le lancer, la barre d'espace lance, Z rapproche la vue. On ne peut plus changer la visée ni le lancer quand la jauge tourne.
+- **Viser** : toucher un point du terrain, glisser, ou utiliser les flèches (Maj pour aller plus finement). **Le premier geste** pose le repère sous le doigt, qui l'emmène où il veut. **Les suivants** le déplacent depuis n'importe où sur l'écran : un geste vif l'emmène aussi loin que le doigt (dès 0,2 point par milliseconde), un geste lent trois fois moins (35 % sous 0,03), pour ajuster au centimètre. Même réglage au doigt et à la souris (`lib/drag.mjs`). Le vert s'affiche quand le doigt se lève, ou quand la jauge part. Il ne se cale jamais tout seul sur une boule : la prendre plein fer, c'est au joueur de le faire. Les touches 1 à 4 choisissent le lancer, la barre d'espace lance, Z rapproche la vue. On ne peut plus changer la visée ni le lancer quand la jauge tourne.
 - **Ce qu'on vise** : au point, l'endroit où la boule **tombe**, jamais celui où elle s'arrête ([la donnée](#la-donnée-et-la-roulade)). Au tir, la boule à toucher.
 - **Rien n'est visé au départ** (Julian, 24 décembre 2026) : ni repère, ni vert, au point comme au tir, en partie, au tir de précision et dans le défi du jour. Placer le repère fait partie du geste. Tant qu'il n'est pas posé, on ne peut pas lancer. Au clavier, les flèches partent d'un point à 3 m devant le rond, le même pour tous, loin de tout but.
 - **Le repère reste où le joueur l'a mis** quand il change de lancer, entre Pointer, Portée, Au fer et Raspaille, même si le changement passe la main à un coéquipier sur le même écran. Il ne disparaît qu'une fois la boule jouée.
@@ -343,14 +343,14 @@ De la donnée au but, avec un geste parfait sur sol plat, distance du but mesur�
 
 Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est moyen partout. La jauge l'écrit : « À sa main », « Se débrouille » ou « Pas son fort ».
 
-| Rôle | Au point, « Pointer » : effet d'un écart (ligne, force) | Au tir : effet d'un écart (ligne, force) | Guide au point | Guide au tir |
+| Rôle | Au point, « Pointer » : effet d'un écart (ligne, force) | Au tir : effet d'un écart (ligne, force) | Cercle de visée au point | Cercle de visée au tir |
 | --- | --- | --- | --- | --- |
-| **Pointeur** | ±0,38 rad, ±31 % | ±0,159 rad, ±40 % | Tout, jusqu'à la zone de chute | 20 % |
-| **Milieu** | ±0,45 rad, ±38 % | ±0,115 rad, ±30 % | 50 % | 40 % |
-| **Tireur** | ±0,52 rad, ±45 % | ±0,087 rad, ±22 % | 25 % | 60 % |
+| **Pointeur** | ±0,38 rad, ±31 % | ±0,159 rad, ±40 % | 24 cm de rayon | 30 cm de rayon |
+| **Milieu** | ±0,45 rad, ±38 % | ±0,115 rad, ±30 % | 32 cm | 25 cm |
+| **Tireur** | ±0,52 rad, ±45 % | ±0,087 rad, ±22 % | 40 cm | 20 cm |
 
 - La difficulté vient de la main du joueur et du [sol](#sol), jamais d'un tirage au sort pendant le lancer : un même écart de jauge coûte plus cher hors de son rôle, et le vert rétrécit d'autant. Un lancer dans le vert est bon pour tout le monde.
-- Le **guide** en pointillés est la trace du vol au sol : une ligne droite, même quand le cochonnet est sur le côté. Au point, il montre une part des derniers mètres avant la [zone de chute](#la-donnée-et-la-roulade) et s'arrête à son bord. Au tir, une part des derniers mètres avant le cochonnet. Ces derniers mètres valent 2,14 m sur ordinateur et 1,85 m sur téléphone (`guideFrom`), même si l'écran en montre plus. Il ne dit jamais la vitesse ni la roulade. Pour une raspaille, qui se pose à 3 m du rond, il suit la ligne jusqu'à la cible, avec la même part qu'au fer. Rien ne doit le recouvrir, sur téléphone comme sur ordinateur. Au tir, l'anneau marque le point visé. Ni lui ni la zone de chute ne bougent pendant la jauge de ligne.
+- **La visée est un cercle flou au sol, et rien d'autre** : ni ligne, ni distance, ni centre marqué, au point comme au tir (`drawZone`, `lib/court.js`). Son rayon suit le rôle, dans le tableau. Au point, il entoure la [zone de chute](#la-donnée-et-la-roulade). Au tir, la boule à toucher doit être en son milieu : au joueur de le juger à l'œil. Il ne bouge pas pendant les jauges et rien ne doit le recouvrir.
 - **Repère d'équilibre**, mesuré avec un joueur simulé qui se trompe de 35 ms en moyenne (écart type), à 8 m. Il reste à confirmer en jouant.
 
 | Rôle | Boule adverse chassée au tir | Écart médian au but avec « Pointer » |
@@ -363,7 +363,7 @@ Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est mo
 
 - **Pour tous les lancers et tous les rôles**, un même écart de jauge coûte moins cher quand la cible est proche, sur la ligne comme sur la force. Le vert s'élargit d'autant.
 - L'effet d'un écart est multiplié par **(distance / 8)^1,5** jusqu'à 8 m et par **(distance / 8)^3** au-delà, la distance allant du centre du rond à la cible d'un tir, ou à l'endroit où une boule bien dosée s'arrêterait. Il vaut donc 0,65 à 6 m, 1 à 8 m et 1,42 à 9 m : à 9 m, un lancer doit rester difficile, même avec le [rattrapage](#lancer). Il ne change plus en dessous de 6 m ni au-delà de 9 m, où seule la géométrie joue encore. Les effets donnés par rôle dans cette spec sont ceux à 8 m.
-- C'est la même règle pour les deux équipes, les ordis, le tir de précision et le défi du jour. La vitesse de l'aiguille et le guide n'en dépendent pas. À la [raspaille](#raspaille), la distance compte deux fois : plus elle roule, plus le sol la dévie.
+- C'est la même règle pour les deux équipes, les ordis, le tir de précision et le défi du jour. La vitesse de l'aiguille et le cercle de visée n'en dépendent pas. À la [raspaille](#raspaille), la distance compte deux fois : plus elle roule, plus le sol la dévie.
 
 Joueur simulé (35 ms d'écart type sur chaque jauge) qui juge parfaitement la roulade, sur sol plat, distance mesurée depuis le bord du rond. À confirmer en jouant.
 
@@ -424,26 +424,17 @@ Le Milieu en tête-à-tête sert de référence. Situations prises dans de vraie
 - L'aiguille est plus rapide qu'au point : 0,9 s par traversée.
 - L'effet d'un écart de ligne ou de force dépend du [rôle](#à-chacun-son-geste). La force n'a pas d'effet sur la ligne.
 - **Le vert est honnête** : il montre la marge réelle qui déplace de plus de 20 cm une boule isolée, calculée avec la physique du jeu. La marge de ligne et celle de la force rétrécissent avec la distance.
-- **Prendre une boule sur le côté est plus dur que plein fer.** Touchée à droite, elle part à gauche : c'est le moyen de s'ouvrir un passage. Plus la touche est fine, plus le vert de la ligne est étroit. Il montre la marge qui chasse encore la boule, la même des deux côtés de la ligne visée. Plein fer, rien ne change.
-  - Près de la distance, un dessin et un mot disent comment la boule sera prise. Le mot dépend du décalage entre la ligne visée et le centre de la boule, en part de la somme des deux rayons (7,45 cm entre une boule du Milieu et une du Tireur) :
-    - **Plein fer** : moins de 20 %.
-    - **Sur le côté** : de 20 à 60 %.
-    - **Tout fin** : 60 % et plus, tant qu'un geste parfait chasse la boule de plus de 20 cm.
-    - **Trop fin** : elle serait touchée sans être chassée. La ligne n'a plus de vert.
-    - **À côté** : 100 % et plus, rien n'est touché. La ligne n'a plus de vert.
-    - **Trop court** ou **Trop long** : le repère est si loin devant ou derrière la boule qu'un geste parfait ne la chasse pas. La ligne n'a plus de vert.
-  - Le vert compte aussi l'écart en longueur : repère un peu court, il faut tirer un peu plus fort, et son meilleur point n'est plus au milieu.
-  - La boule considérée est la plus proche du point visé, à moins de 30 cm, de n'importe quelle équipe. Sans boule aussi près, le mot disparaît et le vert est celui d'un tir plein fer. Au tir de précision, seule la cible compte, jamais un obstacle.
+- **Prendre une boule sur le côté est plus dur que plein fer.** Touchée à droite, elle part à gauche : c'est le moyen de s'ouvrir un passage. Plus la touche est fine, moins la main a droit à l'erreur.
+  - **Le jeu ne dit jamais comment la boule sera prise**, ni si le repère est trop court, trop long ou à côté. Le vert est celui d'un tir plein fer à la distance du repère : bien viser reste l'affaire du joueur.
   - La difficulté vient seulement de la géométrie du choc. L'aiguille n'accélère pas et aucune erreur n'est ajoutée : sortir du vert du côté plein chasse encore la boule, mais dans une autre direction. Les ordis visent toujours plein fer.
   - La boule touchée part sur la ligne qui joint les deux centres. Pour un décalage `d` entre centres et des rayons `r1` et `r2`, l'angle de départ suit `sin(angle) = d / (r1 + r2)`. Il change donc de plus en plus vite quand la touche s'affine. Au billard, une boule prise à 60° demande [environ deux fois plus de précision](https://billiards.colostate.edu/technical_proofs/TP_3-4.pdf) que de face.
 
 | Tireur, à 8 m | Plein fer | 2 cm de côté | 4 cm | 6 cm | 7 cm |
 | --- | --- | --- | --- | --- | --- |
 | Angle de départ, geste parfait | 0° | 22° | 39° | 68° | Pas chassée |
-| Part de la jauge de ligne en vert | 8,6 % | 6 % | 3,6 % | 0,9 % | 0 % |
 | Boule chassée, avec 35 ms d'erreur | 70 % | 67 % | 60 % | 49 % | 32 % |
 
-Au fer, même joueur simulé que plus haut, 900 tirs par case. À la [raspaille](#raspaille), le vert rétrécit de la même façon : 6,8 % de la jauge plein fer, 2,8 % à 4 cm, 0,9 % à 6 cm. Le sol y compte plus que la prise : 47, 44 et 41 % de boules chassées. « Chassée » compte aussi les boules parties dans une autre direction que prévu. À confirmer en jouant.
+Au fer, même joueur simulé que plus haut, 900 tirs par case. À la [raspaille](#raspaille), le sol compte plus que la prise : 47 % de boules chassées plein fer, 44 % à 4 cm, 41 % à 6 cm. « Chassée » compte aussi les boules parties dans une autre direction que prévu. À confirmer en jouant.
 
 - **Un tir un peu court touche encore au rebond.** Il repart avec 24 % de sa vitesse de chute. Le vert de la force compte ce rebond : il est donc plus large du côté faible, et sa limite de ce côté n'est pas nette. Dans le vert, 95 % des forces au moins chassent la boule.
 - **Rater coûte cher** : une boule vraiment trop courte saute par-dessus la cible, et un trou sort du terrain dans plus de neuf cas sur dix.
@@ -726,7 +717,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - **Loupe** : entre les lancers, un cadre montre d'en haut le cochonnet et les boules à moins de 90 cm de lui, à leur taille réelle. Il couvre 1 à 2 m de terrain, selon l'écart des boules. Il est à droite sur ordinateur et téléphone couché, et du côté laissé libre par le cochonnet sur téléphone debout. Il disparaît pendant un lancer, avec le zoom, au tir de précision et dans les fenêtres presque carrées.
 - Les boules qui marqueraient si la mène s'arrêtait là ont un anneau épais, les autres un anneau fin. L'anneau est peint au sol, à la couleur de l'équipe : les boules le cachent, jamais l'inverse. Au loin, une boule garde un rayon d'au moins 6,2 points à l'écran, et le cochonnet grandit d'autant : 30 mm contre 73 à 75 mm pour les boules. Les distances mesurées ne changent pas. Une flèche blanche aide à le trouver. Un bandeau dit quelle équipe a le point, à quelle distance et pour combien de points. Sur téléphone, il est court (couleur de l'équipe, distance, points) et partage la ligne du tour, sous le score ; en tête-à-tête, il porte aussi le prénom et partage la ligne des [outils](#outils-et-stats-en-direct). En équipe, sur téléphone tenu droit, la ligne du tour ne montre pas le rôle ni le poids des boules : toucher le prénom les affiche.
 - **Le mètre** : pendant un tour et à la fin d'une mène, chacun peut ouvrir la liste des boules en jeu, de la plus proche à la plus éloignée, avec leur écart et celles qui marqueraient.
-- L'étiquette « **Le point** », à la couleur de l'équipe, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni le guide, ni l'anneau : elle se décale autour de sa boule, reliée par un trait.
+- L'étiquette « **Le point** », à la couleur de l'équipe, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni la visée : elle se décale autour de sa boule, reliée par un trait.
 - Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer pour la boule en cours. C'est au joueur de le deviner. Les [astuces](#astuces-pour-débutants) suivent la même règle. Seule exception, voulue : les indices de [Dédé la Mesure](#commentateur).
 
 ### Outils et stats en direct
@@ -742,7 +733,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - Une astuce au plus par tour, et chacune une seule fois par partie, revanche comprise. Les couper puis les remettre les fait toutes revenir.
 - Un cochonnet raté, puis un cochonnet à poser, ont chacun leur astuce. Sur téléphone debout, toutes les astuces et la consigne du défi du jour sont en bas, juste au-dessus des commandes : elles laissent voir le cochonnet et les boules, et la zone de 6 à 10 m pendant le lancer du cochonnet.
 - Elles attendent le tour d'une personne : les ordis jouent trop vite pour laisser le temps de lire. Pointer et tirer ne sont expliqués qu'à la personne qui joue.
-- L'astuce s'efface pendant la jauge, pendant l'annonce d'un beau coup et avec la loupe. Une croix la ferme. Elle ne couvre ni le guide, ni l'anneau, ni les boutons.
+- L'astuce s'efface pendant la jauge, pendant l'annonce d'un beau coup et avec la loupe. Une croix la ferme. Elle ne couvre ni la visée ni les boutons.
 - À la fin de chaque mène, une phrase explique le nombre de points marqués.
 - **Elles expliquent, elles ne conseillent pas.** Une astuce ne dit jamais quoi jouer pour la boule en cours et ne cite aucun réglage de difficulté.
 - Un changement de règle met aussi à jour les textes de `lib/tips.mjs`.
@@ -764,7 +755,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 | Beaux coups : noms et seuils | `lib/calls.mjs` |
 | Place de l'étiquette « Le point » | `lib/tag.mjs` |
 | Astuces pour débutants : textes, ordre et conditions | `lib/tips.mjs` |
-| **Difficulté** : vitesse des jauges, écarts entre rôles, effet de la distance (`reach`), rattrapage de la ligne (`rescue`), longueur du guide, erreurs de lancer, vol et roulade au point (`flight`, `keep`), taille de la zone de chute (`zone`), effet d'un tir raté, niveaux des ordis (`bots`) | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
+| **Difficulté** : vitesse des jauges, écarts entre rôles, effet de la distance (`reach`), rattrapage de la ligne (`rescue`), erreurs de lancer, vol et roulade au point (`flight`, `keep`), taille du cercle de visée (`zone`), effet d'un tir raté, niveaux des ordis (`bots`) | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
 | Tir de précision : ateliers, distances, barème | `lib/tir.mjs`, écrans dans `app/Tir.jsx` |
 | Défi du jour : situations, tirage, texte à partager | `lib/defi.mjs`, écrans dans `app/Defi.jsx` |
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
@@ -780,7 +771,8 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 | Stats du joueur : calcul et lecture | `lib/stats.mjs`, écran dans `app/Profile.jsx` |
 | Stats en direct de la partie | `liveOf` dans `lib/stats.mjs`, écran dans `app/LiveStats.jsx` |
 | Position de l'aiguille retenue pour un geste | `lib/gauge.mjs` |
-| Tir sur le côté : prise de la boule et marge de ligne | `contactOf`, `lineMargin` et `shotWindow` dans `lib/physics.mjs`, mots dans `contactName` (`app/Board.jsx`) |
+| Vert du tir : marges de ligne et de force | `lineMargin` et `shotWindow` dans `lib/physics.mjs` |
+| Vitesse du repère sous le doigt | `lib/drag.mjs` |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
 | Temps de tour, salons, délais d'absence (`awayAfter`, `awayTurn`, `restCheck`) | `lib/service.mjs` |
 | État affiché de chaque joueur en ligne | `app/Presence.jsx`, liste `Attendance` dans `app/Board.jsx` |
@@ -878,4 +870,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | « Annuler » ne sert plus que pendant la première jauge, pour changer de lancer. Une fois la ligne calée, la boule doit partir (#208). |
 | 2026-12-24 | En tête-à-tête, les prénoms remplacent les noms d'équipe. Sur téléphone, les annonces descendent à la place de « … prépare son coup », les outils forment une barre avec leur nom, et le champ du chat reste toujours en bas. Nouveau bouton de stats en direct (#203). |
 | 2026-12-24 | On vise de plus bas, comme depuis le rond : caméra à 2,3 m du sol au lieu de 4,2 m sur ordinateur et 5,4 m sur téléphone, tournée vers le cochonnet (#211). |
+| 2026-12-24 | La visée suit le doigt : vive quand le geste est vif, fine quand il est lent. Au tir comme au point, un cercle flou, sans petite boule jaune, ni pointillés, ni distance, ni mot sur la prise. Le vert ne dit plus si une boule sera prise sur le côté (#214). |
 | 2026-12-24 | Le fond ne se tait plus jamais tout à fait : une ambiance très légère tourne en continu, seule pendant qu'un joueur joue. L'ambiance complète revient entre deux mènes et quelques secondes après chaque boule (#25). |
