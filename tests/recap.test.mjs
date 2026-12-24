@@ -83,3 +83,8 @@ test("Pas de résumé pendant la partie, ni pour le défi du jour", () => {
   assert.equal(recapOf(won({ phase: "play" })), null);
   assert.equal(recapOf({ ...startDefi("Ana", "port", 5), phase: "won" }), null);
 });
+test("Une place vide, à 3 joueurs, n’apparaît pas dans le résumé", () => {
+  const recap = recapOf(won({ size: 2, gaps: true, players: [player("Ana"), player("Ben"), player("Zoé"), null] }));
+  assert.deepEqual(recap.sides.map((s) => s.players), [["Ana", "Zoé"], ["Ben"]]);
+  assert.match(recap.about, /^2 contre 1 en 13/);
+});

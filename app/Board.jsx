@@ -37,6 +37,8 @@ import {
   isDuel,
   sideName,
   formats,
+  formatName,
+  hasRole,
   goalOf,
   levelName,
   boulesOf,
@@ -72,7 +74,7 @@ import {
 import { faults, headTo, placing, runAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt } from "../lib/gauge.mjs";
 import { follow } from "../lib/drag.mjs";
-import { mapOf } from "../lib/maps.mjs";
+import { mapOf, maps } from "../lib/maps.mjs";
 import { cancelPendingLine, fx, quiet, scene, setPlace, speak } from "../lib/sound.mjs";
 import { stakes } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
@@ -104,7 +106,9 @@ const Mine = ({ g, t, mine }) =>
   t === mine && (!isDuel(g) || sideName(g, 0) === sideName(g, 1)) && (
     <em className="mine">{isDuel(g) ? "Toi" : "Ton équipe"}</em>
   );
-// Top of a phone, on both maps: the score also tells whose turn it is, the time left, who is
+// Colours behind the scenery, which only show without WebGL: those of the port otherwise.
+const sky = { candou: " candou", nuit: " night", finale: " night" };
+// Top of a phone, on all maps: the score also tells whose turn it is, the time left, who is
 // connected and what the mène would bring now (`p`, from `points`).
 function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy, crew, setCrew, order, measure }) {
   const duel = isDuel(g),
@@ -112,7 +116,7 @@ function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy
   return (
     <div className={"topscore" + (up < 0 ? "" : " live")}>
       {[0, 1].map((t) => {
-        const names = g.players.filter((_, i) => i % 2 === t).map((one) => one.name).join(" · ");
+        const names = g.players.filter((one, i) => one && i % 2 === t).map((one) => one.name).join(" · ");
         return (
           <div key={t} className={"line t" + t + (up === t ? " up" : "")} aria-current={up === t || undefined}>
             {duel ? (
@@ -170,10 +174,13 @@ function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy
           </div>
         );
       })}
-      <div className="goal">
-        <span>Premier à {goalOf(g.goal)}</span>
-        <span>Mène {g.round}</span>
-      </div>
+      {/* Then it leaves its place to the scenery. */}
+      {!jack(g) && (
+        <div className="goal">
+          <span>Premier à {goalOf(g.goal)}</span>
+          <span>Mène {g.round}</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -237,6 +244,7 @@ function FinaleScore({ g, score, mine }) {
 function Attendance({ g, me, away, crew }) {
   const players = g.players
     .map((p, i) => ({ p, i }))
+    .filter(({ p }) => p)
     .sort((a, b) => ((a.i + me) % 2 === 0) - ((b.i + me) % 2 === 0));
   return (
     <ul className="attendance" aria-label="Joueurs en ligne">
@@ -278,7 +286,7 @@ function Interlude({ g, mine, tips, busy, next, measure, exit }) {
               {!isDuel(g) && (
                 <small>
                   {g.players
-                    .filter((_, i) => i % 2 === t)
+                    .filter((p, i) => p && i % 2 === t)
                     .map((p) => p.name)
                     .join(" · ")}
                 </small>
@@ -369,7 +377,7 @@ function LineupPopup({ g, shoot, close }) {
                 }
               >
                 <span>
-                  {g.size > 1 ? kits[p.kit].role : formats[1].name}
+                  {hasRole(g, i) ? kits[p.kit].role : isDuel(g) ? formats[1].name : "Polyvalent"}
                   <small>
                     {p.name}
                     {p.bot ? " · Ordi" : ranks[p.level - 1] ? " · " + ranks[p.level - 1].name : ""} · {kits[p.kit].gram} g
@@ -385,7 +393,9 @@ function LineupPopup({ g, shoot, close }) {
         </div>
         <p>
           {order.length < 2
-            ? "En tête-à-tête, chacun pointe et tire lui-même."
+            ? isDuel(g)
+              ? "En tête-à-tête, chacun pointe et tire lui-même."
+              : "Seul dans l’équipe, on pointe et on tire soi-même."
             : shoot
               ? "Pour pointer, c’est l’ordre inverse."
               : "Pour tirer, c’est l’ordre inverse."}
@@ -494,8 +504,8 @@ export default function Board({
     defi = g.defi,
     helped = tips && !tir && !defi,
     duel = isDuel(g),
-    // The finale has its own score, banner and sounds.
-    finale = g.map === "finale",
+    // A final has its own score, banner and sounds.
+    finale = maps[mapOf(g.map)].televised,
     turn = g.turn,
     stage = g.phase,
     mine = myTeam(room),
@@ -1044,11 +1054,17 @@ export default function Board({
   const compact = small && !tir && !defi,
     // Lines of the list on a phone. A tip opens under them.
     listed = seated
-      ? g.players.filter((p, i) => crew === i % 2 || isCut(p, room.away?.[i])).length
+      ? g.players.filter((p, i) => p && (crew === i % 2 || isCut(p, room.away?.[i]))).length
       : 0;
   // On a phone, what is said about a throw takes the place of the line under the ground, or of the
   // labels over the commands. Elsewhere, of the banner of the turn.
   const said = shout && !stopped && !moved && shout,
+    // Over the commands of a boule, only its name: the ring stays in sight for the next throw.
+    brief = said && (
+      <div key={said.id} className={"said t" + said.team} style={{ "--lasts": said.lasts + "ms" }}>
+        <b>{said.text[0]}</b>
+      </div>
+    ),
     notice = small && said && (
       <div key={said.id} className={"said t" + said.team} style={{ "--lasts": said.lasts + "ms" }}>
         <b>{said.text[0]}</b>
@@ -1056,6 +1072,34 @@ export default function Board({
       </div>
     );
   useKnock(reactions.log, me, !talks || !!charging);
+  // On a phone, the call of the team shares the line of the two throws: one line less over the ground.
+  const gathered = small && !tir,
+    choice = charging === "line" ? (
+      <div className="call">
+        <button type="button" className="cancel" onClick={cancel}>
+          Annuler
+          <small>changer de lancer</small>
+        </button>
+      </div>
+    ) : target && !tir && (
+      <div className="call" role="group" aria-label="On pointe ou on tire ?">
+        {[false, true].map((shoot) => (
+          <button
+            key={String(shoot)}
+            type="button"
+            disabled={!may || !!charging}
+            aria-pressed={shooting === shoot}
+            className={shooting === shoot ? "chosen" : ""}
+            onClick={() => shooting !== shoot && setType(shoot ? 2 : 0)}
+          >
+            {shoot ? "On tire" : "On pointe"}
+            {hasRole(g, turn) && (
+              <small>{g.players[caller(g, shoot)].name}</small>
+            )}
+          </button>
+        ))}
+      </div>
+    );
   const statsTool = (
       <button className="round" aria-label="Stats en direct" disabled={!active || !!charging} onClick={() => setPanel("stats")}>
         <ChartNoAxesColumn />
@@ -1077,7 +1121,7 @@ export default function Board({
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
     <div
-      className={"board" + (finale ? " finale" : g.map === "candou" ? " candou" : "") + (compact ? " compact" : "") + (compact && !duel ? " squad" : "")}
+      className={"board" + (finale ? " finale" : "") + (sky[g.map] ?? "") + (compact ? " compact" : "") + (compact && !duel ? " squad" : "") + (compact && !jack(g) ? " starts" : "")}
       style={{ "--listed": listed, "--foot": foot + "px" }}
     >
       <div ref={back} className="vista"></div>
@@ -1197,7 +1241,7 @@ export default function Board({
             <span className="playerkit">
               {(flying ? g.last.k : kit) === 3
                 ? "Cochonnet"
-                : (g.size > 1 ? kits[g.players[actor].kit].role + " · " : "") +
+                : (hasRole(g, actor) ? kits[g.players[actor].kit].role + " · " : "") +
                   kits[g.players[actor].kit].gram +
                   " g"}
             </span>
@@ -1324,7 +1368,7 @@ export default function Board({
       </div>
       {canPlay && !kept && (
         <div className={"controls t" + (turn % 2) + " " + (stage === "jack" ? "jack" : "")}>
-          {notice || <div className="aimer">
+          {(small && stage === "play" ? brief : notice) || <div className="aimer">
             {(hint || aiming.idle) && !charging && !launching && (
               <span className="tips">
                 <Hand size={17} />
@@ -1347,33 +1391,7 @@ export default function Board({
               </span>
             )}
           </div>}
-          {charging === "line" && (
-            <div className="call">
-              <button type="button" className="cancel" onClick={cancel}>
-                Annuler
-                <small>changer de lancer</small>
-              </button>
-            </div>
-          )}
-          {target && !tir && charging !== "line" && (
-            <div className="call" role="group" aria-label="On pointe ou on tire ?">
-              {[false, true].map((shoot) => (
-                <button
-                  key={String(shoot)}
-                  type="button"
-                  disabled={!may || !!charging}
-                  aria-pressed={shooting === shoot}
-                  className={shooting === shoot ? "chosen" : ""}
-                  onClick={() => shooting !== shoot && setType(shoot ? 2 : 0)}
-                >
-                  {shoot ? "On tire" : "On pointe"}
-                  {g.size > 1 && (
-                    <small>{g.players[caller(g, shoot)].name}</small>
-                  )}
-                </button>
-              ))}
-            </div>
-          )}
+          {!gathered && choice}
           {launching ? (
             // Only a reminder: the gesture starts anywhere, even here.
             charging !== "pull" && (
@@ -1392,6 +1410,7 @@ export default function Board({
           ) : (
             <div className={"console" + (tir ? " single" : "")}>
               {!tir && <div className="styles">
+                {gathered && choice}
                 {(shooting ? [2, 3] : [0, 1]).map((i) => [types[i], i]).map(([s, i]) => (
                   <button
                     disabled={charging}
@@ -1569,7 +1588,7 @@ export default function Board({
               {!tir && !defi && levelName(g) && " · Ordis niveau " + levelName(g)}
             </div>
             <h2>
-              {tir ? "Tir de précision" : defi ? "Défi du jour" : `${formats[g.size].name}, premier à ${goalOf(g.goal)}`}
+              {tir ? "Tir de précision" : defi ? "Défi du jour" : `${formatName(g)}, premier à ${goalOf(g.goal)}`}
             </h2>
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre
