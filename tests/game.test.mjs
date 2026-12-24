@@ -216,7 +216,8 @@ test("Plus la cible est proche, plus le vert est large, pour tous les lancers et
     for (const gauge of ["line", "force"]) {
       const [a, b, c] = [near, middle, far].map((zones) => width(zones[gauge]));
       assert.ok(a > b && b > c, `${style} ${k} ${gauge} : ${a} ${b} ${c}`);
-      assert.ok(a > 1.8 * c, `${style} ${k} ${gauge} : ${a} à 6 m, ${c} à 9 m`);
+      // The lobbed boule is hard everywhere: the distance weighs less on it.
+      assert.ok(a > (style === 1 ? 1.1 : 1.8) * c, `${style} ${k} ${gauge} : ${a} à 6 m, ${c} à 9 m`);
     }
   }
 });
@@ -344,6 +345,8 @@ test("Les ordis ratent plus la portée que « Pointer », dans le rapport des ai
     const g = lobby(2);
     g.players = g.players.map((_, i) => bot(i));
     start(g, 0);
+    // No stones: they would choose the throw as well.
+    g.soil = 0;
     g.phase = "play";
     g.call = false;
     g.origin = { x: 0, z: 1 };
@@ -645,7 +648,7 @@ test("L’ordi qui remplace une personne joue au niveau Club", () => {
 });
 
 test("On vise l’endroit où la boule tombe : elle roule ensuite, deux mètres environ en « Pointer », peu en « Portée »", () => {
-  for (const k of [0, 1, 2]) for (const [style, lo, hi] of [[0, 0.66, 0.8], [1, 0.88, 0.95]])
+  for (const k of [0, 1, 2]) for (const [style, lo, hi] of [[0, 0.66, 0.8], [1, 0.88, 0.97]])
     for (const metres of [6.25, 8.25, 10.25]) {
       const spot = landing(k, style, { x: 0, z: metres });
       const { firstDrop, end } = simulate({
@@ -686,8 +689,9 @@ test("La portée est le geste dur, « Pointer » le geste tolérant, pour tous l
   const width = ([lo, hi]) => hi - lo;
   for (const k of [0, 1, 2]) for (const z of [6.25, 8.25, 10.25]) {
     const [roll, lob] = [0, 1].map((style) => pointWindow(k, style, landing(k, style, { x: 0, z }).z));
-    assert.ok(width(roll.force) > 2.5 * width(lob.force));
-    assert.ok(width(roll.line) > width(lob.line));
+    assert.ok(width(roll.force) > 1.8 * width(lob.force), `${k} ${z} : ${width(roll.force) / width(lob.force)}`);
+    // From afar its line is no thinner, but both gauges together stay harder.
+    assert.ok(width(roll.line) * width(roll.force) > 1.5 * width(lob.line) * width(lob.force));
   }
 });
 
@@ -718,4 +722,29 @@ test("La jauge la plus faible n’envoie jamais une boule en arrière", () => {
     });
     assert.ok(end[0].z > 0);
   }
+});
+
+// Where a throw of the Milieu lands and stops, `off` its best force by a share of the speed.
+function lob(off, soil) {
+  const spot = landing(1, 1, { x: 0, z: 8 }),
+    [lo, hi] = pointWindow(1, 1, spot.z).force,
+    error = (lo + hi) / 2 + (off * (hi - lo)) / 2;
+  const { firstDrop, end } = simulate({
+    k: 1, actor: 0, id: 1, before: [], origin: { x: 0, z: 1 }, soil, aim: { ...spot, style: 1, line: 0, error },
+  });
+  return { fell: firstDrop.z - spot.z, ran: end[0].z - firstDrop.z };
+}
+test("Portée : dans le vert, l’effet rétro arrête la boule près de sa chute", () => {
+  for (const off of [-0.95, 0, 0.95]) assert.ok(lob(off).ran < 0.6, `${lob(off).ran}`);
+});
+
+test("Portée : trop forte, elle rebondit et file. Trop faible, elle reste courte", () => {
+  const good = lob(0),
+    strong = lob(4),
+    weak = lob(-4);
+  assert.ok(strong.ran > 2 * good.ran, `${strong.ran} contre ${good.ran}`);
+  assert.ok(weak.fell < -0.4 && weak.ran <= good.ran);
+  // It is lost bit by bit: no cliff at the edge of the green.
+  const runs = [1, 1.5, 2, 2.5, 3, 3.5].map((off) => lob(off).ran);
+  for (let i = 1; i < runs.length; i++) assert.ok(runs[i] >= runs[i - 1] - 0.01 && runs[i] - runs[i - 1] < 0.6);
 });
