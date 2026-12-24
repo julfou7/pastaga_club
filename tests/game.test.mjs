@@ -5,7 +5,7 @@ import {
   automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam,
   levels, levelOf, levelName
 } from "../lib/game.mjs";
-import { dist, gap, simulate, sweetSpot, shotWindow, pointWindow, guideShare, tuning, isShot } from "../lib/physics.mjs";
+import { dist, gap, simulate, sweetSpot, shotWindow, contactOf, pointWindow, guideShare, tuning, isShot } from "../lib/physics.mjs";
 
 function match(size = 2, goal) {
   const g = lobby(size, "port", goal);
@@ -494,4 +494,37 @@ test("L’ordi qui remplace une personne joue au niveau Club", () => {
   assert.equal(levelName(g), "Apéro");
   g.players = g.players.map((p) => ({ ...p, standIn: true }));
   assert.equal(levelName(g), null);
+});
+
+test("Plus une boule est prise sur le côté, plus le vert de la ligne est étroit", () => {
+  for (const style of [2, 3]) for (const k of [0, 1, 2]) {
+    const half = [0, 0.015, 0.03, 0.045, 0.06].map((side) => shotWindow(k, 8, style, side).line[1]);
+    for (let i = 1; i < half.length; i++) assert.ok(half[i] < half[i - 1], `${k} ${half}`);
+    // The same from the left and from the right.
+    assert.ok(Math.abs(shotWindow(k, 8, style, -0.03).line[1] - half[2]) < 0.005);
+    // Next to the boule, nothing is green.
+    assert.equal(shotWindow(k, 8, style, 0.09).line[1], 0);
+  }
+});
+
+test("Le vert d'un tir de côté chasse vraiment la boule", () => {
+  for (const style of [2, 3]) for (const k of [0, 1, 2]) for (const side of [-0.05, 0.03]) {
+    const { line } = shotWindow(k, 8, style, side);
+    for (const l of [line[0] * 0.95, 0, line[1] * 0.95]) {
+      const target = simulate({
+        k, actor: 0, id: 1, origin: { x: 0, z: 1.05 }, before: [{ id: 0, k: 1, player: 1, x: side, z: 8 }],
+        aim: { x: 0, z: 8, style, line: l, error: sweetSpot(k, style, 8) },
+      }).end.find((p) => p.id === 0);
+      assert.ok(!target || dist(target, { x: side, z: 8 }) > 0.2);
+    }
+  }
+});
+
+test("Le jeu sait comment le tir prend la boule visée", () => {
+  const balls = [{ k: 1, x: 1, z: 8 }, { k: 1, x: -1, z: 8 }];
+  assert.ok(contactOf({ x: 1, z: 8 }, 2, balls).thin < 1e-9);
+  const left = contactOf({ x: 0.96, z: 8 }, 2, balls);
+  assert.ok(left.side > 0.03 && left.thin > 0.5 && left.thin < 0.6);
+  assert.ok(contactOf({ x: 1.04, z: 8 }, 2, balls).side < 0);
+  assert.equal(contactOf({ x: 0, z: 8 }, 2, balls), null);
 });

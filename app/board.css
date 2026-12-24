@@ -1130,3 +1130,16 @@
     max-width: 76px;
   }
 }
+/* How the shot meets the boule: a small drawing, then a word. */
+.aimer .contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+/* Small phones: no room for the hint next to it, and it would cover the round buttons. */
+@media (max-width: 380px) {
+  .aimer:has(.contact) .tips {
+    display: none;
+  }
+}
