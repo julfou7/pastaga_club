@@ -28,6 +28,7 @@ import {
   Maximize,
   Minimize,
   Lightbulb,
+  SmilePlus,
 } from "lucide-react";
 import {
   teams,
@@ -72,6 +73,7 @@ import { levels as ranks } from "../lib/collection.mjs";
 import { tipFor, resultTip } from "../lib/tips.mjs";
 import { distances, tirWindow } from "../lib/tir.mjs";
 import { isCut, Presence } from "./Presence";
+import { Reaction, ReactionPicker } from "./Reactions";
 import { TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
 import { DefiEnd, DefiNote, DefiScore } from "./Defi";
 import { UpdateButton } from "./Update";
@@ -134,8 +136,8 @@ function FinaleScore({ g, mine, children }) {
   );
 }
 // Online, tells who is really there, opponents first. A phone only shows the team that was
-// tapped, but a player who is cut off always shows.
-function Attendance({ g, me, away, crew }) {
+// tapped, but a player who is cut off always shows, and one who reacts shows for a moment.
+function Attendance({ g, me, away, crew, shown }) {
   const players = g.players
     .map((p, i) => ({ p, i }))
     .sort((a, b) => ((a.i + me) % 2 === 0) - ((b.i + me) % 2 === 0));
@@ -147,11 +149,12 @@ function Attendance({ g, me, away, crew }) {
           className={
             "t" + (i % 2) +
             (i === me ? " self" : "") +
-            (crew === i % 2 || isCut(p, away?.[i]) ? "" : " calm")
+            (shown[i]?.id ? " reacts" : crew === i % 2 || isCut(p, away?.[i]) ? "" : " calm")
           }
         >
           <b>{p.name}{i === me && " (toi)"}</b>
           <Presence p={p} away={away?.[i]} waiting />
+          <Reaction of={shown[i]} />
         </li>
       ))}
     </ul>
@@ -401,6 +404,10 @@ export default function Board({
   pop,
   tips,
   toggleTips,
+  chat,
+  toggleChat,
+  reactions,
+  react,
   leave,
   gain,
   friends,
@@ -866,8 +873,9 @@ export default function Board({
   const seated = !local && me >= 0,
     crews = seated && <CrewButtons crew={crew} setCrew={setCrew} />,
     // Lines of the list on a phone. A tip opens under them.
+    shown = chat ? reactions.shown : {},
     listed = seated
-      ? g.players.filter((p, i) => crew === i % 2 || isCut(p, room.away?.[i])).length
+      ? g.players.filter((p, i) => crew === i % 2 || isCut(p, room.away?.[i]) || shown[i]?.id).length
       : 0;
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
@@ -908,7 +916,16 @@ export default function Board({
           </button>
         </div>
       </div>
-      {seated && <Attendance g={g} me={me} away={room.away} crew={crew} />}
+      {seated && <Attendance g={g} me={me} away={room.away} crew={crew} shown={shown} />}
+      {seated && chat && (
+        <ReactionPicker
+          // Starting a gesture closes the choice for good.
+          key={charging ? "aiming" : "free"}
+          disabled={!!charging}
+          resting={reactions.resting}
+          react={react}
+        />
+      )}
       {!loaded && (
         <div className="loader">
           {rendererError ? (
@@ -1319,6 +1336,12 @@ export default function Board({
               <button className="link" onClick={switchTips}>
                 <Lightbulb />
                 {tips ? "Couper les astuces" : "Activer les astuces"}
+              </button>
+            )}
+            {seated && (
+              <button className="link" onClick={toggleChat}>
+                <SmilePlus />
+                {chat ? "Couper les réactions" : "Activer les réactions"}
               </button>
             )}
             {expand && (

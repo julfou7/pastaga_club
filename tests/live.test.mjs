@@ -5,7 +5,7 @@ import { follow } from "../lib/live.mjs";
 function page(t, { up = true, poll = async () => ({ version: 1 }) } = {}) {
   t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
   t.mock.method(Math, "random", () => 0.5);
-  const events = {}, sockets = [], log = { polls: 0, got: [], gone: null, trouble: 0 };
+  const events = {}, sockets = [], log = { polls: 0, got: [], reacted: [], gone: null, trouble: 0 };
   const net = { up, answers: true };
   globalThis.document = {
     hidden: false,
@@ -29,10 +29,11 @@ function page(t, { up = true, poll = async () => ({ version: 1 }) } = {}) {
     close() { this.closed = true; }
   };
   const room = { code: "ABCDEF", token: "a".repeat(32), version: 1 };
-  const stop = follow({
+  const { stop, react } = follow({
     current: () => room,
     poll: async () => { log.polls++; return poll(); },
     receive: (s) => log.got.push(s),
+    reacted: (by, id) => log.reacted.push([by, id]),
     gone: (m) => { log.gone = m; },
     trouble: () => { log.trouble++; },
   });
@@ -44,7 +45,7 @@ function page(t, { up = true, poll = async () => ({ version: 1 }) } = {}) {
       await Promise.resolve();
     }
   };
-  return { net, events, sockets, log, wait, stop };
+  return { net, events, sockets, log, wait, stop, react };
 }
 const hellos = (ws) => ws.sent.filter((m) => m !== "ping").length;
 
@@ -118,4 +119,20 @@ test("Un joueur retiré du salon ne se reconnecte pas", async (t) => {
   await wait(60000);
   assert.equal(log.gone, "Tu as quitté le salon.");
   assert.equal(sockets.length, 1);
+});
+
+test("Une réaction passe par la connexion ouverte, sans requête", async (t) => {
+  const { net, sockets, log, wait, stop, react } = page(t);
+  assert.equal(react("rire"), false);
+  await wait(100);
+  const got = log.got.length;
+  net.state = { react: "pouce", by: 1 };
+  assert.equal(react("rire"), true);
+  assert.equal(sockets[0].sent.at(-1), '{"react":"rire"}');
+  await wait(100);
+  assert.deepEqual(log.reacted, [[1, "pouce"]]);
+  assert.equal(log.got.length, got);
+  assert.equal(log.polls, 0);
+  stop();
+  assert.equal(react("rire"), false);
 });

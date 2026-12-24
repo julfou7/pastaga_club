@@ -64,6 +64,7 @@ import { UpdateButton, useUpdate } from "./Update";
 import { FriendInvites, Friends, InviteCard, useFriends } from "./Friends";
 import { RingChoice } from "./Rings";
 import Board from "./Board";
+import { useReactions } from "./Reactions";
 import { Presence } from "./Presence";
 import HowTo from "./HowTo";
 import { Boule, Collection, Gain, PlayerChip, SeriesPick, useCollection } from "./Collection";
@@ -427,6 +428,7 @@ export default function Club() {
     [sound, setSound] = useState(true),
     [comments, setComments] = useState(true),
     [tips, setTips] = useState(true),
+    [chat, setChat] = useState(true),
     [full, setFull] = useState(false),
     [canExpand, setCanExpand] = useState(false);
   const app = useInstall(),
@@ -457,6 +459,14 @@ export default function Club() {
     local = room?.local,
     host = local || me === g?.host;
   const update = useUpdate(g?.phase);
+  // Connection of an online game, and the reactions that go through it.
+  const line = useRef(null),
+    reactions = useReactions();
+  function react(id) {
+    if (!line.current?.react(id)) return pop("Réseau en balade… réessaie dans un instant.");
+    reactions.show(me, id);
+    reactions.rest();
+  }
   // Room where a friend expects this player, who is already in another game.
   const [called, setCalled] = useState(null);
   const pop = (s) => {
@@ -501,6 +511,7 @@ export default function Club() {
     setSound(prefs("audio", true));
     setComments(prefs("comments", true));
     setTips(prefs("tips", true));
+    setChat(prefs("reactions", true));
     setUser(prefs("user", { name: "", kit: 0 }));
     setMap(mapOf(prefs("map", "port")));
     setGoal(goalOf(prefs("goal")));
@@ -582,6 +593,10 @@ export default function Club() {
   function toggleTips() {
     save("tips", !tips);
     setTips(!tips);
+  }
+  function toggleChat() {
+    save("reactions", !chat);
+    setChat(!chat);
   }
   async function expand() {
     try {
@@ -842,7 +857,7 @@ export default function Club() {
   }, [over, g?.id, seat]);
   useEffect(() => {
     if (!room || local) return;
-    return follow({
+    const link = follow({
       current: () => current.current,
       poll: (c) =>
         request({
@@ -852,6 +867,7 @@ export default function Club() {
           version: c.version,
         }),
       receive: updateNet,
+      reacted: reactions.show,
       gone(message) {
         commit(null);
         changeURL(null);
@@ -860,6 +876,11 @@ export default function Club() {
       },
       trouble: () => pop("Réseau en balade… reconnexion en cours."),
     });
+    line.current = link;
+    return () => {
+      line.current = null;
+      link.stop();
+    };
   }, [room?.code, local]);
   useEffect(() => {
     if (!local || !isLive(g) || !g.players[g.turn].bot || dialog) return;
@@ -1186,6 +1207,10 @@ export default function Club() {
           update={update}
           tips={tips}
           toggleTips={toggleTips}
+          chat={chat}
+          toggleChat={toggleChat}
+          reactions={reactions}
+          react={react}
           leave={exitRoom}
           friends={friends}
           gain={<Gain gain={collection.gainOf(g)} open={() => open("collection")} />}

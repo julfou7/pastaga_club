@@ -44,6 +44,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Sur téléphone, le jeu propose de s’installer sur l’écran d’accueil pour jouer en plein écran. Sur ordinateur, le plein écran est dans l’en-tête de l’accueil et dans le menu de la partie.
 - Quand une nouvelle version est en ligne, un bouton **Nouvelle version, recharger** apparaît à l’accueil, avant la partie et dans son menu, signalé par un point jaune. La partie en cours reprend après le rechargement.
 - Pour inviter un ami par notification, touche **Amis** à l’accueil, choisis un pseudo et ajoute le sien. Quand il a accepté, son nom apparaît dans ton salon : touche-le, et il te rejoint en touchant la notification. Sur iPhone, il faut d’abord installer le jeu sur l’écran d’accueil. Pour garder le même pseudo et les mêmes amis sur plusieurs appareils, touche **Continuer avec Google** au même endroit.
+- En ligne, le bouton au visage souriant envoie une réaction en emoji aux autres joueurs. Le menu de la partie permet de les couper.
 - Jouer fait monter ton niveau et débloque des boules, des boules de plage aux OBTUS en or. Touche ton niveau en haut de l’accueil pour les voir. Elles changent seulement d’aspect.
 - Le mètre affiche les distances qui déterminent les points.
 
