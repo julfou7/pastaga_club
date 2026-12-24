@@ -211,12 +211,32 @@ test("Quand on vise, on voit tout le rond et le cochonnet, au-dessus des boutons
     for (const x of [-3, -1.2, 0, 1.2, 3])
       for (const z of [6, 8, 10]) {
         const cam = playView({ x, z }, narrow, h),
-          floor = h - (narrow ? 236 : h > 550 ? 175 : 152);
+          floor = h - (narrow ? 184 : h > 550 ? 175 : 100);
         for (const p of [{ x, z }, { x: outer, z: 0 }, { x: -outer, z: 0 }, { x: 0, z: -outer }, { x: 0, z: outer }]) {
           const at = seen(cam, p, w / h);
           assert.ok(inside(at) && at.y < 0.6 && (0.5 - at.y / 2) * h < floor, JSON.stringify([w, h, x, z, p, at]));
         }
       }
+});
+
+test("Quand on joue, le décor garde le haut de l’écran, à toutes les distances", () => {
+  // The horizon, and the far end of the terrain, where the barriers and the people stand.
+  for (const [narrow, w, h, foot, sky, end] of [[true, 411, 891, 0, 0.19, 0.31], [true, 411, 891, 58, 0.19, 0.31], [true, 360, 640, 0, 0.19, 0.31], [false, 1440, 810, 0, 0.1, 0.24], [false, 891, 411, 0, 0.1, 0.24]])
+    for (const z of [6, 8, 10]) {
+      const cam = playView({ x: 0, z }, narrow, h, foot),
+        down = (p) => 0.5 - seen(cam, p, w / h).y / 2;
+      assert.ok(down({ x: 0, y: cam.y, z: 1000 }) > sky, JSON.stringify([w, h, z, down({ x: 0, y: cam.y, z: 1000 })]));
+      assert.ok(down({ x: 0, z: 14 }) > end, JSON.stringify([w, h, z, down({ x: 0, z: 14 })]));
+    }
+});
+
+test("Le gros plan garde à l’image une boule pointée 2,20 m trop court, au-dessus du message", () => {
+  for (const [narrow, aspect] of [[false, 16 / 9], [true, 411 / 891]])
+    for (const push of [0, 1]) {
+      // As in lib/court.js: the view leans towards a boule that is far.
+      const at = seen(closeView({ x: 0, z: 8 - 2.2 * 0.35 }, push, narrow), { x: 0, z: 5.8 }, aspect);
+      assert.ok(at && at.y > -0.82, JSON.stringify([narrow, push, at]));
+    }
 });
 
 test("Avec le champ du chat en bas, on voit encore tout le rond et le cochonnet au-dessus des boutons", () => {
@@ -226,7 +246,7 @@ test("Avec le champ du chat en bas, on voit encore tout le rond et le cochonnet 
         const cam = playView({ x, z }, true, h, 58);
         for (const p of [{ x, z }, { x: outer, z: 0 }, { x: -outer, z: 0 }, { x: 0, z: -outer }]) {
           const at = seen(cam, p, w / h);
-          assert.ok(inside(at) && at.y < 0.6 && (0.5 - at.y / 2) * h < h - 236 - 58, JSON.stringify([w, h, x, z, p, at]));
+          assert.ok(inside(at) && at.y < 0.6 && (0.5 - at.y / 2) * h < h - 184 - 58, JSON.stringify([w, h, x, z, p, at]));
         }
       }
 });
