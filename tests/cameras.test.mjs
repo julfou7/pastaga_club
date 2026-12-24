@@ -10,6 +10,8 @@ import {
   resultView,
   ringView,
   jackView,
+  lensFov,
+  lensView,
   reverseView,
   shotView,
   slowExtra,
@@ -144,4 +146,37 @@ test("La simulation donne l’instant de l’impact aux caméras", () => {
   });
   const hit = sim.sounds.find((s) => s.type === "hit").t;
   assert.ok(hit > timing.lead && hit < sim.duration);
+});
+
+test("Vue serrée sur ordinateur : la chute d’une portée et le cochonnet restent visibles", () => {
+  for (const aspect of [4 / 3, 16 / 9, 2.4])
+    for (const x of [-1.9, 0, 1.9])
+      for (const z of [6, 8, 10]) {
+        const jack = { x, z },
+          cam = playView(jack, false, true),
+          wide = playView(jack, false);
+        for (const p of [jack, { x: x * 0.8, z: z - 2 }, { x, z: z + 0.6 }]) {
+          const at = seen(cam, p, aspect);
+          // Between the banners at the top and the throw panel at the bottom.
+          assert.ok(inside(at) && at.y > -0.5 && at.y < 0.75, JSON.stringify([aspect, p, at]));
+        }
+        const far = (v) => Math.hypot(v.y, z - v.z);
+        assert.ok(far(cam) < far(wide) * 0.8);
+        assert.deepEqual(playView(jack, true, true), playView(jack, true));
+      }
+});
+
+test("La loupe montre toutes les boules qui comptent autour du cochonnet", () => {
+  const jack = { x: 0.4, z: 8 },
+    around = (d) => Array.from({ length: 12 }, (_, i) => ({ x: 0.4 + d * Math.sin(i / 1.9), z: 8 + d * Math.cos(i / 1.9) }));
+  for (const d of [0.05, 0.3, 0.6, 0.85]) {
+    const cam = lensView(jack, around(d)),
+      zoom = Math.tan((21 * Math.PI) / 180) / Math.tan((lensFov * Math.PI) / 360);
+    for (const p of [jack, ...around(d)]) {
+      const at = seen(cam, p, 1);
+      assert.ok(Math.abs(at.x * zoom) < 0.96 && Math.abs(at.y * zoom) < 0.96, `${d} ${JSON.stringify(at)}`);
+    }
+  }
+  // A boule far away does not shrink the others.
+  assert.equal(lensView(jack, [{ x: 0.5, z: 8 }, { x: 0.4, z: 11 }]).span, 1);
 });
