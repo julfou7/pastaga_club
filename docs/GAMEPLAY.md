@@ -44,11 +44,11 @@ Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-
 | Geste | Traversée | Effet : ligne, force | Vert de la ligne à 6, 8 et 10 m | Vert de la force à 6, 8 et 10 m |
 | --- | --- | --- | --- | --- |
 | **Pointer** | 1,25 s | ±0,45 rad, ±38 % | 10,3, 4,9 et 3 % | 8,4, 5,3 et 4,1 % |
-| **Portée** | 0,9 s | ±0,37 rad, ±98 % | 9,4, 4,5 et 2,8 % | 2,7, 1,7 et 1,3 % |
+| **Portée** | 0,9 s | ±0,37 rad, ±90 % | 7,5, 5,1 et 3,7 % | 2,2, 2 et 1,8 % |
 | **Au fer** | 0,9 s | ±0,115 rad, ±30 % | 13,9, 6,4 et 3,9 % | 21,8, 9,7 et 6,1 % |
 | **Raspaille** | 1,3 s | ±0,145 rad, ±100 % | 11,1, 5,4 et 3,4 % | 31,9, 18,2 et 12,2 % |
 
-À 8 m, l'aiguille reste donc environ 65 ms dans chaque vert avec « Pointer », 40 puis 15 ms avec « Portée », et 60 à 90 ms avec « Au fer ». À titre de repère, 20 ms de retard à chaque geste suffisent pour perdre 55 % des mènes contre un joueur d'adresse égale, et 40 ms pour en perdre 80 % (joueurs simulés, 25 ms d'écart type, 1 500 mènes au point). C'est pourquoi [le geste compte là où l'aiguille se voyait](#lancer). Le vert du point et celui du tir ne promettent pas la même chose : au point, il dit que la boule fait ce que le joueur a voulu, pas qu'il a bien choisi sa [donnée](#la-donnée-et-la-roulade). Au tir, il montre ce qui chasse une boule isolée, sur un sol plat. À la [raspaille](#raspaille), il ne compte ni le gravier ni les cailloux.
+À 8 m, l'aiguille reste donc environ 65 ms dans chaque vert avec « Pointer », 45 puis 18 ms avec « Portée », et 60 à 90 ms avec « Au fer ». À titre de repère, 20 ms de retard à chaque geste suffisent pour perdre 55 % des mènes contre un joueur d'adresse égale, et 40 ms pour en perdre 80 % (joueurs simulés, 25 ms d'écart type, 1 500 mènes au point). C'est pourquoi [le geste compte là où l'aiguille se voyait](#lancer). Le vert du point et celui du tir ne promettent pas la même chose : au point, il dit que la boule fait ce que le joueur a voulu, pas qu'il a bien choisi sa [donnée](#la-donnée-et-la-roulade). Au tir, il montre ce qui chasse une boule isolée, sur un sol plat. À la [raspaille](#raspaille), il ne compte ni le gravier ni les cailloux.
 
 ## Terrain et cochonnet
 
@@ -115,7 +115,7 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 | Description avant la partie | « Bosselé, plein de cailloux » | « Rapide, bien plat, peu de cailloux » | |
 | Vitesse | 100 | 115 | 100 |
 | Pente des ondulations, au plus | 6 % | 1,5 % | 4,5 % |
-| Cailloux | 220, de 1,4 à 4,2 cm | 80, de 1,4 à 3,6 cm | 140, de 1,4 à 3,6 cm |
+| Cailloux | 220, de 1,4 à 4,2 cm, dont 8 sur 10 dans **7 zones abîmées** de 50 cm de rayon | 80, de 1,4 à 3,6 cm, partout | 140, de 1,4 à 3,6 cm, partout |
 | Gravier, pente ajoutée à un rebond, au plus | 3 % | 1 % | 2 % |
 
 - Aucun des deux ne penche d'un côté.
@@ -126,7 +126,7 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 | Ce qui dévie | Ce qu'on en voit | Effet |
 | --- | --- | --- |
 | **Pente** des ondulations | Presque rien, comme en vrai : elle se lit en regardant rouler les boules | Une boule qui roule dérive doucement |
-| **Cailloux** | Des cailloux gris à moitié enterrés | Sur le sol de référence, une boule pointée sur deux en touche un en roulant, une portée presque jamais. Le plus souvent 1 cm d'écart, rarement plus de 30 |
+| **Cailloux** | Des cailloux gris à moitié enterrés. Au Vieux-Port, les zones abîmées sont des **taches grises de gravier**, visibles depuis le rond | Une boule pointée qui roule dessus part de l'autre côté, de 0,5 rad (29°) au plus (`veer`), ou perd jusqu'à 35 % de sa vitesse si elle le prend en plein (`drag`). C'est pour un caillou de 3,6 cm, moins pour un plus petit. Une portée n'en touche presque jamais |
 | **Trous** des boules de la mène | L'[empreinte](#trous-des-boules) | Une boule qui tombe au bord est ramenée vers le fond, de 5 cm au plus environ |
 | **Gravier** | Le grain du sol | À chaque rebond, le sol renvoie un peu de travers, jamais pareil d'un centimètre à l'autre |
 
@@ -143,11 +143,13 @@ Pour un geste **sans erreur** du Milieu, à 8 m (500 sols) : où la boule s'arr�
 | | Le Vieux-Port | La finale | Référence |
 | --- | --- | --- | --- |
 | **Pointer** : arrêt habituel | Au même endroit | **24 cm plus loin** | |
-| **Pointer** : écart | 12 / 23 cm | 4 / 8 cm | 9 / 17 cm |
-| **Portée** : arrêt habituel | Au même endroit | 6 cm plus loin | |
-| **Portée** : écart | 7 / 14 cm | 2 / 5 cm | 5 / 10 cm |
+| **Pointer** : écart, 0 ou 1 caillou sur le passage | 13 / 28 cm | 4 / 8 cm | 9 / 21 cm |
+| **Pointer** : écart, 2 ou 3 cailloux | 21 / 55 cm | | 16 / 34 cm |
+| **Pointer** : écart, 4 cailloux ou plus (un sol sur 8 au Vieux-Port, dans l'axe) | **39 / 78 cm** | | |
+| **Portée** : arrêt habituel | Au même endroit | 2 cm plus loin | |
+| **Portée** : écart, quels que soient les cailloux | 5 / 9 cm | 2 / 4 cm | 3 / 6 cm |
 
-À La finale, il faut donc viser plus court ; au Vieux-Port, accepter plus d'aléa. À 35 ms d'erreur, l'écart médian en « Pointer » passe seulement de 21 à 24 cm : **l'adresse compte plus que le terrain**.
+À La finale, il faut donc viser plus court. Au Vieux-Port, il faut **regarder où sont les cailloux** : passer à côté, ou porter par-dessus. Avant, ils ne comptaient presque pas : 12 cm sans caillou, 14 cm avec deux ou trois (Julian, 24 décembre 2026).
 
 « Pointer » roule 1,5 à 3 m : le sol agit donc plus qu'avec « Portée ». L'erreur du joueur pèse plus : en « Pointer », 21 à 32 cm d'écart médian au but à 35 ms.
 
@@ -293,7 +295,7 @@ Au Vieux-Port comme en finale, **Dédé la Mesure**, un vieux râleur à la voix
   - **Pointer au lieu de tirer** : la boule adverse est à moins de 10 cm du bouchon et à moins de 9 m du rond, celle du joueur, à moins de 35 cm, prendrait le point si elle partait, et l'adversaire n'a pas plus de boules à jouer. Jamais pour un pointeur, ni quand c'est au tireur de l'équipe de tirer.
   - **Tirer pour rien** : une seule boule adverse compte, à 70 cm du bouchon ou plus. Une raspaille garde sa propre moquerie.
   - **Rouler au lieu de plomber** : une boule bouche le passage, la boule roulée a buté sans prendre le point, le bouchon est à moins de 9 m, aucune boule roulée et bien dosée ne prend le point, et au moins 70 % des portées bien dosées le prennent.
-  - Mesuré en rejouant 78 de ces situations 70 fois par option, avec une main de joueur : l'autre choix rapportait en moyenne 1 point de mène de plus au lieu de pointer et 0,7 au lieu de tirer. Plomber compte moins et se présente rarement.
+  - Mesuré en rejouant 78 de ces situations 70 fois par option, avec une main de joueur : l'autre choix rapportait en moyenne 1 point de mène de plus au lieu de pointer et 0,7 au lieu de tirer. Rouler au lieu de plomber se présente rarement : 11 fois en 241 parties d'un joueur qui roule toujours. Dans ces situations, la portée reprenait le point 37 fois sur 100, « Pointer » 31.
   - Chaque phrase sort une fois par partie, jamais pour un ordi ni pour une boule jouée à la place d'un joueur, et pas après deux interventions de suite. Les deux premiers cas se taisent dans une fin serrée. En moyenne, une remarque toutes les deux parties en 7, une par partie en 13.
 - **D'une partie à l'autre.** Au premier bouchon, il salue une revanche, ou rappelle la victoire, la défaite ou la Fanny de la partie d'avant. À la fin, il note la revanche prise ou ratée, et les séries contre les ordis. En local, l'appareil retient les 10 dernières parties, sans compte (`lib/diary.mjs`). En ligne, seules comptent les parties jouées à la suite dans le même salon, pour que tout le monde entende la même chose.
 - **Profil.** Une fois par partie, une remarque tirée des stats du joueur de l'appareil : trois victoires ou trois défaites de suite au moins, un joueur qui tire moins de 12 % ou plus de la moitié de ses boules (dès 40 boules), une réussite au tir sous 25 % ou au-dessus de 60 % (dès 15 tirs). Ces stats sont privées : seul son appareil le dit.
@@ -315,7 +317,7 @@ Au Vieux-Port comme en finale, **Dédé la Mesure**, un vieux râleur à la voix
 | Type | Geste |
 | --- | --- |
 | **Pointer** | Une demi-portée : la boule tombe un peu avant les trois quarts du chemin et roule le reste. |
-| **Portée** | La boule monte haut, tombe près du but et roule moins d'un mètre. |
+| **Portée** | La boule monte haut et tombe près du but. Bien dosée, l'effet rétro l'arrête à moins de 50 cm de sa chute. |
 | **Au fer** | Un tir : la boule vole jusqu'à la boule visée. |
 | **Raspaille** | Un tir : la boule se pose tôt et roule vite, au ras du sol, jusqu'à la boule visée. |
 
@@ -352,6 +354,10 @@ Comme en vrai, on ne vise pas le cochonnet : on choisit la **donnée**, l'endroi
 - La donnée s'affiche comme une **zone floue**, sans centre marqué, de 24 cm de rayon pour le Pointeur, 32 pour le Milieu et 40 pour le Tireur (`zone`). La boule tombe au milieu si le geste est parfait.
 - La roulade dépend du geste, de la distance, de la boule et du [sol](#sol). La boule du Pointeur accroche plus et roule moins loin. Plus on lance loin, plus elle roule.
 - Une erreur de force compte deux fois : la boule tombe plus loin et arrive plus vite, donc roule plus.
+- **L'effet rétro de la portée** (`retro`) n'a pas de réglage à lui : c'est la force qui le décide.
+  - **Dans le vert** : la boule mord et s'arrête environ 40 cm après sa chute, à 8 m.
+  - **Trop faible** : l'effet prend aussi, mais elle est tombée trop court et y reste.
+  - **Trop forte** : l'effet se perd peu à peu au-delà du vert, en entier à 6 % de vitesse en trop. Elle rebondit et file : 80 cm trop loin à 4 %, 1,60 m à 6 %.
 
 De la donnée au but, avec un geste parfait sur sol plat, distance du but mesurée depuis le bord du rond :
 
@@ -360,11 +366,11 @@ De la donnée au but, avec un geste parfait sur sol plat, distance du but mesur�
 | **Pointer**, boule du Pointeur | 1,5 m | 1,7 m | 1,9 m | 2,1 m | 2,4 m |
 | **Pointer**, Milieu | 1,7 m | 2 m | 2,3 m | 2,5 m | 2,8 m |
 | **Pointer**, Tireur | 1,8 m | 2 m | 2,3 m | 2,6 m | 2,9 m |
-| **Portée**, toutes les boules | 0,5 à 0,6 m | 0,6 à 0,7 m | 0,6 à 0,8 m | 0,7 à 0,8 m | 0,8 à 0,9 m |
+| **Portée**, toutes les boules | 0,3 m | 0,3 à 0,4 m | 0,4 m | 0,4 à 0,5 m | 0,4 à 0,5 m |
 
 - **Ce tableau sert à régler le jeu.** Il ne doit apparaître ni dans l'aide, ni dans les astuces, ni à l'écran.
 - **Références** : une demi-portée se jette « jusqu'à plus ou moins la moitié de son chemin », une portée « sur 90 % de la distance » ([Decathlon](https://conseilsport.decathlon.fr/comment-pointer-a-la-petanque)). L'atelier de la [FFPJP](https://home.ffpjp.org:443/images/DTN/2022/referentiel_de_competences/Competence_C2/C2422_Maitriser_la_technique_du_point_en_demie_porte.pdf) place aussi la zone d'impact de la demi-portée à mi-distance. **Écart voulu** : ici, « Pointer » tombe vers 72 % du chemin. À mi-distance, la roulade était trop longue à juger (Julian, 24 décembre 2026). La finale de référence n'a pas donné de longueur de roulade : elle n'a été vue qu'une image toutes les 10 s.
-- **Une donnée mal jugée coûte cher**, surtout quand la boule roule : 15 % d'erreur sur la roulade font 35 cm à 8 m en « Pointer », 11 cm en « Portée ».
+- **Une donnée mal jugée coûte cher**, surtout quand la boule roule : 15 % d'erreur sur la roulade font 35 cm à 8 m en « Pointer », 6 cm en « Portée ».
 
 ### À chacun son geste
 
@@ -405,9 +411,9 @@ Joueur simulé (35 ms d'écart type sur chaque jauge) qui juge parfaitement la r
 | **Pointer** : écart médian à l'arrêt voulu | Pointeur | 10 cm | 14 cm | 21 cm | 29 cm |
 | | Milieu | 12 cm | 17 cm | 25 cm | 39 cm |
 | | Tireur | 14 cm | 20 cm | 32 cm | 45 cm |
-| **Portée** : écart médian à l'arrêt voulu | Pointeur | 23 cm | 33 cm | 49 cm | 70 cm |
-| | Milieu | 27 cm | 38 cm | 60 cm | 81 cm |
-| | Tireur | 31 cm | 45 cm | 63 cm | 93 cm |
+| **Portée** : écart médian à l'arrêt voulu | Pointeur | 31 cm | 41 cm | 47 cm | 57 cm |
+| | Milieu | 38 cm | 48 cm | 58 cm | 74 cm |
+| | Tireur | 44 cm | 57 cm | 69 cm | 88 cm |
 
 Au fer, avec une main très sûre (20 ms) et une visée parfaite, le Milieu chasse la boule 100, 97, 86 et 60 fois sur 100 à 6, 7, 8 et 9 m : personne n'est à 100 % de loin (Julian, 24 décembre 2026). Une visée posée un peu à côté fait encore baisser ces chiffres.
 
@@ -415,7 +421,7 @@ Au fer, avec une main très sûre (20 ms) et une visée parfaite, le Milieu chas
 
 - L'aiguille traverse chaque jauge, puis revient : en **1,25 s** en « Pointer », en **0,9 s** en « Portée », aussi vite qu'au fer. À retard égal, l'erreur est donc 1,39 fois plus grande en portée. L'effet d'un écart dépend du [rôle](#à-chacun-son-geste).
 - Le vert de la **ligne** vaut ±20 cm à l'arrivée en « Pointer » et ±15 cm en « Portée », pour tous. Il est toujours au centre et rétrécit avec la distance.
-- Le vert de la **force** vaut ±2,2 % de vitesse en « Pointer » et ±1,8 % en « Portée », pour tous. À 8 m, il occupe 6,5 %, 5,3 % et 4,5 % de la jauge en « Pointer » (Pointeur, Milieu, Tireur), et 1,9, 1,7 et 1,6 % en « Portée » : **trois fois moins**. Il rétrécit avec la distance. Son centre fait tomber la boule exactement dans la zone visée. Il se déplace selon la boule, le type de lancer et la distance.
+- Le vert de la **force** vaut ±2,2 % de vitesse en « Pointer » et ±1,8 % en « Portée », pour tous. À 8 m, il occupe 6,5 %, 5,3 % et 4,5 % de la jauge en « Pointer » (Pointeur, Milieu, Tireur), et 2,3, 2 et 1,9 % en « Portée » : **presque trois fois moins**. Il rétrécit avec la distance. Son centre fait tomber la boule exactement dans la zone visée. Il se déplace selon la boule, le type de lancer et la distance.
 - **Intention d'équilibre** : reprendre le point en pointant doit être dur quand la boule adverse est près du but, et facile quand elle en est loin. Près du but, le tir est souvent le meilleur choix. Tirer sur tout reste perdant.
 
 | Boule adverse à | 10 cm | 20 cm | 35 cm | 60 cm |
@@ -426,25 +432,28 @@ Au fer, avec une main très sûre (20 ms) et une visée parfaite, le Milieu chas
 Mesure à 8 m par le même joueur simulé (35 ms sur chaque jauge), qui juge parfaitement la roulade : une vraie personne reprend le point moins souvent. Un tir réussi ne donne le point que si une autre boule de l'équipe est bien placée. Il reste à confirmer en jouant.
 
 - **Le choix compte** : aucun des deux gestes ne doit être le meilleur partout (Julian, 24 décembre 2026). Le jeu ne dit jamais lequel choisir.
-  - **Pointer** : le geste tolérant. L'aiguille est plus lente et les verts plus larges. En échange, il faut juger environ deux mètres de roulade, et la boule s'expose à la pente, aux cailloux et aux boules sur son passage.
-  - **Portée** : le geste dur. L'aiguille est rapide et le vert de la force très étroit. En échange, la boule passe par-dessus les boules de devant, ne roule presque pas et ignore presque le sol.
+  - **Pointer** : le geste tolérant. L'aiguille est plus lente et les verts plus larges. En échange, il faut juger environ deux mètres de roulade, et la boule s'expose à la pente, aux cailloux et aux boules sur son passage. C'est le bon choix sur un passage propre.
+  - **Portée** : le pari. L'aiguille est rapide et le vert de la force très étroit : trop forte, elle file derrière, trop faible, elle reste devant. En échange, la boule passe par-dessus les boules et les cailloux, et l'[effet rétro](#la-donnée-et-la-roulade) l'arrête sur place. C'est le bon choix quand le passage est bouché ou plein de cailloux.
+  - La distance pèse moins sur la portée (`steady`, puissance 0,25) : elle est dure partout, et reste un choix de loin.
 
 | Par demi-jauge d'écart | Pointeur | Milieu | Tireur |
 | --- | --- | --- | --- |
 | **Pointer** : vitesse, ligne | 31 %, 0,38 rad | 38 %, 0,45 rad | 45 %, 0,52 rad |
-| **Portée** : vitesse, ligne | 86 %, 0,3 rad | 98 %, 0,37 rad | 102 %, 0,5 rad |
+| **Portée** : vitesse, ligne | 79 %, 0,3 rad | 90 %, 0,37 rad | 95 %, 0,5 rad |
 
-Le Milieu en tête-à-tête sert de référence. Situations prises dans de vraies mènes entre ordis Club, où l'adversaire a le point, 70 essais de chaque geste par situation. Le joueur simulé juge la roulade à 15 % près et pose sa visée à 3 cm près de côté et 5 cm en longueur (écarts types). Le point est repris, avec « Pointer » / « Portée » :
+Le Milieu en tête-à-tête sert de référence. Le joueur simulé juge la roulade à 15 % près et pose sa visée à 3 cm près de côté et 5 cm en longueur (écarts types). La boule adverse est à 31 cm du but. Le point est repris, avec « Pointer » / « Portée » :
 
-| Erreur sur chaque jauge | 20 ms | 25 ms | 32 ms |
+| Situation, à 25 ms d'erreur sur chaque jauge | But à 6,5 m | 8 m | 9,2 m |
 | --- | --- | --- | --- |
-| Passage libre | 49 % / 49 % | 48 % / 42 % | 46 % / 36 % |
-| Une boule sur le passage | 34 % / 37 % | 27 % / 25 % | 28 % / 22 % |
-| Deux boules ou plus | 29 % / 34 % | 30 % / 34 % | 22 % / 19 % |
+| Passage propre, La finale | **61** / 58 % | **50** / 46 % | **39** / 36 % |
+| Passage propre, Le Vieux-Port | **60** / 57 % | **54** / 46 % | **38** / 34 % |
+| 4 cailloux ou plus sur le passage | 48 / **58** % | 39 / **46** % | 23 / **34** % |
+| Une boule dans l'axe, 80 cm avant le but | 43 / **57** % | 33 / **45** % | 21 / **35** % |
+| Trois boules en mur devant le but | 19 / **57** % | 17 / **45** % | 12 / **34** % |
 
-- Passage libre, à 25 ms, « Pointer » est nettement meilleur (10 points ou plus) dans 36 % des situations, la portée dans 4 %. Avec deux boules ou plus sur le passage, c'est l'inverse : 4 % contre 24 %.
-- **Une main très sûre a plus souvent intérêt à porter, une main peu sûre à rouler.** À 6 m, les deux se valent même passage libre ; plus c'est loin, plus rouler rapporte.
-- Avant ce réglage, à 25 ms, la portée reprenait plus souvent le point partout : 50 % contre 35 % passage libre. À confirmer en jouant.
+- **Selon la main** : à 32 ms, « Pointer » reprend nettement plus souvent le point passage propre (48 contre 34 % à 8 m) et reste devant même dans les cailloux (38 contre 32 %). À 20 ms, les deux se valent passage propre, et la portée gagne partout ailleurs.
+- Dans des mènes entières entre ordis Club au Vieux-Port, à 25 ms : passage libre, « Pointer » est nettement meilleur (10 points ou plus) dans 33 % des situations, la portée dans 4 %. Avec deux boules ou plus sur le passage, c'est 8 % contre 42 %.
+- À confirmer en jouant.
 
 ### Tirer au fer
 
@@ -609,11 +618,12 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 - **Trois niveaux** : **Apéro** pour débuter, **Club** par défaut, **National** pour les bons joueurs. Tous les ordis d'une partie ont le même. Le niveau change leur précision et la qualité de leurs choix, jamais les règles, la physique ni leurs boules.
 - Le niveau se choisit avant la partie : sous les équipes sur le même écran dès qu'une place est confiée à l'ordi, ou par le capitaine en ligne quand il complète les places libres. Il tient jusqu'à la fin, revanche comprise. L'appareil retient le dernier choisi. Le menu de la partie le rappelle.
 - **L'ordi qui remplace une personne** (absente, partie ou hors temps) joue toujours au niveau Club, quel que soit le niveau choisi. Une partie commencée avant ce choix continue au niveau Club.
-- Il envisage le tir si la meilleure boule est adverse et assez près du cochonnet. L'équipe annonce alors « on tire » selon le tableau, jamais si c'est au Pointeur de tirer. Si une personne a choisi pour lui, l'ordi suit ce choix. Sinon il pointe : en portée si une boule gêne le passage entre la donnée et le but, en « Pointer » sinon. Il choisit sa donnée pour finir près du but sur un sol plat, à l'écart du tableau près, et ne tient pas compte des ondulations ni des cailloux. Il corrige une part de la vitesse et de la pente du terrain, selon son niveau, et tire d'autant moins à la raspaille qu'il y a de cailloux. S'il tire et que rien ne gêne le passage, il choisit rarement la raspaille, jamais au niveau National, sinon il tire au fer. Son écart sur la jauge est alors plus petit, dans le rapport des vitesses d'aiguille (0,9 / 1,3). En portée, son écart est plus grand, pour la même raison (1,25 / 0,9). Il pose sa visée d'un coup, avec l'écart du tableau. Il se trompe parfois de geste.
+- Il envisage le tir si la meilleure boule est adverse et assez près du cochonnet. L'équipe annonce alors « on tire » selon le tableau, jamais si c'est au Pointeur de tirer. Si une personne a choisi pour lui, l'ordi suit ce choix. Sinon il pointe : en portée si une boule gêne le passage entre la donnée et le but, ou s'il y voit trop de cailloux (9, 5 ou 4 selon son niveau), en « Pointer » sinon. Il choisit sa donnée pour finir près du but sur un sol plat, à l'écart du tableau près, et ne tient pas compte des ondulations. Il corrige une part de la vitesse et de la pente du terrain, selon son niveau, et tire d'autant moins à la raspaille qu'il y a de cailloux. S'il tire et que rien ne gêne le passage, il choisit rarement la raspaille, jamais au niveau National, sinon il tire au fer. Son écart sur la jauge est alors plus petit, dans le rapport des vitesses d'aiguille (0,9 / 1,3). En portée, son écart est plus grand, pour la même raison (1,25 / 0,9). Il pose sa visée d'un coup, avec l'écart du tableau. Il se trompe parfois de geste.
 
 | | Apéro | Club | National |
 | --- | --- | --- | --- |
-| Écart maximal sur chaque jauge, au point | 17 % | 9 % | 6,5 % |
+| Écart maximal sur chaque jauge, au point | 18 % | 9 % | 6 % |
+| Cailloux sur le passage à partir desquels il porte | 9 | 5 | 4 |
 | Écart maximal sur chaque jauge, au tir | 21 % | 13 % | 10 % |
 | Écart maximal du point visé, Pointeur puis les autres | 26, 33 cm | 14, 18 cm | 9, 12 cm |
 | Distance où il envisage le tir | 20 cm | 30 cm | 32 cm |
@@ -624,14 +634,14 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 
 L'écart de jauge est une part de la demi-jauge. L'écart du point visé vaut à 8 m et suit l'[effet de la distance](#plus-cest-proche-plus-cest-simple) : un ordi aussi est plus précis de près.
 
-**Repère d'équilibre**, en 13 : parties gagnées par un joueur simulé contre les ordis, selon son erreur type sur chaque jauge. Il juge la roulade à 12 % près, pose sa visée à la main et joue seul toutes les places de son équipe (70 à 130 parties par case, donc à 10 points près). À confirmer en jouant.
+**Repère d'équilibre**, en 13, au Vieux-Port, en tête-à-tête : parties gagnées par un joueur simulé contre les ordis, selon son erreur type sur chaque jauge. Il juge la roulade à 12 % près, pose sa visée à la main et porte quand le passage est bouché ou plein de cailloux (environ 250 parties par case, donc à 6 points près). À confirmer en jouant.
 
 | | Apéro, à 60 ms | Club, à 35 ms | National, à 25 ms |
 | --- | --- | --- | --- |
-| **Tête-à-tête** | 83 % | 42 % | 33 % |
-| **Doublette** | | 31 % | |
+| Avec l'effet rétro et les zones de cailloux | 80 % | 42 % | 27 % |
+| Avant, même joueur | 74 à 79 % | 35 % | 30 à 32 % |
 
-Avec le même joueur simulé, les réglages d'avant donnaient 41 et 37 % en tête-à-tête contre Club et National, et 33 % en doublette contre Club : leur niveau n'a pas bougé de façon mesurable. Apéro est devenu plus facile (46 % avant). Écart médian au but quand l'ordi pointe, en tête-à-tête : environ 66, 34 et 22 cm. Tirs qui touchent une boule : environ 27, 45 et 60 %.
+Leur niveau n'a pas bougé de façon mesurable. Écart médian au but quand l'ordi pointe : environ 73, 39 et 27 cm.
 
 - Quand des ordis complètent les équipes, ils prennent les [rôles](#rôles) encore libres.
 - L'ordi vise une distance de cochonnet au hasard entre 6,3 et 9,8 m, et se trompe de 1,2 m au plus (Apéro), 0,7 m (Club) ou 0,35 m (National). Il rate donc environ 11, 4 et 0,4 % de ses jets, et le cochonnet change d'équipe comme pour une personne.
@@ -817,7 +827,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, chacun voit 
 | Beaux coups : noms et seuils | `lib/calls.mjs` |
 | Place de l'étiquette « Le point » | `lib/tag.mjs` |
 | Astuces pour débutants : textes, ordre et conditions | `lib/tips.mjs` |
-| **Difficulté** : vitesse des jauges, écarts entre rôles, effet de la distance (`reach`), rattrapage de la ligne (`rescue`), erreurs de lancer, vol et roulade au point (`flight`, `keep`), taille du cercle de visée (`zone`), effet d'un tir raté, niveaux des ordis (`bots`) | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
+| **Difficulté** : vitesse des jauges, écarts entre rôles, effet de la distance (`reach`), rattrapage de la ligne (`rescue`), erreurs de lancer, vol et roulade au point (`flight`, `keep`), effet rétro (`retro`) et poids de la distance (`steady`) de la portée, taille du cercle de visée (`zone`), effet d'un tir raté, niveaux des ordis (`bots`) | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
 | Tir de précision : ateliers, distances, barème | `lib/tir.mjs`, écrans dans `app/Tir.jsx` |
 | Défi du jour : situations, tirage, texte à partager | `lib/defi.mjs`, écrans dans `app/Defi.jsx` |
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
@@ -947,3 +957,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Sur téléphone, le « +n » provisoire passe à droite du score : à côté des boules restantes, il se lisait comme des boules en plus (#236). |
 | 2026-12-24 | Dédé chambre chaque raspaille, touchée ou ratée, au lieu d'une sur deux (#238). |
 | 2026-12-24 | Dédé relève les mauvais choix flagrants après le lancer : pointer au lieu de tirer, tirer pour rien, rouler dans un passage bouché (#242). |
+| 2026-12-24 | La portée devient un pari : force dans le vert, l'effet rétro arrête la boule près de sa chute ; trop forte, elle rebondit et file. Les cailloux dévient vraiment une boule qui roule. Au Vieux-Port, ils se regroupent en zones à lire avant de choisir (#244). |

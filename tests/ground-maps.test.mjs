@@ -147,3 +147,30 @@ test("Le sol se décrit en quelques mots, sans conseiller un coup", () => {
   assert.equal(feelOf({ ...ground, ...maps.finale.ground }), "Rapide, bien plat, peu de cailloux");
   assert.equal(feelOf({ ...ground, speed: 0.85, lean: [-0.04, 0], stones: 400 }), "Lent, penché sur le côté, plein de cailloux");
 });
+
+test("Au Vieux-Port, les cailloux se regroupent : des passages propres, et d’autres à éviter", () => {
+  const lane = (seed) =>
+    stonesOf({ seed, side: 1, set: maps.port.ground }, origin, tuning.ground)
+      .filter((s) => s.z > 6 && s.z < 8 && Math.abs(s.x) < s.r + 0.03).length;
+  const counts = Array.from({ length: 300 }, (_, i) => lane(1 + i * 7919));
+  assert.ok(counts.filter((n) => n === 0).length > 100);
+  assert.ok(counts.filter((n) => n >= 4).length > 20);
+  for (const s of stonesOf({ seed: 3, side: 1, set: maps.port.ground }, { x: 0, z: 0 }, tuning.ground))
+    assert.ok(Math.abs(s.x) <= 2 && s.z >= 0 && s.z <= 15);
+});
+
+test("Une boule qui roule dans les cailloux dévie bien plus qu’une portée", () => {
+  const off = [0, 1].map((style) => {
+    const gaps = [];
+    for (let i = 0; i < 1500 && gaps.length < 60; i++) {
+      const ground = { seed: 1 + i * 7919, side: 1, set: maps.port.ground };
+      const stones = stonesOf(ground, origin, tuning.ground)
+        .filter((s) => s.z > 5.8 && s.z < 8 && Math.abs(s.x) < s.r + 0.03).length;
+      if (stones < 4) continue;
+      const p = point(style, ground);
+      gaps.push(p ? dist(p, { x: 0, z: 8 }) : 9);
+    }
+    return gaps.sort((a, b) => a - b)[gaps.length >> 1];
+  });
+  assert.ok(off[0] > 0.2 && off[1] < 0.1, off.join(" "));
+});
