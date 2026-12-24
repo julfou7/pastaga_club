@@ -1,4 +1,5 @@
 import test from "node:test";
+import { PerspectiveCamera, Vector3 } from "three";
 import assert from "node:assert/strict";
 import { bounds, simulate } from "../lib/physics.mjs";
 import { durationFor } from "../lib/game.mjs";
@@ -12,6 +13,7 @@ import {
   reverseView,
   shotView,
   slowExtra,
+  startAt,
   throwTime,
   timing,
   wideView,
@@ -79,8 +81,33 @@ test("Au lancer du cochonnet, on voit tout le rond et le terrain jusqu’à 12 m
         // Between the banner at the top and the throw button at the bottom.
         assert.ok(inside(at) && at.y > -0.43 && at.y < 0.66, `${narrow} ${x} ${JSON.stringify([p, at])}`);
       }
-      assert.ok(cam.near < Math.cos(cam.pitch) * (-cam.z - outer) + Math.sin(cam.pitch) * cam.y);
     }
+});
+
+test("Derrière le lanceur, rien n’est dessiné, et personne n’est coupé dans les tribunes", () => {
+  for (const [narrow, aspect] of [[false, 16 / 9], [false, 2.4], [true, 390 / 844]]) {
+    const view = jackView({ x: 0.5, z: 8.25 }, narrow),
+      cam = new PerspectiveCamera(42, aspect, 0.05, 110);
+    cam.position.set(view.x, view.y, -view.z);
+    cam.rotation.set(-view.pitch, -view.yaw, 0, "YXZ");
+    cam.updateMatrixWorld();
+    cam.updateProjectionMatrix();
+    const before = cam.projectionMatrix.clone(),
+      on = (p, m) => new Vector3(...p).applyMatrix4(cam.matrixWorldInverse).applyMatrix4(m);
+    startAt(cam, 1.45);
+    let kept = 0;
+    for (let x = -8; x <= 8; x += 0.5)
+      for (let y = 0; y <= 4; y += 0.5)
+        for (let z = -3; z <= 25; z += 0.4) {
+          const was = on([x, y, -z], before),
+            now = on([x, y, -z], cam.projectionMatrix);
+          if (Math.abs(was.x) > 1 || Math.abs(was.y) > 1 || was.z > 1) continue;
+          assert.ok(Math.abs(was.x - now.x) + Math.abs(was.y - now.y) < 1e-6);
+          assert.equal(Math.abs(now.z) <= 1, z > -1.45, `${narrow} ${[x, y, z]} ${now.z}`);
+          kept++;
+        }
+    assert.ok(kept > 1000);
+  }
 });
 
 test("Le plan large montre le terrain", () => {
