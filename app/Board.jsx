@@ -75,7 +75,7 @@ import { faults, headTo, placing, runAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt } from "../lib/gauge.mjs";
 import { follow } from "../lib/drag.mjs";
 import { mapOf, maps } from "../lib/maps.mjs";
-import { cancelPendingLine, fx, quiet, scene, setPlace, speak } from "../lib/sound.mjs";
+import { cancelPendingLine, fx, prepare, quiet, scene, setPlace, speak } from "../lib/sound.mjs";
 import { stakes } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
@@ -746,9 +746,20 @@ export default function Board({
     const cues = pickLine.current.live(g);
     if (!comments || document.hidden) return;
     // A throw already over, after a reload: straight to the point.
-    speak(anim ? cues : cues.filter((cue) => cue.at >= cues.at(-1).at).map((cue) => ({ ...cue, at: 0.3 })));
+    // The boule is already on its way: working out its throw took a moment, more on a phone.
+    const start = anim && court.current.started(),
+      elapsed = start ? (performance.now() - start) / 1000 : 0;
+    speak(
+      anim ? cues : cues.filter((cue) => cue.at >= cues.at(-1).at).map((cue) => ({ ...cue, at: 0.3 })),
+      false,
+      elapsed,
+    );
     if (local) keepLines(cues.flatMap((cue) => cue.ids));
   }, [anim, g, loaded, comments, charging]);
+  // A shot lands within a second: what he may say then is loaded while the player aims.
+  useEffect(() => {
+    if (comments && active && stage === "play" && pickLine.current) prepare(pickLine.current.ready(g));
+  }, [comments, active, stage, g.last?.id]);
   // He also answers the chat, once the boules have stopped.
   const heard = useRef({});
   useEffect(() => {
