@@ -1,0 +1,289 @@
+/* Top of the screen on a phone, on both maps: one scoreboard with the turn, the time and who holds
+   the point, then one bar of tools. Nothing else over the ground. */
+.board.compact {
+  --under: max(114px, calc(env(safe-area-inset-top) + 106px));
+}
+.board.compact.squad {
+  --under: max(140px, calc(env(safe-area-inset-top) + 132px));
+}
+.topscore {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 146px;
+  max-width: 270px;
+  overflow: hidden;
+  color: white;
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 0 4px 14px #070d2166;
+  pointer-events: auto;
+}
+.topscore .line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding-left: 8px;
+  background: linear-gradient(90deg, var(--deep), var(--team));
+}
+.squad .topscore .line {
+  height: 45px;
+}
+.topscore .line + .line {
+  margin-top: 2px;
+}
+/* The side that waits steps back. */
+.topscore.live .line:not(.up)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #071c4366;
+}
+.topscore .line > * {
+  position: relative;
+}
+.topscore .whose {
+  flex: 1;
+  min-width: 0;
+}
+.topscore .name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.topscore .up .name::before,
+.squad .topscore .up .thrower::before {
+  content: "";
+  flex: none;
+  border: 5px solid transparent;
+  border-left: 7px solid var(--sun);
+  border-right: 0;
+}
+.squad .topscore .up .name::before {
+  display: none;
+}
+.topscore b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 1rem/1.2 var(--display);
+}
+.squad .topscore b {
+  font-size: 0.92rem;
+}
+.topscore .mine {
+  flex: none;
+  padding: 2px 5px;
+  font-size: 0.75rem;
+  border: 0;
+  border-radius: 6px;
+}
+.topscore time {
+  flex: none;
+  padding: 2px 5px;
+  color: var(--ink);
+  background: var(--w);
+  border-radius: 7px;
+  font: 900 0.78rem/1.1 var(--font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.topscore time.low {
+  color: white;
+  background: #a3182b;
+}
+.topscore .presence {
+  padding: 0;
+  color: white;
+  background: none;
+}
+.topscore .presence span {
+  display: none;
+}
+.topscore .presence.away i {
+  display: block;
+  border-color: var(--ink);
+  background: #c9c4b8;
+}
+/* In teams: who throws, or who waits. */
+.topscore .thrower {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  height: 20px;
+  padding: 0;
+  color: white;
+  text-align: left;
+  font: 800 0.78rem/1.2 var(--font);
+}
+.topscore .thrower > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topscore .crewname {
+  padding: 0;
+  color: white;
+}
+.topscore .crewname svg {
+  flex: none;
+}
+.topscore .crewname[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+/* The line of a team is tall enough for two fingers: its name opens the players, above the thrower. */
+.topscore .crewname::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0 0;
+}
+.topscore .thrower {
+  position: relative;
+  z-index: 1;
+}
+.topscore .pips {
+  flex: none;
+  gap: 3px;
+  margin: 0;
+}
+.topscore .pips i {
+  width: 8px;
+  height: 8px;
+}
+.squad .topscore .pips {
+  display: grid;
+  grid-template-columns: repeat(3, 8px);
+}
+.topscore strong {
+  flex: none;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  font: 400 1.35rem/1 var(--display);
+  background: #071c43d9;
+}
+/* What the mène would bring if it stopped now: dashed, because it is not won yet. */
+.topscore .held {
+  flex: none;
+  min-width: 27px;
+  height: 22px;
+  padding: 0 4px;
+  color: white;
+  border: 1.5px dashed #fffc;
+  border-radius: 8px;
+  font: 400 0.92rem/1 var(--display);
+}
+.topscore .held::after {
+  content: "";
+  position: absolute;
+  inset: -6px -8px;
+}
+.topscore .goal {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 9px 4px;
+  font: 900 0.78rem/1.2 var(--font);
+  white-space: nowrap;
+}
+.topscore .goal span:last-child {
+  color: var(--sun);
+}
+.board.compact .toolset {
+  display: flex;
+  gap: 0;
+  top: 0;
+  right: 0;
+  background: var(--hud);
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.board.compact .toolset .round {
+  flex-direction: column;
+  gap: 3px;
+  width: 45px;
+  height: 46px;
+  color: var(--w);
+  background: none;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: none;
+}
+.board.compact .toolset .aud {
+  display: none;
+}
+.board.compact .toolset .round span {
+  font: 850 0.75rem/1 var(--font);
+}
+.board.compact .toolset .round:disabled {
+  opacity: 0.5;
+}
+.board.compact .toolset .round[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--w);
+}
+.board.compact .attendance {
+  top: var(--under);
+}
+.board.compact .bursts {
+  top: calc(var(--under) + 4px);
+}
+.board.compact:has(.resultveil) .bursts {
+  top: max(12px, env(safe-area-inset-top));
+}
+/* A team needs the width: its tools stand in a column, as tall as the score. */
+@media (min-height: 551px), (max-aspect-ratio: 1/1) {
+  .board.compact.squad .toolset {
+    flex-direction: column;
+  }
+  .board.compact.squad .toolset .round {
+    height: 40px;
+  }
+  .squad .topscore {
+    right: 56px;
+  }
+}
+@media (max-width: 385px) {
+  .board.compact:not(.squad) .toolset .round {
+    width: 41px;
+  }
+  .board.compact:not(.squad) .topscore {
+    right: 133px;
+  }
+}
+/* Held sideways. */
+@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .board.compact {
+    --under: 112px;
+  }
+  .board.compact.squad {
+    --under: 138px;
+  }
+  .topscore {
+    right: auto;
+    width: 214px;
+  }
+  .squad .topscore {
+    width: 250px;
+  }
+  .board.compact .tip {
+    top: calc(var(--under) + 2px);
+  }
+  .board.compact .bursts {
+    top: calc(var(--under) + 100px);
+  }
+  .board.compact .talkbar .talk {
+    right: calc(max(2.4%, env(safe-area-inset-right)) + 152px);
+  }
+  .board.compact .talkbar.open .talk {
+    right: max(2.4%, env(safe-area-inset-right));
+  }
+}

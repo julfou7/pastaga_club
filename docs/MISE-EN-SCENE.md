@@ -52,7 +52,13 @@ La map « La finale » se regarde comme une finale filmée pour la télévision.
 - Tribune de 5 rangs à droite, de 3 rangs à gauche, et de 5 rangs au fond : c'est celle qu'un téléphone montre pendant qu'on joue. Les places sont dans `seats` (`lib/arena.js`).
 - Le panneau à chiffres, visible des deux côtés, affiche le **vrai score**, aux couleurs des équipes, une fois les boules arrêtées.
 - Une serviette vert foncé OBTUS est posée sur la bordure de gauche des deux terrains (`towel`, `lib/gear.js`).
-- **Marques parodiques**, à la façon de GTA (décision de Julian, 23 décembre 2026) : on reprend une marque en changeant un détail pour qu'elle reste reconnaissable. Aujourd'hui : OBTUS, PASTAG TV, DÉCATHLONG, COCHONNOU, ORANGINETTE. Le logo OBTUS est dessiné dans `lib/obtus.mjs`, le même que sur les boules. Ne reprends jamais un vrai nom ni un vrai logo sur les bâches.
+- **Marques parodiques**, à la façon de GTA (décision de Julian, 23 décembre 2026) : on reprend une marque en changeant un détail pour qu'elle reste reconnaissable. Aujourd'hui : OBTUS, PASTAG TV, DÉCATHLONG, COCHONNOU, ORANGINETTE et RICARREAU. Le logo OBTUS est dessiné dans `lib/obtus.mjs`, le même que sur les boules, les autres dans `lib/brands.mjs` d'après des images envoyées par Julian le 24 décembre 2026. PASTAG TV est un simple texte. Ne reprends jamais un vrai nom ni un vrai logo sur les bâches.
+  - **DÉCATHLONG** : le symbole avec une boule qui roule sur la pente, un accent et un G en plus.
+  - **COCHONNOU** : le saucisson jaune, dont la ficelle finit sur un cochonnet. Le logo rond dit « Le bon point, depuis 13-0 ».
+  - **ORANGINETTE** : les lettres blanches cernées de bleu, une boule orange dans le O, et la bouteille imprimée en trois couleurs décalées, avec les stries d'une boule.
+  - **RICARREAU** : un soleil strié comme une boule, au-dessus de la plaque bleue.
+- En finale, les cinq marques tournent sur la bordure du terrain. Les logos complets sont sur les trois bâches derrière le lanceur, que montre la caméra principale quand l'adversaire joue. Au fond restent MASSILIA, OBTUS et VIEUX-PORT.
+- Au Vieux-Port, RICARREAU est la seule marque ajoutée au décor : une plaque sur chaque pan blanc du parasol bleu, et un panneau posé par terre à droite, derrière la bordure (`lib/port.js`).
 
 ## Public
 
@@ -94,7 +100,7 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Rien ne 
 
 ## Affichage
 
-- **Score** en haut à gauche : une ligne par équipe avec sa couleur, ses boules restantes et ses points, puis la mène. L'étiquette « Ton équipe » dépasse à droite de la bonne ligne. En tête-à-tête, les prénoms remplacent les équipes et l'étiquette disparaît ; sur téléphone, le temps restant prend sa place. Aucun texte sous 12 px.
+- **Score** en haut à gauche : une ligne par équipe avec sa couleur, ses boules restantes et ses points, puis la mène. L'étiquette « Ton équipe » dépasse à droite de la bonne ligne. En tête-à-tête, les prénoms remplacent les équipes et l'étiquette disparaît. Sur téléphone, le même tableau sert sur les deux terrains et contient aussi le tour, le temps et le « +n » provisoire ([détails](GAMEPLAY.md#reconnaître-son-équipe)). Aucun texte sous 12 px.
 - **Bandeau de fin de mène** en bas : équipes, joueurs, points marqués, score, numéro de la mène et bouton « Mène suivante ». Les boules restent visibles au-dessus.
 - La fin de la partie garde son panneau, au centre.
 
