@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { draw, needleAt, seenAt } from "../lib/gauge.mjs";
 import { tuning, pointWindow } from "../lib/physics.mjs";
 
-const { sweep } = tuning.point;
+const [sweep] = tuning.point.sweep;
 // Draws the gauge every `frame` ms until `until`.
 function play(frame, until) {
   const charge = { start: 1000, sweep };
