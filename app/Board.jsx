@@ -19,7 +19,6 @@ import {
   Timer,
   MousePointer2,
   Trophy,
-  Crosshair,
   Hand,
   Repeat2,
   ChevronDown,
@@ -48,7 +47,7 @@ import {
   durationFor,
   fmtM,
   fmtGap,
-  defaultAim,
+  startAim,
   isLive,
   myTeam,
 } from "../lib/game.mjs";
@@ -359,10 +358,8 @@ function ContactIcon({ side, thin }) {
   );
 }
 // `margin`: half of the green of the line. Without any, even a perfect gesture fails.
-const contactName = ({ thin }, margin) =>
-  thin >= 1 ? "À côté" : !margin ? "Trop fin" : thin < 0.2 ? "Plein fer" : thin < 0.6 ? "Sur le côté" : "Tout fin";
-// The same direction, at another distance from the circle.
-const along = ({ x, z }, len) => ({ x: (x * len) / dist({ x, z }), z: (z * len) / dist({ x, z }) });
+const contactName = ({ thin, ahead }, margin) =>
+  thin >= 1 ? "À côté" : !margin ? (thin > 0.6 ? "Trop fin" : ahead > 0 ? "Trop court" : "Trop long") : thin < 0.2 ? "Plein fer" : thin < 0.6 ? "Sur le côté" : "Tout fin";
 const ease = ["À sa main", "Se débrouille", "Pas son fort"];
 // Place of the green on a gauge, and of its best spot inside the green.
 const zoneOf = ([lo, hi], best) => ({
@@ -443,7 +440,9 @@ export default function Board({
     [zoom, setZoom] = useState(false),
     [crew, setCrew] = useState(-1),
     [panel, setPanel] = useState(""),
-    [charging, setCharging] = useState("");
+    [charging, setCharging] = useState(""),
+    // Boule whose set line has already been taken back.
+    [taken, setTaken] = useState(-1);
   const [played, setPlayed] = useState(room.skip || -1),
     [loaded, setLoaded] = useState(false),
     [secs, setSecs] = useState(60);
@@ -473,7 +472,7 @@ export default function Board({
   const aiming =
     aimChoice?.seq === g.seq && aimChoice?.turn === turn
       ? aimChoice
-      : defaultAim(g);
+      : startAim(g);
   const j = jack(g),
     rank = ranking(g),
     p = points(g);
@@ -482,19 +481,21 @@ export default function Board({
   const shooting = stage === "play" && isShot(aiming.style),
     lining = charging !== "force",
     length = dist(aiming);
+  const cancelable = charging !== "force" || taken !== g.seq;
   // How full the shot meets the boule it aims at, to the millimetre. It narrows the green.
   const contact = shooting
       ? contactOf(aiming, kit, tir ? [target] : g.balls.filter((p) => p.k !== 3))
       : null,
-    side = contact ? Math.round(contact.side * 1000) / 1000 : 0;
+    side = contact ? Math.round(contact.side * 1000) / 1000 : 0,
+    ahead = contact ? Math.round(contact.ahead * 200) / 200 : 0;
   const zones = useMemo(
     () =>
       tir
-        ? tirWindow(tir.shot, side)
+        ? tirWindow(tir.shot, side, ahead)
         : shooting
-          ? shotWindow(kit, length, aiming.style, side)
+          ? shotWindow(kit, length, aiming.style, side, ahead)
           : pointWindow(kit, aiming.style, length),
-    [tir?.shot, shooting, kit, aiming.style, length, side],
+    [tir?.shot, shooting, kit, aiming.style, length, side, ahead],
   );
   // Green zone of the gauge, narrower out of one's role. For a shot it is the real range that
   // drives the target away.
@@ -525,6 +526,7 @@ export default function Board({
   function setAim(next) {
     setAimChoice({
       ...aiming,
+      idle: false,
       ...next,
       ...(launching ? headTo(g, { ...aiming, ...next }) : legalAim(g, { ...aiming, ...next })),
       seq: g.seq,
@@ -537,6 +539,13 @@ export default function Board({
     court.current?.swing(0);
     court.current?.run(null);
     setCharging("");
+  }
+  // Takes the throw back before the boule leaves. Nothing is known while the line needle runs: it is
+  // free. Once the line is set, only once for each boule, or a player would start again until it is perfect.
+  function cancel() {
+    if (!cancelable) return;
+    if (charging === "force") setTaken(g.seq);
+    releaseGate();
   }
   function startGauge(step, line) {
     charge.current = {
@@ -551,20 +560,15 @@ export default function Board({
     if (charging || !may || tir) return;
     const shoot = isShot(i);
     if (shoot && !target) return;
+    // The marker stays where the player left it, whatever the throw. Without one, still none.
+    const kept = { ...aiming, style: i, seq: g.seq };
     // The team changes its mind, and someone else steps into the circle.
-    if (caller(g, shoot) !== turn) {
-      send({ action: "call", shoot });
+    const next = caller(g, shoot);
+    if (next !== turn) {
+      send({ action: "call", shoot }).then((done) => done && setAimChoice({ ...kept, turn: next }));
       return;
     }
-    setAim({
-      // Each way to point has its own landing spot. The direction the player chose stays.
-      ...(shoot !== isShot(aiming.style)
-        ? defaultAim(g, shoot, i)
-        : !shoot && i !== aiming.style
-          ? along(aiming, dist(defaultAim(g, false, i)))
-          : {}),
-      style: i,
-    });
+    setAimChoice({ ...kept, turn });
   }
   useEffect(() => {
     let abort = false;
@@ -773,6 +777,10 @@ export default function Board({
   }
   function press(time) {
     if (!may) return;
+    if (aiming.idle) {
+      setHint(true);
+      return;
+    }
     if (placing(g) || charge.current) {
       shoot(time);
       return;
@@ -791,7 +799,9 @@ export default function Board({
     if (!may || charging) return;
     if (launching && (e.button !== 0 || !e.isPrimary)) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { x: e.clientX, y: e.clientY, a: aiming, moved: false };
+    // The first gesture puts the marker under the finger. The next ones move it from where it is.
+    const from = (aiming.idle && court.current.pick(e.clientX, e.clientY)) || aiming;
+    drag.current = { x: e.clientX, y: e.clientY, a: from, moved: false };
     if (!launching) return;
     Object.assign(drag.current, { pull: true, id: e.pointerId, shot: null });
     setZoom(false);
@@ -828,18 +838,8 @@ export default function Board({
     }
     if (!drag.current.moved && may && !charging) {
       const pick = court.current.pick(e.clientX, e.clientY);
-      if (pick) {
-        let near = (tir ? [target] : rank)
-          .slice()
-          .sort((a, b) => dist(pick, a) - dist(pick, b))[0];
-        if (
-          near &&
-          isShot(aiming.style) &&
-          dist(pick, near) < (zoom ? 0.12 : 0.29)
-        )
-          setAim({ x: near.x, z: near.z });
-        else setAim(pick);
-      }
+      // Never onto a boule: hitting its middle is the skill.
+      if (pick) setAim(pick);
     }
     drag.current = null;
   }
@@ -856,7 +856,7 @@ export default function Board({
         return;
       }
       if (e.key === "Escape") {
-        if (charging) releaseGate();
+        if (charging) cancel();
         else setPanel("menu");
         return;
       }
@@ -907,13 +907,15 @@ export default function Board({
   const control = (
     <button
       ref={meter}
-      disabled={!may}
+      disabled={!may || aiming.idle}
       aria-label={
         stage === "jack"
           ? "Poser le cochonnet"
           : charging
             ? "Relâcher"
-            : "Lancer"
+            : aiming.idle
+              ? "Lancer, une fois la visée posée"
+              : "Lancer"
       }
       className={"btn launch " + (charging ? "running" : "")}
       onPointerDown={(e) => {
@@ -922,8 +924,12 @@ export default function Board({
         e.currentTarget.setPointerCapture(e.pointerId);
         press(e.timeStamp);
       }}
-      onPointerUp={(e) => release(e.timeStamp)}
-      onPointerCancel={releaseGate}
+      onPointerUp={(e) => {
+        // The gauge held down: slide to « Annuler » and let go.
+        if (document.elementFromPoint(e.clientX, e.clientY)?.closest(".cancel")) cancel();
+        else release(e.timeStamp);
+      }}
+      onPointerCancel={cancel}
       onClick={(e) => {
         if (e.detail === 0) press(e.timeStamp);
       }}
@@ -938,7 +944,9 @@ export default function Board({
               : shooting
                 ? "Tire !"
                 : "Pointe !"
-            : "Lancer"}
+            : aiming.idle
+              ? "Vise"
+              : "Lancer"}
     </button>
   );
   const seated = !local && me >= 0,
@@ -960,7 +968,7 @@ export default function Board({
       <canvas
         className={"hud " + (may ? "drag" : "")}
         ref={hud}
-        aria-label="Boulodrome en 3D. Glisse pour viser, touche Z pour zoomer et espace pour lancer. Pour le cochonnet, tire en arrière et lâche."
+        aria-label="Boulodrome en 3D. Touche le terrain ou glisse pour viser, touche Z pour zoomer et espace pour lancer. Pour le cochonnet, tire en arrière et lâche."
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
@@ -982,6 +990,7 @@ export default function Board({
           </button>
           <button
             className={"round" + (update ? " news" : "")}
+            disabled={!!charging}
             onClick={() => setPanel("menu")}
             aria-label={
               "Menu de la partie" + (update ? ", nouvelle version du jeu" : "")
@@ -1077,20 +1086,10 @@ export default function Board({
             <button
               className="round"
               aria-label="Mesurer les boules"
+              disabled={!!charging}
               onClick={() => setPanel("measure")}
             >
               <Ruler />
-            </button>
-          )}
-          {canPlay && (
-            <button
-              className="round"
-              aria-label="Recentrer la visée"
-              onClick={() => {
-                if (!charging) setAimChoice(null);
-              }}
-            >
-              <Crosshair />
             </button>
           )}
         </div>
@@ -1099,6 +1098,7 @@ export default function Board({
         <button
           className={"leading t" + p.team}
           aria-label={`${teams[p.team]} ont le point à ${fmtGap(rank[0].d)}, plus ${p.n}. Voir les mesures`}
+          disabled={!!charging}
           onClick={() => setPanel("measure")}
         >
           <span className="chip" />
@@ -1177,10 +1177,12 @@ export default function Board({
       {canPlay && !kept && (
         <div className={"controls t" + (turn % 2) + " " + (stage === "jack" ? "jack" : "")}>
           <div className="aimer">
-            {hint && !charging && !launching && (
+            {(hint || aiming.idle) && !charging && !launching && (
               <span className="tips">
                 <Hand size={17} />
-                {shooting ? "Glisse pour viser" : "Choisis où elle tombe"}
+                {aiming.idle
+                  ? shooting ? "Touche pour viser" : "Touche où elle tombe"
+                  : shooting ? "Glisse pour ajuster" : "Choisis où elle tombe"}
               </span>
             )}
             {launching && !charging && (
@@ -1189,7 +1191,7 @@ export default function Board({
               </span>
             )}
             {/* When pointing, no figure: the player reads the distance and the roll on the ground. */}
-            {!launching && (shooting || stage === "jack") && (
+            {!launching && !aiming.idle && (shooting || stage === "jack") && (
             <span className="distance">
               <Target size={17} />
               {fmtM(dist(aiming) - 0.25)}
@@ -1203,7 +1205,15 @@ export default function Board({
             </span>
             )}
           </div>
-          {target && !tir && (
+          {(charging === "line" || charging === "force") && (
+            <div className="call">
+              <button type="button" className="cancel" disabled={!cancelable} onClick={cancel}>
+                Annuler
+                <small>{charging === "line" ? "revenir à la visée" : cancelable ? "une fois par boule" : "déjà fait"}</small>
+              </button>
+            </div>
+          )}
+          {target && !tir && !charging && (
             <div className="call" role="group" aria-label="On pointe ou on tire ?">
               {[false, true].map((shoot) => (
                 <button
@@ -1262,10 +1272,7 @@ export default function Board({
                   <b>{ease[unease(kit, aiming.style)]}</b>
                 </div>
                 <div className="gauge">
-                  <div
-                    style={zone}
-                    className="perfect"
-                  />
+                  {!aiming.idle && <div style={zone} className="perfect" />}
                   <div
                     ref={pin}
                     className="needle"

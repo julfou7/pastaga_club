@@ -322,13 +322,14 @@ test("L'accueil et la fin s'adaptent aux ordis, aux amis et au tête-à-tête", 
 
 test("Un indice est vrai, rare, et réservé aux joueurs", () => {
   const tight = [boule(2, 1, 0.3), boule(4, 3, 0.4)];
-  const g = { ...play(1, { before: tight }), turn: 2 };
+  const there = { turn: 2, players: Array(4).fill({ kit: 1 }) };
+  const g = { ...play(1, { before: tight }), ...there };
   assert.deepEqual(hintsOf(g), ["indice-double"]);
   assert.deepEqual(hintsOf({ ...g, turn: 1 }), []);
   assert.deepEqual(hintsOf({ ...g, left: [2, 0, 1, 0] }), ["indice-double", "indice-but"]);
-  assert.deepEqual(hintsOf({ ...play(0.1, { before: [boule(2, 1, 0.9)] }), turn: 2, left: [2, 0, 1, 0] }), ["indice-garnir"]);
-  assert.deepEqual(hintsOf({ ...play(1, { before: [boule(2, 1, 0, 8.15)] }), turn: 2 }), ["indice-appui"]);
-  assert.deepEqual(hintsOf({ ...play(1, { before: [boule(2, 1, 0, 7.5)] }), turn: 2 }), ["indice-devant"]);
+  assert.deepEqual(hintsOf({ ...play(0.1, { before: [boule(2, 1, 0.9)] }), ...there, left: [2, 0, 1, 0] }), ["indice-garnir"]);
+  assert.deepEqual(hintsOf({ ...play(1, { before: [boule(2, 1, 0, 8.15)] }), ...there }), ["indice-appui"]);
+  assert.deepEqual(hintsOf({ ...play(1, { before: [boule(2, 1, 0, 7.5)] }), ...there }), ["indice-devant"]);
   assert.deepEqual(hintsOf({ ...g, defi: { n: 1, most: 4 } }), []);
   const hints = (players) => samples((s) => ({ ...g, players, ...s })).filter((id) => id.startsWith("indice-"));
   const zoe = { name: "Zoé", kit: 1, bot: false }, bot = { ...zoe, bot: true };

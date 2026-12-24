@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   lobby, start, begin, bot, remaining, jack, throwBall,
   automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam,
-  levels, levelOf, levelName, defaultAim, scoreShown
+  levels, levelOf, levelName, startAim, scoreShown
 } from "../lib/game.mjs";
 import { dist, gap, simulate, sweetSpot, shotWindow, contactOf, pointWindow, guideShare, landing, sweepOf, tuning, isShot } from "../lib/physics.mjs";
 
@@ -277,7 +277,7 @@ test("Chacun son geste : le vert et le guide suivent le rôle, le milieu est ent
     assert.ok(a > b && b > c, `${a} ${b} ${c}`);
 });
 
-test("Au point, le vert garde la boule à moins de 30 cm de la visée pour tous les rôles", () => {
+test("Au point, le vert garde la boule à moins de 35 cm de la visée pour tous les rôles", () => {
   for (const k of [0, 1, 2]) for (const style of [0, 1]) for (const stop of [6, 8, 10]) {
     const { z } = landing(k, style, { x: 0, z: stop });
     for (const line of pointWindow(k, style, z).line) for (const error of pointWindow(k, style, z).force) {
@@ -285,7 +285,7 @@ test("Au point, le vert garde la boule à moins de 30 cm de la visée pour tous 
         k, actor: 0, id: 1, before: [], origin: { x: 0, z: 1 },
         aim: { x: 0, z, style, line, error },
       }).end;
-      assert.ok(dist(ball, { x: 0, z: stop }) < 0.3);
+      assert.ok(dist(ball, { x: 0, z: stop }) < 0.35);
     }
   }
 });
@@ -321,7 +321,7 @@ const around = [-0.12, 0, 0.12].flatMap((x) => [7.85, 8, 8.2].map((z) => [x, z])
 
 test("Passage libre : mieux vaut pointer. Boules devant : mieux vaut porter", () => {
   const beside = adverse(1, 0.16, 8.16);
-  const wall = [beside, adverse(2, -0.2, 7.2), adverse(3, 0, 7.15), adverse(4, 0.2, 7.2)];
+  const wall = [beside, adverse(2, -0.15, 6.6), adverse(3, 0, 6.6), adverse(4, 0.15, 6.6)];
   for (const k of [0, 1, 2]) {
     assert.ok(taken(k, 0, [beside], around) > taken(k, 1, [beside], around));
     assert.ok(taken(k, 1, wall, around) > taken(k, 0, wall, around));
@@ -370,7 +370,7 @@ test("La ligne et la force du pointage sont deux gestes séparés, sans avantage
   }).end[0];
   for (const error of [-0.1, 0.1]) assert.ok(Math.abs(end(0, error).x) < 1e-9);
   const [left, right] = [end(-0.1, 0), end(0.1, 0)];
-  assert.ok(right.x > 0.2);
+  assert.ok(right.x > 0.12);
   assert.ok(Math.abs(left.x + right.x) < 1e-9 && Math.abs(left.z - right.z) < 1e-9);
 });
 
@@ -629,8 +629,8 @@ test("Le jeu sait comment le tir prend la boule visée", () => {
   assert.equal(contactOf({ x: 0, z: 8 }, 2, balls), null);
 });
 
-test("On vise l’endroit où la boule tombe : elle roule ensuite, loin en « Pointer », peu en « Portée »", () => {
-  for (const k of [0, 1, 2]) for (const [style, lo, hi] of [[0, 0.5, 0.65], [1, 0.88, 0.95]])
+test("On vise l’endroit où la boule tombe : elle roule ensuite, deux mètres environ en « Pointer », peu en « Portée »", () => {
+  for (const k of [0, 1, 2]) for (const [style, lo, hi] of [[0, 0.66, 0.8], [1, 0.88, 0.95]])
     for (const metres of [6.25, 8.25, 10.25]) {
       const spot = landing(k, style, { x: 0, z: metres });
       const { firstDrop, end } = simulate({
@@ -643,20 +643,64 @@ test("On vise l’endroit où la boule tombe : elle roule ensuite, loin en « Po
     }
 });
 
-test("Viser le cochonnet, ou garder la visée de départ, envoie la boule trop loin", () => {
-  for (const kit of [0, 1, 2]) for (const style of [0, 1]) for (const z of [6.3, 8, 10]) {
-    const g = match(1);
-    Object.assign(g, { phase: "play", balls: [{ ...target, z }], origin: { x: 0, z: 1.05 } });
-    for (const aim of [{ x: 0, z }, defaultAim(g, false, style)]) {
-      const len = dist(aim);
-      const { end } = simulate({
-        k: kit, actor: 0, id: 1, before: [], origin: g.origin,
-        aim: { ...aim, style, line: 0, error: sweetSpot(kit, style, len) },
-      });
-      // Out, or past the jack.
-      assert.ok(!end[0] || end[0].z > z + 0.05, `${kit} ${style} ${z} : ${end[0]?.z}`);
-    }
+test("Viser le cochonnet envoie la boule trop loin", () => {
+  for (const k of [0, 1, 2]) for (const style of [0, 1]) for (const z of [6.3, 8, 10]) {
+    const { end } = simulate({
+      k, actor: 0, id: 1, before: [], origin: { x: 0, z: 1.05 },
+      aim: { x: 0, z, style, line: 0, error: sweetSpot(k, style, z) },
+    });
+    // Out, or past the jack.
+    assert.ok(!end[0] || end[0].z > z + 0.05, `${k} ${style} ${z} : ${end[0]?.z}`);
   }
+});
+
+test("Rien n’est visé au départ, ni au point ni au tir, où que soient le but et les boules", () => {
+  const g = match(1);
+  g.phase = "play";
+  const seen = [[0.4, 6.5], [-1, 9.8]].flatMap(([x, z]) => [false, true].map((call) => {
+    Object.assign(g, { call, balls: [{ ...target, x, z }, { ...boule(1, 0), x, z: z + 0.2 }] });
+    const { style, ...spot } = startAim(g);
+    assert.equal(isShot(style), call);
+    assert.ok(spot.idle && dist(spot, jack(g)) > 3);
+    return spot;
+  }));
+  for (const spot of seen) assert.deepEqual(spot, seen[0]);
+});
+
+test("La portée est le geste dur, « Pointer » le geste tolérant, pour tous les rôles et à toute distance", () => {
+  const width = ([lo, hi]) => hi - lo;
+  for (const k of [0, 1, 2]) for (const z of [6.25, 8.25, 10.25]) {
+    const [roll, lob] = [0, 1].map((style) => pointWindow(k, style, landing(k, style, { x: 0, z }).z));
+    assert.ok(width(roll.force) > 2.5 * width(lob.force));
+    assert.ok(width(roll.line) > width(lob.line));
+  }
+});
+
+test("Le vert d’un tir suit la boule quand le repère est posé un peu avant ou un peu après", () => {
+  const [short, full, long] = [0.08, 0, -0.08].map((ahead) => shotWindow(1, 8, 2, 0, ahead));
+  assert.ok(short.force[0] > full.force[0] && long.force[1] < full.force[1]);
+  assert.ok(contactOf({ x: 0, z: 7.9 }, 1, [{ k: 1, x: 0, z: 8 }]).ahead > 0.09);
+  // Far too long: even a perfect gesture flies over the boule.
+  assert.equal(shotWindow(1, 8, 2, 0, -0.28).line[1], 0);
+});
+
+test("Même une main très sûre manque parfois un tir de loin, presque jamais de près", () => {
+  // The Milieu, off by 20 ms (standard deviation) on each gauge.
+  const share = (z) => {
+    const step = (2 * 20) / sweepOf(2);
+    let hits = 0;
+    for (const a of slices) for (const b of slices) {
+      const { end } = simulate({
+        k: 1, actor: 0, id: 9, before: [{ id: 0, k: 1, player: 1, x: 0, z }], origin: { x: 0, z: 1 },
+        aim: { x: 0, z, style: 2, line: a * step, error: b * step },
+      });
+      const hit = end.find((p) => p.id === 0);
+      if (!hit || dist(hit, { x: 0, z }) > 0.2) hits++;
+    }
+    return hits / slices.length ** 2;
+  };
+  assert.ok(share(6.25) > 0.97, `${share(6.25)}`);
+  assert.ok(share(9.25) < 0.75, `${share(9.25)}`);
 });
 
 test("La jauge la plus faible n’envoie jamais une boule en arrière", () => {
