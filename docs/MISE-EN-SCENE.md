@@ -38,11 +38,11 @@ La map « La finale » se regarde comme une finale filmée pour la télévision.
 | Tireur | Debout, buste penché | 0:29:30, 1:49:50 |
 | Attente | Près des boules, sur les côtés, bras croisés ou mains sur les hanches. Les équipes se concertent beaucoup | 0:19:50, 1:25:00 |
 
-## Deux maps
+## Les maps
 
-- « Le Vieux-Port » est la map par défaut. « La finale » se choisit avant la partie, sur le même écran comme en ligne. En ligne, celui qui crée le salon choisit pour tous.
-- Les règles, la visée et la jauge sont identiques partout. Chaque map a son propre [sol](GAMEPLAY.md#sol), et il se voit : terre usée, taches et gravette au Vieux-Port, sable clair, lissé et presque nu à la finale.
-- La liste est dans `lib/maps.mjs`. Le décor du Vieux-Port est dans `lib/port.js`, celui de la finale dans `lib/arena.js`. Une partie sans map enregistrée se joue au Vieux-Port.
+- « Le Vieux-Port » est la map par défaut. « Parc du Candou » et « La finale » se choisissent avant la partie, sur le même écran comme en ligne. En ligne, celui qui crée le salon choisit pour tous.
+- Les règles, la visée et la jauge sont identiques partout. Chaque map a son propre [sol](GAMEPLAY.md#sol), et il se voit : terre usée, taches et gravette au Vieux-Port, sable fin sous les taches de soleil au parc du Candou, sable clair, lissé et presque nu à la finale.
+- La liste est dans `lib/maps.mjs`. Le décor du Vieux-Port est dans `lib/port.js`, celui du parc du Candou dans `lib/candou.js`, celui de la finale dans `lib/arena.js`. Une partie sans map enregistrée se joue au Vieux-Port.
 
 ## Décor
 
@@ -51,7 +51,7 @@ La map « La finale » se regarde comme une finale filmée pour la télévision.
 - Le terrain est la seule zone très claire : les boules, les anneaux et la visée doivent s'y lire aussi bien que de jour.
 - Tribune de 5 rangs à droite, de 3 rangs à gauche, et de 5 rangs au fond : c'est celle qu'un téléphone montre pendant qu'on joue. Les places sont dans `seats` (`lib/arena.js`).
 - Le panneau à chiffres, visible des deux côtés, affiche le **vrai score**, aux couleurs des équipes, une fois les boules arrêtées.
-- Une serviette vert foncé OBTUS est posée sur la bordure de gauche des deux terrains (`towel`, `lib/gear.js`).
+- Une serviette vert foncé OBTUS est posée sur la bordure de gauche de chaque terrain (`towel`, `lib/gear.js`).
 - **Marques parodiques**, à la façon de GTA (décision de Julian, 23 décembre 2026) : on reprend une marque en changeant un détail pour qu'elle reste reconnaissable. Aujourd'hui : OBTUS, PASTAG TV, DÉCATHLONG, COCHONNOU, ORANGINETTE et RICARREAU. Le logo OBTUS est dessiné dans `lib/obtus.mjs`, le même que sur les boules, les autres dans `lib/brands.mjs` d'après des images envoyées par Julian le 24 décembre 2026. Ne reprends jamais un vrai nom ni un vrai logo sur les bâches.
   - **DÉCATHLONG** : le symbole avec une boule qui roule sur la pente, un accent et un G en plus.
   - **COCHONNOU** : le saucisson jaune, dont la ficelle finit sur un cochonnet. Le logo rond dit « Le bon point, depuis 13-0 ».
@@ -61,13 +61,26 @@ La map « La finale » se regarde comme une finale filmée pour la télévision.
 - En finale, les cinq marques tournent sur la bordure du terrain. **Elle reste sobre** (Julian, 24 décembre 2026 : « Attention à pas trop faire sapin de Noël ») : fond bleu uni, un logo tous les 1,72 m, un vide plus large que chaque logo, ni étoiles, ni slogan, ni panneau de couleur. Les logos complets sont sur les trois bâches blanches derrière le lanceur, que montre la caméra principale quand l'adversaire joue. Au fond restent MASSILIA, OBTUS et VIEUX-PORT.
 - Au Vieux-Port, RICARREAU est la seule marque ajoutée au décor : une plaque sur chaque pan blanc du parasol bleu, et un panneau posé par terre à droite, derrière la bordure (`lib/port.js`).
 
+### Le parc du Candou
+
+Le parc de Carmaux un jour de grand concours, l'après-midi, d'après des photos envoyées par Julian. Elles n'ont servi que de modèle et ne sont pas dans le dépôt : leurs droits sont inconnus.
+
+- **Les platanes géants sont la signature du lieu.** Pelouse, massifs de fleurs et public debout sur les côtés, barrières et banderoles aux deux bouts, une seule petite tribune.
+- **Deux côtés** : le mur d'arcades avec ses marches et l'immeuble blanc et orange d'un côté, le pavillon courbe à colonnes de l'autre. Le décor se retourne à chaque mène (`turns`, `lib/candou.js`). La mène s'ouvre sur un plan large (`parkView`, `lib/cameras.mjs`), pour le voir.
+- **Les marques sont inventées et locales** : COUP D'GRISOU, VERRES KASSÉ, CHAUFFAGE LE MINEUR, GARAGE DU TERRIL et BOULANGERIE LA GALERIE. Le concours s'appelle « Les Maîtres du Bouchon ». Les marques parodiques des autres maps n'y sont pas, sauf la serviette.
+- **Tout est modélisé dans Blender, et la lumière est calculée une fois pour toutes** : ombres, reflets de la pelouse sous les arbres, soleil entre les feuilles. Elle est peinte sur les images. Le téléphone ne fait que les afficher, sans aucune lumière à calculer sur le décor.
+- Les scripts sont dans `art/candou`, avec leur mode d'emploi. Les fichiers du jeu sont dans `public/candou`. Le téléphone les garde un an : quand ils changent, il faut changer `version` dans `lib/candou.js`.
+- Un téléphone reçoit des images plus petites qu'un ordinateur (2 048 points de côté au lieu de 3 072) et un tiers de bouquets de feuilles en moins : 4,6 Mo à télécharger une fois, contre 5,6 Mo.
+- Le feuillage bouge un peu avec le vent, sauf si l'appareil demande de réduire les animations. Il disparaît dans la vue du dessus, pour ne pas cacher le jeu.
+- Les fichiers se chargent dès que le parc est choisi. S'ils arrivent après le début de la partie, le plan large les attend, 5 s au plus (`timing.patience`).
+
 ## Public
 
 ![Les habitués et le reste du public en tribune, rendu de contrôle avec éclairage simplifié](tontons.jpg)
 
 ### Silhouettes et gestes
 
-Les deux terrains utilisent les mêmes personnages. Au Vieux-Port, douze habitués se partagent les bancs, les abords des parasols et le fond de piste. En finale, les tontons en sabots et en marinière se mêlent au reste du public. La distribution reste stable quand la caméra change ou qu’un joueur se reconnecte.
+Tous les terrains utilisent les mêmes personnages. Au Vieux-Port, douze habitués se partagent les bancs, les abords des parasols et le fond de piste. En finale, les tontons en sabots et en marinière se mêlent au reste du public. La distribution reste stable quand la caméra change ou qu’un joueur se reconnecte.
 
 - Les tailles, les carrures et les tenues varient. Deux voisins proches ont des visages différents. La majorité des spectateurs gardent les mains libres. Certains tiennent une bière, une bouteille d’eau ou un sandwich.
 - Au repos, ils respirent, se penchent, discutent, boivent ou mangent. Pendant le lancer, les regards suivent la boule et les bustes se penchent vers la piste. Un carreau déclenche des applaudissements, des bras levés et des verres levés. Un point suscite une réaction plus discrète. Un raté fait baisser la tête ou porter la main à la tempe.
@@ -85,11 +98,11 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Quand on
 
 | Moment | Plan |
 | --- | --- |
-| Début de mène | Plan large de l'arène, 1,5 s. Viser ou appuyer le termine tout de suite |
+| Début de mène | Plan large de l'arène, ou du parc du Candou, 1,5 s. Viser ou appuyer le termine tout de suite |
 | Juste après | [Rond de lancer](GAMEPLAY.md#rond-de-lancer) à nos pieds, 1,3 s. Au Vieux-Port, c'est le premier plan de la mène, puis la caméra remonte. Même règle pour le terminer |
 | Lancer du cochonnet | Vue reculée, le rond en bas et le terrain jusqu'à 12 m. Le décor situé au-delà des tribunes, derrière le lanceur, est effacé, sauf le sol. Les tribunes et leur public restent entiers |
 | On joue | À 2,3 m du sol derrière le rond, du rond au cochonnet, avec la loupe sur les boules. C'est la seule vue où l'on vise |
-| Un autre joue | [Vue du dessus](GAMEPLAY.md#quand-un-autre-joue), sur les deux maps, pendant son lancer aussi. Choix de Julian (24 décembre 2026), à la place du contrechamp |
+| Un autre joue | [Vue du dessus](GAMEPLAY.md#quand-un-autre-joue), sur toutes les maps, pendant son lancer aussi. Choix de Julian (24 décembre 2026), à la place du contrechamp |
 | Notre boule pointée | Vue du rond, puis gros plan sur le cochonnet : quand la boule arrive à 2,20 m de lui en « Pointer », juste avant qu'elle touche le sol en portée. Une boule restée plus loin garde la vue du rond |
 | Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact, qui se relève pour suivre la boule chassée |
 | Fin de mène | Vue plongeante sur les boules, au-dessus du bandeau |

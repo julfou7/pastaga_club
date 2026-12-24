@@ -25,6 +25,7 @@ import {
   CirclePlus,
   Share2,
   Sun,
+  TreeDeciduous,
   Play,
   LogOut,
   RotateCcw,
@@ -241,6 +242,10 @@ function LevelChoice({ level, change }) {
   );
 }
 function MapChoice({ map, change }) {
+  // Its scenery is heavier than the others: it comes while the player is still in the menu.
+  useEffect(() => {
+    if (map === "candou") import("../lib/candou.js").then(({ preload }) => preload()).catch(() => {});
+  }, [map]);
   return (
     <div className="options places" role="group" aria-label="Le terrain">
       {Object.entries(maps).map(([id, { name, note }]) => (
@@ -258,7 +263,7 @@ function MapChoice({ map, change }) {
           />
           {map === id && <Check className="place-check" />}
           <span>
-            {id === "port" ? <Sun /> : <Moon />}
+            {id === "port" ? <Sun /> : id === "candou" ? <TreeDeciduous /> : <Moon />}
             {name}
           </span>
         </button>

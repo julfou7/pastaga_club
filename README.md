@@ -80,8 +80,9 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/court.js](lib/court.js) | Scène Three.js et rendu de secours |
 | [lib/maps.mjs](lib/maps.mjs) | Maps au choix |
 | [lib/port.js](lib/port.js) | Décor du Vieux-Port |
+| [lib/candou.js](lib/candou.js) | Décor du parc du Candou, fait dans Blender : [art/candou](art/candou) |
 | [lib/arena.js](lib/arena.js) | Décor de la finale : tribunes, bâches, projecteurs ([spec](docs/MISE-EN-SCENE.md)) |
-| [lib/crowd.js](lib/crowd.js) | Public des deux terrains, gestes dans [lib/supporters.js](lib/supporters.js) et modèles dans [lib/wardrobe.js](lib/wardrobe.js) |
+| [lib/crowd.js](lib/crowd.js) | Public de tous les terrains, gestes dans [lib/supporters.js](lib/supporters.js) et modèles dans [lib/wardrobe.js](lib/wardrobe.js) |
 | [lib/cameras.mjs](lib/cameras.mjs) | Caméras de retransmission et ralenti du carreau |
 | [lib/service.mjs](lib/service.mjs) | Validation et enregistrement des actions en ligne |
 | [lib/salon.mjs](lib/salon.mjs) | Salon en ligne : prévient les joueurs quand le jeu change (Durable Object) |

@@ -82,11 +82,11 @@ Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-
 ### Rond de lancer
 
 - Sept ronds OBTUS (`lib/rings.mjs`), d'après les modèles du commerce : **pliants** à huit segments (tricolore, noir et jaune, rouge) et **rigides** (corail, jaune, rouge, vert). Tous font 50 cm à l'intérieur et 56,6 cm à l'extérieur : **le choix ne change rien aux lancers**. Tout le monde commence avec le corail ; les autres se débloquent avec les [niveaux](#niveaux-et-collection-de-boules).
-- Le rond se choisit dans [« Mon profil »](#mon-profil). Les ronds à débloquer y sont montrés avec leur niveau. L'appareil retient le dernier choisi. Sans choix, ou si le rond choisi n'est pas encore débloqué, on joue avec le corail, sur les deux terrains. Une partie où personne n'a de rond prend celui du terrain : corail au Vieux-Port, jaune à la finale.
+- Le rond se choisit dans [« Mon profil »](#mon-profil). Les ronds à débloquer y sont montrés avec leur niveau. L'appareil retient le dernier choisi. Sans choix, ou si le rond choisi n'est pas encore débloqué, on joue avec le corail, sur tous les terrains. Une partie où personne n'a de rond prend celui du terrain : corail au Vieux-Port, jaune à la finale.
 - **Sur le même écran**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision et au défi du jour.
 - **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet en premier, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
 - Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
-- Au début de chaque mène, la caméra montre le rond pendant 1,3 s, puis revient à la vue de jeu. Dans la finale, ce plan suit le plan large. Au tir de précision, il n'apparaît qu'avant le premier tir. Viser ou lancer le termine tout de suite. Celui qui attend ne voit pas ce plan : il a déjà la [vue du dessus](#quand-un-autre-joue).
+- Au début de chaque mène, la caméra montre le rond pendant 1,3 s, puis revient à la vue de jeu. Dans la finale et au parc du Candou, ce plan suit un plan large. Au tir de précision, il n'apparaît qu'avant le premier tir. Viser ou lancer le termine tout de suite. Celui qui attend ne voit pas ce plan : il a déjà la [vue du dessus](#quand-un-autre-joue).
 - **Pendant le lancer du cochonnet**, la caméra recule : on voit le rond en bas et le terrain jusqu'à 12 m. Une fois le cochonnet posé, le rond reste à l'image à chaque lancer : sa distance au cochonnet aide à juger la force.
 
 ## Tours
@@ -108,19 +108,19 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 
 - **Rien n'est tiré au sort pendant un lancer.** Le sol est tiré une fois, au début de la partie, et tout en découle. Le même geste au même endroit donne le même résultat.
 - Le sol reste le même toute la partie. Les équipes changent de côté à chaque mène, le sol ne bouge pas. La revanche en a un nouveau.
-- **Chaque terrain a son sol** (`ground` dans `lib/maps.mjs`) : vitesse de roule, pente de tout le terrain, sur le côté ou dans la longueur, ondulations, cailloux et gravier. **Le Vieux-Port est terroir, La finale est un beau terrain** (Julian, 24 décembre 2026). Le sol de référence sert au défi du jour.
+- **Chaque terrain a son sol** (`ground` dans `lib/maps.mjs`) : vitesse de roule, pente de tout le terrain, sur le côté ou dans la longueur, ondulations, cailloux et gravier. **Le Vieux-Port est terroir, La finale est un beau terrain** (Julian, 24 décembre 2026). Le parc du Candou est un sable fin, tassé : il roule encore plus vite, avec quelques ondulations. Le sol de référence sert au défi du jour.
 
-| | Le Vieux-Port | La finale | Référence |
-| --- | --- | --- | --- |
-| Description avant la partie | « Bosselé, plein de cailloux » | « Rapide, bien plat, peu de cailloux » | |
-| Vitesse | 100 | 115 | 100 |
-| Pente des ondulations, au plus | 6 % | 1,5 % | 4,5 % |
-| Cailloux | 220, de 1,4 à 4,2 cm, dont 8 sur 10 dans **7 zones abîmées** de 50 cm de rayon | 80, de 1,4 à 3,6 cm, partout | 140, de 1,4 à 3,6 cm, partout |
-| Gravier, pente ajoutée à un rebond, au plus | 3 % | 1 % | 2 % |
+| | Le Vieux-Port | Parc du Candou | La finale | Référence |
+| --- | --- | --- | --- | --- |
+| Description avant la partie | « Bosselé, plein de cailloux » | « Rapide, peu de cailloux » | « Rapide, bien plat, peu de cailloux » | |
+| Vitesse | 100 | **120** | 115 | 100 |
+| Pente des ondulations, au plus | 6 % | 3 % | 1,5 % | 4,5 % |
+| Cailloux | 220, de 1,4 à 4,2 cm, dont 8 sur 10 dans **7 zones abîmées** de 50 cm de rayon | 100, de 1,4 à 3,6 cm, partout | 80, de 1,4 à 3,6 cm, partout | 140, de 1,4 à 3,6 cm, partout |
+| Gravier, pente ajoutée à un rebond, au plus | 3 % | 1,5 % | 1 % | 2 % |
 
-- Aucun des deux ne penche d'un côté.
+- Aucun des trois ne penche d'un côté.
 - Vitesse 125 : une boule roule 25 % plus loin une fois au sol. **La jauge, le vert et la visée n'en tiennent pas compte** : au joueur de le sentir.
-- Un terrain qui penche s'inverse pour les équipes quand elles changent de côté.
+- Un terrain qui penche s'inverse pour les équipes quand elles changent de côté. Au parc du Candou, **le décor se retourne aussi** : les mènes impaires se jouent face aux arcades, les mènes paires face au pavillon. Le tir de précision reste face aux arcades.
 - Avant la partie, le jeu décrit le sol du terrain choisi en quelques mots, sans conseiller un coup.
 
 | Ce qui dévie | Ce qu'on en voit | Effet |
@@ -140,16 +140,16 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 
 Pour un geste **sans erreur** du Milieu, à 8 m (500 sols) : où la boule s'arrête par rapport au sol de référence, puis à combien de cet arrêt habituel elle finit, un lancer sur deux / neuf sur dix :
 
-| | Le Vieux-Port | La finale | Référence |
-| --- | --- | --- | --- |
-| **Pointer** : arrêt habituel | Au même endroit | **24 cm plus loin** | |
-| **Pointer** : écart, 0 ou 1 caillou sur le passage | 13 / 28 cm | 4 / 8 cm | 9 / 21 cm |
-| **Pointer** : écart, 2 ou 3 cailloux | 21 / 55 cm | | 16 / 34 cm |
-| **Pointer** : écart, 4 cailloux ou plus (un sol sur 8 au Vieux-Port, dans l'axe) | **39 / 78 cm** | | |
-| **Portée** : arrêt habituel | Au même endroit | 2 cm plus loin | |
-| **Portée** : écart, quels que soient les cailloux | 5 / 9 cm | 2 / 4 cm | 3 / 6 cm |
+| | Le Vieux-Port | Parc du Candou | La finale | Référence |
+| --- | --- | --- | --- | --- |
+| **Pointer** : arrêt habituel | Au même endroit | **32 cm plus loin** | **24 cm plus loin** | |
+| **Pointer** : écart, 0 ou 1 caillou sur le passage | 13 / 28 cm | 8 / 17 cm, quels que soient les cailloux | 4 / 8 cm | 9 / 21 cm |
+| **Pointer** : écart, 2 ou 3 cailloux | 21 / 55 cm | | | 16 / 34 cm |
+| **Pointer** : écart, 4 cailloux ou plus (un sol sur 8 au Vieux-Port, dans l'axe) | **39 / 78 cm** | | | |
+| **Portée** : arrêt habituel | Au même endroit | 2 cm plus loin | 2 cm plus loin | |
+| **Portée** : écart, quels que soient les cailloux | 5 / 9 cm | 2 / 5 cm | 2 / 4 cm | 3 / 6 cm |
 
-À La finale, il faut donc viser plus court. Au Vieux-Port, il faut **regarder où sont les cailloux** : passer à côté, ou porter par-dessus. Avant, ils ne comptaient presque pas : 12 cm sans caillou, 14 cm avec deux ou trois (Julian, 24 décembre 2026).
+À La finale, et plus encore au parc du Candou, il faut donc viser plus court. Au Vieux-Port, il faut **regarder où sont les cailloux** : passer à côté, ou porter par-dessus. Avant, ils ne comptaient presque pas : 12 cm sans caillou, 14 cm avec deux ou trois (Julian, 24 décembre 2026).
 
 « Pointer » roule 1,5 à 3 m : le sol agit donc plus qu'avec « Portée ». L'erreur du joueur pèse plus : en « Pointer », 21 à 32 cm d'écart médian au but à 35 ms.
 
@@ -191,7 +191,7 @@ Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène e
 
 ## Tir de précision
 
-Une épreuve à jouer seul, depuis l'accueil, d'après le [règlement FIPJP 2025](https://www.fipjp.org/images/pdf/2025/tir-de-precision2025.pdf). Elle se joue sans appel au serveur, sur les deux maps, avec les deux jauges habituelles, toujours au fer : une raspaille se pose bien avant le cercle, ce que le règlement compte 0. Le joueur tire toujours avec le rôle et les boules de **Tireur**, pour que tous les records se comparent.
+Une épreuve à jouer seul, depuis l'accueil, d'après le [règlement FIPJP 2025](https://www.fipjp.org/images/pdf/2025/tir-de-precision2025.pdf). Elle se joue sans appel au serveur, sur toutes les maps, avec les deux jauges habituelles, toujours au fer : une raspaille se pose bien avant le cercle, ce que le règlement compte 0. Le joueur tire toujours avec le rôle et les boules de **Tireur**, pour que tous les records se comparent.
 
 - **20 tirs** : 5 ateliers, chacun à 6, 7, 8 puis 9 m. 100 points au plus.
 - La cible est dans un **cercle de 1 m de diamètre**. Les distances vont du bord du rond de lancer au bord du cercle le plus proche.
@@ -511,10 +511,11 @@ L'autre façon de tirer, « à la raspe ». **Ça passe ou ça casse** (Julian, 
 | Erreur sur chaque jauge | Aucune | 20 ms | 35 ms | 50 ms | 70 ms |
 | --- | --- | --- | --- | --- | --- |
 | Raspaille, **Vieux-Port** | 30 % | 42 % | 36 % | 30 % | 22 % |
+| Raspaille, **Parc du Candou** | 56 % | 65 % | 55 % | 46 % | 35 % |
 | Raspaille, **La finale** | 61 % | 66 % | 56 % | 48 % | 38 % |
-| Au fer, les deux | 100 % | 81 % | 56 % | 36 % | 22 % |
+| Au fer, partout | 100 % | 81 % | 56 % | 36 % | 22 % |
 
-En tête-à-tête en 13, un joueur simulé qui tire toujours à la raspaille gagne contre le même qui tire toujours au fer : au Vieux-Port, 13 % des parties à 25 ms et 31 % à 35 ms ; à La finale, 36 % et 51 % (150 à 240 parties par case, donc à 8 points près, mesuré avant le regroupement des cailloux, #244). Elle reste un coup risqué partout. À La finale, une main moyenne peut la tenter sans y perdre.
+En tête-à-tête en 13, un joueur simulé qui tire toujours à la raspaille gagne contre le même qui tire toujours au fer : au Vieux-Port, 13 % des parties à 25 ms et 31 % à 35 ms ; au parc du Candou, 34 % et 49 % ; à La finale, 36 % et 51 % (150 à 240 parties par case, donc à 8 points près, mesuré avant le regroupement des cailloux au Vieux-Port, #244). Elle reste un coup risqué partout. À La finale, une main moyenne peut la tenter sans y perdre.
 
 Les mesures suivantes sont faites sur le **sol de référence**.
 
@@ -590,6 +591,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 | Portée (`…-portee`) | Une boule tombe de haut, ou un tir tombe à terre | Chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle |
 | Pointage (`…-pointage`) | Une boule se pose bas, rebondit ou retombe après un choc | Chutes légères de Paris, puis la boule qui frotte le sol |
 | But, boutons, point marqué, [message ou réaction](#chat-et-réactions) d'un autre joueur (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
+| Fond du parc du Candou (`cigales`), en attendant ses propres sons | Les mêmes cigales, deux fois plus basses : 0,16, 0,12 pendant un lancer, 0,24 entre deux mènes | Cigales aux Docks de Marseille |
 | Fond du Vieux-Port (`cigales`) | En boucle de 36 s, à 0,32 du volume de la prise, 0,24 pendant un lancer, 0,42 entre deux mènes. Il s'efface quand une boule touche ou que le commentateur parle | Cigales aux Docks de Marseille |
 
 **Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port, stabilisé dans la finale. Le gravier vient de pas sur des graviers, le stabilisé de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
@@ -609,7 +611,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 - Un choc lent est moins fort et plus sourd qu'un choc rapide.
 - **Un choc est sec et plein, il ne tinte pas** : 9/10 de son énergie passe dans les 15 premières millisecondes. Une version avec un tintement ajouté sonnait « casserole » (Julian, 23 décembre 2026). La vraie boule résonne vers 18 kHz, presque hors de portée de l'oreille.
 - N'ajoute pas de gravier fabriqué, il sonnait faux. Le frottement de la boule qui roule reste très discret.
-- **Image du carreau, sur les deux maps** : ralenti bref, éclair, anneau au sol et étincelles en moins d'une demi-seconde, légère secousse de la caméra, ambiance qui se tait et vibration du téléphone s'il le permet. Pas de secousse ni d'étincelles si les animations sont réduites.
+- **Image du carreau, sur toutes les maps** : ralenti bref, éclair, anneau au sol et étincelles en moins d'une demi-seconde, légère secousse de la caméra, ambiance qui se tait et vibration du téléphone s'il le permet. Pas de secousse ni d'étincelles si les animations sont réduites.
 - La foule et ses réactions sont décrites dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#son).
 - Une boule lancée tourne vers l'arrière jusqu'au sol, puis roule. Cet effet est seulement visuel.
 
@@ -630,7 +632,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 | Distance où il envisage le tir | 20 cm | 30 cm | 32 cm |
 | Il annonce « on tire », Tireur puis Milieu | 60 %, 30 % | 86 %, 54 % | 93 %, 65 % |
 | Il tire à la raspaille si le passage est libre, Pointeur, Milieu puis Tireur | 30, 20, 10 % | 15, 10, 5 % | Jamais |
-| Part de la vitesse et de la pente du terrain qu'il corrige au point (à La finale, la vitesse ; rien à corriger au Vieux-Port) | 40 % | 70 % | 90 % |
+| Part de la vitesse et de la pente du terrain qu'il corrige au point (à La finale et au parc du Candou, la vitesse ; rien à corriger au Vieux-Port) | 40 % | 70 % | 90 % |
 | Il confond Pointer et Portée, ou ne voit pas ce qui bloque une raspaille | 30 % | 15 % | 6 % |
 
 L'écart de jauge est une part de la demi-jauge. L'écart du point visé vaut à 8 m et suit l'[effet de la distance](#plus-cest-proche-plus-cest-simple) : un ordi aussi est plus précis de près.
@@ -762,7 +764,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - Les Cigales sont en **bleu**, Les Fadas en **orange**. Le score, le bandeau du tour, le bouton de lancer et l'anneau des boules au sol prennent la couleur de l'équipe. Le jaune, le crème et le blanc n'appartiennent à personne.
 - L'étiquette « Ton équipe » marque dans le score l'équipe du joueur. En ligne, c'est celle de sa place. Sur le même écran, c'est la seule équipe où joue une personne.
 - **En tête-à-tête, pas de nom d'équipe** : les prénoms le remplacent partout (score, bandeaux, annonces, astuces, résultat) et l'étiquette disparaît. Si les deux joueurs ont le même prénom, une étiquette « Toi » reste. Dans le salon, les places s'appellent « En bleu » et « En orange ». Le tir de précision et le défi du jour gardent leur propre affichage.
-- **Sur téléphone, tout est dans le tableau de score**, en haut à gauche, sur les deux terrains. Il n'y a ni bandeau du tour ni bandeau de qui a le point.
+- **Sur téléphone, tout est dans le tableau de score**, en haut à gauche, sur tous les terrains. Il n'y a ni bandeau du tour ni bandeau de qui a le point.
   - **Le tour** : une flèche jaune marque le côté qui joue, l'autre est assombri. En ligne, les secondes restantes sont à côté du nom, en rouge sous 11 s.
   - **Le point** : du côté qui l'a, un « **+n** » en pointillés, juste à droite du score, à l'opposé des boules restantes, dit ce que la mène rapporterait si elle s'arrêtait là. Il n'est pas encore gagné. Le toucher ouvre [les mesures](#voir-qui-a-le-point). Il se cache pendant un lancer et ne dit pas la distance.
   - **En équipe**, une deuxième ligne montre le prénom de celui qui joue, et pour l'autre équipe ceux de ses joueurs. Toucher ce prénom affiche l'ordre de jeu, les rôles et le poids des boules. En ligne, toucher le nom de l'équipe montre qui est connecté. L'étiquette est « Toi ».
@@ -781,7 +783,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 ### Quand un autre joue
 
-Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, chacun voit le jeu **du dessus**, le rond en bas comme quand on joue. C'est la même vue sur les deux maps, téléphone et ordinateur. Elle sert à lire le jeu avant son tour et à suivre le lancer. Les bords du terrain sont assombris et le public n'y est pas dessiné. Réglages : `planBox` et `planView` (`lib/cameras.mjs`).
+Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, chacun voit le jeu **du dessus**, le rond en bas comme quand on joue. C'est la même vue sur toutes les maps, téléphone et ordinateur. Elle sert à lire le jeu avant son tour et à suivre le lancer. Les bords du terrain sont assombris et le public n'y est pas dessiné. Réglages : `planBox` et `planView` (`lib/cameras.mjs`).
 
 - **Il se prépare** : le plan est serré sur le cochonnet et sur les boules à moins de 2,25 m de lui. Il montre au moins 1,15 m autour du cochonnet. Deux cercles marquent 50 cm et 1 m. À côté de chaque boule à moins de 2,50 m, son écart au cochonnet, le même qu'au mètre ; un chiffre qui cacherait une boule ne s'affiche pas. L'étiquette « Le point » porte l'écart de la boule la mieux placée.
 - **Il lance** : le plan s'ouvre jusqu'au rond, puis se resserre à mesure que la boule approche. Sa trace est en pointillé en l'air et pleine au sol, et ne dépasse jamais la boule. Les écarts changent en direct pendant que les boules roulent.
@@ -839,6 +841,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, chacun voit 
 | Sol : tirage, vitesse, pente, cailloux, description | `lib/ground.mjs`, valeurs de référence dans `tuning.ground` (`lib/physics.mjs`), différences d'un terrain dans `ground` (`lib/maps.mjs`) |
 | Trous des boules : seuil, taille et profondeur | `lib/holes.mjs`, dessin dans `holePaint` (`lib/court.js`) |
 | Décor du Vieux-Port, brise dans les arbres | `lib/port.js` |
+| Décor du parc du Candou | `lib/candou.js`, scripts Blender dans `art/candou` |
 | Aspect des boules | `metals`, `plastics` et `skin` dans `lib/boules.js`, logos dans `lib/obtus.mjs` |
 | Niveaux, expérience, séries de boules | `lib/collection.mjs`, écrans dans `app/Collection.jsx` |
 | Stats du joueur : calcul et lecture | `lib/stats.mjs`, écran dans `app/Profile.jsx` |
@@ -959,3 +962,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Dédé chambre chaque raspaille, touchée ou ratée, au lieu d'une sur deux (#238). |
 | 2026-12-24 | Dédé relève les mauvais choix flagrants après le lancer : pointer au lieu de tirer, tirer pour rien, rouler dans un passage bouché (#242). |
 | 2026-12-24 | La portée devient un pari : force dans le vert, l'effet rétro arrête la boule près de sa chute ; trop forte, elle rebondit et file. Les cailloux dévient vraiment une boule qui roule. Au Vieux-Port, ils se regroupent en zones à lire avant de choisir (#244). |
+| 2026-12-24 | Nouveau terrain : le parc du Candou, à Carmaux. Sol fin et rapide, peu de cailloux. Le décor se retourne avec les équipes : une mène face au pavillon, la suivante face aux arcades (#154). |

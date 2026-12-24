@@ -71,6 +71,7 @@ import {
 import { faults, headTo, placing, runAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt } from "../lib/gauge.mjs";
 import { follow } from "../lib/drag.mjs";
+import { mapOf } from "../lib/maps.mjs";
 import { cancelPendingLine, fx, quiet, scene, setPlace, speak } from "../lib/sound.mjs";
 import { stakes } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
@@ -768,10 +769,9 @@ export default function Board({
     toggleTips();
   }
   useEffect(() => {
-    if (!finale) return;
-    setPlace("finale");
+    setPlace(mapOf(g.map));
     return () => setPlace("port");
-  }, [finale]);
+  }, [g.map]);
   useEffect(() => {
     scene(charging || anim ? "throw" : between ? "pause" : "play");
   }, [charging, anim, between]);
@@ -1075,7 +1075,7 @@ export default function Board({
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
     <div
-      className={"board" + (finale ? " finale" : "") + (compact ? " compact" : "") + (compact && !duel ? " squad" : "")}
+      className={"board" + (finale ? " finale" : g.map === "candou" ? " candou" : "") + (compact ? " compact" : "") + (compact && !duel ? " squad" : "")}
       style={{ "--listed": listed, "--foot": foot + "px" }}
     >
       <div ref={back} className="vista"></div>
