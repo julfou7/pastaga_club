@@ -1258,6 +1258,7 @@ export default function Club() {
           react={react}
           say={say}
           leave={exitRoom}
+          stats={collection.stats}
           friends={friends}
           gain={<Gain gain={collection.gainOf(g)} open={() => open("collection")} />}
         />
