@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
 import { feelOf } from "../lib/ground.mjs";
 import { tuning } from "../lib/physics.mjs";
 import { maps } from "../lib/maps.mjs";
+import { checkShapes } from "./shapes.mjs";
 
 const folder = new URL("../public/candou/", import.meta.url),
   code = readFileSync(new URL("../lib/candou.js", import.meta.url), "utf8"),
@@ -20,23 +20,7 @@ test("Le parc du Candou a toutes ses images, et reste léger sur téléphone", (
 });
 
 test("Les formes du parc tiennent dans leur fichier et ne pointent que sur leurs propres points", () => {
-  const data = gunzipSync(readFileSync(new URL("parc.bin", folder))),
-    size = data.readUInt32LE(0),
-    head = JSON.parse(data.subarray(4, 4 + size)),
-    kinds = { uint8: Uint8Array, uint16: Uint16Array, uint32: Uint32Array };
-  assert.deepEqual(Object.keys(head).sort(), ["arcades", "built", "crown", "trunks"]);
-  for (const part of Object.values(head)) {
-    const list = ([at, n, kind]) => {
-      const start = 4 + size + at,
-        bytes = n * kinds[kind].BYTES_PER_ELEMENT;
-      assert.ok(at % 4 === 0 && start + bytes <= data.length);
-      return new kinds[kind](Uint8Array.from(data.subarray(start, start + bytes)).buffer);
-    };
-    const points = list(part.p).length / 3;
-    if (part.i) assert.ok(list(part.i).every((i) => i < points));
-    if (part.uv) assert.equal(list(part.uv).length, 2 * points);
-    if (part.own) assert.equal(list(part.own).length, 4 * points);
-  }
+  checkShapes(new URL("parc.bin", folder), ["arcades", "built", "crown", "trunks"]);
 });
 
 test("Le sol du parc est rapide, avec peu de cailloux", () => {

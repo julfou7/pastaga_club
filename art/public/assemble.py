@@ -127,7 +127,7 @@ def main(src, out, place=None):
     sheet.save(f"{out}/{label}.webp", quality=80, method=4)
     half = sheet.resize((sheet.width // 2, sheet.height // 2), Image.LANCZOS)
     half.save(f"{out}/{label}-2k.webp", quality=78, method=4)
-    shape.save(f"{out}/{label}-relief.webp" if place else f"{out}/relief.webp", quality=74, method=4)
+    shape.save(f"{out}/{label}-relief.webp", quality=74, method=4)
     print("points and poses", len(z) // 1024, "KB")
 
 
