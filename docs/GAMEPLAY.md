@@ -196,7 +196,8 @@ Au Vieux-Port comme en finale, **Dédé la Mesure**, un vieux râleur à la voix
   - une remarque sur le pointeur qui rate son tir ou le tireur qui pointe mal, une fois sur deux, hors tête-à-tête ;
   - une phrase au nom du Pastaga Gang, une fois sur neuf ;
   - une moquerie propre au joueur qui rate deux tirs de suite.
-- **Partie.** Le premier bouchon déclenche un mot d'accueil. Une mène sur deux peut attirer une moquerie sur l'équipe encore à zéro quand l'autre a 7 points (4 en partie courte), ou sur trois mènes gagnées d'affilée. À la fin, il relève une défaite contre une équipe d'ordis et une victoire après cinq points de retard ou plus. L'accueil peut dépendre de la partie : tête-à-tête, équipe d'ordis en face, ou des joueurs dans les deux camps. Une victoire contre une équipe d'ordis a aussi ses phrases.
+- **Partie.** Le premier bouchon déclenche un mot d'accueil. Une mène sur deux peut attirer une moquerie sur l'équipe encore à zéro quand l'autre a 7 points (4 en partie courte), ou sur trois mènes gagnées d'affilée. À la fin, il relève une défaite contre une équipe d'ordis et une victoire après cinq points de retard ou plus. L'accueil peut dépendre de la partie : tête-à-tête, équipe d'ordis en face en doublette ou en triplette, ou des joueurs dans les deux camps. Une victoire contre une équipe d'ordis a aussi ses phrases.
+- **À un contre un.** Aucune phrase ne dit « ils » ni ne nomme une équipe : elles sont listées dans `several`, et la marque est donnée sans nom. Au tir de précision et dans le défi du jour, celles de `opponent` se taisent aussi, puisque personne ne joue en face.
 - **Blagues et sérieux.** Les phrases sans blague sont listées dans `serious`. Dédé alterne : après une blague, une phrase sérieuse, et inversement, tant que la situation le permet.
 - **Tension.** Quand une équipe a au moins 10 points et que l'écart est de 3 au plus (5 points et 2 d'écart en partie courte), les vannes s'arrêtent et les phrases sérieuses passent devant. Après la marque, il peut le dire : « Là, plus personne rigole. » Quand l'écart atteint 6 points, il plaisante plus souvent.
 - **Mémoire et gags.** Dédé se souvient de la partie. Ces blagues se taisent dans une fin serrée :
@@ -528,3 +529,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-23 | Fond sonore de « La finale » : une vraie partie de pétanque à la place du marché (#25). |
 | 2026-12-23 | Nouveau commentateur, Dédé la Mesure, seul au micro : près de 850 répliques, tous les scores annoncés, vannes selon le joueur et son prénom, tension en fin de partie, gags à épisodes, indices, phrases propres à chaque mode (#98). |
 | 2026-12-24 | Cigales du Vieux-Port un peu moins fortes, au repos comme pendant un lancer (#130). |
+| 2026-12-24 | À un contre un, le commentateur ne dit plus « ils » et ne nomme plus d'équipe (#136). |
