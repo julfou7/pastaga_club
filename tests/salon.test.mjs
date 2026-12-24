@@ -67,6 +67,7 @@ async function table(t) {
       }
     }
   };
+  const react = (ws, id) => salon.webSocketMessage(ws, JSON.stringify({ react: id }));
   await call(ben, { action: "join", name: "Ben" });
   const a = await connect(ana), b = await connect(ben);
   const start = () => call(ana, { action: "start", fill: true, version: a.state.version });
@@ -85,7 +86,7 @@ async function table(t) {
     }
     assert.fail("Le tour attendu n’arrive jamais.");
   };
-  return { a, b, call, connect, wait, start, turnOf, aim, code, sockets, alarm: () => alarm, wakes: () => wakes };
+  return { a, b, call, react, connect, wait, start, turnOf, aim, code, sockets, alarm: () => alarm, wakes: () => wakes };
 }
 
 test("Un coup arrive aussitôt chez les autres, sans qu’ils demandent", async (t) => {
@@ -215,4 +216,42 @@ test("Un joueur retiré par le capitaine est prévenu et déconnecté", async (t
   assert.equal(b.got.at(-1).status, 403);
   assert.ok(!sockets.has(b));
   assert.equal(a.state.game.players[1], null);
+});
+
+test("Une réaction arrive chez les autres sans toucher à la partie", async (t) => {
+  const { a, b, start, react } = await table(t);
+  await start();
+  const { version } = a.state, seen = a.got.length;
+  await react(a, "chatte");
+  assert.deepEqual(b.got.at(-1), { react: "chatte", by: a.state.me });
+  assert.equal(a.got.length, seen);
+  await b.hello();
+  assert.equal(b.state.version, version);
+});
+
+test("Une réaction par joueur toutes les trois secondes, même après une reconnexion ou dans deux onglets", async (t) => {
+  const { a, b, connect, react, wait } = await table(t);
+  const twin = await connect(ana);
+  const got = () => b.got.filter((m) => m.react).map((m) => m.react);
+  await react(a, "rire");
+  await react(a, "pouce");
+  await a.hello();
+  await react(a, "pouce");
+  await react(twin, "pouce");
+  assert.deepEqual(got(), ["rire"]);
+  await react(b, "doigt");
+  assert.equal(a.got.at(-1).react, "doigt");
+  await wait(3);
+  await react(a, "sante");
+  assert.deepEqual(got(), ["rire", "sante"]);
+});
+
+test("Une réaction inconnue ou envoyée par un inconnu ne part pas", async (t) => {
+  const { a, b, connect, react } = await table(t);
+  const stranger = await connect("c".repeat(32));
+  const seen = [a.got.length, b.got.length];
+  await react(a, "toString");
+  await react(a, "<b>");
+  await react(stranger, "rire");
+  assert.deepEqual([a.got.length, b.got.length], seen);
 });

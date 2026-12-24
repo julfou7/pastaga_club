@@ -1198,3 +1198,109 @@
     display: none;
   }
 }
+/* Reactions: one round button above the others, whose choice opens towards the court. It stays
+   reachable over the result of a mène, but under the windows. */
+.reacting {
+  position: absolute;
+  z-index: 11;
+  right: max(2.5%, env(safe-area-inset-right));
+  top: calc(48% - 105px);
+}
+.reacting .round:disabled {
+  opacity: 0.55;
+}
+.reactions {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 10px);
+  translate: 0 -50%;
+  display: grid;
+  grid-template-columns: repeat(4, 52px);
+  gap: 4px;
+  padding: 6px;
+  background: var(--w);
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+.reactions button {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  height: 50px;
+  padding: 0;
+  color: var(--ink);
+  border-radius: 12px;
+}
+.reactions button:focus-visible {
+  background: #ffe9a8;
+}
+@media (hover: hover) {
+  .reactions button:hover {
+    background: #ffe9a8;
+  }
+}
+.reactions i,
+.reaction i {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-style: normal;
+  line-height: 1.15;
+}
+.reactions i {
+  font-size: 1.65rem;
+}
+.reactions small {
+  font: 900 0.68rem/1 var(--font);
+  white-space: nowrap;
+}
+.reactions button:has(small) i {
+  font-size: 1.3rem;
+}
+.attendance:has(.reacts) {
+  z-index: 11;
+}
+.attendance .self.reacts {
+  display: flex;
+}
+.reaction {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 400 0.95rem/1 var(--display);
+  white-space: nowrap;
+  animation: reaction 0.28s ease-out;
+}
+.reaction i {
+  font-size: 1.5rem;
+}
+@keyframes reaction {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reaction {
+    animation: none;
+  }
+}
+@media (max-width: 705px) {
+  .reacting {
+    right: 3%;
+    top: calc(47% - 98px);
+  }
+  /* The result fills the screen: reactions go above its title. */
+  .board:has(.resultveil) .attendance {
+    top: max(12px, env(safe-area-inset-top));
+  }
+}
+@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .reacting {
+    top: calc(44% - 93px);
+  }
+}
+@media (max-width: 705px), (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .reaction i {
+    font-size: 1.15rem;
+  }
+}
