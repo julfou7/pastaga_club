@@ -42,6 +42,17 @@ La base `pastaga-club` est créée à la première publication. Tant que les sec
 
 L’offre gratuite de Cloudflare accepte 100 000 requêtes par jour, et le jeu n’en envoie que lorsqu’il se passe quelque chose : environ 160 pour une partie de 24 minutes à quatre joueurs. Le quota se remet à zéro chaque jour à 0 h UTC. Pour le dépasser, passe le compte sur **Workers Paid**. Le déploiement reste le même.
 
+### Connexion Google, une seule fois
+
+Tant que `clientId` est vide dans [`lib/google.mjs`](lib/google.mjs), le jeu cache la connexion.
+
+1. Dans la [console Google Cloud](https://console.cloud.google.com/auth/overview), crée un projet `Pastaga Club`, puis configure **Google Auth Platform** : public **Externe**, page d’accueil `https://pastaga-club.julianfouillade.workers.dev`, règles de confidentialité à la même adresse suivie de `/confidentialite`. N’ajoute ni logo ni champ d’application (scope).
+2. Dans **Clients**, crée un client **Application Web**. URI de redirection autorisés, avec la barre finale : `https://pastaga-club.julianfouillade.workers.dev/` et `http://localhost:5173/`.
+3. Dans **Audience**, publie l’application. En mode test, seuls les comptes invités peuvent se connecter.
+4. Copie l’**ID client** (`….apps.googleusercontent.com`) dans `clientId`. Il est public. Le jeu ne se sert pas du code secret : ne le copie nulle part.
+
+Un nouveau domaine demande un nouvel URI de redirection.
+
 ## Points de vigilance
 
 - Conserve les unités physiques en mètres, secondes et kilogrammes dans le moteur. Les fiches de boules utilisent les grammes et millimètres.

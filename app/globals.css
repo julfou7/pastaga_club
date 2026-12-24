@@ -453,6 +453,43 @@ button:active:not(:disabled) {
 .addfriend .label {
   flex: 1;
 }
+.account {
+  display: grid;
+  gap: 8px;
+}
+.panel .account .note {
+  margin: 0 auto;
+}
+.googlebtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 2px solid #747775;
+  border-radius: 15px;
+  background: #fff;
+  color: #1f1f1f;
+  font-weight: 800;
+}
+.googlebtn:disabled {
+  opacity: 0.6;
+}
+.or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #37445b;
+  font-weight: 800;
+}
+.or::before,
+.or::after {
+  content: "";
+  flex: 1;
+  border-top: 2px solid #d5bb94;
+}
 .callfriend {
   width: 100%;
   margin-top: 8px;
@@ -795,6 +832,43 @@ input.code:not([type="checkbox"]) {
   text-align: center;
   color: #37445b;
   margin: 18px auto;
+}
+.privacy {
+  height: 100vh;
+  height: 100dvh;
+  overflow: auto;
+  padding: max(24px, env(safe-area-inset-top)) 18px 48px;
+  background: #fff3d4;
+  color: var(--ink);
+  font: 600 1rem/1.5 var(--font);
+}
+.privacy > div {
+  max-width: 68ch;
+  margin: 0 auto;
+}
+.privacy h1,
+.privacy h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.privacy h1 {
+  font-size: 2rem;
+  margin: 18px 0;
+}
+.privacy h2 {
+  font-size: 1.35rem;
+  margin: 28px 0 8px;
+}
+.privacy ul {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.privacy a {
+  color: inherit;
 }
 .note a {
   color: inherit;

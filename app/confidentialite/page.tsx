@@ -1,0 +1,64 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Confidentialité · Pastaga Club",
+  description: "Ce que le jeu garde sur toi, pourquoi, et comment l’effacer.",
+};
+export default function Privacy() {
+  return (
+    <main className="privacy">
+      <div>
+        <Link href="/">Retour au jeu</Link>
+        <h1>Confidentialité</h1>
+        <p>
+          Pastaga Club est un jeu entre amis, gratuit, sans publicité et sans mesure d’audience.
+          On y joue sans compte. Mis à jour le 24 décembre 2026.
+        </p>
+        <h2>Si tu connectes ton compte Google</h2>
+        <p>
+          Google nous donne un seul élément : un numéro qui désigne ton compte. Nous ne demandons
+          ni ton adresse e-mail, ni ton nom, ni ta photo, et nous n’avons accès à rien d’autre. Ce
+          numéro sert à te reconnaître sur tes appareils. Il n’est jamais montré aux autres
+          joueurs.
+        </p>
+        <h2>Ce que le jeu garde en ligne</h2>
+        <ul>
+          <li>Avec un pseudo : le pseudo, tes amis, tes invitations et ta dernière visite.</li>
+          <li>Avec un compte Google : son numéro et ton record de tir de précision.</li>
+          <li>
+            Si tu actives les notifications : l’adresse que ton navigateur nous donne pour les
+            recevoir.
+          </li>
+          <li>Pour chaque appareil connecté : l’empreinte d’un code secret qui te reconnaît.</li>
+          <li>Pour une partie en ligne : les prénoms des joueurs et le jeu, environ 8 heures.</li>
+        </ul>
+        <p>Tes amis voient ton pseudo et si tu reçois les notifications. Rien n’est vendu.</p>
+        <h2>Ce qui reste sur ton appareil</h2>
+        <p>
+          Ton prénom, tes réglages, tes records, le défi du jour et le code secret de ton pseudo
+          sont dans le stockage du navigateur. Le jeu ne pose pas de cookie publicitaire.
+        </p>
+        <h2>Qui traite ces données</h2>
+        <p>
+          Le jeu et sa base de données sont hébergés par Cloudflare. Google intervient quand tu
+          connectes ton compte. Les notifications passent, chiffrées, par le service de ton
+          navigateur (Google, Apple, Mozilla ou Microsoft).
+        </p>
+        <h2>Effacer tes données</h2>
+        <p>
+          Dans le jeu, ouvre <b>Amis</b>, puis touche <b>Supprimer mon compte</b> ou{" "}
+          <b>Supprimer mon pseudo</b>. Pseudo, amis, invitations, record et numéro de compte sont
+          effacés tout de suite. Un pseudo inutilisé depuis un an peut aussi être effacé quand un
+          autre joueur le demande.
+        </p>
+        <p>
+          Tu peux aussi retirer Pastaga Club depuis les{" "}
+          <a href="https://myaccount.google.com/connections">connexions de ton compte Google</a>.
+          Dans l’Union européenne, tu peux demander à consulter, corriger ou effacer tes données,
+          et saisir la <a href="https://www.cnil.fr">CNIL</a>.
+        </p>
+      </div>
+    </main>
+  );
+}

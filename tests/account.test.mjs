@@ -1,0 +1,192 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { serveFriends } from "../lib/friends.mjs";
+import { accountOf, answerOf, digest, isInsideApp, signInURL } from "../lib/google.mjs";
+import { encode } from "../lib/push.mjs";
+import { serve } from "../lib/service.mjs";
+import { database } from "./helpers.mjs";
+
+const id = "jeu.apps.googleusercontent.com", proof = "f".repeat(64);
+const phone = "a".repeat(64), computer = "b".repeat(64), tablet = "c".repeat(64), ben = "d".repeat(64);
+const rsa = { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" };
+const make = () =>
+  crypto.subtle.generateKey({ ...rsa, modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]) }, true, ["sign", "verify"]);
+const real = await make(), fake = await make();
+const jwk = { ...(await crypto.subtle.exportKey("jwk", real.publicKey)), kid: "k1" };
+const get = async () => Response.json({ keys: [jwk] });
+const text = (v) => encode(new TextEncoder().encode(JSON.stringify(v)));
+// A pass as Google writes it.
+async function pass(claims, { head, key = real } = {}) {
+  const now = Math.floor(Date.now() / 1000);
+  const body = text({ alg: "RS256", kid: "k1", ...head }) + "." + text({
+    iss: "https://accounts.google.com", aud: id, sub: "111", iat: now, exp: now + 3600, nonce: await digest(proof), ...claims,
+  });
+  return body + "." + encode(new Uint8Array(await crypto.subtle.sign(rsa, key.privateKey, new TextEncoder().encode(body))));
+}
+function club() {
+  const db = database(), rung = [];
+  const send = async (url) => { rung.push(url); return new Response(null, { status: 201 }); };
+  const call = async (token, action, op) => {
+    const req = new Request("http://localhost/api", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, action, ...op }),
+    });
+    const res = await serveFriends(req, db, { contact: "https://club.test", send, google: { id, get } });
+    return { status: res.status, ...(await res.json()) };
+  };
+  const google = async (token, op, claims) => call(token, "google", { credential: await pass(claims), proof, ...op });
+  const befriend = async (a, nameA, b, nameB) => {
+    await call(a, "add", { name: nameB });
+    await call(b, "accept", { name: nameA });
+  };
+  return { db, call, google, befriend, rung };
+}
+
+test("Seul un laissez-passer signé par Google, pour ce jeu et ce navigateur, est accepté", async () => {
+  const check = (credential, p = proof) => accountOf(credential, p, { id, get });
+  assert.equal(await check(await pass()), "111");
+  const past = Date.now() / 1000 - 7200;
+  for (const [why, credential] of [
+    ["autre signature", await pass({}, { key: fake })],
+    ["autre jeu", await pass({ aud: "autre" })],
+    ["autre émetteur", await pass({ iss: "https://exemple.fr" })],
+    ["périmé", await pass({ iat: past, exp: past + 3600 })],
+    ["autre navigateur", await pass({ nonce: await digest("x") })],
+    ["sans signature", await pass({}, { head: { alg: "none" } })],
+    ["clé inconnue", await pass({}, { head: { kid: "k2" } })],
+    ["sans compte", await pass({ sub: undefined })],
+    ["illisible", "a.b.c"],
+  ])
+    assert.equal(await check(credential), null, why);
+  const good = (await pass()).split(".");
+  assert.equal(await check([good[0], text({ sub: "222" }), good[2]].join(".")), null);
+  assert.equal(await check(await pass(), "autre preuve"), null);
+  assert.equal(await accountOf(await pass(), proof, { id: "", get }), null, "connexion pas configurée");
+});
+
+test("Le jeu ne demande à Google ni e-mail ni nom", async () => {
+  const url = new URL(await signInURL("https://club.test", proof, id));
+  assert.equal(url.origin, "https://accounts.google.com");
+  assert.equal(url.searchParams.get("scope"), "openid");
+  assert.equal(url.searchParams.get("redirect_uri"), "https://club.test/");
+  assert.ok(!url.href.includes(proof));
+  assert.deepEqual(answerOf("#id_token=abc&authuser=0"), { credential: "abc" });
+  assert.deepEqual(answerOf("#error=access_denied"), { error: "access_denied" });
+  assert.equal(answerOf(""), null);
+});
+
+test("Le navigateur d’une messagerie est reconnu, pas le jeu installé", () => {
+  const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)";
+  assert.equal(isInsideApp(iphone + " Mobile/15E148 Instagram 300", false), true);
+  assert.equal(isInsideApp(iphone + " Mobile/15E148", false), true);
+  assert.equal(isInsideApp(iphone + " Mobile/15E148", true), false);
+  assert.equal(isInsideApp(iphone + " Version/18.5 Mobile/15E148 Safari/604.1", false), false);
+  const android = "Mozilla/5.0 (Linux; Android 15; Pixel 9";
+  assert.equal(isInsideApp(android + "; wv) AppleWebKit/537.36 Chrome/140 Mobile Safari/537.36", false), true);
+  assert.equal(isInsideApp(android + ") AppleWebKit/537.36 Chrome/140 Mobile Safari/537.36", false), false);
+});
+
+test("Un pseudo d’appareil suit le compte, et se retrouve sur un autre appareil", async () => {
+  const { call, google, befriend } = club();
+  await call(phone, "create", { name: "Ana" });
+  await call(ben, "create", { name: "Ben" });
+  await befriend(phone, "Ana", ben, "Ben");
+  const linked = await google(phone, { tir: 42 });
+  assert.deepEqual([linked.name, linked.google, linked.tir], ["Ana", true, 42]);
+  const other = await google(computer, { tir: 10 });
+  assert.deepEqual([other.name, other.tir, other.friends.length], ["Ana", 42, 1]);
+  assert.equal((await call(phone, "list")).status, 200, "le premier appareil reste connecté");
+});
+
+test("Un nouveau compte choisit son pseudo, un pseudo pris est refusé", async () => {
+  const { call, google } = club();
+  await call(ben, "create", { name: "Ben" });
+  assert.equal((await google(phone)).ask, "name");
+  assert.equal((await google(phone, { name: "Ben" })).status, 409);
+  assert.equal((await google(phone, { name: "Ana" })).name, "Ana");
+  assert.equal((await google(computer)).name, "Ana");
+  assert.equal((await google(tablet, {}, { sub: "222" })).ask, "name", "autre compte, autre joueur");
+});
+
+test("Deux pseudos du même joueur se rejoignent, seulement avec son accord", async () => {
+  const { db, call, google, befriend } = club();
+  for (const [token, name] of [[phone, "Ana"], [computer, "Ana PC"], [ben, "Ben"], [tablet, "Zoé"]])
+    await call(token, "create", { name });
+  await google(phone, { tir: 20 });
+  await befriend(computer, "Ana PC", ben, "Ben");
+  await befriend(computer, "Ana PC", tablet, "Zoé");
+  await befriend(computer, "Ana PC", phone, "Ana");
+  await call(phone, "add", { name: "Ben" }); // still waiting on one side, accepted on the other
+  const asked = await google(computer);
+  assert.deepEqual([asked.ask, asked.name, asked.lost], ["merge", "Ana", "Ana PC"]);
+  assert.equal((await call(computer, "list")).name, "Ana PC", "rien ne change avant l’accord");
+  const done = await google(computer, { merge: true, tir: 55 });
+  assert.deepEqual([done.name, done.tir], ["Ana", 55]);
+  assert.deepEqual(done.friends.map((f) => f.name), ["Ben", "Zoé"]);
+  assert.deepEqual((await call(ben, "list")).friends.map((f) => f.name), ["Ana"]);
+  assert.equal((await call(phone, "list")).friends.length, 2);
+  const { n } = await db.prepare("SELECT COUNT(*) AS n FROM friends WHERE asker=asked OR 0=?").bind(1).first();
+  assert.equal(n, 0);
+  assert.equal((await call("e".repeat(64), "create", { name: "Ana PC" })).status, 200, "pseudo libéré");
+});
+
+test("Déconnecter un appareil laisse les autres, supprimer le compte les ferme tous", async () => {
+  const { db, call, google } = club();
+  await call(ben, "create", { name: "Ben" });
+  assert.equal((await call(ben, "leave")).status, 400, "sans compte, le pseudo serait perdu");
+  await google(phone, { name: "Ana" });
+  await google(computer);
+  assert.equal((await google(phone, {}, { sub: "222" })).status, 409, "un autre compte sur le même appareil");
+  assert.equal((await call(phone, "leave")).left, true);
+  assert.equal((await call(phone, "list")).status, 404);
+  assert.equal((await google(phone)).name, "Ana");
+  await call(computer, "delete");
+  assert.equal((await call(phone, "list")).status, 404);
+  const rows = await db.prepare("SELECT COUNT(*) AS n FROM devices WHERE player<>?").bind(1).first();
+  assert.equal(rows.n, 0);
+});
+
+test("Un compte garde ses dix derniers appareils", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: 1_800_000_000_000 });
+  const { call, google } = club();
+  await google(phone, { name: "Ana" });
+  for (let i = 0; i < 10; i++) {
+    t.mock.timers.tick(1000);
+    await google(String(i).repeat(64));
+  }
+  assert.equal((await call(phone, "list")).status, 404);
+  assert.equal((await call("0".repeat(64), "list")).status, 200);
+});
+
+test("Un record invraisemblable ou plus bas est ignoré", async () => {
+  const { call, google } = club();
+  await google(phone, { name: "Ana", tir: 30 });
+  for (const tir of [12, 101, 40.5, "90", null])
+    assert.equal((await call(phone, "record", { tir })).tir, 30, String(tir));
+  assert.equal((await call(phone, "record", { tir: 31 })).tir, 31);
+});
+
+test("Une invitation sonne sur tous les appareils du compte", async () => {
+  const { db, call, google, befriend, rung } = club();
+  await call(ben, "create", { name: "Ben" });
+  await google(phone, { name: "Ana" });
+  await google(computer);
+  await befriend(ben, "Ben", phone, "Ana");
+  for (const [token, name] of [[phone, "tel"], [computer, "pc"]]) {
+    const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+    const p256dh = encode(new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey)));
+    const subscription = { endpoint: "https://fcm.googleapis.com/fcm/send/" + name, keys: { p256dh, auth: encode(new Uint8Array(16)) } };
+    await call(token, "bell", { subscription });
+  }
+  const seat = "1".repeat(32);
+  const room = await serve(
+    new Request("http://localhost/api", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: seat, action: "create", size: 1, name: "Ben" }) }),
+    db,
+  );
+  const { code } = await room.json();
+  assert.match((await call(ben, "invite", { name: "Ana", code, seat })).notice, /envoyée/);
+  assert.equal(rung.length, 2);
+  await call(phone, "bell");
+  assert.equal((await call(computer, "list")).bell, true, "couper un appareil ne coupe pas l’autre");
+});

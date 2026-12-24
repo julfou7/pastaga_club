@@ -15,6 +15,13 @@
       "when": 1798100900318,
       "tag": "0001_daily_elektra",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798102555337,
+      "tag": "0002_rare_freak",
+      "breakpoints": true
     }
   ]
 }

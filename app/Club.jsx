@@ -480,6 +480,9 @@ function Instructions({ g, close }) {
         Au micro, Dédé la Mesure : voix de synthèse créée avec{" "}
         <a href="https://elevenlabs.io" target="_blank" rel="noreferrer">ElevenLabs</a>.
       </p>
+      <p className="note">
+        <a href="/confidentialite" target="_blank" rel="noreferrer">Confidentialité</a>
+      </p>
       <button className="btn gold" onClick={close}>
         Ça roule !
       </button>
@@ -578,7 +581,14 @@ export default function Club() {
     clearTimeout(noticeTimer.current);
     noticeTimer.current = setTimeout(() => noticeSet(""), 3600);
   };
-  const friends = useFriends({ pop, playing: !!live });
+  const best = useRef(0);
+  const friends = useFriends({
+    pop,
+    playing: !!live,
+    record: best,
+    back: () => setDialog("friends"),
+    found: keepRecord,
+  });
   const open = (d) => {
     setDialog(d);
     if (!d && !room) changeURL(null);
@@ -604,7 +614,8 @@ export default function Club() {
     setMap(mapOf(prefs("map", "port")));
     setGoal(goalOf(prefs("goal")));
     setLevel(levelOf(prefs("level")));
-    setRecord(Number(prefs("tir", 0)) || 0);
+    best.current = Number(prefs("tir", 0)) || 0;
+    setRecord(best.current);
     setDefi(prefs("defi", null));
     const invite = new URL(location.href).searchParams
       .get("salon")
@@ -722,6 +733,12 @@ export default function Club() {
     assignRoles(fresh);
     commit({ local: true, game: fresh, me: -1, version: 1 });
     setDialog(null);
+  }
+  // The record of precision shooting stays on this device, and follows the Google account.
+  function keepRecord(n) {
+    best.current = n;
+    setRecord(n);
+    save("tir", n);
   }
   function playTir() {
     const name = user.name.trim() || names[0];
@@ -847,10 +864,9 @@ export default function Club() {
           op,
           ["start", "again"].includes(op.action) ? g.host : g.turn,
         );
-        // The record of precision shooting stays on this device.
-        if (game.tir && game.phase === "won" && total(game) > record) {
-          setRecord(total(game));
-          save("tir", total(game));
+        if (game.tir && game.phase === "won" && total(game) > best.current) {
+          keepRecord(total(game));
+          friends.keepRecord(total(game));
         }
         if (game.defi) keepDefi(game);
         commit({

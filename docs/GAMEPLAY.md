@@ -165,7 +165,7 @@ Une épreuve à jouer seul, depuis l'accueil, d'après le [règlement FIPJP 2025
 - Une boule est sortie du cercle quand son point d'appui passe la ligne, comme pour les limites du terrain.
 - **Le vert** montre ce qui rapporte au moins 1 point sur cet atelier, en visant la cible. Entre deux boules, il est donc très étroit.
 - Les points et leur raison s'affichent après chaque tir, puis le tir suivant arrive seul au bout de 3,4 s, ou tout de suite avec le bouton ou la barre d'espace. Toucher le nom de l'atelier ouvre la feuille de marque.
-- Le **record** est gardé sur l'appareil. Une série quittée en route ne compte pas.
+- Le **record** est gardé sur l'appareil, et suit le joueur s'il a connecté son compte Google. Une série quittée en route ne compte pas.
 - La cible a un anneau jaune, la boule tirée un anneau bleu, les obstacles aucun.
 - Écarts avec le règlement : pas de limite de temps, et les boules obstacles sont celles du Tireur, sombres comme demandé mais de 75 mm au lieu de 74.
 - Les schémas officiels n'ont pas pu être ouverts. La place des obstacles vient du texte du règlement et de [Pétanque Academy](https://petanqueacademy.fr/en/precision-shooting/), qui donne aussi la règle de l'impact devant l'obstacle.
@@ -457,12 +457,16 @@ L'écart de jauge est une part de la demi-jauge.
 ### Amis et invitations
 
 - **Un pseudo, facultatif.** On joue toujours sans. Pour avoir des amis, on choisit un pseudo de 2 à 16 caractères, sans e-mail ni mot de passe. Les accents, les majuscules, les espaces et la ponctuation ne comptent pas : « Théo » et « T-H-E-O » sont le même pseudo, et il n'appartient qu'à un joueur.
-- **Lié à l'appareil.** Il est perdu si le joueur change d'appareil ou efface les données du navigateur. Un pseudo inutilisé depuis un an redevient libre. Le joueur peut supprimer le sien, avec sa liste d'amis.
+- **Le compte Google est le joueur.** La connexion est facultative et se trouve dans « Amis ». Le même pseudo, les mêmes amis et le même record de tir de précision se retrouvent alors sur tous les appareils connectés (10 au plus). Le jeu ne demande à Google ni e-mail, ni nom, ni photo.
+  - Un pseudo déjà choisi sur l'appareil rejoint le compte. Si le compte a déjà le sien, le jeu demande l'accord du joueur : le pseudo du compte reste, l'autre est supprimé et ses amis suivent.
+  - Le meilleur record gagne. Le défi du jour, les réglages et une partie en cours restent sur l'appareil.
+  - « Déconnecter » ne concerne que l'appareil. « Supprimer mon compte » efface tout, partout.
+- **Sans compte, le pseudo est lié à l'appareil.** Il est perdu si le joueur change d'appareil ou efface les données du navigateur. Un pseudo inutilisé depuis un an redevient libre. Le joueur peut supprimer le sien, avec sa liste d'amis.
 - **Amis d'un commun accord.** On ajoute un ami avec son pseudo ou son lien. Il accepte ou refuse, sans que le refus soit annoncé. Une demande ne déclenche aucune notification : un point jaune sur « Amis » la signale. 50 amis au plus.
-- **Inviter** : dans un salon où il reste une place, avant la partie, toucher un ami lui envoie une notification, au plus une par minute. Seul un joueur assis dans le salon peut inviter, et seulement un ami qui a accepté.
+- **Inviter** : dans un salon où il reste une place, avant la partie, toucher un ami lui envoie une notification sur tous ses appareils qui les acceptent, au plus une par minute. Seul un joueur assis dans le salon peut inviter, et seulement un ami qui a accepté.
 - **Répondre** : toucher la notification installe le joueur dans le salon, avec son pseudo et son dernier rôle. S'il joue déjà, le jeu demande avant de quitter sa partie.
 - L'invitation s'affiche aussi à l'accueil pendant 30 minutes, tant que la partie n'a pas commencé. Un ami sans notifications la voit donc en ouvrant le jeu.
-- **iPhone et iPad** : les notifications ne marchent que dans le jeu installé sur l'écran d'accueil (iOS 16.4 ou plus). Le jeu l'explique et ne propose le pseudo qu'une fois installé, car Safari et le jeu installé ne partagent pas leurs données.
+- **iPhone et iPad** : les notifications ne marchent que dans le jeu installé sur l'écran d'accueil (iOS 16.4 ou plus). Safari et le jeu installé ne partagent pas leurs données : hors du jeu installé, le jeu l'explique et propose seulement la connexion Google, pas de pseudo sans compte.
 
 ## Reconnaître son équipe
 
@@ -512,7 +516,7 @@ L'écart de jauge est une part de la demi-jauge.
 | Aspect des boules | `skin` dans `lib/court.js` |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
 | Temps de tour, salons | `lib/service.mjs` |
-| Pseudos, amis, durée d'une invitation | `lib/friends.mjs`, écran dans `app/Friends.jsx` |
+| Pseudos, comptes, amis, durée d'une invitation | `lib/friends.mjs`, connexion dans `lib/google.mjs`, écran dans `app/Friends.jsx` |
 | Aide affichée dans le jeu | `Instructions` dans `app/Club.jsx` |
 
 Tout changement de règle ou de physique s'accompagne d'un test dans `tests/`.
@@ -571,4 +575,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Cigales du Vieux-Port un peu moins fortes, au repos comme pendant un lancer (#130). |
 | 2026-12-24 | À un contre un, le commentateur ne dit plus « ils » et ne nomme plus d'équipe (#136). |
 | 2026-12-24 | Pseudo facultatif, liste d'amis et invitation par notification, qui installe l'ami dans le salon (#133). |
+| 2026-12-24 | Connexion Google facultative : le compte devient le joueur, avec son pseudo, ses amis et son record de tir sur tous ses appareils (#106). |
 | 2026-12-24 | Spec complétée d'après le jeu en ligne, sans changement de règle : tête-à-tête, commandes, visée proposée, mètre, salon et mène suivante (#138). |
