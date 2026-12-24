@@ -71,14 +71,14 @@ import {
 } from "../lib/physics.mjs";
 import { faults, headTo, placing, runAt, spotAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt } from "../lib/gauge.mjs";
-import { cancelPendingLine, fx, hush, quiet, setPlace, speak } from "../lib/sound.mjs";
+import { cancelPendingLine, fx, quiet, scene, setPlace, speak } from "../lib/sound.mjs";
 import { stakes } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import { calls } from "../lib/calls.mjs";
 import { levels as ranks } from "../lib/collection.mjs";
 import { tipFor, resultTip } from "../lib/tips.mjs";
-import { distances, tirWindow } from "../lib/tir.mjs";
+import { distances, shots, tirWindow } from "../lib/tir.mjs";
 import { isCut, Presence } from "./Presence";
 import { Bursts, Talk, TalkBar, useKnock } from "./Reactions";
 import { LiveStats } from "./LiveStats";
@@ -559,6 +559,8 @@ export default function Board({
   const name = flying ? g.players[g.last.actor].name : player.name;
   const actor = flying ? g.last.actor : turn;
   const stopped = !isLive(g) && !anim;
+  // Between two mènes, until the jack is thrown, or once it is all over. Alone, one shot follows another.
+  const between = tir ? stopped && tir.marks.length === shots : stopped || (!defi && !jack(g));
   // The state already knows how the throw ends: the score waits for the boules.
   const score = scoreShown(g, anim);
   // The player got on with the next throw: nothing about the last one stays in the way.
@@ -743,8 +745,9 @@ export default function Board({
     return () => setPlace("port");
   }, [finale]);
   useEffect(() => {
-    hush(!!charging || anim);
-  }, [charging, anim]);
+    scene(charging || anim ? "throw" : between ? "pause" : "play");
+  }, [charging, anim, between]);
+  useEffect(() => () => scene("play"), []);
   useEffect(() => {
     if (!stopped) return;
     if (g.phase === "won") fx("win");

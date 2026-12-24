@@ -547,7 +547,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 | Portée (`…-portee`) | Une boule tombe de haut, ou un tir tombe à terre | Chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle |
 | Pointage (`…-pointage`) | Une boule se pose bas, rebondit ou retombe après un choc | Chutes légères de Paris, puis la boule qui frotte le sol |
 | But, boutons, point marqué, [message ou réaction](#chat-et-réactions) d'un autre joueur (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
-| Fond du Vieux-Port (`cigales`) | En boucle de 36 s, à 0,25 du volume de la prise, 0,15 pendant un lancer. Il s'efface quand une boule touche ou que le commentateur parle | Cigales aux Docks de Marseille |
+| Fond du Vieux-Port (`cigales`) | En boucle de 36 s, à 0,32 du volume de la prise, 0,24 pendant un lancer, 0,42 entre deux mènes. Il s'efface quand une boule touche ou que le commentateur parle | Cigales aux Docks de Marseille |
 
 **Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port, stabilisé dans la finale. Le gravier vient de pas sur des graviers, le stabilisé de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
 
@@ -878,3 +878,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | « Annuler » ne sert plus que pendant la première jauge, pour changer de lancer. Une fois la ligne calée, la boule doit partir (#208). |
 | 2026-12-24 | En tête-à-tête, les prénoms remplacent les noms d'équipe. Sur téléphone, les annonces descendent à la place de « … prépare son coup », les outils forment une barre avec leur nom, et le champ du chat reste toujours en bas. Nouveau bouton de stats en direct (#203). |
 | 2026-12-24 | On vise de plus bas, comme depuis le rond : caméra à 2,3 m du sol au lieu de 4,2 m sur ordinateur et 5,4 m sur téléphone, tournée vers le cochonnet (#211). |
+| 2026-12-24 | Le fond ne se tait plus jamais tout à fait : une ambiance très légère tourne en continu, seule pendant qu'un joueur joue. L'ambiance complète revient entre deux mènes et quelques secondes après chaque boule (#25). |
