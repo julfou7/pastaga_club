@@ -271,7 +271,7 @@
 .loader {
   position: absolute;
   left: 50%;
-  bottom: max(4.4vh, env(safe-area-inset-bottom));
+  bottom: calc(max(4.4vh, env(safe-area-inset-bottom)) + var(--foot));
   transform: translateX(-50%);
 }
 .shoutzone {
@@ -819,20 +819,7 @@
     right: 3%;
     white-space: nowrap;
   }
-  /* Over the line of the turn. */
-  .shoutzone {
-    top: max(65px, calc(env(safe-area-inset-top) + 57px));
-  }
-  .shout {
-    flex-direction: column;
-    gap: 2px;
-    padding: 5px 14px 7px;
-    border-width: 2px;
-    border-radius: 18px;
-    font-size: 0.82rem;
-    line-height: 1.2;
-  }
-  /* Above the commands and beside the round buttons: the jack and the boules stay in sight. */
+  /* Above the commands and beside the tools: the jack and the boules stay in sight. */
   .tip {
     left: 3%;
     right: calc(3% + 52px);
@@ -840,14 +827,14 @@
     max-width: 440px;
     margin-inline: auto;
     top: auto;
-    bottom: calc(max(19px, env(safe-area-inset-bottom)) + 238px);
+    bottom: calc(max(19px, env(safe-area-inset-bottom)) + 238px + var(--foot));
     padding: 8px 6px 9px 11px;
     border-radius: 15px;
   }
   /* While the jack is thrown, the far end of the terrain stays in sight. */
   .tip.low {
     top: auto;
-    bottom: calc(env(safe-area-inset-bottom) + 138px);
+    bottom: calc(env(safe-area-inset-bottom) + 138px + var(--foot));
   }
   .tip b {
     font-size: 1rem;
@@ -856,21 +843,14 @@
     font-size: 0.84rem;
     line-height: 1.25;
   }
-  .shout b {
-    font-size: 1.4rem;
-  }
   .pluspt {
     font-size: 0.82rem;
     padding: 3px 7px;
   }
-  .board .side {
-    gap: 10px;
-    right: 3%;
-    top: 47%;
-  }
   .controls,
-  .watch {
-    bottom: max(19px, env(safe-area-inset-bottom));
+  .watch,
+  .watch.flight {
+    bottom: calc(max(19px, env(safe-area-inset-bottom)) + var(--foot));
     width: min(94%, 440px);
   }
   .board .console {
@@ -998,28 +978,6 @@
     font-size: 0.83rem;
     padding: 3px 5px 3px 9px;
   }
-  /* On the left of the score, over the turn and who holds the point. */
-  .shoutzone {
-    left: max(10px, env(safe-area-inset-left));
-    right: auto;
-    top: 10px;
-    width: calc(50% - 175px);
-    justify-items: start;
-  }
-  .shout {
-    flex-direction: column;
-    max-width: 100%;
-    gap: 2px;
-    padding: 5px 12px 7px;
-    border-width: 2px;
-    border-radius: 16px;
-    font-size: 0.8rem;
-    line-height: 1.2;
-  }
-  .shout b {
-    font-size: 1.25rem;
-    white-space: normal;
-  }
   /* The explanation must not push the main button further down. */
   .resultveil .tipline {
     order: 1;
@@ -1092,10 +1050,6 @@
   }
   .aimer .distance {
     font-size: 0.89rem;
-  }
-  .board .side {
-    gap: 8px;
-    top: 44%;
   }
   .board .round {
     height: 44px;
@@ -1252,15 +1206,14 @@
 }
 /* Chat, on a computer: the latest lines, the reactions and the field, always in sight in the bottom
    left corner. On a low screen, a beginner tip may cover the latest lines, never the rest. It stays
-   reachable over the result of a mène, but under the windows. Elsewhere, a round button above the
-   others opens it. */
+   reachable over the result of a mène, but under the windows. Elsewhere, only the field stays. */
 .talk {
   --edge: max(2.4%, env(safe-area-inset-left));
   position: absolute;
   z-index: 11;
   left: var(--edge);
   bottom: max(4.4vh, env(safe-area-inset-bottom));
-  display: none;
+  display: flex;
   flex-direction: column;
   gap: 6px;
   width: 212px;
@@ -1334,31 +1287,10 @@
   font-size: 0.86rem;
   font-weight: 800;
 }
-.reacting {
-  position: absolute;
-  z-index: 11;
-  right: max(2.5%, env(safe-area-inset-right));
-  top: calc(48% - 105px);
-}
-.reacting .round:disabled {
-  opacity: 0.55;
-}
 .reactions {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 4px;
-}
-.reacting .talk {
-  left: auto;
-  right: calc(100% + 10px);
-  bottom: auto;
-  top: 50%;
-  translate: 0 -50%;
-  display: flex;
-  width: 250px;
-}
-.reacting .talk ol {
-  max-height: 120px;
 }
 .reactions button {
   display: grid;
@@ -1499,12 +1431,6 @@
   }
 }
 @media (min-width: 1000px) and (min-height: 551px) {
-  .talk {
-    display: flex;
-  }
-  .reacting {
-    display: none;
-  }
   /* The gauges leave the corner to the reactions. */
   .board:has(.talk) .controls:not(.jack) {
     width: min(790px, calc(95.2% - 448px));
@@ -1553,22 +1479,6 @@
   }
 }
 @media (max-width: 705px) {
-  .reacting {
-    right: 3%;
-    top: calc(47% - 98px);
-  }
-  /* Under the banners rather than beside its button: a keyboard would cover it. */
-  .reacting .talk {
-    position: fixed;
-    left: 3%;
-    right: calc(3% + 54px);
-    top: max(113px, calc(env(safe-area-inset-top) + 105px));
-    width: auto;
-    translate: none;
-  }
-  .finale .reacting .talk {
-    top: max(157px, calc(env(safe-area-inset-top) + 145px));
-  }
   /* Under the banners and the players listed there, before the far end of the ground. */
   .bursts {
     left: 3%;
@@ -1588,9 +1498,6 @@
   }
 }
 @media (max-height: 550px) and (min-aspect-ratio: 1/1) {
-  .reacting {
-    top: calc(44% - 93px);
-  }
   /* Under a tip, on the left of the ground. */
   .bursts {
     left: max(9px, env(safe-area-inset-left));
@@ -1601,17 +1508,6 @@
     max-width: 215px;
     font-size: 0.88rem;
   }
-  /* The keyboard leaves little: the field comes first. */
-  .reacting .talk {
-    position: fixed;
-    right: calc(max(2.5%, env(safe-area-inset-right)) + 54px);
-    top: 8px;
-    width: 300px;
-    translate: none;
-  }
-  .reacting .talk form {
-    order: -1;
-  }
 }
 @media (max-width: 705px), (max-height: 550px) and (min-aspect-ratio: 1/1) {
   .burst i {
@@ -1621,5 +1517,296 @@
   .burst b,
   .burst small {
     font-size: 0.85rem;
+  }
+}
+
+/* The figures only the phone needs in the score of a one against one. */
+.duel .score .presence,
+.clock {
+  display: none;
+}
+.board .side .round span {
+  display: none;
+}
+/* Announcement in the place of the line under the ground, or of the labels over the commands. */
+.said {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 1px 10px;
+  color: var(--ink);
+  text-align: center;
+  text-wrap: balance;
+  font: 800 0.88rem/1.2 var(--font);
+  animation: said 0.22s ease-out;
+}
+.said b {
+  font: 400 1.3rem/1.1 var(--display);
+  white-space: nowrap;
+  color: var(--deep);
+}
+.watch:has(.said) {
+  background: var(--w);
+  box-shadow: 0 0 0 2px var(--ink), 0 3px 0 2px var(--ink);
+}
+.controls .said {
+  padding: 6px 16px 7px;
+  background: var(--w);
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+}
+@keyframes said {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .said {
+    animation: none;
+  }
+}
+/* On a phone the tools are one bar, each with its name. */
+@media (max-width: 705px), (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .board .side {
+    top: 47%;
+    right: max(3%, env(safe-area-inset-right));
+    gap: 0;
+    overflow: hidden;
+    background: var(--hud);
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+  }
+  .board .side .round {
+    flex-direction: column;
+    gap: 2px;
+    width: 52px;
+    height: 46px;
+    color: var(--w);
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .board .side .round span {
+    display: block;
+    font: 850 0.75rem/1 var(--font);
+  }
+  .board .side .round[aria-pressed="true"] {
+    color: var(--ink);
+    background: var(--w);
+  }
+  .board .side .round:active {
+    background: #ffffff2b;
+    transform: none;
+  }
+  /* One against one: no team, so the score says whose turn it is and the other banners go. */
+  .duel .turnbar {
+    display: none;
+  }
+  .duel .score .presence {
+    display: inline-flex;
+    padding: 0;
+    color: white;
+    background: none;
+  }
+  .duel .score .presence span {
+    display: none;
+  }
+  .duel .score .presence.away i {
+    display: block;
+    border-color: var(--ink);
+    background: #c9c4b8;
+  }
+  .clock {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    color: var(--ink);
+    background: var(--w);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    font: 900 0.8rem/1 var(--font);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .clock.low {
+    color: white;
+    background: #a3182b;
+  }
+  .duel .scoreteam > div {
+    display: grid;
+    grid-template-columns: minmax(0, auto) auto;
+    align-items: center;
+    justify-content: center;
+    column-gap: 5px;
+    min-width: 0;
+  }
+  .duel .scoreteam b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .duel .scoreteam .pips {
+    grid-column: 1 / -1;
+  }
+  .duel:not(.finale) .clock {
+    position: absolute;
+    top: calc(100% - 3px);
+    left: 25%;
+    transform: translateX(-50%);
+  }
+  .duel:not(.finale) .t1 .clock {
+    left: 75%;
+  }
+  /* The banner opens the same list. */
+  .board.duel:has(.leading) .side .measure-tool {
+    display: none;
+  }
+  .duel .leading > span:nth-child(2) {
+    display: flex;
+    min-width: 0;
+    white-space: pre;
+  }
+  .duel .leading .holder {
+    display: block;
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .leading .chip,
+  .pluspt {
+    flex: none;
+  }
+  .board.duel .attendance {
+    margin-top: 10px;
+  }
+  .board.duel .bursts {
+    translate: 0 8px;
+  }
+  .duel .leading .holder i {
+    display: none;
+  }
+}
+/* One against one on an upright phone: who holds the point and the tools share a line. */
+@media (max-width: 705px) {
+  .board.duel .side {
+    flex-direction: row;
+    top: max(76px, calc(env(safe-area-inset-top) + 68px));
+    transform: none;
+  }
+  .board.duel .leading {
+    left: 3%;
+    right: auto;
+    top: max(82px, calc(env(safe-area-inset-top) + 74px));
+    max-width: calc(94% - 164px);
+  }
+}
+/* The field of the chat, always ready. The rest opens over it. */
+.talkbar .talk {
+  --edge: 3%;
+  z-index: 12;
+  right: var(--edge);
+  bottom: calc(max(10px, env(safe-area-inset-bottom)) + var(--lift, 0px));
+  width: auto;
+  max-width: 440px;
+  margin-inline: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.talkbar:not(.open) .talk > :not(form) {
+  display: none;
+}
+.talkbar.open .talk {
+  padding: 6px;
+  background: var(--w);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow);
+}
+.talkbar .talk ol {
+  max-height: 120px;
+}
+.talkbar form {
+  gap: 0;
+  height: 46px;
+  background: var(--w);
+  border: 2px solid var(--ink);
+  border-radius: 23px;
+}
+.talkbar .talk input:not([type="checkbox"]) {
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  outline: none;
+}
+.talkbar .talk form button {
+  flex: none;
+  width: 46px;
+  height: 100%;
+  background: none;
+  border: 0;
+}
+.talkbar .talk form button[type="submit"]:enabled {
+  background: var(--sun);
+  border-radius: 21px;
+}
+.talkbar form:focus-within {
+  box-shadow: 0 0 0 2px var(--sun);
+}
+.talkbar .more {
+  position: relative;
+}
+.talkbar .more.news::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sun);
+}
+.talkshade {
+  position: absolute;
+  z-index: 11;
+  inset: 0;
+  touch-action: none;
+}
+.board .resultveil {
+  padding-bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--foot));
+}
+/* Sideways, the bottom is for the commands: the field goes to the top, where no keyboard covers it. */
+@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .talkbar .talk {
+    left: auto;
+    right: calc(max(2.4%, env(safe-area-inset-right)) + 54px);
+    top: 13px;
+    bottom: auto;
+    width: clamp(120px, calc(50% - 240px), 230px);
+  }
+  .talkbar:not(.open) .talk button[type="submit"] {
+    display: none;
+  }
+  .talkbar.open .talk {
+    top: 6px;
+    width: 300px;
+  }
+  .talkbar .talk form {
+    order: -1;
+  }
+  .board.duel .leading {
+    top: 14px;
+  }
+  .board.duel .tip {
+    top: 56px;
   }
 }

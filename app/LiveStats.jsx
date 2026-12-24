@@ -1,0 +1,62 @@
+import { Ruler, X } from "lucide-react";
+import { fmtGap, ranking, sideName } from "../lib/game.mjs";
+import { liveOf } from "../lib/stats.mjs";
+
+const share = (n, of) => (of ? `${n}/${of}` : "–");
+// Figures of the game in progress, side against side. The best one of each line stands out.
+export function LiveStats({ g, score, close, measure }) {
+  const sides = [liveOf(g, 0), liveOf(g, 1)];
+  // Name of the line, what to show, and what makes it better.
+  const lines = [
+    ["Boules jouées", (s) => s.boules],
+    ["Écart moyen au point", (s) => (s.gap == null ? "–" : fmtGap(s.gap)), (s) => (s.gap == null ? null : -s.gap)],
+    ["Tirs réussis", (s) => share(s.hits, s.shots), (s) => (s.shots ? s.hits / s.shots : null)],
+    ["Carreaux", (s) => s.carreaux, (s) => s.carreaux],
+    ["Biberons", (s) => s.biberons, (s) => s.biberons],
+    ["Meilleure mène", (s) => (s.best ? "+" + s.best : "–"), (s) => s.best],
+  ];
+  return (
+    <div className="veil" onMouseDown={(e) => e.target === e.currentTarget && close()}>
+      <div role="dialog" aria-label="Stats de la partie" className="panel small livestats">
+        <button className="round close" aria-label="Fermer" onClick={close}>
+          <X />
+        </button>
+        <h2>Stats en direct</h2>
+        <table>
+          <thead>
+            <tr>
+              <td />
+              {[0, 1].map((t) => (
+                <th key={t} scope="col" className={"t" + t}>
+                  <span>{sideName(g, t)}</span>
+                  <strong>{score[t]}</strong>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {lines.map(([name, show, worth]) => {
+              const [a, b] = sides.map((s) => worth?.(s) ?? null),
+                best = a == null || b == null || a === b ? -1 : a > b ? 0 : 1;
+              return (
+                <tr key={name}>
+                  <th scope="row">{name}</th>
+                  {sides.map((s, t) => (
+                    <td key={t} className={"t" + t + (best === t ? " best" : "")}>
+                      <span>{show(s)}</span>
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {!!ranking(g).length && (
+          <button className="btn compact" onClick={measure}>
+            <Ruler /> Mesurer les boules
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -176,6 +176,18 @@ test("Quand on vise, on voit tout le rond et le cochonnet, au-dessus des boutons
       }
 });
 
+test("Avec le champ du chat en bas, on voit encore tout le rond et le cochonnet au-dessus des boutons", () => {
+  for (const [w, h] of [[390, 844], [360, 640], [411, 891]])
+    for (const x of [-3, 0, 3])
+      for (const z of [6, 8, 10]) {
+        const cam = playView({ x, z }, true, h, 58);
+        for (const p of [{ x, z }, { x: outer, z: 0 }, { x: -outer, z: 0 }, { x: 0, z: -outer }]) {
+          const at = seen(cam, p, w / h);
+          assert.ok(inside(at) && at.y < 0.6 && (0.5 - at.y / 2) * h < h - 236 - 58, JSON.stringify([w, h, x, z, p, at]));
+        }
+      }
+});
+
 test("La loupe montre toutes les boules qui comptent autour du cochonnet", () => {
   const jack = { x: 0.4, z: 8 },
     around = (d) => Array.from({ length: 12 }, (_, i) => ({ x: 0.4 + d * Math.sin(i / 1.9), z: 8 + d * Math.cos(i / 1.9) }));

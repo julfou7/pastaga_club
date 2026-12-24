@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { MessageCircle, SendHorizontal } from "lucide-react";
+import { ChevronDown, SendHorizontal, SmilePlus } from "lucide-react";
 import { cleanLine, isReaction, kept, lineMax, linePause, pause, reactions, readFor, shownFor } from "../lib/reactions.mjs";
 import { fx } from "../lib/sound.mjs";
 
@@ -10,7 +10,7 @@ export function useReactions() {
     [log, setLog] = useState([]),
     [resting, setResting] = useState(false),
     [waiting, setWaiting] = useState(false),
-    // Last line seen in the chat of a phone, which is folded.
+    // Last line seen in the chat of a phone, where the lines are folded.
     [read, setRead] = useState(0);
   const timers = useRef({}),
     count = useRef(0);
@@ -89,8 +89,8 @@ export function Bursts({ players, shown }) {
   );
 }
 // The latest lines, the reactions and the field to write. On a computer, always in sight on the
-// left. `sent` is called once something has left.
-export function Talk({ players, chat, busy, react, say, sent }) {
+// left. `sent` is called once something has left, `more` is a button before the field.
+export function Talk({ players, chat, busy, react, say, sent, locked, more, hint = "Écris ici…" }) {
   const { log, resting, waiting } = chat,
     [text, setText] = useState(""),
     lines = useRef(),
@@ -146,10 +146,12 @@ export function Talk({ players, chat, busy, react, say, sent }) {
           sent?.();
         }}
       >
+        {more}
         <input
           name="line"
+          disabled={locked}
           aria-label="Ton message"
-          placeholder="Écris ici…"
+          placeholder={hint}
           value={text}
           maxLength={lineMax}
           autoComplete="off"
@@ -163,43 +165,84 @@ export function Talk({ players, chat, busy, react, say, sent }) {
     </section>
   );
 }
-// Elsewhere, the chat is folded in a round button, with a dot when something was said meanwhile.
-export function TalkButton({ me, chat, busy, ...rest }) {
+// Elsewhere, only the field stays in sight, always ready: at the very bottom of the screen, or at
+// the top of a phone held sideways. The latest lines and the reactions open around it.
+export function TalkBar({ me, chat, busy, ...rest }) {
   const [open, setOpen] = useState(false),
     box = useRef(),
     last = chat.log.at(-1)?.key ?? 0,
-    unread = chat.log.some(({ key, seat }) => key > chat.read && seat !== me);
+    unread = chat.log.some(({ key, seat }) => key > chat.read && seat !== me),
+    shown = open && !busy;
+  function close() {
+    setOpen(false);
+    if (box.current?.contains(document.activeElement)) document.activeElement.blur();
+  }
+  // Starting a gesture closes the chat for good.
+  if (busy && open) setOpen(false);
   useEffect(() => {
-    if (open) chat.setRead(last);
-  }, [open, last]);
+    if (shown) chat.setRead(last);
+  }, [shown, last]);
   useEffect(() => {
-    if (!open) return;
-    const outside = (e) => !box.current?.contains(e.target) && setOpen(false);
+    if (!shown) return;
     // Before the board, where Escape opens the menu.
     const key = (e) => {
       if (e.key !== "Escape") return;
       e.stopPropagation();
-      setOpen(false);
+      close();
     };
-    document.addEventListener("pointerdown", outside);
+    // The keyboard of a phone covers the bottom of the page: the field goes above it.
+    const view = window.visualViewport,
+      lift = () =>
+        box.current?.style.setProperty(
+          "--lift",
+          Math.max(0, Math.round(innerHeight - view.height * view.scale - view.offsetTop)) + "px",
+        );
+    lift();
     document.addEventListener("keydown", key, true);
+    view.addEventListener("resize", lift);
+    view.addEventListener("scroll", lift);
     return () => {
-      document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", key, true);
+      view.removeEventListener("resize", lift);
+      view.removeEventListener("scroll", lift);
+      box.current?.style.removeProperty("--lift");
+      // An iPhone leaves the page where the keyboard pushed it.
+      scrollTo(0, 0);
     };
-  }, [open]);
+  }, [shown]);
   return (
-    <div className="reacting" ref={box}>
-      <button
-        className={"round" + (unread && !open ? " news" : "")}
-        aria-label={"Chat" + (unread ? ", nouveau message" : "")}
-        aria-expanded={open}
-        disabled={busy}
-        onClick={() => setOpen(!open)}
-      >
-        <MessageCircle />
-      </button>
-      {open && <Talk {...rest} chat={chat} busy={busy} sent={() => setOpen(false)} />}
-    </div>
+    <>
+      {/* A tap elsewhere only closes the chat: it must not move the aim. */}
+      {shown && (
+        <div
+          className="talkshade"
+          onPointerDown={(e) => {
+            e.preventDefault();
+            close();
+          }}
+        />
+      )}
+      <div className={"talkbar" + (shown ? " open" : "")} ref={box} onFocus={(e) => e.target.name === "line" && setOpen(true)}>
+        <Talk
+          {...rest}
+          chat={chat}
+          busy={busy}
+          locked={busy}
+          sent={close}
+          more={
+            <button
+              type="button"
+              className={"more" + (unread && !shown ? " news" : "")}
+              aria-label={"Réactions et messages" + (unread ? ", nouveau message" : "")}
+              aria-expanded={shown}
+              disabled={busy}
+              onClick={() => (shown ? close() : setOpen(true))}
+            >
+              {shown ? <ChevronDown size={22} /> : <SmilePlus size={22} />}
+            </button>
+          }
+        />
+      </div>
+    </>
   );
 }
