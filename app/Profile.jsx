@@ -21,7 +21,7 @@ export const Tiles = ({ list, four }) => (
   </dl>
 );
 // `none`: what to say before the first finished game.
-export function Stats({ stats, title = "Mes stats", none = "Elles commencent à ta prochaine partie finie." }) {
+export function Stats({ stats, title = "Mes stats", none = "Elles commencent à ta prochaine partie en ligne finie." }) {
   const lost = stats.games - stats.wins;
   const { games, wins, shots, hits, points, gap, carreaux, biberons, given, taken, form, since } = stats;
   return (
@@ -57,7 +57,7 @@ export function Stats({ stats, title = "Mes stats", none = "Elles commencent à 
             ))}
           </div>
           <p className="note">
-            Fannys : {given} donnée{given > 1 ? "s" : ""}, {taken} reçue{taken > 1 ? "s" : ""}. Compté depuis le{" "}
+            Fannys : {given} donnée{given > 1 ? "s" : ""}, {taken} reçue{taken > 1 ? "s" : ""}. Parties en ligne seulement, depuis le{" "}
             {day(since)}.
           </p>
         </>

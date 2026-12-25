@@ -1,4 +1,5 @@
 import { Bot } from "lucide-react";
+import { statsOf } from "../lib/stats.mjs";
 // The first names of the computers look like nicknames: this follows them wherever they are written.
 // `short`: only the robot, where the word has no room.
 export const BotTag = ({ short }) => (
@@ -23,6 +24,7 @@ export const Named = ({ p, short }) => (
 // before the figures were shared.
 export function Balance({ stats }) {
   if (!stats) return null;
+  stats = statsOf(stats); // a room opened before a reset still has the old ones
   const lost = stats.games - stats.wins;
   return (
     <span className="balance" role="img" aria-label={`${stats.wins} victoire${stats.wins > 1 ? "s" : ""}, ${lost} défaite${lost > 1 ? "s" : ""}`}>
