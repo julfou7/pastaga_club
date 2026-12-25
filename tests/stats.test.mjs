@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { automatic, autoplay, begin, lobby, start, throwBall } from "../lib/game.mjs";
 import { startDefi } from "../lib/defi.mjs";
-import { liveOf, liveOfPlayer, isAhead, statsOf, tally, withGame } from "../lib/stats.mjs";
+import { liveOf, liveOfPlayer, isAhead, isQuit, statsOf, tally, withGame, withQuit } from "../lib/stats.mjs";
 
 const played = (play = (g) => throwBall(g, automatic(g))) => {
   const g = lobby(1, "port", 7);
@@ -93,4 +93,28 @@ test("Les stats apportées dans un salon comptent la partie finie", () => {
   assert.equal(g.players[0].stats.games, 5);
   assert.equal(g.players[0].stats.boules, 30 + g.deeds[0].boules);
   assert.equal(g.players[1].stats, undefined);
+});
+
+test("Quitter compte comme une défaite dès qu’un point est marqué, jamais à 0-0", () => {
+  const deeds = [{ boules: 6, shots: 2, hits: 1, calls: { carreau: 1 } }, { boules: 6, calls: {} }];
+  const game = (score, players = [{}, {}], phase = "play") => ({ phase, score, players, deeds });
+  assert.equal(isQuit(game([0, 0]), 0), false);
+  for (const score of [[2, 6], [6, 2], [0, 1]]) assert.equal(isQuit(game(score), 0), true, score.join("-"));
+  assert.equal(isQuit(game([0, 1], [{}, { bot: true }], "end"), 0), true);
+  // Finished, solo or not started: nothing to leave.
+  for (const phase of ["won", "lobby"]) assert.equal(isQuit(game([7, 2], [{}, {}], phase), 0), false);
+  assert.equal(isQuit({ ...game([0, 1]), defi: {} }, 0), false);
+  assert.equal(isQuit({ ...game([0, 1]), deeds: [{ boules: 0, calls: {} }] }, 0), false);
+  const after = withQuit(statsOf({ games: 3, wins: 2, boules: 20, form: "VVD" }), game([6, 2]), 0, 1000);
+  assert.deepEqual([after.games, after.wins, after.boules, after.carreaux, after.taken, after.form], [4, 2, 26, 1, 0, "VVDD"]);
+});
+test("Partir quand l’adversaire n’est plus là n’est pas un abandon", () => {
+  const game = (...players) => ({ phase: "play", score: [1, 3], players, deeds: players.map(() => ({ boules: 6, calls: {} })) });
+  const left = { bot: true, standIn: true };
+  assert.equal(isQuit(game({}, left), 0), false);
+  assert.equal(isQuit(game({}, {}), 0, [false, true]), false);
+  assert.equal(isQuit(game({}, {}), 0, [false, false]), true);
+  // Two against two: one opponent is still there.
+  assert.equal(isQuit(game({}, left, {}, {}), 0), true);
+  assert.equal(isQuit(game({}, left, {}, { bot: true }), 0), false);
 });

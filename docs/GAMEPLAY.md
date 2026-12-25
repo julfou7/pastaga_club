@@ -985,7 +985,7 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 
 - **Chaque niveau est plus long que le précédent.** Une partie normale en 13 points rapporte environ 45, donc à peu près 5 parties pour le niveau 2, 13 pour le 3, 26 pour le 4, 43 pour le 5, 70 pour le 6, 110 pour le 7, 170 pour le 8 et 260 pour le 9. C'est une moyenne mesurée en faisant jouer l'ordi à toutes les places : une victoire ou de beaux coups font aller plus vite.
 - Aucun mode n'est un raccourci : une partie courte rapporte environ la moitié d'une normale, et une série de tir de précision surtout selon ses points.
-- **Il faut finir la partie.** Une partie quittée ne rapporte rien. Chaque partie compte une seule fois, même après avoir rechargé la page ; la revanche en est une autre.
+- **Il faut finir la partie.** Une partie quittée ne rapporte pas d'expérience. Chaque partie compte une seule fois, même après avoir rechargé la page ; la revanche en est une autre.
 - Seules comptent les boules que la personne a jouées elle-même, jamais celles de l'ordi qui l'a remplacée. Une partie contre des ordis rapporte autant.
 - **Sur le même écran**, l'expérience va au joueur de la première place, celui de l'appareil. Si c'est un ordi, personne n'en gagne.
 - La fin de partie montre l'expérience gagnée, le nouveau niveau, les boules et le rond débloqués.
@@ -1009,14 +1009,19 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 | Stat | Ce qu'elle compte |
 | --- | --- |
-| **Parties, victoires** | Les parties finies, en 13 comme en 7, sur le même écran comme en ligne, contre des ordis compris |
+| **Victoires, défaites, part de parties gagnées** | Les parties finies, en 13 comme en 7, sur le même écran comme en ligne, contre des ordis compris |
 | **Tirs réussis** | Part des tirs, au fer et à la raspaille, qui chassent au moins une boule adverse : déplacée de plus de 20 cm, ou sortie |
 | **Écart au but** | Distance moyenne, bord à bord, entre le cochonnet et la boule pointée ou portée, quand elle s'arrête. Une boule sortie n'entre pas dans la moyenne |
 | **Carreaux, biberons** | Les [beaux coups](#beaux-coups) de ce nom |
 | **Fannys** | Données et reçues |
 | **V et D** | Les 10 dernières parties, la plus récente à droite |
 
-- Les stats suivent les règles de l'[expérience](#niveaux-et-collection-de-boules) : partie finie, comptée une fois, seulement les boules jouées par la personne, et la première place sur le même écran. Le tir de précision et le défi du jour n'y entrent pas.
+- **Quitter une partie où un point est marqué compte comme une défaite** (Julian, 25 décembre 2026), même en menant, en ligne comme sur le même écran. Les boules jouées entrent dans les stats, sans Fanny reçue. Le jeu prévient avant de quitter.
+  - **À 0-0, rien ne compte** : ni partie, ni défaite, ni boules.
+  - **Une coupure n'est pas un abandon** : réseau perdu, téléphone en veille ou onglet fermé ne comptent rien, et la place attend le joueur. Seul le bouton pour quitter compte, y compris pour rejoindre un ami.
+  - **Rien non plus si l'adversaire est parti avant** : quand toutes les personnes d'en face ont quitté ou sont déconnectées, on peut partir sans défaite.
+  - Un joueur qui n'a lancé aucune boule n'a rien à compter. Les parties quittées avant cette règle ne sont pas recalculées.
+- Pour le reste, les stats suivent les règles de l'[expérience](#niveaux-et-collection-de-boules) : partie finie, comptée une fois, seulement les boules jouées par la personne, et la première place sur le même écran. Le tir de précision et le défi du jour n'y entrent pas.
 - **Elles commencent à la première partie finie avec cette version** et la date est affichée. Les parties d'avant n'étaient pas enregistrées. Une partie commencée avant et finie après ne compte ses tirs et ses écarts qu'à partir de la mise à jour.
 - Elles restent sur l'appareil, et suivent le joueur s'il a connecté son compte Google. Deux appareils ne s'additionnent pas : ceux qui ont joué chacun de leur côté gardent les stats comptant le plus de boules. Rien n'est vérifié par le serveur.
 
@@ -1034,6 +1039,11 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - **Un ami hors d'un salon** : niveau et stats s'il a connecté son compte Google. Sinon ils sont restés sur son appareil, et le jeu le dit.
 - Pendant une partie en ligne, le temps du tour continue. Sur le même écran, les ordis attendent la fermeture du profil.
 - Un joueur dont le jeu date d'avant ces profils n'envoie pas ses stats : le profil l'indique. Rien n'est vérifié par le serveur, comme pour le niveau.
+
+### Bilan à côté du nom
+
+- **Victoires et défaites de chaque personne**, victoires en vert puis défaites en rouge, par exemple « Ludo 12 - 8 » (Julian, 25 décembre 2026) : à sa place dans un salon, dans la liste des joueurs en ligne, dans « Stats » et dans « Mes amis ». C'est son bilan contre tout le monde, ordis compris.
+- Rien pour un ordi, ni pour une personne sans stats connues : autre joueur du même écran, ami sans compte Google, jeu ouvert avant les profils. Il ne s'affiche pas dans le score, pour garder le haut de l'écran léger.
 
 ### Reconnaître un ordi
 
@@ -1348,3 +1358,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Quand la dernière boule de la mène peut finir la partie, la caméra du joueur se resserre, la place se calme et le téléphone vibre doucement. Aucun réglage ne change (#119). |
 | 2026-12-25 | Avant une partie, la ligne à son nom n'ouvre plus tout le profil, seulement le choix de la boule et du rond (#334). |
 | 2026-12-25 | Une boule pointée qui roule sautille sur le gravier, saute sur les cailloux et peut s'arrêter net sur un gros, qui se voit mieux. « Rouler » roule moins, avec une jauge plus sûre et une arrivée plus incertaine. Boutons et touches dans l'ordre Rouler, Pointer, Portée (#332). |
+| 2026-12-25 | Quitter une partie où un point est marqué compte comme une défaite, jamais à 0-0, ni après une coupure, ni si l'adversaire est déjà parti (#337). |
+| 2026-12-25 | Le bilan de chaque personne, « 12 - 8 » en vert et rouge, s'affiche à côté de son nom dans le salon, la liste des joueurs, « Stats » et les amis. Le profil donne victoires, défaites et part de parties gagnées (#337). |
