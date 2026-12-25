@@ -1652,22 +1652,17 @@ export default function Board({
               <div className="power">
                 <div className="meterlabel">
                   <span>
-                    {gauging ? (lining ? "1/2 · Ligne" : "2/2 · Force") : "Visée"}
+                    {fixed && !gauging ? "Point verrouillé" : lining ? "1/2 · Ligne" : "2/2 · Force"}
                   </span>
                   <b>{ease[unease(kit, aiming.style)]}</b>
                 </div>
-                {gauging ? (
-                  <div className="gauge">
-                    {zone && <div style={zone} className="perfect" />}
-                    <div ref={pin} className="sweep">
-                      <div className="needle" />
-                    </div>
+                {/* While the player aims, the gauge waits without its green: that would tell if the throw is easy. */}
+                <div className={"gauge" + (gauging ? "" : " waiting")}>
+                  {gauging && zone && <div style={zone} className="perfect" />}
+                  <div ref={pin} className="sweep">
+                    <div className="needle" />
                   </div>
-                ) : (
-                  <p className="unlocked">
-                    {fixed ? "Point verrouillé" : aiming.idle ? "Pose ton repère" : "Lancer verrouille le point"}
-                  </p>
-                )}
+                </div>
               </div>
               {control}
             </div>

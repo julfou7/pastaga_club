@@ -19,7 +19,7 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 272px;
+  width: 288px;
   border: 2px solid var(--ink);
   border-radius: 10px;
   background: var(--ink);
@@ -46,6 +46,9 @@
 }
 .board.finale .scoreteam b {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 .board.finale .scoreteam strong {
@@ -53,6 +56,7 @@
   align-self: stretch;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   width: 46px;
   font-size: 1.6rem;
   background: #071c43d9;
