@@ -320,7 +320,7 @@ test("L'accueil et la fin s'adaptent aux ordis, aux amis et au tête-à-tête", 
   assert.ok(won.some((id) => id.startsWith("bat-ordis-")));
 });
 
-test("Un indice est vrai, rare, et réservé aux joueurs", () => {
+test("Un indice est vrai, dit une fois par mène, et réservé aux joueurs", () => {
   const tight = [boule(2, 1, 0.3), boule(4, 3, 0.4)];
   const there = { turn: 2, players: Array(4).fill({ kit: 1 }) };
   const g = { ...play(1, { before: tight }), ...there };
@@ -334,7 +334,7 @@ test("Un indice est vrai, rare, et réservé aux joueurs", () => {
   const hints = (players) => samples((s) => ({ ...g, players, ...s })).filter((id) => id.startsWith("indice-"));
   const zoe = { name: "Zoé", kit: 1, bot: false }, bot = { ...zoe, bot: true };
   const heard = hints([zoe, zoe, zoe, zoe]).length;
-  assert.ok(heard > 5 && heard < 40, heard);
+  assert.equal(heard, 60);
   assert.equal(hints([zoe, zoe, bot, zoe]).length, 0);
   const pick = createCommentator(), mene = all(Array.from({ length: 30 }, (_, i) => pick({ ...g, players: [zoe, zoe, zoe, zoe], last: { ...g.last, id: 5 + 3 * i } })));
   assert.equal(mene.filter((id) => id.startsWith("indice-")).length, 1);

@@ -5,6 +5,7 @@ import { createCommentator, lines, strikeOf } from "../lib/commentary.mjs";
 import { lasting, playOf, reveal } from "../lib/commentary-live.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import * as game from "../lib/game.mjs";
+import { dist } from "../lib/physics.mjs";
 
 // Un tirage au sort qui se rejoue à l'identique.
 function dice(seed) {
@@ -241,4 +242,56 @@ test("Ce qu'un tir va faire dire est chargé pendant que le joueur vise", () => 
     }, { goal: 13 });
   }
   assert.ok(shots > 12 && ready / shots > 0.9, `${ready} / ${shots}`);
+});
+
+test("Deux boules ratées de suite font toujours parler Dédé, et un tir raté appelle une mise en garde", () => {
+  let twice = 0, warnings = 0;
+  for (let seed = 1; seed <= 15; seed++) {
+    const say = createCommentator(), other = createCommentator();
+    let missed = [], quiet = 0;
+    played(seed, (g) => {
+      const play = playOf(g),
+        cues = say.live(g, play),
+        ids = all(cues),
+        { last } = g,
+        team = last.actor % 2;
+      assert.deepEqual(cues, other.live(g, play), "la même phrase chez tous les joueurs");
+      if (last.k === 3) return (missed = []);
+      const mine = g.balls.find((b) => b.id === last.id),
+        failed = last.aim.style > 1 ? last.call === "trou" : !mine || (dist(mine, game.jack(g) ?? mine) > 0.5 && game.points(g).team !== team),
+        again = missed.includes(team);
+      missed = missed.filter((t) => t !== team);
+      if (failed) missed.push(team);
+      const caution = cues.find((cue) => /^(tension-[12]|live-derniere-2)$/.test(cue.ids[0]) && cue.at > play.over);
+      if (caution && !g.result) {
+        warnings++;
+        assert.equal(last.call, "trou");
+        assert.equal(g.turn % 2, team, "la même équipe rejoue");
+        assert.equal(game.points(g).team, 1 - team, "le point est en face");
+      }
+      if (!again || !failed || g.result) return;
+      twice++;
+      if (!ids.length) quiet++;
+    });
+    assert.equal(quiet, 0, "silence après deux boules ratées");
+  }
+  assert.ok(twice > 3, `${twice} doubles ratés`);
+  assert.ok(warnings > 5, `${warnings} mises en garde`);
+});
+
+test("Un prénom ne revient pas avant vingt lancers", () => {
+  const named = (id) => /Ludo/.test(lines[id]);
+  let heard = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const say = createCommentator();
+    let last = -Infinity;
+    played(seed, (g) => {
+      for (const id of all(say.live(g)).filter(named)) {
+        assert.ok(g.last.id - last >= 20, `${id} après ${g.last.id - last} lancers`);
+        last = g.last.id;
+        heard++;
+      }
+    }, { goal: 13 });
+  }
+  assert.ok(heard > 5, `${heard} prénoms`);
 });
