@@ -53,7 +53,7 @@ Le Vieux-Port, de jour comme de nuit, se regarde comme une finale filmée pour l
 
 ### Le vent
 
-- Le jeu reste léger : l'effet doit se remarquer sans attirer l'œil. Une première version, plus dense et avec des rafales deux fois plus fréquentes, a été jugée trop visible (Julian, 25 décembre 2026). Il s'entend avec le sol de chaque terrain. Quand et combien : [GAMEPLAY.md](GAMEPLAY.md#vent-et-poussière).
+- Le jeu reste léger : l'effet doit se remarquer sans attirer l'œil. Une première version, plus dense et avec des rafales deux fois plus fréquentes, a été jugée trop visible (Julian, 25 décembre 2026). Une exception : la gerbe d'un tir raté, qui doit faire plaisir à voir. Il s'entend avec le sol de chaque terrain. Quand et combien : [GAMEPLAY.md](GAMEPLAY.md#vent-et-poussière).
 - `lib/dust.js` dessine la poussière, les feuilles et la paille. Tout bouge dans les shaders, et rien n'est dessiné entre deux rafales.
 - `blow` (`lib/scenery.js`) donne la force de la rafale au feuillage, à l'ombre des arbres et aux herbes. Un nouveau terrain doit avoir son air dans `airs` (`lib/wind.mjs`).
 

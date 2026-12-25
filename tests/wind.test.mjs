@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { maps } from "../lib/maps.mjs";
-import { airs, gustAt, lasts, raisedBy } from "../lib/wind.mjs";
+import { airs, digs, gustAt, lasts, raisedBy } from "../lib/wind.mjs";
 import { tuning } from "../lib/physics.mjs";
 import { newSoil, zoneAt, zonesToDraw } from "../lib/ground.mjs";
 
@@ -39,6 +39,17 @@ test("Plus la chute est rapide, plus elle soulève de poussière, et le cochonne
   assert.ok(at(6, 1, "hard") < at(6) / 2);
   assert.ok(at(6, 1, "grass") < at(6, 1, "hard"));
   assert.ok(raisedBy({ v: 6, k: 1 }, "finale").amount < raisedBy({ v: 6, k: 1 }, "candou").amount);
+});
+
+test("Un tir au fer qui tape le sol sans rien toucher avant soulève une gerbe", () => {
+  const land = { type: "ground", v: 5.4, k: 1 },
+    hit = { type: "hit", v: 9 };
+  assert.ok(digs(land, 2, []));
+  assert.ok(!digs(land, 2, [hit]), "après un choc, ce n'est plus un tir raté");
+  assert.ok(!digs(land, 2, [land]), "le rebond suivant est ordinaire");
+  for (const style of [0, 1, 3]) assert.ok(!digs(land, style, []));
+  assert.ok(raisedBy(land, "candou", undefined, true).amount > raisedBy(land, "candou").amount);
+  assert.ok(raisedBy(land, "vague", "hard", true).amount < raisedBy(land, "vague", undefined, true).amount / 2);
 });
 
 test("La poussière lit la zone où la boule tombe, des deux côtés du terrain", () => {

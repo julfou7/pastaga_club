@@ -222,8 +222,9 @@ Pour un geste **sans erreur** du Milieu, à 8 m (500 sols) : où la boule s'arr�
 
 **Le vent se voit, il ne joue pas** : il ne dévie ni les boules ni le cochonnet, et la visée n'en tient pas compte. Aucun ordi n'y réagit. Valeurs dans `lib/wind.mjs`, dessin dans `lib/dust.js`.
 
-- **À l'impact**, une boule soulève un peu de poussière et quelques grains, pendant 1,6 s au plus. Plus la chute est rapide, plus il y en a : rien sous 1 m/s, le maximum à 7 m/s. Le cochonnet en soulève 30 %.
-- La poussière prend la couleur du sol, et le vent l'emporte.
+- **À l'impact**, une boule soulève un peu de poussière et quelques grains. Plus la chute est rapide, plus il y en a : rien sous 1 m/s, le maximum à 7 m/s. Le cochonnet en soulève 30 %.
+- **Un tir au fer qui tape le sol avant toute boule soulève une gerbe** : un vrai nuage à côté de la boule manquée, avec des graviers projetés vers l'avant. C'est le plaisir du trou (Julian, 25 décembre 2026). Elle a toujours la force maximale du terrain, quelle que soit la vitesse de chute. Un tir trop court qui touche ensuite une boule en soulève une aussi. Les rebonds suivants, une raspaille et une boule pointée ne soulèvent qu'un peu de poussière.
+- La poussière prend la couleur du sol, et le vent l'emporte. Elle s'efface en 1,6 s au plus.
 - **De temps en temps, une rafale** de 7 s traverse le terrain de gauche à droite, dans l'autre sens quand le décor se retourne : voiles de poussière au ras du sol, feuilles ou paille qui roulent, feuillage, ombre des arbres et herbes qui bougent plus fort.
 
 | | Le Vieux-Port, de jour et la nuit | Parc du Candou | Le terrain vague | La Ciotat |
@@ -1126,4 +1127,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Moins de vues avant le lancer du cochonnet : le plan large de 1,5 s ne passe qu'à la première mène, le plan du rond disparaît, et une seule vue reste quand un autre s'apprête à le lancer (#285). |
 | 2026-12-25 | Le rond suit le doigt sans trembler quand on le pose, et repart tout de suite d'un bord. La zone permise ne change pas (#287). |
 | 2026-12-25 | La flèche du cochonnet est redessinée, crème et jaune doré, avec du volume et une ombre. Elle ne tremble plus : elle se balance lentement, avec la même ampleur. Le cochonnet perd son contour blanc et se dessine un peu plus gros de loin (#286). |
-| 2026-12-25 | Du vent et de la poussière : une boule soulève un peu de poussière de la couleur du sol, et une rafale passe de temps en temps. Seulement pour les yeux : les lancers ne changent pas (#283). |
+| 2026-12-25 | Du vent et de la poussière : une boule soulève un peu de poussière de la couleur du sol, un tir raté une vraie gerbe, et une rafale passe de temps en temps. Seulement pour les yeux : les lancers ne changent pas (#283). |
