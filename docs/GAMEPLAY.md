@@ -400,7 +400,7 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
 - **Rien n'est visé au départ** (Julian, 24 décembre 2026) : ni repère, ni vert, au point comme au tir, en partie, au tir de précision et dans le défi du jour. Placer le repère fait partie du geste. Tant qu'il n'est pas posé, on ne peut pas lancer. Au clavier, les flèches partent d'un point à 3 m devant le rond, le même pour tous, loin de tout but.
 - **Le repère reste où le joueur l'a mis** quand il change de lancer, entre Pointer, Portée, Au fer et Raspaille, même si le changement passe la main à un coéquipier sur le même écran. Il ne disparaît qu'une fois la boule jouée.
 - **Le geste compte là où l'aiguille se voyait** à l'écran au moment où le doigt ou la touche a bougé, pas au moment où l'appareil le traite. L'aiguille est déplacée par le navigateur lui-même : elle glisse sans à-coups même quand la page est occupée, et le geste compte alors à une image près (1/60 s au plus) (`lib/gauge.mjs`).
-- **L'aiguille passe avant le décor.** Sur un appareil trop lent, le décor et le public se figent pendant les deux jauges, puis reprennent là où ils en étaient. Le terrain se dessine aussi avec moins de points jusqu'à la fin de la partie. Un appareil est trop lent quand les images de plus de 20 ms prennent plus de la moitié du temps, pendant 1 s hors jauge ou 0,25 s pendant une jauge (`lib/pace.mjs`). Les autres ne changent rien à l'image. La vitesse de l'aiguille et le vert sont les mêmes partout.
+- **L'aiguille passe avant le décor.** Sur un appareil trop lent, le décor et le public se figent pendant les deux jauges, puis reprennent là où ils en étaient. Le terrain se dessine aussi avec moins de points jusqu'à la fin de la partie. Un appareil est trop lent quand les images de plus de 20 ms prennent plus de la moitié du temps, pendant 1 s hors jauge ou 0,25 s pendant une jauge (`lib/pace.mjs`). Les autres ne changent rien à l'image. Avec l'[image télé](#image-télé), le décor se fige aussi pendant les jauges, même sur un appareil rapide. La vitesse de l'aiguille et le vert sont les mêmes partout.
 - **Après le lancer, les deux jauges restent à l'écran** jusqu'à l'arrêt de la boule, avec l'aiguille là où le joueur l'a arrêtée, le vert, et « Dans le vert », « À gauche », « À droite », « Trop faible » ou « Trop fort ». Seul le joueur qui a lancé les voit en ligne. Elles prennent la place des commandes, ne retardent pas le tour suivant et n'existent ni pour le cochonnet ni pour les ordis.
 - **Rattrapage** : la ligne et la force restent deux gestes séparés, mais une bonne force corrige une partie d'une ligne ratée, jusqu'à **25 %** de son écart quand elle est parfaite. Cette part baisse jusqu'à zéro à mesure que la force s'éloigne de la force parfaite. À zéro, l'erreur de vitesse vaut 2,2 % en « Pointer », 1,8 % en « Portée », 6,2 % au fer et 22 % à la raspaille.
   - C'est la même règle pour tous les joueurs, les ordis, les rôles et les modes, sans tirage au sort. Une bonne ligne ne corrige pas une force ratée, et l'aiguille garde sa vitesse.
@@ -888,6 +888,15 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - Quand on joue, l'étiquette « **Le point** », à la couleur de l'équipe, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni la visée : elle se décale autour de sa boule, reliée par un trait.
 - Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer pour la boule en cours. C'est au joueur de le deviner. Les [astuces](#astuces-pour-débutants) suivent la même règle. Seule exception, voulue : les indices de [Dédé la Mesure](#commentateur).
 
+### Image télé
+
+Au Vieux-Port, de jour comme de nuit, un appareil puissant affiche une image plus travaillée. Les autres terrains gardent l'image habituelle. **Seule l'image change** : règles, sol, physique, jauges et difficulté sont les mêmes pour tous, et deux joueurs d'une même partie peuvent avoir une image différente.
+
+- **Ce qui change** : contraste et couleurs chaudes, halos des projecteurs, relief du sol, le sol qui se reflète dans les boules, ombres plus justes, et un flou léger au loin, choisi par Julian. Le flou est complet dans le plan bas, plus faible pendant un lancer, à un quart de sa force quand on joue, et absent de la vue du dessus.
+- **Plan bas** : quand notre boule pointée s'arrête à 1,20 m du cochonnet au plus, la fin du lancer se voit à 24 cm du sol, la boule et le cochonnet à l'image. Les boules n'y ont pas d'anneau d'équipe (Julian, 25 décembre 2026) : l'étiquette « Le point » donne la couleur de celle qui est la mieux placée. Une boule plus loin garde le gros plan.
+- **Quels appareils** : ceux qui annoncent au moins 8 Go de mémoire et 4 cœurs. Safari et Firefox n'annoncent pas la mémoire : ils essaient aussi.
+- **Retour automatique** : si plus de la moitié du temps passe en images de plus de 20 ms pendant 1 s, le jeu revient à l'image habituelle dès que les boules sont arrêtées. L'appareil la garde une semaine, puis réessaie.
+
 ### Quand un autre joue
 
 Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues alternent**, comme à la télé. C'est pareil sur toutes les maps, téléphone et ordinateur. Aucune ne retarde un tour, et la vue de celui qui joue ne change pas. Réglages : `watchShot`, `watchEnd` et `timing` (`lib/cameras.mjs`).
@@ -969,6 +978,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 | Stats en direct de la partie | `liveOf` dans `lib/stats.mjs`, écran dans `app/LiveStats.jsx` |
 | Résumé à partager : choix des coups, phrases de Dédé | `lib/recap.mjs`, dessin dans `lib/postcard.js`, écran dans `app/Recap.jsx` |
 | Position de l'aiguille retenue pour un geste | `lib/gauge.mjs` |
+| Image télé | `lib/tele.js`, choix de l'appareil dans `lib/pace.mjs`, plan bas dans `groundView` (`lib/cameras.mjs`) |
 | Repérage d'un appareil trop lent | `lib/pace.mjs`, effets dans `keepPace` et `gauge` (`lib/court.js`) |
 | Vert du tir : marges de ligne et de force | `lineMargin` et `shotWindow` dans `lib/physics.mjs` |
 | Vitesse du repère sous le doigt | `lib/drag.mjs` |
@@ -1107,3 +1117,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Le rond suit le doigt sans trembler quand on le pose, et repart tout de suite d'un bord. La zone permise ne change pas (#287). |
 | 2026-12-25 | La flèche du cochonnet est redessinée, crème et jaune doré, avec du volume et une ombre. Elle ne tremble plus : elle se balance lentement, avec la même ampleur. Le cochonnet perd son contour blanc et se dessine un peu plus gros de loin (#286). |
 | 2026-12-25 | L'aiguille des jauges glisse d'un pas égal : c'est le navigateur qui la déplace, même quand la page est occupée. Vitesse, vert et difficulté ne changent pas (#291). |
+| 2026-12-25 | Au Vieux-Port, de jour et de nuit, les appareils puissants affichent l'image télé : lumière, reflets des boules, relief du sol et flou léger au loin. Une boule pointée près du cochonnet finit en plan bas, sans anneau d'équipe. Un appareil qui ralentit revient à l'image habituelle (#281). |
