@@ -894,6 +894,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 
 - **Il se prépare** : une vue du lieu (5 s), la vue du dessus (4 s), une autre vue du lieu (5 s), et ainsi de suite. Les vues du lieu sont le plan large, le ras du sol derrière le cochonnet, la vue depuis le rond et la vue de côté. La première change à chaque lancer.
 - **Il lance** : la vue en cours reste pendant le geste, sauf celle de côté, remplacée par la vue depuis le rond. **Une autre vue prend le relais avant que la boule arrive** : 0,4 s avant l'impact d'un tir, à 2,20 m du cochonnet en « Pointer », juste avant la chute en portée, et au plus tard à 70 % du lancer. Environ une fois sur deux, c'est la vue du dessus. Sinon, c'est un gros plan ou la vue de côté, et la vue de l'impact pour un tir. Si la vue du dessus était déjà là au départ, elle reste.
+- **Boule qui finit loin** : à plus de 90 cm du cochonnet, ou du point visé pour un tir raté, la caméra suit la boule de sa chute à son arrêt, au lieu de rester sur le cochonnet (`strays`, `chaseView`). Pareil quand on lance soi-même. Seule exception : sa propre boule pointée qui reste trop courte se voit depuis le rond, sur les terrains filmés façon télé. Un tir qui touche là où il visait garde la vue de l'impact.
 - **Il lance le cochonnet** : pendant qu'il se prépare, un seul plan large. Le lancer se voit du dessus. Le choix de la place du rond aussi.
 - **Toucher le terrain** pendant ce tour ramène la vue du dessus, jusqu'à la fin du lancer. Le bouton loupe aussi, tant qu'il est actif.
 - L'étiquette « Le point » s'affiche dans toutes ces vues, sauf le plan large.
@@ -905,7 +906,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 - **Il lance** : le plan s'ouvre jusqu'au rond, puis se resserre à mesure que la boule approche. Sa trace est en pointillé en l'air et pleine au sol, et ne dépasse jamais la boule. Les écarts changent en direct pendant que les boules roulent.
 - **Il lance le cochonnet** : tout le terrain, du rond à 11 m, avec les lignes de 6 et 10 m. Le plan ne bouge pas avant l'arrêt : rien n'annonce où le cochonnet va finir. Il se resserre ensuite sur lui, ou reste large si le jet est raté.
 - **Loupe** : le bouton serre le plan à 60 cm autour du cochonnet.
-- Une boule partie loin sort de l'image. Au loin, une boule garde un rayon d'au moins 8,5 points à l'écran, le cochonnet 5.
+- Le plan s'élargit pour garder la boule lancée, jusqu'aux bords du terrain. Les autres boules à plus de 2,50 m du cochonnet peuvent sortir de l'image. Au loin, une boule garde un rayon d'au moins 8,5 points à l'écran, le cochonnet 5.
 - **L'adversaire ne dévoile rien** : sa visée n'est ni envoyée ni montrée avant le lancer.
 - Si l'appareil demande de réduire les animations, le plan ne glisse pas : large pendant le lancer, serré ensuite.
 - Exceptions : entre personnes sur le même écran, la vue reste celle du rond. Sans WebGL aussi.
@@ -1106,3 +1107,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Moins de vues avant le lancer du cochonnet : le plan large de 1,5 s ne passe qu'à la première mène, le plan du rond disparaît, et une seule vue reste quand un autre s'apprête à le lancer (#285). |
 | 2026-12-25 | Le rond suit le doigt sans trembler quand on le pose, et repart tout de suite d'un bord. La zone permise ne change pas (#287). |
 | 2026-12-25 | La flèche du cochonnet est redessinée, crème et jaune doré, avec du volume et une ombre. Elle ne tremble plus : elle se balance lentement, avec la même ampleur. Le cochonnet perd son contour blanc et se dessine un peu plus gros de loin (#286). |
+| 2026-12-25 | La caméra suit la boule jusqu'à son arrêt quand elle finit loin : tir raté, portée trop longue, boule qui sort (#293). |

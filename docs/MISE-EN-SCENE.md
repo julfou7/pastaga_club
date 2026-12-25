@@ -151,6 +151,7 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Quand on
 | On joue | À 2,3 m du sol derrière le rond, du rond au cochonnet, avec la loupe sur les boules. Le décor occupe le haut de l'écran, environ un tiers sur téléphone droit ([cadrage](GAMEPLAY.md#voir-qui-a-le-point)). C'est la seule vue où l'on vise |
 | Un autre joue | [Vues qui alternent](GAMEPLAY.md#quand-un-autre-joue) sur toutes les maps : plan large, ras du sol, depuis le rond, de côté, du dessus. Choix de Julian (24 décembre 2026) : « Varier les vues aussi pas que celle du haut » |
 | Notre boule pointée | Vue du rond, puis gros plan sur le cochonnet : quand la boule arrive à 2,20 m de lui en « Pointer », juste avant qu'elle touche le sol en portée. Une boule restée plus loin garde la vue du rond |
+| Boule qui finit à plus de 90 cm du cochonnet ou de la cible manquée | La caméra attend 3 m derrière sa chute, à 1,60 m du sol (1,45 m sur ordinateur), puis avance avec elle jusqu'à l'arrêt (`chaseView`). Julian (25 décembre 2026) : elle restait sur le cochonnet, « c'est dommage » |
 | Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact, qui se relève pour suivre la boule chassée |
 | Fin de mène | Vue plongeante sur les boules, au-dessus du bandeau, 3 s, puis plan large du lieu sur les terrains `televised`. Toucher le terrain ramène les boules. Ailleurs, le panneau du résultat couvre l'image |
 
