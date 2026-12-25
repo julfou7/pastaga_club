@@ -156,6 +156,7 @@ Au Vieux-Port, un changement de caméra est une **coupe franche**, comme à la t
 | Choix de la [place du rond](GAMEPLAY.md#place-du-rond), première mène | Vue fixe derrière et au-dessus du bout du terrain, à 6 m du sol sur téléphone droit, 5 m ailleurs. |
 | Lancer du cochonnet | Vue reculée, à 4,6 m du sol, le rond en bas et le terrain jusqu'à 12 m. Le décor situé au-delà des tribunes, derrière le lanceur, est effacé, sauf le sol. Les tribunes et leur public restent entiers |
 | On joue | À 3 m du sol derrière le rond, du rond au cochonnet, avec la loupe : les boules vues du dessus au point, un zoom sur le repère au tir. Le décor occupe le haut de l'écran, environ un tiers sur téléphone droit ([cadrage](GAMEPLAY.md#voir-qui-a-le-point)). C'est la seule vue où l'on vise |
+| On joue une [boule décisive](GAMEPLAY.md#la-boule-décisive) | La même vue, resserrée en 1,2 s : 48° au lieu de 58°, le rond et le cochonnet à la même hauteur |
 | Un autre joue | [Vues qui alternent](GAMEPLAY.md#quand-un-autre-joue) sur toutes les maps : plan large, ras du sol, depuis le rond, de côté, du dessus. Choix de Julian (24 décembre 2026) : « Varier les vues aussi pas que celle du haut » |
 | Notre boule pointée | Vue du rond, puis gros plan sur le cochonnet : quand la boule arrive à 2,20 m de lui en « Pointer », juste avant qu'elle touche le sol en portée. Une boule restée plus loin garde la vue du rond. Avec l'[image télé](GAMEPLAY.md#image-télé), une boule arrêtée à 90 cm du cochonnet au plus finit en plan bas, à 24 cm du sol (`groundView`) : la caméra choisit l'angle où aucune boule ne gêne et reste hors du chemin |
 | Boule qui finit à plus de 90 cm du cochonnet ou de la cible manquée | La caméra attend 3 m derrière sa chute, à 1,60 m du sol (1,45 m sur ordinateur), puis avance avec elle jusqu'à l'arrêt (`chaseView`). Julian (25 décembre 2026) : elle restait sur le cochonnet, « c'est dommage » |
@@ -190,6 +191,7 @@ Le commentateur et les boules passent avant tout (Julian, 24 décembre 2026). Le
 | Entre deux mènes, jusqu'au lancer du but, et à la fin de la partie | L'ambiance complète : huit passages de partie de pétanque de 17 ou 18 s, à 0,42, fondus l'un dans l'autre et tous entendus avant qu'un seul revienne. Le fond léger monte à 0,26 |
 | Une boule vient de s'arrêter | Les mêmes passages, à 0,2, s'effacent après 5 s |
 | Un joueur dose ou lance | Seul le fond léger reste, à 0,15 : le règlement demande le silence pendant un lancer |
+| Une [boule décisive](GAMEPLAY.md#la-boule-décisive) va se jouer | Déjà le niveau d'un lancer, 0,15, sans attendre le geste, et sans les passages d'ambiance après la boule d'avant |
 | Une boule touche le sol ou une autre boule | Le fond descend à 30 % pendant 0,6 s |
 | Le commentateur parle | Le fond et le public descendent à 35 % |
 | Boule qui prend le point | Rien tant que l'enjeu est sous 0,2, puis des applaudissements de plus en plus forts |

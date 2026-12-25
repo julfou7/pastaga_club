@@ -22,7 +22,7 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 - **Le moment**, jour ou nuit, se choisit sous la liste des terrains. Seul le Vieux-Port se joue la nuit : ailleurs, le bouton « Nuit » est visible mais grisé (Julian, 24 décembre 2026). En ligne, le moment choisi à la création du salon vaut pour tous. L'appareil retient le dernier choix. Le moment ne change ni le sol ni les règles.
 - Le format et le score se choisissent avant la partie, sur le même écran ou à la création du salon. Ils tiennent jusqu'à la fin, revanche comprise. L'appareil retient le dernier score choisi ; sans choix, c'est 7. Une partie commencée avant ce choix continue en 13.
 - **L'écran de préparation** tient sans défiler sur un téléphone courant : le terrain en une seule carte (la toucher ouvre la liste), le format, les équipes, puis « Lancer la partie ». Le score, le niveau des ordis et les astuces sont repliés derrière une ligne qui les résume, par exemple « Premier à 7 · Avec astuces ». À la création d'un salon : le terrain, le format, le score et le profil. Le rôle se choisit ensuite dans le salon, en touchant son nom ; au départ, c'est le dernier joué.
-- Une équipe qui perd sans marquer est **Fanny**, en 13 comme en 7. Le commentateur ne le dit qu'en 13, car ses enregistrements disent « treize à zéro ».
+- Une équipe qui perd sans marquer est **Fanny**, en 13 comme en 7. Elle a droit à [sa scène](#la-fanny). Le commentateur ne le dit qu'en 13, car ses enregistrements disent « treize à zéro ».
 
 Longueur moyenne d'une partie entre ordis Club au Vieux-Port, cochonnets compris (40 parties par case) :
 
@@ -115,7 +115,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 ### Rond de lancer
 
 - Sept ronds OBTUS (`lib/rings.mjs`), d'après les modèles du commerce : **pliants** à huit segments (tricolore, noir et jaune, rouge) et **rigides** (corail, jaune, rouge, vert). Tous font 50 cm à l'intérieur et 56,6 cm à l'extérieur : **le choix ne change rien aux lancers**. Tout le monde commence avec le corail ; les autres se débloquent avec les [niveaux](#niveaux-et-collection-de-boules).
-- Le rond se choisit dans [« Mon profil »](#mon-profil). Les ronds à débloquer y sont montrés avec leur niveau. L'appareil retient le dernier choisi. Sans choix, ou si le rond choisi n'est pas encore débloqué, on joue avec le corail, sur tous les terrains. Une partie où personne n'a de rond prend aussi le corail.
+- Le rond se choisit dans [« Mon profil »](#mon-profil), ou avant une partie dans « Ma boule et mon rond ». Les ronds à débloquer y sont montrés avec leur niveau. L'appareil retient le dernier choisi. Sans choix, ou si le rond choisi n'est pas encore débloqué, on joue avec le corail, sur tous les terrains. Une partie où personne n'a de rond prend aussi le corail.
 - **Sur le même écran**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision et au défi du jour.
 - **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet en premier, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
 - Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
@@ -303,6 +303,21 @@ Pour un geste **sans erreur** du Milieu, à 8 m (500 sols) : où la boule s'arr�
 - Si les meilleures boules des deux équipes sont à égalité, la mène est nulle.
 - **Suspens** : le score affiché, celui des panneaux au bord du terrain, le résultat de la mène, le nom du coup, l'annonce de la marque par le commentateur et la réaction du public attendent l'arrêt de toutes les boules, plus 0,75 s. En ligne aussi, où chaque joueur voit d'abord le lancer jusqu'au bout. Trois choses suivent les boules en direct, car elles se voient déjà sur le terrain : l'étiquette « Le point », le claquement d'un [carreau](#bruits-et-aspect-des-boules) et la [voix](#commentateur) sur le geste, qui ne dit jamais le résultat de la mène avant l'heure.
 - **But nul** : la mène s'arrête si le cochonnet sort ou se retrouve à moins de 3 m du rond. Si une seule équipe a encore des boules, elle marque 1 point par boule restante. Sinon, la mène est nulle.
+
+## La boule décisive
+
+Une boule est **décisive** quand elle peut finir la partie. Le jeu fait alors monter la pression, sans rien écrire à l'écran. **Aucun effet sur les règles, le sol, les jauges ou la difficulté.**
+
+- **Laquelle** : la **dernière boule de la mène**, les deux équipes comprises, dans l'un de ces deux cas (`decisive`, `lib/stakes.mjs`) :
+  - l'adversaire gagne la partie si rien ne change, Fanny comprise ;
+  - prendre le point, ou en ajouter un, suffit pour gagner la partie.
+- **Rare** : en 7, environ une partie entre ordis Club sur deux en a au moins une, pour 0,8 par partie en moyenne (80 parties, tête-à-tête et doublette).
+- **La caméra se resserre** pour celui qui joue : en 1,2 s, l'angle passe de 58 à 48° et la caméra recule un peu. Le rond et le cochonnet restent à la même hauteur à l'écran, et le jeu autour du cochonnet paraît 15 à 17 % plus grand. Elle garde ce cadrage pendant la jauge et au départ de la boule, puis les vues du lancer reprennent. Elle ne bouge jamais pendant qu'une jauge tourne (`playView`, `lib/cameras.mjs`).
+- **La place se calme** pour tout le monde, dès que la boule précédente est arrêtée : l'ambiance prend déjà le niveau d'un lancer ([son](MISE-EN-SCENE.md#son)).
+- **Le téléphone de celui qui joue vibre** une fois, deux petits battements (30 et 45 ms). Pas sur iPhone, qui ne le permet pas à un site, ni quand le son du jeu est coupé.
+- Si l'appareil demande de réduire les animations, seul le son change. Sans WebGL, la caméra ne bouge pas.
+- **Elle ne conseille rien** : elle s'en tient à ce que dit déjà le score. Une victoire que seul un tir donnerait ne la déclenche pas, car ce serait souffler le coup. Une partie déjà gagnée avant la dernière boule non plus.
+- Ni au tir de précision, ni au défi du jour.
 
 ## Beaux coups
 
@@ -621,7 +636,7 @@ La roulette du boulodrome, demandée par Julian le 25 décembre 2026. Le jeu l'a
 
 - **La jauge est la plus sûre des trois, l'arrivée la moins certaine : c'est là qu'est le plaisir** (Julian, 25 décembre 2026). Rien n'est tiré au sort : le hasard vient du [gravier et des cailloux](#la-boule-qui-roule), les mêmes pour tous.
 - **Ce n'est pas un coup fort** (Julian, 25 décembre 2026) : les champions ne s'en servent guère, car il subit tous les défauts du terrain. Il ne doit être le meilleur choix d'aucune map prise dans son ensemble, seulement de quelques situations.
-- **On vise l'endroit où la boule tombe**, comme pour les autres coups. Elle tombe à 45 % du chemin (`roll.share`), quelle que soit la boule : à 3,40 m pour un but à 8 m. Il reste donc 4,60 m de roulade à juger. Avant, elle tombait à 30 % et roulait près de 6 m : c'était trop (Julian, 25 décembre 2026).
+- **On vise l'endroit où la boule tombe**, comme pour les autres coups. Elle tombe à 45 % du chemin (`roll.share`), quelle que soit la boule : à 3,40 m pour un but à 8 m. Il reste donc 4,60 m de roulade à juger.
 - **Viser est délicat** : 10 cm de plus à la chute font 21 cm de plus à l'arrivée. Le cercle flou est un quart plus petit que pour les autres coups (`roll.zone`).
 - **Le geste** : la main lâche la boule à 40 cm du sol (`roll.height`), et elle ne monte pas à plus de 61 cm. Elle garde 60 % de sa vitesse à la chute, fait un petit rebond, puis roule. Tout dure moins de 3 s à 8 m.
 - **La jauge** : aiguille en 1,25 s, et un écart coûte moins cher qu'en « Pointer ». Le vert de la force, à ±3 % de vitesse, est une fois et demie plus large, celui de la ligne un quart plus large. À 35 ms d'erreur, la force est dans le vert 92 fois sur 100, contre 70 en « Pointer » et 20 en « Portée ».
@@ -983,7 +998,9 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 
 ## Mon profil
 
-Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'ouvre par la carte en haut à gauche de l'accueil (pseudo et niveau), ou par la ligne à son nom quand on crée ou rejoint un salon et au vestiaire. Fermer le profil ramène à l'écran d'où l'on vient.
+Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'ouvre par la carte en haut à gauche de l'accueil (pseudo et niveau), ou par les récompenses à la fin d'une partie. Il ne s'ouvre pas en préparant une partie.
+
+**Avant une partie, seulement la boule et le rond** (Julian, 25 décembre 2026 : « Pas tout mélanger »). La ligne à son nom, quand on crée ou rejoint un salon et au vestiaire, ouvre « Ma boule et mon rond » : toutes les séries et tous les ronds, ceux à débloquer en pâle avec leur niveau. En tête-à-tête dans un salon, toucher sa propre place ouvre le même écran. Le choix est gardé sur l'appareil, comme depuis le profil. Ni pseudo, ni stats, ni compte ici. Fermer ramène à l'écran d'où l'on vient.
 
 - **On y trouve** : pseudo, niveau et expérience, stats, boules, rond de lancer, et compte Google (connexion, déconnexion, suppression).
 - **Avant une partie, il ne reste que ce qui change** : terrain, format, score et rôle. Un joueur qui n'a pas encore de nom peut le taper à la création du salon ou en le rejoignant.
@@ -1008,7 +1025,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 **Toucher un joueur ouvre son profil** (Julian, 25 décembre 2026). Aucun effet sur le jeu.
 
 - **Où toucher** :
-  - dans un salon, la place d'un autre joueur. Sa propre place sert toujours à choisir son rôle, ou à ouvrir « Mon profil » en tête-à-tête. Quand le capitaine fait les équipes « À la main », toucher un joueur le choisit pour le déplacer, et un lien « Voir le profil de… » apparaît sous les équipes ;
+  - dans un salon, la place d'un autre joueur. Sa propre place sert toujours à choisir son rôle, ou sa boule et son rond en tête-à-tête. Quand le capitaine fait les équipes « À la main », toucher un joueur le choisit pour le déplacer, et un lien « Voir le profil de… » apparaît sous les équipes ;
   - en partie, son nom dans la liste des joueurs en ligne, dans l'ordre de jeu, ou sous le tableau de « Stats », qui montre tout le monde, sur le même écran aussi. À la fin d'une partie en ligne, son nom dans les réponses pour la revanche. Sur téléphone en tête-à-tête, son nom dans le score. Dans le score et la liste, le nom ne répond pas pendant une jauge ni pendant un lancer ;
   - dans « Mes amis », le nom d'un ami.
 - **Une personne** : niveau, connexion en ligne, boules, rôle, rond, ses chiffres dans la partie en cours, puis les mêmes [stats](#mon-profil) que dans « Mon profil ». Elles arrivent avec elle dans le salon, avec ou sans compte Google, et comptent aussi les parties finies dans ce salon.
@@ -1023,11 +1040,23 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - Les ordis portent des prénoms : Marius, Fanny, Jo le Bar, Zézette, Tonton Jo et Nine. Une personne peut choisir le même.
 - **Une étiquette crème avec un robot suit donc leur prénom** : dans le salon, le score, la liste des joueurs, le bandeau du tour, l'ordre de jeu, les mesures et la fin de mène. Elle dit « Ordi », ou montre le robot seul là où la place manque. Sur le même écran comme en ligne, sur téléphone comme sur ordinateur.
 
+## La Fanny
+
+Une partie perdue sans un seul point, en 7 comme en 13, se termine par une courte scène dessinée, avant le résultat. **Aucun effet sur le jeu.** Elle se joue sur tous les terrains, sur le même écran comme en ligne, dans tous les formats, ordis compris. Le tir de précision et le défi du jour n'en ont pas. Code : `lib/fanny.mjs`, `app/Fanny.jsx`.
+
+- **La scène** : les volets de « Chez Fanny » s'ouvrent sur une ânesse de Provence, vue de dos. Les perdants sont des boules au foulard de leur équipe. Chacun saute lui donner un baiser, qui laisse une trace de rouge à lèvres, et la queue de l'ânesse renvoie le dernier. Les gagnants rient à côté, un verre à la main.
+- **Les phrases** se lisent, elles ne s'entendent pas. En équipe, chaque perdant est appelé par son prénom. En tête-à-tête, le jeu dit « tu » au perdant sur son appareil.
+- **Durée** : elle commence quand les boules sont arrêtées. 8,4 s à un perdant, 1,15 s de plus par perdant suivant, puis le résultat s'affiche seul. « Passer », Échap, Espace ou Entrée la coupent.
+- **En ligne**, chaque appareil la joue de son côté : elle ne bloque ni les autres ni la revanche, et le chat reste ouvert.
+- **« Revoir la Fanny »**, sous le résultat, la rejoue. Recharger la page sur un résultat ne la relance pas.
+- **Bruits** : les volets, les sauts et le coup de queue reprennent des sons du jeu. Le téléphone vibre au coup de queue.
+- Un appareil qui réduit les animations montre une image fixe du baiser, jusqu'à ce que le joueur la ferme.
+
 ## Partager le résumé d'une partie
 
 À la fin d'une partie, sur le même écran comme en ligne, **« Partager le résumé »** ouvre une image à envoyer aux copains. **Aucun effet sur le jeu.**
 
-- **Sur l'image** : le terrain, le format, le score visé, la date, les vainqueurs, le score, les joueurs, le plus beau coup, la pire boule, une phrase de Dédé la Mesure et l'adresse du jeu. Une Fanny a son étiquette, en 13 comme en 7.
+- **Sur l'image** : le terrain, le format, le score visé, la date, les vainqueurs, le score, les joueurs, le plus beau coup, la pire boule, une phrase de Dédé la Mesure et l'adresse du jeu. Une Fanny a son étiquette, en 13 comme en 7, et [sa scène](#la-fanny) remplace le plus beau coup et la pire boule.
 - **Le plus beau coup**, du plus fort au moins fort : carreau, carambolage, biberon, palet, puis la boule pointée la plus près du cochonnet quand elle s'arrête. **La pire boule** : on a tué le chien, nari, boule nulle, trou, casquette, puis la boule pointée la plus loin, à plus de 50 cm. Ce sont les [beaux coups](#beaux-coups) du jeu. À égalité, la plus près (ou la plus loin) l'emporte, sinon la dernière. Sans coup à citer, la case disparaît.
 - Les coups des ordis comptent, avec la mention « (ordi) ». Un coup joué par l'ordi à la place d'une personne absente ou trop lente ne compte pas.
 - **La phrase de Dédé** se lit, elle ne s'entend pas. À zéro, elle parle de la Fanny. Sinon, elle vient du score (remontée de 5 points en 13 ou de 4 en 7, défaite contre les ordis, un point d'écart, écart d'au moins 8 ou 5 points) ou de la pire boule, si c'est celle d'une personne. Tous les joueurs d'un salon ont la même.
@@ -1138,7 +1167,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 | Défi du jour : situations, tirage, texte à partager | `lib/defi.mjs`, écrans dans `app/Defi.jsx` |
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
-| Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
+| Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public et [boule décisive](#la-boule-décisive) dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
 | Caméras de tous les terrains, ralenti du carreau, vue du dessus, loupe au point (`lensView`) et au tir (`zoomView`) | `lib/cameras.mjs` |
 | Public de tous les terrains, tenues de chaque lieu | Affichage dans `lib/gens.js`, gestes dans `lib/supporters.js`, places dans `lib/candou.js`, `lib/port.js`, `lib/vague.js` et `lib/ciotat.js`, scripts Blender dans `art/public` |
 | Décor de La Ciotat | `lib/ciotat.js`, scripts Blender dans `art/ciotat` |
@@ -1315,4 +1344,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Sur un sol dur, une boule rebondit plus haut et finit plus loin : à La Ciotat, et sur les plaques dures du terrain vague. Le Vieux-Port et le parc du Candou ne changent pas (#325). |
 | 2026-12-25 | Nouveau lancer au point : « Rouler », la roulette. La boule tombe près du rond et roule presque tout le chemin. On vise où elle tombe, comme toujours. Très sensible aux défauts du terrain, ce n'est le meilleur choix nulle part, et les ordis National ne s'en servent pas (#327). |
 | 2026-12-25 | « Comment jouer » dit à quoi sert « Rouler » : un sol propre, une ligne sans caillou, un but proche. Aucun réglage ne change (#329). |
+| 2026-12-25 | Une Fanny a sa scène avant le résultat, sur tous les terrains et en ligne, et sur l'image à partager (#66). |
+| 2026-12-25 | Quand la dernière boule de la mène peut finir la partie, la caméra du joueur se resserre, la place se calme et le téléphone vibre doucement. Aucun réglage ne change (#119). |
+| 2026-12-25 | Avant une partie, la ligne à son nom n'ouvre plus tout le profil, seulement le choix de la boule et du rond (#334). |
 | 2026-12-25 | Une boule pointée qui roule sautille sur le gravier, saute sur les cailloux et peut s'arrêter net sur un gros, qui se voit mieux. « Rouler » roule moins, avec une jauge plus sûre et une arrivée plus incertaine. Boutons et touches dans l'ordre Rouler, Pointer, Portée (#332). |

@@ -83,7 +83,7 @@ import { draw, seenAt, slide } from "../lib/gauge.mjs";
 import { follow } from "../lib/drag.mjs";
 import { mapOf, maps } from "../lib/maps.mjs";
 import { cancelPendingLine, fx, prepare, quiet, scene, setPlace, speak } from "../lib/sound.mjs";
-import { stakes } from "../lib/stakes.mjs";
+import { decisive, stakes } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import { calls } from "../lib/calls.mjs";
@@ -95,7 +95,9 @@ import { distances, shots, tirWindow } from "../lib/tir.mjs";
 import { BotTag, isCut, Named, Presence } from "./Presence";
 import { Bursts, Talk, TalkBar, useKnock } from "./Reactions";
 import { LiveStats } from "./LiveStats";
+import { Fanny } from "./Fanny";
 import { Recap } from "./Recap";
+import { fannyOf } from "../lib/fanny.mjs";
 import { useMedia } from "../hooks/use-media";
 import { TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
 import { DefiEnd, DefiNote, DefiScore } from "./Defi";
@@ -636,7 +638,13 @@ export default function Board({
   const thrower = flying ? g.players[g.last.actor] : player;
   const actor = flying ? g.last.actor : turn;
   const stopped = !isLive(g) && !anim;
+  // A Fanny has its scene before the result, once per game. Not after a reload on the result.
+  const [feted, setFeted] = useState(() => (g.phase === "won" && !anim ? g.id : "")),
+    fanny = useMemo(() => fannyOf(g), [g]),
+    feting = stopped && !!fanny && feted !== g.id;
   // Between two mènes, until the jack is thrown, or once it is all over. Alone, one shot follows another.
+  // This boule can end the game: the place goes quiet, and the phone of its player beats.
+  const tense = active && decisive(g);
   const between = tir ? stopped && tir.marks.length === shots : stopped || (!defi && !jack(g));
   // The state already knows how the throw ends: the score waits for the boules.
   const score = scoreShown(g, anim);
@@ -843,8 +851,11 @@ export default function Board({
     return () => setPlace("port");
   }, [g.map]);
   useEffect(() => {
-    scene(charging || anim ? "throw" : between ? "pause" : "play");
-  }, [charging, anim, between]);
+    scene(charging || anim || tense ? "throw" : between ? "pause" : "play");
+  }, [charging, anim, between, tense]);
+  useEffect(() => {
+    if (loaded && tense && canPlay && !matchMedia("(prefers-reduced-motion: reduce)").matches) fx("pulse");
+  }, [loaded, tense, canPlay, g.seq]);
   useEffect(() => () => scene("play"), []);
   useEffect(() => {
     if (!stopped) return;
@@ -1581,7 +1592,8 @@ export default function Board({
           exit={() => open("exit")}
         />
       )}
-      {stopped && !tir && !defi && (!finale || stage === "won") && (
+      {feting && loaded && <Fanny key={g.id} g={g} mine={mine} close={() => setFeted(g.id)} />}
+      {stopped && !feting && !tir && !defi && (!finale || stage === "won") && (
         <div className="veil resultveil">
           <div className="panel small">
             <div className="eyebrow">
@@ -1622,7 +1634,7 @@ export default function Board({
             ) : stage === "won" ? (
               <p>
                 {g.score.includes(0)
-                  ? "Oh fan ! Une Fanny sur le Vieux-Port !"
+                  ? `Oh fan ! Une Fanny ! ${sideName(g, 1 - g.lead)} ${duel ? "n’a" : "n’ont"} pas marqué un point.`
                   : "La Bonne Mère en a vu des parties, mais celle-là !"}
               </p>
             ) : (
@@ -1634,6 +1646,11 @@ export default function Board({
               </p>
             )}
             {stage === "won" && gain}
+            {fanny && (
+              <button className="link" onClick={() => setFeted("")}>
+                Revoir la Fanny
+              </button>
+            )}
             {tips && stage !== "won" && (
               <p className="tipline">{resultTip(g)}</p>
             )}

@@ -1,0 +1,179 @@
+/* The Fanny: the scene played before the result. Drawing and moves: lib/fanny.mjs. */
+.board .fanny {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  justify-items: center;
+  gap: 8px;
+  overflow: hidden;
+  background: #ee9138;
+  backdrop-filter: none;
+  animation: fannyin 0.45s ease-out;
+}
+@keyframes fannyin {
+  from {
+    clip-path: circle(0% at 50% 55%);
+  }
+  to {
+    clip-path: circle(150% at 50% 55%);
+  }
+}
+.fannytitle {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 20px 9px;
+  border: 4px solid var(--ink);
+  border-radius: 22px;
+  background: var(--sun);
+  box-shadow: 0 6px 0 var(--ink);
+  font-family: var(--display);
+  animation: fannystamp 0.5s 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes fannystamp {
+  from {
+    opacity: 0;
+    transform: scale(2.4) rotate(-9deg);
+  }
+  to {
+    transform: rotate(-2deg);
+  }
+}
+.fannytitle h2 {
+  font-size: clamp(2.2rem, 6vh, 3.4rem);
+  font-weight: 400;
+  line-height: 1;
+}
+.fannytitle b {
+  padding: 4px 13px 5px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.fannystage {
+  align-self: stretch;
+  width: 100%;
+  min-height: 0;
+}
+.fannystage > svg {
+  width: 100%;
+  height: 100%;
+  stroke-width: 1;
+}
+/* These parts turn around a point of the drawing. */
+.fy-tail {
+  transform-origin: 320px 318px;
+}
+.fy-head {
+  transform-origin: 396px 300px;
+}
+.fy-eyes {
+  transform-origin: 394px 200px;
+  animation: fannyblink 3.1s infinite;
+}
+@keyframes fannyblink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+.fy-ear {
+  transform-origin: 360px 178px;
+  animation: fannyear 1.9s ease-in-out infinite;
+}
+.fy-ear.two {
+  transform-origin: 424px 182px;
+  animation-delay: -0.7s;
+}
+@keyframes fannyear {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  80% {
+    transform: rotate(-9deg);
+  }
+  90% {
+    transform: rotate(6deg);
+  }
+}
+.fy-rays {
+  transform-origin: 320px 330px;
+  animation: fannyrays 24s linear infinite;
+}
+@keyframes fannyrays {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.fannyfoot {
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: min(100%, 480px);
+}
+.fannyfoot p {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 4.8rem;
+  padding: 8px 18px;
+  border: 4px solid var(--ink);
+  border-radius: 20px;
+  background: var(--w);
+  font: 400 1.3rem/1.2 var(--display);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  animation: entrance 0.2s ease-out;
+}
+.fannyfoot .btn {
+  padding-block: 0.5rem;
+  font-size: 1.1rem;
+}
+.fy-laughing {
+  animation: fannylaugh 0.34s calc(var(--i) * -0.11s) ease-in-out infinite alternate;
+}
+@keyframes fannylaugh {
+  to {
+    transform: translateY(-7px) rotate(4deg);
+  }
+}
+.fanny.still,
+.fanny.still * {
+  animation: none;
+}
+/* A phone held sideways: the words go beside the scene. */
+@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .board .fanny {
+    grid-template: auto 1fr / minmax(150px, 1fr) minmax(0, 1.5fr) minmax(150px, 1fr);
+    align-items: start;
+  }
+  .fannytitle {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .fannytitle h2 {
+    font-size: 1.9rem;
+  }
+  .fannystage {
+    grid-area: 1 / 2 / 3 / 3;
+    height: 100%;
+  }
+  .fannyfoot {
+    grid-area: 1 / 3 / 3 / 4;
+    align-self: end;
+  }
+  .fannyfoot p {
+    font-size: 1.08rem;
+  }
+}
