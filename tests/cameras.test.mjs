@@ -14,6 +14,7 @@ import {
   playView,
   resultView,
   ringView,
+  jackFollow,
   jackView,
   lensView,
   zoomView,
@@ -158,6 +159,22 @@ test("Au lancer du cochonnet, on voit tout le rond et le terrain jusqu’à 12 m
         assert.ok(inside(at) && at.y > -0.43 && at.y < 0.66, `${narrow} ${x} ${JSON.stringify([p, at])}`);
       }
     }
+});
+
+test("Quand un autre lance le cochonnet, il reste à l’image et la caméra ne recule jamais", () => {
+  for (const [narrow, aspect] of [[false, 16 / 9], [false, 2.4], [true, 390 / 844]])
+    for (const middle of [-0.9, 0, 0.9])
+      for (const side of [-1.8, 0, 1.8]) {
+        let last = -9;
+        for (let z = 0; z <= 13; z += 0.25) {
+          const ball = { x: (side * z) / 13, y: 1.4 * Math.max(0, Math.sin((Math.PI * z) / 6)) * (z < 6), z },
+            cam = jackFollow({ x: middle, z: 8.25 }, ball, narrow),
+            at = seen(cam, ball, aspect);
+          assert.ok(inside(at, 0.9), JSON.stringify([narrow, aspect, middle, side, z, at]));
+          assert.ok(cam.z >= last, `recule à ${z} m`);
+          last = cam.z;
+        }
+      }
 });
 
 test("Derrière le lanceur, rien n’est dessiné, et personne n’est coupé dans les tribunes", () => {
