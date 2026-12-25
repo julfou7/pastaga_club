@@ -1106,3 +1106,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Moins de vues avant le lancer du cochonnet : le plan large de 1,5 s ne passe qu'à la première mène, le plan du rond disparaît, et une seule vue reste quand un autre s'apprête à le lancer (#285). |
 | 2026-12-25 | Le rond suit le doigt sans trembler quand on le pose, et repart tout de suite d'un bord. La zone permise ne change pas (#287). |
 | 2026-12-25 | La flèche du cochonnet est redessinée, crème et jaune doré, avec du volume et une ombre. Elle ne tremble plus : elle se balance lentement, avec la même ampleur. Le cochonnet perd son contour blanc et se dessine un peu plus gros de loin (#286). |
+| 2026-12-25 | L'aiguille des jauges glisse d'un pas égal : c'est le navigateur qui la déplace, même quand la page est occupée. Vitesse, vert et difficulté ne changent pas (#291). |
