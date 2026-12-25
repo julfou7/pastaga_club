@@ -285,6 +285,21 @@ Pour un geste **sans erreur** du Milieu, à 8 m (500 sols) : où la boule s'arr�
 - **Suspens** : le score affiché, celui des panneaux au bord du terrain, le résultat de la mène, le nom du coup, l'annonce de la marque par le commentateur et la réaction du public attendent l'arrêt de toutes les boules, plus 0,75 s. En ligne aussi, où chaque joueur voit d'abord le lancer jusqu'au bout. Trois choses suivent les boules en direct, car elles se voient déjà sur le terrain : l'étiquette « Le point », le claquement d'un [carreau](#bruits-et-aspect-des-boules) et la [voix](#commentateur) sur le geste, qui ne dit jamais le résultat de la mène avant l'heure.
 - **But nul** : la mène s'arrête si le cochonnet sort ou se retrouve à moins de 3 m du rond. Si une seule équipe a encore des boules, elle marque 1 point par boule restante. Sinon, la mène est nulle.
 
+## La boule décisive
+
+Une boule est **décisive** quand elle peut finir la partie. Le jeu fait alors monter la pression, sans rien écrire à l'écran. **Aucun effet sur les règles, le sol, les jauges ou la difficulté.**
+
+- **Laquelle** : la **dernière boule de la mène**, les deux équipes comprises, dans l'un de ces deux cas (`decisive`, `lib/stakes.mjs`) :
+  - l'adversaire gagne la partie si rien ne change, Fanny comprise ;
+  - prendre le point, ou en ajouter un, suffit pour gagner la partie.
+- **Rare** : en 7, environ une partie entre ordis Club sur deux en a au moins une, pour 0,8 par partie en moyenne (80 parties, tête-à-tête et doublette).
+- **La caméra se resserre** pour celui qui joue : en 1,2 s, l'angle passe de 58 à 48° et la caméra recule un peu. Le rond et le cochonnet restent à la même hauteur à l'écran, et le jeu autour du cochonnet paraît 15 à 17 % plus grand. Elle garde ce cadrage pendant la jauge et au départ de la boule, puis les vues du lancer reprennent. Elle ne bouge jamais pendant qu'une jauge tourne (`playView`, `lib/cameras.mjs`).
+- **La place se calme** pour tout le monde, dès que la boule précédente est arrêtée : l'ambiance prend déjà le niveau d'un lancer ([son](MISE-EN-SCENE.md#son)).
+- **Le téléphone de celui qui joue vibre** une fois, deux petits battements (30 et 45 ms). Pas sur iPhone, qui ne le permet pas à un site, ni quand le son du jeu est coupé.
+- Si l'appareil demande de réduire les animations, seul le son change. Sans WebGL, la caméra ne bouge pas.
+- **Elle ne conseille rien** : elle s'en tient à ce que dit déjà le score. Une victoire que seul un tir donnerait ne la déclenche pas, car ce serait souffler le coup. Une partie déjà gagnée avant la dernière boule non plus.
+- Ni au tir de précision, ni au défi du jour.
+
 ## Beaux coups
 
 Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène est finie, le nom s'affiche dans le panneau du résultat. Un coup ordinaire ne déclenche rien. L'annonce ne change ni les points ni le tour, et n'empêche pas de jouer. Elle reste **1,8 s** à l'écran, 3 s pour un cochonnet raté. Sur ordinateur, elle prend la place du bandeau du tour. Sur téléphone, elle est en bas : à la place de « Ludo prépare son coup… », ou juste au-dessus des commandes quand c'est à soi de jouer. Dans ce cas, avant une boule, seul le nom du coup s'affiche, sur une ligne, pour laisser voir le rond. Elle ne couvre pas la visée. Elle s'efface dès que le joueur déplace sa visée ou commence son geste. Un seul nom par lancer, le premier qui convient dans l'ordre du tableau.
@@ -1132,7 +1147,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 | Défi du jour : situations, tirage, texte à partager | `lib/defi.mjs`, écrans dans `app/Defi.jsx` |
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
-| Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
+| Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public et [boule décisive](#la-boule-décisive) dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
 | Caméras de tous les terrains, ralenti du carreau, vue du dessus, loupe au point (`lensView`) et au tir (`zoomView`) | `lib/cameras.mjs` |
 | Public de tous les terrains, tenues de chaque lieu | Affichage dans `lib/gens.js`, gestes dans `lib/supporters.js`, places dans `lib/candou.js`, `lib/port.js`, `lib/vague.js` et `lib/ciotat.js`, scripts Blender dans `art/public` |
 | Décor de La Ciotat | `lib/ciotat.js`, scripts Blender dans `art/ciotat` |
@@ -1310,4 +1325,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Nouveau lancer au point : « Rouler », la roulette. La boule tombe près du rond et roule presque tout le chemin. On vise où elle tombe, comme toujours. Très sensible aux défauts du terrain, ce n'est le meilleur choix nulle part, et les ordis National ne s'en servent pas (#327). |
 | 2026-12-25 | « Comment jouer » dit à quoi sert « Rouler » : un sol propre, une ligne sans caillou, un but proche. Aucun réglage ne change (#329). |
 | 2026-12-25 | Une Fanny a sa scène avant le résultat, sur tous les terrains et en ligne, et sur l'image à partager (#66). |
+| 2026-12-25 | Quand la dernière boule de la mène peut finir la partie, la caméra du joueur se resserre, la place se calme et le téléphone vibre doucement. Aucun réglage ne change (#119). |
 | 2026-12-25 | Avant une partie, la ligne à son nom n'ouvre plus tout le profil, seulement le choix de la boule et du rond (#334). |
