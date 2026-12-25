@@ -30,6 +30,7 @@ import {
   Sun,
   TreeDeciduous,
   Construction,
+  Trophy,
   Play,
   LogOut,
   RotateCcw,
@@ -365,7 +366,7 @@ function MapChoice({ map, change }) {
               />
               {place === id && <Check className="place-check" />}
               <span>
-                {id === "port" ? <Sailboat /> : id === "vague" ? <Construction /> : <TreeDeciduous />}
+                {id === "port" ? <Sailboat /> : id === "vague" ? <Construction /> : id === "masters" ? <Trophy /> : <TreeDeciduous />}
                 {maps[id].name}
               </span>
             </button>
@@ -385,7 +386,7 @@ function MapChoice({ map, change }) {
           <span>Au hasard</span>
         </button>
       </div>
-      <div className="moment">
+      {!maps[place]?.indoor && <div className="moment">
         <div className="match-options" role="group" aria-label="Le moment">
           <button type="button" disabled={map === anyMap} aria-pressed={map !== anyMap && !dark} onClick={() => pickMoment(place)}>
             <Sun /> Jour
@@ -399,7 +400,7 @@ function MapChoice({ map, change }) {
             {map === anyMap ? "Au Vieux-Port, le moment est tiré au sort aussi." : "La nuit se joue seulement au Vieux-Port."}
           </p>
         )}
-      </div>
+      </div>}
     </>
   );
 }
