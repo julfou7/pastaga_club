@@ -73,7 +73,7 @@ import {
 } from "../lib/physics.mjs";
 import { circleAt, tracing } from "../lib/circle.mjs";
 import { faults, headTo, placing, runAt, throwing } from "../lib/jack.mjs";
-import { draw, seenAt } from "../lib/gauge.mjs";
+import { draw, seenAt, slide } from "../lib/gauge.mjs";
 import { follow } from "../lib/drag.mjs";
 import { mapOf, maps } from "../lib/maps.mjs";
 import { cancelPendingLine, fx, prepare, quiet, scene, setPlace, speak } from "../lib/sound.mjs";
@@ -844,12 +844,15 @@ export default function Board({
     function frame(time) {
       if (!charge.current) return;
       const v = draw(charge.current, performance.now(), time);
-      if (pin.current) pin.current.style.transform = `translateX(${100 * v}%)`;
       if (charge.current.step === "jack") court.current?.run(runAt(v));
       rid = requestAnimationFrame(frame);
     }
     frame(charge.current?.start);
-    return () => cancelAnimationFrame(rid);
+    const stop = pin.current && charge.current && slide(pin.current, charge.current);
+    return () => {
+      cancelAnimationFrame(rid);
+      stop?.();
+    };
   }, [charging]);
   // A slow device leaves the scenery alone while a needle runs.
   const gauging = charging === "line" || charging === "force";
@@ -1506,7 +1509,7 @@ export default function Board({
                 </div>
                 <div className="gauge">
                   {zone && <div style={zone} className="perfect" />}
-                  <div ref={pin} className="sweep" style={{ transform: charging ? undefined : "none" }}>
+                  <div ref={pin} className="sweep">
                     <div className="needle" />
                   </div>
                 </div>
