@@ -1809,7 +1809,7 @@ export default function Board({
               <X />
             </button>
             <div className="eyebrow">
-              {tir || defi ? "En solo" : local ? "Même écran" : "Salon " + room.code}
+              {tir || defi ? "En solo" : local ? "Contre les ordis" : "Salon " + room.code}
               {!tir && !defi && levelName(g) && " · Ordis niveau " + levelName(g)}
               {chronoOf(g.chrono) && ` · ${g.chrono} s par boule`}
             </div>
