@@ -345,7 +345,7 @@ Une boule est **décisive** quand elle peut finir la partie. Le jeu fait alors m
 
 Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tennis en salle (Julian, 25 décembre 2026). Ses écrans, ses panneaux LED, ses lumières et son sol suivent la partie. **Aucun effet sur les règles, le sol, les jauges ou la difficulté**, et rien ne dit s'il faut pointer ou tirer. Code : `lib/masters.js`, `lib/show.js`, `lib/odds.mjs`.
 
-- **Entrée dans le noir** : au début de la partie, la salle est noire 4,8 s, avec des faisceaux bleus et les téléphones du public. L'écran géant annonce les joueurs, puis la salle s'allume. Viser ou appuyer passe tout de suite à la suite.
+- **Entrée dans le noir** : au début de la partie, la salle est noire 4,8 s, avec des faisceaux bleus et les téléphones du public. L'écran géant annonce les joueurs, puis la salle s'allume. Viser ou appuyer passe tout de suite à la suite. Tout le monde la voit, quel que soit celui qui lance le cochonnet : un ordi attend 4,8 s avant de commencer, hors ligne comme en ligne.
 - **Écrans géants et écran rond** : le score, la mène, et à qui est le point avec sa distance au cochonnet.
 - **Panneaux LED** : ils affichent les marques du jeu, et ils annoncent les moments forts (`headline`, `lib/stakes.mjs`) :
   - « MÈNE DE MATCH » avant le cochonnet, quand une équipe est à un point de la victoire ;

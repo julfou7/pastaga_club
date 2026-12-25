@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { anyMap, drawMap, maps, nightOf } from "../lib/maps.mjs";
+import { anyMap, drawMap, entranceOf, maps, nightOf } from "../lib/maps.mjs";
 import { chances } from "../lib/odds.mjs";
 import { floorNews } from "../lib/show.js";
 import { headline } from "../lib/stakes.mjs";
@@ -20,6 +20,14 @@ test("indoors, the light never changes: no night to choose or to draw", () => {
   const drawn = Array.from({ length: 200 }, (_, i) => drawMap(anyMap, () => (i + 0.5) / 200));
   assert.ok(drawn.includes("masters"));
   assert.ok(drawn.every((map) => Object.hasOwn(maps, map)));
+});
+
+test("a computer waits for the entrance, only before the first throw of a game", () => {
+  assert.equal(entranceOf({ map: "masters", round: 1 }), 4800);
+  assert.equal(entranceOf({ map: "masters", round: 1, last: {} }), 0);
+  assert.equal(entranceOf({ map: "masters", round: 2 }), 0);
+  assert.equal(entranceOf({ map: "masters", round: 1, tir: {} }), 0);
+  assert.equal(entranceOf({ map: "port", round: 1 }), 0);
 });
 
 test("the chances to win follow the score", () => {

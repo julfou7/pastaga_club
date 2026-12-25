@@ -1,5 +1,5 @@
 "use client";
-import { anyMap, drawMap, mapChoiceOf, mapName, mapOf, maps, nightOf, placeOf, places } from "../lib/maps.mjs";
+import { anyMap, drawMap, entranceOf, mapChoiceOf, mapName, mapOf, maps, nightOf, placeOf, places } from "../lib/maps.mjs";
 import { fetchScenery } from "../lib/fetch-scenery.js";
 import { useEffect, useRef, useState } from "react";
 import { pingFor, pingPause } from "../lib/pings.mjs";
@@ -1217,12 +1217,18 @@ export default function Club() {
       link.stop();
     };
   }, [room?.code, local]);
+  const entered = useRef(null);
   useEffect(() => {
     if (!local || !isLive(g) || !g.players[g.turn].bot || dialog || drawn) return;
+    // The first computer to play lets the entrance of the players finish.
+    const entrance = entered.current === g.id ? 0 : entranceOf(g);
     const t = setTimeout(
-      () => send(tracing(g) ? { action: "circle", spot: automaticCircle() } : { action: "throw", aim: automatic(g) }),
+      () => {
+        entered.current = g.id;
+        send(tracing(g) ? { action: "circle", spot: automaticCircle() } : { action: "throw", aim: automatic(g) });
+      },
       // A call follows no throw, so there is no animation to wait for.
-      (room.called ? 0 : durationFor(g)) + 1250,
+      Math.max((room.called ? 0 : durationFor(g)) + 1250, entrance),
     );
     return () => clearTimeout(t);
   }, [room, dialog, drawn]);
