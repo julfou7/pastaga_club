@@ -5,6 +5,7 @@
 @import "./defi.css";
 @import "./howto.css";
 @import "./collection.css";
+@import "./prep.css";
 :root {
   --ink: #071c43;
   --deep: #061737;
