@@ -71,6 +71,7 @@ const faces = {
     </Head>
   ),
 };
+export const KidFace = () => faces.kid;
 const faceOf = (p) => (p.kid ? faces.kid : p.bot ? faces.bot : faces.adult);
 const Jack = ({ x, y, r = 8 }) => (
   <>

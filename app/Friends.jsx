@@ -507,7 +507,7 @@ export function Friends({ friends, name, pop, see }) {
       <div className="friends">
         <p>
           Sur iPhone et iPad, les invitations arrivent seulement dans le jeu
-          installé. Installe-le, puis ouvre-le et touche <b>Amis</b>
+          installé. Installe-le, puis ouvre-le et touche <b>Multi</b>, puis <b>Amis</b>
           {wanted && (
             <>
               {" "}
