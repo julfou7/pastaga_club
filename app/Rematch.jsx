@@ -7,7 +7,7 @@ import { fx } from "../lib/sound.mjs";
 const listed = (names) => new Intl.ListFormat("fr", { type: "conjunction" }).format(names);
 // At the end of an online game: who wants to play again, live. `held`: a window is open over the result,
 // the menu waits for it to close.
-export function Rematch({ g, me, away, busy, send, leave, held }) {
+export function Rematch({ g, me, away, busy, send, leave, held, see }) {
   const seats = asked(g),
     refused = isRefused(g),
     mine = answerOf(g, me),
@@ -50,10 +50,12 @@ export function Rematch({ g, me, away, busy, send, leave, held }) {
             state = cut ? "cut" : said ? "yes" : said === false ? "no" : "wait";
           return (
             <li key={i} className={`t${i % 2} ${state}`}>
-              <b>
-                {name(i)}
-                {i === me && " (toi)"}
-              </b>
+              <button aria-label={"Voir le profil de " + name(i)} onClick={() => see(i)}>
+                <b>
+                  {name(i)}
+                  {i === me && " (toi)"}
+                </b>
+              </button>
               <span>
                 {state === "yes" ? <Check /> : state === "no" ? <X /> : null}
                 {{ yes: "Oui", no: "Non", cut: "Déco", wait: refused ? "" : "Réfléchit…" }[state]}

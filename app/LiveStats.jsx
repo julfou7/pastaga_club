@@ -1,10 +1,11 @@
-import { Ruler, X } from "lucide-react";
+import { ChevronRight, Ruler, X } from "lucide-react";
 import { fmtGap, ranking, sideName } from "../lib/game.mjs";
 import { liveOf } from "../lib/stats.mjs";
+import { Named } from "./Presence";
 
 const share = (n, of) => (of ? `${n}/${of}` : "–");
 // Figures of the game in progress, side against side. The best one of each line stands out.
-export function LiveStats({ g, score, close, measure }) {
+export function LiveStats({ g, score, close, measure, see }) {
   const sides = [liveOf(g, 0), liveOf(g, 1)];
   // Name of the line, what to show, and what makes it better.
   const lines = [
@@ -51,6 +52,24 @@ export function LiveStats({ g, score, close, measure }) {
             })}
           </tbody>
         </table>
+        {/* Everyone in the game, each on their side: a tap opens their profile. */}
+        <div className="whoplays" role="group" aria-label="Les joueurs">
+          {[0, 1].map((t) => (
+            <div key={t} className={"t" + t}>
+              {g.players.map(
+                (p, i) =>
+                  p &&
+                  i % 2 === t && (
+                    <button key={i} onClick={() => see(i)} aria-label={`Voir le profil de ${p.name}${p.bot ? ", ordi" : ""}`}>
+                      <span>{p.name}</span>
+                      {p.bot && <Named p={{ name: "", bot: true }} short />}
+                      <ChevronRight size={16} aria-hidden />
+                    </button>
+                  ),
+              )}
+            </div>
+          ))}
+        </div>
         {!!ranking(g).length && (
           <button className="btn compact" onClick={measure}>
             <Ruler /> Mesurer les boules

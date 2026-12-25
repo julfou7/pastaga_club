@@ -13,7 +13,7 @@ export default function Privacy() {
         <h1>Confidentialité</h1>
         <p>
           Pastaga Club est un jeu entre amis, gratuit, sans publicité et sans mesure d’audience.
-          On y joue sans compte. Mis à jour le 24 décembre 2026.
+          On y joue sans compte. Mis à jour le 25 décembre 2026.
         </p>
         <h2>Si tu connectes ton compte Google</h2>
         <p>
@@ -33,14 +33,17 @@ export default function Privacy() {
             recevoir.
           </li>
           <li>Pour chaque appareil connecté : l’empreinte d’un code secret qui te reconnaît.</li>
-          <li>Pour une partie en ligne : les prénoms des joueurs, leur niveau, leurs boules et le jeu,
+          <li>Pour une partie en ligne : les prénoms des joueurs, leur niveau, leurs statistiques, leurs boules et le jeu,
             environ 8 heures. Les messages du chat ne sont pas enregistrés : ils passent d’un joueur à
             l’autre.</li>
         </ul>
         <p>Quand tu ouvres un salon en ligne, toute personne présente sur le site voit ton prénom ou ton
           pseudo, le format, le terrain et les places libres, et peut le rejoindre, jusqu’au lancement.</p>
+        <p>Dans un salon ou une partie en ligne, les autres joueurs peuvent ouvrir ton profil : ton
+          niveau, tes boules, ton rond et tes statistiques.</p>
         <p>Tes amis voient ton pseudo, si tu reçois les notifications et ton résultat au défi du
-          jour. Rien n’est vendu.</p>
+          jour. Si tu as connecté ton compte Google, ils voient aussi ton niveau et tes statistiques.
+          Rien n’est vendu.</p>
         <h2>Ce qui reste sur ton appareil</h2>
         <p>
           Ton prénom, tes réglages, tes records, ton expérience, tes statistiques, tes boules, ton rond, le défi du jour, ce que le commentateur retient de tes dernières parties et le code secret de ton pseudo

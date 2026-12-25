@@ -24,9 +24,15 @@
   background: var(--pale);
   text-align: left;
 }
-.rematch li b {
+.rematch li button {
   flex: 1;
+  display: grid;
+  align-items: center;
+  align-self: stretch;
   min-width: 0;
+  text-align: left;
+}
+.rematch li b {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

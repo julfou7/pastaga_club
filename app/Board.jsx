@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import {
   Plus,
   Minus,
@@ -22,6 +22,7 @@ import {
   Hand,
   Repeat2,
   ChevronDown,
+  ChevronRight,
   Check,
   RotateCcw,
   Maximize,
@@ -89,7 +90,7 @@ import { prepareScreen, wantsFast } from "../lib/screen.js";
 import Pace from "./Pace";
 import { tipFor, resultTip } from "../lib/tips.mjs";
 import { distances, shots, tirWindow } from "../lib/tir.mjs";
-import { isCut, Presence } from "./Presence";
+import { BotTag, isCut, Named, Presence } from "./Presence";
 import { Bursts, Talk, TalkBar, useKnock } from "./Reactions";
 import { LiveStats } from "./LiveStats";
 import { Recap } from "./Recap";
@@ -116,20 +117,22 @@ const Mine = ({ g, t, mine }) =>
 const sky = { candou: " candou", vague: " candou", finale: " candou", nuit: " night" };
 // Top of a phone, on all maps: the score also tells whose turn it is, the time left, who is
 // connected and what the mène would bring now (`p`, from `points`).
-function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy, crew, setCrew, order, measure }) {
+function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy, crew, setCrew, order, measure, see }) {
   const duel = isDuel(g),
     time = secs != null && <time className={secs < 11 ? "low" : ""}>{secs} s</time>;
   return (
     <div className={"topscore" + (up < 0 ? "" : " live")}>
       {[0, 1].map((t) => {
-        const names = g.players.filter((one, i) => one && i % 2 === t).map((one) => one.name).join(" · ");
+        const crewed = g.players.filter((one, i) => one && i % 2 === t);
         return (
           <div key={t} className={"line t" + t + (up === t ? " up" : "")} aria-current={up === t || undefined}>
             {duel ? (
               <div className="whose name">
-                <b>{sideName(g, t)}</b>
+                <button className="who1" disabled={busy} aria-label={"Voir le profil de " + sideName(g, t)} onClick={() => see(t)}>
+                  <b>{sideName(g, t)}</b>
+                </button>
                 <Mine g={g} t={t} mine={mine} />
-                {seated && t !== me && <Presence p={g.players[t]} away={away?.[t]} />}
+                {g.players[t].bot ? <BotTag short /> : seated && t !== me && <Presence p={g.players[t]} away={away?.[t]} />}
                 {up === t && time}
               </div>
             ) : (
@@ -152,13 +155,20 @@ function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy
                   </div>
                 )}
                 {up === t ? (
-                  <button className="thrower" aria-label={thrower + ". Voir l’ordre de jeu"} disabled={busy} onClick={order}>
-                    <span>{thrower}</span>
+                  <button className="thrower" aria-label={thrower.name + ". Voir l’ordre de jeu"} disabled={busy} onClick={order}>
+                    <span><Named p={thrower} short /></span>
                     {time}
                   </button>
                 ) : (
                   <div className="thrower">
-                    <span>{names}</span>
+                    <span>
+                      {crewed.map((one, n) => (
+                        <Fragment key={n}>
+                          {n > 0 && " · "}
+                          <Named p={one} short />
+                        </Fragment>
+                      ))}
+                    </span>
                   </div>
                 )}
               </div>
@@ -198,6 +208,7 @@ function PortScore({ g, score, mine }) {
           <Mine g={g} t={t} mine={mine} />
           <div>
             <b>{sideName(g, t)}</b>
+            {isDuel(g) && g.players[t].bot && <BotTag />}
             <span
               className="pips"
               aria-label={remaining(g, t) + " boules restantes"}
@@ -233,6 +244,7 @@ function FinaleScore({ g, score, mine }) {
       {[0, 1].map((t) => (
         <div key={t} className={"scoreteam t" + t}>
           <b>{sideName(g, t)}</b>
+          {isDuel(g) && g.players[t].bot && <BotTag />}
           <Mine g={g} t={t} mine={mine} />
           <Pips g={g} t={t} />
           <strong>{score[t]}</strong>
@@ -247,7 +259,7 @@ function FinaleScore({ g, score, mine }) {
 }
 // Online, tells who is really there, opponents first. A phone only shows the team that was
 // tapped, but a player who is cut off always shows.
-function Attendance({ g, me, away, crew }) {
+function Attendance({ g, me, away, crew, busy, see }) {
   const players = g.players
     .map((p, i) => ({ p, i }))
     .filter(({ p }) => p)
@@ -263,8 +275,10 @@ function Attendance({ g, me, away, crew }) {
             (crew === i % 2 || isCut(p, away?.[i]) ? "" : " calm")
           }
         >
-          <b>{p.name}{i === me && " (toi)"}</b>
-          <Presence p={p} away={away?.[i]} waiting />
+          <button disabled={busy} aria-label={"Voir le profil de " + p.name} onClick={() => see(i)}>
+            <b>{p.name}{i === me && " (toi)"}</b>
+            <Presence p={p} away={away?.[i]} waiting />
+          </button>
         </li>
       ))}
     </ul>
@@ -288,13 +302,18 @@ function Interlude({ g, mine, tips, busy, next, measure, exit }) {
           <div key={t} className={"t" + t}>
             <div>
               <b>{sideName(g, t)}</b>
+              {isDuel(g) && g.players[t].bot && <BotTag />}
               <Mine g={g} t={t} mine={mine} />
               {!isDuel(g) && (
                 <small>
                   {g.players
                     .filter((p, i) => p && i % 2 === t)
-                    .map((p) => p.name)
-                    .join(" · ")}
+                    .map((p, n) => (
+                      <Fragment key={n}>
+                        {n > 0 && " · "}
+                        <Named p={p} short />
+                      </Fragment>
+                    ))}
                 </small>
               )}
             </div>
@@ -357,7 +376,7 @@ function StyleIcon({ i }) {
     </svg>
   );
 }
-function LineupPopup({ g, shoot, close }) {
+function LineupPopup({ g, shoot, close, see }) {
   const t = g.turn % 2,
     order = lineup(g, t);
   if (shoot) order.reverse();
@@ -375,8 +394,10 @@ function LineupPopup({ g, shoot, close }) {
           {order.map((i) => {
             const p = g.players[i];
             return (
-              <div
+              <button
                 key={i}
+                aria-label={"Voir le profil de " + p.name}
+                onClick={() => see(i)}
                 className={
                   "seat pickseat " +
                   (g.turn === i ? "current" : g.left[i] ? "" : "spent")
@@ -385,15 +406,16 @@ function LineupPopup({ g, shoot, close }) {
                 <span>
                   {hasRole(g, i) ? kits[p.kit].role : isDuel(g) ? formats[1].name : "Polyvalent"}
                   <small>
-                    {p.name}
-                    {p.bot ? " · Ordi" : ranks[p.level - 1] ? " · " + ranks[p.level - 1].name : ""} · {kits[p.kit].gram} g
+                    <Named p={p} />
+                    {p.bot ? "" : ranks[p.level - 1] ? " · " + ranks[p.level - 1].name : ""} · {kits[p.kit].gram} g
                   </small>
                 </span>
                 <b>
                   {g.left[i]} boule{g.left[i] > 1 ? "s" : ""}
                 </b>
                 {g.turn === i && <Check />}
-              </div>
+                <ChevronRight size={16} aria-hidden />
+              </button>
             );
           })}
         </div>
@@ -427,7 +449,7 @@ function Measure({ g, close }) {
           {r.map((v, i) => (
             <div className={"t" + v.team} key={v.id}>
               <span className="chip" />
-              <b>{g.players[v.player].name}</b>
+              <b><Named p={g.players[v.player]} /></b>
               {i < best.n && <span className="point">+1</span>}
               <strong>{fmtGap(v.d)}</strong>
             </div>
@@ -504,6 +526,7 @@ export default function Board({
   gain,
   stats,
   friends,
+  see,
 }) {
   const { game: g, me, local } = room,
     // Solo precision shooting. See lib/tir.mjs.
@@ -607,7 +630,7 @@ export default function Board({
     me % 2 === turn % 2 &&
     target &&
     caller(g, !g.call) === me;
-  const name = flying ? g.players[g.last.actor].name : player.name;
+  const thrower = flying ? g.players[g.last.actor] : player;
   const actor = flying ? g.last.actor : turn;
   const stopped = !isLive(g) && !anim;
   // Between two mènes, until the jack is thrown, or once it is all over. Alone, one shot follows another.
@@ -1020,7 +1043,8 @@ export default function Board({
         return;
       }
       if (blocked || panel) {
-        if (e.key === "Escape") setPanel("");
+        // A window of the game open over a panel closes first.
+        if (e.key === "Escape" && !blocked) setPanel("");
         return;
       }
       if (e.key === "Escape") {
@@ -1172,7 +1196,7 @@ export default function Board({
           >
             {shoot ? "On tire" : "On pointe"}
             {hasRole(g, turn) && (
-              <small>{g.players[caller(g, shoot)].name}</small>
+              <small><Named p={g.players[caller(g, shoot)]} short /></small>
             )}
           </button>
         ))}
@@ -1231,7 +1255,8 @@ export default function Board({
             seated={seated}
             away={room.away}
             up={stopped ? -1 : actor % 2}
-            thrower={name}
+            thrower={thrower}
+            see={see}
             secs={!active || local || player.bot ? null : Math.min(60, secs)}
             p={active ? p : null}
             busy={!active || !!charging}
@@ -1273,7 +1298,7 @@ export default function Board({
           {paced && <Pace />}
         </div>
       </div>
-      {seated && <Attendance g={g} me={me} away={room.away} crew={crew} />}
+      {seated && <Attendance g={g} me={me} away={room.away} crew={crew} busy={!!flying || !!charging} see={see} />}
       {talks && (
         <>
           {!charging && <Bursts players={g.players} shown={reactions.shown} />}
@@ -1315,7 +1340,7 @@ export default function Board({
             onClick={() => setPanel("turn")}
           >
             <span className="chip" />
-            <b>{name}</b>
+            <b><Named p={thrower} /></b>
             {active && !charging && <ChevronDown size={17} />}
             <span className="playerkit">
               {(flying ? g.last.k : kit) === 3
@@ -1402,7 +1427,7 @@ export default function Board({
       {active && !canPlay && (
         <div className="watch">
           {notice || <span>
-            {player.name}{" "}
+            <Named p={player} />{" "}
             {room.away?.[turn]
               ? "n’est plus en ligne, l’ordi va jouer"
               : stage === "jack"
@@ -1583,13 +1608,14 @@ export default function Board({
               {[0, 1].map((t) => (
                 <span key={t} className={"t" + t}>
                   {sideName(g, t)}
+                  {duel && g.players[t].bot && <BotTag />}
                   <b>{g.score[t]}</b>
                   <Mine g={g} t={t} mine={mine} />
                 </span>
               ))}
             </div>
             {voting ? (
-              <Rematch g={g} me={me} away={room.away} busy={busy} send={send} leave={leave} held={!!panel || blocked} />
+              <Rematch g={g} me={me} away={room.away} busy={busy} send={send} leave={leave} held={!!panel || blocked} see={see} />
             ) : stage === "won" ? (
               <p>
                 {g.score.includes(0)
@@ -1649,7 +1675,7 @@ export default function Board({
         </div>
       )}
       {panel === "stats" && (
-        <LiveStats g={g} score={score} close={() => setPanel("")} measure={() => setPanel("measure")} />
+        <LiveStats g={g} score={score} close={() => setPanel("")} measure={() => setPanel("measure")} see={see} />
       )}
       {panel === "recap" && <Recap g={g} close={() => setPanel("")} />}
       {panel === "measure" && <Measure g={g} close={() => setPanel("")} />}
@@ -1658,6 +1684,7 @@ export default function Board({
         <LineupPopup
           g={g}
           shoot={isShot(aiming.style)}
+          see={see}
           close={() => setPanel("")} />
       )}
       {panel === "menu" && (

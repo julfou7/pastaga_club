@@ -10,32 +10,38 @@ const share = (n, all) => (all ? Math.round((100 * n) / all) + " %" : "–");
 const day = (at) =>
   new Date(at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
-function Stats({ stats }) {
+export const Tiles = ({ list }) => (
+  <dl className="stats">
+    {list.map(([name, value]) => (
+      <div key={name}>
+        <dt>{name}</dt>
+        <dd>{value}</dd>
+      </div>
+    ))}
+  </dl>
+);
+// `none`: what to say before the first finished game.
+export function Stats({ stats, title = "Mes stats", none = "Elles commencent à ta prochaine partie finie." }) {
   const { games, wins, shots, hits, points, gap, carreaux, biberons, given, taken, form, since } = stats;
   return (
     <section className="prep-section">
       <h3>
-        <ChartNoAxesColumn />Mes stats
+        <ChartNoAxesColumn />{title}
       </h3>
       {!games ? (
-        <p className="note">Elles commencent à ta prochaine partie finie.</p>
+        <p className="note">{none}</p>
       ) : (
         <>
-          <dl className="stats">
-            {[
+          <Tiles
+            list={[
               [games > 1 ? "Parties" : "Partie", games],
               [wins > 1 ? "Victoires" : "Victoire", share(wins, games)],
               ["Tirs réussis", share(hits, shots)],
               ["Écart au but", points ? Math.round(gap / points / 10) + " cm" : "–"],
               [carreaux > 1 ? "Carreaux" : "Carreau", carreaux],
               [biberons > 1 ? "Biberons" : "Biberon", biberons],
-            ].map(([name, value]) => (
-              <div key={name}>
-                <dt>{name}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
+            ]}
+          />
           <div className="form" role="img" aria-label={`Dernières parties : ${[...form].map((x) => (x === "V" ? "gagnée" : "perdue")).join(", ")}`}>
             {[...form].map((x, i) => (
               <i key={i} className={x === "V" ? "won" : ""}>

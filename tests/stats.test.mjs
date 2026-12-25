@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { automatic, autoplay, begin, lobby, start, throwBall } from "../lib/game.mjs";
 import { startDefi } from "../lib/defi.mjs";
-import { liveOf, isAhead, statsOf, tally, withGame } from "../lib/stats.mjs";
+import { liveOf, liveOfPlayer, isAhead, statsOf, tally, withGame } from "../lib/stats.mjs";
 
 const played = (play = (g) => throwBall(g, automatic(g))) => {
   const g = lobby(1, "port", 7);
@@ -76,4 +76,21 @@ test("Les stats en direct additionnent un côté, ordis compris", () => {
   assert.equal(liveOf(g, 1).gap, null);
   // A game started before the computers were counted.
   assert.equal(liveOf({ ...g, botDeeds: undefined }, 0).boules, 2);
+});
+
+test("Les chiffres d’un joueur sont les siens, et ceux de son camp la somme", () => {
+  const g = played();
+  for (const i of [0, 1]) assert.equal(liveOfPlayer(g, i).boules, liveOf(g, i).boules);
+  assert.equal(liveOfPlayer(g, 0).boules, g.deeds[0].boules);
+  assert.equal(liveOfPlayer(g, 1).boules, g.botDeeds[1].boules);
+  assert.equal(liveOfPlayer({ players: [{}] }, 0).boules, 0);
+});
+test("Les stats apportées dans un salon comptent la partie finie", () => {
+  const g = lobby(1, "port", 7);
+  g.players = [{ name: "Ana", bot: false, kit: 1, stats: statsOf({ games: 4, boules: 30 }) }, { name: "Ben", bot: false, kit: 1 }];
+  start(g, 0);
+  while (g.phase !== "won") g.phase === "end" ? begin(g) : throwBall(g, automatic(g));
+  assert.equal(g.players[0].stats.games, 5);
+  assert.equal(g.players[0].stats.boules, 30 + g.deeds[0].boules);
+  assert.equal(g.players[1].stats, undefined);
 });

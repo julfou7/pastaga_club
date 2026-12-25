@@ -1103,11 +1103,15 @@
   list-style: none;
   pointer-events: none;
 }
-.attendance li {
+.attendance button {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 10px 4px 8px;
+  min-height: 30px;
+  padding: 0 10px 0 8px;
+  pointer-events: auto;
+}
+.attendance li {
   color: var(--ink);
   background: var(--w);
   border: 2px solid var(--ink);
@@ -1151,11 +1155,13 @@
     display: flex;
   }
   .attendance li {
-    gap: 6px;
-    height: 24px;
-    padding: 0 8px 0 6px;
     border-left-width: 6px;
     border-radius: 9px;
+  }
+  .attendance button {
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 8px 0 6px;
   }
   .attendance b {
     max-width: 100px;
@@ -1168,7 +1174,7 @@
     padding-block: 0;
   }
   .attendance ~ .tip {
-    margin-top: calc(var(--listed) * 27px);
+    margin-top: calc(var(--listed) * 39px);
   }
 }
 /* Chat, on a computer: the latest lines, the reactions and the field, always in sight in the bottom
@@ -1466,7 +1472,7 @@
   .bursts {
     left: 3%;
     top: max(120px, calc(env(safe-area-inset-top) + 112px));
-    margin-top: calc(var(--listed) * 27px);
+    margin-top: calc(var(--listed) * 39px);
     justify-items: start;
   }
   /* The result fills the screen: reactions go above its title. */
