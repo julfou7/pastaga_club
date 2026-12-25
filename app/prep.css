@@ -76,6 +76,9 @@
 .moresettings {
   margin: 10px 0 14px;
 }
+.match-settings .moresettings {
+  margin: -8px 0;
+}
 .moresettings summary {
   display: flex;
   align-items: center;
