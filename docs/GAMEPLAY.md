@@ -22,7 +22,7 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 - **Le moment**, jour ou nuit, se choisit sous la liste des terrains. Seul le Vieux-Port se joue la nuit : ailleurs, le bouton « Nuit » est visible mais grisé (Julian, 24 décembre 2026). En ligne, le moment choisi à la création du salon vaut pour tous. L'appareil retient le dernier choix. Le moment ne change ni le sol ni les règles.
 - Le format et le score se choisissent avant la partie, sur le même écran ou à la création du salon. Ils tiennent jusqu'à la fin, revanche comprise. L'appareil retient le dernier score choisi ; sans choix, c'est 7. Une partie commencée avant ce choix continue en 13.
 - **L'écran de préparation** tient sans défiler sur un téléphone courant : le terrain en une seule carte (la toucher ouvre la liste), le format, les équipes, puis « Lancer la partie ». Le score, le niveau des ordis et les astuces sont repliés derrière une ligne qui les résume, par exemple « Premier à 7 · Avec astuces ». À la création d'un salon : le terrain, le format, le score et le profil. Le rôle se choisit ensuite dans le salon, en touchant son nom ; au départ, c'est le dernier joué.
-- Une équipe qui perd sans marquer est **Fanny**, en 13 comme en 7. Le commentateur ne le dit qu'en 13, car ses enregistrements disent « treize à zéro ».
+- Une équipe qui perd sans marquer est **Fanny**, en 13 comme en 7. Elle a droit à [sa scène](#la-fanny). Le commentateur ne le dit qu'en 13, car ses enregistrements disent « treize à zéro ».
 
 Longueur moyenne d'une partie entre ordis Club au Vieux-Port, cochonnets compris (40 parties par case) :
 
@@ -1003,11 +1003,23 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - Les ordis portent des prénoms : Marius, Fanny, Jo le Bar, Zézette, Tonton Jo et Nine. Une personne peut choisir le même.
 - **Une étiquette crème avec un robot suit donc leur prénom** : dans le salon, le score, la liste des joueurs, le bandeau du tour, l'ordre de jeu, les mesures et la fin de mène. Elle dit « Ordi », ou montre le robot seul là où la place manque. Sur le même écran comme en ligne, sur téléphone comme sur ordinateur.
 
+## La Fanny
+
+Une partie perdue sans un seul point, en 7 comme en 13, se termine par une courte scène dessinée, avant le résultat. **Aucun effet sur le jeu.** Elle se joue sur tous les terrains, sur le même écran comme en ligne, dans tous les formats, ordis compris. Le tir de précision et le défi du jour n'en ont pas. Code : `lib/fanny.mjs`, `app/Fanny.jsx`.
+
+- **La scène** : les volets de « Chez Fanny » s'ouvrent sur une ânesse de Provence, vue de dos. Les perdants sont des boules au foulard de leur équipe. Chacun saute lui donner un baiser, qui laisse une trace de rouge à lèvres, et la queue de l'ânesse renvoie le dernier. Les gagnants rient à côté, un verre à la main.
+- **Les phrases** se lisent, elles ne s'entendent pas. En équipe, chaque perdant est appelé par son prénom. En tête-à-tête, le jeu dit « tu » au perdant sur son appareil.
+- **Durée** : elle commence quand les boules sont arrêtées. 8,4 s à un perdant, 1,15 s de plus par perdant suivant, puis le résultat s'affiche seul. « Passer », Échap, Espace ou Entrée la coupent.
+- **En ligne**, chaque appareil la joue de son côté : elle ne bloque ni les autres ni la revanche, et le chat reste ouvert.
+- **« Revoir la Fanny »**, sous le résultat, la rejoue. Recharger la page sur un résultat ne la relance pas.
+- **Bruits** : les volets, les sauts et le coup de queue reprennent des sons du jeu. Le téléphone vibre au coup de queue.
+- Un appareil qui réduit les animations montre une image fixe du baiser, jusqu'à ce que le joueur la ferme.
+
 ## Partager le résumé d'une partie
 
 À la fin d'une partie, sur le même écran comme en ligne, **« Partager le résumé »** ouvre une image à envoyer aux copains. **Aucun effet sur le jeu.**
 
-- **Sur l'image** : le terrain, le format, le score visé, la date, les vainqueurs, le score, les joueurs, le plus beau coup, la pire boule, une phrase de Dédé la Mesure et l'adresse du jeu. Une Fanny a son étiquette, en 13 comme en 7.
+- **Sur l'image** : le terrain, le format, le score visé, la date, les vainqueurs, le score, les joueurs, le plus beau coup, la pire boule, une phrase de Dédé la Mesure et l'adresse du jeu. Une Fanny a son étiquette, en 13 comme en 7, et [sa scène](#la-fanny) remplace le plus beau coup et la pire boule.
 - **Le plus beau coup**, du plus fort au moins fort : carreau, carambolage, biberon, palet, puis la boule pointée la plus près du cochonnet quand elle s'arrête. **La pire boule** : on a tué le chien, nari, boule nulle, trou, casquette, puis la boule pointée la plus loin, à plus de 50 cm. Ce sont les [beaux coups](#beaux-coups) du jeu. À égalité, la plus près (ou la plus loin) l'emporte, sinon la dernière. Sans coup à citer, la case disparaît.
 - Les coups des ordis comptent, avec la mention « (ordi) ». Un coup joué par l'ordi à la place d'une personne absente ou trop lente ne compte pas.
 - **La phrase de Dédé** se lit, elle ne s'entend pas. À zéro, elle parle de la Fanny. Sinon, elle vient du score (remontée de 5 points en 13 ou de 4 en 7, défaite contre les ordis, un point d'écart, écart d'au moins 8 ou 5 points) ou de la pire boule, si c'est celle d'une personne. Tous les joueurs d'un salon ont la même.
@@ -1295,3 +1307,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Sur un sol dur, une boule rebondit plus haut et finit plus loin : à La Ciotat, et sur les plaques dures du terrain vague. Le Vieux-Port et le parc du Candou ne changent pas (#325). |
 | 2026-12-25 | Nouveau lancer au point : « Rouler », la roulette. La boule tombe près du rond et roule presque tout le chemin. On vise où elle tombe, comme toujours. Très sensible aux défauts du terrain, ce n'est le meilleur choix nulle part, et les ordis National ne s'en servent pas (#327). |
 | 2026-12-25 | « Comment jouer » dit à quoi sert « Rouler » : un sol propre, une ligne sans caillou, un but proche. Aucun réglage ne change (#329). |
+| 2026-12-25 | Une Fanny a sa scène avant le résultat, sur tous les terrains et en ligne, et sur l'image à partager (#66). |

@@ -55,6 +55,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Jouer fait monter ton niveau et débloque des boules, des boules de plage aux OBTUS en or, et des ronds de lancer. Ils changent seulement d’aspect.
 - **Mon profil**, en haut à gauche de l’accueil, garde ton pseudo, ton niveau, tes stats, tes boules, ton rond et ton compte Google : tu n’as plus à les redonner avant chaque partie.
 - À la fin d’une partie, **Partager le résumé** crée une image à envoyer aux copains : score, joueurs, plus beau coup, pire boule et une phrase de Dédé.
+- Une partie perdue à zéro, c’est une **Fanny** : les perdants vont l’embrasser, dans une petite scène qu’on peut passer.
 - Le mètre affiche les distances qui déterminent les points.
 - Au Vieux-Port, un appareil puissant affiche une image plus travaillée. Le vent et la poussière sont là pour les yeux : ils ne dévient pas les boules. Le menu permet de cacher le compteur d’images par seconde.
 
