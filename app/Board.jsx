@@ -1713,8 +1713,10 @@ export default function Board({
             <div className="results">
               {[0, 1].map((t) => (
                 <span key={t} className={"t" + t}>
-                  {sideName(g, t)}
-                  {duel && g.players[t].bot && <BotTag />}
+                  <span className="scorename">
+                    {sideName(g, t)}
+                    {duel && g.players[t].bot && <BotTag />}
+                  </span>
                   <b>{g.score[t]}</b>
                   <Mine g={g} t={t} mine={mine} />
                 </span>
