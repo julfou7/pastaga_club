@@ -42,6 +42,11 @@ import {
   formatName,
   hasRole,
   goalOf,
+  hurry,
+  turnTime,
+  handOver,
+  chronoOf,
+  paces,
   levelName,
   boulesOf,
   remaining,
@@ -93,7 +98,7 @@ import { prepareScreen, wantsFast } from "../lib/screen.js";
 import Pace from "./Pace";
 import { tipFor, resultTip } from "../lib/tips.mjs";
 import { distances, shots, tirWindow } from "../lib/tir.mjs";
-import { BotTag, isCut, Named, Presence } from "./Presence";
+import { Balance, BotTag, isCut, Named, Presence } from "./Presence";
 import { Bursts, Talk, TalkBar, useKnock } from "./Reactions";
 import { LiveStats } from "./LiveStats";
 import { Fanny } from "./Fanny";
@@ -104,6 +109,7 @@ import { TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
 import { DefiEnd, DefiNote, DefiScore } from "./Defi";
 import { UpdateButton } from "./Update";
 
+const warning = 5; // seconds left when the player is warned by a sound
 // Time on screen of what is said about a throw, in ms. The next one is played meanwhile.
 const shoutFor = { call: 1800, fault: 3000 };
 // Same conditions as in board.css. `sideways`: a phone held sideways.
@@ -124,7 +130,7 @@ const sky = { candou: " candou", vague: " candou", finale: " candou", nuit: " ni
 // connected and what the mène would bring now (`p`, from `points`).
 function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy, crew, setCrew, order, measure, see }) {
   const duel = isDuel(g),
-    time = secs != null && <time className={secs < 11 ? "low" : ""}>{secs} s</time>;
+    time = secs != null && <time className={secs <= hurry(g) ? "low" : ""}>{secs} s</time>;
   return (
     <div className={"topscore" + (up < 0 ? "" : " live")}>
       {[0, 1].map((t) => {
@@ -282,6 +288,7 @@ function Attendance({ g, me, away, crew, busy, see }) {
         >
           <button disabled={busy} aria-label={"Voir le profil de " + p.name} onClick={() => see(i)}>
             <b>{p.name}{i === me && " (toi)"}</b>
+            {!p.bot && <Balance stats={p.stats} />}
             <Presence p={p} away={away?.[i]} waiting />
           </button>
         </li>
@@ -530,6 +537,7 @@ export default function Board({
   say,
   pings,
   point,
+  expire,
   leave,
   gain,
   stats,
@@ -640,6 +648,9 @@ export default function Board({
     caller(g, !g.call) === me;
   const thrower = flying ? g.players[g.last.actor] : player;
   const actor = flying ? g.last.actor : turn;
+  // On the same screen, only a boule played with the short time has a limit.
+  const limit = turnTime(g),
+    timed = active && !player.bot && (!local || limit < paces[0]);
   const stopped = !isLive(g) && !anim;
   // A Fanny has its scene before the result, once per game. Not after a reload on the result.
   const [feted, setFeted] = useState(() => (g.phase === "won" && !anim ? g.id : "")),
@@ -742,9 +753,11 @@ export default function Board({
     spots = useMemo(
       () =>
         talks && active && stage === "play" && !charging
-          ? Object.values(pings).filter(Boolean).map((p) => ({ ...p, text: (p.seat === me ? "" : g.players[p.seat].name + " · ") + pingText(p) }))
+          ? Object.values(pings)
+              .filter((p) => p?.seq === g.seq)
+              .map((p) => ({ ...p, text: (p.seat === me ? "" : g.players[p.seat].name + " · ") + pingText(p) }))
           : [],
-      [talks, active, stage, charging, pings],
+      [talks, active, stage, charging, pings, g.seq],
     );
   const heardPing = useRef(0);
   useEffect(() => {
@@ -784,7 +797,8 @@ export default function Board({
   useEffect(() => {
     // A precision shot has its own banner, with its points.
     if (!loaded || anim || !g.last || tir || announced.current === g.last.id) return;
-    const { id, call, actor, fault } = g.last;
+    const { id, call, actor, fault, standIn } = g.last,
+      who = g.players[actor].name;
     const t = setTimeout(() => {
       announced.current = id;
       const text = fault
@@ -796,7 +810,11 @@ export default function Board({
                 : placing(g) ? "le posent à la main" : "le lancent à leur tour"
             }.`,
           ]
-        : calls[call];
+        : standIn
+          ? call
+            ? [calls[call][0], `Joué par l’ordi, à la place de ${who}.`]
+            : ["L’ordi a joué", standIn === "time" ? `Temps écoulé pour ${who}.` : `${who} n’est plus en ligne.`]
+          : calls[call];
       if (text) setShout({ id, text, team: actor % 2, lasts: shoutFor[fault ? "fault" : "call"] });
     }, 80);
     return () => clearTimeout(t);
@@ -903,6 +921,49 @@ export default function Board({
     const t = setInterval(tick, 500);
     return () => clearInterval(t);
   }, [room]);
+  // On the same screen, the clock is here. It waits for the menu and the windows, and for a phone put to
+  // sleep, not for the measures nor the order of play. Changing the call leaves some time, once per boule.
+  const clock = useRef({}),
+    late = useRef();
+  useEffect(() => {
+    late.current = expire;
+  });
+  useEffect(() => {
+    if (!local) return;
+    const reset = () => {
+      clock.current = { left: limit * 1000, turn };
+      setSecs(limit);
+    };
+    reset();
+  }, [local, g.id, g.seq]);
+  const runs = local && timed && loaded && !blocked && panel !== "menu";
+  useEffect(() => {
+    if (!runs) return;
+    const c = clock.current;
+    if (c.turn !== turn) {
+      if (!c.called) c.left = Math.max(c.left, handOver(g) * 1000);
+      Object.assign(c, { turn, called: true });
+    }
+    let last = performance.now();
+    const t = setInterval(() => {
+      const now = performance.now();
+      if (!document.hidden) c.left -= Math.min(now - last, 1000);
+      last = now;
+      setSecs(Math.max(0, Math.ceil(c.left / 1000)));
+      if (c.left > 0) return;
+      clearInterval(t);
+      late.current();
+    }, 100);
+    return () => clearInterval(t);
+  }, [runs, g.seq, turn]);
+  // The eyes are on the ground: the one who plays hears that 5 s are left, then each second (Julian, 2026-12-25).
+  const rush = timed && canPlay && secs > 0 && secs <= warning ? secs : 0,
+    warned = useRef(false);
+  useEffect(() => {
+    // A slow device may skip a second: the first one it shows is the warning.
+    if (rush) fx(warned.current ? "tick" : "warn");
+    warned.current = !!rush;
+  }, [rush]);
   useEffect(() => {
     if (!charging) return;
     let rid;
@@ -1294,7 +1355,7 @@ export default function Board({
             up={stopped ? -1 : actor % 2}
             thrower={thrower}
             see={see}
-            secs={!active || local || player.bot ? null : Math.min(60, secs)}
+            secs={timed ? Math.min(limit, secs) : null}
             p={active ? p : null}
             busy={!active || !!charging}
             crew={crew}
@@ -1400,10 +1461,10 @@ export default function Board({
                       ? "Ton équipe"
                       : "Adversaire"}
               </span>
-              {!local && !player.bot && (
-                <b className={secs < 11 ? "low" : ""}>
+              {timed && (
+                <b className={secs <= hurry(g) ? "low" : ""}>
                   <i> · </i>
-                  {Math.min(60, secs)} s
+                  {Math.min(limit, secs)} s
                 </b>
               )}
             </span>
@@ -1486,7 +1547,14 @@ export default function Board({
       {kept && <Stroke {...stroke} />}
       {anim && !kept && (
         <div className="watch flight">
-          {notice || (flying.k === 3
+          {flying.standIn ? (
+            // Everyone must know that a computer throws this one (Julian, 2026-12-25).
+            <span className="standin">
+              <BotTag />
+              {flying.standIn === "time" ? "Temps écoulé, l’ordi joue" : "Déconnecté : l’ordi joue"} pour{" "}
+              {g.players[flying.actor].name}
+            </span>
+          ) : notice || (flying.k === 3
             ? "Envoie le bouchon !"
             : isShot(flying.aim.style)
               ? flying.aim.style === 3 ? "À la raspaille !" : "Au fer !"
@@ -1718,7 +1786,7 @@ export default function Board({
         </div>
       )}
       {panel === "stats" && (
-        <LiveStats g={g} score={score} close={() => setPanel("")} measure={() => setPanel("measure")} see={see} />
+        <LiveStats g={g} score={score} close={() => setPanel("")} measure={() => setPanel("measure")} see={see} own={{ seat: local ? 0 : me, stats }} />
       )}
       {panel === "recap" && <Recap g={g} close={() => setPanel("")} />}
       {panel === "measure" && <Measure g={g} close={() => setPanel("")} />}
@@ -1743,6 +1811,7 @@ export default function Board({
             <div className="eyebrow">
               {tir || defi ? "En solo" : local ? "Même écran" : "Salon " + room.code}
               {!tir && !defi && levelName(g) && " · Ordis niveau " + levelName(g)}
+              {chronoOf(g.chrono) && ` · ${g.chrono} s par boule`}
             </div>
             <h2>
               {tir ? "Tir de précision" : defi ? "Défi du jour" : `${formatName(g)}, premier à ${goalOf(g.goal)}`}

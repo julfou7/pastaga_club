@@ -5,7 +5,7 @@ import { follow } from "../lib/live.mjs";
 function page(t, { up = true, poll = async () => ({ version: 1 }) } = {}) {
   t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
   t.mock.method(Math, "random", () => 0.5);
-  const events = {}, sockets = [], log = { polls: 0, got: [], reacted: [], told: [], gone: null, trouble: 0 };
+  const events = {}, sockets = [], log = { polls: 0, got: [], reacted: [], told: [], shown: [], gone: null, trouble: 0 };
   const net = { up, answers: true };
   globalThis.document = {
     hidden: false,
@@ -29,12 +29,13 @@ function page(t, { up = true, poll = async () => ({ version: 1 }) } = {}) {
     close() { this.closed = true; }
   };
   const room = { code: "ABCDEF", token: "a".repeat(32), version: 1 };
-  const { stop, react, say } = follow({
+  const { stop, react, say, point } = follow({
     current: () => room,
     poll: async () => { log.polls++; return poll(); },
     receive: (s) => log.got.push(s),
     reacted: (by, id) => log.reacted.push([by, id]),
     told: (by, text) => log.told.push([by, text]),
+    shown: (by, spot) => log.shown.push([by, spot]),
     gone: (m) => { log.gone = m; },
     trouble: () => { log.trouble++; },
   });
@@ -46,7 +47,7 @@ function page(t, { up = true, poll = async () => ({ version: 1 }) } = {}) {
       await Promise.resolve();
     }
   };
-  return { net, events, sockets, log, wait, stop, react, say };
+  return { net, events, sockets, log, wait, stop, react, say, point };
 }
 const hellos = (ws) => ws.sent.filter((m) => m !== "ping").length;
 
@@ -150,5 +151,20 @@ test("Un message écrit passe par la même connexion", async (t) => {
   await wait(100);
   assert.deepEqual(log.told, [[1, "Bien joué"]]);
   assert.equal(log.got.length, got);
+  stop();
+});
+
+test("Un endroit montré passe par la connexion ouverte, sans toucher à l’état de la partie", async (t) => {
+  const { net, sockets, log, wait, stop, point } = page(t),
+    spot = { x: 0.2, z: 8, shoot: false };
+  assert.equal(point(spot), false);
+  await wait(30);
+  assert.equal(JSON.parse(sockets[0].sent[0]).spots, true);
+  const states = log.got.length;
+  net.state = { spot, by: 2 };
+  assert.equal(point(spot), true);
+  await wait(20);
+  assert.deepEqual(log.shown, [[2, spot]]);
+  assert.equal(log.got.length, states);
   stop();
 });

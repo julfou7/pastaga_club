@@ -63,6 +63,9 @@ import {
   rolesFor,
   automatic,
   automaticCircle,
+  autoplay,
+  chronoOf,
+  paces,
   throwBall,
   isLive,
   durationFor,
@@ -72,6 +75,7 @@ import { tracing } from "../lib/circle.mjs";
 import { feelOf } from "../lib/ground.mjs";
 import { kits, tuning } from "../lib/physics.mjs";
 import { ringWith } from "../lib/rings.mjs";
+import { isQuit } from "../lib/stats.mjs";
 import { levels as ranks, series, seriesFor } from "../lib/collection.mjs";
 import { ambience, audioOn, fx } from "../lib/sound.mjs";
 import { freshSession, isInstalled } from "../lib/install.mjs";
@@ -84,7 +88,7 @@ import Board from "./Board";
 import { Roulette } from "./Roulette";
 import { useReactions } from "./Reactions";
 import { OpenGameCard, OpenGameList, useOpenGames } from "./OpenGames";
-import { BotTag, Presence } from "./Presence";
+import { Balance, BotTag, Presence } from "./Presence";
 import { FriendCard, PlayerCard } from "./PlayerCard";
 import HowTo from "./HowTo";
 import { Boule, Collection, Gain, PlayerChip, SeriesPick, useCollection } from "./Collection";
@@ -261,6 +265,34 @@ function GoalChoice({ goal, change }) {
     </div>
   );
 }
+// Time for each boule. On the same screen, the usual turn has no limit.
+const chronoText = (chrono = paces[0]) => `${chrono} s par boule`;
+function ChronoChoice({ chrono, change, local }) {
+  return (
+    <div className="match-goal">
+      <span>Par boule</span>
+      <div className="match-options" role="group" aria-label="Le temps par boule">
+        <button type="button" onClick={() => change()} aria-pressed={!chrono}>
+          {local ? "Sans limite" : `${paces[0]} secondes`}
+        </button>
+        <button type="button" onClick={() => change(paces[1])} aria-pressed={!!chrono}>
+          {paces[1]} secondes
+        </button>
+      </div>
+    </div>
+  );
+}
+// Settings that rarely change, behind one line that sums them up.
+const MoreSettings = ({ text, children }) => (
+  <details className="moresettings">
+    <summary>
+      <SlidersHorizontal />
+      <span>{text}</span>
+      <ChevronDown />
+    </summary>
+    <div>{children}</div>
+  </details>
+);
 function MatchOptions({ size, crew, map, onSize, openMaps, children }) {
   return (
     <div className="match-settings">
@@ -396,6 +428,7 @@ function Seat({ p, look, alone, me, host, away, edit, remove, seat, see, local, 
                   {p.name}
                   {me ? " (toi)" : ""}
                 </b>
+                {!local && <Balance stats={p.stats} />}
                 {local ? p.bot && <BotTag /> : !me && <Presence p={p} away={away} />}
               </span>
               <small>
@@ -594,6 +627,7 @@ export default function Club() {
     [map, setMap] = useState("port"),
     [goal, setGoal] = useState(usualGoal),
     [level, setLevel] = useState(levelOf()),
+    [chrono, setChrono] = useState(),
     [user, setUser] = useState({ name: "", kit: 0 }),
     // Typed before the first game, by someone who has no name yet.
     [firstName, setFirstName] = useState(""),
@@ -645,7 +679,7 @@ export default function Club() {
   // Spots of the ground that this team shows itself, by seat.
   const [pings, setPings] = useState({});
   function addPing(seat, spot) {
-    const one = { ...spot, seat, at: performance.now() };
+    const one = { ...spot, seat, seq: current.current?.game.seq, at: performance.now() };
     setPings((all) => ({ ...all, [seat]: one }));
     setTimeout(() => setPings((all) => (all[seat] === one ? { ...all, [seat]: null } : all)), pingFor);
   }
@@ -727,6 +761,7 @@ export default function Club() {
     setMap(mapChoiceOf(prefs("map", "port")));
     setGoal(goalOf(prefs("goal", usualGoal)));
     setLevel(levelOf(prefs("level")));
+    setChrono(chronoOf(prefs("chrono")));
     setRing(prefs("rond", null));
     best.current = Number(prefs("tir", 0)) || 0;
     setRecord(best.current);
@@ -842,6 +877,11 @@ export default function Club() {
     save("level", id);
     if (local) commit({ ...room, game: { ...g, level: id } });
   }
+  function chooseChrono(n) {
+    setChrono(n);
+    save("chrono", n ?? null);
+    if (local) commit({ ...room, game: { ...g, chrono: n } });
+  }
   function chooseRing(id) {
     setRing(id);
     save("rond", id);
@@ -864,7 +904,7 @@ export default function Club() {
   }
   function localSetup(n) {
     setSize(n);
-    const fresh = lobby(n, map, goal, level);
+    const fresh = { ...lobby(n, map, goal, level), chrono };
     fresh.players = fresh.players.map((_, i) =>
       local && g?.players[i]
         ? // After a tête-à-tête, where nobody has a role, everyone gets theirs back.
@@ -980,6 +1020,7 @@ export default function Club() {
         size,
         map,
         goal,
+        chrono,
         // The captain can then pick the teams in the room.
         draw: true,
         token,
@@ -1029,6 +1070,8 @@ export default function Club() {
     setResume(null);
     setBusy(false);
     lock.current = false;
+    // Leaving for good once a point is scored is a defeat. Closing the game is not: the seat waits.
+    if (old?.game && collection.quit(old.game, old.local ? 0 : old.me, old.away)) friends.keepRecord();
     if (old && !old.local)
       request({ token: old.token, code: old.code, action: "leave" }).catch(
         () => {},
@@ -1101,9 +1144,19 @@ export default function Club() {
       setBusy(false);
     }
   }
+  // On the same screen, nobody has played in time: the computer throws this boule.
+  function expire() {
+    const prev = current.current;
+    if (!prev?.local || !isLive(prev.game) || prev.game.players[prev.game.turn].bot) return;
+    const game = structuredClone(prev.game);
+    autoplay(game);
+    commit({ ...prev, game, version: prev.version + 1, called: false });
+  }
   const slots = g?.players.filter((p) => !p).length;
   // What a finished game brings to the player of this device. On the same screen, the first seat.
   const seat = local ? 0 : me,
+    // Said before leaving, when it would count.
+    cost = g && isQuit(g, seat, room.away) ? " Elle comptera comme une défaite." : "",
     over = g && (g.phase === "won" || (g.defi && isDone(g)));
   useEffect(() => {
     if (over && seat >= 0 && g.players[seat] && !g.players[seat].bot && collection.count(g, seat))
@@ -1410,6 +1463,7 @@ export default function Club() {
             {!local && (
               <div className="eyebrow">
                 Salon en ligne · {mapName(g.map)} · Premier à {goalOf(g.goal)}
+                {chronoOf(g.chrono) && ` · ${chronoText(g.chrono)}`}
               </div>
             )}
             <h2>{local ? "Préparer la partie" : formats[g.size].name + " entre amis"}</h2>
@@ -1464,21 +1518,19 @@ export default function Club() {
                 </p>
               )}
               {local ? (
-                <details className="moresettings">
-                  <summary>
-                    <SlidersHorizontal />
-                    <span>
-                      Premier à {goalOf(g.goal)}
-                      {levelName(g) && ` · Ordis ${levelName(g)}`} · {tips ? "Avec" : "Sans"} astuces
-                    </span>
-                    <ChevronDown />
-                  </summary>
-                  <div>
-                    <GoalChoice goal={goalOf(g.goal)} change={chooseGoal} />
-                    {levelName(g) && <LevelChoice level={levelOf(g.level)} change={chooseLevel} />}
-                    {tipCheck}
-                  </div>
-                </details>
+                <MoreSettings
+                  text={[
+                    `Premier à ${goalOf(g.goal)}`,
+                    chronoOf(g.chrono) && chronoText(g.chrono),
+                    levelName(g) && `Ordis ${levelName(g)}`,
+                    `${tips ? "Avec" : "Sans"} astuces`,
+                  ].filter(Boolean).join(" · ")}
+                >
+                  <GoalChoice goal={goalOf(g.goal)} change={chooseGoal} />
+                  <ChronoChoice chrono={chronoOf(g.chrono)} change={chooseChrono} local />
+                  {levelName(g) && <LevelChoice level={levelOf(g.level)} change={chooseLevel} />}
+                  {tipCheck}
+                </MoreSettings>
               ) : (
                 tipCheck
               )}
@@ -1536,6 +1588,7 @@ export default function Club() {
           say={say}
           pings={pings}
           point={point}
+          expire={expire}
           leave={exitRoom}
           stats={collection.stats}
           friends={friends}
@@ -1572,7 +1625,10 @@ export default function Club() {
                 onSize={setSize}
                 openMaps={() => visit("maps")}
               >
-                <GoalChoice goal={goal} change={chooseGoal} />
+                <MoreSettings text={`Premier à ${goal} · ${chronoText(chrono)}`}>
+                  <GoalChoice goal={goal} change={chooseGoal} />
+                  <ChronoChoice chrono={chrono} change={chooseChrono} />
+                </MoreSettings>
               </MatchOptions>
             ) : (
               <label className="label">
@@ -1772,6 +1828,7 @@ export default function Club() {
             {local || !live
               ? "Pour le rejoindre, tu quittes la partie en cours."
               : "Pour le rejoindre, tu quittes la partie en cours. L’ordi reprendra ta place."}
+            {cost}
           </p>
           <button
             className="btn gold"
@@ -1829,9 +1886,9 @@ export default function Club() {
                 ? "Ton record est gardé sur cet appareil."
                 : "Si tu quittes, cette série sera perdue. Ton record reste."
               : local
-              ? "Si tu quittes, cette partie sera perdue."
+              ? "Si tu quittes, cette partie sera perdue." + cost
               : live
-                ? "L’ordi reprendra ta place si tes amis restent."
+                ? "L’ordi reprendra ta place si tes amis restent." + cost
                 : "Ta place dans le salon sera libérée."}
           </p>
           <button className="btn gold" onClick={exitRoom}>
