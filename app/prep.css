@@ -121,6 +121,12 @@
 .mapchoice > .btn {
   margin-top: 16px;
 }
+/* Three rows of places still fit on a small phone. */
+@media (max-height: 620px) {
+  .mapchoice .place > i {
+    height: 46px;
+  }
+}
 
 /* « Au hasard »: the terrains go by while the one that came out loads. */
 .roulette {

@@ -337,7 +337,8 @@ function LevelChoice({ level, change }) {
 }
 function MapChoice({ map, change }) {
   useScenery(map);
-  const place = placeOf(map),
+  const any = map === anyMap,
+    place = placeOf(map),
     night = nightOf(map),
     dark = map === night,
     // The moment last picked, for the player who looks at another place and comes back.
@@ -349,6 +350,12 @@ function MapChoice({ map, change }) {
   return (
     <>
       <div className="options places" role="group" aria-label="Le terrain">
+        <button type="button" onClick={() => change(anyMap)} aria-pressed={any} className={"choice anyplace " + (any ? "on" : "")}>
+          <Dices />
+          <strong>Au hasard</strong>
+          <small>Tiré au sort au lancement</small>
+          {any && <Check className="place-check" />}
+        </button>
         {places.map((id) => {
           const shown = (place === id ? dark : late) ? nightOf(id) ?? id : id;
           return (
@@ -372,35 +379,20 @@ function MapChoice({ map, change }) {
             </button>
           );
         })}
-        <button
-          type="button"
-          onClick={() => change(anyMap)}
-          aria-pressed={map === anyMap}
-          className={"choice place anyplace " + (map === anyMap ? "on" : "")}
-          title="Un terrain tiré au sort"
-        >
-          <i aria-hidden="true">
-            <Dices />
-          </i>
-          {map === anyMap && <Check className="place-check" />}
-          <span>Au hasard</span>
-        </button>
       </div>
-      <div className="moment">
-        <div className="match-options" role="group" aria-label="Le moment">
-          <button type="button" disabled={map === anyMap} aria-pressed={map !== anyMap && !dark} onClick={() => pickMoment(place)}>
-            <Sun /> Jour
-          </button>
-          <button type="button" disabled={!night} aria-pressed={dark} onClick={() => pickMoment(night)}>
-            {night || map === anyMap ? <Moon /> : <Lock />} Nuit
-          </button>
+      {!any && (
+        <div className="moment">
+          <div className="match-options" role="group" aria-label="Le moment">
+            <button type="button" aria-pressed={!dark} onClick={() => pickMoment(place)}>
+              <Sun /> Jour
+            </button>
+            <button type="button" disabled={!night} aria-pressed={dark} onClick={() => pickMoment(night)}>
+              {night ? <Moon /> : <Lock />} Nuit
+            </button>
+          </div>
+          {!night && <p className="note">La nuit se joue seulement au Vieux-Port.</p>}
         </div>
-        {!night && (
-          <p className="note">
-            {map === anyMap ? "Au Vieux-Port, le moment est tiré au sort aussi." : "La nuit se joue seulement au Vieux-Port."}
-          </p>
-        )}
-      </div>
+      )}
     </>
   );
 }
@@ -620,7 +612,7 @@ export default function Club() {
   const app = useInstall(),
     collection = useCollection();
   const [size, setSize] = useState(2),
-    [map, setMap] = useState("port"),
+    [map, setMap] = useState(anyMap),
     [goal, setGoal] = useState(usualGoal),
     [level, setLevel] = useState(levelOf()),
     [chrono, setChrono] = useState(),
@@ -726,6 +718,11 @@ export default function Club() {
     setDialog(d);
     if (!d && !room) changeURL(null);
   };
+  // Every new game starts with a map drawn at random, whatever the last one was.
+  function prepare(d) {
+    setMap(anyMap);
+    open(d);
+  }
   function visit(d) {
     trail.current = dialog ? [...trail.current, dialog] : [];
     setDialog(d);
@@ -764,7 +761,6 @@ export default function Club() {
     setPaced(prefs("ips", true));
     setChat(prefs("reactions", true));
     setUser(prefs("user", { name: "", kit: 0 }));
-    setMap(mapChoiceOf(prefs("map", "port")));
     setGoal(goalOf(prefs("goal", usualGoal)));
     setLevel(levelOf(prefs("level")));
     setChrono(chronoOf(prefs("chrono")));
@@ -882,9 +878,8 @@ export default function Club() {
     if (!(await app.install())) open("install");
   }
   function chooseMap(id) {
-    setMap(id);
-    save("map", id);
     if (local) commit({ ...room, game: { ...g, map: id } });
+    else setMap(id);
   }
   function chooseGoal(n) {
     setGoal(n);
@@ -921,9 +916,9 @@ export default function Club() {
     game.players[i] = p;
     commit({ ...room, game: assignRoles(game, i) });
   }
-  function localSetup(n) {
+  function localSetup(n, place) {
     setSize(n);
-    const fresh = { ...lobby(n, map, goal, level), chrono };
+    const fresh = { ...lobby(n, place, goal, level), chrono };
     fresh.players = fresh.players.map((_, i) => (i ? bot(i) : owner()));
     assignRoles(fresh, 0, true);
     commit({ local: true, game: fresh, me: -1, version: 1 });
@@ -1428,7 +1423,7 @@ export default function Club() {
             <i className="star s2" />
           </h1>
           <div className="menu">
-            <button className="btn gold" onClick={() => open("create")}>
+            <button className="btn gold" onClick={() => prepare("create")}>
               <UsersRound />
               Créer un salon
             </button>
@@ -1447,15 +1442,15 @@ export default function Club() {
                 </span>
               )}
             </button>
-            <button className="btn blue" onClick={() => localSetup(size)}>
+            <button className="btn blue" onClick={() => localSetup(size, anyMap)}>
               <Gamepad2 />
               Jouer en local
             </button>
             <div className="duo">
-              <button className="btn violet" onClick={() => open("defi")}>
+              <button className="btn violet" onClick={() => prepare("defi")}>
                 Défi du jour
               </button>
-              <button className="btn red" onClick={() => open("tir")}>
+              <button className="btn red" onClick={() => prepare("tir")}>
                 Tir de précision
               </button>
             </div>
@@ -1510,7 +1505,7 @@ export default function Club() {
                 size={g.size}
                 crew={crewText(g)}
                 map={mapChoiceOf(g.map)}
-                onSize={localSetup}
+                onSize={(n) => localSetup(n, g.map)}
                 openMaps={() => visit("maps")}
               />
             ) : (
