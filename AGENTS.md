@@ -8,6 +8,7 @@ Jeu de pétanque 3D en ligne et sur le même écran. Ce fichier s'adresse à tou
 | --- | --- |
 | Règles, tir, boules, ordis, tours, temps de jeu | [docs/GAMEPLAY.md](docs/GAMEPLAY.md), **avant** de modifier le code |
 | Décor, caméras, foule, affichage du score | [docs/MISE-EN-SCENE.md](docs/MISE-EN-SCENE.md) |
+| Fabrication d'un décor ou du public dans Blender | Le `README.md` de son dossier dans [art](art) |
 | Installation et carte des fichiers | [README.md](README.md) |
 | Branches, pull requests, configuration de Cloudflare | [CONTRIBUTING.md](CONTRIBUTING.md) |
 
