@@ -727,7 +727,8 @@ export default function Club() {
     const before = old?.game,
       after = value?.game;
     if (!value) setDrawn(null);
-    else if (before?.phase === "lobby" && before.map === anyMap && after?.phase !== "lobby" && old.code === value.code)
+    // A map was drawn, for a first game or for a return game.
+    else if (before && before.map !== after.map && after.phase !== "lobby" && old.code === value.code)
       setDrawn(after.map);
     current.current = value;
     setRoom(value);
