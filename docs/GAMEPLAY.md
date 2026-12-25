@@ -1110,6 +1110,24 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - **Victoires et défaites de chaque personne**, victoires en vert puis défaites en rouge, par exemple « Ludo 12 - 8 » (Julian, 25 décembre 2026) : à sa place dans un salon, dans la liste des joueurs en ligne, dans « Stats » et dans « Mes amis ». C'est son bilan [en ligne](#mon-profil), sans les parties hors ligne.
 - Rien pour un ordi, ni pour une personne sans stats connues : ami sans compte Google, jeu ouvert avant les profils. Il ne s'affiche pas dans le score, pour garder le haut de l'écran léger.
 
+### Bilan entre deux joueurs
+
+**Qui gagne quand on joue contre lui, et ce que ça donne quand on joue avec lui** (Julian, 25 décembre 2026). Trois comptes séparés, seulement en ligne, toujours dans le sens « gagnées - perdues » de celui qui regarde :
+
+| Compte | Parties comptées |
+| --- | --- |
+| **Tête-à-tête** | À 1 contre 1 |
+| **Contre** | Tous les autres formats, dans deux équipes adverses, peu importe les partenaires |
+| **Ensemble** | Dans la même équipe. Ces parties ne comptent jamais dans « Contre » |
+
+- **Où le voir** : les trois sur le [profil d'un autre joueur](#profil-des-autres-joueurs) et d'un ami, sous « Toi et Théo ». Le tête-à-tête s'écrit aussi dans le salon et sur le résultat, « Face-à-face : toi 5 - 3 Théo », dès qu'une partie a compté.
+- **Il faut un [pseudo](#amis-et-invitations) chacun**, avec ou sans compte Google, choisi avant le lancement : c'est lui qui dit au serveur qui joue. Changer de pseudo garde les bilans. Pas besoin d'être amis.
+- **Quand une partie compte** : elle est finie, et chacun des deux a lancé lui-même au moins une boule. Les ordis n'empêchent rien dans les équipes, mais n'ont pas de bilan. La revanche compte comme une autre partie.
+- **Quitter avec le bouton après un point marqué est une défaite** contre chaque adversaire qui a un pseudo et a déjà lancé, avec les règles des [stats](#mon-profil). Rien n'est compté avec les partenaires. Ceux qui restent finissent la partie, qui compte entre eux.
+- **Une coupure n'arrête pas la partie** : l'ordi joue pour l'absent, et le résultat final compte pour lui.
+- C'est le serveur qui compte, à partir du résultat qu'il a simulé. Personne ne voit le bilan entre deux autres joueurs.
+- **Les bilans partent de zéro** : les parties en ligne d'avant n'étaient pas gardées. Supprimer son pseudo ou son compte efface ses résultats, donc aussi le bilan que les autres avaient avec lui.
+
 ### Reconnaître un ordi
 
 - Les ordis portent des prénoms : Marius, Fanny, Jo le Bar, Zézette, Tonton Jo et Nine. Une personne peut choisir le même.
@@ -1267,6 +1285,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Niveaux, expérience, séries de boules | `lib/collection.mjs`, écrans dans `app/Collection.jsx` |
 | Stats du joueur : calcul et lecture | `lib/stats.mjs`, écran dans `app/Profile.jsx` |
 | Profil d'un autre joueur, étiquette des ordis | `app/PlayerCard.jsx`, `BotTag` dans `app/Presence.jsx`, stats envoyées au salon dans `dressOf` (`lib/service.mjs`) |
+| Bilan entre deux joueurs | `lib/rivals.mjs`, appelé par `lib/service.mjs`, écran dans `app/Rivals.jsx` |
 | Stats en direct de la partie | `liveOf` et `liveOfPlayer` dans `lib/stats.mjs`, écran dans `app/LiveStats.jsx` |
 | Résumé à partager : choix des coups, phrases de Dédé | `lib/recap.mjs`, dessin dans `lib/postcard.js`, écran dans `app/Recap.jsx` |
 | Position de l'aiguille retenue pour un geste | `lib/gauge.mjs` |
@@ -1449,3 +1468,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Le cochonnet prêt à être lancé est à sa vraie taille : dans le rond, il était dessiné quatre fois trop gros. Celui en main passe de 62 à 41 % d'une boule (#366). |
 | 2026-12-25 | Quand un autre lance le cochonnet ou place le rond, le décor reste visible autour du terrain : la caméra part de derrière le rond et avance avec le cochonnet. Avant, la vue du dessus noircissait tout le tour, surtout sur ordinateur (#375). |
 | 2026-12-25 | Les stats de tous les joueurs repartent de zéro. Seules les parties en ligne jouées par au moins deux personnes comptent, victoires, défaites et abandons compris. Le niveau et ce qu'il débloque ne changent pas (#370). |
+| 2026-12-25 | Bilan entre deux joueurs en ligne : en tête-à-tête, l'un contre l'autre en équipe, et ensemble (#371). |

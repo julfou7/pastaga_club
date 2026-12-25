@@ -24,6 +24,8 @@ const secretKey = "pc-friend", // proves who is playing on this device
   proofKey = "pc-google", // kept while the player is at Google
   fromKey = "pc-google-from", // screen to show when they come back
   bellKey = "pc-bell"; // address where this browser receives notifications
+// Sent to a room, so that the online games of this player count in the records with the others.
+export const friendSecret = () => read(secretKey);
 const pause = 60000;
 const newSecret = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) =>
