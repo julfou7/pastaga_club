@@ -1098,11 +1098,13 @@ export default function Board({
         drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, ring: spot, moved: false };
       return;
     }
-    // The first gesture puts the marker under the finger. The next ones move it from where it is.
-    const from = (aiming.idle && court.current.pick(e.clientX, e.clientY)) || aiming;
+    // The first gesture puts the marker under the finger. The next ones move it from where it is. For a child,
+    // it is always under the finger.
+    const held = aiming.idle || (little && stage === "play"),
+      from = (held && court.current.pick(e.clientX, e.clientY)) || aiming;
     drag.current = {
       id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, speed: 0,
-      a: from, at: court.current.where(from), moved: false, first: !!aiming.idle,
+      a: from, at: court.current.where(from), moved: false, first: !!held,
     };
     if (!launching) return;
     Object.assign(drag.current, { pull: true, shot: null });
@@ -1132,8 +1134,6 @@ export default function Board({
     const dx = e.clientX - start.x,
       dy = e.clientY - start.y;
     if (Math.hypot(dx, dy) < 4 && !start.moved) return;
-    // A child touches what to aim at: nothing slides.
-    if (little && stage === "play") return;
     if (stage === "jack") {
       // Placed by hand, the jack takes the camera along: it moves by a set distance.
       start.moved = true;
@@ -1146,7 +1146,7 @@ export default function Board({
     // Above the horizon or out of the terrain, the marker waits at the edge for the finger to come back.
     if (spot) {
       const aim = legalAim(g, spot);
-      setAim({ ...aim, sliding: true });
+      setAim({ ...aim, sliding: true, ...(little && { style: 0 }) });
       if (dist(aim, spot) > 0.001) next.at = court.current.where(aim);
     } else next.at = start.at;
     drag.current = next;
@@ -1160,13 +1160,19 @@ export default function Board({
     }
     if (drag.current.ring) {
       if (!drag.current.moved && may) moveCircle(court.current.ground(e.clientX, e.clientY));
+    } else if (little && stage === "play" && may && !charging) {
+      // A finger on a boule chases it, and on the jack aims at it. Far away, the ground is seen flat: a finger
+      // covers less of the screen in height.
+      const spot = court.current.pick(e.clientX, e.clientY),
+        away = (p) => {
+          const at = court.current.where(p);
+          return Math.hypot(at.x - e.clientX, (at.y - e.clientY) * 2.5) / 25;
+        };
+      if (spot) setAimChoice({ ...kidPick(g, spot, away), seq: g.seq, turn });
     } else if (!drag.current.moved && may && !charging) {
       const pick = court.current.pick(e.clientX, e.clientY);
       // Never onto a boule: hitting its middle is the skill.
-      if (pick && little && stage === "play") {
-        const aim = kidPick(g, pick);
-        if (aim) setAimChoice({ ...aim, seq: g.seq, turn });
-      } else if (pick) setAim(pick);
+      if (pick) setAim(pick);
     }
     settle();
   }
@@ -1218,16 +1224,13 @@ export default function Board({
           return;
         }
         if (fixed) return;
-        if (little && stage === "play") {
-          if (target && !e.repeat) swap();
-          return;
-        }
         setAim({
           x:
             aiming.x +
             step * ((e.key === "ArrowRight") - (e.key === "ArrowLeft")),
           z:
             aiming.z + step * ((e.key === "ArrowUp") - (e.key === "ArrowDown")),
+          ...(little && { style: 0 }),
         });
       }
     }

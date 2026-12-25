@@ -433,17 +433,18 @@ Un genre de situation par jour, toujours dans le même ordre. La place des boule
 Demandé par Julian le 25 décembre 2026 : un enfant qui ne lit pas bien s'amuse, et a une vraie chance de battre un parent. Le reste du jeu ne change pas. Règles dans `lib/kid.mjs`, réglages dans `tuning.kid` (`lib/physics.mjs`), écrans dans `app/Kid.jsx`.
 
 - **Entrée** : le bouton vert « Mode enfant » de l'accueil. L'appareil reste dans ce mode, même après un rechargement, jusqu'à ce qu'un parent appuie 2 s sur « Parents ».
-- **Préparation**, sur un seul écran, en images : contre l'ordi ou avec un parent, un terrain, et la flèche verte pour jouer. Un choix est déjà fait. Trois terrains, les plus réguliers d'abord : La Ciotat, le parc du Candou, le Vieux-Port de jour. Pas de terrain vague.
+- **Préparation**, sur un seul écran, en images : contre l'ordi ou avec un parent, un terrain, et le gros bouton jaune « Jouer ». Un choix est déjà fait. Trois terrains, les plus réguliers d'abord : La Ciotat, le parc du Candou, le Vieux-Port de jour. Pas de terrain vague.
 - **La partie** : un tête-à-tête en **5 points**, 3 boules chacun, avec les boules de plage à la couleur de chacun. L'enfant ouvre toujours la partie. Le rond ne se choisit pas : il part de sa place habituelle, puis suit la [règle normale](#place-du-rond). Le point, les tours et le compte des points sont ceux de la pétanque. Pas de chrono.
 
 ### Une boule de l'enfant
 
-- **Le bon bouton est gros, en couleur, et c'est le seul qui bouge.** Son dessin montre ce qui va se passer. Vert pour jouer, jaune avec une main pour arrêter l'aiguille. L'endroit visé a un cercle vert qui respire et une flèche qui saute. Tout reste immobile si l'appareil réduit les animations, et la cible ne bouge pas pendant la jauge.
+- **Le bon bouton est gros, en couleur, et c'est le seul qui bouge.** Son dessin montre ce qui va se passer. Jaune pour jouer, vert avec une main pour arrêter l'aiguille, comme « Lancer » dans le reste du jeu. L'endroit visé a un cercle jaune qui respire et une flèche qui saute. Tout reste immobile si l'appareil réduit les animations, et la cible ne bouge pas pendant la jauge.
 - **Le cochonnet se pose, il ne se lance pas** : il est proposé à 7 m du centre du rond. L'enfant peut toucher ou glisser pour le déplacer dans la zone valable, puis appuie. Il n'est jamais raté.
+- **Le cercle montre où la boule s'arrête**, à peu près, et non où elle tombe comme pour les autres (demandé par Julian le 25 décembre 2026). C'est une exception voulue : ailleurs, le jeu ne dessine jamais l'arrivée. Au milieu de la jauge, une boule sur deux finit à moins de 9 cm du centre du cercle à La Ciotat et au Candou, 15 cm au Vieux-Port, pour un cercle à 8 m.
 - **La visée est faite d'avance.** Le jeu vise le cochonnet, ou propose de chasser la meilleure boule adverse quand elle a le point à moins de 30 cm du cochonnet (`near`) et que l'enfant a une autre boule au sol ou à jouer. C'est une exception voulue à la règle qui interdit de [conseiller un coup](#voir-qui-a-le-point).
-- **L'enfant peut changer** : le bouton gris à côté échange les deux, ou il touche directement une boule adverse ou le cochonnet, à 60 cm près (`touch`). Toucher ailleurs ne fait rien.
+- **L'enfant peut changer** : il touche le terrain ou glisse, et le cercle vient sous son doigt. Sur une boule adverse, il la chasse. Sur le cochonnet, il le vise. Le doigt couvre 25 points de large et 10 de haut autour d'elles. Le bouton crème à côté échange le cochonnet et la boule à chasser. Au clavier, les flèches déplacent le cercle.
 - **Une seule jauge, la force.** La ligne est toujours droite. L'aiguille met **2 s** à traverser (1,25 s en « Pointer », 0,9 s au fer pour les autres). Le meilleur endroit est toujours au milieu, et le vert se voit avant de lancer.
-- Le jeu calcule lui-même la [donnée](#la-donnée-et-la-roulade), pour finir 8 cm avant le cochonnet (`short`), en comptant la vitesse et la pente du terrain, jamais ses cailloux ni ses ondulations. L'enfant pointe toujours en « Pointer » et tire toujours au fer.
+- Le jeu calcule lui-même la [donnée](#la-donnée-et-la-roulade), pour que la boule s'arrête dans le cercle, ou 8 cm avant le cochonnet quand il est visé (`short`), en comptant la vitesse et la pente du terrain, jamais ses cailloux ni ses ondulations. L'enfant pointe toujours en « Pointer » et tire toujours au fer.
 - Un bout de jauge vaut **70 %** de l'effet habituel au point et **50 %** au tir (`ease`), avec les boules et la main du Milieu. Le sol et la physique sont les mêmes pour tous.
 - Le vert vaut ±4,5 % de vitesse au point (`green`), et la marge réelle au tir :
 
@@ -470,11 +471,11 @@ Parties gagnées par l'enfant, joueurs simulés, 200 parties par case. L'erreur 
 | **Parent moyen**, 45 ms | 80 % | 52 % |
 | **Parent qui débute**, 60 ms | 86 % | 71 % |
 
-À La Ciotat, l'enfant à 250 ms gagne 96 % contre l'ordi et 92 % contre un parent moyen. Une partie dure de 23 à 34 lancers, 3 à 5 mènes. Un enfant qui appuie au hasard perd presque toujours.
+À La Ciotat, l'enfant à 250 ms gagne 96 % contre l'ordi et 92 % contre un parent moyen. Une partie dure de 23 à 34 lancers, 3 à 5 mènes. Un enfant qui appuie au hasard perd presque toujours. Ces chiffres valent pour la visée proposée : s'il déplace le cercle à chaque boule, à 40 cm près de côté et 60 cm en longueur, l'enfant à 250 ms gagne 37 % contre l'ordi et 31 % contre un parent moyen au Vieux-Port.
 
 ### Ce qui n'y est pas
 
-- **En haut de l'écran**, seulement les deux visages, une étoile par point, les boules à jouer, et une étoile avec un cochonnet pour qui a le point. Deux boutons : le son et la maison, qui ramène à l'accueil enfant.
+- **En haut de l'écran**, le tableau du jeu avec une ligne par joueur : son visage, une étoile par point, ses boules à jouer et son score. Une étoile avec un cochonnet marque qui a le point. L'enfant est une boule bleue à casquette, le parent une boule orange à lunettes et moustache, l'ordi une boule en acier avec une antenne. Deux boutons : le son et la maison, qui ramène à l'accueil enfant.
 - Ni stats, ni mètre, ni astuces, ni menu, ni nom des beaux coups, ni résumé à partager. Les parties ne donnent pas d'expérience et ne comptent pas dans les stats.
 - **Aucun jeu en ligne** : ni salon, ni liste des parties, ni code, ni amis, ni invitation, ni chat, ni compte Google, ni achat. Un lien d'invitation ouvre l'accueil enfant. Une notification déjà autorisée sur l'appareil peut encore s'afficher, mais la toucher ne mène à aucune partie.
 - **Ni Dédé, ni scène de la Fanny** : il se moque et parle de pastis, et les gagnants de la scène ont un verre. Le public et les bruits restent.
@@ -1522,3 +1523,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Les stats de tous les joueurs repartent de zéro. Seules les parties en ligne jouées par au moins deux personnes comptent, victoires, défaites et abandons compris. Le niveau et ce qu'il débloque ne changent pas (#370). |
 | 2026-12-25 | Bilan entre deux joueurs en ligne : en tête-à-tête, l'un contre l'autre en équipe, et ensemble (#371). |
 | 2026-12-25 | Mode enfant : tout en images, le bon bouton en couleur, visée faite d'avance, une seule jauge, cochonnet posé, partie en 5 contre un ordi facile ou un parent sans aide. Ni jeu en ligne, ni chat, ni commentateur (#343, #344, #345, #346). |
+| 2026-12-25 | Mode enfant : le cercle se déplace au doigt et montre où la boule s'arrête, plus où elle tombe (#380). Écrans refaits dans le style du jeu, bouton jaune, vert pendant la jauge, personnages en boules (#381). |
