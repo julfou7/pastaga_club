@@ -79,6 +79,23 @@
   top: 3px;
   pointer-events: auto;
 }
+/* Pictures per second, under the tools. */
+.pace {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 7px);
+  padding: 4px 8px;
+  font: 850 0.75rem/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--w);
+  background: var(--hud);
+  border-radius: 9px;
+  pointer-events: none;
+}
+.pace:empty {
+  display: none;
+}
 .score {
   gap: 54px;
   padding: 8px 18px 10px;

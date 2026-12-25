@@ -30,6 +30,7 @@ import {
   MessageCircle,
   ChartNoAxesColumn,
   Drum,
+  Gauge,
   Share2,
 } from "lucide-react";
 import {
@@ -82,6 +83,7 @@ import { createCommentator } from "../lib/commentary.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import { calls } from "../lib/calls.mjs";
 import { levels as ranks } from "../lib/collection.mjs";
+import Pace from "./Pace";
 import { tipFor, resultTip } from "../lib/tips.mjs";
 import { distances, shots, tirWindow } from "../lib/tir.mjs";
 import { isCut, Presence } from "./Presence";
@@ -488,6 +490,8 @@ export default function Board({
   pop,
   tips,
   toggleTips,
+  paced,
+  togglePaced,
   chat,
   toggleChat,
   reactions,
@@ -1261,6 +1265,7 @@ export default function Board({
             <Menu />
             {compact && <span aria-hidden>Menu</span>}
           </button>
+          {paced && <Pace />}
         </div>
       </div>
       {seated && <Attendance g={g} me={me} away={room.away} crew={crew} />}
@@ -1704,6 +1709,10 @@ export default function Board({
                 {chat ? "Couper le chat" : "Activer le chat"}
               </button>
             )}
+            <button className="link" onClick={togglePaced}>
+              <Gauge />
+              {paced ? "Cacher les images par seconde" : "Afficher les images par seconde"}
+            </button>
             {expand && (
               <button className="link" onClick={expand}>
                 {full ? <Minimize /> : <Maximize />}

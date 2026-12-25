@@ -9,6 +9,8 @@ import { maps } from "../lib/maps.mjs";
 import { outer } from "../lib/rings.mjs";
 import {
   closeView,
+  groundReach,
+  groundView,
   playView,
   resultView,
   ringView,
@@ -374,6 +376,25 @@ test("Toute la zone où poser le rond se voit, au-dessus des commandes", () => {
           const at = seen(traceView(bounds(origin), narrow), { x: x - origin.x, z: z - origin.z }, aspect);
           assert.ok(inside(at) && at.y > -0.42 && at.y < 0.5, JSON.stringify({ narrow, x, z, at }));
         }
+});
+
+test("Le plan bas montre la boule et le cochonnet, sans boule devant ni caméra sur le chemin", () => {
+  for (const aspect of [16 / 9, 390 / 844])
+    for (const x of [-1.5, 0, 1.2])
+      for (let turn = 0; turn < 6.2; turn += 0.7)
+        for (const gap of [0.06, 0.4, groundReach]) {
+          const jack = { x, z: 8 },
+            last = { x: x + gap * Math.sin(turn), z: 8 - gap * Math.cos(turn) },
+            path = Array.from({ length: 30 }, (_, i) => ({ x: (last.x * i) / 29, z: (last.z * i) / 29 })).filter((p) => p.z > 4),
+            cam = groundView(jack, last, path, [], aspect);
+          for (const p of [jack, last]) assert.ok(inside(seen(cam, { ...p, y: 0.04 }, aspect)), JSON.stringify({ aspect, x, turn, gap }));
+          for (const p of path) assert.ok(Math.hypot(p.x - cam.x, p.z - cam.z) > 0.2, JSON.stringify({ aspect, x, turn, gap }));
+        }
+  // A boule right between the camera and the jack makes it go elsewhere.
+  const jack = { x: 0, z: 8 }, last = { x: 0.3, z: 8 },
+    free = groundView(jack, last, [], [], 1),
+    other = { x: (free.x + jack.x) / 2, z: (free.z + jack.z) / 2 };
+  assert.notDeepEqual(groundView(jack, last, [], [other], 1), free);
 });
 
 test("Le rond suit le doigt, et repart d’un bord dès que le doigt revient", () => {
