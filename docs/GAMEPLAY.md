@@ -1094,14 +1094,14 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 
 L'écart de jauge est une part de la demi-jauge. L'écart du point visé vaut à 8 m et suit l'[effet de la distance](#plus-cest-proche-plus-cest-simple) : un ordi aussi est plus précis de près.
 
-**Repère d'équilibre**, en 13, en tête-à-tête : parties gagnées par un joueur simulé contre les ordis, selon son erreur type sur chaque jauge. Il juge la roulade à 12 % près, connaît la vitesse du terrain, pose sa visée à la main et choisit ses lancers comme un ordi Club (80 à 160 parties par case, donc à 10 points près). « Avant » : ordis d'avant #395, mêmes jauges. À confirmer en jouant.
+**Repère d'équilibre**, en 13, en tête-à-tête : parties gagnées par un joueur simulé contre les ordis, selon son erreur type sur chaque jauge. Il juge la roulade à 12 % près, connaît la vitesse du terrain, pose sa visée à la main et choisit ses lancers comme un ordi Club (80 parties par case, donc à 11 points près). « Avant » : ordis d'avant #395, mêmes jauges. À confirmer en jouant.
 
 | Avant / maintenant | Apéro, à 60 ms | Club, à 35 ms | National, à 25 ms | Club, à 20 ms | National, à 20 ms |
 | --- | --- | --- | --- | --- | --- |
-| Le Vieux-Port | 90 / 92 % | 60 / 33 % | 48 / 41 % | 96 / 88 % | 65 / 58 % |
-| La Ciotat | 90 / 80 % | 45 / 30 % | 19 / 12 % | 90 / 73 % | 43 / 24 % |
+| Le Vieux-Port | 90 / 88 % | 65 / 39 % | 48 / 40 % | 96 / 90 % | 65 / 51 % |
+| La Ciotat | 90 / 76 % | 45 / 25 % | 19 / 13 % | 90 / 86 % | 43 / 33 % |
 
-- **Contre les ordis d'avant**, à niveau égal, les nouveaux gagnent 77 % des parties au Club, 61 % au National et 62 % à l'Apéro (300 parties par niveau, de 1 à 3 par équipe, Vieux-Port et La Ciotat). Le National vise un peu moins juste qu'avant (7 % au lieu de 6 au point, 11 au lieu de 10 au tir) pour rester battable : à précision égale, il gagnait environ 80 % des parties.
+- **Contre les ordis d'avant**, à niveau égal, les nouveaux gagnent 77 % des parties au Club, 61 % au National et 62 % à l'Apéro (300 parties par niveau, de 1 à 3 par équipe, Vieux-Port et La Ciotat, avec un cochonnet voulu 30 à 40 cm plus loin). Le National vise un peu moins juste qu'avant (7 % au lieu de 6 au point, 11 au lieu de 10 au tir) pour rester battable : à précision égale, il gagnait environ 80 % des parties.
 - **Entre eux**, les niveaux restent bien séparés : au Vieux-Port, un Club bat un Apéro presque toujours, un National bat un Club environ 9 fois sur 10.
 - Écart médian au but en « Pointer », but entre 6,7 et 9,3 m : environ 50, 29 et 24 cm (moins de 700 lancers par niveau).
 
