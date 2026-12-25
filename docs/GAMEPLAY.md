@@ -780,11 +780,11 @@ Leur niveau n'a pas bougé de façon mesurable. Écart médian au but quand l'or
 ## Sur le même écran et en ligne
 
 - **Sur le même écran** : pas de limite de temps. Chaque place est jouée par une personne ou un ordi, avec au moins une personne. La croix d'un joueur retire sa place, pour jouer [sans ordis](#partie) à 3 ou à 5 ; « Ajouter un joueur » la rend. La première place, celle de l'appareil, reste, et chaque équipe garde au moins un joueur. Avec deux joueurs d'écart, la partie ne se lance pas.
-- **Mène suivante** : elle attend qu'on touche le bouton. En ligne, n'importe quel joueur du salon peut le faire. Seul le capitaine lance la revanche.
+- **Mène suivante** : elle attend qu'on touche le bouton. En ligne, n'importe quel joueur du salon peut le faire. La suite d'une partie finie est décrite dans [Fin de partie et revanche](#fin-de-partie-et-revanche).
 - **Les équipes en ligne sont tirées au sort**, sauf en tête-à-tête. Le tirage se refait à chaque arrivée et à chaque départ avant la partie, avec un joueur d'écart au plus, et tout le monde voit le même dans le salon. Les équipes affichées au lancement sont celles de la partie, revanche comprise. Le capitaine peut refaire le tirage. Pendant ce temps, personne ne change de place.
 - **« À la main »**, dans le salon, arrête le tirage. Le capitaine touche un joueur, puis la place où le mettre : libre, il s'y installe ; prise, les deux échangent. Chacun peut aussi passer lui-même à une place libre, et un nouveau joueur prend la première. Le capitaine seul choisit entre « Équipes au hasard » et « À la main ». Un salon ouvert avant ce choix reste à la main.
 - Le capitaine peut retirer un joueur.
-- **En ligne** : un salon a un code de 6 caractères et un capitaine, qui lance la partie et la revanche. S'il reste des places au lancement, il choisit : **« Jouer sans ordis »**, avec un joueur d'écart au plus et au moins une personne par équipe, ou **« Compléter avec des ordis »**. Aucun nouveau joueur ne rejoint une partie commencée.
+- **En ligne** : un salon a un code de 6 caractères et un capitaine, qui lance la partie. La revanche se décide à tous. S'il reste des places au lancement, il choisit : **« Jouer sans ordis »**, avec un joueur d'écart au plus et au moins une personne par équipe, ou **« Compléter avec des ordis »**. Aucun nouveau joueur ne rejoint une partie commencée.
 - **Rejoindre** se fait par la [liste des parties en attente](#parties-en-attente), le lien, le code ou une invitation d'ami.
 - Chaque tour en ligne dure **60 s** après la fin de l'animation. Ensuite, l'ordi joue le coup.
 - **Absence** : un joueur dont le jeu ne répond plus depuis 25 s (onglet fermé, téléphone en veille) est absent. Son tour ne dure plus que 6 s avant que l'ordi joue. Il garde sa place et reprend la main dès son retour.
@@ -796,6 +796,18 @@ Leur niveau n'a pas bougé de façon mesurable. Écart médian au but quand l'or
 - Un coup, une annonce ou une arrivée s'affiche chez les autres dès que le serveur l'a validé.
 - Si plus personne n'est présent dans le salon, la partie se fige et reprend au premier retour.
 - Tous les joueurs d'un salon voient les mêmes positions et le même score : c'est le serveur qui simule.
+
+### Fin de partie et revanche
+
+- **Sur le même écran, ou seul en ligne avec des ordis** : le résultat propose « La revanche », qui part aussitôt, et « Quitter la partie ».
+- **En ligne, dès qu'il y a au moins deux personnes, chacun répond** : « On rejoue ! » ou « Non merci ». Le capitaine n'a pas de rôle particulier.
+- **Tout le monde voit les réponses en direct**, à côté de chaque prénom : « Réfléchit… », « Oui », « Non » ou « Déco ». Les ordis ne sont pas dans la liste. Au-dessus, une phrase dit où on en est : « Ludo veut rejouer ! », « On attend Ludo », « Ludo a dit non ». Un oui d'un autre joueur s'entend aussi.
+- **La revanche part toute seule** dès que toutes les personnes présentes ont dit oui, à deux au moins. Mêmes équipes, mêmes rôles, même terrain, même score à atteindre.
+- **Dire non, c'est partir** : le joueur revient tout de suite à l'accueil. Quitter ou fermer sa partie avec le bouton après la fin compte aussi comme un non. On peut encore dire non après un oui (« Finalement, non »), tant que la revanche n'est pas partie.
+- **S'il ne reste personne contre qui jouer**, comme en tête-à-tête, le refus s'affiche 5 s, puis le jeu revient à l'accueil. « Retour au menu » y va sans attendre. Tant que le résumé, les mesures ou une autre fenêtre est ouverte, le jeu attend : les 5 s repartent à sa fermeture. La partie ne repart jamais contre un ordi à la place de celui qui a refusé.
+- **S'il reste au moins deux personnes**, elles peuvent rejouer : un ordi de niveau Club prend la place de celui qui a dit non. S'il était le dernier attendu, la revanche part aussitôt.
+- **Un joueur déconnecté** (« Déco », après 25 s sans signe de vie) n'est pas attendu si deux autres personnes au moins ont dit oui : l'ordi joue pour lui jusqu'à son retour. En tête-à-tête, son adversaire peut l'attendre ou partir.
+- Il n'y a pas de limite de temps pour répondre. Le prénom de celui qui est parti reste sur le résultat.
 
 ### Parties en attente
 
@@ -914,7 +926,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - **La phrase de Dédé** se lit, elle ne s'entend pas. À zéro, elle parle de la Fanny. Sinon, elle vient du score (remontée de 5 points en 13 ou de 4 en 7, défaite contre les ordis, un point d'écart, écart d'au moins 8 ou 5 points) ou de la pire boule, si c'est celle d'une personne. Tous les joueurs d'un salon ont la même.
 - **Partager** ouvre le partage du téléphone, ou de l'ordinateur s'il en a un. **Télécharger l'image** est toujours proposé. L'image est un JPEG de 1080 × 1350.
 - L'image est fabriquée sur l'appareil. Le jeu ne l'envoie pas au serveur et n'en garde pas de copie.
-- Le résumé se ferme si le capitaine lance la revanche. Une partie commencée avant cette version n'a ni plus beau coup ni pire boule. Le tir de précision et le défi du jour n'ont pas ce résumé.
+- Le résumé se ferme quand la revanche part. Une partie commencée avant cette version n'a ni plus beau coup ni pire boule. Le tir de précision et le défi du jour n'ont pas ce résumé.
 
 ## Reconnaître son équipe
 
@@ -1037,6 +1049,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 | Vert du tir : marges de ligne et de force | `lineMargin` et `shotWindow` dans `lib/physics.mjs` |
 | Vitesse du repère sous le doigt | `lib/drag.mjs` |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
+| Réponses pour la revanche : qui est attendu, accord, refus et sa durée (`refusalFor`) | `lib/rematch.mjs`, écran dans `app/Rematch.jsx` |
 | Temps de tour, salons, délais d'absence (`awayAfter`, `awayTurn`, `restCheck`) | `lib/service.mjs` |
 | Liste des parties en attente (`checkEvery`, `forgetAfter`, `mostShown`) | `lib/hall.mjs`, `publish` dans `lib/salon.mjs`, écran dans `app/OpenGames.jsx` |
 | État affiché de chaque joueur en ligne | `app/Presence.jsx`, liste `Attendance` dans `app/Board.jsx` |
@@ -1177,3 +1190,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Au Vieux-Port, de jour et de nuit, les appareils puissants affichent l'image télé : lumière, reflets des boules, relief du sol et flou léger au loin. Une boule pointée près du cochonnet finit en plan bas, sans anneau d'équipe. Un appareil qui ralentit revient à l'image habituelle (#281). |
 | 2026-12-25 | Compteur d'images par seconde sous les boutons, à couper dans le menu (#281). |
 | 2026-12-25 | Création de partie allégée : le terrain en une carte, les réglages rares repliés, le rôle choisi dans le salon. 7 points par défaut au lieu de 13. « Au hasard » fait défiler les terrains comme une roulette pendant le chargement (#303). |
+| 2026-12-25 | Revanche en ligne : chacun répond oui ou non, et tout le monde voit les réponses. Elle part quand tous sont d'accord, sans le capitaine. En tête-à-tête, un refus s'affiche puis ramène à l'accueil (#308). |

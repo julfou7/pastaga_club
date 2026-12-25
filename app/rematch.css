@@ -1,0 +1,73 @@
+/* End of an online game: who plays again. */
+.rematch {
+  display: grid;
+  gap: 10px;
+}
+.rematch h3 {
+  font: 400 1.35rem/1.15 var(--display);
+}
+.rematch ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rematch li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 4px 12px;
+  border: 2px solid var(--team);
+  border-radius: 13px;
+  background: var(--pale);
+  text-align: left;
+}
+.rematch li b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 1000;
+}
+.rematch li span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #455369;
+  font: 850 0.92rem/1.2 var(--font);
+}
+.rematch li svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 4;
+}
+.rematch :is(.yes, .no) span {
+  padding: 4px 10px;
+  border-radius: 9px;
+  color: #fff;
+  font-weight: 1000;
+  animation: entrance 0.3s ease-out;
+}
+.rematch .yes span {
+  background: #14703c;
+}
+.rematch .no span {
+  background: var(--ink);
+}
+.rematch .reply {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+.rematch .btn {
+  padding-inline: 0.5rem;
+  font-size: 1.13rem;
+}
+.rematch .btn svg {
+  width: 1.05em;
+  height: 1.05em;
+}

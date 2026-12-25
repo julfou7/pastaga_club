@@ -72,6 +72,8 @@ import {
   isShot,
   sweepOf,
 } from "../lib/physics.mjs";
+import { asked } from "../lib/rematch.mjs";
+import { Rematch } from "./Rematch";
 import { circleAt, tracing } from "../lib/circle.mjs";
 import { faults, headTo, placing, runAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt, slide } from "../lib/gauge.mjs";
@@ -510,6 +512,8 @@ export default function Board({
     defi = g.defi,
     helped = tips && !tir && !defi,
     duel = isDuel(g),
+    // The game is over: online, everyone says whether they play again.
+    voting = !local && g.phase === "won" && asked(g).length > 1,
     // A final has its own score, banner and sounds.
     finale = maps[mapOf(g.map)].televised,
     turn = g.turn,
@@ -1584,7 +1588,9 @@ export default function Board({
                 </span>
               ))}
             </div>
-            {stage === "won" ? (
+            {voting ? (
+              <Rematch g={g} me={me} away={room.away} busy={busy} send={send} leave={leave} held={!!panel || blocked} />
+            ) : stage === "won" ? (
               <p>
                 {g.score.includes(0)
                   ? "Oh fan ! Une Fanny sur le Vieux-Port !"
@@ -1607,7 +1613,7 @@ export default function Board({
                 Voir les mesures
               </button>
             )}
-            {stage === "won" ? (
+            {voting ? null : stage === "won" ? (
               host ? (
                 <button
                   className="btn gold"
@@ -1634,9 +1640,11 @@ export default function Board({
               </button>
             )}
             {stage === "won" && update && <UpdateButton playing />}
-            <button className="link" onClick={() => open("exit")}>
-              Quitter la partie
-            </button>
+            {!voting && (
+              <button className="link" onClick={() => open("exit")}>
+                Quitter la partie
+              </button>
+            )}
           </div>
         </div>
       )}
