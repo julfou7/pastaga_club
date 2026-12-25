@@ -400,7 +400,9 @@ Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène e
 
 ## Tir de précision
 
-Une épreuve à jouer seul, depuis l'accueil, dans « Solo », d'après le [règlement FIPJP 2025](https://www.fipjp.org/images/pdf/2025/tir-de-precision2025.pdf). Elle se joue sans appel au serveur, sur toutes les maps, avec les deux jauges habituelles, toujours au fer : une raspaille se pose bien avant le cercle, ce que le règlement compte 0. Le joueur tire toujours avec le rôle et les boules de **Tireur**, pour que tous les records se comparent.
+« Tir de précision », depuis l'accueil, dans « Solo », ouvre la [campagne](#campagne-de-tir) : 24 niveaux à passer un par un. L'épreuve officielle de 20 tirs, décrite ici, reste ouverte à tous en bas de cet écran. La campagne en reprend les ateliers, le barème et les gestes.
+
+L'épreuve se joue seul, d'après le [règlement FIPJP 2025](https://www.fipjp.org/images/pdf/2025/tir-de-precision2025.pdf). Elle se joue sans appel au serveur, sur toutes les maps, avec les deux jauges habituelles, toujours au fer : une raspaille se pose bien avant le cercle, ce que le règlement compte 0. Le joueur tire toujours avec le rôle et les boules de **Tireur**, pour que tous les records se comparent.
 
 - **20 tirs** : 5 ateliers, chacun à 6, 7, 8 puis 9 m. 100 points au plus.
 - La cible est dans un **cercle de 1 m de diamètre**. Les distances vont du bord du rond de lancer au bord du cercle le plus proche.
@@ -436,6 +438,56 @@ Score médian d'un joueur simulé, sur 60 séries. L'écart est l'erreur type su
 | --- | --- | --- | --- | --- |
 | **Visée parfaite** | 53 | 34 | 24 | 14 |
 | **Visée posée à la main** | 46 | 35 | | |
+
+### Campagne de tir
+
+Demandée par Julian le 25 décembre 2026 : des niveaux à passer un par un, comme des défis. Niveaux et objectifs dans `lib/campagne.mjs`, joués par `lib/tir.mjs`, sans appel au serveur pendant le niveau.
+
+- **Un niveau s'ouvre seulement quand le précédent est réussi.** Les essais sont illimités et un niveau réussi se rejoue.
+- **Un niveau s'arrête dès que l'objectif est atteint, ou dès qu'il est hors de portée** avec les boules qui restent.
+- Six étapes de quatre niveaux : un atelier officiel chacune, puis le championnat. Chaque étape a son décor, mais **le sol de référence est le même partout**, comme dans l'épreuve. Aucun terrain n'est bloqué dans les autres modes.
+- « Marquer » veut dire au moins 1 point, « sortir » la cible au moins 3 points, selon le [barème](#tir-de-précision). Sur le but, 3 points suffisent, donc le toucher. Le vert des jauges garde son sens : il montre ce qui rapporte au moins 1 point, pas ce que demande l'objectif.
+- **Du quart à la finale**, un tireur de l'ordi tire la même cible après chaque tir du joueur. On voit ses points, pas ses boules. Ce ne sont pas des points tirés au sort : le jeu simule un vrai lancer, avec une erreur de 50 ms (Toine) ou 35 ms (Mireille, Féfé) sur chaque jauge. Le match s'arrête quand l'écart ne peut plus être rattrapé. **À égalité, on continue** un tir chacun à 7 m, un atelier après l'autre, jusqu'à l'écart. Le barrage officiel se joue aussi à 7 m, sur les cinq ateliers.
+
+Part des essais réussis par un joueur simulé, avec un repère posé à la main (1,2 cm de côté, 5 cm en longueur), 400 essais par case, avec les jauges de #392. À confirmer en jouant.
+
+| Niveau | Boules | Objectif | 35 ms | 50 ms | 70 ms |
+| --- | --- | --- | --- | --- | --- |
+| | | **Boule seule** | | | |
+| 1 | 3 à 6 m | Touche la boule | 99 % | 97 % | 86 % |
+| 2 | 4 à 6 et 7 m | Sors la boule 2 fois | 88 % | 69 % | 45 % |
+| 3 | 5 à 6 et 7 m | Réussis un tir à 5 points | 67 % | 51 % | 34 % |
+| 4 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 49 % | 25 % | 9 % |
+| | | **Boule derrière le but** | | | |
+| 5 | 4 à 6 m | Sors la boule | 97 % | 90 % | 75 % |
+| 6 | 4 à 6 et 7 m | Marque 6 points | 72 % | 43 % | 21 % |
+| 7 | 5 à 7 m | Sors la boule 2 fois de suite | 42 % | 19 % | 9 % |
+| 8 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 30 % | 17 % | 4 % |
+| | | **Boule entre deux boules** | | | |
+| 9 | 4 à 6 m | Marque 2 fois | 64 % | 42 % | 26 % |
+| 10 | 4 à 6 et 7 m | Sors la boule du milieu | 63 % | 50 % | 39 % |
+| 11 | 5 à 6 et 7 m | Marque 6 points | 35 % | 19 % | 9 % |
+| 12 | 4 à 6, 7, 8 et 9 m | Marque 4 points | 27 % | 21 % | 7 % |
+| | | **Boule derrière une boule** | | | |
+| 13 | 4 à 6 m | Sors la boule de derrière | 91 % | 76 % | 59 % |
+| 14 | 4 à 6 et 7 m | Marque 6 points | 52 % | 31 % | 11 % |
+| 15 | 5 à 6 et 7 m | Réussis un tir à 5 points | 62 % | 42 % | 32 % |
+| 16 | 4 à 6, 7, 8 et 9 m | Marque 6 points | 30 % | 13 % | 6 % |
+| | | **But seul** | | | |
+| 17 | 4 à 6 m | Touche le but | 93 % | 82 % | 61 % |
+| 18 | 4 à 6 et 7 m | Marque 8 points | 55 % | 28 % | 10 % |
+| 19 | 5 à 8 m | Touche le but à 8 m | 59 % | 38 % | 23 % |
+| 20 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 27 % | 12 % | 4 % |
+| | | **Le championnat** | | | |
+| 21 | 20 à 6, 7, 8 et 9 m | Qualification : marque 22 points | 69 % | 18 % | 3 % |
+| 22 | 5 à 7 m | Quart de finale : bats Toine | 68 % | 54 % | 35 % |
+| 23 | 5 à 8 m | Demi-finale : bats Mireille | 50 % | 30 % | 18 % |
+| 24 | 10 à 6 et 8 m | Finale : bats Féfé | 51 % | 24 % | 10 % |
+
+- **La progression** est un seul nombre, celui des niveaux réussis. Elle reste sur l'appareil, ne baisse jamais, et suit le joueur s'il a connecté son compte Google. Un niveau est gardé dès que l'objectif est atteint, même si le joueur quitte avant le résultat.
+- Quitter un niveau en route perd seulement l'essai. La campagne ne touche ni au record de l'épreuve, ni aux stats.
+- La première réussite rapporte de l'[expérience](#niveaux-et-collection-de-boules). Le niveau 24 réussi affiche le trophée **« Champion de tir »** dans [« Mon profil »](#mon-profil).
+- Le commentateur réagit aux tirs comme dans l'épreuve, sans annoncer de fin de série.
 
 ## Défi du jour
 
@@ -1167,6 +1219,7 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 | Biberon | 3 |
 | Palet, carambolage, contre, bec | 2 |
 | Série de tir de précision finie | 2, plus 1 tous les 5 points |
+| Niveau de la [campagne de tir](#campagne-de-tir), la première fois | 5, ou 10 pour le dernier d'une étape |
 | Défi du jour fini | 10, plus 3 par point |
 
 - **Chaque niveau est plus long que le précédent.** Une partie normale en 13 points rapporte environ 45, donc à peu près 5 parties pour le niveau 2, 13 pour le 3, 26 pour le 4, 43 pour le 5, 70 pour le 6, 110 pour le 7, 170 pour le 8 et 260 pour le 9. C'est une moyenne mesurée en faisant jouer l'ordi à toutes les places : une victoire ou de beaux coups font aller plus vite.
@@ -1190,6 +1243,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 **Avant une partie, seulement la boule et le rond** (Julian, 25 décembre 2026 : « Pas tout mélanger »). La ligne à son nom, quand on crée ou rejoint un salon et au vestiaire, ouvre « Ma boule et mon rond » : toutes les séries et tous les ronds, ceux à débloquer en pâle avec leur niveau. En tête-à-tête, dans un salon comme hors ligne, toucher sa propre place ouvre la même fenêtre. Le choix est gardé sur l'appareil, comme depuis le profil. Ni pseudo, ni stats, ni compte ici. Fermer ramène à l'écran d'où l'on vient.
 
 - **On y trouve** : pseudo, niveau et expérience, stats, boules, rond de lancer, et compte Google (connexion, déconnexion, suppression).
+- Le trophée « Champion de tir » s'y ajoute quand les 24 niveaux de la [campagne](#campagne-de-tir) sont passés.
 - **Avant une partie, il ne reste que ce qui change** : terrain, format, score et rôle. Un joueur qui n'a pas encore de nom peut le taper à la création du salon ou en le rejoignant.
 - **Dans un salon qui n'a pas commencé**, le pseudo, les boules et le rond changés dans le profil s'appliquent à sa fermeture. En tête-à-tête en ligne, toucher sa place ouvre directement le profil, car il n'y a pas de rôle à choisir.
 - **Sans compte ni pseudo réservé**, tout marche : le profil reste sur l'appareil. Le nom n'est alors pas unique.
@@ -1597,6 +1651,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Mode enfant : tout en images, le bon bouton en couleur, visée faite d'avance, une seule jauge, cochonnet posé, partie en 5 contre un ordi facile ou un parent sans aide. Ni jeu en ligne, ni chat, ni commentateur (#343, #344, #345, #346). |
 | 2026-12-25 | Mode enfant : le cercle se déplace au doigt et montre où la boule s'arrête, plus où elle tombe (#380). Écrans refaits dans le style du jeu, bouton jaune, vert pendant la jauge, personnages en boules (#381). |
 | 2026-12-25 | « Au hasard » est présélectionné à chaque nouvelle partie, et tient sur une ligne en haut de la liste. Le choix jour ou nuit se cache avec lui (#384). |
+| 2026-12-25 | Campagne de tir de précision : 24 niveaux à passer un par un, du premier atelier à la finale contre un tireur de l'ordi. L'épreuve de 20 tirs reste ouverte (#386). |
 | 2026-12-25 | Nouveau terrain en salle, le Pastaga Masters : entrée dans le noir, écrans, annonces sur les panneaux LED, lumières de fin de mène, sol vidéo avec les chances de gagner et la réussite au tir. Ni jour ni nuit (#382). |
 | 2026-12-25 | Au Pastaga Masters, toute la salle réagit 2,6 s quand un tir reprend le point : écrans, panneaux, sol et faisceaux à la couleur de l'équipe (#382). |
 | 2026-12-25 | Plus la boule tombe loin du rond, plus la jauge est serrée, au point comme au tir : passer de 6 à 8 m change le jeu autant que de 8 à 10 m. La portée reste abordable à 6 m et devient un pari à 10 m. Les tirs demandent une main un peu plus sûre. Le vert de « Rouler » est toujours au milieu (#392). |

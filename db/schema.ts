@@ -17,6 +17,7 @@ export const players = sqliteTable('players', {
   seen: integer('seen').notNull(),
   google: text('google').unique(),
   tir: integer('tir').notNull().default(0), // record of precision shooting
+  campagne: integer('campagne').notNull().default(0), // levels of precision shooting passed (lib/campagne.mjs)
   defi: integer('defi').notNull().default(0), // latest daily challenge finished, and its points
   points: integer('points').notNull().default(0),
   xp: integer('xp').notNull().default(0), // experience, from which the level comes

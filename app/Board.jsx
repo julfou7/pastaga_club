@@ -99,7 +99,7 @@ import { levelTag } from "../lib/collection.mjs";
 import { prepareScreen, wantsFast } from "../lib/screen.js";
 import Pace from "./Pace";
 import { tipFor, resultTip } from "../lib/tips.mjs";
-import { distances, shots, tirWindow } from "../lib/tir.mjs";
+import { isNewStation, isPlayed, levelIn, standingOf, tirWindow } from "../lib/tir.mjs";
 import { Balance, BotTag, isCut, Named, Presence } from "./Presence";
 import { Bursts, Talk, TalkBar, useKnock } from "./Reactions";
 import { LiveStats } from "./LiveStats";
@@ -107,7 +107,7 @@ import { Fanny } from "./Fanny";
 import { Recap } from "./Recap";
 import { fannyOf } from "../lib/fanny.mjs";
 import { useMedia } from "../hooks/use-media";
-import { TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
+import { LevelEnd, TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
 import { DefiEnd, DefiNote, DefiScore } from "./Defi";
 import { UpdateButton } from "./Update";
 import { isKid, kidPick, kidTarget, kidWindow } from "../lib/kid.mjs";
@@ -548,6 +548,8 @@ export default function Board({
   expire,
   leave,
   gain,
+  playLevel,
+  campaign,
   stats,
   friends,
   see,
@@ -682,7 +684,7 @@ export default function Board({
   // Between two mènes, until the jack is thrown, or once it is all over. Alone, one shot follows another.
   // This boule can end the game: the place goes quiet, and the phone of its player beats.
   const tense = active && decisive(g);
-  const between = tir ? stopped && tir.marks.length === shots : stopped || (!defi && !jack(g));
+  const between = tir ? stopped && isPlayed(g) : stopped || (!defi && !jack(g));
   // The state already knows how the throw ends: the score waits for the boules.
   const score = scoreShown(g, anim);
   // The player got on with the next throw: nothing about the last one stays in the way.
@@ -925,7 +927,8 @@ export default function Board({
   useEffect(() => () => scene("play"), []);
   useEffect(() => {
     if (!stopped) return;
-    if (g.phase === "won") fx("win");
+    // A lost level has nothing to celebrate.
+    if (g.phase === "won") (!tir?.level || standingOf(g).passed) && fx("win");
     else if (!tir || g.result.points) fx("score", { heat: stakes(g) });
   }, [stopped, stage === "won"]);
   // Twenty shots in a row: the next one comes by itself, unless a window is open.
@@ -1559,8 +1562,8 @@ export default function Board({
           <span className="pluspt">+{p.n}</span>
         </button>
       )}
-      {tir && canPlay && !charging && !zoom && tir.shot % distances.length === 0 && (
-        <TirNote shot={tir.shot} />
+      {tir && canPlay && !charging && !zoom && isNewStation(g) && (
+        <TirNote g={g} />
       )}
       {defi && !g.last && canPlay && !charging && !zoom && <DefiNote g={g} />}
       {helped && active && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
@@ -1728,7 +1731,13 @@ export default function Board({
         </div>
       )}
       {tirDone && <TirShot g={g} next={() => send({ action: "next" })} />}
-      {tir && stage === "won" && (
+      {tir?.level && stage === "won" && (
+        <LevelEnd g={g} again={() => send({ action: "again" })} play={playLevel} map={campaign}>
+          {gain}
+          {update && <UpdateButton playing />}
+        </LevelEnd>
+      )}
+      {tir && !tir.level && stage === "won" && (
         <TirEnd g={g} again={() => send({ action: "again" })} exit={() => open("exit")}>
           {gain}
           {update && <UpdateButton playing />}
@@ -1895,7 +1904,7 @@ export default function Board({
               {chronoOf(g.chrono) && ` · ${g.chrono} s par boule`}
             </div>
             <h2>
-              {tir ? "Tir de précision" : defi ? "Défi du jour" : `${formatName(g)}, premier à ${goalOf(g.goal)}`}
+              {tir ? (tir.level ? `Niveau ${tir.level} · ${levelIn(g).name}` : "Tir de précision") : defi ? "Défi du jour" : `${formatName(g)}, premier à ${goalOf(g.goal)}`}
             </h2>
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre
@@ -1955,7 +1964,7 @@ export default function Board({
                 open("exit");
               }}
             >
-              <LogOut /> {tir ? "Quitter l’épreuve" : defi ? "Quitter le défi" : "Quitter la partie"}
+              <LogOut /> {tir ? (tir.level ? "Quitter le niveau" : "Quitter l’épreuve") : defi ? "Quitter le défi" : "Quitter la partie"}
             </button>
           </div>
         </div>

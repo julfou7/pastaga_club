@@ -92,8 +92,9 @@ import { FaceOff } from "./Rivals";
 import { HomeMenu } from "./HomeMenu";
 import HowTo from "./HowTo";
 import { Boule, Collection, Gain, PlayerChip, useCollection } from "./Collection";
-import { startTir, total } from "../lib/tir.mjs";
-import { TirRules, TirSetup } from "./Tir";
+import { standingOf, startTir, total } from "../lib/tir.mjs";
+import { passedOf } from "../lib/campagne.mjs";
+import { Campaign, TirRules, TirSetup } from "./Tir";
 import { attemptOf, isDone, numberOf, scoreOf, startDefi } from "../lib/defi.mjs";
 import { DefiRules, DefiSetup } from "./Defi";
 import { kidMapOf } from "../lib/kid.mjs";
@@ -621,6 +622,8 @@ export default function Club() {
     [ring, setRing] = useState(null),
     [code, setCode] = useState(""),
     [record, setRecord] = useState(0),
+    // Levels of precision shooting passed so far.
+    [passed, setPassed] = useState(0),
     // Attempt at the daily challenge kept on this device, maybe from another day.
     [defi, setDefi] = useState(null);
   const rond = ringWith(ring, collection.total);
@@ -695,11 +698,14 @@ export default function Club() {
     clearTimeout(noticeTimer.current);
     noticeTimer.current = setTimeout(() => noticeSet(""), 3600);
   };
-  const best = useRef(0);
+  const best = useRef(0),
+    climbed = useRef(0);
   const friends = useFriends({
     pop,
     playing: !!live,
     record: best,
+    campaign: climbed,
+    foundCampaign: keepLevel,
     book: collection.known,
     foundBook: collection.found,
     daily: () => {
@@ -769,6 +775,8 @@ export default function Club() {
     setRing(prefs("rond", null));
     best.current = Number(prefs("tir", 0)) || 0;
     setRecord(best.current);
+    climbed.current = passedOf(prefs("campagne", 0));
+    setPassed(climbed.current);
     setDefi(prefs("defi", null));
     const fullscreen = () => setFull(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", fullscreen);
@@ -944,6 +952,13 @@ export default function Club() {
     setRecord(n);
     save("tir", n);
   }
+  // Same thing for the levels passed. They never go down.
+  function keepLevel(n) {
+    if (n <= climbed.current) return;
+    climbed.current = passedOf(n);
+    setPassed(climbed.current);
+    save("campagne", climbed.current);
+  }
   // Puts the boules of the player of this device on the ground, in a game played here.
   function dressed(game, boules = collection.set) {
     const [p, ...others] = game.players;
@@ -973,6 +988,15 @@ export default function Club() {
     const game = dressed({ ...startTir(name, drawMap(map), record), rond });
     commit({ local: true, game, me: -1, version: 1 });
     if (map === anyMap) setDrawn(game.map);
+    setDialog(null);
+  }
+  function playLevel(level) {
+    // Another tab may have gone further.
+    keepLevel(passedOf(prefs("campagne", 0)));
+    if (level > climbed.current + 1) return;
+    const name = user.name.trim() || names[0],
+      game = startTir(name, null, record, 0, { level, fresh: level > climbed.current });
+    commit({ local: true, game: { ...dressed(game), rond }, me: -1, version: 1 });
     setDialog(null);
   }
   // The attempt is kept from the first look at the ground: leaving the game does not give another one.
@@ -1136,7 +1160,13 @@ export default function Club() {
           op,
           ["start", "again"].includes(op.action) ? g.host : g.turn,
         );
-        if (game.tir && game.phase === "won" && total(game) > best.current) {
+        if (game.tir?.level) {
+          // Kept as soon as the goal is reached, even if the player leaves before the result.
+          if (standingOf(game).passed && game.tir.level > climbed.current) {
+            keepLevel(game.tir.level);
+            friends.keepRecord();
+          }
+        } else if (game.tir && game.phase === "won" && total(game) > best.current) {
           keepRecord(total(game));
           friends.keepRecord();
         }
@@ -1613,6 +1643,11 @@ export default function Club() {
           point={point}
           expire={expire}
           leave={exitRoom}
+          playLevel={playLevel}
+          campaign={() => {
+            exitRoom();
+            setDialog("tir");
+          }}
           stats={collection.stats}
           friends={friends}
           see={seePlayer}
@@ -1803,6 +1838,7 @@ export default function Club() {
             rond={rond}
             chooseRing={chooseRing}
             friends={friends}
+            passed={passed}
           />
         </Panel>
       )}
@@ -1856,7 +1892,12 @@ export default function Club() {
         </Panel>
       )}
       {dialog === "tir" && (
-        <Panel title="Tir de précision" kicker="Épreuve en solo" close={() => open(null)}>
+        <Panel title="Tir de précision" kicker="La campagne" close={() => open(null)}>
+          <Campaign passed={passed} record={record} play={playLevel} official={() => visit("epreuve")} />
+        </Panel>
+      )}
+      {dialog === "epreuve" && (
+        <Panel title="Épreuve officielle" kicker="Tir de précision" close={leave}>
           <TirSetup record={record} play={playTir}>
             <MapChoice map={map} change={chooseMap} />
           </TirSetup>
@@ -1874,7 +1915,7 @@ export default function Club() {
       )}
       {dialog === "rules" && g?.tir && (
         <Panel title="Le tir de précision" kicker="Règle du jeu" close={() => open(null)}>
-          <TirRules close={() => open(null)} />
+          <TirRules level={g.tir.level} close={() => open(null)} />
         </Panel>
       )}
       {dialog === "rules" && !g?.tir && !g?.defi && (
@@ -1893,7 +1934,9 @@ export default function Club() {
                 ? "Ton résultat est gardé sur cet appareil."
                 : "Ton essai t’attend à l’accueil jusqu’à minuit, heure de Paris."
               : g?.tir
-              ? g.phase === "won"
+              ? g.tir.level
+                ? "Cet essai sera perdu. Tes niveaux réussis restent."
+                : g.phase === "won"
                 ? "Ton record est gardé sur cet appareil."
                 : "Si tu quittes, cette série sera perdue. Ton record reste."
               : local
@@ -1903,7 +1946,7 @@ export default function Club() {
                 : "Ta place dans le salon sera libérée."}
           </p>
           <button className="btn gold" onClick={exitRoom}>
-            {g?.tir ? "Quitter l’épreuve" : g?.defi ? "Quitter le défi" : "Quitter la partie"}
+            {g?.tir ? (g.tir.level ? "Quitter le niveau" : "Quitter l’épreuve") : g?.defi ? "Quitter le défi" : "Quitter la partie"}
           </button>
           <button className="link" onClick={() => open(null)}>
             Rester
