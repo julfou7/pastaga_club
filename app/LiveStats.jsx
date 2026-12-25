@@ -1,11 +1,12 @@
 import { ChevronRight, Ruler, X } from "lucide-react";
 import { fmtGap, ranking, sideName } from "../lib/game.mjs";
 import { liveOf } from "../lib/stats.mjs";
-import { Named } from "./Presence";
+import { Balance, Named } from "./Presence";
 
 const share = (n, of) => (of ? `${n}/${of}` : "–");
+// `own`: seat and figures of the player of this device.
 // Figures of the game in progress, side against side. The best one of each line stands out.
-export function LiveStats({ g, score, close, measure, see }) {
+export function LiveStats({ g, score, close, measure, see, own }) {
   const sides = [liveOf(g, 0), liveOf(g, 1)];
   // Name of the line, what to show, and what makes it better.
   const lines = [
@@ -61,7 +62,10 @@ export function LiveStats({ g, score, close, measure, see }) {
                   p &&
                   i % 2 === t && (
                     <button key={i} onClick={() => see(i)} aria-label={`Voir le profil de ${p.name}${p.bot ? ", ordi" : ""}`}>
-                      <span>{p.name}</span>
+                      <span className="named">
+                        <span>{p.name}</span>
+                        {!p.bot && <Balance stats={own?.seat === i ? own.stats : p.stats} />}
+                      </span>
                       {p.bot && <Named p={{ name: "", bot: true }} short />}
                       <ChevronRight size={16} aria-hidden />
                     </button>
