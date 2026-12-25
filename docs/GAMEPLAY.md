@@ -600,7 +600,7 @@ Le Milieu en tête-à-tête sert de référence. Le joueur simulé juge la roula
 
 La roulette du boulodrome, demandée par Julian le 25 décembre 2026. Le jeu l'appelle « Rouler » pour ne pas la confondre avec la roulette des terrains. C'est le troisième bouton quand on pointe, avec les deux mêmes jauges.
 
-- **Ce n'est pas un coup fort** (Julian, 25 décembre 2026) : les champions ne s'en servent guère, car il subit tous les défauts du terrain. Il ne doit être le meilleur choix sur aucune map.
+- **Ce n'est pas un coup fort** (Julian, 25 décembre 2026) : les champions ne s'en servent guère, car il subit tous les défauts du terrain. Il ne doit être le meilleur choix d'aucune map prise dans son ensemble, seulement de [quelques situations](#rouler).
 - **On vise l'endroit où la boule tombe**, comme pour les autres coups. Elle tombe à 30 % du chemin (`roll.share`), quelle que soit la boule : à 2,10 m du bord du rond pour un but à 8 m. Il reste donc près de 6 m de roulade à juger.
 - **Viser est délicat** : 10 cm de plus à la chute font 33 cm de plus à l'arrivée. Le cercle flou est deux fois plus petit que pour les autres coups (`roll.zone`). Viser le but envoie la boule hors du terrain.
 - **Le geste** : la main lâche la boule à 40 cm du sol (`roll.height`), et elle ne monte pas à plus de 55 cm. Elle garde 85 % de sa vitesse à la chute, fait un petit rebond, puis roule, en 3 s environ à 8 m.
@@ -616,6 +616,19 @@ Lancers du Milieu qui finissent à moins de 36 cm du but, passage libre, à 8 m,
 | Référence | 22 / 17 % | 37 / 29 % | 50 / **40** % | **56** / 30 % |
 | Le Vieux-Port | 11 / 11 % | 21 / 15 % | 46 / **36** % | **56** / 31 % |
 | Le terrain vague | 4 / 2 % | 5 / 4 % | 26 / 22 % | **53** / **30** % |
+
+**À quoi il sert** : c'est un coup de situation (Julian, 25 décembre 2026 : sans intérêt nulle part, il ne servirait à rien). Il devient le bon choix quand **le sol est très propre, qu'aucun caillou n'est sur la ligne et que le but est proche**. Rien n'est réglé exprès pour ça : la boule tombe de moins haut, donc le sol dur la fait moins rebondir, et elle ne perd sa ligne que si elle rencontre quelque chose. Même mesure pour un habitué, mais seulement sur des lignes sans caillou (1 200 lancers par case, donc à 3 points près) :
+
+| Erreur sur chaque jauge : 20 / 35 ms | Rouler | Pointer | Portée | Lignes sans caillou |
+| --- | --- | --- | --- | --- |
+| La Ciotat, but à 6 m | **69 / 64** % | 56 / 55 % | 68 / 43 % | 43 % |
+| La Ciotat, 7 m | **61 / 55** % | 50 / 49 % | **61** / 35 % | 36 % |
+| La Ciotat, 8 m | **53 / 45** % | 45 / 39 % | **53** / 29 % | 30 % |
+| Parc du Candou, 6 m | 65 / **60** % | 60 / 57 % | **69** / 45 % | 35 % |
+| Parc du Candou, 7 m | 60 / **53** % | 54 / 51 % | **62** / 36 % | 28 % |
+| Parc du Candou, 8 m | 52 / **43** % | 46 / 39 % | **54** / 30 % | 22 % |
+
+Au Vieux-Port, une ligne sans caillou est rare (17 % à 6 m, 7 % à 8 m), et « Rouler » y fait alors jeu égal avec « Pointer ». Au terrain vague, il n'y en a presque jamais.
 
 ### Tirer au fer
 
@@ -1281,3 +1294,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Un tir au fer parfait ne donne plus un carreau à coup sûr : environ deux fois sur trois, selon le grain du sol et la boule, sinon un palet. Le Tireur en fait le plus. Toucher la cible n'est pas plus dur (#323). |
 | 2026-12-25 | Sur un sol dur, une boule rebondit plus haut et finit plus loin : à La Ciotat, et sur les plaques dures du terrain vague. Le Vieux-Port et le parc du Candou ne changent pas (#325). |
 | 2026-12-25 | Nouveau lancer au point : « Rouler », la roulette. La boule tombe près du rond et roule presque tout le chemin. On vise où elle tombe, comme toujours. Très sensible aux défauts du terrain, ce n'est le meilleur choix nulle part, et les ordis National ne s'en servent pas (#327). |
+| 2026-12-25 | « Comment jouer » dit à quoi sert « Rouler » : un sol propre, une ligne sans caillou, un but proche. Aucun réglage ne change (#329). |
