@@ -99,6 +99,7 @@ import { TirRules, TirSetup } from "./Tir";
 import { attemptOf, isDone, numberOf, scoreOf, startDefi } from "../lib/defi.mjs";
 import { DefiRules, DefiSetup } from "./Defi";
 import { kidMapOf } from "../lib/kid.mjs";
+import { followView } from "../lib/view.mjs";
 import { KidExit, KidHome } from "./Kid";
 const names = ["Marcel", "Fanette", "Jeannot", "Magali", "Loulou", "Mireille"];
 const titles = ["Pointeur", "Milieu", "Tireur"];
@@ -753,6 +754,7 @@ export default function Club() {
       );
     else putSession(null);
   }
+  useEffect(() => followView(), []);
   useEffect(() => {
     setCanExpand(!!document.fullscreenEnabled && !isInstalled(window));
     collection.load();

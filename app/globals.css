@@ -88,10 +88,12 @@ button:active:not(:disabled) {
   overflow: hidden;
   font-weight: 750;
 }
-/* No browser bar to subtract once installed. */
+/* No browser bar to subtract once installed. On Android, 100vh may still count a bar that full screen hides:
+   `--view` is the real height (lib/view.mjs). */
 @media (display-mode: standalone), (display-mode: fullscreen) {
   .club {
     height: 100vh;
+    height: min(100vh, var(--view, 100vh));
   }
 }
 .art,
