@@ -100,6 +100,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
   - **Rien n'annonce le résultat** : ni l'endroit où le cochonnet va tomber, ni sa distance, ni une couleur pour dire que c'est bon. Le joueur juge sa force. Deux traits au sol marquent 6 et 10 m.
   - **La flèche de puissance** part du rond, dans la direction du lancer. Elle grandit, se soulève du sol et passe du crème au jaune doré avec la force, avec son ombre dessous. Ni rouge ni bleu : ces couleurs sont aux équipes. Sa pointe reste à moins de 3 m du rond : elle ne montre pas où le cochonnet tombe.
   - **Elle se balance de plus en plus avec la force**, et le cochonnet avec : jusqu'à ±13 cm en longueur et ±0,4° en direction à 6 m, ±47 cm et ±1,5° à 10 m. Le mouvement est lent, comme une respiration (une à deux secondes par va-et-vient), jamais un tremblement. Ce n'est pas un tirage au sort : c'est l'instant du lâcher qui compte, tel qu'on le voit à l'écran.
+  - **Le cochonnet est à sa vraie taille** (30 mm) dans le rond, la même que pendant le vol. Sur ordinateur, celui en main, en bas de l'écran, garde aussi sa vraie proportion avec une boule (30 mm pour 73 mm).
   - La distance s'affiche une fois le cochonnet arrêté, et l'annonce la rappelle s'il est trop court ou trop long.
   - L'annonce d'un jet raté reste 3 s au plus et s'efface dès que le joueur suivant commence son geste.
   - **Annuler** : revenir à moins de 5 % sous le point de départ et lâcher, ou Échap. Tirer vers le haut ou seulement sur le côté ne lance rien. Annuler ne compte pas comme un essai.
@@ -1443,3 +1444,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Pendant le tour d'un autre, vue du dessus : seule la boule qui a le point garde son éclat et un anneau épais, même quand les boules roulent. Les autres sont assombries (#363). |
 | 2026-12-25 | Après « Au hasard », chaque revanche tire un autre terrain que celui qu'on vient de jouer, avec la roulette. Un terrain choisi à la main reste (#357). |
 | 2026-12-25 | Vue du dessus : seule la boule qui a le point affiche sa distance, et un cercle au ras de cette boule montre où il faut rentrer. Il remplace les cercles à 50 cm et 1 m (#368). |
+| 2026-12-25 | Le cochonnet prêt à être lancé est à sa vraie taille : dans le rond, il était dessiné quatre fois trop gros. Celui en main passe de 62 à 41 % d'une boule (#366). |
