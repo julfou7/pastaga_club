@@ -97,7 +97,7 @@ test("Le cochonnet file de plus en plus vite et dépasse la zone des deux côté
   assert.ok(when(6.5) - when(6) > 1.3 * (when(10) - when(9.5)));
 });
 
-test("Les ordis ratent parfois le cochonnet, moins souvent s’ils sont forts", () => {
+test("Les ordis ratent parfois le cochonnet, les débutants bien plus que les autres", () => {
   let seed = 7;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const share = (level) => {
@@ -112,7 +112,8 @@ test("Les ordis ratent parfois le cochonnet, moins souvent s’ils sont forts", 
   };
   const [apero, club, national] = ["apero", "club", "national"].map(share);
   console.log("cochonnets ratés", { apero, club, national });
-  assert.ok(apero > club && club > national && apero < 0.2 && national < 0.03);
+  // The strongest one throws it further, close to the limit: it misses no less than Club, but hardly ever.
+  assert.ok(apero > 2 * Math.max(club, national) && apero < 0.2 && club < 0.03 && national < 0.03);
 });
 
 test("Une partie commencée avant la règle continue", () => {

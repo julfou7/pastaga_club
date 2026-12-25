@@ -5,6 +5,7 @@ import {
   automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam,
   levels, levelOf, levelName, startAim, scoreShown, ranking
 } from "../lib/game.mjs";
+import { missOf } from "../lib/plan.mjs";
 import { bounds, dist, gap, radius, simulate, sweetSpot, shotWindow, sideOf, pointWindow, landing, sweepOf, tuning, isShot, forceOf } from "../lib/physics.mjs";
 
 function match(size = 2, goal) {
@@ -376,21 +377,55 @@ test("L'aiguille de la portée est aussi rapide que celle du tir au fer, celle d
 });
 
 test("Les ordis ratent plus la portée que « Pointer », dans le rapport des aiguilles", () => {
-  const missed = (wall) => {
-    const g = lobby(2);
-    g.players = g.players.map((_, i) => bot(i));
-    start(g, 0);
-    // No stones: they would choose the throw as well.
-    g.soil = 0;
-    g.phase = "play";
-    g.call = false;
-    g.origin = { x: 0, z: 1 };
-    g.balls = [but, ...(wall ? [adverse(1, 0, 7.2)] : [])];
-    // The highest draw: every error at its largest, and the ground read well.
-    let n = 0;
-    return automatic(g, () => (n++ ? 0.999999 : 0)).line;
+  for (const skill of Object.values(tuning.bots))
+    assert.ok(Math.abs(missOf(skill, 1) / missOf(skill, 0) - sweepOf(0) / sweepOf(1)) < 1e-9);
+});
+
+// A computer to play, alone with the jack at `z` and other boules. No stones: only the distance and the boules count.
+function facing(z, others = [], { level = "national", turn = 0, kit = 1 } = {}) {
+  const g = lobby(1, "port", 13, level);
+  g.players = [bot(0), bot(1)].map((p) => ({ ...p, kit }));
+  start(g, 0);
+  return Object.assign(g, {
+    soil: 0, phase: "play", turn, call: false, tracing: false, origin: { x: 0, z: 1 },
+    balls: [{ ...but, z }, ...others], left: [3, 3],
+  });
+}
+const always = () => 0.5; // no mistake, and the middle of every error
+
+test("Un ordi porte par-dessus une boule de près, et ne porte plus de loin", () => {
+  const wall = (z) => [adverse(1, 0, z - 0.8)];
+  assert.equal(automatic(facing(6.3), always).style, 0);
+  assert.equal(automatic(facing(6.3, wall(6.3)), always).style, 1);
+  assert.equal(automatic(facing(9.8, wall(9.8)), always).style, 0);
+});
+
+test("Un ordi tire une boule collée au but quand la sienne prend le point, et pointe sur une boule loin du but", () => {
+  const calls = (z, d) => {
+    const g = facing(z, [adverse(1, d, z), { ...adverse(2, -0.8, z), player: 0 }]);
+    adjudicate(g, 1, always);
+    assert.equal(g.turn, 0);
+    return g.call;
   };
-  assert.ok(Math.abs(missed(true) / missed(false) - sweepOf(0) / sweepOf(1)) < 1e-3);
+  for (const z of [6.3, 8]) {
+    assert.equal(calls(z, 0.1), true);
+    assert.equal(calls(z, 0.6), false);
+  }
+});
+
+test("Un ordi lance le but plus loin quand il est fort, et plus près quand il pointe moins bien", () => {
+  const wish = (level, us = {}, them = {}) => {
+    const g = lobby(1, "port", 13, level);
+    g.players = [bot(0), bot(1)];
+    start(g, 0);
+    g.tracing = false;
+    g.botDeeds = [us, them].map((d) => ({ boules: 9, calls: {}, ...d }));
+    g.deeds = [{ boules: 0, calls: {} }, { boules: 0, calls: {} }];
+    return dist(automatic(g, always));
+  };
+  assert.ok(wish("national") > wish("club") && wish("club") > wish("apero"));
+  assert.ok(wish("club", {}, { shots: 5, hits: 4 }) > wish("club"));
+  assert.ok(wish("club", { points: 9, gap: 9000 }, { points: 9, gap: 4000 }) < wish("club") - 1);
 });
 
 test("Reprendre le point en pointant est dur près du but et facile loin du but", () => {
