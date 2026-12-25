@@ -1,14 +1,4 @@
 /* Daily challenge. It shares the panels and the score of tir.css. */
-.menu .duo {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(8px, 1vw, 14px);
-}
-.menu .duo .btn {
-  padding-inline: 8px;
-  line-height: 1;
-  font-size: clamp(1rem, min(1.7vw, 2.75vh), 1.6rem);
-}
 .btn.violet {
   background: linear-gradient(#8a5bd6, #6233b0);
   color: #fff7dc;
@@ -52,11 +42,6 @@
   border: 2px solid var(--ink);
   border-radius: 12px;
   resize: none;
-}
-@media (max-aspect-ratio: 4/5) {
-  .menu .duo .btn {
-    font-size: clamp(0.98rem, min(4.5vw, 2.2vh), 1.5rem);
-  }
 }
 .defifriends {
   display: grid;

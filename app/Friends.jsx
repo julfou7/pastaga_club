@@ -71,10 +71,10 @@ async function subscribe(key) {
 }
 // `record`: best series of precision shooting on this device. `back(data)` runs when the player
 // comes back from Google, with the screen they left, `found(record)` when the account knows a better
-// one. `daily()` gives the finished challenge of the day, { n, points }, or null. `book` and
+// one. `campaign` and `foundCampaign`: same thing for the levels passed. `daily()` gives the finished challenge of the day, { n, points }, or null. `book` and
 // `foundBook`: same as `record` and `found`, for the experience and the figures. `named(name)`
 // gives the nickname.
-export function useFriends({ pop, playing, record, book, daily, back, found, foundBook, named }) {
+export function useFriends({ pop, playing, record, campaign, foundCampaign, book, daily, back, found, foundBook, named }) {
   const [me, setMe] = useState(null),
     [bell, setBell] = useState(""),
     [busy, setBusy] = useState(false),
@@ -82,6 +82,7 @@ export function useFriends({ pop, playing, record, book, daily, back, found, fou
     [pending, setPending] = useState(null);
   const best = () => ({
     tir: record.current,
+    campagne: campaign.current,
     xp: book.current.xp,
     stats: book.current.stats,
   });
@@ -95,6 +96,7 @@ export function useFriends({ pop, playing, record, book, daily, back, found, fou
     named(data.name);
     setBell(bellState());
     if (data.google && data.tir > record.current) found(data.tir);
+    if (data.google && data.campagne > campaign.current) foundCampaign(data.campagne);
     if (data.google && (data.xp > book.current.xp || isAhead(data.stats, book.current.stats)))
       foundBook(data);
     return data;
@@ -123,7 +125,7 @@ export function useFriends({ pop, playing, record, book, daily, back, found, fou
   // What was played without network, or before the nickname.
   async function sync(token, data) {
     const { xp, stats } = book.current;
-    if (data.google && (record.current > data.tir || xp > data.xp || isAhead(stats, data.stats)))
+    if (data.google && (record.current > data.tir || campaign.current > data.campagne || xp > data.xp || isAhead(stats, data.stats)))
       data = take(await ask(token, "record", best()));
     const today = daily();
     if (today && data.defi === null) data = take(await ask(token, "defi", today));
@@ -507,7 +509,7 @@ export function Friends({ friends, name, pop, see }) {
       <div className="friends">
         <p>
           Sur iPhone et iPad, les invitations arrivent seulement dans le jeu
-          installé. Installe-le, puis ouvre-le et touche <b>Amis</b>
+          installé. Installe-le, puis ouvre-le et touche <b>Multi</b>, puis <b>Amis</b>
           {wanted && (
             <>
               {" "}

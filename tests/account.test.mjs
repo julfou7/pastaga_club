@@ -166,6 +166,11 @@ test("Un record invraisemblable ou plus bas est ignoré", async () => {
   for (const tir of [12, 101, 40.5, "90", null])
     assert.equal((await call(phone, "record", { tir })).tir, 30, String(tir));
   assert.equal((await call(phone, "record", { tir: 31 })).tir, 31);
+  // The levels of the campaign follow the same way, and never go down.
+  assert.equal((await call(phone, "record", { campagne: 7 })).campagne, 7);
+  for (const campagne of [3, "9", 8.5, null])
+    assert.equal((await call(phone, "record", { campagne })).campagne, 7, String(campagne));
+  assert.equal((await call(phone, "record", { campagne: 99 })).campagne, 24);
 });
 
 test("L’expérience suit le compte et ne redescend jamais", async () => {

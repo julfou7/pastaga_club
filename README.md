@@ -41,17 +41,17 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - À 3 ou à 5, joue sans ordis si tu veux : 2 contre 1 ou 3 contre 2, avec 6 boules par équipe. En ligne, lance la partie avec une place libre et choisis **Jouer sans ordis**. Hors ligne, retire un ordi avec la croix.
 - En ligne, les équipes sont tirées au sort. Le capitaine peut les composer lui-même avec **À la main**, dans le salon.
 - À la fin d’une partie en ligne, chacun dit s’il veut rejouer et tout le monde voit les réponses. La revanche part quand tous ont dit oui.
-- Une partie en ligne qui attend des joueurs se voit à l’accueil : touche **Rejoindre**, sans lien ni code. La liste complète est dans **Rejoindre un salon**.
+- Une partie en ligne qui attend des joueurs se voit à l’accueil : touche **Rejoindre**, sans lien ni code. La liste complète est dans **Multi**, puis **Rejoindre**. Sans partie en attente, **J’ai un code** prend sa place.
 - Le terrain **Au hasard**, présélectionné, est tiré au sort au lancement de la partie : les terrains défilent comme une roulette pendant le chargement. Chaque revanche en tire un autre.
 - Avec des ordis, choisis leur niveau avant la partie, dans les réglages repliés sous les équipes : **Apéro** pour débuter, **Club** ou **National**. En ligne, le capitaine le choisit en complétant les places libres.
 - Choisis ton rôle avant la partie en touchant ton nom, dans le salon ou sur l’écran de préparation : pointeur ou tireur en doublette, avec un milieu en triplette. Avant chaque boule, choisis **On pointe** ou **On tire** : on pointe dans l’ordre pointeur, milieu, tireur, et on tire dans l’ordre inverse. Touche le nom du lanceur pour revoir cet ordre.
-- Seul, essaie le **Tir de précision** depuis l’accueil : 5 ateliers à 6, 7, 8 et 9 m, 20 tirs sur 100 points. Ton record reste sur l’appareil.
+- Seul, passe les 24 niveaux du **Tir de précision** un par un, depuis **Solo**, jusqu’à la finale du championnat. L’épreuve officielle, 5 ateliers à 6, 7, 8 et 9 m et 20 tirs sur 100 points, reste ouverte en bas du même écran. Ton record et ta progression restent sur l’appareil, et suivent ton compte Google.
 - **Mode enfant**, à l’accueil : tout en images, le jeu vise et il ne reste qu’une jauge. Un enfant y joue contre un ordi facile, ou contre un parent sur le même écran, sans jeu en ligne ni chat. Un parent en sort en appuyant 2 secondes sur **Parents**.
 - Chaque jour, le **Défi du jour** donne à tous la même situation : trois boules, un seul essai, et un résultat à envoyer aux copains.
 - Tu débutes ? Laisse cochée la case **Astuces pour débutants** avant la partie, dans les réglages repliés ou dans le salon : les règles s’expliquent au fil du jeu. Le menu permet de les couper ou de les remettre.
 - Sur téléphone, le jeu propose de s’installer sur l’écran d’accueil pour jouer en plein écran. Sur ordinateur, le plein écran est dans l’en-tête de l’accueil et dans le menu de la partie.
 - Quand une nouvelle version est en ligne, un bouton **Nouvelle version, recharger** apparaît à l’accueil, avant la partie et dans son menu, signalé par un point jaune. La partie en cours reprend après le rechargement.
-- Pour inviter un ami par notification, touche **Amis** à l’accueil, choisis un pseudo et ajoute le sien. Quand il a accepté, son nom apparaît dans ton salon : touche-le, et il te rejoint en touchant la notification. Sur iPhone, il faut d’abord installer le jeu sur l’écran d’accueil. Pour garder le même pseudo et les mêmes amis sur plusieurs appareils, touche **Continuer avec Google** au même endroit.
+- Pour inviter un ami par notification, touche **Multi**, puis **Amis** à l’accueil, choisis un pseudo et ajoute le sien. Quand il a accepté, son nom apparaît dans ton salon : touche-le, et il te rejoint en touchant la notification. Sur iPhone, il faut d’abord installer le jeu sur l’écran d’accueil. Pour garder le même pseudo et les mêmes amis sur plusieurs appareils, touche **Continuer avec Google** au même endroit.
 - En ligne, un chat permet d’écrire et d’envoyer des réactions en emoji : en bas à gauche sur ordinateur, dans le champ toujours visible en bas de l'écran sur téléphone. Le menu de la partie permet de le couper.
 - En équipe en ligne, pendant que ton coéquipier vise, touche le terrain pour passer en vue du dessus, puis touche un endroit : il voit « Donne ici », ou « Tire là » sur une boule adverse. L'équipe d'en face ne voit rien.
 - Jouer fait monter ton niveau et débloque des boules, des boules de plage aux OBTUS en or, et des ronds de lancer. Ils changent seulement d’aspect.
@@ -67,6 +67,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 
 | Fichier | Responsabilité |
 | --- | --- |
+| [app/HomeMenu.jsx](app/HomeMenu.jsx) | Menu de l’accueil : Solo, Multi et mode enfant |
 | [app/Club.jsx](app/Club.jsx) | Accueil, équipement, création de salon et invitations |
 | [app/Install.jsx](app/Install.jsx) | Suggestion d’installation sur mobile (règles dans [lib/install.mjs](lib/install.mjs), manifeste et icônes dans `public/`) |
 | [app/Update.jsx](app/Update.jsx) | Bouton « Nouvelle version, recharger » (détection dans [lib/update.mjs](lib/update.mjs), numéro de version dans [scripts/version.mjs](scripts/version.mjs)) |
@@ -75,6 +76,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/circle.mjs](lib/circle.mjs) | Place du rond de lancer |
 | [lib/jack.mjs](lib/jack.mjs) | Lancer du cochonnet : geste, zone valable et jet raté |
 | [lib/tir.mjs](lib/tir.mjs) | Tir de précision : ateliers et barème, écrans dans [app/Tir.jsx](app/Tir.jsx) |
+| [lib/campagne.mjs](lib/campagne.mjs) | Campagne de tir de précision : niveaux, objectifs et adversaires |
 | [lib/defi.mjs](lib/defi.mjs) | Défi du jour : situations tirées de la date, écrans dans [app/Defi.jsx](app/Defi.jsx) |
 | [lib/calls.mjs](lib/calls.mjs) | Nom des beaux coups : carreau, palet, biberon… |
 | [lib/howto.mjs](lib/howto.mjs) | Textes de « Comment jouer », dessins dans [app/HowTo.jsx](app/HowTo.jsx) |

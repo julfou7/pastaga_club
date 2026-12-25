@@ -1,13 +1,10 @@
 "use client";
-import { anyMap, drawMap, mapChoiceOf, mapName, mapOf, maps, nightOf, placeOf, places } from "../lib/maps.mjs";
+import { anyMap, drawMap, entranceOf, mapChoiceOf, mapName, mapOf, maps, nightOf, placeOf, places } from "../lib/maps.mjs";
 import { fetchScenery } from "../lib/fetch-scenery.js";
 import { useEffect, useRef, useState } from "react";
 import { pingFor, pingPause } from "../lib/pings.mjs";
+import { cheerOf } from "../lib/stakes.mjs";
 import {
-  UsersRound,
-  Plus,
-  Gamepad2,
-  Ticket,
   Volume2,
   VolumeX,
   BookOpen,
@@ -42,7 +39,6 @@ import {
   Lightbulb,
   Lock,
   UserRoundPlus,
-  Baby,
 } from "lucide-react";
 import {
   lobby,
@@ -93,10 +89,12 @@ import { OpenGameCard, OpenGameList, useOpenGames } from "./OpenGames";
 import { Balance, BotTag, Presence } from "./Presence";
 import { FriendCard, PlayerCard } from "./PlayerCard";
 import { FaceOff } from "./Rivals";
+import { HomeMenu } from "./HomeMenu";
 import HowTo from "./HowTo";
 import { Boule, Collection, Gain, PlayerChip, useCollection } from "./Collection";
-import { startTir, total } from "../lib/tir.mjs";
-import { TirRules, TirSetup } from "./Tir";
+import { standingOf, startTir, total } from "../lib/tir.mjs";
+import { passedOf } from "../lib/campagne.mjs";
+import { Campaign, TirRules, TirSetup } from "./Tir";
 import { attemptOf, isDone, numberOf, scoreOf, startDefi } from "../lib/defi.mjs";
 import { DefiRules, DefiSetup } from "./Defi";
 import { kidMapOf } from "../lib/kid.mjs";
@@ -624,6 +622,8 @@ export default function Club() {
     [ring, setRing] = useState(null),
     [code, setCode] = useState(""),
     [record, setRecord] = useState(0),
+    // Levels of precision shooting passed so far.
+    [passed, setPassed] = useState(0),
     // Attempt at the daily challenge kept on this device, maybe from another day.
     [defi, setDefi] = useState(null);
   const rond = ringWith(ring, collection.total);
@@ -643,6 +643,8 @@ export default function Club() {
   const openGames = useOpenGames(!room && !resume && childish === false);
   // Map that just came out of « Au hasard »: the reel shows it, and the game waits behind.
   const [drawn, setDrawn] = useState(null);
+  // Part of the home menu: "solo", "multi", or null for the first choice.
+  const [menu, setMenu] = useState(null);
   const current = useRef(null),
     lock = useRef(false),
     noticeTimer = useRef(0),
@@ -696,11 +698,14 @@ export default function Club() {
     clearTimeout(noticeTimer.current);
     noticeTimer.current = setTimeout(() => noticeSet(""), 3600);
   };
-  const best = useRef(0);
+  const best = useRef(0),
+    climbed = useRef(0);
   const friends = useFriends({
     pop,
     playing: !!live,
     record: best,
+    campaign: climbed,
+    foundCampaign: keepLevel,
     book: collection.known,
     foundBook: collection.found,
     daily: () => {
@@ -744,6 +749,8 @@ export default function Club() {
     // A map was drawn, for a first game or for a return game.
     else if (before && before.map !== after.map && after.phase !== "lobby" && old.code === value.code)
       setDrawn(after.map);
+    // After a game, the home screen starts again from its first choice.
+    if (value) setMenu(null);
     current.current = value;
     setRoom(value);
     if (value)
@@ -768,6 +775,8 @@ export default function Club() {
     setRing(prefs("rond", null));
     best.current = Number(prefs("tir", 0)) || 0;
     setRecord(best.current);
+    climbed.current = passedOf(prefs("campagne", 0));
+    setPassed(climbed.current);
     setDefi(prefs("defi", null));
     const fullscreen = () => setFull(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", fullscreen);
@@ -943,6 +952,13 @@ export default function Club() {
     setRecord(n);
     save("tir", n);
   }
+  // Same thing for the levels passed. They never go down.
+  function keepLevel(n) {
+    if (n <= climbed.current) return;
+    climbed.current = passedOf(n);
+    setPassed(climbed.current);
+    save("campagne", climbed.current);
+  }
   // Puts the boules of the player of this device on the ground, in a game played here.
   function dressed(game, boules = collection.set) {
     const [p, ...others] = game.players;
@@ -972,6 +988,15 @@ export default function Club() {
     const game = dressed({ ...startTir(name, drawMap(map), record), rond });
     commit({ local: true, game, me: -1, version: 1 });
     if (map === anyMap) setDrawn(game.map);
+    setDialog(null);
+  }
+  function playLevel(level) {
+    // Another tab may have gone further.
+    keepLevel(passedOf(prefs("campagne", 0)));
+    if (level > climbed.current + 1) return;
+    const name = user.name.trim() || names[0],
+      game = startTir(name, null, record, 0, { level, fresh: level > climbed.current });
+    commit({ local: true, game: { ...dressed(game), rond }, me: -1, version: 1 });
     setDialog(null);
   }
   // The attempt is kept from the first look at the ground: leaving the game does not give another one.
@@ -1054,6 +1079,7 @@ export default function Club() {
     noticeSet("");
     save("enfant", true);
     setChildish(true);
+    setMenu(null);
     open(null);
   }
   function leaveChild() {
@@ -1134,7 +1160,13 @@ export default function Club() {
           op,
           ["start", "again"].includes(op.action) ? g.host : g.turn,
         );
-        if (game.tir && game.phase === "won" && total(game) > best.current) {
+        if (game.tir?.level) {
+          // Kept as soon as the goal is reached, even if the player leaves before the result.
+          if (standingOf(game).passed && game.tir.level > climbed.current) {
+            keepLevel(game.tir.level);
+            friends.keepRecord();
+          }
+        } else if (game.tir && game.phase === "won" && total(game) > best.current) {
           keepRecord(total(game));
           friends.keepRecord();
         }
@@ -1217,12 +1249,18 @@ export default function Club() {
       link.stop();
     };
   }, [room?.code, local]);
+  const entered = useRef(null);
   useEffect(() => {
     if (!local || !isLive(g) || !g.players[g.turn].bot || dialog || drawn) return;
+    // The first computer to play lets the entrance of the players finish.
+    const entrance = entered.current === g.id ? 0 : entranceOf(g);
     const t = setTimeout(
-      () => send(tracing(g) ? { action: "circle", spot: automaticCircle() } : { action: "throw", aim: automatic(g) }),
+      () => {
+        entered.current = g.id;
+        send(tracing(g) ? { action: "circle", spot: automaticCircle() } : { action: "throw", aim: automatic(g) });
+      },
       // A call follows no throw, so there is no animation to wait for.
-      (room.called ? 0 : durationFor(g)) + 1250,
+      Math.max((room.called ? 0 : durationFor(g)) + Math.max(1250, room.called ? 0 : cheerOf(g)), entrance),
     );
     return () => clearTimeout(t);
   }, [room, dialog, drawn]);
@@ -1366,16 +1404,18 @@ export default function Club() {
             <PlayerChip collection={collection} name={user.name} open={() => visit("profile")} />
           )}
           <div className="toolset">
+            {room && (
+              <button
+                className={"round rulebtn " + (friends.news ? "news" : "")}
+                aria-label={friends.news ? "Amis, du nouveau" : "Amis"}
+                onClick={() => open("friends")}
+              >
+                <UserRoundPlus />
+                <span>Amis</span>
+              </button>
+            )}
             <button
-              className={"round rulebtn " + (friends.news ? "news" : "")}
-              aria-label={friends.news ? "Amis, du nouveau" : "Amis"}
-              onClick={() => open("friends")}
-            >
-              <UserRoundPlus />
-              <span>Amis</span>
-            </button>
-            <button
-              className="round rulebtn"
+              className="round rulebtn helpbtn"
               aria-label="Comment jouer"
               onClick={() => open("rules")}
             >
@@ -1423,46 +1463,23 @@ export default function Club() {
             <i className="star s1" />
             <i className="star s2" />
           </h1>
-          <div className="menu">
-            <button className="btn gold" onClick={() => prepare("create")}>
-              <UsersRound />
-              Créer un salon
-            </button>
-            <button
-              className="btn cream"
-              onClick={() => {
-                setCode("");
-                open("join");
-              }}
-            >
-              <Ticket />
-              Rejoindre un salon
-              {openGames.length > 0 && (
-                <span className="count" aria-label={openGames.length + " en attente"}>
-                  {openGames.length}
-                </span>
-              )}
-            </button>
-            <button className="btn blue" onClick={() => localSetup(size, anyMap)}>
-              <Gamepad2 />
-              Jouer en local
-            </button>
-            <div className="duo">
-              <button className="btn violet" onClick={() => prepare("defi")}>
-                Défi du jour
-              </button>
-              <button className="btn red" onClick={() => prepare("tir")}>
-                Tir de précision
-              </button>
-            </div>
-            <button className="btn green" onClick={enterChild}>
-              <Baby />
-              Mode enfant
-            </button>
-            <button className="howtolink" onClick={() => open("rules")}>
-              Comment jouer ?
-            </button>
-          </div>
+          <HomeMenu
+            at={menu}
+            go={setMenu}
+            waiting={openGames.length}
+            news={friends.news}
+            local={() => localSetup(size, anyMap)}
+            defi={() => prepare("defi")}
+            tir={() => prepare("tir")}
+            create={() => prepare("create")}
+            join={() => {
+              setCode("");
+              open("join");
+            }}
+            friends={() => open("friends")}
+            child={enterChild}
+            rules={() => open("rules")}
+          />
         </main>
       )}
       {!room && !dialog && !resume && !childish && friends.invite && (
@@ -1478,10 +1495,10 @@ export default function Club() {
           <UpdateButton />
         </div>
       )}
-      {!room && !dialog && !resume && !childish && !friends.invite && !update && openGames.length > 0 && (
+      {!room && !dialog && !resume && !childish && !menu && !friends.invite && !update && openGames.length > 0 && (
         <OpenGameCard games={openGames} busy={busy} join={joinOpen} all={() => open("join")} />
       )}
-      {!room && !dialog && !resume && !childish && !friends.invite && !update && !openGames.length && app.suggest && (
+      {!room && !dialog && !resume && !childish && !menu && !friends.invite && !update && !openGames.length && app.suggest && (
         <InstallCard install={install} close={app.later} />
       )}
       {room && !live && (
@@ -1626,6 +1643,11 @@ export default function Club() {
           point={point}
           expire={expire}
           leave={exitRoom}
+          playLevel={playLevel}
+          campaign={() => {
+            exitRoom();
+            setDialog("tir");
+          }}
           stats={collection.stats}
           friends={friends}
           see={seePlayer}
@@ -1816,6 +1838,7 @@ export default function Club() {
             rond={rond}
             chooseRing={chooseRing}
             friends={friends}
+            passed={passed}
           />
         </Panel>
       )}
@@ -1869,7 +1892,12 @@ export default function Club() {
         </Panel>
       )}
       {dialog === "tir" && (
-        <Panel title="Tir de précision" kicker="Épreuve en solo" close={() => open(null)}>
+        <Panel title="Tir de précision" kicker="La campagne" close={() => open(null)}>
+          <Campaign passed={passed} record={record} play={playLevel} official={() => visit("epreuve")} />
+        </Panel>
+      )}
+      {dialog === "epreuve" && (
+        <Panel title="Épreuve officielle" kicker="Tir de précision" close={leave}>
           <TirSetup record={record} play={playTir}>
             <MapChoice map={map} change={chooseMap} />
           </TirSetup>
@@ -1887,7 +1915,7 @@ export default function Club() {
       )}
       {dialog === "rules" && g?.tir && (
         <Panel title="Le tir de précision" kicker="Règle du jeu" close={() => open(null)}>
-          <TirRules close={() => open(null)} />
+          <TirRules level={g.tir.level} close={() => open(null)} />
         </Panel>
       )}
       {dialog === "rules" && !g?.tir && !g?.defi && (
@@ -1906,7 +1934,9 @@ export default function Club() {
                 ? "Ton résultat est gardé sur cet appareil."
                 : "Ton essai t’attend à l’accueil jusqu’à minuit, heure de Paris."
               : g?.tir
-              ? g.phase === "won"
+              ? g.tir.level
+                ? "Cet essai sera perdu. Tes niveaux réussis restent."
+                : g.phase === "won"
                 ? "Ton record est gardé sur cet appareil."
                 : "Si tu quittes, cette série sera perdue. Ton record reste."
               : local
@@ -1916,7 +1946,7 @@ export default function Club() {
                 : "Ta place dans le salon sera libérée."}
           </p>
           <button className="btn gold" onClick={exitRoom}>
-            {g?.tir ? "Quitter l’épreuve" : g?.defi ? "Quitter le défi" : "Quitter la partie"}
+            {g?.tir ? (g.tir.level ? "Quitter le niveau" : "Quitter l’épreuve") : g?.defi ? "Quitter le défi" : "Quitter la partie"}
           </button>
           <button className="link" onClick={() => open(null)}>
             Rester
