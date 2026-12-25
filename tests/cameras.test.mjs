@@ -203,7 +203,7 @@ test("Pendant le tour d’un autre, les vues alternent, et celle du dessus reste
     // Jamais deux fois la même vue d'affilée, ni d'un lancer au suivant.
     assert.ok(cuts.length >= 12);
     assert.notEqual(watchShot(id, 0).name, watchShot(id + 1, 0).name);
-    assert.ok(["wide", "plan"].includes(watchShot(id, id * 900, true).name));
+    assert.deepEqual(watchShot(id, id * 900, true), { name: "wide", n: 0 });
   }
   assert.equal(first.size, 4);
   for (const shot of [false, true]) {

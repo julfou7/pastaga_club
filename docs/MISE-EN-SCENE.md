@@ -78,7 +78,7 @@ Un terrain de terre posé sur le quai pour la grande finale d'un concours, d'apr
 Le parc de Carmaux un jour de grand concours, l'après-midi, d'après des photos envoyées par Julian. Elles n'ont servi que de modèle et ne sont pas dans le dépôt : leurs droits sont inconnus.
 
 - **Les platanes géants sont la signature du lieu.** Pelouse, massifs de fleurs et public debout sur les côtés, barrières et banderoles aux deux bouts, une seule petite tribune.
-- **Deux côtés** : le mur d'arcades avec ses marches et l'immeuble blanc et orange d'un côté, le pavillon courbe à colonnes de l'autre. Le décor se retourne à chaque mène (`turns`, `lib/candou.js`). La mène s'ouvre sur un plan large (`parkView`, `lib/cameras.mjs`), pour le voir.
+- **Deux côtés** : le mur d'arcades avec ses marches et l'immeuble blanc et orange d'un côté, le pavillon courbe à colonnes de l'autre. Le décor se retourne à chaque mène (`turns`, `lib/candou.js`). La partie s'ouvre sur un plan large (`parkView`, `lib/cameras.mjs`).
 - **Les marques sont inventées et locales** : COUP D'GRISOU, VERRES KASSÉ, CHAUFFAGE LE MINEUR, GARAGE DU TERRIL et BOULANGERIE LA GALERIE. Le concours s'appelle « Les Maîtres du Bouchon ».
 - **Tout est modélisé dans Blender, et la lumière est calculée une fois pour toutes** : ombres, reflets de la pelouse sous les arbres, soleil entre les feuilles. Elle est peinte sur les images. Le téléphone ne fait que les afficher, sans aucune lumière à calculer sur le décor.
 - Les scripts sont dans `art/candou`, avec leur mode d'emploi. Les fichiers du jeu sont dans `public/candou`. Le téléphone les garde un an : quand ils changent, il faut changer le numéro de `files` dans `lib/candou.js`. Le chargement et l'affichage sont dans `lib/scenery.js`, partagés avec le Vieux-Port.
@@ -149,9 +149,10 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Quand on
 
 | Moment | Plan |
 | --- | --- |
-| Début de mène | Plan large du lieu, 1,5 s. Viser ou appuyer le termine tout de suite |
-| Juste après | [Rond de lancer](GAMEPLAY.md#rond-de-lancer) à nos pieds, 1,3 s. Même règle pour le terminer |
-| Choix de la [place du rond](GAMEPLAY.md#place-du-rond), première mène | Vue fixe derrière et au-dessus du bout du terrain, à 6 m du sol sur téléphone droit, 5 m ailleurs. Elle remplace le plan du rond |
+| Début de partie, première mène | Plan large du lieu, 1,5 s. Viser ou appuyer le termine tout de suite |
+| Mènes suivantes | Vue de lancer du cochonnet, tout de suite. Julian (25 décembre 2026) : « trop d'angles avant de pouvoir le lancer » |
+| Premier tir de précision | [Rond de lancer](GAMEPLAY.md#rond-de-lancer) à nos pieds, 1,3 s. Viser ou appuyer le termine tout de suite |
+| Choix de la [place du rond](GAMEPLAY.md#place-du-rond), première mène | Vue fixe derrière et au-dessus du bout du terrain, à 6 m du sol sur téléphone droit, 5 m ailleurs. |
 | Lancer du cochonnet | Vue reculée, à 4,6 m du sol, le rond en bas et le terrain jusqu'à 12 m. Le décor situé au-delà des tribunes, derrière le lanceur, est effacé, sauf le sol. Les tribunes et leur public restent entiers |
 | On joue | À 2,3 m du sol derrière le rond, du rond au cochonnet, avec la loupe sur les boules. Le décor occupe le haut de l'écran, environ un tiers sur téléphone droit ([cadrage](GAMEPLAY.md#voir-qui-a-le-point)). C'est la seule vue où l'on vise |
 | Un autre joue | [Vues qui alternent](GAMEPLAY.md#quand-un-autre-joue) sur toutes les maps : plan large, ras du sol, depuis le rond, de côté, du dessus. Choix de Julian (24 décembre 2026) : « Varier les vues aussi pas que celle du haut » |
@@ -164,7 +165,7 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Quand on
 - Sur le même écran, la vue du dessus ne sert que pour les ordis : entre personnes, la vue reste celle du rond.
 - **Ras du sol et vue de côté** (`lowView`, `sideView`) : la caméra reste entre les planches, du côté où il y a le plus de place, donc rien ne la bouche. Le jeu est dans la moitié basse, le lieu au-dessus. Rien à régler pour un nouveau terrain, mais son autre bout doit être construit : le ras du sol regarde vers le lanceur.
 - La vue du dessus est la seule qui glisse : elle s'ouvre et se resserre avec la boule. Y entrer ou en sortir est une coupe franche.
-- Quand un autre ouvre la mène, le plan large laisse place à la vue du dessus, sans le plan du rond.
+- Quand un autre ouvre la mène, un seul plan large reste jusqu'à son lancer, puis la vue du dessus suit le cochonnet.
 - Le cochonnet reste à l'image dans tous ces plans, sur ordinateur et sur téléphone. `tests/cameras.test.mjs` le vérifie : complète-le si tu ajoutes un plan.
 - **Carreau (choix du jeu)** : l'image passe à 35 % de sa vitesse de 0,12 s avant l'impact à 0,36 s après. Le tour suivant attend, en ligne aussi.
 - Si l'appareil demande de réduire les animations, le gros plan n'avance pas vers les boules.
