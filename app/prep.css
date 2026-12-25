@@ -73,10 +73,10 @@
   margin-top: 0;
 }
 /* Settings that rarely change, behind one line that sums them up. */
-.more {
+.moresettings {
   margin: 10px 0 14px;
 }
-.more summary {
+.moresettings summary {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -85,34 +85,34 @@
   list-style: none;
   font: 850 0.93rem/1.25 var(--font);
 }
-.more summary::-webkit-details-marker {
+.moresettings summary::-webkit-details-marker {
   display: none;
 }
-.more summary span {
+.moresettings summary span {
   flex: 1;
   min-width: 0;
 }
-.more summary svg {
+.moresettings summary svg {
   width: 20px;
   height: 20px;
   color: #076da9;
 }
-.more summary svg:last-child {
+.moresettings summary svg:last-child {
   transition: transform 0.15s;
 }
-.more[open] summary svg:last-child {
+.moresettings[open] summary svg:last-child {
   transform: rotate(180deg);
 }
-.more summary:focus-visible {
+.moresettings summary:focus-visible {
   outline: 4px solid #009cff;
   border-radius: 8px;
 }
-.more > div {
+.moresettings > div {
   display: grid;
   gap: 14px;
   padding-top: 6px;
 }
-.lobby .more .tipcheck {
+.lobby .moresettings .tipcheck {
   margin: 0;
 }
 .mapchoice > .btn {

@@ -1449,7 +1449,7 @@ export default function Club() {
                 </p>
               )}
               {local ? (
-                <details className="more">
+                <details className="moresettings">
                   <summary>
                     <SlidersHorizontal />
                     <span>
