@@ -11,7 +11,6 @@
   overflow-y: auto;
   padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
     max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-  background: linear-gradient(#0c5ea8, #063766);
 }
 .kidtop {
   display: flex;
@@ -20,11 +19,27 @@
   gap: 12px;
   width: min(100%, 860px);
 }
+.kidlogo {
+  flex: none;
+  width: min(62vw, 32dvh, 330px);
+  filter: drop-shadow(0 6px 5px #11244131);
+}
+/* The panels of the game: cream paper with a thick ink edge. */
+.kidcard {
+  display: grid;
+  justify-items: center;
+  gap: clamp(10px, 2dvh, 20px);
+  width: min(100%, 640px);
+  padding: clamp(12px, 2.2dvh, 24px) clamp(12px, 3vw, 26px) clamp(20px, 3dvh, 32px);
+  border: 4px solid var(--ink);
+  border-radius: 34px;
+  color: var(--ink);
+  background: radial-gradient(ellipse at top, #fffbee 12%, #fff3d4);
+  box-shadow: inset 0 -6px #edcd98, 0 6px 0 var(--ink), 0 18px 50px #06204450;
+}
 .kidhome h1 {
   margin: 0;
-  font: 400 clamp(1.7rem, 5dvh, 3.2rem) / 1 var(--display);
-  color: var(--w);
-  text-shadow: 0 3px var(--ink);
+  font: 400 clamp(1.4rem, 3.6dvh, 2.3rem) / 1 var(--display);
 }
 .round.kidround {
   width: 56px;
@@ -78,33 +93,37 @@
   align-content: center;
   gap: 5px;
   min-width: 0;
-  padding: clamp(7px, 1.6dvh, 16px) 8px;
-  border: 4px solid var(--ink);
-  border-radius: 24px;
+  padding: clamp(6px, 1.2dvh, 14px) 8px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
   color: var(--ink);
-  background: #c9d6de;
-  font: 400 clamp(0.95rem, 2.3dvh, 1.35rem) / 1.1 var(--display);
+  background: #fffdf5;
+  box-shadow: 0 3px var(--ink), inset 0 -3px #e6bd78a3;
+  font: 400 clamp(0.95rem, 2.1dvh, 1.3rem) / 1.1 var(--display);
 }
 .kidpick[aria-pressed="true"] {
   background: linear-gradient(#ffde39, #ffbf08);
-  box-shadow: 0 0 0 4px var(--w), 0 6px 0 4px #031330;
+  box-shadow: 0 3px var(--ink), inset 0 2px #ffef90, inset 0 -4px #ef8700;
 }
 .kidpick span {
   display: flex;
 }
 .kidpick span svg {
-  width: clamp(40px, min(17vw, 12dvh), 118px);
+  width: clamp(40px, min(17vw, 10dvh), 112px);
 }
 .kidpick:not([aria-pressed="true"]) :is(span, i) {
-  filter: saturate(0.45);
+  filter: saturate(0.75);
+  opacity: 0.75;
 }
 .kidpick.place {
+  align-content: start;
   padding: 0 0 8px;
   overflow: hidden;
 }
 .kidpick.place i {
   width: 100%;
-  height: clamp(62px, 15dvh, 150px);
+  height: clamp(56px, 12dvh, 130px);
+  border-bottom: 3px solid var(--ink);
   background-size: cover;
   background-position: center;
 }
@@ -121,29 +140,37 @@
   background: var(--w);
   stroke-width: 4;
 }
-/* The right button: the only green one, and the only one that moves. */
+/* The right button: the gold one, as everywhere in the game, and the only one that moves. Green while the needle runs, as
+   « Lancer ». */
 .kidgo,
 .board .kidgo {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
   flex: none;
-  width: clamp(170px, 46vw, 290px);
-  height: clamp(74px, 14dvh, 124px);
+  width: min(100%, 330px);
+  height: clamp(70px, 11dvh, 108px);
   border: 4px solid var(--ink);
-  border-radius: 34px;
-  background: linear-gradient(#7be35c, #2fb344);
-  box-shadow: 0 6px var(--ink), inset 0 4px #d5ffb5, inset 0 -6px #17803a;
+  border-radius: 100px;
+  color: var(--ink);
+  background: linear-gradient(#ffde39, #ffbf08 90%);
+  box-shadow: 0 5px 0 var(--ink), 0 10px 12px #05143844, inset 0 3px #ffef90, inset 0 -6px #ef8700;
+  font: 400 clamp(1.7rem, 4.4dvh, 2.5rem) / 1 var(--display);
   touch-action: none;
   user-select: none;
   -webkit-touch-callout: none;
   animation: kidgo 1.3s ease-in-out infinite;
 }
 .kidgo svg {
-  height: 82%;
+  height: 74%;
 }
-.kidgo.stop {
-  background: linear-gradient(#ffe14a, #ffb905);
-  box-shadow: 0 6px var(--ink), inset 0 4px #fff3a6, inset 0 -6px #d97a00;
+.kidgo.act svg {
+  height: 86%;
+}
+.board .kidgo.stop {
+  background: linear-gradient(#b6f08f, #7fd763);
+  box-shadow: 0 5px 0 var(--ink), 0 10px 12px #05143844, inset 0 3px #dcffbd, inset 0 -6px #40ac68;
   animation-duration: 0.7s;
 }
 .kidgo:disabled {
@@ -152,14 +179,19 @@
 }
 @keyframes kidgo {
   50% {
-    transform: scale(1.07);
+    transform: scale(1.045);
   }
 }
 .kidrow {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 22px;
+  gap: 14px;
+  width: 100%;
+}
+.kidrow .kidgo {
+  flex: 0 1 330px;
+  min-width: 0;
 }
 .kidother {
   display: flex;
@@ -170,10 +202,11 @@
   min-width: 74px;
   height: 68px;
   padding: 6px 12px;
-  border: 3px solid var(--ink);
-  border-radius: 24px;
+  border: var(--line);
+  border-radius: 22px;
   color: var(--ink);
-  background: #c9d6de;
+  background: var(--w);
+  box-shadow: 0 4px 0 var(--ink), inset 0 2px #fff9, inset 0 -3px #e6bd78a3;
 }
 .kidother > svg {
   height: 40px;
@@ -185,38 +218,52 @@
 .kidother > .lucide:only-child {
   height: 34px;
 }
-.kidother > svg:not(.lucide) {
-  filter: grayscale(0.75);
-}
+/* The scoreboard of the game on a phone: one line for each side, the total on the dark edge. */
 .kidscore {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 10px;
+  position: relative;
   width: 100%;
-  padding-right: 70px;
+}
+.kidboard {
+  width: fit-content;
+  overflow: hidden;
+  color: white;
+  background: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 4px 14px #070d2166;
 }
 .kidside {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 12px 6px 7px;
-  border: 4px solid var(--ink);
-  border-radius: 24px;
-  background: var(--team);
-  opacity: 0.72;
-  transition: scale 0.25s;
-  transform-origin: top;
+  gap: 9px;
+  padding-left: 6px;
+  background: linear-gradient(90deg, var(--deep), var(--team));
 }
-.kidside.up {
-  opacity: 1;
-  border-color: var(--w);
-  box-shadow: 0 0 0 3px var(--ink);
+.kidside + .kidside {
+  margin-top: 2px;
+}
+/* The side that waits steps back. */
+.kidboard.live .kidside:not(.up)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #071c4366;
+}
+.kidside strong {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 50px;
+  background: var(--ink);
+  font: 400 2rem/1 var(--display);
 }
 .kidface {
   position: relative;
   flex: none;
-  width: clamp(46px, 8dvh, 68px);
+  width: 46px;
+  margin: 3px 0;
 }
 .kidside.up .kidface > svg:first-child {
   animation: kidhop 0.9s ease-in-out infinite;
@@ -232,9 +279,9 @@
 }
 .kidface .kidheld {
   position: absolute;
-  right: -13px;
-  bottom: -12px;
-  width: 36px;
+  right: -9px;
+  bottom: -4px;
+  width: 27px;
 }
 .kidcount {
   display: grid;
@@ -246,18 +293,18 @@
   gap: 2px;
 }
 .kidstar {
-  width: clamp(17px, 3dvh, 27px);
+  width: 23px;
 }
 .kidpips {
   gap: 5px;
-  padding-left: 7px;
+  padding-left: 4px;
 }
 .kidpips i {
-  width: 15px;
-  height: 15px;
-  border: 2.5px solid var(--ink);
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: #0003;
+  box-shadow: inset 0 0 0 1.5px #fff8;
 }
 .kidpips .ready {
   background: var(--w);
@@ -271,12 +318,22 @@
   pointer-events: auto;
 }
 .board .kidcontrols {
-  gap: 15px;
+  gap: 10px;
+}
+.board .kidconsole {
+  display: grid;
+  grid-template-columns: 100%;
+  justify-items: center;
+  gap: 21px;
+  width: min(100%, 540px);
+  padding: 20px 18px;
+}
+.board .kidconsole > :only-child {
+  margin: 0;
 }
 .kidgauge {
-  width: min(94%, 560px);
-  height: 34px;
-  border-width: 4px;
+  height: 32px;
+  border-width: 3px;
   border-radius: 20px;
 }
 .kidgauge .perfect::after {
@@ -296,17 +353,17 @@
   position: absolute;
   inset: 0;
   z-index: 30;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(12px, 3dvh, 30px);
+  display: grid;
+  place-items: center;
   width: 100%;
+  padding: 16px;
   border: 0;
-  color: var(--w);
-  background: color-mix(in srgb, var(--deep) 86%, transparent);
-  font: 400 clamp(1.7rem, 5dvh, 3rem) / 1.1 var(--display);
+  background: color-mix(in srgb, var(--team) 72%, transparent);
+  font: 400 clamp(1.6rem, 4.4dvh, 2.6rem) / 1.1 var(--display);
   text-align: center;
+}
+.kidpass .kidcard {
+  width: min(100%, 420px);
 }
 .kidbig svg {
   display: block;
@@ -322,11 +379,12 @@
   justify-items: center;
   gap: 13px;
   width: min(94%, 520px);
-  padding: 15px 18px 22px;
-  border: 5px solid var(--ink);
+  padding: 15px 18px 26px;
+  border: 4px solid var(--ink);
   border-radius: 34px;
   color: var(--ink);
-  background: var(--pale, var(--w));
+  background: radial-gradient(ellipse at top, #fffbee 12%, #fff3d4);
+  box-shadow: inset 0 -6px #edcd98, 0 6px 0 var(--ink), 0 18px 50px #06204450;
 }
 .kidend.won {
   top: 50%;
@@ -350,7 +408,7 @@
   width: clamp(70px, 13dvh, 130px);
 }
 .kidend .kidstar {
-  width: clamp(38px, 8dvh, 66px);
+  width: clamp(34px, 7dvh, 60px);
 }
 .kidcup {
   width: clamp(74px, 13dvh, 130px);
@@ -358,39 +416,10 @@
   fill: #ffca1c;
 }
 .kidsay {
-  font: 400 1.35rem/1.1 var(--display);
+  color: var(--team, var(--ink));
+  font: 400 1.6rem/1.1 var(--display);
 }
 @media (max-width: 705px) {
-  .kidscore {
-    gap: 5px;
-    padding-right: 56px;
-  }
-  .kidside {
-    flex: 1;
-    min-width: 0;
-    gap: 4px;
-    padding: 5px 6px;
-    border-width: 3px;
-    border-radius: 18px;
-  }
-  .kidface {
-    width: 44px;
-  }
-  .kidface .kidheld {
-    width: 28px;
-    right: -8px;
-    bottom: -8px;
-  }
-  .kidstars {
-    gap: 0;
-  }
-  .kidstar {
-    width: clamp(13px, 4.2vw, 20px);
-  }
-  .kidpips i {
-    width: 12px;
-    height: 12px;
-  }
   .kidtools .kidround {
     width: 48px;
     height: 48px;
@@ -398,46 +427,65 @@
 }
 /* A phone held sideways: little height, so things go side by side. */
 @media (max-height: 550px) and (min-aspect-ratio: 1/1) {
-  .kidhome {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-content: safe center;
-    justify-items: center;
-    align-items: center;
-  }
-  .kidtop {
-    grid-column: 1 / -1;
-  }
+  .kidlogo,
   .kidhome h1 {
     display: none;
+  }
+  .kidhome .kidcard {
+    grid-template-columns: 1fr 1fr;
+    width: min(100%, 760px);
   }
   .kidhome .kidgo {
     grid-column: 1 / -1;
   }
   .kidgo,
   .board .kidgo {
-    height: 66px;
-    width: 180px;
+    height: 62px;
   }
   .kidother {
-    height: 58px;
+    height: 56px;
+  }
+  .kidface {
+    width: 34px;
+    margin: 1px 0;
+  }
+  .kidside strong {
+    width: 40px;
+    font-size: 1.6rem;
+  }
+  .kidstar {
+    width: 18px;
+  }
+  .kidpips i {
+    width: 9px;
+    height: 9px;
   }
   .board .kidcontrols {
-    flex-direction: row;
-    justify-content: center;
-    gap: 20px;
-    bottom: max(26px, env(safe-area-inset-bottom));
+    bottom: max(10px, env(safe-area-inset-bottom));
   }
-  .kidgauge {
-    width: min(46%, 380px);
+  .board .kidconsole {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    width: min(100%, 660px);
+    padding: 11px 16px 14px;
+  }
+  .board .kidconsole:has(> :only-child) {
+    grid-template-columns: 1fr;
+    width: min(100%, 420px);
+  }
+  .kidconsole .kidrow {
+    width: 280px;
   }
   .kidcontrols.kept .kidstar {
     width: 54px;
   }
+  .kidpass .kidbig svg {
+    width: 96px;
+  }
   .kidend:not(.exit) {
-    grid-template-columns: auto auto;
+    grid-template-columns: auto 200px;
     align-items: center;
-    padding: 10px 18px 14px;
+    padding: 10px 18px 17px;
   }
   .kidsay {
     display: none;
