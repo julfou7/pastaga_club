@@ -224,3 +224,18 @@ test("Un compte garde ses stats quand un pseudo de l’appareil le rejoint", asy
   const merged = await google(computer, { merge: true });
   assert.deepEqual([merged.name, merged.stats.boules], ["Ana", 40]);
 });
+
+test("Les bilans du pseudo d'un appareil rejoignent le compte Google", async () => {
+  const { db, call, google } = club();
+  await google(phone, { name: "Ana" });
+  await call(ben, "create", { name: "Ben" });
+  await call(computer, "create", { name: "Anita" });
+  const number = async (slug) => (await db.prepare("SELECT id FROM players WHERE slug=?").bind(slug).first()).id;
+  for (const [game, slug] of [["1", "ana"], ["2", "anita"]])
+    for (const [player, side] of [[await number(slug), 0], [await number("ben"), 1]])
+      await db.prepare("INSERT INTO results (game,player,side,won,duel,at) VALUES (?,?,?,?,1,1)").bind(game, player, side, 1 - side).run();
+  await google(computer, { merge: true });
+  await call(phone, "add", { name: "Ben" });
+  const { friends } = await call(ben, "accept", { name: "Ana" });
+  assert.deepEqual(friends[0].rival.duel, [0, 2]);
+});

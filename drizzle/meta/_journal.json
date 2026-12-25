@@ -43,6 +43,13 @@
       "when": 1798108693281,
       "tag": "0005_cheerful_karnak",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798224633471,
+      "tag": "0006_rivals",
+      "breakpoints": true
     }
   ]
 }

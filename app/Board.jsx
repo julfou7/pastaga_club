@@ -83,6 +83,7 @@ import {
 } from "../lib/physics.mjs";
 import { asked } from "../lib/rematch.mjs";
 import { pingText } from "../lib/pings.mjs";
+import { FaceOff } from "./Rivals";
 import { Rematch } from "./Rematch";
 import { circleAt, tracing } from "../lib/circle.mjs";
 import { faults, headTo, placing, runAt, throwing } from "../lib/jack.mjs";
@@ -1732,6 +1733,7 @@ export default function Board({
                 </span>
               ))}
             </div>
+            {stage === "won" && duel && !local && <FaceOff g={g} me={me} rivals={room.rivals} />}
             {voting ? (
               <Rematch g={g} me={me} away={room.away} busy={busy} send={send} leave={leave} held={!!panel || blocked} see={see} />
             ) : stage === "won" ? (
