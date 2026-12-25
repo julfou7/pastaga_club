@@ -2,7 +2,15 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { anyMap, drawMap, maps, nightOf } from "../lib/maps.mjs";
 import { chances } from "../lib/odds.mjs";
+import { floorNews } from "../lib/show.js";
 import { headline } from "../lib/stakes.mjs";
+
+test("one against one, the floor shows the names of the players, not of the teams", () => {
+  const players = ["Julian", "Fanny", "Marius", "Nine"].map((name) => ({ name })),
+    end = { phase: "end", round: 2, result: { team: 0, n: 1 } };
+  assert.deepEqual(floorNews(game([3, 1], { ...end, size: 1, players: players.slice(0, 2) })).names, ["JULIAN", "FANNY"]);
+  assert.deepEqual(floorNews(game([3, 1], { ...end, players })).names, ["LES CIGALES", "LES FADAS"]);
+});
 
 const game = (score, more = {}) => ({ goal: 13, size: 2, score, history: [], ...more });
 
