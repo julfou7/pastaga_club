@@ -4,6 +4,7 @@ import { Bell, BellOff, BellRing, Check, ChevronRight, Share2, UserRoundPlus, X 
 import { answerOf, clientId, isInsideApp, signInURL } from "../lib/google.mjs";
 import { isInstalled, platform } from "../lib/install.mjs";
 import { isAhead } from "../lib/stats.mjs";
+import { Balance } from "./Presence";
 import { InstallSteps } from "./Install";
 
 const read = (key) => {
@@ -649,6 +650,7 @@ export function Friends({ friends, name, pop, see }) {
             <li key={f.name} className="friendrow">
               <button className="seefriend" aria-label={"Voir le profil de " + f.name} onClick={() => see(f)}>
                 {f.name}
+                <Balance stats={f.stats} />
                 <ChevronRight />
               </button>
               <small>{f.bell ? "Reçoit les notifs" : "Sans notifs"}</small>
