@@ -754,10 +754,10 @@ export default function Board({
       () =>
         talks && active && stage === "play" && !charging
           ? Object.values(pings)
-              .filter((p) => p?.seq === g.seq)
+              .filter((p) => p?.game === g.id && p.seq === g.seq)
               .map((p) => ({ ...p, text: (p.seat === me ? "" : g.players[p.seat].name + " · ") + pingText(p) }))
           : [],
-      [talks, active, stage, charging, pings, g.seq],
+      [talks, active, stage, charging, pings, g.id, g.seq],
     );
   const heardPing = useRef(0);
   useEffect(() => {

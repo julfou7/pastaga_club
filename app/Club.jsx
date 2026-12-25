@@ -679,7 +679,8 @@ export default function Club() {
   // Spots of the ground that this team shows itself, by seat.
   const [pings, setPings] = useState({});
   function addPing(seat, spot) {
-    const one = { ...spot, seat, seq: current.current?.game.seq, at: performance.now() };
+    const { id: game, seq } = current.current?.game ?? {},
+      one = { ...spot, seat, game, seq, at: performance.now() };
     setPings((all) => ({ ...all, [seat]: one }));
     setTimeout(() => setPings((all) => (all[seat] === one ? { ...all, [seat]: null } : all)), pingFor);
   }
@@ -1187,7 +1188,6 @@ export default function Club() {
     });
     line.current = link;
     reactions.clear();
-    setPings({});
     return () => {
       line.current = null;
       link.stop();
