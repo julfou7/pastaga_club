@@ -839,16 +839,23 @@ export default function Board({
   useEffect(() => {
     if (!charging) return;
     let rid;
-    function frame() {
+    // `time`: the same for all that is drawn in this picture. The clock would add the time taken by
+    // the scenery, never the same, and the needle would tremble.
+    function frame(time) {
       if (!charge.current) return;
-      const v = draw(charge.current, performance.now());
-      if (pin.current) pin.current.style.left = 100 * v + "%";
+      const v = draw(charge.current, performance.now(), time);
+      if (pin.current) pin.current.style.transform = `translateX(${100 * v}%)`;
       if (charge.current.step === "jack") court.current?.run(runAt(v));
       rid = requestAnimationFrame(frame);
     }
-    frame();
+    frame(charge.current?.start);
     return () => cancelAnimationFrame(rid);
   }, [charging]);
+  // A slow device leaves the scenery alone while a needle runs.
+  const gauging = charging === "line" || charging === "force";
+  useEffect(() => {
+    court.current?.gauge(gauging);
+  }, [gauging]);
   // The jack leaves the way it was pulled back, as last seen on screen.
   function letGo(time) {
     const { shot } = drag.current,
@@ -1494,11 +1501,9 @@ export default function Board({
                 </div>
                 <div className="gauge">
                   {zone && <div style={zone} className="perfect" />}
-                  <div
-                    ref={pin}
-                    className="needle"
-                    style={{ left: charging ? undefined : "0%" }}
-                  />
+                  <div ref={pin} className="sweep" style={{ transform: charging ? undefined : "none" }}>
+                    <div className="needle" />
+                  </div>
                 </div>
               </div>
               {control}
