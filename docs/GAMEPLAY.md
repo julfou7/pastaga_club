@@ -255,6 +255,7 @@ Pour un geste **sans erreur** du Milieu, à 8 m (500 sols) : où la boule s'arr�
 
 - **À l'impact**, une boule soulève un peu de poussière et quelques grains. Plus la chute est rapide, plus il y en a : rien sous 1 m/s, le maximum à 7 m/s. Le cochonnet en soulève 30 %.
 - **Un tir au fer qui tape le sol avant toute boule soulève une gerbe** : un vrai nuage à côté de la boule manquée, avec des graviers projetés vers l'avant. C'est le plaisir du trou (Julian, 25 décembre 2026). Elle a toujours la force maximale du terrain, quelle que soit la vitesse de chute. Un tir trop court qui touche ensuite une boule en soulève une aussi. Les rebonds suivants, une raspaille et une boule pointée ne soulèvent qu'un peu de poussière.
+- **Un choc entre deux boules** n'ajoute rien à l'image sous 4 m/s, comme une boule pointée qui en pousse une autre. Au-dessus, un peu de poussière part au ras du sol autour des boules, jusqu'à 80 % de celle d'un trou à 9 m/s, ce qu'atteint un tir au fer en plein. Une raspaille, à 5 m/s, n'en soulève qu'un voile. Le [carreau](#bruits-et-aspect-des-boules) garde en plus son éclair. Un choc contre le cochonnet ne soulève rien.
 - La poussière prend la couleur du sol, et le vent l'emporte. Elle s'efface en 1,6 s au plus.
 - **De temps en temps, une rafale** de 7 s traverse le terrain de gauche à droite, dans l'autre sens quand le décor se retourne : voiles de poussière au ras du sol, feuilles ou paille qui roulent, feuillage, ombre des arbres et herbes qui bougent plus fort.
 
@@ -1181,3 +1182,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Compteur d'images par seconde sous les boutons, à couper dans le menu (#281). |
 | 2026-12-25 | On voit mieux de loin en visant : au tir, la loupe devient un zoom de la vue de jeu, centré sur le repère ; au point, la vue du dessus est plus grande. La caméra de jeu monte de 2,3 à 3 m. Jauges et réglages inchangés (#301). |
 | 2026-12-25 | Création de partie allégée : le terrain en une carte, les réglages rares repliés, le rôle choisi dans le salon. 7 points par défaut au lieu de 13. « Au hasard » fait défiler les terrains comme une roulette pendant le chargement (#303). |
+| 2026-12-25 | Les petits ronds clairs autour de deux boules qui se touchent disparaissent. Un choc léger ne montre plus rien, un choc fort soulève un peu de poussière du sol (#298). |
