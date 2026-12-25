@@ -172,7 +172,8 @@ test("En ligne, un tête-à-tête en 7 garde son format au retour et pour la rev
     await wait(5);
   }
   assert.equal(Math.max(...s.game.score), 7);
-  s = await call(ana, { action: "again", code, version: s.version });
+  await call(ben, { action: "again", code });
+  s = await call(ana, { action: "again", code });
   assert.deepEqual([s.game.size, s.game.goal, s.game.score], [1, 7, [0, 0]]);
 });
 
