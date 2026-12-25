@@ -105,6 +105,7 @@ Le boulodrome Jules Le Noir, où la pétanque est née en 1910, d'après des pho
 
 - **Un lieu calme** (Julian, 24 décembre 2026 : la grande finale est au Vieux-Port) : les cigales, l'ombre des platanes taillés, quelques habitués sur les bancs et au bord du terrain.
 - **Deux côtés**, et le décor se retourne à chaque mène, comme au parc du Candou : le grand mur de pierre avec ses panneaux d'un côté, le bar à toit de tuiles « Berceau de la Pétanque » et sa terrasse de l'autre. Sur les côtés, l'abri au bord vert avec ses scooters et la pergola de roseaux.
+- **Quatre scooters garés, tous différents** (`art/ciotat/scooter.py`) : un modèle italien à l'ancienne, sans vraie marque, sur sa béquille, guidon tourné. L'un a un casque posé sur la selle, un autre un coffre, un autre un panier. Leurs plaques, comme OB-130-TU, ne peuvent pas exister : la France n'attribue ni O ni U. Ils ont leur propre image, où sont peints aussi les reflets de la peinture et des chromes.
 - **Les marques sont inventées** : CHANTIER TANQUÉ, MUTUELLE DU BUT NUL, CINÉ L'ARRIVÉE DU BUS et BOULANGERIE LA CROÛTE.
 - Tout est modélisé dans Blender, comme les autres terrains. Les scripts sont dans `art/ciotat`, avec leur mode d'emploi, les fichiers du jeu dans `public/ciotat`. Quand ils changent, il faut changer le numéro de `files` dans `lib/ciotat.js`.
 
