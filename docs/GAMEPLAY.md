@@ -352,12 +352,20 @@ Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tenn
   - « BALLE DE MATCH » pour une [boule décisive](#la-boule-décisive).
 - **Rien ne bouge sur les écrans ni les panneaux quand on vise ou qu'une boule roule.** Une annonce ne change qu'une fois les boules arrêtées.
 - **Fin de mène** : la salle s'assombrit, les faisceaux et les panneaux prennent la couleur de l'équipe qui marque, avec son nom et ses points. À la fin de la partie, les téléphones se rallument. Une mène nulle n'a pas de spectacle.
+- **Tir qui reprend le point** (`retake`, `lib/stakes.mjs`) : le tir chasse une boule adverse de plus de 20 cm et le point change de camp. Toute la salle réagit ensemble 2,6 s, à la couleur de l'équipe :
+  - la salle s'assombrit et les huit faisceaux partent des tribunes pour entourer le cochonnet ;
+  - les écrans géants affichent « POINT REPRIS ! », le nom du joueur et la distance du point. L'écran rond et les panneaux affichent les mêmes mots ;
+  - si c'est un autre qui joue ensuite, la caméra montre toute la salle. Si c'est à soi de jouer, on garde la vue de jeu ;
+  - un carreau qui reprend le point a les mêmes lumières, avec « CARREAU ! » à la place ;
+  - tout s'éteint dès qu'on vise. Un ordi attend 2,9 s avant de jouer, hors ligne comme en ligne. Un joueur peut jouer tout de suite ;
+  - rien si le tir touche sans reprendre le point, si la mène est finie, ni en mode enfant.
 - **Sol vidéo** : un message sur le gravier, au milieu de la largeur du terrain, de 0,9 à 5,5 m devant le rond. Il s'affiche une fois les boules arrêtées, 5 s au plus pendant la mène. Il s'éteint dès qu'on vise.
 
 | Quand | Ce que dit le sol |
 | --- | --- |
 | Fin d'une mène, et début de la suivante | Les chances de gagner de chaque équipe |
 | Après un carreau | « CARREAU ! » et le nom du joueur |
+| Après un autre tir qui reprend le point | « POINT REPRIS » et le nom du joueur |
 | Boule décisive | « BALLE DE MATCH » et l'équipe qui joue |
 | Après un autre tir | La réussite au tir de celui qui vient de tirer, sur ses tirs déjà joués dans la partie |
 | Après la 2e, la 5e, la 8e boule pointée d'un joueur, et ainsi de suite | Sa distance moyenne au cochonnet |
@@ -1556,3 +1564,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Mode enfant : le cercle se déplace au doigt et montre où la boule s'arrête, plus où elle tombe (#380). Écrans refaits dans le style du jeu, bouton jaune, vert pendant la jauge, personnages en boules (#381). |
 | 2026-12-25 | « Au hasard » est présélectionné à chaque nouvelle partie, et tient sur une ligne en haut de la liste. Le choix jour ou nuit se cache avec lui (#384). |
 | 2026-12-25 | Nouveau terrain en salle, le Pastaga Masters : entrée dans le noir, écrans, annonces sur les panneaux LED, lumières de fin de mène, sol vidéo avec les chances de gagner et la réussite au tir. Ni jour ni nuit (#382). |
+| 2026-12-25 | Au Pastaga Masters, toute la salle réagit 2,6 s quand un tir reprend le point : écrans, panneaux, sol et faisceaux à la couleur de l'équipe (#382). |

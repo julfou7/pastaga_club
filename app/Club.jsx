@@ -3,6 +3,7 @@ import { anyMap, drawMap, entranceOf, mapChoiceOf, mapName, mapOf, maps, nightOf
 import { fetchScenery } from "../lib/fetch-scenery.js";
 import { useEffect, useRef, useState } from "react";
 import { pingFor, pingPause } from "../lib/pings.mjs";
+import { cheerOf } from "../lib/stakes.mjs";
 import {
   UsersRound,
   Plus,
@@ -1228,7 +1229,7 @@ export default function Club() {
         send(tracing(g) ? { action: "circle", spot: automaticCircle() } : { action: "throw", aim: automatic(g) });
       },
       // A call follows no throw, so there is no animation to wait for.
-      Math.max((room.called ? 0 : durationFor(g)) + 1250, entrance),
+      Math.max((room.called ? 0 : durationFor(g)) + Math.max(1250, room.called ? 0 : cheerOf(g)), entrance),
     );
     return () => clearTimeout(t);
   }, [room, dialog, drawn]);
