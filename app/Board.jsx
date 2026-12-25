@@ -73,6 +73,8 @@ import {
   isShot,
   sweepOf,
 } from "../lib/physics.mjs";
+import { asked } from "../lib/rematch.mjs";
+import { Rematch } from "./Rematch";
 import { circleAt, tracing } from "../lib/circle.mjs";
 import { faults, headTo, placing, runAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt, slide } from "../lib/gauge.mjs";
@@ -84,7 +86,7 @@ import { createCommentator } from "../lib/commentary.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import { calls } from "../lib/calls.mjs";
 import { levels as ranks } from "../lib/collection.mjs";
-import { onTrial, prepareScreen } from "../lib/screen.js";
+import { prepareScreen, wantsFast } from "../lib/screen.js";
 import Pace from "./Pace";
 import { tipFor, resultTip } from "../lib/tips.mjs";
 import { distances, shots, tirWindow } from "../lib/tir.mjs";
@@ -130,7 +132,7 @@ function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy
                   <b>{sideName(g, t)}</b>
                 </button>
                 <Mine g={g} t={t} mine={mine} />
-                {(g.players[t].bot || (seated && t !== me)) && <Presence p={g.players[t]} away={away?.[t]} />}
+                {g.players[t].bot ? <BotTag short /> : seated && t !== me && <Presence p={g.players[t]} away={away?.[t]} />}
                 {up === t && time}
               </div>
             ) : (
@@ -533,6 +535,8 @@ export default function Board({
     defi = g.defi,
     helped = tips && !tir && !defi,
     duel = isDuel(g),
+    // The game is over: online, everyone says whether they play again.
+    voting = !local && g.phase === "won" && asked(g).length > 1,
     // A final has its own score, banner and sounds.
     finale = maps[mapOf(g.map)].televised,
     turn = g.turn,
@@ -692,7 +696,7 @@ export default function Board({
   }
   useEffect(() => {
     let abort = false;
-    Promise.all([import("../lib/court.js"), prepareScreen(onTrial())])
+    Promise.all([import("../lib/court.js"), prepareScreen(wantsFast())])
       .then(([{ createCourt }]) => {
         if (abort) return;
         court.current = createCourt(
@@ -1039,7 +1043,8 @@ export default function Board({
         return;
       }
       if (blocked || panel) {
-        if (e.key === "Escape") setPanel("");
+        // A window of the game open over a panel closes first.
+        if (e.key === "Escape" && !blocked) setPanel("");
         return;
       }
       if (e.key === "Escape") {
@@ -1609,7 +1614,9 @@ export default function Board({
                 </span>
               ))}
             </div>
-            {stage === "won" ? (
+            {voting ? (
+              <Rematch g={g} me={me} away={room.away} busy={busy} send={send} leave={leave} held={!!panel || blocked} see={see} />
+            ) : stage === "won" ? (
               <p>
                 {g.score.includes(0)
                   ? "Oh fan ! Une Fanny sur le Vieux-Port !"
@@ -1632,7 +1639,7 @@ export default function Board({
                 Voir les mesures
               </button>
             )}
-            {stage === "won" ? (
+            {voting ? null : stage === "won" ? (
               host ? (
                 <button
                   className="btn gold"
@@ -1659,9 +1666,11 @@ export default function Board({
               </button>
             )}
             {stage === "won" && update && <UpdateButton playing />}
-            <button className="link" onClick={() => open("exit")}>
-              Quitter la partie
-            </button>
+            {!voting && (
+              <button className="link" onClick={() => open("exit")}>
+                Quitter la partie
+              </button>
+            )}
           </div>
         </div>
       )}

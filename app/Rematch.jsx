@@ -1,0 +1,86 @@
+"use client";
+import { Check, RotateCcw, X } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { answerOf, asked, isRefused, refusalFor, waitedFor } from "../lib/rematch.mjs";
+import { fx } from "../lib/sound.mjs";
+
+const listed = (names) => new Intl.ListFormat("fr", { type: "conjunction" }).format(names);
+// At the end of an online game: who wants to play again, live. `held`: a window is open over the result,
+// the menu waits for it to close.
+export function Rematch({ g, me, away, busy, send, leave, held, see }) {
+  const seats = asked(g),
+    refused = isRefused(g),
+    mine = answerOf(g, me),
+    others = seats.filter((i) => i !== me),
+    name = (i) => g.players[i].name,
+    keen = others.filter((i) => answerOf(g, i)),
+    gone = others.filter((i) => answerOf(g, i) === false),
+    late = waitedFor(g, away).filter((i) => i !== me),
+    exit = useRef(leave);
+  useEffect(() => {
+    exit.current = leave;
+  });
+  useEffect(() => {
+    if (!refused || held) return;
+    const t = setTimeout(() => exit.current(), refusalFor);
+    return () => clearTimeout(t);
+  }, [refused, held]);
+  // Someone else just said yes: heard, for a player who looks away.
+  const heard = useRef(keen.length);
+  useEffect(() => {
+    if (keen.length > heard.current) fx("tap");
+    heard.current = keen.length;
+  }, [keen.length]);
+  const title = refused
+    ? `${listed(gone.map(name))} ${gone.length > 1 ? "ont" : "a"} dit non`
+    : mine
+      ? late.length
+        ? `On attend ${listed(late.map(name))}`
+        : "On attend un joueur déconnecté"
+      : keen.length
+        ? `${listed(keen.map(name))} ${keen.length > 1 ? "veulent" : "veut"} rejouer !`
+        : "On rejoue ?";
+  return (
+    <div className="rematch">
+      <h3 role="status">{title}</h3>
+      <ul>
+        {seats.map((i) => {
+          const said = answerOf(g, i),
+            cut = said !== false && away?.[i],
+            state = cut ? "cut" : said ? "yes" : said === false ? "no" : "wait";
+          return (
+            <li key={i} className={`t${i % 2} ${state}`}>
+              <button aria-label={"Voir le profil de " + name(i)} onClick={() => see(i)}>
+                <b>
+                  {name(i)}
+                  {i === me && " (toi)"}
+                </b>
+              </button>
+              <span>
+                {state === "yes" ? <Check /> : state === "no" ? <X /> : null}
+                {{ yes: "Oui", no: "Non", cut: "Déco", wait: refused ? "" : "Réfléchit…" }[state]}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {refused ? (
+          <button className="btn gold" onClick={leave}>
+            Retour au menu
+          </button>
+      ) : (
+        <div className="reply">
+          <button className="btn cream" onClick={leave}>
+            {mine ? "Finalement, non" : "Non merci"}
+          </button>
+          {!mine && (
+            <button className="btn gold" disabled={busy} onClick={() => send({ action: "again" })}>
+              <RotateCcw />
+              On rejoue !
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

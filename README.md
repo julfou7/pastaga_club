@@ -40,6 +40,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Avant la partie, choisis le format (1, 2 ou 3 joueurs par équipe) et le score à atteindre : 7 points, ou 13 pour une partie complète. En tête-à-tête, chacun pointe et tire avec les mêmes boules.
 - À 3 ou à 5, joue sans ordis si tu veux : 2 contre 1 ou 3 contre 2, avec 6 boules par équipe. En ligne, lance la partie avec une place libre et choisis **Jouer sans ordis**. Sur le même écran, retire un joueur avec la croix.
 - En ligne, les équipes sont tirées au sort. Le capitaine peut les composer lui-même avec **À la main**, dans le salon.
+- À la fin d’une partie en ligne, chacun dit s’il veut rejouer et tout le monde voit les réponses. La revanche part quand tous ont dit oui.
 - Une partie en ligne qui attend des joueurs se voit à l’accueil : touche **Rejoindre**, sans lien ni code. La liste complète est dans **Rejoindre un salon**.
 - Le terrain **Au hasard** est tiré au sort au lancement de la partie : les terrains défilent comme une roulette pendant le chargement.
 - Avec des ordis, choisis leur niveau avant la partie : **Apéro** pour débuter, **Club** ou **National**. En ligne, le capitaine le choisit en complétant les places libres.
@@ -83,7 +84,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/ground.mjs](lib/ground.mjs) | Sol de la partie : pente, cailloux, gravier et effet des trous sur les boules |
 | [lib/wind.mjs](lib/wind.mjs), [lib/dust.js](lib/dust.js) | Vent et poussière : quand et combien, puis leur dessin |
 | [lib/pace.mjs](lib/pace.mjs) | Choix de l’image télé et repérage d’un appareil trop lent pour le décor |
-| [lib/screen.js](lib/screen.js) | Affichage à la fréquence de l’écran sur Chrome Android, à l’essai |
+| [lib/screen.js](lib/screen.js) | Affichage à la fréquence de l’écran sur Chrome Android |
 | [lib/tele.js](lib/tele.js) | Image télé : lumière, reflets, relief du sol et flou au loin |
 | [lib/film.mjs](lib/film.mjs) | Lecture du lancer à l’écran, à la fréquence de l’écran |
 | [lib/stakes.mjs](lib/stakes.mjs) | Enjeu de la partie, qui fait réagir le public |

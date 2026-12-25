@@ -52,6 +52,14 @@ test("Un tir au fer qui tape le sol sans rien toucher avant soulève une gerbe",
   assert.ok(raisedBy(land, "vague", "hard", true).amount < raisedBy(land, "vague", undefined, true).amount / 2);
 });
 
+test("Un choc léger entre deux boules ne soulève rien, un choc fort un peu de poussière", () => {
+  const blow = (v) => raisedBy({ type: "hit", v }, "candou").amount;
+  assert.equal(blow(1.7), 0);
+  assert.equal(blow(4), 0);
+  assert.ok(blow(9) > 0.3);
+  assert.ok(blow(9) < raisedBy({ type: "ground", v: 5.4, k: 1 }, "candou", undefined, true).amount);
+});
+
 test("La poussière lit la zone où la boule tombe, des deux côtés du terrain", () => {
   const origin = { x: 0.3, z: 1.05 };
   for (const side of [1, -1]) {

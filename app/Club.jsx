@@ -1146,7 +1146,9 @@ export default function Club() {
   const at = (i) => g?.players[i]?.name === seen?.name,
     seenAt = !seen || seen.friend ? -1 : at(seen.i) ? seen.i : (g?.players.findIndex((_, i) => at(i)) ?? -1);
   useEffect(() => {
-    if (dialog === "player" && !seen.friend && seenAt < 0) open(null);
+    if (dialog !== "player" || seen.friend || seenAt >= 0) return;
+    const gone = setTimeout(() => open(null));
+    return () => clearTimeout(gone);
   }, [dialog, seenAt]);
   function editSeat(i) {
     // Online, a tête-à-tête leaves no role to choose.

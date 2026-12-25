@@ -255,6 +255,7 @@ Pour un geste **sans erreur** du Milieu, à 8 m (500 sols) : où la boule s'arr�
 
 - **À l'impact**, une boule soulève un peu de poussière et quelques grains. Plus la chute est rapide, plus il y en a : rien sous 1 m/s, le maximum à 7 m/s. Le cochonnet en soulève 30 %.
 - **Un tir au fer qui tape le sol avant toute boule soulève une gerbe** : un vrai nuage à côté de la boule manquée, avec des graviers projetés vers l'avant. C'est le plaisir du trou (Julian, 25 décembre 2026). Elle a toujours la force maximale du terrain, quelle que soit la vitesse de chute. Un tir trop court qui touche ensuite une boule en soulève une aussi. Les rebonds suivants, une raspaille et une boule pointée ne soulèvent qu'un peu de poussière.
+- **Un choc entre deux boules** n'ajoute rien à l'image sous 4 m/s, comme une boule pointée qui en pousse une autre. Au-dessus, un peu de poussière part au ras du sol autour des boules, jusqu'à 80 % de celle d'un trou à 9 m/s, ce qu'atteint un tir au fer en plein. Une raspaille, à 5 m/s, n'en soulève qu'un voile. Le [carreau](#bruits-et-aspect-des-boules) garde en plus son éclair. Un choc contre le cochonnet ne soulève rien.
 - La poussière prend la couleur du sol, et le vent l'emporte. Elle s'efface en 1,6 s au plus.
 - **De temps en temps, une rafale** de 7 s traverse le terrain de gauche à droite, dans l'autre sens quand le décor se retourne : voiles de poussière au ras du sol, feuilles ou paille qui roulent, feuillage, ombre des arbres et herbes qui bougent plus fort.
 
@@ -780,11 +781,11 @@ Leur niveau n'a pas bougé de façon mesurable. Écart médian au but quand l'or
 ## Sur le même écran et en ligne
 
 - **Sur le même écran** : pas de limite de temps. Chaque place est jouée par une personne ou un ordi, avec au moins une personne. La croix d'un joueur retire sa place, pour jouer [sans ordis](#partie) à 3 ou à 5 ; « Ajouter un joueur » la rend. La première place, celle de l'appareil, reste, et chaque équipe garde au moins un joueur. Avec deux joueurs d'écart, la partie ne se lance pas.
-- **Mène suivante** : elle attend qu'on touche le bouton. En ligne, n'importe quel joueur du salon peut le faire. Seul le capitaine lance la revanche.
+- **Mène suivante** : elle attend qu'on touche le bouton. En ligne, n'importe quel joueur du salon peut le faire. La suite d'une partie finie est décrite dans [Fin de partie et revanche](#fin-de-partie-et-revanche).
 - **Les équipes en ligne sont tirées au sort**, sauf en tête-à-tête. Le tirage se refait à chaque arrivée et à chaque départ avant la partie, avec un joueur d'écart au plus, et tout le monde voit le même dans le salon. Les équipes affichées au lancement sont celles de la partie, revanche comprise. Le capitaine peut refaire le tirage. Pendant ce temps, personne ne change de place.
 - **« À la main »**, dans le salon, arrête le tirage. Le capitaine touche un joueur, puis la place où le mettre : libre, il s'y installe ; prise, les deux échangent. Chacun peut aussi passer lui-même à une place libre, et un nouveau joueur prend la première. Le capitaine seul choisit entre « Équipes au hasard » et « À la main ». Un salon ouvert avant ce choix reste à la main.
 - Le capitaine peut retirer un joueur.
-- **En ligne** : un salon a un code de 6 caractères et un capitaine, qui lance la partie et la revanche. S'il reste des places au lancement, il choisit : **« Jouer sans ordis »**, avec un joueur d'écart au plus et au moins une personne par équipe, ou **« Compléter avec des ordis »**. Aucun nouveau joueur ne rejoint une partie commencée.
+- **En ligne** : un salon a un code de 6 caractères et un capitaine, qui lance la partie. La revanche se décide à tous. S'il reste des places au lancement, il choisit : **« Jouer sans ordis »**, avec un joueur d'écart au plus et au moins une personne par équipe, ou **« Compléter avec des ordis »**. Aucun nouveau joueur ne rejoint une partie commencée.
 - **Rejoindre** se fait par la [liste des parties en attente](#parties-en-attente), le lien, le code ou une invitation d'ami.
 - Chaque tour en ligne dure **60 s** après la fin de l'animation. Ensuite, l'ordi joue le coup.
 - **Absence** : un joueur dont le jeu ne répond plus depuis 25 s (onglet fermé, téléphone en veille) est absent. Son tour ne dure plus que 6 s avant que l'ordi joue. Il garde sa place et reprend la main dès son retour.
@@ -796,6 +797,18 @@ Leur niveau n'a pas bougé de façon mesurable. Écart médian au but quand l'or
 - Un coup, une annonce ou une arrivée s'affiche chez les autres dès que le serveur l'a validé.
 - Si plus personne n'est présent dans le salon, la partie se fige et reprend au premier retour.
 - Tous les joueurs d'un salon voient les mêmes positions et le même score : c'est le serveur qui simule.
+
+### Fin de partie et revanche
+
+- **Sur le même écran, ou seul en ligne avec des ordis** : le résultat propose « La revanche », qui part aussitôt, et « Quitter la partie ».
+- **En ligne, dès qu'il y a au moins deux personnes, chacun répond** : « On rejoue ! » ou « Non merci ». Le capitaine n'a pas de rôle particulier.
+- **Tout le monde voit les réponses en direct**, à côté de chaque prénom : « Réfléchit… », « Oui », « Non » ou « Déco ». Les ordis ne sont pas dans la liste. Au-dessus, une phrase dit où on en est : « Ludo veut rejouer ! », « On attend Ludo », « Ludo a dit non ». Un oui d'un autre joueur s'entend aussi.
+- **La revanche part toute seule** dès que toutes les personnes présentes ont dit oui, à deux au moins. Mêmes équipes, mêmes rôles, même terrain, même score à atteindre.
+- **Dire non, c'est partir** : le joueur revient tout de suite à l'accueil. Quitter ou fermer sa partie avec le bouton après la fin compte aussi comme un non. On peut encore dire non après un oui (« Finalement, non »), tant que la revanche n'est pas partie.
+- **S'il ne reste personne contre qui jouer**, comme en tête-à-tête, le refus s'affiche 5 s, puis le jeu revient à l'accueil. « Retour au menu » y va sans attendre. Tant que le résumé, les mesures ou une autre fenêtre est ouverte, le jeu attend : les 5 s repartent à sa fermeture. La partie ne repart jamais contre un ordi à la place de celui qui a refusé.
+- **S'il reste au moins deux personnes**, elles peuvent rejouer : un ordi de niveau Club prend la place de celui qui a dit non. S'il était le dernier attendu, la revanche part aussitôt.
+- **Un joueur déconnecté** (« Déco », après 25 s sans signe de vie) n'est pas attendu si deux autres personnes au moins ont dit oui : l'ordi joue pour lui jusqu'à son retour. En tête-à-tête, son adversaire peut l'attendre ou partir.
+- Il n'y a pas de limite de temps pour répondre. Le prénom de celui qui est parti reste sur le résultat.
 
 ### Parties en attente
 
@@ -910,7 +923,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 - **Où toucher** :
   - dans un salon, la place d'un autre joueur. Sa propre place sert toujours à choisir son rôle, ou à ouvrir « Mon profil » en tête-à-tête. Quand le capitaine fait les équipes « À la main », toucher un joueur le choisit pour le déplacer, et un lien « Voir le profil de… » apparaît sous les équipes ;
-  - en partie, son nom dans la liste des joueurs en ligne, dans l'ordre de jeu, ou sous le tableau de « Stats », qui montre tout le monde, sur le même écran aussi. Sur téléphone en tête-à-tête, son nom dans le score. Dans le score et la liste, le nom ne répond pas pendant une jauge ni pendant un lancer ;
+  - en partie, son nom dans la liste des joueurs en ligne, dans l'ordre de jeu, ou sous le tableau de « Stats », qui montre tout le monde, sur le même écran aussi. À la fin d'une partie en ligne, son nom dans les réponses pour la revanche. Sur téléphone en tête-à-tête, son nom dans le score. Dans le score et la liste, le nom ne répond pas pendant une jauge ni pendant un lancer ;
   - dans « Mes amis », le nom d'un ami.
 - **Une personne** : niveau, connexion en ligne, boules, rôle, rond, ses chiffres dans la partie en cours, puis les mêmes [stats](#mon-profil) que dans « Mon profil ». Elles arrivent avec elle dans le salon, avec ou sans compte Google, et comptent aussi les parties finies dans ce salon.
 - **Un ordi** : « C'est un ordi », son [niveau](#ordis), ses boules, son rôle et ses chiffres dans la partie. L'ordi qui remplace un joueur parti le dit, et joue au niveau Club.
@@ -934,7 +947,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - **La phrase de Dédé** se lit, elle ne s'entend pas. À zéro, elle parle de la Fanny. Sinon, elle vient du score (remontée de 5 points en 13 ou de 4 en 7, défaite contre les ordis, un point d'écart, écart d'au moins 8 ou 5 points) ou de la pire boule, si c'est celle d'une personne. Tous les joueurs d'un salon ont la même.
 - **Partager** ouvre le partage du téléphone, ou de l'ordinateur s'il en a un. **Télécharger l'image** est toujours proposé. L'image est un JPEG de 1080 × 1350.
 - L'image est fabriquée sur l'appareil. Le jeu ne l'envoie pas au serveur et n'en garde pas de copie.
-- Le résumé se ferme si le capitaine lance la revanche. Une partie commencée avant cette version n'a ni plus beau coup ni pire boule. Le tir de précision et le défi du jour n'ont pas ce résumé.
+- Le résumé se ferme quand la revanche part. Une partie commencée avant cette version n'a ni plus beau coup ni pire boule. Le tir de précision et le défi du jour n'ont pas ce résumé.
 
 ## Reconnaître son équipe
 
@@ -1000,6 +1013,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 - **Sur téléphone**, **Stats**, **Loupe** et **Menu** forment une seule barre en haut à droite, à côté du score : en ligne, ou en colonne quand on joue en équipe, téléphone droit. Stats et Loupe sont grisés hors d'un tour, et Stats aussi pendant qu'une jauge tourne. Les mesures s'ouvrent en touchant le « +n » du score, ou depuis Stats.
 - **Stats en direct** compare les deux côtés depuis le début de la partie : boules jouées, écart moyen au point, tirs réussis (une boule adverse chassée), carreaux, biberons et meilleure mène. Le meilleur chiffre est entouré, sauf pour les boules jouées. En équipe, les joueurs d'un même côté sont additionnés. Les boules des ordis comptent, pas celles que l'ordi joue à la place d'un absent. Ces chiffres suivent les règles des [stats du profil](#mon-profil), sans rien y ajouter.
 - **Images par seconde** : un petit compteur sous ces boutons, sur tous les terrains et dans toutes les épreuves, mis à jour chaque seconde (Julian, 25 décembre 2026 : « j'adore »). Il est affiché au départ et se coupe dans le menu de la partie. L'appareil retient ce choix (`app/Pace.jsx`).
+- **Écrans 90 et 120 Hz** : le terrain suit la fréquence de l'écran. Chrome sur Android limite les pages à 60 images par seconde : sur les appareils qui annoncent au moins 8 Go de mémoire et 4 cœurs, le jeu contourne cette limite (`lib/screen.js`). Les autres téléphones Android restent à 60 dans Chrome. Seule l'image est plus fluide : lancers, jauges et difficulté sont les mêmes pour tous.
 - Il n'y a pas de stats en direct au tir de précision ni dans le défi du jour.
 
 ## Astuces pour débutants
@@ -1061,6 +1075,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 | Vert du tir : marges de ligne et de force | `lineMargin` et `shotWindow` dans `lib/physics.mjs` |
 | Vitesse du repère sous le doigt | `lib/drag.mjs` |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
+| Réponses pour la revanche : qui est attendu, accord, refus et sa durée (`refusalFor`) | `lib/rematch.mjs`, écran dans `app/Rematch.jsx` |
 | Temps de tour, salons, délais d'absence (`awayAfter`, `awayTurn`, `restCheck`) | `lib/service.mjs` |
 | Liste des parties en attente (`checkEvery`, `forgetAfter`, `mostShown`) | `lib/hall.mjs`, `publish` dans `lib/salon.mjs`, écran dans `app/OpenGames.jsx` |
 | État affiché de chaque joueur en ligne | `app/Presence.jsx`, liste `Attendance` dans `app/Board.jsx` |
@@ -1200,6 +1215,9 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Le cochonnet a sa propre physique : il rebondit plus haut et de travers, roule plus longtemps que les boules et sent le sol dès le lancer. Posé à la main, il ne bouge pas. Les ordis le lancent moins près des limites (#296). |
 | 2026-12-25 | Au Vieux-Port, de jour et de nuit, les appareils puissants affichent l'image télé : lumière, reflets des boules, relief du sol et flou léger au loin. Une boule pointée près du cochonnet finit en plan bas, sans anneau d'équipe. Un appareil qui ralentit revient à l'image habituelle (#281). |
 | 2026-12-25 | Compteur d'images par seconde sous les boutons, à couper dans le menu (#281). |
+| 2026-12-25 | Dans Chrome sur Android, un téléphone puissant à écran 120 Hz affiche le terrain à 120 images par seconde au lieu de 60 (#299). |
 | 2026-12-25 | On voit mieux de loin en visant : au tir, la loupe devient un zoom de la vue de jeu, centré sur le repère ; au point, la vue du dessus est plus grande. La caméra de jeu monte de 2,3 à 3 m. Jauges et réglages inchangés (#301). |
 | 2026-12-25 | Création de partie allégée : le terrain en une carte, les réglages rares repliés, le rôle choisi dans le salon. 7 points par défaut au lieu de 13. « Au hasard » fait défiler les terrains comme une roulette pendant le chargement (#303). |
 | 2026-12-25 | Toucher un joueur ouvre son profil : niveau, boules, stats et chiffres de la partie. Une étiquette « Ordi » suit le prénom des ordis partout, sur le même écran comme en ligne (#309). |
+| 2026-12-25 | Les petits ronds clairs autour de deux boules qui se touchent disparaissent. Un choc léger ne montre plus rien, un choc fort soulève un peu de poussière du sol (#298). |
+| 2026-12-25 | Revanche en ligne : chacun répond oui ou non, et tout le monde voit les réponses. Elle part quand tous sont d'accord, sans le capitaine. En tête-à-tête, un refus s'affiche puis ramène à l'accueil (#308). |
