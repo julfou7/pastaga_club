@@ -5,7 +5,7 @@ import {
   automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam,
   levels, levelOf, levelName, startAim, scoreShown, ranking
 } from "../lib/game.mjs";
-import { bounds, dist, gap, radius, simulate, sweetSpot, shotWindow, sideOf, pointWindow, landing, sweepOf, tuning, isShot } from "../lib/physics.mjs";
+import { bounds, dist, gap, radius, simulate, sweetSpot, shotWindow, sideOf, pointWindow, landing, sweepOf, tuning, isShot, forceOf } from "../lib/physics.mjs";
 
 function match(size = 2, goal) {
   const g = lobby(size, "port", goal);
@@ -216,9 +216,44 @@ test("Plus la cible est proche, plus le vert est large, pour tous les lancers et
     for (const gauge of ["line", "force"]) {
       const [a, b, c] = [near, middle, far].map((zones) => width(zones[gauge]));
       assert.ok(a > b && b > c, `${style} ${k} ${gauge} : ${a} ${b} ${c}`);
-      // The lobbed boule is hard everywhere: the distance weighs less on it.
-      assert.ok(a > (style === 1 ? 1.1 : 1.8) * c, `${style} ${k} ${gauge} : ${a} à 6 m, ${c} à 9 m`);
+      assert.ok(a > 1.8 * c, `${style} ${k} ${gauge} : ${a} à 6 m, ${c} à 9 m`);
     }
+  }
+});
+
+test("De 6 à 8 m, un lancer se durcit autant que de 8 à 10 m, au point comme au tir", () => {
+  for (const k of [0, 1, 2]) for (const style of [0, 1, 2, 4]) {
+    const [near, middle, far] = [6.25, 8.25, 10.25].map((z) =>
+      forceOf(style, k, isShot(style) ? z : landing(k, style, { x: 0, z }).z));
+    const steps = [middle - near, far - middle].map((n) => n / middle);
+    assert.ok(steps.every((n) => n > 0.3 && n < 0.6), `${style} ${k} : ${steps}`);
+    assert.ok(steps[1] / steps[0] > 0.8 && steps[1] / steps[0] < 1.5, `${style} ${k} : ${steps}`);
+  }
+});
+
+test("La portée reste jouable à 6 m et devient un pari à 10 m, où « Pointer » reprend mieux le point", () => {
+  // The Milieu, off by 20 ms on each gauge, against a boule 30 cm from the jack.
+  const won = (style, z) => {
+    const step = (2 * 20) / sweepOf(style),
+      spot = landing(1, style, { x: 0, z });
+    return slices.flatMap((a) => slices.map((b) => {
+      const { end } = simulate({
+        k: 1, actor: 0, id: 9, before: [{ ...but, z }], origin: { x: 0, z: 1 },
+        aim: { ...spot, style, line: a * step, error: b * step },
+      });
+      const mine = end.find((p) => p.id === 9);
+      return !!mine && dist(mine, end.find((p) => p.id === 0)) < 0.3;
+    })).filter(Boolean).length / slices.length ** 2;
+  };
+  const [near, middle, far] = [6.25, 8.25, 10.25].map((z) => won(1, z));
+  assert.ok(near > 0.45 && near > middle + 0.1 && middle > far + 0.1, `${[near, middle, far]}`);
+  assert.ok(won(0, 10.25) > far + 0.15, `${won(0, 10.25)} contre ${far}`);
+});
+
+test("Le meilleur endroit de la jauge ne sort jamais de l’écran, de près comme de loin", () => {
+  for (const k of [0, 1, 2]) for (const style of [0, 1, 4]) for (const len of [1.5, 2.5, 4, 6, 8, 10]) {
+    const { force } = pointWindow(k, style, len);
+    assert.ok(force[0] > -1 && force[1] < 1, `${style} ${k} ${len} : ${force}`);
   }
 });
 
