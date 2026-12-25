@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { draw, needleAt, seenAt } from "../lib/gauge.mjs";
-import { tuning, pointWindow } from "../lib/physics.mjs";
+import { landing, tuning, pointWindow } from "../lib/physics.mjs";
 
 const [sweep] = tuning.point.sweep;
 // Draws the gauge every `frame` ms until `until`.
@@ -27,7 +27,7 @@ test("le geste compte là où l'aiguille se voyait, à toute fréquence", () => 
 });
 
 test("la page occupée ne retient pas l'aiguille : le geste compte à une image près", () => {
-  const { line } = pointWindow(1, 0, 8),
+  const { line } = pointWindow(1, 0, landing(1, 0, { x: 0, z: 8 }).z),
     value = (at) => 2 * at - 1;
   for (const busy of [30, 50, 80, 120]) {
     // Nothing drawn by the page for `busy` ms, while the needle slides to the middle of the green.
