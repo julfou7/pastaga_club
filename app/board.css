@@ -594,8 +594,16 @@
   background: #347e53;
   width: 3px;
 }
+/* As wide as the gauge, so that moving it by its own width takes the needle from end to end. On its own
+   layer: the needle glides without anything else being drawn again. */
+.sweep {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
 .needle {
   position: absolute;
+  left: 0;
   top: -7px;
   bottom: -7px;
   width: 8px;
