@@ -21,9 +21,9 @@ test("Les formes du boulodrome tiennent dans leur fichier et ne pointent que sur
   checkShapes(new URL("boulodrome.bin", folder), ["bar", "crown", "trunks", "wall"]);
 });
 
-test("Une partie commencée à « La finale » continue à La Ciotat, au calme et sur le même sol", () => {
+test("Une partie commencée à « La finale » continue à La Ciotat, au calme et sur un sol dur", () => {
   assert.equal(mapOf("finale"), "finale");
   assert.equal(maps.finale.name, "La Ciotat");
   assert.ok(!maps.finale.televised && ciotat.turns);
-  assert.deepEqual(maps.finale.ground, { speed: 1.15, slope: 0.015, stones: 80, gravel: 0.01 });
+  assert.deepEqual(maps.finale.ground, { speed: 1.15, bounce: 1.6, slope: 0.015, stones: 80, gravel: 0.01 });
 });

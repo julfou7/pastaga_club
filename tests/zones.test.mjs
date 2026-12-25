@@ -42,7 +42,7 @@ test("une boule va plus loin sur le dur que dans le mou", () => {
       if (end) reach[zone.kind].push(Math.hypot(end.x, end.z) - Math.hypot(target.x, target.z));
     }
   const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
-  assert.ok(mean(reach.hard) > 0.1, `dur : ${mean(reach.hard)}`);
+  assert.ok(mean(reach.hard) > 0.3, `dur : ${mean(reach.hard)}`);
   assert.ok(mean(reach.soft) < -0.1, `mou : ${mean(reach.soft)}`);
 });
 

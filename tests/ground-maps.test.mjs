@@ -42,7 +42,7 @@ test("Le défi du jour et le tir de précision gardent le sol de référence sur
   });
 });
 
-test("La Ciotat est lisse et rapide, le Vieux-Port plus accidenté, et l’adresse reste ce qui compte", () => {
+test("La Ciotat est lisse, dure et rapide, le Vieux-Port plus accidenté, et l’adresse reste ce qui compte", () => {
   const { z } = landing(1, 0, { x: 0, z: 8 });
   const played = (id) => {
     const ends = Array.from({ length: 200 }, (_, i) =>
@@ -52,7 +52,7 @@ test("La Ciotat est lisse et rapide, le Vieux-Port plus accidenté, et l’adres
     return { stop, off: middle(ends.map((p) => dist(p, { x: 0, z: stop }))) };
   };
   const [port, finale] = ["port", "finale"].map(played);
-  assert.ok(finale.stop > port.stop + 0.15 && finale.stop < port.stop + 0.35);
+  assert.ok(finale.stop > port.stop + 0.5 && finale.stop < port.stop + 0.9);
   assert.ok(port.off > 2 * finale.off);
   // A perfect gesture still brings the boule close to the jack, even on the bumps.
   assert.ok(port.off < 0.16, `écart médian ${port.off}`);
@@ -67,6 +67,18 @@ test("Sur un sol à 125, une boule roule un quart plus loin, et la jauge n’en 
   assert.ok(fast - normal > 0.2);
   // The aim still answers for the reference ground.
   assert.ok(Math.abs(restOf(1, 0, z) - 8) < 0.01);
+});
+
+test("Plus le sol est dur, plus la boule rebondit et finit loin, en pointant comme en portée", () => {
+  for (const style of [0, 1]) {
+    const stops = [1, 1.2, 1.4, 1.6, 1.8].map((bounce) => point(style, soil({ bounce })).z);
+    stops.slice(1).forEach((stop, i) => assert.ok(stop >= stops[i] - 0.02, stops.join(" ")));
+    assert.ok(stops[3] > stops[0] + 0.15 && stops[3] < stops[0] + 0.7, stops.join(" "));
+  }
+  // The jack has its own bounce, the same everywhere.
+  const jackAt = (bounce) =>
+    simulate({ k: 3, actor: 0, id: 9, rolls: true, before: [], origin, soil: soil({ bounce }), aim: { x: 0, z: 8, style: 0, error: 0 } }).end[0].z;
+  assert.equal(jackAt(1), jackAt(1.6));
 });
 
 test("Le terrain qui penche s’inverse quand les équipes changent de côté", () => {
@@ -119,7 +131,7 @@ test("Un lancer relu garde le sol de son terrain", () => {
 
 test("Un ordi tient compte du sol selon son niveau", () => {
   const target = { x: 0, z: 8 };
-  for (const set of [{ speed: 1.5 }, { speed: 0.8 }, { speed: 1.25, lean: [0.04, 0] }]) {
+  for (const set of [{ speed: 1.5 }, { speed: 0.8 }, { speed: 1.25, lean: [0.04, 0] }, { speed: 1.15, bounce: 1.6 }]) {
     const ground = soil(set),
       miss = (share) => {
         const spot = reread(ground, origin, 1, 0, target, share),
@@ -143,7 +155,7 @@ test("Le sol se décrit en quelques mots, sans conseiller un coup", () => {
   assert.equal(feelOf(ground), "Ni lent ni rapide, quelques cailloux");
   assert.equal(feelOf({ ...ground, speed: 1.5, stones: 0 }), "Très rapide, presque sans cailloux");
   assert.equal(feelOf({ ...ground, ...maps.port.ground }), "Bosselé, plein de cailloux");
-  assert.equal(feelOf({ ...ground, ...maps.finale.ground }), "Rapide, bien plat, peu de cailloux");
+  assert.equal(feelOf({ ...ground, ...maps.finale.ground }), "Rapide, dur, bien plat, peu de cailloux");
   assert.equal(feelOf({ ...ground, speed: 0.85, lean: [-0.04, 0], stones: 400 }), "Lent, penché sur le côté, plein de cailloux");
 });
 
