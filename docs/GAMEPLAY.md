@@ -441,40 +441,40 @@ Demandée par Julian le 25 décembre 2026 : des niveaux à passer un par un, com
 - « Marquer » veut dire au moins 1 point, « sortir » la cible au moins 3 points, selon le [barème](#tir-de-précision). Sur le but, 3 points suffisent, donc le toucher. Le vert des jauges garde son sens : il montre ce qui rapporte au moins 1 point, pas ce que demande l'objectif.
 - **Du quart à la finale**, un tireur de l'ordi tire la même cible après chaque tir du joueur. On voit ses points, pas ses boules. Ce ne sont pas des points tirés au sort : le jeu simule un vrai lancer, avec une erreur de 50 ms (Toine) ou 35 ms (Mireille, Féfé) sur chaque jauge. Le match s'arrête quand l'écart ne peut plus être rattrapé. **À égalité, on continue** un tir chacun à 7 m, un atelier après l'autre, jusqu'à l'écart. Le barrage officiel se joue aussi à 7 m, sur les cinq ateliers.
 
-Part des essais réussis par un joueur simulé, avec un repère posé à la main (1,2 cm de côté, 5 cm en longueur), 300 essais par case. À confirmer en jouant.
+Part des essais réussis par un joueur simulé, avec un repère posé à la main (1,2 cm de côté, 5 cm en longueur), 400 essais par case, avec les jauges de #392. À confirmer en jouant.
 
 | Niveau | Boules | Objectif | 35 ms | 50 ms | 70 ms |
 | --- | --- | --- | --- | --- | --- |
 | | | **Boule seule** | | | |
-| 1 | 3 à 6 m | Touche la boule | 99 % | 98 % | 90 % |
-| 2 | 4 à 6 et 7 m | Sors la boule 2 fois | 91 % | 82 % | 55 % |
-| 3 | 5 à 6 et 7 m | Réussis un tir à 5 points | 73 % | 57 % | 34 % |
-| 4 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 59 % | 35 % | 8 % |
+| 1 | 3 à 6 m | Touche la boule | 99 % | 97 % | 86 % |
+| 2 | 4 à 6 et 7 m | Sors la boule 2 fois | 88 % | 69 % | 45 % |
+| 3 | 5 à 6 et 7 m | Réussis un tir à 5 points | 67 % | 51 % | 34 % |
+| 4 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 49 % | 25 % | 9 % |
 | | | **Boule derrière le but** | | | |
-| 5 | 4 à 6 m | Sors la boule | 100 % | 93 % | 84 % |
-| 6 | 4 à 6 et 7 m | Marque 6 points | 86 % | 56 % | 27 % |
-| 7 | 5 à 7 m | Sors la boule 2 fois de suite | 64 % | 28 % | 11 % |
-| 8 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 32 % | 19 % | 7 % |
+| 5 | 4 à 6 m | Sors la boule | 97 % | 90 % | 75 % |
+| 6 | 4 à 6 et 7 m | Marque 6 points | 72 % | 43 % | 21 % |
+| 7 | 5 à 7 m | Sors la boule 2 fois de suite | 42 % | 19 % | 9 % |
+| 8 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 30 % | 17 % | 4 % |
 | | | **Boule entre deux boules** | | | |
-| 9 | 4 à 6 m | Marque 2 fois | 67 % | 47 % | 34 % |
-| 10 | 4 à 6 et 7 m | Sors la boule du milieu | 68 % | 55 % | 43 % |
-| 11 | 5 à 6 et 7 m | Marque 6 points | 34 % | 24 % | 18 % |
-| 12 | 4 à 6, 7, 8 et 9 m | Marque 4 points | 37 % | 21 % | 12 % |
+| 9 | 4 à 6 m | Marque 2 fois | 64 % | 42 % | 26 % |
+| 10 | 4 à 6 et 7 m | Sors la boule du milieu | 63 % | 50 % | 39 % |
+| 11 | 5 à 6 et 7 m | Marque 6 points | 35 % | 19 % | 9 % |
+| 12 | 4 à 6, 7, 8 et 9 m | Marque 4 points | 27 % | 21 % | 7 % |
 | | | **Boule derrière une boule** | | | |
-| 13 | 4 à 6 m | Sors la boule de derrière | 91 % | 79 % | 69 % |
-| 14 | 4 à 6 et 7 m | Marque 6 points | 65 % | 38 % | 17 % |
-| 15 | 5 à 6 et 7 m | Réussis un tir à 5 points | 66 % | 53 % | 32 % |
-| 16 | 4 à 6, 7, 8 et 9 m | Marque 6 points | 40 % | 17 % | 7 % |
+| 13 | 4 à 6 m | Sors la boule de derrière | 91 % | 76 % | 59 % |
+| 14 | 4 à 6 et 7 m | Marque 6 points | 52 % | 31 % | 11 % |
+| 15 | 5 à 6 et 7 m | Réussis un tir à 5 points | 62 % | 42 % | 32 % |
+| 16 | 4 à 6, 7, 8 et 9 m | Marque 6 points | 30 % | 13 % | 6 % |
 | | | **But seul** | | | |
-| 17 | 4 à 6 m | Touche le but | 97 % | 88 % | 64 % |
-| 18 | 4 à 6 et 7 m | Marque 8 points | 63 % | 33 % | 19 % |
-| 19 | 5 à 8 m | Touche le but à 8 m | 71 % | 48 % | 31 % |
-| 20 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 40 % | 19 % | 6 % |
+| 17 | 4 à 6 m | Touche le but | 93 % | 82 % | 61 % |
+| 18 | 4 à 6 et 7 m | Marque 8 points | 55 % | 28 % | 10 % |
+| 19 | 5 à 8 m | Touche le but à 8 m | 59 % | 38 % | 23 % |
+| 20 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 27 % | 12 % | 4 % |
 | | | **Le championnat** | | | |
-| 21 | 20 à 6, 7, 8 et 9 m | Qualification : marque 22 points | 80 % | 36 % | 7 % |
-| 22 | 5 à 7 m | Quart de finale : bats Toine | 70 % | 50 % | 30 % |
-| 23 | 5 à 8 m | Demi-finale : bats Mireille | 49 % | 33 % | 20 % |
-| 24 | 10 à 6 et 8 m | Finale : bats Féfé | 50 % | 28 % | 11 % |
+| 21 | 20 à 6, 7, 8 et 9 m | Qualification : marque 22 points | 69 % | 18 % | 3 % |
+| 22 | 5 à 7 m | Quart de finale : bats Toine | 68 % | 54 % | 35 % |
+| 23 | 5 à 8 m | Demi-finale : bats Mireille | 50 % | 30 % | 18 % |
+| 24 | 10 à 6 et 8 m | Finale : bats Féfé | 51 % | 24 % | 10 % |
 
 - **La progression** est un seul nombre, celui des niveaux réussis. Elle reste sur l'appareil, ne baisse jamais, et suit le joueur s'il a connecté son compte Google. Un niveau est gardé dès que l'objectif est atteint, même si le joueur quitte avant le résultat.
 - Quitter un niveau en route perd seulement l'essai. La campagne ne touche ni au record de l'épreuve, ni aux stats.
