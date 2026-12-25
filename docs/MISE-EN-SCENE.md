@@ -117,7 +117,7 @@ Une salle inventée, inspirée des grands tournois de tennis en salle (Julian, 2
 - **Premium et sobre** : bois sombre, canapés crème, fins traits dorés, panneaux LED à fond foncé.
 - **Les marques sont celles du jeu** : OBTUS, avec son logo jaune (`lib/obtus.mjs`), et PASTAG TV (`lib/pastagtv.mjs`).
 - **Un écran géant à chaque bout, un écran rond suspendu au-dessus du terrain.** Ce qu'ils disent est décrit dans [GAMEPLAY.md](GAMEPLAY.md#le-spectacle-du-pastaga-masters).
-- **Les lumières** (`lib/show.js`) : un voile assombrit la salle sans toucher aux écrans, huit faisceaux bougent lentement, sans clignoter. Pendant une jauge, tout revient aussitôt à la pleine lumière et rien ne bouge.
+- **Les lumières** (`lib/show.js`) : un voile assombrit la salle sans toucher aux écrans, huit faisceaux bougent lentement, sans clignoter. Pendant une jauge, tout revient aussitôt à la pleine lumière et rien ne bouge. Quand un tir reprend le point, ils partent tous des tribunes et entourent le cochonnet, à la couleur de l'équipe.
 - Tout est modélisé dans Blender. Les scripts sont dans `art/masters`, avec leur mode d'emploi, les fichiers du jeu dans `public/masters`. Quand ils changent, il faut changer le numéro de `files` dans `lib/masters.js`.
 
 ## Public

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { anyMap, drawMap, maps, nightOf } from "../lib/maps.mjs";
+import { anyMap, drawMap, entranceOf, maps, nightOf } from "../lib/maps.mjs";
 import { chances } from "../lib/odds.mjs";
 import { floorNews } from "../lib/show.js";
-import { headline } from "../lib/stakes.mjs";
+import { cheerOf, headline, retake } from "../lib/stakes.mjs";
 
 test("one against one, the floor shows the names of the players, not of the teams", () => {
   const players = ["Julian", "Fanny", "Marius", "Nine"].map((name) => ({ name })),
@@ -20,6 +20,37 @@ test("indoors, the light never changes: no night to choose or to draw", () => {
   const drawn = Array.from({ length: 200 }, (_, i) => drawMap(anyMap, () => (i + 0.5) / 200));
   assert.ok(drawn.includes("masters"));
   assert.ok(drawn.every((map) => Object.hasOwn(maps, map)));
+});
+
+test("a computer waits for the entrance, only before the first throw of a game", () => {
+  assert.equal(entranceOf({ map: "masters", round: 1 }), 4800);
+  assert.equal(entranceOf({ map: "masters", round: 1, last: {} }), 0);
+  assert.equal(entranceOf({ map: "masters", round: 2 }), 0);
+  assert.equal(entranceOf({ map: "masters", round: 1, tir: {} }), 0);
+  assert.equal(entranceOf({ map: "port", round: 1 }), 0);
+});
+
+test("the hall celebrates a shot that takes the point back, and no other", () => {
+  const boule = (id, player, z) => ({ id, player, k: 0, x: 0, z }),
+    cochonnet = { id: 1, player: 0, k: 3, x: 0, z: 8 },
+    // The boule of the other team was at 10 cm, mine at 50 cm.
+    before = [cochonnet, boule(2, 1, 8.1), boule(3, 0, 8.5)],
+    shot = (balls, more = {}, last = {}) =>
+      game([2, 1], { map: "masters", phase: "play", turn: 1, size: 1, players: [{ name: "Julian" }, { name: "Fanny" }], balls, last: { id: 4, actor: 0, k: 0, aim: { style: 2 }, before, call: null, ...last }, ...more }),
+    taken = [cochonnet, boule(2, 1, 11), boule(3, 0, 8.5), boule(4, 0, 9.5)];
+  assert.equal(retake(shot(taken)).team, 0);
+  assert.equal(cheerOf(shot(taken)), 2900);
+  assert.equal(floorNews(shot(taken)).big, "POINT REPRIS");
+  // The carreau keeps its own word on the floor.
+  assert.equal(floorNews(shot(taken, {}, { call: "carreau" })).big, "CARREAU !");
+  // Touched, but the point stays on the other side.
+  assert.equal(retake(shot([cochonnet, boule(2, 1, 8.4), boule(3, 0, 8.5), boule(4, 0, 9.5)])), null);
+  // Nothing driven away, a pointed boule, a point already held, another ground, a mène that is over.
+  assert.equal(retake(shot([...before, boule(4, 0, 8.02)])), null);
+  assert.equal(retake(shot(taken, {}, { aim: { style: 0 } })), null);
+  assert.equal(retake(shot(taken, {}, { actor: 0, before: [cochonnet, boule(2, 1, 9), boule(3, 0, 8.5)] })), null);
+  assert.equal(cheerOf(shot(taken, { map: "port" })), 0);
+  assert.equal(retake(shot(taken, { phase: "end" })), null);
 });
 
 test("the chances to win follow the score", () => {
