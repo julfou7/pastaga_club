@@ -83,6 +83,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/ground.mjs](lib/ground.mjs) | Sol de la partie : pente, cailloux, gravier et effet des trous sur les boules |
 | [lib/wind.mjs](lib/wind.mjs), [lib/dust.js](lib/dust.js) | Vent et poussière : quand et combien, puis leur dessin |
 | [lib/pace.mjs](lib/pace.mjs) | Choix de l’image télé et repérage d’un appareil trop lent pour le décor |
+| [lib/screen.js](lib/screen.js) | Affichage à la fréquence de l’écran sur Chrome Android, à l’essai |
 | [lib/tele.js](lib/tele.js) | Image télé : lumière, reflets, relief du sol et flou au loin |
 | [lib/film.mjs](lib/film.mjs) | Lecture du lancer à l’écran, à la fréquence de l’écran |
 | [lib/stakes.mjs](lib/stakes.mjs) | Enjeu de la partie, qui fait réagir le public |
