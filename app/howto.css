@@ -261,22 +261,6 @@
   65%, 96% { transform: none; }
   100% { transform: translateX(-49cqw); }
 }
-/* On the home screen of a phone, the button of the header has no room for its name. */
-.menu .howtolink {
-  display: none;
-}
-@media (max-aspect-ratio: 4/5) and (max-width: 680px) {
-  .menu .howtolink {
-    display: block;
-    justify-self: center;
-    padding: 4px 16px;
-    min-height: 36px;
-    border-radius: 18px;
-    background: #071c43c9;
-    color: #fff6dd;
-    font: 1.1rem var(--display);
-  }
-}
 @media (max-width: 680px) {
   .chapters {
     grid-template-columns: repeat(4, 1fr);

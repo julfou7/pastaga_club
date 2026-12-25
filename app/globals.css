@@ -4,6 +4,7 @@
 @import "./player.css";
 @import "./tir.css";
 @import "./defi.css";
+@import "./menu.css";
 @import "./howto.css";
 @import "./collection.css";
 @import "./prep.css";
@@ -394,6 +395,8 @@ button:active:not(:disabled) {
   border: 2px solid var(--ink);
   border-radius: 100px;
   background: var(--sun);
+  color: var(--ink);
+  text-shadow: none;
   font-size: 0.72em;
 }
 .opengames {
@@ -630,10 +633,12 @@ button:active:not(:disabled) {
     translate: none;
   }
 }
-.round.news {
+.round.news,
+.menu .btn.news {
   position: relative;
 }
-.round.news::after {
+.round.news::after,
+.menu .btn.news::after {
   content: "";
   position: absolute;
   top: -3px;

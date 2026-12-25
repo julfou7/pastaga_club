@@ -1,0 +1,71 @@
+/* Home menu (HomeMenu.jsx). The sizes shared by its buttons are in globals.css. */
+.menu > .btn {
+  animation: entrance 0.25s ease-out;
+}
+.menu:focus {
+  outline: none;
+}
+.menu .green {
+  background: linear-gradient(#7be35c, #2fb344 90%);
+  --edge: #17803a;
+}
+/* Smaller than the two real choices, with a face that a child knows without reading. */
+.menu .btn.kidentry {
+  justify-self: center;
+  width: auto;
+  min-height: clamp(44px, 6vh, 60px);
+  padding: 0 1.3em 0 0.45em;
+  gap: 0.45em;
+  font-size: clamp(1.05rem, min(1.7vw, 2.5vh), 1.5rem);
+}
+.menu .btn.kidentry > svg {
+  position: static;
+  width: 2em;
+  height: 2em;
+  margin-block: -0.1em;
+  stroke-width: 5;
+}
+.menutitle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.menutitle h2 {
+  margin: 0;
+  color: #fff6dd;
+  font: 400 clamp(1.7rem, 4.4vh, 2.5rem) / 1 var(--display);
+  text-shadow: 0 3px var(--ink), 0 0 14px #051837;
+}
+.menulink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: center;
+  min-height: 44px;
+  padding: 4px 18px;
+  border-radius: 22px;
+  background: #071c43c9;
+  color: #fff6dd;
+  font: 1.1rem var(--display);
+}
+.menulink svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+/* On a phone, the header has no room for the name of the help: the menu shows it instead. */
+.menu .howtolink {
+  display: none;
+}
+@media (max-aspect-ratio: 4/5) and (max-width: 680px) {
+  .menu .howtolink {
+    display: flex;
+  }
+  .home .header .helpbtn {
+    display: none;
+  }
+}
+@media (max-height: 530px) and (min-aspect-ratio: 4/5) {
+  .menutitle h2 {
+    font-size: 1.5rem;
+  }
+}

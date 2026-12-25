@@ -5,10 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { pingFor, pingPause } from "../lib/pings.mjs";
 import { cheerOf } from "../lib/stakes.mjs";
 import {
-  UsersRound,
-  Plus,
-  Gamepad2,
-  Ticket,
   Volume2,
   VolumeX,
   BookOpen,
@@ -43,7 +39,6 @@ import {
   Lightbulb,
   Lock,
   UserRoundPlus,
-  Baby,
 } from "lucide-react";
 import {
   lobby,
@@ -94,6 +89,7 @@ import { OpenGameCard, OpenGameList, useOpenGames } from "./OpenGames";
 import { Balance, BotTag, Presence } from "./Presence";
 import { FriendCard, PlayerCard } from "./PlayerCard";
 import { FaceOff } from "./Rivals";
+import { HomeMenu } from "./HomeMenu";
 import HowTo from "./HowTo";
 import { Boule, Collection, Gain, PlayerChip, useCollection } from "./Collection";
 import { startTir, total } from "../lib/tir.mjs";
@@ -644,6 +640,8 @@ export default function Club() {
   const openGames = useOpenGames(!room && !resume && childish === false);
   // Map that just came out of « Au hasard »: the reel shows it, and the game waits behind.
   const [drawn, setDrawn] = useState(null);
+  // Part of the home menu: "solo", "multi", or null for the first choice.
+  const [menu, setMenu] = useState(null);
   const current = useRef(null),
     lock = useRef(false),
     noticeTimer = useRef(0),
@@ -745,6 +743,8 @@ export default function Club() {
     // A map was drawn, for a first game or for a return game.
     else if (before && before.map !== after.map && after.phase !== "lobby" && old.code === value.code)
       setDrawn(after.map);
+    // After a game, the home screen starts again from its first choice.
+    if (value) setMenu(null);
     current.current = value;
     setRoom(value);
     if (value)
@@ -1055,6 +1055,7 @@ export default function Club() {
     noticeSet("");
     save("enfant", true);
     setChildish(true);
+    setMenu(null);
     open(null);
   }
   function leaveChild() {
@@ -1373,16 +1374,18 @@ export default function Club() {
             <PlayerChip collection={collection} name={user.name} open={() => visit("profile")} />
           )}
           <div className="toolset">
+            {room && (
+              <button
+                className={"round rulebtn " + (friends.news ? "news" : "")}
+                aria-label={friends.news ? "Amis, du nouveau" : "Amis"}
+                onClick={() => open("friends")}
+              >
+                <UserRoundPlus />
+                <span>Amis</span>
+              </button>
+            )}
             <button
-              className={"round rulebtn " + (friends.news ? "news" : "")}
-              aria-label={friends.news ? "Amis, du nouveau" : "Amis"}
-              onClick={() => open("friends")}
-            >
-              <UserRoundPlus />
-              <span>Amis</span>
-            </button>
-            <button
-              className="round rulebtn"
+              className="round rulebtn helpbtn"
               aria-label="Comment jouer"
               onClick={() => open("rules")}
             >
@@ -1430,46 +1433,23 @@ export default function Club() {
             <i className="star s1" />
             <i className="star s2" />
           </h1>
-          <div className="menu">
-            <button className="btn gold" onClick={() => prepare("create")}>
-              <UsersRound />
-              Créer un salon
-            </button>
-            <button
-              className="btn cream"
-              onClick={() => {
-                setCode("");
-                open("join");
-              }}
-            >
-              <Ticket />
-              Rejoindre un salon
-              {openGames.length > 0 && (
-                <span className="count" aria-label={openGames.length + " en attente"}>
-                  {openGames.length}
-                </span>
-              )}
-            </button>
-            <button className="btn blue" onClick={() => localSetup(size, anyMap)}>
-              <Gamepad2 />
-              Jouer en local
-            </button>
-            <div className="duo">
-              <button className="btn violet" onClick={() => prepare("defi")}>
-                Défi du jour
-              </button>
-              <button className="btn red" onClick={() => prepare("tir")}>
-                Tir de précision
-              </button>
-            </div>
-            <button className="btn green" onClick={enterChild}>
-              <Baby />
-              Mode enfant
-            </button>
-            <button className="howtolink" onClick={() => open("rules")}>
-              Comment jouer ?
-            </button>
-          </div>
+          <HomeMenu
+            at={menu}
+            go={setMenu}
+            waiting={openGames.length}
+            news={friends.news}
+            local={() => localSetup(size, anyMap)}
+            defi={() => prepare("defi")}
+            tir={() => prepare("tir")}
+            create={() => prepare("create")}
+            join={() => {
+              setCode("");
+              open("join");
+            }}
+            friends={() => open("friends")}
+            child={enterChild}
+            rules={() => open("rules")}
+          />
         </main>
       )}
       {!room && !dialog && !resume && !childish && friends.invite && (
@@ -1485,10 +1465,10 @@ export default function Club() {
           <UpdateButton />
         </div>
       )}
-      {!room && !dialog && !resume && !childish && !friends.invite && !update && openGames.length > 0 && (
+      {!room && !dialog && !resume && !childish && !menu && !friends.invite && !update && openGames.length > 0 && (
         <OpenGameCard games={openGames} busy={busy} join={joinOpen} all={() => open("join")} />
       )}
-      {!room && !dialog && !resume && !childish && !friends.invite && !update && !openGames.length && app.suggest && (
+      {!room && !dialog && !resume && !childish && !menu && !friends.invite && !update && !openGames.length && app.suggest && (
         <InstallCard install={install} close={app.later} />
       )}
       {room && !live && (
