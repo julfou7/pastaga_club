@@ -96,7 +96,11 @@
 .pace:empty {
   display: none;
 }
+/* Two equal halves: a longer name or a tag on one side never slides a score under the mène, which
+   covers the middle. */
 .score {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 54px;
   padding: 8px 18px 10px;
   border: var(--line);
@@ -133,6 +137,9 @@
 }
 .scoreteam.t1 {
   flex-direction: row-reverse;
+}
+.scoreteam > div > .bottag {
+  margin-left: 6px;
 }
 .scoreteam b,
 .scoreteam strong,
@@ -190,10 +197,10 @@
   color: var(--sun);
 }
 .score .t0 {
-  padding-right: 17px;
+  padding-right: 25px;
 }
 .score .t1 {
-  padding-left: 17px;
+  padding-left: 25px;
 }
 .turnbar {
   position: absolute;
