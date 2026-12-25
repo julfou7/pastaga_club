@@ -5,7 +5,7 @@ import {
   automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam,
   levels, levelOf, levelName, startAim, scoreShown, ranking
 } from "../lib/game.mjs";
-import { bounds, dist, gap, radius, simulate, sweetSpot, shotWindow, pointWindow, landing, sweepOf, tuning, isShot } from "../lib/physics.mjs";
+import { bounds, dist, gap, radius, simulate, sweetSpot, shotWindow, sideOf, pointWindow, landing, sweepOf, tuning, isShot } from "../lib/physics.mjs";
 
 function match(size = 2, goal) {
   const g = lobby(size, "port", goal);
@@ -747,4 +747,34 @@ test("Portée : trop forte, elle rebondit et file. Trop faible, elle reste court
   // It is lost bit by bit: no cliff at the edge of the green.
   const runs = [1, 1.5, 2, 2.5, 3, 3.5].map((off) => lob(off).ran);
   for (let i = 1; i < runs.length; i++) assert.ok(runs[i] >= runs[i - 1] - 0.01 && runs[i] - runs[i - 1] < 0.6);
+});
+
+test("Prendre une boule sur le côté resserre le vert de la ligne, et il reste honnête", () => {
+  for (const style of [2, 3]) for (const k of [0, 1, 2]) {
+    const lines = [0, 0.02, 0.04, 0.055].map((side) => shotWindow(k, 8, style, side).line[1]);
+    lines.slice(1).forEach((line, i) => assert.ok(line > 0 && line < lines[i], `${style} ${k} : ${lines}`));
+    assert.ok(lines[2] < 0.6 * lines[0]);
+    // Beside the boule, the green neither opens again nor vanishes.
+    const beside = shotWindow(k, 8, style, 0.15).line[1];
+    assert.ok(beside > 0 && beside < lines[2]);
+  }
+  // Inside the green, a shot 4 cm off drives the boule away on both sides.
+  const { line } = shotWindow(1, 8, 2, 0.04);
+  for (const x of [-0.04, 0.04]) for (const at of line) {
+    const { end } = simulate({
+      actor: 0, k: 1, id: 1, origin: { x: 0, z: 1.05 }, strict: true,
+      before: [{ id: 0, k: 1, player: 1, x, z: 8 }],
+      aim: { x: 0, z: 8, style: 2, line: at * 0.95, error: sweetSpot(1, 2, 8) },
+    });
+    const hit = end.find((p) => p.id === 0);
+    assert.ok(!hit || dist(hit, { x, z: 8 }) > 0.2);
+  }
+});
+
+test("La prise se mesure à travers la ligne de tir, sur la boule la plus proche du repère", () => {
+  const boules = [{ k: 3, x: 1, z: 8 }, { k: 1, x: 1.04, z: 8 }, { k: 0, x: 1.3, z: 8 }];
+  assert.equal(sideOf({ x: -1, z: 8 }, boules), null);
+  assert.ok(Math.abs(sideOf({ x: 1, z: 8 }, boules) - 0.04 * Math.cos(Math.atan2(1, 8))) < 1e-6);
+  // Too short or too long on the same line: still full.
+  assert.ok(sideOf({ x: 1.04 * 0.99, z: 8 * 0.99 }, boules) < 1e-9);
 });

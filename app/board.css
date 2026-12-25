@@ -601,6 +601,16 @@
   border: 2px solid #04102a;
   box-shadow: 0 1px #fff5;
 }
+/* In place of the gauge until the aim is locked, as high as it: nothing moves under the finger. */
+.board .unlocked {
+  height: 19px;
+  margin: 0;
+  color: var(--w);
+  font: 800 0.95rem/19px var(--font);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .perfect {
   position: absolute;
   top: 0;
@@ -1093,6 +1103,12 @@
   }
   .gauge {
     height: 13px;
+  }
+  .board .unlocked {
+    height: 13px;
+    font-size: 0.8rem;
+    line-height: 13px;
+    overflow: visible;
   }
   .aimer span {
     padding: 4px 9px;
