@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { bounds, landing, simulate } from "../lib/physics.mjs";
 import { durationFor } from "../lib/game.mjs";
 import { circleAt, home, room } from "../lib/circle.mjs";
+import { between } from "../lib/film.mjs";
 import { maps } from "../lib/maps.mjs";
 import { outer } from "../lib/rings.mjs";
 import {
@@ -32,6 +33,8 @@ import {
   watchEnd,
   lowView,
   sideView,
+  strays,
+  chaseView,
 } from "../lib/cameras.mjs";
 
 // Where a point falls on the screen, from -1 to 1 on both axes, or null behind the camera.
@@ -132,7 +135,7 @@ test("Une boule trop loin du cochonnet ou sortie du terrain n’éloigne pas le 
     jack = { x: 0, z: 8 },
     alone = planBox(jack, [], null, b);
   assert.deepEqual(planBox(jack, [{ x: 0, z: 3 }], null, b), alone);
-  assert.ok(planBox(jack, [], { x: 9, z: 30 }, b).far <= jack.z + planReach.most + 0.4);
+  assert.ok(planBox(jack, [], { x: 9, z: 30 }, b).far <= b.far + 0.4);
   assert.ok(planBox(jack, [], { x: 9, z: 30 }, b).right <= b.right + 0.4);
   assert.equal(planBox(jack, [], null, b, true).right, planReach.zoom);
 });
@@ -231,6 +234,39 @@ test("Au ras du sol et de côté, le cochonnet et la boule qui arrive restent à
               assert.ok(inside(seen(view, p, aspect)), JSON.stringify(["side", narrow, spot, push, p]));
           }
         }
+});
+
+test("Une boule qui finit loin du cochonnet ou de la cible reste à l’image, de sa chute à son arrêt", () => {
+  const origin = { x: 0, z: 1 },
+    b = bounds(origin),
+    soil = { seed: 7, side: 1 },
+    at = (list) => list.find((p) => p.id === 9);
+  let gone = 0;
+  for (const style of [0, 1, 2, 3])
+    for (const error of [-1, -0.5, 0, 0.5, 1])
+      for (const line of [-1, 0, 1])
+        for (const z of [6.5, 8, 10]) {
+          const jack = { id: 1, k: 3, player: 0, x: 0.1, z },
+            foe = { id: 2, k: 1, player: 1, x: -0.3, z: z + 0.4 },
+            shot = style >= 2,
+            aim = { ...(shot ? { x: foe.x, z: foe.z } : { x: 0.1, z: z - (style ? 0.9 : 4) }), style, error, line },
+            goal = shot ? aim : jack,
+            { frames, sounds, firstDrop, duration } = simulate({ before: [jack, foe], actor: 0, k: 1, aim, origin, id: 9, soil }, true);
+          if (sounds.some((s) => s.type === "hit")) continue;
+          const away = strays(at(frames.at(-1)), goal);
+          if (away) gone++;
+          for (const [narrow, aspect] of [[true, 0.46], [false, 1.78]]) {
+            let far = -Infinity;
+            for (let i = 0; i <= 40; i++) {
+              const t = firstDrop.t / duration,
+                p = at(between(frames, t + ((1 - t) * i) / 40));
+              far = Math.max(far, p.z);
+              const view = away ? chaseView(firstDrop, p, far, narrow) : shot ? shotView(aim, b, narrow) : closeView(jack, 1, narrow);
+              if (away || i === 40) assert.ok(inside(seen(view, p, aspect)), JSON.stringify([style, error, line, z, narrow, i, p, away]));
+            }
+          }
+        }
+  assert.ok(gone > 60, gone);
 });
 
 test("Le ralenti du carreau ne perd ni ne répète aucune image", () => {
