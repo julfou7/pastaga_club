@@ -435,6 +435,13 @@
   color: var(--sun);
   bottom: 9%;
 }
+.standin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px 10px;
+}
 .loader {
   bottom: 42%;
 }

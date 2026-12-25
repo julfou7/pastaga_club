@@ -62,6 +62,9 @@ import {
   rolesFor,
   automatic,
   automaticCircle,
+  autoplay,
+  chronoOf,
+  paces,
   throwBall,
   isLive,
   durationFor,
@@ -261,6 +264,34 @@ function GoalChoice({ goal, change }) {
     </div>
   );
 }
+// Time for each boule. On the same screen, the usual turn has no limit.
+const chronoText = (chrono = paces[0]) => `${chrono} s par boule`;
+function ChronoChoice({ chrono, change, local }) {
+  return (
+    <div className="match-goal">
+      <span>Par boule</span>
+      <div className="match-options" role="group" aria-label="Le temps par boule">
+        <button type="button" onClick={() => change()} aria-pressed={!chrono}>
+          {local ? "Sans limite" : `${paces[0]} secondes`}
+        </button>
+        <button type="button" onClick={() => change(paces[1])} aria-pressed={!!chrono}>
+          {paces[1]} secondes
+        </button>
+      </div>
+    </div>
+  );
+}
+// Settings that rarely change, behind one line that sums them up.
+const MoreSettings = ({ text, children }) => (
+  <details className="moresettings">
+    <summary>
+      <SlidersHorizontal />
+      <span>{text}</span>
+      <ChevronDown />
+    </summary>
+    <div>{children}</div>
+  </details>
+);
 function MatchOptions({ size, crew, map, onSize, openMaps, children }) {
   return (
     <div className="match-settings">
@@ -595,6 +626,7 @@ export default function Club() {
     [map, setMap] = useState("port"),
     [goal, setGoal] = useState(usualGoal),
     [level, setLevel] = useState(levelOf()),
+    [chrono, setChrono] = useState(),
     [user, setUser] = useState({ name: "", kit: 0 }),
     // Typed before the first game, by someone who has no name yet.
     [firstName, setFirstName] = useState(""),
@@ -716,6 +748,7 @@ export default function Club() {
     setMap(mapChoiceOf(prefs("map", "port")));
     setGoal(goalOf(prefs("goal", usualGoal)));
     setLevel(levelOf(prefs("level")));
+    setChrono(chronoOf(prefs("chrono")));
     setRing(prefs("rond", null));
     best.current = Number(prefs("tir", 0)) || 0;
     setRecord(best.current);
@@ -831,6 +864,11 @@ export default function Club() {
     save("level", id);
     if (local) commit({ ...room, game: { ...g, level: id } });
   }
+  function chooseChrono(n) {
+    setChrono(n);
+    save("chrono", n ?? null);
+    if (local) commit({ ...room, game: { ...g, chrono: n } });
+  }
   function chooseRing(id) {
     setRing(id);
     save("rond", id);
@@ -853,7 +891,7 @@ export default function Club() {
   }
   function localSetup(n) {
     setSize(n);
-    const fresh = lobby(n, map, goal, level);
+    const fresh = { ...lobby(n, map, goal, level), chrono };
     fresh.players = fresh.players.map((_, i) =>
       local && g?.players[i]
         ? // After a tête-à-tête, where nobody has a role, everyone gets theirs back.
@@ -969,6 +1007,7 @@ export default function Club() {
         size,
         map,
         goal,
+        chrono,
         // The captain can then pick the teams in the room.
         draw: true,
         token,
@@ -1091,6 +1130,14 @@ export default function Club() {
       lock.current = false;
       setBusy(false);
     }
+  }
+  // On the same screen, nobody has played in time: the computer throws this boule.
+  function expire() {
+    const prev = current.current;
+    if (!prev?.local || !isLive(prev.game) || prev.game.players[prev.game.turn].bot) return;
+    const game = structuredClone(prev.game);
+    autoplay(game);
+    commit({ ...prev, game, version: prev.version + 1, called: false });
   }
   const slots = g?.players.filter((p) => !p).length;
   // What a finished game brings to the player of this device. On the same screen, the first seat.
@@ -1401,6 +1448,7 @@ export default function Club() {
             {!local && (
               <div className="eyebrow">
                 Salon en ligne · {mapName(g.map)} · Premier à {goalOf(g.goal)}
+                {chronoOf(g.chrono) && ` · ${chronoText(g.chrono)}`}
               </div>
             )}
             <h2>{local ? "Préparer la partie" : formats[g.size].name + " entre amis"}</h2>
@@ -1455,21 +1503,19 @@ export default function Club() {
                 </p>
               )}
               {local ? (
-                <details className="moresettings">
-                  <summary>
-                    <SlidersHorizontal />
-                    <span>
-                      Premier à {goalOf(g.goal)}
-                      {levelName(g) && ` · Ordis ${levelName(g)}`} · {tips ? "Avec" : "Sans"} astuces
-                    </span>
-                    <ChevronDown />
-                  </summary>
-                  <div>
-                    <GoalChoice goal={goalOf(g.goal)} change={chooseGoal} />
-                    {levelName(g) && <LevelChoice level={levelOf(g.level)} change={chooseLevel} />}
-                    {tipCheck}
-                  </div>
-                </details>
+                <MoreSettings
+                  text={[
+                    `Premier à ${goalOf(g.goal)}`,
+                    chronoOf(g.chrono) && chronoText(g.chrono),
+                    levelName(g) && `Ordis ${levelName(g)}`,
+                    `${tips ? "Avec" : "Sans"} astuces`,
+                  ].filter(Boolean).join(" · ")}
+                >
+                  <GoalChoice goal={goalOf(g.goal)} change={chooseGoal} />
+                  <ChronoChoice chrono={chronoOf(g.chrono)} change={chooseChrono} local />
+                  {levelName(g) && <LevelChoice level={levelOf(g.level)} change={chooseLevel} />}
+                  {tipCheck}
+                </MoreSettings>
               ) : (
                 tipCheck
               )}
@@ -1525,6 +1571,7 @@ export default function Club() {
           reactions={reactions}
           react={react}
           say={say}
+          expire={expire}
           leave={exitRoom}
           stats={collection.stats}
           friends={friends}
@@ -1561,7 +1608,10 @@ export default function Club() {
                 onSize={setSize}
                 openMaps={() => visit("maps")}
               >
-                <GoalChoice goal={goal} change={chooseGoal} />
+                <MoreSettings text={`Premier à ${goal} · ${chronoText(chrono)}`}>
+                  <GoalChoice goal={goal} change={chooseGoal} />
+                  <ChronoChoice chrono={chrono} change={chooseChrono} />
+                </MoreSettings>
               </MatchOptions>
             ) : (
               <label className="label">
