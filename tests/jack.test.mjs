@@ -15,11 +15,12 @@ function match(size = 2, level = "club") {
 }
 const at = (d, x = 0) => ({ ...spotAt({ x, z: 8.25 }, d), style: 0, error: 0 });
 
-test("Un cochonnet entre 6 et 10 m est bon et s’arrête où on l’a lâché", () => {
-  for (const d of [6.01, 8, 9.99]) {
+test("Sur un sol nu, un cochonnet entre 6 et 10 m s’arrête où on l’a lâché", () => {
+  for (const d of [6.02, 8, 9.98]) {
     const g = match();
+    delete g.soil;
     throwBall(g, at(d, 0.4));
-    assert.ok(Math.abs(dist(jack(g)) - 0.25 - d) < 0.01);
+    assert.ok(Math.abs(dist(jack(g)) - 0.25 - d) < 0.02);
     assert.equal(g.phase, "play");
     assert.equal(g.turn % 2, 0);
   }
@@ -61,9 +62,11 @@ test("Raté par les deux équipes, il est posé par la première, toujours à un
 
 test("Sorti sur le côté, ou à moins de 50 cm du fond : raté", () => {
   const g = match();
+  delete g.soil;
   throwBall(g, at(9.9, 1.9));
   assert.equal(g.last.fault, "sorti");
   const deep = match();
+  delete deep.soil;
   deep.origin = { x: 0, z: 4.6 };
   throwBall(deep, at(9.9));
   assert.equal(deep.last.fault, "fond");

@@ -79,22 +79,21 @@ test("Le terrain qui penche s’inverse quand les équipes changent de côté", 
   assert.ok(up < 7.95 && down > 8.05);
 });
 
-test("Le cochonnet s’arrête où on l’envoie sur tous les sols, et roule comme une boule une fois touché", () => {
+test("Posé à la main, le cochonnet ne sent pas le sol. Lancé ou touché, il roule plus loin sur un sol rapide", () => {
   const aim = { x: 0.3, z: 8.4, style: 0, error: 0 },
     set = { speed: 1.5, lean: [0.04, 0.02], stones: 400 };
-  const spots = [match("port"), onMap(set, () => match("essai"))].map((g) => (throwBall(g, aim), jack(g)));
-  onMap(set, () => {
-    const g = match("essai");
-    throwBall(g, aim);
-    assert.deepEqual({ ...jack(g), id: 0 }, { ...spots[0], id: 0 });
-  });
+  const place = (g) => ((g.misses = 2), throwBall(g, aim), { ...jack(g), id: 0 });
+  onMap(set, () => assert.deepEqual(place(match("essai")), place(match("port"))));
+  const cast = (speed) =>
+    simulate({ k: 3, actor: 0, id: 9, rolls: true, before: [], origin, soil: soil({ speed }), aim: { ...aim, x: 0 } }).end[0].z;
+  assert.ok(cast(1.5) > cast(1) + 0.1);
   const hit = (speed) =>
     simulate({
       k: 1, actor: 0, id: 9, origin, soil: soil({ speed }),
       before: [{ id: 0, k: 3, player: 0, x: 0, z: 6 }],
-      aim: { x: 0, z: 6, style: 2, line: 0, error: 0 },
+      aim: { x: 0, z: 4.6, style: 0, line: 0, error: 0 },
     }).end.find((p) => p.k === 3);
-  const [a, b] = [0.5, 0.7].map(hit);
+  const [a, b] = [1, 1.5].map(hit);
   assert.ok(b.z > a.z + 0.1);
 });
 
