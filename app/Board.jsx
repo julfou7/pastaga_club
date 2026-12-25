@@ -82,7 +82,7 @@ import { draw, seenAt, slide } from "../lib/gauge.mjs";
 import { follow } from "../lib/drag.mjs";
 import { mapOf, maps } from "../lib/maps.mjs";
 import { cancelPendingLine, fx, prepare, quiet, scene, setPlace, speak } from "../lib/sound.mjs";
-import { stakes } from "../lib/stakes.mjs";
+import { decisive, stakes } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import { calls } from "../lib/calls.mjs";
@@ -642,6 +642,8 @@ export default function Board({
     fanny = useMemo(() => fannyOf(g), [g]),
     feting = stopped && !!fanny && feted !== g.id;
   // Between two mènes, until the jack is thrown, or once it is all over. Alone, one shot follows another.
+  // This boule can end the game: the place goes quiet, and the phone of its player beats.
+  const tense = active && decisive(g);
   const between = tir ? stopped && tir.marks.length === shots : stopped || (!defi && !jack(g));
   // The state already knows how the throw ends: the score waits for the boules.
   const score = scoreShown(g, anim);
@@ -848,8 +850,11 @@ export default function Board({
     return () => setPlace("port");
   }, [g.map]);
   useEffect(() => {
-    scene(charging || anim ? "throw" : between ? "pause" : "play");
-  }, [charging, anim, between]);
+    scene(charging || anim || tense ? "throw" : between ? "pause" : "play");
+  }, [charging, anim, between, tense]);
+  useEffect(() => {
+    if (loaded && tense && canPlay && !matchMedia("(prefers-reduced-motion: reduce)").matches) fx("pulse");
+  }, [loaded, tense, canPlay, g.seq]);
   useEffect(() => () => scene("play"), []);
   useEffect(() => {
     if (!stopped) return;

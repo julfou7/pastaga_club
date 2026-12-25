@@ -306,13 +306,26 @@ test("Quand on vise, on voit tout le rond et le cochonnet, au-dessus des boutons
   for (const [narrow, w, h] of [[false, 1887, 994], [false, 1280, 720], [false, 1000, 1000], [false, 844, 390], [true, 390, 844], [true, 360, 640], [true, 430, 932]])
     for (const x of [-3, -1.2, 0, 1.2, 3])
       for (const z of [6, 8, 10]) {
-        const cam = playView({ x, z }, narrow, h),
-          floor = h - (narrow ? 184 : h > 550 ? 175 : 100);
-        for (const p of [{ x, z }, { x: outer, z: 0 }, { x: -outer, z: 0 }, { x: 0, z: -outer }, { x: 0, z: outer }]) {
-          const at = seen(cam, p, w / h);
-          assert.ok(inside(at) && at.y < 0.6 && (0.5 - at.y / 2) * h < floor, JSON.stringify([w, h, x, z, p, at]));
+        const floor = h - (narrow ? 184 : h > 550 ? 175 : 100);
+        // Also while the camera draws in for a boule that can end the game.
+        for (const press of [0, 0.5, 1]) {
+          const cam = playView({ x, z }, narrow, h, 0, press);
+          for (const p of [{ x, z }, { x: outer, z: 0 }, { x: -outer, z: 0 }, { x: 0, z: -outer }, { x: 0, z: outer }]) {
+            const at = seen(cam, p, w / h);
+            assert.ok(inside(at) && at.y < 0.6 && (0.5 - at.y / 2) * h < floor, JSON.stringify([w, h, x, z, press, p, at]));
+          }
         }
       }
+});
+
+test("Sur la boule décisive, la vue se resserre sans déplacer le cochonnet à l’écran", () => {
+  for (const [narrow, w, h] of [[false, 1280, 720], [true, 390, 844]])
+    for (const z of [6, 8, 10]) {
+      const at = (press, x) => seen(playView({ x: 0, z }, narrow, h, 0, press), { x, z }, w / h);
+      assert.ok(Math.abs(at(1, 0).y - at(0, 0).y) < 0.01);
+      const grown = at(1, 0.5).x / at(0, 0.5).x;
+      assert.ok(grown > 1.1 && grown < 1.25, JSON.stringify([w, h, z, grown]));
+    }
 });
 
 test("Quand on joue, le décor garde le haut de l’écran, à toutes les distances", () => {
