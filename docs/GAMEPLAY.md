@@ -18,10 +18,10 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 | **5** | 3 contre 2 | 2 pour les trois, 3 pour les deux |
 
 - Une mène rapporte donc au plus 6 points à 3 comme à 5. Les [tours](#tours) ne changent pas : c'est l'équipe qui n'a pas le point qui joue, quel que soit le nombre de joueurs.
-- **Le terrain** se choisit avant la partie. **« Au hasard »** en tire un au lancement, parmi tous ceux du menu, avec les mêmes chances. Au Vieux-Port, le jour ou la nuit est tiré aussi, une chance sur deux. En ligne, c'est le serveur qui tire : tout le monde a le même. Pendant le chargement, les photos des lieux défilent comme une roulette et s'arrêtent sur le terrain tiré, avec son nom et son sol en quelques mots : 2,6 s de défilement, 0,9 s d'arrêt, puis au besoin l'attente du décor, 7 s en tout au plus. Un appareil qui réduit les animations montre tout de suite le résultat. La partie s'ouvre ensuite, et aucun ordi ne joue avant sur le même écran. En ligne, le temps du premier tour court déjà. La revanche garde le terrain, sans roulette. Au tir de précision et au défi du jour, le tirage se fait à l'ouverture de l'épreuve.
+- **Le terrain** se choisit avant la partie. **« Au hasard »** en tire un au lancement, parmi tous ceux du menu, avec les mêmes chances. Au Vieux-Port, le jour ou la nuit est tiré aussi, une chance sur deux. En ligne, c'est le serveur qui tire : tout le monde a le même. Pendant le chargement, les photos des lieux défilent comme une roulette et s'arrêtent sur le terrain tiré, avec son nom et son sol en quelques mots : 2,6 s de défilement, 0,9 s d'arrêt, puis au besoin l'attente du décor, 7 s en tout au plus. Un appareil qui réduit les animations montre tout de suite le résultat. La partie s'ouvre ensuite, et aucun ordi ne joue avant hors ligne. En ligne, le temps du premier tour court déjà. La revanche garde le terrain, sans roulette. Au tir de précision et au défi du jour, le tirage se fait à l'ouverture de l'épreuve.
 - **Le moment**, jour ou nuit, se choisit sous la liste des terrains. Seul le Vieux-Port se joue la nuit : ailleurs, le bouton « Nuit » est visible mais grisé (Julian, 24 décembre 2026). En ligne, le moment choisi à la création du salon vaut pour tous. L'appareil retient le dernier choix. Le moment ne change ni le sol ni les règles.
-- Le format et le score se choisissent avant la partie, sur le même écran ou à la création du salon. Ils tiennent jusqu'à la fin, revanche comprise. L'appareil retient le dernier score choisi ; sans choix, c'est 7. Une partie commencée avant ce choix continue en 13.
-- **Le chrono** est un choix d'avant la partie : **20 s par boule**, en ligne comme sur le même écran. Sans lui, un tour dure 60 s en ligne et n'a pas de limite sur le même écran. Il est coupé au départ, l'appareil retient le dernier choix, et la revanche le garde. Détails dans [Temps pour jouer](#temps-pour-jouer).
+- Le format et le score se choisissent en préparant la partie ou à la création du salon. Ils tiennent jusqu'à la fin, revanche comprise. L'appareil retient le dernier score choisi ; sans choix, c'est 7. Une partie commencée avant ce choix continue en 13.
+- **Le chrono** est un choix d'avant la partie : **20 s par boule**, en ligne comme hors ligne. Sans lui, un tour dure 60 s en ligne et n'a pas de limite hors ligne. Il est coupé au départ, l'appareil retient le dernier choix, et la revanche le garde. Détails dans [Temps pour jouer](#temps-pour-jouer).
 - **L'écran de préparation** tient sans défiler sur un téléphone courant : le terrain en une seule carte (la toucher ouvre la liste), le format, les équipes, puis « Lancer la partie ». Le score, le chrono, le niveau des ordis et les astuces sont repliés derrière une ligne qui les résume, par exemple « Premier à 7 · Avec astuces ». À la création d'un salon : le terrain, le format, le profil, et une ligne repliée pour le score et le chrono, par exemple « Premier à 7 · 60 s par boule ». Le rôle se choisit ensuite dans le salon, en touchant son nom ; au départ, c'est le dernier joué.
 - Une équipe qui perd sans marquer est **Fanny**, en 13 comme en 7. Elle a droit à [sa scène](#la-fanny). Le commentateur ne le dit qu'en 13, car ses enregistrements disent « treize à zéro ».
 
@@ -46,7 +46,7 @@ Longueur moyenne d'une partie entre ordis Club au Vieux-Port, cochonnets compris
 
 ## Tête-à-tête
 
-Les règles et les réglages ci-dessous sont les mêmes pour les deux joueurs, sur le même écran comme en ligne.
+Les règles et les réglages ci-dessous sont les mêmes pour les deux joueurs, hors ligne comme en ligne.
 
 - **Boules** : 3 chacun, celles du profil Milieu (710 g, 74 mm). Une mène rapporte donc 3 points au plus.
 - **Gestes** : chacun a les cinq [lancers](#lancer), Rouler, Pointer, Portée, Au fer et Raspaille. Avant chaque boule, il choisit seul entre « on pointe » et « on tire », et peut changer d'avis jusqu'à son lancer. Il faut une boule adverse en jeu pour tirer.
@@ -117,7 +117,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 
 - Sept ronds OBTUS (`lib/rings.mjs`), d'après les modèles du commerce : **pliants** à huit segments (tricolore, noir et jaune, rouge) et **rigides** (corail, jaune, rouge, vert). Tous font 50 cm à l'intérieur et 56,6 cm à l'extérieur : **le choix ne change rien aux lancers**. Tout le monde commence avec le corail ; les autres se débloquent avec les [niveaux](#niveaux-et-collection-de-boules).
 - Le rond se choisit dans [« Mon profil »](#mon-profil), ou avant une partie dans « Ma boule et mon rond ». Les ronds à débloquer y sont montrés avec leur niveau. L'appareil retient le dernier choisi. Sans choix, ou si le rond choisi n'est pas encore débloqué, on joue avec le corail, sur tous les terrains. Une partie où personne n'a de rond prend aussi le corail.
-- **Sur le même écran**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision et au défi du jour.
+- **Hors ligne**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision et au défi du jour.
 - **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet en premier, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
 - Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
 - **À chaque mène, celui qui lance le cochonnet arrive droit à la vue de lancer** : aucun autre plan ne passe avant. À la première mène de la partie seulement, un plan large du lieu s'affiche 1,5 s. Viser ou lancer le termine tout de suite. Le rond n'a plus son propre plan, sauf au tir de précision : 1,3 s avant le premier tir. Celui qui attend a déjà [ses propres vues](#quand-un-autre-joue).
@@ -172,8 +172,8 @@ C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lanc
 | --- | --- | --- |
 | **En ligne** | 60 s | 60 s chacun |
 | **En ligne, avec le chrono** | **20 s** | 60 s chacun |
-| **Même écran** | Sans limite | Sans limite |
-| **Même écran, avec le chrono** | **20 s** | Sans limite |
+| **Hors ligne** | Sans limite | Sans limite |
+| **Hors ligne, avec le chrono** | **20 s** | Sans limite |
 
 - Le temps part quand les boules du lancer précédent sont arrêtées. Comme il ne presse ni le rond ni le cochonnet, la roulette des terrains ne prend rien sur les 20 s.
 - **À zéro, l'ordi lance à la place du joueur**, même si une jauge est en cours. Sa boule est **moyenne, ni excellente ni ratée exprès** (Julian, 25 décembre 2026) : niveau Club, mais avec un écart toujours pris entre 35 et 65 % du maximum de ce niveau, et sans se tromper de geste. Il respecte « on tire » si la boule adverse est assez près pour que ça vaille le coup, sinon il pointe. Au Vieux-Port, elle finit le plus souvent vers 30 cm du but (la moitié à moins de 29 cm, neuf sur dix à moins de 66 cm), et un tir touche une fois sur deux, sans carreau sur 364 essais.
@@ -181,7 +181,7 @@ C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lanc
 - **Avertissement sonore** : à **5 s** de la fin, trois notes aiguës rapides, puis un petit coup sec à chaque seconde. Seul celui qui joue les entend, chaque fois que son temps est limité, sauf si le son est coupé.
 - Le temps restant est à côté du nom sur téléphone, dans le bandeau du tour sur ordinateur. Il passe au rouge à 10 s, ou à 5 s avec le chrono.
 - Changer entre « on pointe » et « on tire » ne rend du temps que si un autre joueur prend la main, une fois par boule : au moins 30 s, ou 10 s avec le chrono.
-- **Sur le même écran**, le menu, les fenêtres ouvertes par-dessus la partie et un téléphone mis en veille arrêtent le temps. Les mesures, les stats et l'ordre de jeu ne l'arrêtent pas.
+- **Hors ligne**, le menu, les fenêtres ouvertes par-dessus la partie et un téléphone mis en veille arrêtent le temps. Les mesures, les stats et l'ordre de jeu ne l'arrêtent pas.
 - Cette boule ne compte ni dans les stats ni dans l'expérience du joueur.
 - Le tir de précision et le défi du jour n'ont pas de chrono.
 
@@ -516,7 +516,7 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
 - **Viser** : toucher un point du terrain, glisser, ou utiliser les flèches (Maj pour aller plus finement). **Le premier geste** pose le repère sous le doigt, qui l'emmène où il veut. **Les suivants** le déplacent depuis n'importe où sur l'écran : un geste vif l'emmène aussi loin que le doigt (dès 0,2 point par milliseconde), un geste lent trois fois moins (35 % sous 0,03), pour ajuster au centimètre. Même réglage au doigt et à la souris (`lib/drag.mjs`). Le vert s'affiche quand le doigt se lève, ou quand la jauge part. Il ne se cale jamais tout seul sur une boule : la prendre plein fer, c'est au joueur de le faire. Les touches 1 à 5 choisissent le lancer, dans l'ordre des boutons (Rouler, Pointer, Portée, Au fer, Raspaille), la barre d'espace lance, Z rapproche la vue. On ne peut plus changer la visée ni le lancer quand la jauge tourne.
 - **Ce qu'on vise** : au point, l'endroit où la boule **tombe**, jamais celui où elle s'arrête ([la donnée](#la-donnée-et-la-roulade)). C'est la règle pour tous les coups au point (Julian, 25 décembre 2026). Au tir, la boule à toucher.
 - **Rien n'est visé au départ** (Julian, 24 décembre 2026) : ni repère, ni vert, au point comme au tir, en partie, au tir de précision et dans le défi du jour. Placer le repère fait partie du geste. Tant qu'il n'est pas posé, on ne peut pas lancer. Au clavier, les flèches partent d'un point à 3 m devant le rond, le même pour tous, loin de tout but.
-- **Le repère reste où le joueur l'a mis** quand il change de lancer, entre Pointer, Portée, Rouler, Au fer et Raspaille, même si le changement passe la main à un coéquipier sur le même écran. Il ne disparaît qu'une fois la boule jouée.
+- **Le repère reste où le joueur l'a mis** quand il change de lancer, entre Pointer, Portée, Rouler, Au fer et Raspaille. Il ne disparaît qu'une fois la boule jouée.
 - **Le geste compte là où l'aiguille se voyait** à l'écran au moment où le doigt ou la touche a bougé, pas au moment où l'appareil le traite. L'aiguille est déplacée par le navigateur lui-même : elle glisse sans à-coups même quand la page est occupée, et le geste compte alors à une image près (1/60 s au plus) (`lib/gauge.mjs`).
 - **L'aiguille passe avant le décor.** Sur un appareil trop lent, le décor et le public se figent pendant les deux jauges, puis reprennent là où ils en étaient. Le terrain se dessine aussi avec moins de points jusqu'à la fin de la partie. Un appareil est trop lent quand les images de plus de 20 ms prennent plus de la moitié du temps, pendant 1 s hors jauge ou 0,25 s pendant une jauge (`lib/pace.mjs`). Les autres ne changent rien à l'image. Avec l'[image télé](#image-télé), le décor se fige aussi pendant les jauges, même sur un appareil rapide. La vitesse de l'aiguille et le vert sont les mêmes partout.
 - **Après le lancer, les deux jauges restent à l'écran** jusqu'à l'arrêt de la boule, avec l'aiguille là où le joueur l'a arrêtée, le vert, et « Dans le vert », « À gauche », « À droite », « Trop faible » ou « Trop fort ». Seul le joueur qui a lancé les voit en ligne. Elles prennent la place des commandes, ne retardent pas le tour suivant et n'existent ni pour le cochonnet ni pour les ordis.
@@ -897,7 +897,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 
 - Un ordi suit les mêmes règles et la même physique qu'un joueur, avec une erreur aléatoire de visée et sur chaque jauge.
 - **Trois niveaux** : **Apéro** pour débuter, **Club** par défaut, **National** pour les bons joueurs. Tous les ordis d'une partie ont le même. Le niveau change leur précision et la qualité de leurs choix, jamais les règles, la physique ni leurs boules.
-- Le niveau se choisit avant la partie : dans les réglages repliés sous les équipes, sur le même écran, dès qu'une place est confiée à l'ordi, ou par le capitaine en ligne quand il complète les places libres. Il tient jusqu'à la fin, revanche comprise. L'appareil retient le dernier choisi. Le menu de la partie le rappelle.
+- Le niveau se choisit avant la partie : hors ligne, dans les réglages repliés sous les équipes, ou en ligne par le capitaine quand il complète les places libres. Il tient jusqu'à la fin, revanche comprise. L'appareil retient le dernier choisi. Le menu de la partie le rappelle.
 - **L'ordi qui remplace une personne** (absente, partie ou hors temps) joue toujours au niveau Club, quel que soit le niveau choisi. Pour une personne absente ou hors temps, c'est une boule [moyenne](#temps-pour-jouer), sans coup d'éclat. Une partie commencée avant ce choix continue au niveau Club.
 - Il envisage le tir si la meilleure boule est adverse et assez près du cochonnet. L'équipe annonce alors « on tire » selon le tableau, jamais si c'est au Pointeur de tirer. Si une personne a choisi pour lui, l'ordi suit ce choix. Sinon il pointe : en portée si une boule gêne le passage entre la donnée et le but, ou s'il y voit trop de cailloux (9, 5 ou 4 selon son niveau), en « Pointer » sinon. Sur un sol lisse (ondulations de 3 % au plus, sans pente ni zones : parc du Candou et La Ciotat), si aucune boule ne gêne entre la chute et le but et qu'il y a un caillou au plus sur le passage, un ordi Apéro ou Club choisit parfois [Rouler](#rouler) au lieu de « Pointer », jamais un National : ce n'est pas un coup de champion. Il choisit sa donnée pour finir près du but sur un sol plat, à l'écart du tableau près, et ne tient pas compte des ondulations. Il corrige une part de la vitesse et de la pente du terrain, selon son niveau, et tire d'autant moins à la raspaille qu'il y a de cailloux. S'il tire et que rien ne gêne le passage, il choisit rarement la raspaille, jamais au niveau National, sinon il tire au fer. Son écart sur la jauge est alors plus petit, dans le rapport des vitesses d'aiguille (0,9 / 1,3). En portée, son écart est plus grand, pour la même raison (1,25 / 0,9). Il pose sa visée d'un coup, avec l'écart du tableau. Il se trompe parfois de geste.
 
@@ -928,9 +928,9 @@ Leur niveau n'a pas bougé de façon mesurable. Écart médian au but quand l'or
 - Quand des ordis complètent les équipes, ils prennent les [rôles](#rôles) encore libres.
 - L'ordi vise une distance de cochonnet au hasard entre 6,7 et 9,3 m, et se trompe de 1,2 m au plus (Apéro), 0,7 m (Club) ou 0,35 m (National). Il ne tient pas compte du sol, qui déplace encore le cochonnet. Il rate donc environ 8, 3 et 1 % de ses jets, et 13, 9 et 8 % au terrain vague, et le cochonnet change d'équipe comme pour une personne. Quand il le pose à la main, c'est au hasard entre 6,25 et 9,75 m.
 
-## Sur le même écran et en ligne
+## Hors ligne et en ligne
 
-- **Sur le même écran** : pas de limite de temps, sauf avec le [chrono](#temps-pour-jouer). Chaque place est jouée par une personne ou un ordi, avec au moins une personne. La croix d'un joueur retire sa place, pour jouer [sans ordis](#partie) à 3 ou à 5 ; « Ajouter un joueur » la rend. La première place, celle de l'appareil, reste, et chaque équipe garde au moins un joueur. Avec deux joueurs d'écart, la partie ne se lance pas.
+- **Hors ligne** : pas de limite de temps, sauf avec le [chrono](#temps-pour-jouer). **Une seule personne joue, à la première place, chez Les Cigales, et des ordis tiennent toutes les autres**, dans son équipe comme en face (Julian, 25 décembre 2026 : « Je ne peux jamais jouer dans les 2 équipes »). Rien à cocher : on ne confie pas sa place à l'ordi, et on ne joue pas à plusieurs personnes sur le même appareil. Toucher sa place ouvre le vestiaire, avec son rôle, ses boules et son rond ; en tête-à-tête, où personne n'a de rôle, directement « Ma boule et mon rond ». Les places des ordis ne s'ouvrent pas. La croix d'un ordi retire sa place, pour jouer [à 3 ou à 5](#partie) ; « Ajouter un ordi » la rend. Chaque équipe garde au moins un joueur. Changer de format remet des ordis partout. Avec deux joueurs d'écart, la partie ne se lance pas.
 - **Mène suivante** : elle attend qu'on touche le bouton. En ligne, n'importe quel joueur du salon peut le faire. La suite d'une partie finie est décrite dans [Fin de partie et revanche](#fin-de-partie-et-revanche).
 - **Les équipes en ligne sont tirées au sort**, sauf en tête-à-tête. Le tirage se refait à chaque arrivée et à chaque départ avant la partie, avec un joueur d'écart au plus, et tout le monde voit le même dans le salon. Les équipes affichées au lancement sont celles de la partie, revanche comprise. Le capitaine peut refaire le tirage. Pendant ce temps, personne ne change de place.
 - **« À la main »**, dans le salon, arrête le tirage. Le capitaine touche un joueur, puis la place où le mettre : libre, il s'y installe ; prise, les deux échangent. Chacun peut aussi passer lui-même à une place libre, et un nouveau joueur prend la première. Le capitaine seul choisit entre « Équipes au hasard » et « À la main ». Un salon ouvert avant ce choix reste à la main.
@@ -950,7 +950,7 @@ Leur niveau n'a pas bougé de façon mesurable. Écart médian au but quand l'or
 
 ### Fin de partie et revanche
 
-- **Sur le même écran, ou seul en ligne avec des ordis** : le résultat propose « La revanche », qui part aussitôt, et « Quitter la partie ».
+- **Hors ligne, ou seul en ligne avec des ordis** : le résultat propose « La revanche », qui part aussitôt, et « Quitter la partie ».
 - **En ligne, dès qu'il y a au moins deux personnes, chacun répond** : « On rejoue ! » ou « Non merci ». Le capitaine n'a pas de rôle particulier.
 - **Tout le monde voit les réponses en direct**, à côté de chaque prénom : « Réfléchit… », « Oui », « Non » ou « Déco ». Les ordis ne sont pas dans la liste. Au-dessus, une phrase dit où on en est : « Ludo veut rejouer ! », « On attend Ludo », « Ludo a dit non ». Un oui d'un autre joueur s'entend aussi.
 - **La revanche part toute seule** dès que toutes les personnes présentes ont dit oui, à deux au moins. Mêmes équipes, mêmes rôles, même terrain, même score à atteindre.
@@ -988,7 +988,7 @@ En ligne, pendant la partie, un joueur écrit un message ou envoie une réaction
 - **Entendre** : deux petits coups de bois rapides quand un autre joueur parle, **au plus un son toutes les 1,5 s**. Rien pour soi-même, ni pendant qu'on dose son lancer. Le son suit le réglage du son du jeu et celui du chat.
 - **Couper** : le menu de la partie permet de couper le chat, messages et réactions ensemble. On ne voit et n'entend plus ceux des autres, et le panneau ou le champ disparaît. L'appareil retient ce choix. Les autres joueurs ne sont pas prévenus.
 - **Rien n'est enregistré** : le serveur transmet sans garder. Chaque appareil montre les 30 dernières lignes de la partie, jusqu'à ce qu'on la quitte ou qu'on recharge le jeu. Un joueur déconnecté ne verra pas ce qui s'est dit sans lui. Sans connexion directe au salon, on ne peut rien envoyer.
-- Les ordis ne parlent pas. Il n'y a pas de chat dans le salon avant la partie, sur le même écran, au tir de précision ni dans le défi du jour.
+- Les ordis ne parlent pas. Il n'y a pas de chat dans le salon avant la partie, hors ligne, au tir de précision ni dans le défi du jour.
 
 ### Amis et invitations
 
@@ -1036,13 +1036,13 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 - Aucun mode n'est un raccourci : une partie courte rapporte environ la moitié d'une normale, et une série de tir de précision surtout selon ses points.
 - **Il faut finir la partie.** Une partie quittée ne rapporte pas d'expérience. Chaque partie compte une seule fois, même après avoir rechargé la page ; la revanche en est une autre.
 - Seules comptent les boules que la personne a jouées elle-même, jamais celles de l'ordi qui l'a remplacée. Une partie contre des ordis rapporte autant.
-- **Sur le même écran**, l'expérience va au joueur de la première place, celui de l'appareil. Si c'est un ordi, personne n'en gagne.
+- **Hors ligne**, l'expérience va au joueur de l'appareil.
 - La fin de partie montre l'expérience gagnée, le nouveau niveau, les boules et le rond débloqués.
 - **« Mes boules »** s'ouvre depuis [« Mon profil »](#mon-profil). On y voit son niveau et toutes les séries, à faire tourner du doigt, même celles qui restent à débloquer. Sans choix du joueur, le jeu prend la plus belle série débloquée. « Mon profil » permet aussi de changer d'un geste entre les séries débloquées.
 - Les trois séries OBTUS les plus rares sont **gravées au pseudo** du joueur.
 - **Le numéro du niveau accompagne toujours son nom** à côté d'un joueur, « Niv. 1 · Fanny », dans le salon et dans l'ordre de jeu : le nom seul ressemble à un pseudo (Julian, 25 décembre 2026).
 - **En ligne**, les autres voient les boules et le niveau de chacun, et le rond de celui qui lance le cochonnet. Un rond ou des boules au-dessus du niveau annoncé sont ignorés. Ils sont fixés au départ de la partie, revanche comprise. L'ordi qui remplace un joueur garde ses boules.
-- Les autres personnes du même écran peuvent prendre les séries débloquées sur l'appareil, au vestiaire. Les ordis ont le coffre de tonton (Apéro), les Match Hic (Club) ou les Match++ (National).
+- Les ordis ont le coffre de tonton (Apéro), les Match Hic (Club) ou les Match++ (National).
 - L'**anneau au sol** est à la couleur de l'équipe pour toutes les séries : c'est lui qui dit à qui est la boule. Les boules de plage, colorées elles-mêmes, ne l'ont que lorsqu'elles marqueraient.
 - L'expérience reste sur l'appareil, et suit le joueur s'il a connecté son compte Google. Entre deux appareils, la plus haute gagne. Le choix des boules reste sur l'appareil. Rien n'est vérifié par le serveur : c'est accepté entre amis, pas pour un classement.
 
@@ -1050,7 +1050,7 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 
 Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'ouvre par la carte en haut à gauche de l'accueil (pseudo et niveau), ou par les récompenses à la fin d'une partie. Il ne s'ouvre pas en préparant une partie.
 
-**Avant une partie, seulement la boule et le rond** (Julian, 25 décembre 2026 : « Pas tout mélanger »). La ligne à son nom, quand on crée ou rejoint un salon et au vestiaire, ouvre « Ma boule et mon rond » : toutes les séries et tous les ronds, ceux à débloquer en pâle avec leur niveau. En tête-à-tête dans un salon, toucher sa propre place ouvre le même écran. Le choix est gardé sur l'appareil, comme depuis le profil. Ni pseudo, ni stats, ni compte ici. Fermer ramène à l'écran d'où l'on vient.
+**Avant une partie, seulement la boule et le rond** (Julian, 25 décembre 2026 : « Pas tout mélanger »). La ligne à son nom, quand on crée ou rejoint un salon et au vestiaire, ouvre « Ma boule et mon rond » : toutes les séries et tous les ronds, ceux à débloquer en pâle avec leur niveau. En tête-à-tête, dans un salon comme hors ligne, toucher sa propre place ouvre la même fenêtre. Le choix est gardé sur l'appareil, comme depuis le profil. Ni pseudo, ni stats, ni compte ici. Fermer ramène à l'écran d'où l'on vient.
 
 - **On y trouve** : pseudo, niveau et expérience, stats, boules, rond de lancer, et compte Google (connexion, déconnexion, suppression).
 - **Avant une partie, il ne reste que ce qui change** : terrain, format, score et rôle. Un joueur qui n'a pas encore de nom peut le taper à la création du salon ou en le rejoignant.
@@ -1059,19 +1059,19 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 | Stat | Ce qu'elle compte |
 | --- | --- |
-| **Victoires, défaites, part de parties gagnées** | Les parties finies, en 13 comme en 7, sur le même écran comme en ligne, contre des ordis compris |
+| **Victoires, défaites, part de parties gagnées** | Les parties finies, en 13 comme en 7, hors ligne comme en ligne, contre des ordis compris |
 | **Tirs réussis** | Part des tirs, au fer et à la raspaille, qui chassent au moins une boule adverse : déplacée de plus de 20 cm, ou sortie |
 | **Écart au but** | Distance moyenne, bord à bord, entre le cochonnet et la boule pointée ou portée, quand elle s'arrête. Une boule sortie n'entre pas dans la moyenne |
 | **Carreaux, biberons** | Les [beaux coups](#beaux-coups) de ce nom |
 | **Fannys** | Données et reçues |
 | **V et D** | Les 10 dernières parties, la plus récente à droite |
 
-- **Quitter une partie où un point est marqué compte comme une défaite** (Julian, 25 décembre 2026), même en menant, en ligne comme sur le même écran. Les boules jouées entrent dans les stats, sans Fanny reçue. Le jeu prévient avant de quitter.
+- **Quitter une partie où un point est marqué compte comme une défaite** (Julian, 25 décembre 2026), même en menant, en ligne comme hors ligne. Les boules jouées entrent dans les stats, sans Fanny reçue. Le jeu prévient avant de quitter.
   - **À 0-0, rien ne compte** : ni partie, ni défaite, ni boules.
   - **Une coupure n'est pas un abandon** : réseau perdu, téléphone en veille ou onglet fermé ne comptent rien, et la place attend le joueur. Seul le bouton pour quitter compte, y compris pour rejoindre un ami.
   - **Rien non plus si l'adversaire est parti avant** : quand toutes les personnes d'en face ont quitté ou sont déconnectées, on peut partir sans défaite.
   - Un joueur qui n'a lancé aucune boule n'a rien à compter. Les parties quittées avant cette règle ne sont pas recalculées.
-- Pour le reste, les stats suivent les règles de l'[expérience](#niveaux-et-collection-de-boules) : partie finie, comptée une fois, seulement les boules jouées par la personne, et la première place sur le même écran. Le tir de précision et le défi du jour n'y entrent pas.
+- Pour le reste, les stats suivent les règles de l'[expérience](#niveaux-et-collection-de-boules) : partie finie, comptée une fois, seulement les boules jouées par la personne. Le tir de précision et le défi du jour n'y entrent pas.
 - **Elles commencent à la première partie finie avec cette version** et la date est affichée. Les parties d'avant n'étaient pas enregistrées. Une partie commencée avant et finie après ne compte ses tirs et ses écarts qu'à partir de la mise à jour.
 - Elles restent sur l'appareil, et suivent le joueur s'il a connecté son compte Google. Deux appareils ne s'additionnent pas : ceux qui ont joué chacun de leur côté gardent les stats comptant le plus de boules. Rien n'est vérifié par le serveur.
 
@@ -1081,28 +1081,28 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 - **Où toucher** :
   - dans un salon, la place d'un autre joueur. Sa propre place sert toujours à choisir son rôle, ou sa boule et son rond en tête-à-tête. Quand le capitaine fait les équipes « À la main », toucher un joueur le choisit pour le déplacer, et un lien « Voir le profil de… » apparaît sous les équipes ;
-  - en partie, son nom dans la liste des joueurs en ligne, dans l'ordre de jeu, ou sous le tableau de « Stats », qui montre tout le monde, sur le même écran aussi. À la fin d'une partie en ligne, son nom dans les réponses pour la revanche. Sur téléphone en tête-à-tête, son nom dans le score. Dans le score et la liste, le nom ne répond pas pendant une jauge ni pendant un lancer ;
+  - en partie, son nom dans la liste des joueurs en ligne, dans l'ordre de jeu, ou sous le tableau de « Stats », qui montre tout le monde, hors ligne aussi. À la fin d'une partie en ligne, son nom dans les réponses pour la revanche. Sur téléphone en tête-à-tête, son nom dans le score. Dans le score et la liste, le nom ne répond pas pendant une jauge ni pendant un lancer ;
   - dans « Mes amis », le nom d'un ami.
 - **Une personne** : niveau, connexion en ligne, boules, rôle, rond, ses chiffres dans la partie en cours, puis les mêmes [stats](#mon-profil) que dans « Mon profil ». Elles arrivent avec elle dans le salon, avec ou sans compte Google, et comptent aussi les parties finies dans ce salon.
 - **Un ordi** : « C'est un ordi », son [niveau](#ordis), ses boules, son rôle et ses chiffres dans la partie. L'ordi qui remplace un joueur parti le dit, et joue au niveau Club.
-- **Sur le même écran**, seul le joueur de l'appareil a un niveau et des stats. Les autres n'ont que leurs boules et leurs chiffres de la partie.
+- **Hors ligne**, seul le joueur a un niveau et des stats. Les ordis n'ont que leurs boules et leurs chiffres de la partie.
 - **Un ami hors d'un salon** : niveau et stats s'il a connecté son compte Google. Sinon ils sont restés sur son appareil, et le jeu le dit.
-- Pendant une partie en ligne, le temps du tour continue. Sur le même écran, les ordis attendent la fermeture du profil.
+- Pendant une partie en ligne, le temps du tour continue. Hors ligne, les ordis attendent la fermeture du profil.
 - Un joueur dont le jeu date d'avant ces profils n'envoie pas ses stats : le profil l'indique. Rien n'est vérifié par le serveur, comme pour le niveau.
 
 ### Bilan à côté du nom
 
 - **Victoires et défaites de chaque personne**, victoires en vert puis défaites en rouge, par exemple « Ludo 12 - 8 » (Julian, 25 décembre 2026) : à sa place dans un salon, dans la liste des joueurs en ligne, dans « Stats » et dans « Mes amis ». C'est son bilan contre tout le monde, ordis compris.
-- Rien pour un ordi, ni pour une personne sans stats connues : autre joueur du même écran, ami sans compte Google, jeu ouvert avant les profils. Il ne s'affiche pas dans le score, pour garder le haut de l'écran léger.
+- Rien pour un ordi, ni pour une personne sans stats connues : ami sans compte Google, jeu ouvert avant les profils. Il ne s'affiche pas dans le score, pour garder le haut de l'écran léger.
 
 ### Reconnaître un ordi
 
 - Les ordis portent des prénoms : Marius, Fanny, Jo le Bar, Zézette, Tonton Jo et Nine. Une personne peut choisir le même.
-- **Une étiquette crème avec un robot suit donc leur prénom** : dans le salon, le score, la liste des joueurs, le bandeau du tour, l'ordre de jeu, les mesures et la fin de mène. Elle dit « Ordi », ou montre le robot seul là où la place manque. Sur le même écran comme en ligne, sur téléphone comme sur ordinateur.
+- **Une étiquette crème avec un robot suit donc leur prénom** : dans le salon, le score, la liste des joueurs, le bandeau du tour, l'ordre de jeu, les mesures et la fin de mène. Elle dit « Ordi », ou montre le robot seul là où la place manque. Hors ligne comme en ligne, sur téléphone comme sur ordinateur.
 
 ## La Fanny
 
-Une partie perdue sans un seul point, en 7 comme en 13, se termine par une courte scène dessinée, avant le résultat. **Aucun effet sur le jeu.** Elle se joue sur tous les terrains, sur le même écran comme en ligne, dans tous les formats, ordis compris. Le tir de précision et le défi du jour n'en ont pas. Code : `lib/fanny.mjs`, `app/Fanny.jsx`.
+Une partie perdue sans un seul point, en 7 comme en 13, se termine par une courte scène dessinée, avant le résultat. **Aucun effet sur le jeu.** Elle se joue sur tous les terrains, hors ligne comme en ligne, dans tous les formats, ordis compris. Le tir de précision et le défi du jour n'en ont pas. Code : `lib/fanny.mjs`, `app/Fanny.jsx`.
 
 - **La scène** : les volets de « Chez Fanny » s'ouvrent sur une ânesse de Provence, vue de dos. Les perdants sont des boules au foulard de leur équipe. Chacun saute lui donner un baiser, qui laisse une trace de rouge à lèvres, et la queue de l'ânesse renvoie le dernier. Les gagnants rient à côté, un verre à la main.
 - **Les phrases** se lisent, elles ne s'entendent pas. En équipe, chaque perdant est appelé par son prénom. En tête-à-tête, le jeu dit « tu » au perdant sur son appareil.
@@ -1114,7 +1114,7 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
 
 ## Partager le résumé d'une partie
 
-À la fin d'une partie, sur le même écran comme en ligne, **« Partager le résumé »** ouvre une image à envoyer aux copains. **Aucun effet sur le jeu.**
+À la fin d'une partie, hors ligne comme en ligne, **« Partager le résumé »** ouvre une image à envoyer aux copains. **Aucun effet sur le jeu.**
 
 - **Sur l'image** : le terrain, le format, le score visé, la date, les vainqueurs, le score, les joueurs, le plus beau coup, la pire boule, une phrase de Dédé la Mesure et l'adresse du jeu. Une Fanny a son étiquette, en 13 comme en 7, et [sa scène](#la-fanny) remplace le plus beau coup et la pire boule.
 - **Le plus beau coup**, du plus fort au moins fort : carreau, carambolage, biberon, palet, puis la boule pointée la plus près du cochonnet quand elle s'arrête. **La pire boule** : on a tué le chien, nari, boule nulle, trou, casquette, puis la boule pointée la plus loin, à plus de 50 cm. Ce sont les [beaux coups](#beaux-coups) du jeu. À égalité, la plus près (ou la plus loin) l'emporte, sinon la dernière. Sans coup à citer, la case disparaît.
@@ -1127,7 +1127,7 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
 ## Reconnaître son équipe
 
 - Les Cigales sont en **bleu**, Les Fadas en **orange**. Le score, le bandeau du tour, le bouton de lancer et l'anneau des boules au sol prennent la couleur de l'équipe. Le jaune, le crème et le blanc n'appartiennent à personne.
-- L'étiquette « Ton équipe » marque dans le score l'équipe du joueur. En ligne, c'est celle de sa place. Sur le même écran, c'est la seule équipe où joue une personne.
+- L'étiquette « Ton équipe » marque dans le score l'équipe du joueur. En ligne, c'est celle de sa place. Hors ligne, c'est toujours Les Cigales.
 - **En tête-à-tête, pas de nom d'équipe** : les prénoms le remplacent partout (score, bandeaux, annonces, astuces, résultat) et l'étiquette disparaît. Si les deux joueurs ont le même prénom, une étiquette « Toi » reste. Dans le salon, les places s'appellent « En bleu » et « En orange ». Le tir de précision et le défi du jour gardent leur propre affichage.
 - **Sur téléphone, tout est dans le tableau de score**, en haut à gauche, sur tous les terrains. Il n'y a ni bandeau du tour ni bandeau de qui a le point.
   - **Le tour** : une flèche jaune marque le côté qui joue, l'autre est assombri. En ligne, les secondes restantes sont à côté du nom, en rouge à la fin ([temps pour jouer](#temps-pour-jouer)).
@@ -1135,7 +1135,6 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
   - **En équipe**, une deuxième ligne montre le prénom de celui qui joue, et pour l'autre équipe ceux de ses joueurs. Toucher ce prénom affiche l'ordre de jeu, les rôles et le poids des boules. En ligne, toucher le nom de l'équipe montre qui est connecté. L'étiquette est « Toi ».
   - Sous les deux lignes : « Premier à 13 » ou « Premier à 7 », et la mène, seulement jusqu'à ce que le cochonnet soit posé. Cette ligne laisse ensuite la place au décor.
   - Le tir de précision et le défi du jour gardent leur affichage. L'ordinateur garde ses bandeaux, car il a la place.
-- Quand des personnes jouent dans les deux équipes sur le même écran, l'étiquette disparaît et le bandeau du tour nomme l'équipe qui joue.
 
 ## Voir qui a le point
 
@@ -1181,7 +1180,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 - Le plan s'élargit pour garder la boule lancée, jusqu'aux bords du terrain. Les autres boules à plus de 2,50 m du cochonnet peuvent sortir de l'image. Au loin, une boule garde un rayon d'au moins 8,5 points à l'écran, le cochonnet 5.
 - **L'adversaire ne dévoile rien** : sa visée n'est ni envoyée ni montrée avant le lancer.
 - Si l'appareil demande de réduire les animations, le plan ne glisse pas : large pendant le lancer, serré ensuite.
-- Exceptions : entre personnes sur le même écran, la vue reste celle du rond. Sans WebGL aussi.
+- Exception : sans WebGL, la vue reste celle du rond.
 
 ### Montrer un endroit à ses coéquipiers
 
@@ -1192,7 +1191,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 - **Qui le voit** : seulement les joueurs de la même équipe, jamais l'adversaire, à qui le serveur n'envoie rien. Le repère est à la couleur de l'équipe, avec le prénom de son auteur. Il s'affiche aussi dans la loupe de celui qui vise, avec le petit bruit du chat.
 - **Durée** : **6 s**. Chez celui qui joue, il se cache dès que sa jauge démarre, et il disparaît une fois la boule partie. Un nouveau repère remplace le précédent du même joueur, au plus un toutes les **1,5 s**.
 - **Aucun effet sur le jeu** : ni sur la visée, ni sur le vert, ni sur le temps. Ce sont les joueurs qui se parlent, le jeu ne conseille toujours aucun coup.
-- **Couper le chat** coupe aussi les repères, envoyés et reçus. Rien n'est enregistré. Les ordis n'en posent pas. Pas de repère pendant le lancer du cochonnet, en tête-à-tête, sur le même écran ni dans les épreuves solo.
+- **Couper le chat** coupe aussi les repères, envoyés et reçus. Rien n'est enregistré. Les ordis n'en posent pas. Pas de repère pendant le lancer du cochonnet, en tête-à-tête, hors ligne ni dans les épreuves solo.
 
 ### Outils et stats en direct
 
@@ -1264,7 +1263,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Vitesse du repère sous le doigt | `lib/drag.mjs` |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
 | Réponses pour la revanche : qui est attendu, accord, refus et sa durée (`refusalFor`) | `lib/rematch.mjs`, écran dans `app/Rematch.jsx` |
-| Temps par boule (`paces`, `turnTime`, `handOver`, `hurry`), boule moyenne de l'ordi (`average` dans `automatic`) | `lib/game.mjs`, compte à rebours du même écran et avertissement (`warning`) dans `app/Board.jsx`, sons dans `lib/sound.mjs` |
+| Temps par boule (`paces`, `turnTime`, `handOver`, `hurry`), boule moyenne de l'ordi (`average` dans `automatic`) | `lib/game.mjs`, compte à rebours hors ligne et avertissement (`warning`) dans `app/Board.jsx`, sons dans `lib/sound.mjs` |
 | Temps de tour, salons, délais d'absence (`awayAfter`, `awayTurn`, `restCheck`) | `lib/service.mjs` |
 | Liste des parties en attente (`checkEvery`, `forgetAfter`, `mostShown`) | `lib/hall.mjs`, `publish` dans `lib/salon.mjs`, écran dans `app/OpenGames.jsx` |
 | État affiché de chaque joueur en ligne | `app/Presence.jsx`, liste `Attendance` dans `app/Board.jsx` |
@@ -1426,3 +1425,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | En équipe en ligne, montrer un endroit du terrain au coéquipier qui vise : « Donne ici » ou « Tire là », visible 6 s par sa seule équipe (#116). |
 | 2026-12-25 | Tirer court pour assurer : au fer, une boule qui tombe devant la cible la chasse souvent au rebond, mais le rebond change avec la vitesse et le sol. Elle peut passer au-dessus, faire casquette ou prendre une autre boule. Le vert du tir est plus serré du côté faible et ne promet que ce qui tient. Les boules sautillent aussi au tir (#338). |
 | 2026-12-25 | Dans le salon et l'ordre de jeu, le niveau d'un joueur s'écrit avec son numéro, « Niv. 1 · Fanny ». Le salon n'écrit plus « (toi) » à côté de son propre pseudo (#352). |
+| 2026-12-25 | Hors ligne, une seule personne joue et des ordis tiennent toutes les autres places. « Faire jouer l'ordi » et le jeu à plusieurs sur le même appareil disparaissent (#347). |
