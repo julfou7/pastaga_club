@@ -117,7 +117,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 - **Sur le même écran**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision et au défi du jour.
 - **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet en premier, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
 - Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
-- Au début de chaque mène, sauf quand on choisit [sa place](#place-du-rond), la caméra montre le rond pendant 1,3 s, puis revient à la vue de jeu. Il suit un plan large du lieu, sur tous les terrains. Au tir de précision, il n'apparaît qu'avant le premier tir. Viser ou lancer le termine tout de suite. Celui qui attend ne voit pas ce plan : il a déjà la [vue du dessus](#quand-un-autre-joue).
+- **À chaque mène, celui qui lance le cochonnet arrive droit à la vue de lancer** : aucun autre plan ne passe avant. À la première mène de la partie seulement, un plan large du lieu s'affiche 1,5 s. Viser ou lancer le termine tout de suite. Le rond n'a plus son propre plan, sauf au tir de précision : 1,3 s avant le premier tir. Celui qui attend a déjà [ses propres vues](#quand-un-autre-joue).
 - **Pendant le lancer du cochonnet**, la caméra recule : on voit le rond en bas et le terrain jusqu'à 12 m. Une fois le cochonnet posé, le rond reste à l'image à chaque lancer : sa distance au cochonnet aide à juger la force.
 
 ## Tours
@@ -894,7 +894,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 
 - **Il se prépare** : une vue du lieu (5 s), la vue du dessus (4 s), une autre vue du lieu (5 s), et ainsi de suite. Les vues du lieu sont le plan large, le ras du sol derrière le cochonnet, la vue depuis le rond et la vue de côté. La première change à chaque lancer.
 - **Il lance** : la vue en cours reste pendant le geste, sauf celle de côté, remplacée par la vue depuis le rond. **Une autre vue prend le relais avant que la boule arrive** : 0,4 s avant l'impact d'un tir, à 2,20 m du cochonnet en « Pointer », juste avant la chute en portée, et au plus tard à 70 % du lancer. Environ une fois sur deux, c'est la vue du dessus. Sinon, c'est un gros plan ou la vue de côté, et la vue de l'impact pour un tir. Si la vue du dessus était déjà là au départ, elle reste.
-- **Il lance le cochonnet** : pendant qu'il se prépare, plan large et vue du dessus alternent. Le lancer se voit du dessus. Le choix de la place du rond aussi.
+- **Il lance le cochonnet** : pendant qu'il se prépare, un seul plan large. Le lancer se voit du dessus. Le choix de la place du rond aussi.
 - **Toucher le terrain** pendant ce tour ramène la vue du dessus, jusqu'à la fin du lancer. Le bouton loupe aussi, tant qu'il est actif.
 - L'étiquette « Le point » s'affiche dans toutes ces vues, sauf le plan large.
 - Si l'appareil demande de réduire les animations, les vues changent, mais la caméra ne bouge pas pendant une vue du lieu.
@@ -1103,5 +1103,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Pendant le tour d'un autre, les vues alternent : plan large, ras du sol, depuis le rond, de côté et du dessus. Avant, la vue du dessus restait figée après 3 s. Toucher le terrain la ramène (#278). |
 | 2026-12-24 | L'aiguille des jauges glisse aussi sur un appareil lent, comme une tablette : le décor se fige pendant la jauge, et la netteté baisse dès que l'image ralentit, sans attendre la fin d'un lancer. Vitesse et difficulté ne changent pas (#276). |
 | 2026-12-25 | Les boules ont du volume vues du dessus : plus grandes au loin, une vraie ombre du côté opposé au soleil, un anneau d'équipe plus fin et détaché. Les boules de plage ont une matière de plastique rempli d'eau, et un anneau seulement quand elles marqueraient. Rien ne change aux lancers (#277). |
+| 2026-12-25 | Moins de vues avant le lancer du cochonnet : le plan large de 1,5 s ne passe qu'à la première mène, le plan du rond disparaît, et une seule vue reste quand un autre s'apprête à le lancer (#285). |
 | 2026-12-25 | Le rond suit le doigt sans trembler quand on le pose, et repart tout de suite d'un bord. La zone permise ne change pas (#287). |
 | 2026-12-25 | La flèche du cochonnet est redessinée, crème et jaune doré, avec du volume et une ombre. Elle ne tremble plus : elle se balance lentement, avec la même ampleur. Le cochonnet perd son contour blanc et se dessine un peu plus gros de loin (#286). |
