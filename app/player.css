@@ -173,6 +173,10 @@
   display: inline;
   font: inherit;
 }
+/* Role and level go on a second line rather than being cut. */
+.seat .rowname small {
+  white-space: normal;
+}
 /* A long name keeps its line, the balance goes under it. */
 .rowname .who {
   flex-wrap: wrap;

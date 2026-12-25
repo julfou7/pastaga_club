@@ -102,11 +102,7 @@ export function PlayerCard({ g, i, local, away, own }) {
       {stats ? (
         <Stats stats={stats} title={own ? "Mes stats" : "Ses stats"} none="Aucune partie finie pour l’instant." />
       ) : (
-        <p className="note">
-          {local
-            ? "Sur le même écran, seul le joueur de l’appareil a un niveau et des stats."
-            : "Ses stats ne sont pas arrivées jusqu’ici."}
-        </p>
+        <p className="note">Ses stats ne sont pas arrivées jusqu’ici.</p>
       )}
     </div>
   );

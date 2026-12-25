@@ -25,7 +25,6 @@ import {
   Hand,
   RefreshCw,
   Pencil,
-  Bot,
   CirclePlus,
   Share2,
   Sun,
@@ -76,7 +75,7 @@ import { feelOf } from "../lib/ground.mjs";
 import { kits, tuning } from "../lib/physics.mjs";
 import { ringWith } from "../lib/rings.mjs";
 import { isQuit } from "../lib/stats.mjs";
-import { levels as ranks, series, seriesFor } from "../lib/collection.mjs";
+import { levelTag, series, seriesFor } from "../lib/collection.mjs";
 import { ambience, audioOn, fx } from "../lib/sound.mjs";
 import { freshSession, isInstalled } from "../lib/install.mjs";
 import { follow } from "../lib/live.mjs";
@@ -91,7 +90,7 @@ import { OpenGameCard, OpenGameList, useOpenGames } from "./OpenGames";
 import { Balance, BotTag, Presence } from "./Presence";
 import { FriendCard, PlayerCard } from "./PlayerCard";
 import HowTo from "./HowTo";
-import { Boule, Collection, Gain, PlayerChip, SeriesPick, useCollection } from "./Collection";
+import { Boule, Collection, Gain, PlayerChip, useCollection } from "./Collection";
 import { startTir, total } from "../lib/tir.mjs";
 import { TirRules, TirSetup } from "./Tir";
 import { attemptOf, isDone, numberOf, scoreOf, startDefi } from "../lib/defi.mjs";
@@ -152,45 +151,36 @@ function Panel({
     </div>
   );
 }
-// `boules`: series worn. `xp`, what opens the others, and `dress(id)`, which picks one, are only for
-// the guests around the screen: the player of this device has a profile.
-function KitChoice({ value, onChange, size = 3, holders = {}, team = 0, boules, xp, dress, children }) {
-  const roles = rolesFor(size),
-    alone = roles.length < 2;
+// `boules`: series worn.
+function KitChoice({ value, onChange, size = 3, holders = {}, team = 0, boules, children }) {
+  const roles = rolesFor(size);
   return (
     <div>
-      <div className="label">{alone ? "Tes boules" : "Ton rôle"}</div>
-      {!alone && (
-        <div className={"options " + (roles.length > 2 ? "kits" : "")}>
-          {roles.map((i) => [kits[i], i]).map(([k, i]) => (
-            <button
-              key={i}
-              type="button"
-              className={"choice " + (value === i ? "on" : "")}
-              aria-pressed={value === i}
-              onClick={() => onChange(i)}
-            >
-              <Boule set={boules} kit={i} team={team} />
-              <strong>{k.role}</strong>
-              <b>{k.gram} g</b>
-              <small>
-                {holders[i] && value !== i ? "Pris : " + holders[i] : `Ø ${k.mm} mm`}
-              </small>
-            </button>
-          ))}
-        </div>
-      )}
-      {dress && (
-        <SeriesPick xp={xp} value={boules} kit={alone ? roles[0] : value} team={team} onChange={dress} />
-      )}
+      <div className="label">Ton rôle</div>
+      <div className={"options " + (roles.length > 2 ? "kits" : "")}>
+        {roles.map((i) => [kits[i], i]).map(([k, i]) => (
+          <button
+            key={i}
+            type="button"
+            className={"choice " + (value === i ? "on" : "")}
+            aria-pressed={value === i}
+            onClick={() => onChange(i)}
+          >
+            <Boule set={boules} kit={i} team={team} />
+            <strong>{k.role}</strong>
+            <b>{k.gram} g</b>
+            <small>
+              {holders[i] && value !== i ? "Pris : " + holders[i] : `Ø ${k.mm} mm`}
+            </small>
+          </button>
+        ))}
+      </div>
       <p className="note kitnote">
-        {alone
-          ? "En tête-à-tête, tu pointes et tu tires. Vos boules ont le même poids et la même taille."
-          : [
-              "Bonne accroche, roule moins loin sur le gravier.",
-              "Une roule régulière pour alterner point et tir.",
-              "Départ plus vif à effort égal, rebond amorti.",
-            ][value]}
+        {[
+          "Bonne accroche, roule moins loin sur le gravier.",
+          "Une roule régulière pour alterner point et tir.",
+          "Départ plus vif à effort égal, rebond amorti.",
+        ][value]}
       </p>
       {children && <p className="note">{children}</p>}
     </div>
@@ -424,17 +414,14 @@ function Seat({ p, look, alone, me, host, away, edit, remove, seat, see, local, 
             {!local && <Boule {...look} />}
             <span>
               <span className="who">
-                <b>
-                  {p.name}
-                  {me ? " (toi)" : ""}
-                </b>
+                <b>{p.name}</b>
                 {!local && <Balance stats={p.stats} />}
                 {local ? p.bot && <BotTag /> : !me && <Presence p={p} away={away} />}
               </span>
               <small>
                 {local
                   ? (alone ? "Polyvalent" : titles[p.kit])
-                  : `${alone ? "" : titles[p.kit] + " · "}${ranks[p.level - 1]?.name ?? kits[p.kit].gram + " g"}`}
+                  : `${alone ? "" : titles[p.kit] + " · "}${levelTag(p.level) ?? kits[p.kit].gram + " g"}`}
               </small>
             </span>
             {host && <Crown size={18} />} {edit ? <Pencil size={15} /> : tap === see && <ChevronRight size={17} className="seemore" />}
@@ -442,7 +429,7 @@ function Seat({ p, look, alone, me, host, away, edit, remove, seat, see, local, 
         ) : (
           <>
             {(pick ?? seat) && <CirclePlus size={22} />}
-            {local ? "Ajouter un joueur" : pick ? "Le mettre ici" : seat ? "Prendre la place" : "Place libre"}
+            {local ? "Ajouter un ordi" : pick ? "Le mettre ici" : seat ? "Prendre la place" : "Place libre"}
           </>
         )}
       </button>
@@ -497,7 +484,7 @@ function Teams({ g, local, me, away, edit, see, send, add, drop }) {
                   host={!local && g.host === i}
                   me={!local && me === i}
                   away={away?.[i]}
-                  edit={local || me === i ? () => edit(i) : null}
+                  edit={(local ? i === 0 : me === i) ? () => edit(i) : null}
                   see={p && !local ? () => see(i) : null}
                   seat={p || drawn ? null : local ? () => add(i) : () => send({ action: "seat", index: i })}
                   remove={
@@ -776,6 +763,9 @@ export default function Club() {
     if (seat) prior = { code: invite, token: seat.token };
     if (prior && (!invite || invite === prior.code)) {
       if (prior.local) {
+        // A game being prepared before the other seats all went to computers.
+        if (prior.game.phase === "lobby")
+          prior.game.players = prior.game.players.map((p, i) => p && (i ? { ...bot(i), kit: p.kit } : { ...p, bot: false }));
         commit(prior);
       } else {
         setResume(prior);
@@ -888,32 +878,26 @@ export default function Club() {
     save("rond", id);
   }
   // Someone new around this screen.
-  const guest = (i) => ({
-    name: i === 0 && user.name ? user.name : names[i],
+  // Offline, the player of this device has the first seat, and computers have all the others.
+  const owner = () => ({
+    name: user.name.trim() || names[0],
     bot: false,
-    kit: i === 0 ? user.kit : bot(i).kit,
-    // Everyone around the screen may use the boules of the house. The level is its owner's.
+    kit: user.kit,
     boules: collection.set,
-    ...(i === 0 && { level: collection.level }),
+    level: collection.level,
+    rond,
   });
-  // Without a player, the seat stays free: the game is then played without them, and no computer.
+  // Without a computer, the seat stays free: the game is then played without it.
   function localSeat(i, p) {
     const game = structuredClone(g);
     game.players[i] = p;
-    if (game.players.every((x) => !x || x.bot)) return pop("Garde au moins un joueur humain, fada !");
     commit({ ...room, game: assignRoles(game, i) });
   }
   function localSetup(n) {
     setSize(n);
     const fresh = { ...lobby(n, map, goal, level), chrono };
-    fresh.players = fresh.players.map((_, i) =>
-      local && g?.players[i]
-        ? // After a tête-à-tête, where nobody has a role, everyone gets theirs back.
-          { ...g.players[i], kit: g.size > 1 ? g.players[i].kit : i ? bot(i).kit : user.kit }
-        : guest(i),
-    );
-    fresh.players[0].rond = rond;
-    assignRoles(fresh);
+    fresh.players = fresh.players.map((_, i) => (i ? bot(i) : owner()));
+    assignRoles(fresh, 0, true);
     commit({ local: true, game: fresh, me: -1, version: 1 });
     setDialog(null);
   }
@@ -1219,32 +1203,28 @@ export default function Club() {
     return () => clearTimeout(gone);
   }, [dialog, seenAt]);
   function editSeat(i) {
-    // Online, a tête-à-tête leaves no role to choose.
-    if (!local && g.size === 1) return visit("gear");
+    // A tête-à-tête leaves no role to choose.
+    if (g.size === 1) return visit("gear");
     setEdit({ i, ...g.players[i] });
     setDialog("edit");
   }
   async function applyEdit(e) {
     e.preventDefault();
     const p = {
-      name: (mine && user.name.trim()) || edit.name.trim() || names[edit.i],
+      name: user.name.trim() || edit.name.trim() || names[0],
       kit: edit.kit,
-      bot: !!edit.bot,
-      ...(!edit.bot && { boules: mine ? collection.set : (edit.boules ?? collection.set) }),
-      ...(!edit.bot && mine && { level: collection.level }),
-      rond: mine ? rond : edit.rond,
+      bot: false,
+      boules: collection.set,
+      level: collection.level,
+      rond,
     };
     if (local) {
-      let game = structuredClone(g);
+      const game = structuredClone(g);
       game.players[edit.i] = p;
       assignRoles(game, edit.i, true);
-      if (game.players.every((x) => !x || x.bot)) {
-        pop("Garde au moins un joueur humain, fada !");
-        return;
-      }
       commit({ ...room, game });
     } else if (!(await send({ ...p, action: "kit" }))) return;
-    if (!p.bot && mine && g.size > 1) {
+    if (g.size > 1) {
       const u = { ...user, kit: p.kit };
       setUser(u);
       save("user", u);
@@ -1276,8 +1256,6 @@ export default function Club() {
     g?.players.forEach((p, i) => {
       if (p && i !== edited && i % 2 === edited % 2) holders[p.kit] = p.name;
     });
-  // The seat being edited is the one of the player of this device.
-  const mine = !!edit && (!local || edit.i === 0);
   const profileRow = (
     <ProfileRow
       name={user.name}
@@ -1504,7 +1482,7 @@ export default function Club() {
                 edit={editSeat}
                 see={seePlayer}
                 send={send}
-                add={(i) => localSeat(i, guest(i))}
+                add={(i) => localSeat(i, bot(i))}
                 drop={(i) => localSeat(i, null)}
               />
               {!local && (
@@ -1683,32 +1661,18 @@ export default function Club() {
       {dialog === "edit" && edit && (
         <Panel
           title="Le vestiaire"
-          kicker={(g.size === 1 ? colors : teams)[edited % 2]}
+          kicker={teams[edited % 2]}
           close={() => open(null)}
         >
           <form onSubmit={applyEdit}>
-            {mine
-              ? profileRow
-              : nameInput(edit.name, (name) => setEdit({ ...edit, name }))}
-            {local && (
-              <label className="botcheck">
-                <input
-                  type="checkbox"
-                  checked={!!edit.bot}
-                  onChange={(e) => setEdit({ ...edit, bot: e.target.checked })}
-                />
-                <Bot /> Faire jouer l’ordi
-              </label>
-            )}
+            {profileRow}
             <KitChoice
               value={edit.kit}
               size={g.size}
               holders={holders}
               onChange={(kit) => setEdit({ ...edit, kit })}
               team={edited % 2}
-              boules={mine ? collection.set : (edit.boules ?? collection.set)}
-              xp={collection.total}
-              dress={mine ? null : (boules) => setEdit({ ...edit, boules })}
+              boules={collection.set}
             >
               {holders[edit.kit] && g.players[edited] &&
                 `${holders[edit.kit]} jouera ${titles[g.players[edited].kit].toLowerCase()}.`}

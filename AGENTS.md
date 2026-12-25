@@ -1,6 +1,6 @@
 # Pastaga Club, consignes pour les agents et les contributeurs
 
-Jeu de pétanque 3D en ligne et sur le même écran. Ce fichier s'adresse à toute personne ou tout agent de code (Claude, ChatGPT/Codex, etc.) qui travaille sur le dépôt.
+Jeu de pétanque 3D en ligne et hors ligne contre des ordis. Ce fichier s'adresse à toute personne ou tout agent de code (Claude, ChatGPT/Codex, etc.) qui travaille sur le dépôt.
 
 ## À lire selon la tâche
 

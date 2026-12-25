@@ -144,6 +144,9 @@
 .board.finale .interlude .lineups b {
   font: 400 1.35rem/1.1 var(--display);
 }
+.board.finale .interlude .lineups b + .bottag {
+  margin-inline: 8px;
+}
 .board.finale .interlude .lineups .mine {
   margin-inline: 8px;
   padding: 3px 7px;

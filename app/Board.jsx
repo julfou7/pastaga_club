@@ -94,7 +94,7 @@ import { decisive, stakes } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import { calls } from "../lib/calls.mjs";
-import { levels as ranks } from "../lib/collection.mjs";
+import { levelTag } from "../lib/collection.mjs";
 import { prepareScreen, wantsFast } from "../lib/screen.js";
 import Pace from "./Pace";
 import { tipFor, resultTip } from "../lib/tips.mjs";
@@ -421,7 +421,7 @@ function LineupPopup({ g, shoot, close, see }) {
                   {hasRole(g, i) ? kits[p.kit].role : isDuel(g) ? formats[1].name : "Polyvalent"}
                   <small>
                     <Named p={p} />
-                    {p.bot ? "" : ranks[p.level - 1] ? " · " + ranks[p.level - 1].name : ""} · {kits[p.kit].gram} g
+                    {!p.bot && levelTag(p.level) ? " · " + levelTag(p.level) : ""} · {kits[p.kit].gram} g
                   </small>
                 </span>
                 <b>
@@ -1728,8 +1728,10 @@ export default function Board({
             <div className="results">
               {[0, 1].map((t) => (
                 <span key={t} className={"t" + t}>
-                  {sideName(g, t)}
-                  {duel && g.players[t].bot && <BotTag />}
+                  <span className="scorename">
+                    {sideName(g, t)}
+                    {duel && g.players[t].bot && <BotTag />}
+                  </span>
                   <b>{g.score[t]}</b>
                   <Mine g={g} t={t} mine={mine} />
                 </span>
@@ -1824,7 +1826,7 @@ export default function Board({
               <X />
             </button>
             <div className="eyebrow">
-              {tir || defi ? "En solo" : local ? "Même écran" : "Salon " + room.code}
+              {tir || defi ? "En solo" : local ? "Contre les ordis" : "Salon " + room.code}
               {!tir && !defi && levelName(g) && " · Ordis niveau " + levelName(g)}
               {chronoOf(g.chrono) && ` · ${g.chrono} s par boule`}
             </div>
