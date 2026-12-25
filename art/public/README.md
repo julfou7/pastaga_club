@@ -4,7 +4,7 @@ Ces scripts fabriquent `public/gens` : les personnes autour du terrain. Le jeu n
 
 ## Ajouter une personne
 
-Une personne est une recette dans `gens.py` : âge, corpulence, taille, visage (`traits`), peau, cheveux, barbe, chapeau, lunettes, vêtements, objet et attitude. Ajoute la recette, relance les deux commandes ci-dessous, change `version` dans `lib/gens.js`, puis place la personne dans `people` (`lib/candou.js`, `lib/port.js`).
+Une personne est une recette dans `gens.py` : âge, corpulence, taille, visage (`traits`), peau, cheveux, barbe, chapeau, lunettes, vêtements, objet et attitude. Ajoute la recette, relance les deux commandes ci-dessous, change `version` dans `lib/gens.js`, puis place la personne dans `people` (`lib/candou.js`, `lib/port.js`, `lib/vague.js`, `lib/ciotat.js`).
 
 ## Changer les habits d'un lieu
 

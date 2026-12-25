@@ -2,7 +2,7 @@
 
 # Pastaga Club
 
-Parties de pétanque en 3D sur le Vieux-Port, en tête-à-tête, en doublette ou en triplette. La première équipe à 7 points a gagné, ou à 13 dans une partie complète. On peut jouer à plusieurs sur le même écran ou se retrouver dans un salon à six caractères.
+Parties de pétanque en 3D sur le Vieux-Port, au parc du Candou, sur un terrain vague ou à La Ciotat, en tête-à-tête, en doublette ou en triplette. La première équipe à 7 points a gagné, ou à 13 dans une partie complète. On peut jouer à plusieurs sur le même écran ou se retrouver dans un salon à six caractères.
 
 **[Jouer en ligne](https://pastaga-club.julianfouillade.workers.dev)** · [Contribuer](CONTRIBUTING.md)
 
@@ -26,13 +26,13 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 
 ## Jouer
 
-- Le bouton **Comment jouer**, à l’accueil et dans le menu de la partie, explique le jeu en six chapitres.
-- Vise au doigt, à la souris ou avec les flèches du clavier : touche le terrain pour poser ton repère, puis glisse pour l’ajuster : vite pour traverser le terrain, lentement pour être précis. Il n’est jamais placé d’avance. **Z** rapproche la caméra.
+- Le bouton **Comment jouer**, à l’accueil et dans le menu de la partie, explique le jeu en sept chapitres.
+- Vise au doigt, à la souris ou avec les flèches du clavier : touche le terrain pour poser ton repère, puis glisse pour l’ajuster : vite pour traverser le terrain, lentement pour être précis. Il n’est jamais placé d’avance. Une loupe montre les boules vues du dessus quand tu pointes, et zoome sur ton repère quand tu tires. **Z** rapproche la caméra.
 - À la première mène, l’équipe tirée au sort glisse le rond où elle veut et le pose. Ensuite, il se place là où était le cochonnet.
-- Lance le cochonnet : appuie sur le terrain, tire en arrière et lâche. La flèche montre ta force, pas où il tombe : à toi de juger pour qu’il s’arrête entre 6 et 10 m. Au clavier, choisis la direction avec les flèches, maintiens espace et relâche. Raté, il passe à l’équipe adverse. Pour les boules, choisis **Pointer** ou **Portée** pour pointer, **Au fer** ou **Raspaille** pour tirer. La raspaille roule au ras du sol, et ça passe ou ça casse : l’aiguille est plus lente, mais le gravier la dévie, un caillou la fait sauter et elle emporte ce qui est devant, même tes boules.
+- Lance le cochonnet : appuie sur le terrain, tire en arrière et lâche. La flèche montre ta force, pas où il tombe : à toi de juger pour qu’il s’arrête entre 6 et 10 m. Il est léger : il rebondit de travers et roule longtemps, alors vise le milieu de la zone. Au clavier, choisis la direction avec les flèches, maintiens espace et relâche. Raté, il passe à l’équipe adverse. Pour les boules, choisis **Pointer** ou **Portée** pour pointer, **Au fer** ou **Raspaille** pour tirer. La raspaille roule au ras du sol, et ça passe ou ça casse : l’aiguille est plus lente, mais le gravier la dévie, un caillou la fait sauter et elle emporte ce qui est devant, même tes boules.
 - Pour pointer, on vise l’endroit où la boule **tombe**, pas le cochonnet : elle roule ensuite, longtemps avec **Pointer**, dont le geste pardonne, presque pas avec **Portée**, un pari : bien dosée, l’effet rétro l’arrête sur place, trop forte, elle file. À toi de juger combien. Le vert veut dire que la boule part comme tu l’as voulu.
 - Chaque lancer se joue en deux temps : une première jauge cale la ligne, une seconde dose la force. Pour chacune, maintiens **Lancer** ou la barre d’espace et relâche dans le vert. Tu peux aussi appuyer une fois pour démarrer la jauge et une fois pour arrêter le curseur. **Annuler** (ou Échap) ramène à la visée pour changer de lancer, tant que la ligne n’est pas calée.
-- Le terrain compte : il penche un peu, ses cailloux gris dévient une boule qui roule, et les trous des boules précédentes peuvent dévier la tienne. Il reste le même toute la partie, alors regarde rouler les boules. Le Vieux-Port, de jour comme la nuit, est bosselé et plein de cailloux, La Ciotat est plate, propre et roule plus vite. Le terrain vague penche, file sur ses plaques claires et freine dans sa terre brune. Au fer, un tir passe au-dessus de tout ça.
+- Le terrain compte : il penche un peu, ses cailloux gris dévient une boule qui roule, et les trous des boules précédentes peuvent dévier la tienne. Il reste le même toute la partie, alors regarde rouler les boules. Le Vieux-Port, de jour comme la nuit, est bosselé et plein de cailloux, La Ciotat est plate, propre et roule plus vite. Le parc du Candou, en sable fin, roule encore plus vite. Le terrain vague penche, file sur ses plaques claires et freine dans sa terre brune. Au fer, un tir passe au-dessus de tout ça.
 - Plus la cible est proche, plus le lancer est simple : le vert des deux jauges s’élargit de près et rétrécit de loin, pour tous les lancers.
 - Une ligne un peu ratée se rattrape en partie avec une très bonne force. Au fer, un tir un peu court peut encore toucher au rebond.
 - Reprendre le point en pointant est difficile quand la boule adverse est tout près du but : c’est souvent le moment de tirer.
@@ -43,11 +43,11 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - À la fin d’une partie en ligne, chacun dit s’il veut rejouer et tout le monde voit les réponses. La revanche part quand tous ont dit oui.
 - Une partie en ligne qui attend des joueurs se voit à l’accueil : touche **Rejoindre**, sans lien ni code. La liste complète est dans **Rejoindre un salon**.
 - Le terrain **Au hasard** est tiré au sort au lancement de la partie : les terrains défilent comme une roulette pendant le chargement.
-- Avec des ordis, choisis leur niveau avant la partie : **Apéro** pour débuter, **Club** ou **National**. En ligne, le capitaine le choisit en complétant les places libres.
-- Choisis ton rôle avant la partie : pointeur ou tireur en doublette, avec un milieu en triplette. Avant chaque boule, choisis **On pointe** ou **On tire** : on pointe dans l’ordre pointeur, milieu, tireur, et on tire dans l’ordre inverse. Touche le nom du lanceur pour revoir cet ordre.
+- Avec des ordis, choisis leur niveau avant la partie, dans les réglages repliés sous les équipes : **Apéro** pour débuter, **Club** ou **National**. En ligne, le capitaine le choisit en complétant les places libres.
+- Choisis ton rôle avant la partie en touchant ton nom, dans le salon ou sur l’écran de préparation : pointeur ou tireur en doublette, avec un milieu en triplette. Avant chaque boule, choisis **On pointe** ou **On tire** : on pointe dans l’ordre pointeur, milieu, tireur, et on tire dans l’ordre inverse. Touche le nom du lanceur pour revoir cet ordre.
 - Seul, essaie le **Tir de précision** depuis l’accueil : 5 ateliers à 6, 7, 8 et 9 m, 20 tirs sur 100 points. Ton record reste sur l’appareil.
 - Chaque jour, le **Défi du jour** donne à tous la même situation : trois boules, un seul essai, et un résultat à envoyer aux copains.
-- Tu débutes ? Laisse cochée la case **Astuces pour débutants** avant la partie : les règles s’expliquent au fil du jeu. Le menu permet de les couper ou de les remettre.
+- Tu débutes ? Laisse cochée la case **Astuces pour débutants** avant la partie, dans les réglages repliés ou dans le salon : les règles s’expliquent au fil du jeu. Le menu permet de les couper ou de les remettre.
 - Sur téléphone, le jeu propose de s’installer sur l’écran d’accueil pour jouer en plein écran. Sur ordinateur, le plein écran est dans l’en-tête de l’accueil et dans le menu de la partie.
 - Quand une nouvelle version est en ligne, un bouton **Nouvelle version, recharger** apparaît à l’accueil, avant la partie et dans son menu, signalé par un point jaune. La partie en cours reprend après le rechargement.
 - Pour inviter un ami par notification, touche **Amis** à l’accueil, choisis un pseudo et ajoute le sien. Quand il a accepté, son nom apparaît dans ton salon : touche-le, et il te rejoint en touchant la notification. Sur iPhone, il faut d’abord installer le jeu sur l’écran d’accueil. Pour garder le même pseudo et les mêmes amis sur plusieurs appareils, touche **Continuer avec Google** au même endroit.
@@ -56,6 +56,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - **Mon profil**, en haut à gauche de l’accueil, garde ton pseudo, ton niveau, tes stats, tes boules, ton rond et ton compte Google : tu n’as plus à les redonner avant chaque partie.
 - À la fin d’une partie, **Partager le résumé** crée une image à envoyer aux copains : score, joueurs, plus beau coup, pire boule et une phrase de Dédé.
 - Le mètre affiche les distances qui déterminent les points.
+- Au Vieux-Port, un appareil puissant affiche une image plus travaillée. Le vent et la poussière sont là pour les yeux : ils ne dévient pas les boules. Le menu permet de cacher le compteur d’images par seconde.
 
 Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule et les collisions. Leur comportement est une simulation de jeu. En ligne, après une minute, l’ordinateur joue le coup en attente. Si un joueur a fermé son onglet, l’ordinateur joue plus vite à sa place ; il la retrouve en rouvrant le lien du salon dans le même navigateur, ou le jeu installé.
 
@@ -90,14 +91,15 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/stakes.mjs](lib/stakes.mjs) | Enjeu de la partie, qui fait réagir le public |
 | [lib/sound.mjs](lib/sound.mjs) | Bruits du jeu, avec de vrais enregistrements de boules et de foule dans `public/sons` |
 | [lib/court.js](lib/court.js) | Scène Three.js et rendu de secours |
-| [lib/maps.mjs](lib/maps.mjs) | Maps au choix |
+| [lib/maps.mjs](lib/maps.mjs) | Maps au choix et tirage au hasard, roulette dans [app/Roulette.jsx](app/Roulette.jsx) |
 | [lib/scenery.js](lib/scenery.js) | Chargement et affichage des décors faits dans Blender |
 | [lib/port.js](lib/port.js) | Décor du Vieux-Port, de jour et la nuit, fait dans Blender : [art/port](art/port) |
 | [lib/vague.js](lib/vague.js) | Décor du terrain vague, fait dans Blender : [art/vague](art/vague) |
 | [lib/candou.js](lib/candou.js) | Décor du parc du Candou, fait dans Blender : [art/candou](art/candou) |
 | [lib/ciotat.js](lib/ciotat.js) | Décor de La Ciotat, fait dans Blender : [art/ciotat](art/ciotat) |
 | [lib/gens.js](lib/gens.js) | Public de tous les terrains, gestes dans [lib/supporters.js](lib/supporters.js), fabrication dans [art/public](art/public/README.md) |
-| [lib/cameras.mjs](lib/cameras.mjs) | Caméras de retransmission et ralenti du carreau |
+| [lib/cameras.mjs](lib/cameras.mjs) | Caméras, loupe et ralenti du carreau |
+| [lib/rematch.mjs](lib/rematch.mjs) | Réponses pour la revanche en ligne, écran dans [app/Rematch.jsx](app/Rematch.jsx) |
 | [lib/service.mjs](lib/service.mjs) | Validation et enregistrement des actions en ligne |
 | [lib/salon.mjs](lib/salon.mjs) | Salon en ligne : prévient les joueurs quand le jeu change (Durable Object) |
 | [lib/hall.mjs](lib/hall.mjs) | Liste des parties en attente (Durable Object), suivie à l’accueil par [lib/visit.mjs](lib/visit.mjs) |

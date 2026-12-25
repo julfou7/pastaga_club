@@ -121,19 +121,6 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 - **À chaque mène, celui qui lance le cochonnet arrive droit à la vue de lancer** : aucun autre plan ne passe avant. À la première mène de la partie seulement, un plan large du lieu s'affiche 1,5 s. Viser ou lancer le termine tout de suite. Le rond n'a plus son propre plan, sauf au tir de précision : 1,3 s avant le premier tir. Celui qui attend a déjà [ses propres vues](#quand-un-autre-joue).
 - **Pendant le lancer du cochonnet**, la caméra recule : on voit le rond en bas et le terrain jusqu'à 12 m. Une fois le cochonnet posé, le rond reste à l'image à chaque lancer : sa distance au cochonnet aide à juger la force.
 
-## Tours
-
-- L'équipe qui **n'a pas le point** joue. Si elle n'a plus de boules, l'autre finit les siennes.
-- **Avant chaque boule, l'équipe décide de pointer ou de tirer**, comme c'est l'[usage en club](https://esmpetanque.sportsregions.fr/en-savoir-plus/techniques-118712) :
-  - **On pointe** : le pointeur joue. S'il n'a plus de boules, c'est le milieu, puis le tireur.
-  - **On tire** : c'est l'ordre inverse, tireur, milieu, pointeur.
-- Le choix fixe aussi le geste : « on pointe » donne Pointer ou Portée, « on tire » donne Au fer ou Raspaille. On ne peut tirer que s'il y a une boule adverse en jeu.
-- Par défaut, on pointe et le pointeur a la main. Il peut changer le choix jusqu'à son lancer. Si le joueur désigné pour pointer est un ordi et que celui désigné pour tirer est une personne, c'est elle qui a la main et qui décide.
-- En ligne, le joueur que désignerait l'autre choix peut aussi l'annoncer et prendre la main. Le premier changement laisse au moins 30 s pour jouer.
-- Le pointeur de l'équipe qui ouvre lance aussi le cochonnet. S'il le rate, c'est au pointeur adverse.
-- Le règlement officiel n'impose aucun ordre entre coéquipiers : c'est une coutume, que le jeu rend obligatoire.
-- **Égalité** pendant la mène : l'équipe qui vient de jouer rejoue, puis on alterne tant que l'égalité tient. Exception : si la toute première boule sort et qu'il ne reste que le cochonnet, c'est à l'adversaire.
-
 ### Physique du cochonnet
 
 C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lancer et quand une boule le touche.
@@ -164,6 +151,19 @@ C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lanc
 - **Touché par une boule pointée**, il part environ deux fois plus loin qu'avant ce réglage : 80 cm au lieu de 41 si la boule devait finir 60 cm derrière lui, 2 m au lieu d'1 m si elle devait finir 1,50 m derrière. Tiré en plein, il sort presque toujours.
 - Entre ordis Club, une mène sur sept finit donc en [but nul](#points), au lieu d'une sur quinze (80 parties en doublette).
 
+## Tours
+
+- L'équipe qui **n'a pas le point** joue. Si elle n'a plus de boules, l'autre finit les siennes.
+- **Avant chaque boule, l'équipe décide de pointer ou de tirer**, comme c'est l'[usage en club](https://esmpetanque.sportsregions.fr/en-savoir-plus/techniques-118712) :
+  - **On pointe** : le pointeur joue. S'il n'a plus de boules, c'est le milieu, puis le tireur.
+  - **On tire** : c'est l'ordre inverse, tireur, milieu, pointeur.
+- Le choix fixe aussi le geste : « on pointe » donne Pointer ou Portée, « on tire » donne Au fer ou Raspaille. On ne peut tirer que s'il y a une boule adverse en jeu.
+- Par défaut, on pointe et le pointeur a la main. Il peut changer le choix jusqu'à son lancer. Si le joueur désigné pour pointer est un ordi et que celui désigné pour tirer est une personne, c'est elle qui a la main et qui décide.
+- En ligne, le joueur que désignerait l'autre choix peut aussi l'annoncer et prendre la main. Le premier changement laisse au moins 30 s pour jouer.
+- Le pointeur de l'équipe qui ouvre lance aussi le cochonnet. S'il le rate, c'est au pointeur adverse.
+- Le règlement officiel n'impose aucun ordre entre coéquipiers : c'est une coutume, que le jeu rend obligatoire.
+- **Égalité** pendant la mène : l'équipe qui vient de jouer rejoue, puis on alterne tant que l'égalité tient. Exception : si la toute première boule sort et qu'il ne reste que le cochonnet, c'est à l'adversaire.
+
 ## Sol
 
 Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce qui compte le plus.
@@ -182,7 +182,7 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 | Gravier, pente ajoutée à un rebond, au plus | 3 % | 1,5 % | 3 % | 1 % | 2 % |
 
 - Seul le terrain vague penche d'un côté.
-- Vitesse 125 : une boule roule 25 % plus loin une fois au sol. **La jauge, le vert et la visée n'en tiennent pas compte** : au joueur de le sentir.
+- Vitesse 120 : une boule roule 20 % plus loin une fois au sol. **La jauge, le vert et la visée n'en tiennent pas compte** : au joueur de le sentir.
 - Un terrain qui penche s'inverse pour les équipes quand elles changent de côté. **Le décor se retourne aussi**, sur tous les terrains (`turns`) : on voit chaque bout une mène sur deux, comme si on avait traversé le terrain. Le soleil, les ombres et le public tournent avec lui. Le tir de précision reste toujours du côté des mènes impaires.
 
 | | Mènes impaires, face à | Mènes paires, face à |
@@ -776,7 +776,7 @@ L'écart de jauge est une part de la demi-jauge. L'écart du point visé vaut à
 Leur niveau n'a pas bougé de façon mesurable. Écart médian au but quand l'ordi pointe : environ 73, 39 et 27 cm.
 
 - Quand des ordis complètent les équipes, ils prennent les [rôles](#rôles) encore libres.
-- L'ordi vise une distance de cochonnet au hasard entre 6,7 et 9,3 m, et se trompe de 1,2 m au plus (Apéro), 0,7 m (Club) ou 0,35 m (National). Il ne tient pas compte du sol, qui déplace encore le cochonnet. Il rate donc environ 8, 3 et 1 % de ses jets, et 13, 9 et 8 % au terrain vague, et le cochonnet change d'équipe comme pour une personne.
+- L'ordi vise une distance de cochonnet au hasard entre 6,7 et 9,3 m, et se trompe de 1,2 m au plus (Apéro), 0,7 m (Club) ou 0,35 m (National). Il ne tient pas compte du sol, qui déplace encore le cochonnet. Il rate donc environ 8, 3 et 1 % de ses jets, et 13, 9 et 8 % au terrain vague, et le cochonnet change d'équipe comme pour une personne. Quand il le pose à la main, c'est au hasard entre 6,25 et 9,75 m.
 
 ## Sur le même écran et en ligne
 
@@ -948,6 +948,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - **Loupe** : quand on joue, entre les lancers, un cadre rapproche le jeu. Il change avec le lancer choisi (Julian, 25 décembre 2026) :
   - **Au point**, il montre d'en haut le cochonnet, les boules à moins de 90 cm de lui et toujours celle qui a le point, même plus loin. Il couvre au moins 70 cm de terrain et s'élargit selon l'écart des boules (`lensView`). Un zoom sur le repère n'y montrerait que du sol vide, car la boule tombe bien avant le cochonnet.
   - **Au tir**, au fer comme à la raspaille, c'est un zoom de la vue de jeu, centré sur le repère, qui y est dessiné d'un simple contour. Il couvre 50 cm de haut et 72 cm de large à cet endroit : à 9 m sur téléphone, une boule y est environ 4 fois plus grosse que sur le terrain (`zoomView`). Tant que rien n'est visé, il est centré sur le cochonnet. Il montre la même chose que le terrain, en plus gros : il ne dit pas si le repère est bien placé, et les jauges ne changent pas.
+  - Il apparaît dès qu'une boule est en jeu : avant la première, il n'y a rien à rapprocher.
   - Les boules y sont à leur vraie taille tant que le cadre ne couvre pas trop large. Il est à droite sur ordinateur et téléphone couché, et du côté laissé libre par le cochonnet sur téléphone debout, à mi-hauteur, sous le cochonnet et le décor. Il disparaît pendant un lancer, avec le zoom, au tir de précision et dans les fenêtres presque carrées.
 - Les boules qui marqueraient si la mène s'arrêtait là ont un anneau épais (3,4 points), les autres un anneau fin (1,8 point), sauf les boules de plage, déjà à la couleur de l'équipe : elles n'ont d'anneau que si elles marqueraient. L'anneau est peint au sol, à la couleur de l'équipe, à 1,6 point de la boule pour laisser voir sa forme : les boules et leur ombre passent par-dessus, jamais l'inverse. L'ombre part à l'opposé du soleil du décor, et une boule à l'ombre des arbres s'assombrit. Boules, cochonnet et rond sont dessinés à la même échelle : 73 à 75 mm, 30 mm et 50 cm à l'intérieur. En jeu, une boule est à sa vraie taille jusqu'à 6 m, puis elle est un peu agrandie pour rester visible : environ 1,2 fois à 8 m et 1,5 fois à 10 m (rayon d'au moins 3 points à l'écran). Les cailloux grandissent d'autant. Le cochonnet n'a aucun contour : on le repère à son rouge, à son ombre et à une taille d'au moins 1,9 point de rayon à l'écran. Les distances mesurées ne changent pas. Une flèche blanche aide à le trouver. Sur ordinateur, un bandeau dit quelle équipe a le point, à quelle distance et pour combien de points. Sur téléphone, c'est le « +n » du [score](#reconnaître-son-équipe).
 - **Sur téléphone, les commandes tiennent en deux lignes** : « On pointe », « On tire » et les deux lancers côte à côte, puis la jauge et le bouton. Chaque bouton garde 44 points de haut. Sur ordinateur, « On pointe » et « On tire » restent au-dessus. Le tir de précision garde ses commandes.
@@ -959,7 +960,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 Au Vieux-Port, de jour comme de nuit, un appareil puissant affiche une image plus travaillée. Les autres terrains gardent l'image habituelle. **Seule l'image change** : règles, sol, physique, jauges et difficulté sont les mêmes pour tous, et deux joueurs d'une même partie peuvent avoir une image différente.
 
-- **Ce qui change** : contraste et couleurs chaudes, halos des projecteurs, relief du sol, le sol qui se reflète dans les boules, ombres plus justes, et un flou léger au loin, choisi par Julian. Le flou est complet dans le plan bas, plus faible pendant un lancer, à un quart de sa force quand on joue, et absent de la vue du dessus.
+- **Ce qui change** : contraste et couleurs chaudes, halos des projecteurs, relief du sol, le sol qui se reflète dans les boules, ombres plus justes, et un flou léger au loin, choisi par Julian. Le flou est complet dans le plan bas, à 60 % pendant un lancer, à un quart de sa force quand on joue, et absent de la vue du dessus.
 - **Plan bas** : quand notre boule pointée s'arrête à 90 cm du cochonnet au plus, la fin du lancer se voit à 24 cm du sol, la boule et le cochonnet à l'image. Les boules n'y ont pas d'anneau d'équipe (Julian, 25 décembre 2026) : l'étiquette « Le point » donne la couleur de celle qui est la mieux placée. Une boule qui finit plus loin est suivie par la caméra, comme avec l'image habituelle.
 - **Quels appareils** : ceux qui annoncent au moins 8 Go de mémoire et 4 cœurs. Safari et Firefox n'annoncent pas la mémoire : ils essaient aussi.
 - **Retour automatique** : si plus de la moitié du temps passe en images de plus de 20 ms pendant 1 s, le jeu revient à l'image habituelle dès que les boules sont arrêtées. L'appareil la garde une semaine, puis réessaie.
@@ -1032,8 +1033,8 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
 | Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
-| Caméras des grandes finales, ralenti du carreau, vue du dessus | `lib/cameras.mjs` |
-| Public de tous les terrains, tenues de chaque lieu | Affichage dans `lib/gens.js`, gestes dans `lib/supporters.js`, places dans `lib/candou.js`, `lib/port.js` et `lib/ciotat.js`, scripts Blender dans `art/public` |
+| Caméras de tous les terrains, ralenti du carreau, vue du dessus, loupe au point (`lensView`) et au tir (`zoomView`) | `lib/cameras.mjs` |
+| Public de tous les terrains, tenues de chaque lieu | Affichage dans `lib/gens.js`, gestes dans `lib/supporters.js`, places dans `lib/candou.js`, `lib/port.js`, `lib/vague.js` et `lib/ciotat.js`, scripts Blender dans `art/public` |
 | Décor de La Ciotat | `lib/ciotat.js`, scripts Blender dans `art/ciotat` |
 | Tirage du terrain (`drawMap`), ordre et durées de la roulette (`reel`, `spin`) | `lib/maps.mjs`, écran dans `app/Roulette.jsx` |
 | Sol : tirage, vitesse, pente, cailloux, zones, description | `lib/ground.mjs`, valeurs de référence dans `tuning.ground` (`lib/physics.mjs`), différences d'un terrain dans `ground` (`lib/maps.mjs`) |
@@ -1050,6 +1051,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 | Position de l'aiguille retenue pour un geste | `lib/gauge.mjs` |
 | Vent et poussière, par terrain | `lib/wind.mjs`, dessin dans `lib/dust.js` |
 | Image télé | `lib/tele.js`, choix de l'appareil dans `lib/pace.mjs`, plan bas dans `groundView` (`lib/cameras.mjs`) |
+| Compteur d'images par seconde, écrans 90 et 120 Hz | `app/Pace.jsx`, `lib/screen.js` |
 | Repérage d'un appareil trop lent | `lib/pace.mjs`, effets dans `keepPace` et `gauge` (`lib/court.js`) |
 | Vert du tir : marges de ligne et de force | `lineMargin` et `shotWindow` dans `lib/physics.mjs` |
 | Vitesse du repère sous le doigt | `lib/drag.mjs` |
@@ -1199,3 +1201,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Création de partie allégée : le terrain en une carte, les réglages rares repliés, le rôle choisi dans le salon. 7 points par défaut au lieu de 13. « Au hasard » fait défiler les terrains comme une roulette pendant le chargement (#303). |
 | 2026-12-25 | Les petits ronds clairs autour de deux boules qui se touchent disparaissent. Un choc léger ne montre plus rien, un choc fort soulève un peu de poussière du sol (#298). |
 | 2026-12-25 | Revanche en ligne : chacun répond oui ou non, et tout le monde voit les réponses. Elle part quand tous sont d'accord, sans le capitaine. En tête-à-tête, un refus s'affiche puis ramène à l'accueil (#308). |
+| 2026-12-25 | Spec complétée d'après le jeu en ligne, sans changement de règle : apparition de la loupe, cochonnet posé par un ordi, fichiers des caméras et du compteur. « Physique du cochonnet » rejoint « Terrain et cochonnet » (#311). |

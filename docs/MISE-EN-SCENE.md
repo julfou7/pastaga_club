@@ -68,6 +68,7 @@ Un terrain de terre posé sur le quai pour la grande finale d'un concours, d'apr
 - **Deux moments** (Julian, 24 décembre 2026 : « prévoir la night session aussi ») : la fin d'après-midi, soleil bas à droite derrière le joueur, et la nuit, sous les projecteurs, façades et basilique éclairées, dernier bleu dans le ciel. C'est le même décor : seules les images de lumière changent (`port` et `nuit`, dans `lib/port.js`).
 - **Les marques sont inventées** : SAVON LA GLISSADE, LE GRAND CAGNARD, NAVETTES PEUT-ÊTRE, SARDINE TRANSPORTS, ANIS MÉDISANT et le BAR DES MAUVAIS PERDANTS.
 - **La bordure reste blanche et nue**, pour ne pas distraire des boules.
+- **C'est le seul terrain avec l'[image télé](GAMEPLAY.md#image-télé)**, sur les appareils puissants. Un terrain y a droit s'il est marqué `high` dans son fichier de décor.
 - Tout est modélisé dans Blender, comme [le parc du Candou](#le-parc-du-candou). Les scripts sont dans `art/port`, avec leur mode d'emploi, les fichiers du jeu dans `public/port`. Quand ils changent, il faut changer le numéro de `files` dans `lib/port.js`.
 - Le terrain a sa propre image, à 5 mm par point, sous un grain de gravette de 4 mm au plus. Rien de plus gros n'y est peint : les vrais cailloux sont dessinés par le jeu.
 - L'ombre des pins sur le terrain bouge comme sous une brise légère : les branches de 6 cm au plus, les aiguilles de 1 cm. Elle est immobile avec la loupe et si l'appareil demande de réduire les animations.
@@ -122,7 +123,7 @@ Tous les terrains ont un public fabriqué dans Blender comme leur décor. À La 
 - **D'un terrain à l'autre, ce sont les mêmes personnes : seuls les habits changent** (Julian, 24 décembre 2026). Les tenues de chaque lieu sont dans `TENUES` (`art/public/gens.py`), et le terrain choisit la sienne avec `wear`. Chaque tenue a ses propres fichiers dans `public/gens`, chargés seulement avec son terrain.
 - **À Marseille, c'est l'été** : shorts, robes à fleurs, chapeaux de paille, et partout le maillot de la ville, blanc et bleu ciel, bleu ciel ou marine. Le sponsor « Sardine Transports » et l'écusson, une sardine qui saute une boule, sont inventés (`art/public/maillot.py`). Ne mets jamais l'écusson, le nom ou le sponsor d'un vrai club, ni la marque d'un vrai équipementier.
 - **Les tribunes du Vieux-Port sont pleines** : environ 320 personnes, placées par `lib/port.js` sur les places du décor. Ceux qui ont la même forme sont dessinés d'un seul coup (`batch`, `lib/gens.js`). Deux voisins ne sont jamais la même personne.
-- `people` (`lib/candou.js`, `lib/port.js`, `lib/ciotat.js`) dit qui se tient où. En tribune et derrière les barrières du pavillon, les mêmes reviennent dans une autre attitude et d'autres couleurs (`dye`).
+- `people` (`lib/candou.js`, `lib/port.js`, `lib/vague.js`, `lib/ciotat.js`) dit qui se tient où. En tribune et derrière les barrières du pavillon, les mêmes reviennent dans une autre attitude et d'autres couleurs (`dye`).
 - La lumière (`air`) reprend le soleil du décor : les taches de soleil passent sur les gens comme sur le sol, un liseré clair suit leur contour à contre-jour, et la peau laisse passer un peu de rouge au bord de l'ombre. La nuit, elle vient des deux paires de projecteurs.
 - **Leur ombre est la vraie**, dessinée une fois par image depuis le soleil (`shades`, `lib/gens.js`). Elle n'assombrit que les taches de soleil, nette aux pieds et floue à la tête. Derrière les barrières, il n'y en a pas : elle ne se verrait pas.
 - Trois niveaux de détail selon la distance : environ 7 000 triangles à moins de 9,50 m, 2 100 jusqu'à 16 m, 650 au-delà. Au Vieux-Port, où la foule est plus dense, ces distances sont de 6,50 m et 11 m (`steps`). L'image des couleurs est plus petite sur téléphone.
@@ -140,7 +141,7 @@ Seule la vue de secours sans WebGL utilise ces personnages. Dans les tribunes, l
 
 ### Rendu
 
-- Les fichiers des décors (`lib/port.js`, `lib/candou.js`, `lib/ciotat.js`) indiquent les places en mètres, leur orientation en radians, la hauteur du banc et le rang. `lib/supporters.js` distribue les personnages et calcule les gestes. La vue de secours sans WebGL reprend les portraits et les gestes des premiers rangs sur le terrain simplifié.
+- Les fichiers des décors (`lib/port.js`, `lib/candou.js`, `lib/vague.js`, `lib/ciotat.js`) indiquent les places en mètres, leur orientation en radians, la hauteur du banc et le rang. `lib/supporters.js` distribue les personnages et calcule les gestes. La vue de secours sans WebGL reprend les portraits et les gestes des premiers rangs sur le terrain simplifié.
 - `public/visages.webp` contient seize portraits vus sous cinq angles. Ils proviennent des deux planches du jeu (`public/finale/assis.webp` et `public/finale/ovation.webp`) rendues à partir de modèles [MakeHuman](https://static.makehumancommunity.org/oldsite/faq/what_changed_regarding_the_license_in_2020.html) sous licence CC0. Les visages sont orientés en fonction de la caméra et du regard. Ne pas ajouter de modèle sans vérifier sa licence.
 
 ## Caméras
@@ -149,7 +150,7 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Quand on
 
 | Moment | Plan |
 | --- | --- |
-| Début de partie, première mène | Plan large du lieu, 1,5 s. Viser ou appuyer le termine tout de suite |
+| Début de partie, première mène | Plan large du lieu, 1,5 s : un des [plans larges](#caméras) au Vieux-Port, la vue à hauteur d'yeux derrière le rond (`parkView`) sur les autres terrains. Viser ou appuyer le termine tout de suite |
 | Mènes suivantes | Vue de lancer du cochonnet, tout de suite. Julian (25 décembre 2026) : « trop d'angles avant de pouvoir le lancer » |
 | Premier tir de précision | [Rond de lancer](GAMEPLAY.md#rond-de-lancer) à nos pieds, 1,3 s. Viser ou appuyer le termine tout de suite |
 | Choix de la [place du rond](GAMEPLAY.md#place-du-rond), première mène | Vue fixe derrière et au-dessus du bout du terrain, à 6 m du sol sur téléphone droit, 5 m ailleurs. |
@@ -161,7 +162,7 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Quand on
 | Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact, qui se relève pour suivre la boule chassée |
 | Fin de mène | Vue plongeante sur les boules, au-dessus du bandeau, 3 s, puis plan large du lieu sur les terrains `televised`. Toucher le terrain ramène les boules. Ailleurs, le panneau du résultat couvre l'image |
 
-- **Le décor doit se voir pendant la partie, pas seulement au plan large** (Julian, 24 décembre 2026). Les vues qui suivent un lancer visent donc plus haut que les boules, avec un angle de 58° : gros plan à 1,80 m du sol (1,60 m sur ordinateur) sur les terrains filmés façon télé (`televised`, `lib/maps.mjs`), caméra à 1,45 m et 2,85 m derrière le cochonnet au parc du Candou et à La Ciotat (`followView`). Les boules restent dans la moitié basse, au-dessus du message.
+- **Le décor doit se voir pendant la partie, pas seulement au plan large** (Julian, 24 décembre 2026). Les vues qui suivent un lancer visent donc plus haut que les boules, avec un angle de 58° : gros plan à 1,80 m du sol (1,60 m sur ordinateur) sur les terrains filmés façon télé (`televised`, `lib/maps.mjs`), caméra à 1,45 m et 2,85 m derrière le cochonnet au parc du Candou, au terrain vague et à La Ciotat (`followView`). Les boules restent dans la moitié basse, au-dessus du message.
 - **Les plans larges** (Julian, 24 décembre 2026 : « comme sur un match de foot, variation rend le truc vivant ») sont dans `stands` (`lib/cameras.mjs`) : deux à quatre angles par terrain, choisis à l'œil pour éviter arbres et projecteurs. La caméra y avance lentement, sauf si l'appareil demande de réduire les animations. L'angle dépend du numéro du lancer ou de la mène, sans hasard. Un nouveau terrain ajoute les siens. Au Vieux-Port, quand le décor est retourné, la caméra change de côté pour rester au-dessus de la même tribune. Ils passent seulement quand le joueur n'a rien à jouer : ils ne retardent jamais un lancer.
 - Sur le même écran, la vue du dessus ne sert que pour les ordis : entre personnes, la vue reste celle du rond.
 - **Ras du sol et vue de côté** (`lowView`, `sideView`) : la caméra reste entre les planches, du côté où il y a le plus de place, donc rien ne la bouche. Le jeu est dans la moitié basse, le lieu au-dessus. Rien à régler pour un nouveau terrain, mais son autre bout doit être construit : le ras du sol regarde vers le lanceur.
