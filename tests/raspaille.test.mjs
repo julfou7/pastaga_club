@@ -106,8 +106,14 @@ test("Le tir de précision reste au fer", () => {
 });
 
 test("L’ordi ne tire à la raspaille que si le passage est libre", () => {
-  const open = game([jack, foe]),
-    shut = game([jack, foe, { ...foe, id: 2, player: 0, x: 0.05, z: 7 }]);
+  // Far away, for a Milieu with a poor hand: the only place where a raspaille hits more often.
+  const poor = (balls) => {
+    const g = Object.assign(game(balls), { level: "apero", soil: 0 });
+    g.players[g.turn].kit = 1;
+    return g;
+  };
+  const open = poor([jack, foe]),
+    shut = poor([jack, foe, { ...foe, id: 2, player: 0, x: 0.05, z: 7 }]);
   assert.ok(!pathBlocked(open, foe));
   assert.ok(pathBlocked(shut, foe));
   // Draws in turn: only for a blocked way, whether the computer sees it, then whether it likes to roll.
@@ -115,9 +121,11 @@ test("L’ordi ne tire à la raspaille que si le passage est libre", () => {
   assert.equal(automatic(open, draws(0)).style, raspe);
   assert.equal(automatic(open, draws(0.99)).style, fer);
   assert.equal(automatic(shut, draws(0.99, 0)).style, fer);
+  // A good tireur has nothing to gain from it.
+  assert.equal(automatic(Object.assign(game([jack, foe]), { level: "national" }), () => 0).style, fer);
   // The better it plays, the less it gambles.
   const { apero, club, national } = tuning.bots;
-  for (const k of [0, 1, 2]) assert.ok(apero.roll[k] > club.roll[k] && club.roll[k] > national.roll[k]);
+  assert.ok(apero.roll > club.roll && club.roll > national.roll);
 });
 
 // Share of the grounds on which a perfect gesture drives the foe away.

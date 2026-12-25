@@ -1072,34 +1072,44 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 - **Trois niveaux** : **Apéro** pour débuter, **Club** par défaut, **National** pour les bons joueurs. Tous les ordis d'une partie ont le même. Le niveau change leur précision et la qualité de leurs choix, jamais les règles, la physique ni leurs boules.
 - Le niveau se choisit avant la partie : hors ligne, dans les réglages repliés sous les équipes, ou en ligne par le capitaine quand il complète les places libres. Il tient jusqu'à la fin, revanche comprise. L'appareil retient le dernier choisi. Le menu de la partie le rappelle.
 - **L'ordi qui remplace une personne** (absente, partie ou hors temps) joue toujours au niveau Club, quel que soit le niveau choisi. Pour une personne absente ou hors temps, c'est une boule [moyenne](#temps-pour-jouer), sans coup d'éclat. Une partie commencée avant ce choix continue au niveau Club.
-- Il envisage le tir si la meilleure boule est adverse et assez près du cochonnet. L'équipe annonce alors « on tire » selon le tableau, jamais si c'est au Pointeur de tirer. Si une personne a choisi pour lui, l'ordi suit ce choix. Sinon il pointe : en portée si une boule gêne le passage entre la donnée et le but, ou s'il y voit trop de cailloux (9, 5 ou 4 selon son niveau), en « Pointer » sinon. Sur un sol lisse (ondulations de 3 % au plus, sans pente ni zones : parc du Candou et La Ciotat), si aucune boule ne gêne entre la chute et le but et qu'il y a un caillou au plus sur le passage, un ordi Apéro ou Club choisit parfois [Rouler](#rouler) au lieu de « Pointer », jamais un National : ce n'est pas un coup de champion. Il choisit sa donnée pour finir près du but sur un sol plat, à l'écart du tableau près, et ne tient pas compte des ondulations. Il corrige une part de la vitesse et de la pente du terrain, selon son niveau, et tire d'autant moins à la raspaille qu'il y a de cailloux. S'il tire et que rien ne gêne le passage, il choisit rarement la raspaille, jamais au niveau National, sinon il tire au fer. Son écart sur la jauge est alors plus petit, dans le rapport des vitesses d'aiguille (0,9 / 1,3). En portée, son écart est plus grand, pour la même raison (1,25 / 0,9). Il pose sa visée d'un coup, avec l'écart du tableau. Il se trompe parfois de geste.
+- **L'ordi choisit son lancer selon la distance** (Julian, 25 décembre 2026 : « Ils doivent savoir jouer »). Il estime ses chances avec chaque lancer à partir de ses propres erreurs, de la distance et de ce qui est visible au sol (`lib/plan.mjs`). Il suit donc les mêmes règles de difficulté que les joueurs, sans information cachée.
+  - **Pointer** : il prend le geste qui a le plus de chances de finir plus près que la boule adverse, ou à moins de 30 cm du but s'il a le point ou si personne n'a joué. Une boule sur le passage ou des cailloux font baisser « Pointer » et « Rouler ». Un National porte donc par-dessus une boule quand le but est à 6 m, et ne porte plus à 10 m.
+  - **Rouler** : seulement sur un sol lisse (ondulations de 3 % au plus, sans pente ni zones : parc du Candou et La Ciotat) et sans boule sur le passage. Un National n'y pense jamais : ce n'est pas un coup de champion.
+  - **Tirer** : quand la meilleure boule est adverse, il compare ses chances de la chasser, multipliées par ce qui suit, à celles de reprendre le point en pointant. Ce qui suit vaut 1 si une boule à lui prend alors le point, sinon ses chances de le prendre avec la boule d'après, et 0 s'il n'en a plus. L'équipe annonce alors « on tire ». Le Pointeur ne tire jamais, et les autres se retiennent parfois, selon le tableau. Si une personne a choisi pour lui, l'ordi suit ce choix.
+  - **Raspaille** : seulement si le passage est libre et si elle touche plus souvent que le fer, donc de loin et pour une main peu sûre. Même alors, il la choisit rarement, jamais au niveau National.
+  - **Il se trompe parfois** (`misread`) : il prend le deuxième meilleur geste, tire ou se retient à tort, ou ne voit pas ce qui bloque une raspaille.
+- Il choisit sa donnée pour finir près du but sur un sol plat, à l'écart du tableau près, et ne tient pas compte des ondulations. Il corrige une part de la vitesse et de la pente du terrain, selon son niveau. Son écart sur la jauge suit la vitesse de l'aiguille : plus petit à la raspaille (0,9 / 1,3), plus grand en portée (1,25 / 0,9). Il pose sa visée d'un coup.
 
 | | Apéro | Club | National |
 | --- | --- | --- | --- |
-| Écart maximal sur chaque jauge, au point | 18 % | 9 % | 6 % |
-| Cailloux sur le passage à partir desquels il porte | 9 | 5 | 4 |
-| Il choisit Rouler plutôt que Pointer, quand le sol et le passage s'y prêtent (`low`) | 30 % | 15 % | Jamais |
-| Écart maximal sur chaque jauge, au tir | 21 % | 13 % | 10 % |
-| Écart maximal du point visé, Pointeur puis les autres | 26, 33 cm | 14, 18 cm | 9, 12 cm |
-| Distance où il envisage le tir | 20 cm | 30 cm | 32 cm |
-| Il annonce « on tire », Tireur puis Milieu | 60 %, 30 % | 86 %, 54 % | 93 %, 65 % |
-| Il tire à la raspaille si le passage est libre, Pointeur, Milieu puis Tireur | 30, 20, 10 % | 15, 10, 5 % | Jamais |
+| Écart maximal sur chaque jauge, au point | 18 % | 9 % | 7 % |
+| Écart maximal sur chaque jauge, au tir | 21 % | 13 % | 11 % |
+| Écart maximal du point visé, Pointeur puis les autres | 26, 33 cm | 14, 18 cm | 10, 13,5 cm |
+| Il se trompe de choix (`misread`) | 38 % | 15 % | 4 % |
+| Il ose un tir qui vaut le coup, Tireur puis Milieu (`shoot`) | 65 %, 40 % | 95 %, 80 % | Toujours |
+| Il pense à Rouler sur un sol lisse (`low`) | 60 % | 40 % | Jamais |
+| Il choisit la raspaille quand elle touche plus souvent que le fer (`roll`) | 20 % | 10 % | Jamais |
+| Distance où il veut le cochonnet (`long`) | Au hasard | 8,1 m | 8,5 m |
 | Part de la vitesse et de la pente du terrain qu'il corrige au point (à La Ciotat et au parc du Candou, la vitesse ; au terrain vague, la pente, jamais les zones ; rien à corriger au Vieux-Port) | 40 % | 70 % | 90 % |
-| Il confond Pointer et Portée, ou ne voit pas ce qui bloque une raspaille | 30 % | 15 % | 6 % |
 
 L'écart de jauge est une part de la demi-jauge. L'écart du point visé vaut à 8 m et suit l'[effet de la distance](#plus-cest-proche-plus-cest-simple) : un ordi aussi est plus précis de près.
 
-**Repère d'équilibre**, mesuré avant #392, en 13, au Vieux-Port, en tête-à-tête : parties gagnées par un joueur simulé contre les ordis, selon son erreur type sur chaque jauge. Il juge la roulade à 12 % près, pose sa visée à la main et porte quand le passage est bouché ou plein de cailloux (environ 250 parties par case, donc à 6 points près). À confirmer en jouant.
+**Repère d'équilibre**, en 13, en tête-à-tête : parties gagnées par un joueur simulé contre les ordis, selon son erreur type sur chaque jauge. Il juge la roulade à 12 % près, connaît la vitesse du terrain, pose sa visée à la main et choisit ses lancers comme un ordi Club (80 parties par case, donc à 11 points près). « Avant » : ordis d'avant #395, mêmes jauges. À confirmer en jouant.
 
-| | Apéro, à 60 ms | Club, à 35 ms | National, à 25 ms |
-| --- | --- | --- | --- |
-| Avec l'effet rétro et les zones de cailloux | 80 % | 42 % | 27 % |
-| Avant, même joueur | 74 à 79 % | 35 % | 30 à 32 % |
+| Avant / maintenant | Apéro, à 60 ms | Club, à 35 ms | National, à 25 ms | Club, à 20 ms | National, à 20 ms |
+| --- | --- | --- | --- | --- | --- |
+| Le Vieux-Port | 90 / 88 % | 65 / 39 % | 48 / 40 % | 96 / 90 % | 65 / 51 % |
+| La Ciotat | 90 / 76 % | 45 / 25 % | 19 / 13 % | 90 / 86 % | 43 / 33 % |
 
-Leur niveau n'a pas bougé de façon mesurable. Depuis #392, ils tirent un peu moins juste (de 63 à 55 % de boules chassées pour un Tireur Club, de 75 à 65 % au National) et portent moins près (de 59 à 77 cm d'écart médian au Club), comme tout le monde. Leur « Pointer » ne change pas : 49, 25 et 20 cm d'écart médian, but entre 6,7 et 9,3 m (moins de 700 lancers par niveau).
+- **Contre les ordis d'avant**, à niveau égal, les nouveaux gagnent 77 % des parties au Club, 61 % au National et 62 % à l'Apéro (300 parties par niveau, de 1 à 3 par équipe, Vieux-Port et La Ciotat, avec un cochonnet voulu 30 à 40 cm plus loin). Le National vise un peu moins juste qu'avant (7 % au lieu de 6 au point, 11 au lieu de 10 au tir) pour rester battable : à précision égale, il gagnait environ 80 % des parties.
+- **Entre eux**, les niveaux restent bien séparés : au Vieux-Port, un Club bat un Apéro presque toujours, un National bat un Club environ 9 fois sur 10.
+- Écart médian au but en « Pointer », but entre 6,7 et 9,3 m : environ 50, 29 et 24 cm (moins de 700 lancers par niveau).
 
 - Quand des ordis complètent les équipes, ils prennent les [rôles](#rôles) encore libres.
-- L'ordi vise une distance de cochonnet au hasard entre 6,7 et 9,3 m, et se trompe de 1,2 m au plus (Apéro), 0,7 m (Club) ou 0,35 m (National). Il ne choisit pas la distance selon ses rôles ni selon le score, et ne tient pas compte du sol, qui déplace encore le cochonnet. Il rate donc environ 8, 3 et 1 % de ses jets, et 13, 9 et 8 % au terrain vague, et le cochonnet change d'équipe comme pour une personne. Quand il le pose à la main, c'est au hasard entre 6,25 et 9,75 m.
+- **L'ordi choisit où lancer le cochonnet** (`jackWish`), à 40 cm près : 8,1 m au Club, 8,5 m au National. L'équipe qui ouvre la mène gagne à le lancer loin, car on lui répond par un tir ou une portée, durs de loin : entre ordis National, elle gagne 38 à 40 % des mènes à 6,6 m et 43 à 52 % à 9,6 m. Un Apéro n'en a pas idée : au hasard entre 6,7 et 9,3 m.
+  - **Il s'adapte à ce qu'il a vu dans la partie**, comme tout le monde peut le voir dans les stats : 60 cm plus loin si l'équipe adverse réussit plus de 60 % de ses tirs (4 tirs au moins), 1,50 m plus près si la sienne pointe nettement moins bien, avec un écart moyen 1,3 fois plus grand (6 boules pointées au moins par équipe). Perdre de près coûte moins de points.
+  - Le score ne change pas son choix. Il ne tient pas compte du sol, qui déplace encore le cochonnet.
+  - Il se trompe ensuite de 1,2 m au plus (Apéro), 0,7 m (Club) ou 0,35 m (National), et ne vise jamais assez loin pour dépasser 9,4 m avec cette erreur. Il rate environ 7, 1 et 1 % de ses jets au Vieux-Port, et le cochonnet change d'équipe comme pour une personne. Quand il le pose à la main, il suit le même choix, au plus loin 9,75 m.
 
 ## Accueil
 
@@ -1452,6 +1462,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Caméras de tous les terrains, ralenti du carreau, vue du dessus, loupe au point (`lensView`) et au tir (`zoomView`) | `lib/cameras.mjs` |
 | Public de tous les terrains, tenues de chaque lieu | Affichage dans `lib/gens.js`, gestes dans `lib/supporters.js`, places dans `lib/candou.js`, `lib/port.js`, `lib/vague.js`, `lib/ciotat.js` et `lib/masters.js`, scripts Blender dans `art/public` |
 | Décor de La Ciotat | `lib/ciotat.js`, scripts Blender dans `art/ciotat` |
+| Choix des ordis : chances de chaque lancer ; quand tirer, où lancer le cochonnet | `lib/plan.mjs` ; `threat`, `pointChoices` et `jackWish` dans `lib/game.mjs` |
 | Pastaga Masters : salle, écrans et panneaux ; lumières et sol vidéo ; chances de gagner | `lib/masters.js`, scripts Blender dans `art/masters` ; `lib/show.js` ; `lib/odds.mjs` |
 | Tirage du terrain (`drawMap`), ordre et durées de la roulette (`reel`, `spin`) | `lib/maps.mjs`, écran dans `app/Roulette.jsx` |
 | Sol : tirage, vitesse, pente, cailloux, zones, description | `lib/ground.mjs`, valeurs de référence dans `tuning.ground` (`lib/physics.mjs`), différences d'un terrain dans `ground` (`lib/maps.mjs`) |
@@ -1656,3 +1667,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Au Pastaga Masters, toute la salle réagit 2,6 s quand un tir reprend le point : écrans, panneaux, sol et faisceaux à la couleur de l'équipe (#382). |
 | 2026-12-25 | Plus la boule tombe loin du rond, plus la jauge est serrée, au point comme au tir : passer de 6 à 8 m change le jeu autant que de 8 à 10 m. La portée reste abordable à 6 m et devient un pari à 10 m. Les tirs demandent une main un peu plus sûre. Le vert de « Rouler » est toujours au milieu (#392). |
 | 2026-12-25 | Accueil allégé : deux choix, Solo et Multi, et le mode enfant avec son visage. « Rejoindre » n'apparaît que si une partie attend (#387). |
+| 2026-12-25 | Les ordis jouent avec la distance : ils choisissent entre pointer, porter, rouler et tirer selon leurs chances, et lancent le cochonnet où cela arrange leur équipe. Un Apéro se trompe souvent, un National presque jamais, mais il vise un peu moins juste qu'avant. À la troisième boule ratée de suite, Dédé trouve toujours quelque chose à dire (#395). |
