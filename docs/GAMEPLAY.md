@@ -1040,6 +1040,7 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 - La fin de partie montre l'expérience gagnée, le nouveau niveau, les boules et le rond débloqués.
 - **« Mes boules »** s'ouvre depuis [« Mon profil »](#mon-profil). On y voit son niveau et toutes les séries, à faire tourner du doigt, même celles qui restent à débloquer. Sans choix du joueur, le jeu prend la plus belle série débloquée. « Mon profil » permet aussi de changer d'un geste entre les séries débloquées.
 - Les trois séries OBTUS les plus rares sont **gravées au pseudo** du joueur.
+- **Le numéro du niveau accompagne toujours son nom** à côté d'un joueur, « Niv. 1 · Fanny », dans le salon et dans l'ordre de jeu : le nom seul ressemble à un pseudo (Julian, 25 décembre 2026).
 - **En ligne**, les autres voient les boules et le niveau de chacun, et le rond de celui qui lance le cochonnet. Un rond ou des boules au-dessus du niveau annoncé sont ignorés. Ils sont fixés au départ de la partie, revanche comprise. L'ordi qui remplace un joueur garde ses boules.
 - Les ordis ont le coffre de tonton (Apéro), les Match Hic (Club) ou les Match++ (National).
 - L'**anneau au sol** est à la couleur de l'équipe pour toutes les séries : c'est lui qui dit à qui est la boule. Les boules de plage, colorées elles-mêmes, ne l'ont que lorsqu'elles marqueraient.
@@ -1423,4 +1424,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Le bilan de chaque personne, « 12 - 8 » en vert et rouge, s'affiche à côté de son nom dans le salon, la liste des joueurs, « Stats » et les amis. Le profil donne victoires, défaites et part de parties gagnées (#337). |
 | 2026-12-25 | En équipe en ligne, montrer un endroit du terrain au coéquipier qui vise : « Donne ici » ou « Tire là », visible 6 s par sa seule équipe (#116). |
 | 2026-12-25 | Tirer court pour assurer : au fer, une boule qui tombe devant la cible la chasse souvent au rebond, mais le rebond change avec la vitesse et le sol. Elle peut passer au-dessus, faire casquette ou prendre une autre boule. Le vert du tir est plus serré du côté faible et ne promet que ce qui tient. Les boules sautillent aussi au tir (#338). |
+| 2026-12-25 | Dans le salon et l'ordre de jeu, le niveau d'un joueur s'écrit avec son numéro, « Niv. 1 · Fanny ». Le salon n'écrit plus « (toi) » à côté de son propre pseudo (#352). |
 | 2026-12-25 | Hors ligne, une seule personne joue et des ordis tiennent toutes les autres places. « Faire jouer l'ordi » et le jeu à plusieurs sur le même appareil disparaissent (#347). |

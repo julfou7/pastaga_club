@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import {
-  earned, isOpen, levelAt, levels, progress, series, seriesFor, seriesOf, seriesOfBots, sum, unlockedAt,
+  earned, isOpen, levelAt, levelTag, levels, progress, series, seriesFor, seriesOf, seriesOfBots, sum, unlockedAt,
 } from "../lib/collection.mjs";
 import { automatic, autoplay, begin, levels as skills, lobby, perform, start, throwBall } from "../lib/game.mjs";
 import { startTir } from "../lib/tir.mjs";
@@ -133,4 +133,11 @@ test("En ligne, les autres voient les boules et le niveau, et ils restent quand 
   room = await call(ben, "poll", { code });
   assert.equal(room.game.players[0].bot, true);
   assert.equal(room.game.players[0].boules, "bronze");
+});
+
+test("à côté d'un nom, le niveau s'écrit avec son numéro", () => {
+  assert.equal(levelTag(1), "Niv.\u00a01 · Fanny");
+  assert.equal(levelTag(9), "Niv.\u00a09 · Légende de la pétanque");
+  assert.equal(levelTag(undefined), null);
+  assert.equal(levelTag(10), null);
 });

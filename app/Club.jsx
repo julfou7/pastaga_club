@@ -75,7 +75,7 @@ import { feelOf } from "../lib/ground.mjs";
 import { kits, tuning } from "../lib/physics.mjs";
 import { ringWith } from "../lib/rings.mjs";
 import { isQuit } from "../lib/stats.mjs";
-import { levels as ranks, series, seriesFor } from "../lib/collection.mjs";
+import { levelTag, series, seriesFor } from "../lib/collection.mjs";
 import { ambience, audioOn, fx } from "../lib/sound.mjs";
 import { freshSession, isInstalled } from "../lib/install.mjs";
 import { follow } from "../lib/live.mjs";
@@ -414,17 +414,14 @@ function Seat({ p, look, alone, me, host, away, edit, remove, seat, see, local, 
             {!local && <Boule {...look} />}
             <span>
               <span className="who">
-                <b>
-                  {p.name}
-                  {me ? " (toi)" : ""}
-                </b>
+                <b>{p.name}</b>
                 {!local && <Balance stats={p.stats} />}
                 {local ? p.bot && <BotTag /> : !me && <Presence p={p} away={away} />}
               </span>
               <small>
                 {local
                   ? (alone ? "Polyvalent" : titles[p.kit])
-                  : `${alone ? "" : titles[p.kit] + " · "}${ranks[p.level - 1]?.name ?? kits[p.kit].gram + " g"}`}
+                  : `${alone ? "" : titles[p.kit] + " · "}${levelTag(p.level) ?? kits[p.kit].gram + " g"}`}
               </small>
             </span>
             {host && <Crown size={18} />} {edit ? <Pencil size={15} /> : tap === see && <ChevronRight size={17} className="seemore" />}
