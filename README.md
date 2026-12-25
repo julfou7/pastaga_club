@@ -2,7 +2,7 @@
 
 # Pastaga Club
 
-Parties de pétanque en 3D sur le Vieux-Port, en tête-à-tête, en doublette ou en triplette. La première équipe à 13 points a gagné, ou à 7 dans une partie courte. On peut jouer à plusieurs sur le même écran ou se retrouver dans un salon à six caractères.
+Parties de pétanque en 3D sur le Vieux-Port, en tête-à-tête, en doublette ou en triplette. La première équipe à 7 points a gagné, ou à 13 dans une partie complète. On peut jouer à plusieurs sur le même écran ou se retrouver dans un salon à six caractères.
 
 **[Jouer en ligne](https://pastaga-club.julianfouillade.workers.dev)** · [Contribuer](CONTRIBUTING.md)
 
@@ -37,11 +37,11 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Une ligne un peu ratée se rattrape en partie avec une très bonne force. Au fer, un tir un peu court peut encore toucher au rebond.
 - Reprendre le point en pointant est difficile quand la boule adverse est tout près du but : c’est souvent le moment de tirer.
 - Au tir, le vert montre la marge réelle pour chasser la boule visée. Prise sur un côté, elle part de l’autre et peut ouvrir un passage, mais plus la touche est fine, plus c’est dur. Le vert ne dit pas si tu vises bien : à toi de juger. Le vert dépend aussi du rôle : le tireur est à l’aise au tir, le pointeur au point, le milieu se débrouille partout.
-- Avant la partie, choisis le format (1, 2 ou 3 joueurs par équipe) et le score à atteindre : 13 points, ou 7 pour faire court. En tête-à-tête, chacun pointe et tire avec les mêmes boules.
+- Avant la partie, choisis le format (1, 2 ou 3 joueurs par équipe) et le score à atteindre : 7 points, ou 13 pour une partie complète. En tête-à-tête, chacun pointe et tire avec les mêmes boules.
 - À 3 ou à 5, joue sans ordis si tu veux : 2 contre 1 ou 3 contre 2, avec 6 boules par équipe. En ligne, lance la partie avec une place libre et choisis **Jouer sans ordis**. Sur le même écran, retire un joueur avec la croix.
 - En ligne, les équipes sont tirées au sort. Le capitaine peut les composer lui-même avec **À la main**, dans le salon.
 - Une partie en ligne qui attend des joueurs se voit à l’accueil : touche **Rejoindre**, sans lien ni code. La liste complète est dans **Rejoindre un salon**.
-- Le terrain **Au hasard** est tiré au sort au lancement de la partie.
+- Le terrain **Au hasard** est tiré au sort au lancement de la partie : les terrains défilent comme une roulette pendant le chargement.
 - Avec des ordis, choisis leur niveau avant la partie : **Apéro** pour débuter, **Club** ou **National**. En ligne, le capitaine le choisit en complétant les places libres.
 - Choisis ton rôle avant la partie : pointeur ou tireur en doublette, avec un milieu en triplette. Avant chaque boule, choisis **On pointe** ou **On tire** : on pointe dans l’ordre pointeur, milieu, tireur, et on tire dans l’ordre inverse. Touche le nom du lanceur pour revoir cet ordre.
 - Seul, essaie le **Tir de précision** depuis l’accueil : 5 ateliers à 6, 7, 8 et 9 m, 20 tirs sur 100 points. Ton record reste sur l’appareil.
@@ -83,6 +83,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/ground.mjs](lib/ground.mjs) | Sol de la partie : pente, cailloux, gravier et effet des trous sur les boules |
 | [lib/wind.mjs](lib/wind.mjs), [lib/dust.js](lib/dust.js) | Vent et poussière : quand et combien, puis leur dessin |
 | [lib/pace.mjs](lib/pace.mjs) | Choix de l’image télé et repérage d’un appareil trop lent pour le décor |
+| [lib/screen.js](lib/screen.js) | Affichage à la fréquence de l’écran sur Chrome Android, à l’essai |
 | [lib/tele.js](lib/tele.js) | Image télé : lumière, reflets, relief du sol et flou au loin |
 | [lib/film.mjs](lib/film.mjs) | Lecture du lancer à l’écran, à la fréquence de l’écran |
 | [lib/stakes.mjs](lib/stakes.mjs) | Enjeu de la partie, qui fait réagir le public |

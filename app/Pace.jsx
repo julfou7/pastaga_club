@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { dropPicture, nextPicture } from "../lib/screen.js";
 
 // Pictures shown in the last second. Written straight on the page, once a second: nothing else is drawn
 // again, so that the needle of the gauges keeps gliding.
@@ -18,10 +19,10 @@ export default function Pace() {
         count = 0;
         from = now;
       }
-      raf = requestAnimationFrame(tick);
+      raf = nextPicture(tick);
     }
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    raf = nextPicture(tick);
+    return () => dropPicture(raf);
   }, []);
   return <span ref={box} className="pace" aria-hidden="true" />;
 }

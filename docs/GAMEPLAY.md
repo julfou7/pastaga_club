@@ -6,7 +6,7 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 
 ## Partie
 
-- Deux équipes, **Les Cigales** et **Les Fadas**. La première au score choisi gagne : **13 points** par défaut, ou **7** pour une partie courte. Le score est plafonné à cette valeur.
+- Deux équipes, **Les Cigales** et **Les Fadas**. La première au score choisi gagne : **7 points** par défaut (Julian, 25 décembre 2026), ou **13** pour une partie complète. Le score est plafonné à cette valeur.
 - **Tête-à-tête** : 1 contre 1, 3 boules chacun. **Doublette** : 2 contre 2, 3 boules chacun, par défaut. **Triplette** : 3 contre 3, 2 boules chacun. Il y a donc 3 boules par équipe en tête-à-tête, 6 dans les autres formats.
 - **Sans ordis, quand il reste des places** : le format suit le nombre de joueurs, avec un joueur d'écart au plus entre les équipes. Hors tête-à-tête, chaque équipe garde 6 boules, partagées également.
 
@@ -18,9 +18,10 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 | **5** | 3 contre 2 | 2 pour les trois, 3 pour les deux |
 
 - Une mène rapporte donc au plus 6 points à 3 comme à 5. Les [tours](#tours) ne changent pas : c'est l'équipe qui n'a pas le point qui joue, quel que soit le nombre de joueurs.
-- **Le terrain** se choisit avant la partie. **« Au hasard »** en tire un au lancement, parmi tous ceux du menu, avec les mêmes chances. Au Vieux-Port, le jour ou la nuit est tiré aussi, une chance sur deux. En ligne, c'est le serveur qui tire : tout le monde a le même. Son nom s'affiche au début de la partie, et la revanche le garde. Au tir de précision et au défi du jour, le tirage se fait à l'ouverture de l'épreuve.
-- **Le moment**, jour ou nuit, se choisit sous les terrains. Seul le Vieux-Port se joue la nuit : ailleurs, le bouton « Nuit » est visible mais grisé (Julian, 24 décembre 2026). En ligne, le moment choisi à la création du salon vaut pour tous. L'appareil retient le dernier choix. Le moment ne change ni le sol ni les règles.
-- Le format et le score se choisissent avant la partie, sur le même écran ou à la création du salon. Ils tiennent jusqu'à la fin, revanche comprise. L'appareil retient le dernier score choisi. Une partie commencée avant ce choix continue en 13.
+- **Le terrain** se choisit avant la partie. **« Au hasard »** en tire un au lancement, parmi tous ceux du menu, avec les mêmes chances. Au Vieux-Port, le jour ou la nuit est tiré aussi, une chance sur deux. En ligne, c'est le serveur qui tire : tout le monde a le même. Pendant le chargement, les photos des lieux défilent comme une roulette et s'arrêtent sur le terrain tiré, avec son nom et son sol en quelques mots : 2,6 s de défilement, 0,9 s d'arrêt, puis au besoin l'attente du décor, 7 s en tout au plus. Un appareil qui réduit les animations montre tout de suite le résultat. La partie s'ouvre ensuite, et aucun ordi ne joue avant sur le même écran. En ligne, le temps du premier tour court déjà. La revanche garde le terrain, sans roulette. Au tir de précision et au défi du jour, le tirage se fait à l'ouverture de l'épreuve.
+- **Le moment**, jour ou nuit, se choisit sous la liste des terrains. Seul le Vieux-Port se joue la nuit : ailleurs, le bouton « Nuit » est visible mais grisé (Julian, 24 décembre 2026). En ligne, le moment choisi à la création du salon vaut pour tous. L'appareil retient le dernier choix. Le moment ne change ni le sol ni les règles.
+- Le format et le score se choisissent avant la partie, sur le même écran ou à la création du salon. Ils tiennent jusqu'à la fin, revanche comprise. L'appareil retient le dernier score choisi ; sans choix, c'est 7. Une partie commencée avant ce choix continue en 13.
+- **L'écran de préparation** tient sans défiler sur un téléphone courant : le terrain en une seule carte (la toucher ouvre la liste), le format, les équipes, puis « Lancer la partie ». Le score, le niveau des ordis et les astuces sont repliés derrière une ligne qui les résume, par exemple « Premier à 7 · Avec astuces ». À la création d'un salon : le terrain, le format, le score et le profil. Le rôle se choisit ensuite dans le salon, en touchant son nom ; au départ, c'est le dernier joué.
 - Une équipe qui perd sans marquer est **Fanny**, en 13 comme en 7. Le commentateur ne le dit qu'en 13, car ses enregistrements disent « treize à zéro ».
 
 Longueur moyenne d'une partie entre ordis Club au Vieux-Port, cochonnets compris (40 parties par case) :
@@ -747,7 +748,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 
 - Un ordi suit les mêmes règles et la même physique qu'un joueur, avec une erreur aléatoire de visée et sur chaque jauge.
 - **Trois niveaux** : **Apéro** pour débuter, **Club** par défaut, **National** pour les bons joueurs. Tous les ordis d'une partie ont le même. Le niveau change leur précision et la qualité de leurs choix, jamais les règles, la physique ni leurs boules.
-- Le niveau se choisit avant la partie : sous les équipes sur le même écran dès qu'une place est confiée à l'ordi, ou par le capitaine en ligne quand il complète les places libres. Il tient jusqu'à la fin, revanche comprise. L'appareil retient le dernier choisi. Le menu de la partie le rappelle.
+- Le niveau se choisit avant la partie : dans les réglages repliés sous les équipes, sur le même écran, dès qu'une place est confiée à l'ordi, ou par le capitaine en ligne quand il complète les places libres. Il tient jusqu'à la fin, revanche comprise. L'appareil retient le dernier choisi. Le menu de la partie le rappelle.
 - **L'ordi qui remplace une personne** (absente, partie ou hors temps) joue toujours au niveau Club, quel que soit le niveau choisi. Une partie commencée avant ce choix continue au niveau Club.
 - Il envisage le tir si la meilleure boule est adverse et assez près du cochonnet. L'équipe annonce alors « on tire » selon le tableau, jamais si c'est au Pointeur de tirer. Si une personne a choisi pour lui, l'ordi suit ce choix. Sinon il pointe : en portée si une boule gêne le passage entre la donnée et le but, ou s'il y voit trop de cailloux (9, 5 ou 4 selon son niveau), en « Pointer » sinon. Il choisit sa donnée pour finir près du but sur un sol plat, à l'écart du tableau près, et ne tient pas compte des ondulations. Il corrige une part de la vitesse et de la pente du terrain, selon son niveau, et tire d'autant moins à la raspaille qu'il y a de cailloux. S'il tire et que rien ne gêne le passage, il choisit rarement la raspaille, jamais au niveau National, sinon il tire au fer. Son écart sur la jauge est alors plus petit, dans le rapport des vitesses d'aiguille (0,9 / 1,3). En portée, son écart est plus grand, pour la même raison (1,25 / 0,9). Il pose sa visée d'un coup, avec l'écart du tableau. Il se trompe parfois de geste.
 
@@ -982,7 +983,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 ## Astuces pour débutants
 
 - Des astuces courtes expliquent, pendant la partie, ce qui est évident quand on connaît la pétanque : à quoi sert le cochonnet, qui a le point, pourquoi la même équipe rejoue, ce que veulent dire pointer et tirer, comment se comptent les points.
-- **Au choix de chacun.** La case « Astuces pour débutants » est sous les équipes avant la partie, et le menu permet de les couper ou de les remettre en jouant. Elles sont activées par défaut. Le choix reste dans le navigateur : en ligne, chaque joueur a le sien et les autres ne le voient pas.
+- **Au choix de chacun.** La case « Astuces pour débutants » est avant la partie dans les réglages repliés sous les équipes, ou sous les équipes dans un salon, et le menu permet de les couper ou de les remettre en jouant. Elles sont activées par défaut. Le choix reste dans le navigateur : en ligne, chaque joueur a le sien et les autres ne le voient pas.
 - Une astuce au plus par tour, et chacune une seule fois par partie, revanche comprise. Les couper puis les remettre les fait toutes revenir.
 - La place du rond a la sienne à la première mène, puis au changement de sens, avec la raison s'il a reculé ou s'est écarté du bord. Un cochonnet raté, puis un cochonnet à poser, ont chacun leur astuce. Sur téléphone debout, toutes les astuces et la consigne du défi du jour sont en bas, juste au-dessus des commandes : elles laissent voir le cochonnet et les boules, et la zone de 6 à 10 m pendant le lancer du cochonnet.
 - Elles attendent le tour d'une personne : les ordis jouent trop vite pour laisser le temps de lire. Pointer et tirer ne sont expliqués qu'à la personne qui joue.
@@ -1018,7 +1019,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 | Caméras des grandes finales, ralenti du carreau, vue du dessus | `lib/cameras.mjs` |
 | Public de tous les terrains, tenues de chaque lieu | Affichage dans `lib/gens.js`, gestes dans `lib/supporters.js`, places dans `lib/candou.js`, `lib/port.js` et `lib/ciotat.js`, scripts Blender dans `art/public` |
 | Décor de La Ciotat | `lib/ciotat.js`, scripts Blender dans `art/ciotat` |
-| Tirage du terrain (`drawMap`) | `lib/maps.mjs` |
+| Tirage du terrain (`drawMap`), ordre et durées de la roulette (`reel`, `spin`) | `lib/maps.mjs`, écran dans `app/Roulette.jsx` |
 | Sol : tirage, vitesse, pente, cailloux, zones, description | `lib/ground.mjs`, valeurs de référence dans `tuning.ground` (`lib/physics.mjs`), différences d'un terrain dans `ground` (`lib/maps.mjs`) |
 | Trous des boules : seuil, taille et profondeur | `lib/holes.mjs`, dessin dans `holePaint` (`lib/court.js`) |
 | Décor du Vieux-Port, de jour et la nuit, brise dans les pins | `lib/port.js`, scripts Blender dans `art/port` |
@@ -1176,4 +1177,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Le cochonnet a sa propre physique : il rebondit plus haut et de travers, roule plus longtemps que les boules et sent le sol dès le lancer. Posé à la main, il ne bouge pas. Les ordis le lancent moins près des limites (#296). |
 | 2026-12-25 | Au Vieux-Port, de jour et de nuit, les appareils puissants affichent l'image télé : lumière, reflets des boules, relief du sol et flou léger au loin. Une boule pointée près du cochonnet finit en plan bas, sans anneau d'équipe. Un appareil qui ralentit revient à l'image habituelle (#281). |
 | 2026-12-25 | Compteur d'images par seconde sous les boutons, à couper dans le menu (#281). |
+| 2026-12-25 | Création de partie allégée : le terrain en une carte, les réglages rares repliés, le rôle choisi dans le salon. 7 points par défaut au lieu de 13. « Au hasard » fait défiler les terrains comme une roulette pendant le chargement (#303). |
 | 2026-12-25 | Les petits ronds clairs autour de deux boules qui se touchent disparaissent. Un choc léger ne montre plus rien, un choc fort soulève un peu de poussière du sol (#298). |
