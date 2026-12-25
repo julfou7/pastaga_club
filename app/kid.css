@@ -1,0 +1,469 @@
+/* The child mode. Screens: app/Kid.jsx. One thing moves on each screen: what to touch next. */
+.kidhome {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: clamp(10px, 2.4dvh, 26px);
+  overflow-y: auto;
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: linear-gradient(#0c5ea8, #063766);
+}
+.kidtop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100%, 860px);
+}
+.kidhome h1 {
+  margin: 0;
+  font: 400 clamp(1.7rem, 5dvh, 3.2rem) / 1 var(--display);
+  color: var(--w);
+  text-shadow: 0 3px var(--ink);
+}
+.round.kidround {
+  width: 56px;
+  height: 56px;
+}
+.kidhold {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 7px 16px;
+  border-radius: 24px;
+  color: var(--w);
+  background: #061737b3;
+  font: 850 0.95rem/1.15 var(--font);
+  text-align: left;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.kidhold svg {
+  flex: none;
+  width: 19px;
+}
+.kidhold::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #ffffff40;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.kidhold.down::before {
+  transform: none;
+  transition: transform var(--held) linear;
+}
+.kidrivals,
+.kidplaces {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: clamp(9px, 2vw, 20px);
+  width: min(100%, 720px);
+}
+.kidpick {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  min-width: 0;
+  padding: clamp(7px, 1.6dvh, 16px) 8px;
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  color: var(--ink);
+  background: #c9d6de;
+  font: 400 clamp(0.95rem, 2.3dvh, 1.35rem) / 1.1 var(--display);
+}
+.kidpick[aria-pressed="true"] {
+  background: linear-gradient(#ffde39, #ffbf08);
+  box-shadow: 0 0 0 4px var(--w), 0 6px 0 4px #031330;
+}
+.kidpick span {
+  display: flex;
+}
+.kidpick span svg {
+  width: clamp(40px, min(17vw, 12dvh), 118px);
+}
+.kidpick:not([aria-pressed="true"]) :is(span, i) {
+  filter: saturate(0.45);
+}
+.kidpick.place {
+  padding: 0 0 8px;
+  overflow: hidden;
+}
+.kidpick.place i {
+  width: 100%;
+  height: clamp(62px, 15dvh, 150px);
+  background-size: cover;
+  background-position: center;
+}
+.kidcheck {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 32px;
+  height: 32px;
+  padding: 5px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--w);
+  stroke-width: 4;
+}
+/* The right button: the only green one, and the only one that moves. */
+.kidgo,
+.board .kidgo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(170px, 46vw, 290px);
+  height: clamp(74px, 14dvh, 124px);
+  border: 4px solid var(--ink);
+  border-radius: 34px;
+  background: linear-gradient(#7be35c, #2fb344);
+  box-shadow: 0 6px var(--ink), inset 0 4px #d5ffb5, inset 0 -6px #17803a;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  animation: kidgo 1.3s ease-in-out infinite;
+}
+.kidgo svg {
+  height: 82%;
+}
+.kidgo.stop {
+  background: linear-gradient(#ffe14a, #ffb905);
+  box-shadow: 0 6px var(--ink), inset 0 4px #fff3a6, inset 0 -6px #d97a00;
+  animation-duration: 0.7s;
+}
+.kidgo:disabled {
+  animation: none;
+  opacity: 0.7;
+}
+@keyframes kidgo {
+  50% {
+    transform: scale(1.07);
+  }
+}
+.kidrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+.kidother {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: none;
+  min-width: 74px;
+  height: 68px;
+  padding: 6px 12px;
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  color: var(--ink);
+  background: #c9d6de;
+}
+.kidother > svg {
+  height: 40px;
+  width: auto;
+}
+.kidother > .lucide {
+  height: 26px;
+}
+.kidother > .lucide:only-child {
+  height: 34px;
+}
+.kidother > svg:not(.lucide) {
+  filter: grayscale(0.75);
+}
+.kidscore {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding-right: 70px;
+}
+.kidside {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px 6px 7px;
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  background: var(--team);
+  opacity: 0.72;
+  transition: scale 0.25s;
+  transform-origin: top;
+}
+.kidside.up {
+  opacity: 1;
+  border-color: var(--w);
+  box-shadow: 0 0 0 3px var(--ink);
+}
+.kidface {
+  position: relative;
+  flex: none;
+  width: clamp(46px, 8dvh, 68px);
+}
+.kidside.up .kidface > svg:first-child {
+  animation: kidhop 0.9s ease-in-out infinite;
+}
+@keyframes kidhop {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.kidface svg {
+  display: block;
+  width: 100%;
+}
+.kidface .kidheld {
+  position: absolute;
+  right: -13px;
+  bottom: -12px;
+  width: 36px;
+}
+.kidcount {
+  display: grid;
+  gap: 5px;
+}
+.kidstars,
+.kidpips {
+  display: flex;
+  gap: 2px;
+}
+.kidstar {
+  width: clamp(17px, 3dvh, 27px);
+}
+.kidpips {
+  gap: 5px;
+  padding-left: 7px;
+}
+.kidpips i {
+  width: 15px;
+  height: 15px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: #0003;
+}
+.kidpips .ready {
+  background: var(--w);
+}
+.kidtools {
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: grid;
+  gap: 10px;
+  pointer-events: auto;
+}
+.board .kidcontrols {
+  gap: 15px;
+}
+.kidgauge {
+  width: min(94%, 560px);
+  height: 34px;
+  border-width: 4px;
+  border-radius: 20px;
+}
+.kidgauge .perfect::after {
+  display: none;
+}
+.kidgauge .needle {
+  top: -11px;
+  bottom: -11px;
+  width: 15px;
+  border-width: 3px;
+}
+.kidcontrols.kept .kidstar {
+  width: 92px;
+  animation: kidgo 0.7s ease-in-out infinite;
+}
+.kidpass {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3dvh, 30px);
+  width: 100%;
+  border: 0;
+  color: var(--w);
+  background: color-mix(in srgb, var(--deep) 86%, transparent);
+  font: 400 clamp(1.7rem, 5dvh, 3rem) / 1.1 var(--display);
+  text-align: center;
+}
+.kidbig svg {
+  display: block;
+  width: clamp(110px, 26dvh, 240px);
+}
+.kidend {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  bottom: max(3dvh, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 13px;
+  width: min(94%, 520px);
+  padding: 15px 18px 22px;
+  border: 5px solid var(--ink);
+  border-radius: 34px;
+  color: var(--ink);
+  background: var(--pale, var(--w));
+}
+.kidend.won {
+  top: 50%;
+  bottom: auto;
+  translate: 0 -50%;
+}
+.kidend.exit {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  padding: 34px 22px;
+}
+.kidwho {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.kidend .kidbig svg {
+  width: clamp(70px, 13dvh, 130px);
+}
+.kidend .kidstar {
+  width: clamp(38px, 8dvh, 66px);
+}
+.kidcup {
+  width: clamp(74px, 13dvh, 130px);
+  height: auto;
+  fill: #ffca1c;
+}
+.kidsay {
+  font: 400 1.35rem/1.1 var(--display);
+}
+@media (max-width: 705px) {
+  .kidscore {
+    gap: 5px;
+    padding-right: 56px;
+  }
+  .kidside {
+    flex: 1;
+    min-width: 0;
+    gap: 4px;
+    padding: 5px 6px;
+    border-width: 3px;
+    border-radius: 18px;
+  }
+  .kidface {
+    width: 44px;
+  }
+  .kidface .kidheld {
+    width: 28px;
+    right: -8px;
+    bottom: -8px;
+  }
+  .kidstars {
+    gap: 0;
+  }
+  .kidstar {
+    width: clamp(13px, 4.2vw, 20px);
+  }
+  .kidpips i {
+    width: 12px;
+    height: 12px;
+  }
+  .kidtools .kidround {
+    width: 48px;
+    height: 48px;
+  }
+}
+/* A phone held sideways: little height, so things go side by side. */
+@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .kidhome {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: safe center;
+    justify-items: center;
+    align-items: center;
+  }
+  .kidtop {
+    grid-column: 1 / -1;
+  }
+  .kidhome h1 {
+    display: none;
+  }
+  .kidhome .kidgo {
+    grid-column: 1 / -1;
+  }
+  .kidgo,
+  .board .kidgo {
+    height: 66px;
+    width: 180px;
+  }
+  .kidother {
+    height: 58px;
+  }
+  .board .kidcontrols {
+    flex-direction: row;
+    justify-content: center;
+    gap: 20px;
+    bottom: max(26px, env(safe-area-inset-bottom));
+  }
+  .kidgauge {
+    width: min(46%, 380px);
+  }
+  .kidcontrols.kept .kidstar {
+    width: 54px;
+  }
+  .kidend:not(.exit) {
+    grid-template-columns: auto auto;
+    align-items: center;
+    padding: 10px 18px 14px;
+  }
+  .kidsay {
+    display: none;
+  }
+}
+.menu .green {
+  background: linear-gradient(#7be35c, #2fb344 90%);
+  --edge: #17803a;
+}
+/* No height left for one more line: next to « Jouer en local ». */
+@media (max-height: 570px) and (min-aspect-ratio: 1/1) {
+  .menu {
+    grid-template-columns: 1fr 1fr;
+  }
+  .menu > * {
+    grid-column: 1 / -1;
+  }
+  .menu > .btn:is(.blue, .green) {
+    grid-column: auto;
+    padding-inline: 6px;
+  }
+  .menu > .duo,
+  .menu > .howtolink {
+    order: 1;
+  }
+  .menu > :is(.blue, .green) > svg {
+    display: none;
+  }
+}

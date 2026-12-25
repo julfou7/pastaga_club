@@ -6,7 +6,7 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 
 ## Partie
 
-- Deux équipes, **Les Cigales** et **Les Fadas**. La première au score choisi gagne : **7 points** par défaut (Julian, 25 décembre 2026), ou **13** pour une partie complète. Le score est plafonné à cette valeur.
+- Deux équipes, **Les Cigales** et **Les Fadas**. La première au score choisi gagne : **7 points** par défaut (Julian, 25 décembre 2026), ou **13** pour une partie complète. Le [mode enfant](#mode-enfant) se joue en 5. Le score est plafonné à cette valeur.
 - **Tête-à-tête** : 1 contre 1, 3 boules chacun. **Doublette** : 2 contre 2, 3 boules chacun, par défaut. **Triplette** : 3 contre 3, 2 boules chacun. Il y a donc 3 boules par équipe en tête-à-tête, 6 dans les autres formats.
 - **Sans ordis, quand il reste des places** : le format suit le nombre de joueurs, avec un joueur d'écart au plus entre les équipes. Hors tête-à-tête, chaque équipe garde 6 boules, partagées également.
 
@@ -427,6 +427,57 @@ Un genre de situation par jour, toujours dans le même ordre. La place des boule
 
 - Sur 400 jours, un geste sans erreur marque toujours au moins 2 points.
 - Modifier `situations` ou `layout` change aussi le défi du jour en cours. Deux joueurs dont le jeu n'a pas la même version n'auraient plus le même terrain ce jour-là.
+
+## Mode enfant
+
+Demandé par Julian le 25 décembre 2026 : un enfant qui ne lit pas bien s'amuse, et a une vraie chance de battre un parent. Le reste du jeu ne change pas. Règles dans `lib/kid.mjs`, réglages dans `tuning.kid` (`lib/physics.mjs`), écrans dans `app/Kid.jsx`.
+
+- **Entrée** : le bouton vert « Mode enfant » de l'accueil. L'appareil reste dans ce mode, même après un rechargement, jusqu'à ce qu'un parent appuie 2 s sur « Parents ».
+- **Préparation**, sur un seul écran, en images : contre l'ordi ou avec un parent, un terrain, et la flèche verte pour jouer. Un choix est déjà fait. Trois terrains, les plus réguliers d'abord : La Ciotat, le parc du Candou, le Vieux-Port de jour. Pas de terrain vague.
+- **La partie** : un tête-à-tête en **5 points**, 3 boules chacun, avec les boules de plage à la couleur de chacun. L'enfant ouvre toujours la partie. Le rond ne se choisit pas : il part de sa place habituelle, puis suit la [règle normale](#place-du-rond). Le point, les tours et le compte des points sont ceux de la pétanque. Pas de chrono.
+
+### Une boule de l'enfant
+
+- **Le bon bouton est gros, en couleur, et c'est le seul qui bouge.** Son dessin montre ce qui va se passer. Vert pour jouer, jaune avec une main pour arrêter l'aiguille. L'endroit visé a un cercle vert qui respire et une flèche qui saute. Tout reste immobile si l'appareil réduit les animations, et la cible ne bouge pas pendant la jauge.
+- **Le cochonnet se pose, il ne se lance pas** : il est proposé à 7 m du centre du rond. L'enfant peut toucher ou glisser pour le déplacer dans la zone valable, puis appuie. Il n'est jamais raté.
+- **La visée est faite d'avance.** Le jeu vise le cochonnet, ou propose de chasser la meilleure boule adverse quand elle a le point à moins de 30 cm du cochonnet (`near`) et que l'enfant a une autre boule au sol ou à jouer. C'est une exception voulue à la règle qui interdit de [conseiller un coup](#voir-qui-a-le-point).
+- **L'enfant peut changer** : le bouton gris à côté échange les deux, ou il touche directement une boule adverse ou le cochonnet, à 60 cm près (`touch`). Toucher ailleurs ne fait rien.
+- **Une seule jauge, la force.** La ligne est toujours droite. L'aiguille met **2 s** à traverser (1,25 s en « Pointer », 0,9 s au fer pour les autres). Le meilleur endroit est toujours au milieu, et le vert se voit avant de lancer.
+- Le jeu calcule lui-même la [donnée](#la-donnée-et-la-roulade), pour finir 8 cm avant le cochonnet (`short`), en comptant la vitesse et la pente du terrain, jamais ses cailloux ni ses ondulations. L'enfant pointe toujours en « Pointer » et tire toujours au fer.
+- Un bout de jauge vaut **70 %** de l'effet habituel au point et **50 %** au tir (`ease`), avec les boules et la main du Milieu. Le sol et la physique sont les mêmes pour tous.
+- Le vert vaut ±4,5 % de vitesse au point (`green`), et la marge réelle au tir :
+
+| But à | 6,3 m | 8 m | 10 m |
+| --- | --- | --- | --- |
+| Vert au point, part de la jauge | 13 % | 12 % | 12 % |
+| Vert au tir | 24 % | 14 % | 8 % |
+
+- **Les doigts d'enfant** : une jauge partie depuis moins de 0,35 s ne s'arrête pas, et lâcher le bouton ne compte qu'après 0,7 s (0,235 s pour les autres).
+- Après le lancer, la jauge reste avec l'aiguille arrêtée, et une étoile saute si elle est dans le vert.
+
+### L'adversaire
+
+- **L'ordi** a son propre niveau, sous Apéro (`tuning.kid.bot`) : 15 % d'écart sur la jauge au point, 22 cm sur le point visé, et **il ne tire jamais**. Il porte seulement si une boule gêne le passage.
+- **Avec un parent**, sur le même appareil : c'est la seule partie locale à deux personnes. Le parent a les cinq lancers, les deux jauges, la visée à poser et le lancer du cochonnet habituels, sans aucune aide. **L'écart entre les deux vient seulement des commandes.** Il est fixe. S'il rate le cochonnet, l'enfant le pose.
+- À chaque changement de joueur, un écran à sa couleur montre son visage. Il faut le toucher pour continuer : personne ne lance à la place de l'autre.
+
+Parties gagnées par l'enfant, joueurs simulés, 200 parties par case. L'erreur est l'écart type du geste. Au point, le parent juge la roulade à 12 % près. À confirmer avec de vrais enfants.
+
+| Au Vieux-Port | Enfant précis, 250 ms | Enfant qui débute, 400 ms |
+| --- | --- | --- |
+| **Contre l'ordi** | 94 % | 74 % |
+| **Parent qui joue bien**, 35 ms | 58 % | |
+| **Parent moyen**, 45 ms | 80 % | 52 % |
+| **Parent qui débute**, 60 ms | 86 % | 71 % |
+
+À La Ciotat, l'enfant à 250 ms gagne 96 % contre l'ordi et 92 % contre un parent moyen. Une partie dure de 23 à 34 lancers, 3 à 5 mènes. Un enfant qui appuie au hasard perd presque toujours.
+
+### Ce qui n'y est pas
+
+- **En haut de l'écran**, seulement les deux visages, une étoile par point, les boules à jouer, et une étoile avec un cochonnet pour qui a le point. Deux boutons : le son et la maison, qui ramène à l'accueil enfant.
+- Ni stats, ni mètre, ni astuces, ni menu, ni nom des beaux coups, ni résumé à partager. Les parties ne donnent pas d'expérience et ne comptent pas dans les stats.
+- **Aucun jeu en ligne** : ni salon, ni liste des parties, ni code, ni amis, ni invitation, ni chat, ni compte Google, ni achat. Un lien d'invitation ouvre l'accueil enfant. Une notification déjà autorisée sur l'appareil peut encore s'afficher, mais la toucher ne mène à aucune partie.
+- **Ni Dédé, ni scène de la Fanny** : il se moque et parle de pastis, et les gagnants de la scène ont un verre. Le public et les bruits restent.
 
 ## Commentateur
 
@@ -944,7 +995,7 @@ Leur niveau n'a pas bougé de façon mesurable. Écart médian au but quand l'or
 
 ## Hors ligne et en ligne
 
-- **Hors ligne** : pas de limite de temps, sauf avec le [chrono](#temps-pour-jouer). **Une seule personne joue, à la première place, chez Les Cigales, et des ordis tiennent toutes les autres**, dans son équipe comme en face (Julian, 25 décembre 2026 : « Je ne peux jamais jouer dans les 2 équipes »). Rien à cocher : on ne confie pas sa place à l'ordi, et on ne joue pas à plusieurs personnes sur le même appareil. Toucher sa place ouvre le vestiaire, avec son rôle, ses boules et son rond ; en tête-à-tête, où personne n'a de rôle, directement « Ma boule et mon rond ». Les places des ordis ne s'ouvrent pas. La croix d'un ordi retire sa place, pour jouer [à 3 ou à 5](#partie) ; « Ajouter un ordi » la rend. Chaque équipe garde au moins un joueur. Changer de format remet des ordis partout. Avec deux joueurs d'écart, la partie ne se lance pas.
+- **Hors ligne** : pas de limite de temps, sauf avec le [chrono](#temps-pour-jouer). **Une seule personne joue, à la première place, chez Les Cigales, et des ordis tiennent toutes les autres**, dans son équipe comme en face (Julian, 25 décembre 2026 : « Je ne peux jamais jouer dans les 2 équipes »). Rien à cocher : on ne confie pas sa place à l'ordi, et on ne joue pas à plusieurs personnes sur le même appareil, sauf un enfant et un parent dans le [mode enfant](#mode-enfant). Toucher sa place ouvre le vestiaire, avec son rôle, ses boules et son rond ; en tête-à-tête, où personne n'a de rôle, directement « Ma boule et mon rond ». Les places des ordis ne s'ouvrent pas. La croix d'un ordi retire sa place, pour jouer [à 3 ou à 5](#partie) ; « Ajouter un ordi » la rend. Chaque équipe garde au moins un joueur. Changer de format remet des ordis partout. Avec deux joueurs d'écart, la partie ne se lance pas.
 - **Mène suivante** : elle attend qu'on touche le bouton. En ligne, n'importe quel joueur du salon peut le faire. La suite d'une partie finie est décrite dans [Fin de partie et revanche](#fin-de-partie-et-revanche).
 - **Les équipes en ligne sont tirées au sort**, sauf en tête-à-tête. Le tirage se refait à chaque arrivée et à chaque départ avant la partie, avec un joueur d'écart au plus, et tout le monde voit le même dans le salon. Les équipes affichées au lancement sont celles de la partie, revanche comprise. Le capitaine peut refaire le tirage. Pendant ce temps, personne ne change de place.
 - **« À la main »**, dans le salon, arrête le tirage. Le capitaine touche un joueur, puis la place où le mettre : libre, il s'y installe ; prise, les deux échangent. Chacun peut aussi passer lui-même à une place libre, et un nouveau joueur prend la première. Le capitaine seul choisit entre « Équipes au hasard » et « À la main ». Un salon ouvert avant ce choix reste à la main.
@@ -1181,7 +1232,7 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
 - **Sur téléphone, les commandes tiennent en deux lignes** : « On pointe », « On tire » et les deux lancers côte à côte, puis la jauge et le bouton. Chaque bouton garde 44 points de haut. Sur ordinateur, « On pointe » et « On tire » restent au-dessus. Le tir de précision garde ses commandes.
 - **Le mètre** : pendant un tour et à la fin d'une mène, chacun peut ouvrir la liste des boules en jeu, de la plus proche à la plus éloignée, avec leur écart et celles qui marqueraient.
 - Quand on joue, l'étiquette « **Le point** », à la couleur de l'équipe, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni la visée : elle se décale autour de sa boule, reliée par un trait.
-- Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer pour la boule en cours. C'est au joueur de le deviner. Les [astuces](#astuces-pour-débutants) suivent la même règle. Seule exception, voulue : les indices de [Dédé la Mesure](#commentateur).
+- Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer pour la boule en cours. C'est au joueur de le deviner. Les [astuces](#astuces-pour-débutants) suivent la même règle. Deux exceptions, voulues : les indices de [Dédé la Mesure](#commentateur), et le [mode enfant](#mode-enfant).
 
 ### Image télé
 
@@ -1266,6 +1317,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Place de l'étiquette « Le point » | `lib/tag.mjs` |
 | Astuces pour débutants : textes, ordre et conditions | `lib/tips.mjs` |
 | **Difficulté** : vitesse des jauges, écarts entre rôles, effet de la distance (`reach`), rattrapage de la ligne (`rescue`), erreurs de lancer, vol et roulade au point (`flight`, `keep`), effet rétro (`retro`) et poids de la distance (`steady`) de la portée, taille du cercle de visée (`zone`), effet d'un tir raté, niveaux des ordis (`bots`) | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
+| Mode enfant : visée, coup proposé, jauge, terrains | `lib/kid.mjs`, valeurs dans `tuning.kid` (`lib/physics.mjs`), partie dans `startKid` (`lib/game.mjs`), écrans dans `app/Kid.jsx` |
 | Tir de précision : ateliers, distances, barème | `lib/tir.mjs`, écrans dans `app/Tir.jsx` |
 | Défi du jour : situations, tirage, texte à partager | `lib/defi.mjs`, écrans dans `app/Defi.jsx` |
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
@@ -1469,3 +1521,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Quand un autre lance le cochonnet ou place le rond, le décor reste visible autour du terrain : la caméra part de derrière le rond et avance avec le cochonnet. Avant, la vue du dessus noircissait tout le tour, surtout sur ordinateur (#375). |
 | 2026-12-25 | Les stats de tous les joueurs repartent de zéro. Seules les parties en ligne jouées par au moins deux personnes comptent, victoires, défaites et abandons compris. Le niveau et ce qu'il débloque ne changent pas (#370). |
 | 2026-12-25 | Bilan entre deux joueurs en ligne : en tête-à-tête, l'un contre l'autre en équipe, et ensemble (#371). |
+| 2026-12-25 | Mode enfant : tout en images, le bon bouton en couleur, visée faite d'avance, une seule jauge, cochonnet posé, partie en 5 contre un ordi facile ou un parent sans aide. Ni jeu en ligne, ni chat, ni commentateur (#343, #344, #345, #346). |

@@ -9,6 +9,7 @@
 @import "./prep.css";
 @import "./rematch.css";
 @import "./fanny.css";
+@import "./kid.css";
 :root {
   --ink: #071c43;
   --deep: #061737;

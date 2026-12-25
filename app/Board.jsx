@@ -110,7 +110,13 @@ import { useMedia } from "../hooks/use-media";
 import { TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
 import { DefiEnd, DefiNote, DefiScore } from "./Defi";
 import { UpdateButton } from "./Update";
+import { isKid, kidPick, kidTarget, kidWindow } from "../lib/kid.mjs";
+import { KidControls, KidEnd, KidPass, KidScore, KidStroke } from "./Kid";
 
+// A child presses long and often. In the child mode, a gauge that just started does not stop (ms), and lifting the
+// finger only counts once the needle nears the green.
+const jitter = 350,
+  longPress = 700;
 const warning = 5; // seconds left when the player is warned by a sound
 // Time on screen of what is said about a throw, in ms. The next one is played meanwhile.
 const shoutFor = { call: 1800, fault: 3000 };
@@ -551,7 +557,9 @@ export default function Board({
     tir = g.tir,
     // Daily challenge. See lib/defi.mjs.
     defi = g.defi,
-    helped = tips && !tir && !defi,
+    // Child mode. See lib/kid.mjs.
+    kid = !!g.kid,
+    helped = tips && !tir && !defi && !kid,
     duel = isDuel(g),
     // The game is over: online, everyone says whether they play again.
     voting = !local && g.phase === "won" && asked(g).length > 1,
@@ -600,7 +608,13 @@ export default function Board({
     flying = anim && g.last;
   const active = isLive(g) && !anim,
     canPlay = active && !player.bot && (local || me === turn);
-  const may = canPlay && !busy && loaded && !blocked && !panel;
+  // The help is only for the child, never for the grown-up on the same screen.
+  const little = canPlay && isKid(g);
+  // Two people share the screen: it first says who takes it, each time that changes.
+  const [handed, setHanded] = useState(""),
+    hands = g.id + ":" + turn,
+    passing = kid && canPlay && loaded && !blocked && g.players.every((p) => !p.bot) && handed !== hands;
+  const may = canPlay && !busy && loaded && !blocked && !panel && !passing;
   // The team that opens the game puts the ring down. Until then, only this screen knows where it is.
   const circling = canPlay && tracing(g),
     spot = circle?.game === g.id ? circle.spot : g.origin,
@@ -623,16 +637,17 @@ export default function Board({
     side = shooting && !tir && reach !== null ? sideOf(aiming, g.balls) ?? 0 : 0;
   const zones = useMemo(
     () =>
-      reach === null
+      reach === null || little
         ? null
         : tir
           ? tirWindow(tir.shot)
           : shooting
             ? shotWindow(kit, reach, aiming.style, side)
             : pointWindow(kit, aiming.style, reach),
-    [tir?.shot, shooting, kit, aiming.style, reach, side],
+    [tir?.shot, shooting, kit, aiming.style, reach, side, little],
   );
   // Seeing the gauge of a shot, then moving the marker, would tell how hard each spot is.
+  const green = useMemo(() => (little && stage === "play" ? kidWindow(kit, aiming) : null), [little, stage, kit, aiming.x, aiming.z, aiming.style]);
   const lock = locked?.game === g.id && locked.seq === g.seq ? locked : null,
     fixed = shooting && !!lock;
   // Green zone of the gauge, narrower out of one's role. For a shot it is the real range that
@@ -643,7 +658,7 @@ export default function Board({
   const kept =
     stroke &&
     (anim
-      ? g.last.id === stroke.id && g.last.aim.error === stroke.error
+      ? g.last.id === stroke.id && (stroke.green || g.last.aim.error === stroke.error)
       : busy && g.seq + 1 === stroke.id);
   // Online, a teammate can step in to make the other call.
   const stepIn =
@@ -662,7 +677,7 @@ export default function Board({
   const stopped = !isLive(g) && !anim;
   // A Fanny has its scene before the result, once per game. Not after a reload on the result.
   const [feted, setFeted] = useState(() => (g.phase === "won" && !anim ? g.id : "")),
-    fanny = useMemo(() => fannyOf(g), [g]),
+    fanny = useMemo(() => (g.kid ? null : fannyOf(g)), [g]),
     feting = stopped && !!fanny && feted !== g.id;
   // Between two mènes, until the jack is thrown, or once it is all over. Alone, one shot follows another.
   // This boule can end the game: the place goes quiet, and the phone of its player beats.
@@ -709,12 +724,12 @@ export default function Board({
       step,
       line,
       start: performance.now(),
-      sweep: step === "jack" ? tuning.jack.sweep : sweepOf(aiming.style),
+      sweep: step === "jack" ? tuning.jack.sweep : little ? tuning.kid.sweep : sweepOf(aiming.style),
     };
     setCharging(step);
   }
   function setType(i) {
-    if (charging || !may || tir) return;
+    if (charging || !may || tir || little) return;
     const shoot = isShot(i);
     if (shoot && !target) return;
     // The marker stays where the player left it, whatever the throw. Without one, still none.
@@ -727,6 +742,8 @@ export default function Board({
     }
     setAimChoice({ ...kept, turn });
   }
+  // The other throw of a child: the jack, or a boule to chase.
+  const swap = () => setAimChoice({ ...kidTarget(g, !shooting), seq: g.seq, turn });
   useEffect(() => {
     let abort = false;
     Promise.all([import("../lib/court.js"), prepareScreen(wantsFast())])
@@ -837,6 +854,8 @@ export default function Board({
     (pickLine.current ??= createCommentator({ ...(local && diary()), me: local ? 0 : me, stats }));
   // The commentator follows each throw from its start, once, even when muted or reconnecting mid-game.
   useEffect(() => {
+    // Nobody comments on a child.
+    if (kid) return;
     if (!comments) quiet();
     else if (charging || !g.last) cancelPendingLine();
     if (!g.last) {
@@ -875,7 +894,7 @@ export default function Board({
     }
   }, [reactions.shown, chat, anim]);
   useEffect(() => {
-    if (local && g.phase === "won" && !tir && !defi) keepGame(g);
+    if (local && g.phase === "won" && !tir && !defi && !kid) keepGame(g);
   }, [local, g.phase, g.id]);
   useEffect(() => quiet, []);
   // One beginner tip per turn, each once per game. Computers play too fast to leave time to read.
@@ -1019,7 +1038,7 @@ export default function Board({
       spot = thrown ? court.current.letGo(time) : aiming,
       error = pos * 2 - 1;
     // The jack has no gauge. A throw takes the next number of the game.
-    if (charge.current && !thrown) setStroke({ id: g.seq + 1, line, error, zones, ideal });
+    if (charge.current && !thrown) setStroke({ id: g.seq + 1, line, error, zones, ideal, green });
     releaseGate();
     setHint(false);
     send({
@@ -1043,6 +1062,7 @@ export default function Board({
       setHint(true);
       return;
     }
+    if (little && charge.current && time - charge.current.start < jitter) return;
     if (placing(g) || charge.current) {
       shoot(time);
       return;
@@ -1052,12 +1072,16 @@ export default function Board({
       return;
     }
     settle();
+    if (little) {
+      startGauge("force", 0);
+      return;
+    }
     startGauge("line");
     if (shooting && !tir) setLocked({ game: g.id, seq: g.seq, x: aiming.x, z: aiming.z });
     if (g.left[turn] > 1) fx("hand", { k: kit });
   }
   function release(time) {
-    if (charge.current && time - charge.current.start > 235) shoot(time);
+    if (charge.current && time - charge.current.start > (little ? longPress : 235)) shoot(time);
   }
   function down(e) {
     if (!may || charging) {
@@ -1108,6 +1132,8 @@ export default function Board({
     const dx = e.clientX - start.x,
       dy = e.clientY - start.y;
     if (Math.hypot(dx, dy) < 4 && !start.moved) return;
+    // A child touches what to aim at: nothing slides.
+    if (little && stage === "play") return;
     if (stage === "jack") {
       // Placed by hand, the jack takes the camera along: it moves by a set distance.
       start.moved = true;
@@ -1137,7 +1163,10 @@ export default function Board({
     } else if (!drag.current.moved && may && !charging) {
       const pick = court.current.pick(e.clientX, e.clientY);
       // Never onto a boule: hitting its middle is the skill.
-      if (pick) setAim(pick);
+      if (pick && little && stage === "play") {
+        const aim = kidPick(g, pick);
+        if (aim) setAimChoice({ ...aim, seq: g.seq, turn });
+      } else if (pick) setAim(pick);
     }
     settle();
   }
@@ -1156,6 +1185,7 @@ export default function Board({
       }
       if (e.key === "Escape") {
         if (charging) cancel();
+        else if (kid) open("exit");
         else setPanel("menu");
         return;
       }
@@ -1164,7 +1194,7 @@ export default function Board({
         if (!e.repeat) send({ action: "next" });
         return;
       }
-      if (e.key.toLowerCase() === "z" && active && !tracing(g)) {
+      if (e.key.toLowerCase() === "z" && active && !tracing(g) && !kid) {
         setZoom(!zoom);
         return;
       }
@@ -1188,6 +1218,10 @@ export default function Board({
           return;
         }
         if (fixed) return;
+        if (little && stage === "play") {
+          if (target && !e.repeat) swap();
+          return;
+        }
         setAim({
           x:
             aiming.x +
@@ -1211,38 +1245,37 @@ export default function Board({
       document.removeEventListener("keyup", keyUp);
     };
   });
-  const control = (
-    <button
-      ref={meter}
-      disabled={!may || aiming.idle}
-      aria-label={
-        circling
-          ? "Poser le rond"
-          : stage === "jack"
-            ? "Poser le cochonnet"
-            : charging
-              ? "Relâcher"
-              : aiming.idle
-                ? "Lancer, une fois la visée posée"
-                : "Lancer"
-      }
-      className={"btn launch " + (charging ? "running" : "")}
-      onPointerDown={(e) => {
+  // What makes a throw of the big button, in every mode.
+  const gesture = {
+      ref: meter,
+      disabled: !may || aiming.idle,
+      "aria-label": circling
+        ? "Poser le rond"
+        : stage === "jack"
+          ? "Poser le cochonnet"
+          : charging
+            ? "Relâcher"
+            : aiming.idle
+              ? "Lancer, une fois la visée posée"
+              : "Lancer",
+      onPointerDown(e) {
         if (e.button !== 0) return;
         e.preventDefault();
         e.currentTarget.setPointerCapture(e.pointerId);
         press(e.timeStamp);
-      }}
-      onPointerUp={(e) => {
+      },
+      onPointerUp(e) {
         // The gauge held down: slide to « Annuler » and let go.
         if (document.elementFromPoint(e.clientX, e.clientY)?.closest(".cancel")) cancel();
         else release(e.timeStamp);
-      }}
-      onPointerCancel={cancel}
-      onClick={(e) => {
+      },
+      onPointerCancel: cancel,
+      onClick(e) {
         if (e.detail === 0) press(e.timeStamp);
-      }}
-    >
+      },
+    };
+  const control = (
+    <button {...gesture} className={"btn launch " + (charging ? "running" : "")}>
       {busy
         ? "Envoi…"
         : circling
@@ -1349,8 +1382,18 @@ export default function Board({
         }}
       />
       <div className="matchbar">
-        <img className="mini" src="/logo.webp" alt="Pastaga Club" />
-        {tir ? (
+        {!kid && <img className="mini" src="/logo.webp" alt="Pastaga Club" />}
+        {kid ? (
+          <KidScore
+            g={g}
+            score={score}
+            up={stopped ? -1 : actor % 2}
+            rolling={anim}
+            sound={sound}
+            toggle={toggle}
+            exit={() => open("exit")}
+          />
+        ) : tir ? (
           <TirScore g={g} anim={anim} />
         ) : defi ? (
           <DefiScore g={g} anim={anim} />
@@ -1378,7 +1421,7 @@ export default function Board({
         ) : (
           <PortScore g={g} score={score} mine={mine} />
         )}
-        <div className="toolset">
+        {!kid && <div className="toolset">
           <button
             className="round aud"
             onClick={toggle}
@@ -1404,7 +1447,7 @@ export default function Board({
             {compact && <span aria-hidden>Menu</span>}
           </button>
           {paced && <Pace />}
-        </div>
+        </div>}
       </div>
       {seated && <Attendance g={g} me={me} away={room.away} crew={crew} busy={!!flying || !!charging} see={see} />}
       {talks && (
@@ -1439,7 +1482,7 @@ export default function Board({
       {tir && stage !== "won" && (
         <TirBar g={g} disabled={!!charging} open={() => setPanel("turn")} />
       )}
-      {!stopped && !tir && !compact && (
+      {!stopped && !tir && !compact && !kid && (
         <div className={"turnbar t" + (actor % 2)}>
           <button
             className="player"
@@ -1481,7 +1524,7 @@ export default function Board({
           )}
         </div>
       )}
-      {active && !compact && (
+      {active && !compact && !kid && (
         <div className="side" role="group" aria-label="Outils">
           {!tir && !defi && statsTool}
           {zoomTool}
@@ -1498,7 +1541,7 @@ export default function Board({
           )}
         </div>
       )}
-      {active && !compact && p.team >= 0 && (
+      {active && !compact && !kid && p.team >= 0 && (
         <button
           className={"leading t" + p.team}
           aria-label={`${sideName(g, p.team)} ${duel ? "a" : "ont"} le point à ${fmtGap(rank[0].d)}, plus ${p.n}. Voir les mesures`}
@@ -1532,7 +1575,7 @@ export default function Board({
           </button>
         </aside>
       )}
-      {active && !canPlay && (
+      {active && !canPlay && !kid && (
         <div className="watch">
           {notice || <span>
             <Named p={player} />{" "}
@@ -1554,8 +1597,8 @@ export default function Board({
           )}
         </div>
       )}
-      {kept && <Stroke {...stroke} />}
-      {anim && !kept && (
+      {kept && (stroke.green ? <KidStroke {...stroke} /> : <Stroke {...stroke} />)}
+      {anim && !kept && !kid && (
         <div className="watch flight">
           {flying.standIn ? (
             // Everyone must know that a computer throws this one (Julian, 2026-12-25).
@@ -1574,7 +1617,7 @@ export default function Board({
         </div>
       )}
       <div className="shoutzone" aria-live="polite">
-        {!small && said && (
+        {!small && said && (!kid || g.last.fault) && (
           <div
             key={said.id}
             className={"shout t" + said.team}
@@ -1585,7 +1628,18 @@ export default function Board({
           </div>
         )}
       </div>
-      {canPlay && !kept && (
+      {little && !kept && (
+        <KidControls
+          step={stage}
+          shooting={shooting}
+          running={!!charging}
+          green={green}
+          pin={pin}
+          other={target ? swap : null}
+          button={gesture}
+        />
+      )}
+      {canPlay && !little && !kept && !passing && (
         <div className={"controls t" + (turn % 2) + " " + (stage === "jack" ? "jack" : "")}>
           {(small && stage === "play" ? brief : notice) || <div className="aimer">
             {circling && (
@@ -1683,7 +1737,7 @@ export default function Board({
           {update && <UpdateButton playing />}
         </DefiEnd>
       )}
-      {stopped && !tir && !defi && finale && stage !== "won" && (
+      {stopped && !tir && !defi && !kid && finale && stage !== "won" && (
         <Interlude
           g={g}
           mine={mine}
@@ -1695,7 +1749,17 @@ export default function Board({
         />
       )}
       {feting && loaded && <Fanny key={g.id} g={g} mine={mine} close={() => setFeted(g.id)} />}
-      {stopped && !feting && !tir && !defi && (!finale || stage === "won") && (
+      {passing && <KidPass player={player} team={turn % 2} done={() => setHanded(hands)} />}
+      {stopped && kid && (
+        <KidEnd
+          g={g}
+          busy={busy}
+          next={() => send({ action: "next" })}
+          again={() => send({ action: "again" })}
+          exit={leave}
+        />
+      )}
+      {stopped && !feting && !tir && !defi && !kid && (!finale || stage === "won") && (
         <div className="veil resultveil">
           <div className="panel small">
             <div className="eyebrow">
