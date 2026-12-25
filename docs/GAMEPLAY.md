@@ -1073,20 +1073,21 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 | Stat | Ce qu'elle compte |
 | --- | --- |
-| **Victoires, défaites, part de parties gagnées** | Les parties finies, en 13 comme en 7, hors ligne comme en ligne, contre des ordis compris |
+| **Victoires, défaites, part de parties gagnées** | Les parties en ligne finies, en 13 comme en 7, jouées par au moins deux personnes |
 | **Tirs réussis** | Part des tirs, au fer et à la raspaille, qui chassent au moins une boule adverse : déplacée de plus de 20 cm, ou sortie |
 | **Écart au but** | Distance moyenne, bord à bord, entre le cochonnet et la boule pointée ou portée, quand elle s'arrête. Une boule sortie n'entre pas dans la moyenne |
 | **Carreaux, biberons** | Les [beaux coups](#beaux-coups) de ce nom |
 | **Fannys** | Données et reçues |
 | **V et D** | Les 10 dernières parties, la plus récente à droite |
 
-- **Quitter une partie où un point est marqué compte comme une défaite** (Julian, 25 décembre 2026), même en menant, en ligne comme hors ligne. Les boules jouées entrent dans les stats, sans Fanny reçue. Le jeu prévient avant de quitter.
+- **Seules les parties en ligne à plusieurs comptent** (Julian, 25 décembre 2026 : « Seul le multijoueur compte, pas les parties locales »). Il faut qu'au moins deux personnes aient lancé une boule, dans la même équipe ou l'une contre l'autre ; des ordis peuvent tenir les autres places. Une partie hors ligne, ou seul en ligne avec des ordis, ne change aucune stat. Elle rapporte quand même de l'[expérience](#niveaux-et-collection-de-boules).
+- **Quitter une partie en ligne à plusieurs où un point est marqué compte comme une défaite** (Julian, 25 décembre 2026), même en menant. Les boules jouées entrent dans les stats, sans Fanny reçue. Le jeu prévient avant de quitter.
   - **À 0-0, rien ne compte** : ni partie, ni défaite, ni boules.
   - **Une coupure n'est pas un abandon** : réseau perdu, téléphone en veille ou onglet fermé ne comptent rien, et la place attend le joueur. Seul le bouton pour quitter compte, y compris pour rejoindre un ami.
   - **Rien non plus si l'adversaire est parti avant** : quand toutes les personnes d'en face ont quitté ou sont déconnectées, on peut partir sans défaite.
   - Un joueur qui n'a lancé aucune boule n'a rien à compter. Les parties quittées avant cette règle ne sont pas recalculées.
 - Pour le reste, les stats suivent les règles de l'[expérience](#niveaux-et-collection-de-boules) : partie finie, comptée une fois, seulement les boules jouées par la personne. Le tir de précision et le défi du jour n'y entrent pas.
-- **Elles commencent à la première partie finie avec cette version** et la date est affichée. Les parties d'avant n'étaient pas enregistrées. Une partie commencée avant et finie après ne compte ses tirs et ses écarts qu'à partir de la mise à jour.
+- **Tout le monde est reparti de zéro le 25 décembre 2026** : `era`, dans `lib/stats.mjs`, passe à 2, et des chiffres d'une autre époque valent zéro, sur l'appareil, sur le compte et dans un salon. Un appareil resté fermé ne les ramène pas. Le niveau, l'expérience, les boules, les ronds et les records n'ont pas bougé. Les stats commencent à la première partie en ligne comptée ensuite, et sa date est affichée.
 - Elles restent sur l'appareil, et suivent le joueur s'il a connecté son compte Google. Deux appareils ne s'additionnent pas : ceux qui ont joué chacun de leur côté gardent les stats comptant le plus de boules. Rien n'est vérifié par le serveur.
 
 ## Profil des autres joueurs
@@ -1106,7 +1107,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 ### Bilan à côté du nom
 
-- **Victoires et défaites de chaque personne**, victoires en vert puis défaites en rouge, par exemple « Ludo 12 - 8 » (Julian, 25 décembre 2026) : à sa place dans un salon, dans la liste des joueurs en ligne, dans « Stats » et dans « Mes amis ». C'est son bilan contre tout le monde, ordis compris.
+- **Victoires et défaites de chaque personne**, victoires en vert puis défaites en rouge, par exemple « Ludo 12 - 8 » (Julian, 25 décembre 2026) : à sa place dans un salon, dans la liste des joueurs en ligne, dans « Stats » et dans « Mes amis ». C'est son bilan [en ligne](#mon-profil), sans les parties hors ligne.
 - Rien pour un ordi, ni pour une personne sans stats connues : ami sans compte Google, jeu ouvert avant les profils. Il ne s'affiche pas dans le score, pour garder le haut de l'écran léger.
 
 ### Reconnaître un ordi
@@ -1446,3 +1447,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Après « Au hasard », chaque revanche tire un autre terrain que celui qu'on vient de jouer, avec la roulette. Un terrain choisi à la main reste (#357). |
 | 2026-12-25 | Vue du dessus : seule la boule qui a le point affiche sa distance, et un cercle au ras de cette boule montre où il faut rentrer. Il remplace les cercles à 50 cm et 1 m (#368). |
 | 2026-12-25 | Le cochonnet prêt à être lancé est à sa vraie taille : dans le rond, il était dessiné quatre fois trop gros. Celui en main passe de 62 à 41 % d'une boule (#366). |
+| 2026-12-25 | Les stats de tous les joueurs repartent de zéro. Seules les parties en ligne jouées par au moins deux personnes comptent, victoires, défaites et abandons compris. Le niveau et ce qu'il débloque ne changent pas (#370). |
