@@ -59,7 +59,7 @@ Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-
 | --- | --- | --- | --- | --- |
 | **Pointer** | 1,25 s | ±0,45 rad, ±38 % | 10,3, 4,9 et 3 % | 8,4, 5,3 et 4,1 % |
 | **Portée** | 0,9 s | ±0,37 rad, ±90 % | 7,5, 5,1 et 3,7 % | 2,2, 2 et 1,8 % |
-| **Rouler** | 1,25 s | ±0,45 rad, ±29 % | 10,3, 4,9 et 3 % | 9, 5,7 et 4,4 % |
+| **Rouler** | 1,25 s | ±0,45 rad, ±38 % | 10,3, 4,9 et 3 % | 6,9, 4,3 et 3,3 % |
 | **Au fer** | 0,9 s | ±0,115 rad, ±30 % | 13,9, 6,4 et 3,9 % | 21,8, 9,7 et 6,1 % |
 | **Raspaille** | 1,3 s | ±0,145 rad, ±100 % | 11,1, 5,4 et 3,4 % | 31,9, 18,2 et 12,2 % |
 
@@ -242,8 +242,8 @@ Pour un geste **sans erreur** du Milieu, à 8 m (500 sols) : où la boule s'arr�
 | **Pointer** : écart, 4 cailloux ou plus (un sol sur 8 au Vieux-Port, dans l'axe) | **39 / 78 cm** | | | | |
 | **Portée** : arrêt habituel | Au même endroit | 2 cm plus loin | Au même endroit, 5 cm du côté qui descend | **26 cm plus loin** | |
 | **Portée** : écart, quels que soient les cailloux | 5 / 9 cm | 2 / 5 cm | **7 / 41 cm** | 2 / 4 cm | 3 / 6 cm |
-| **Rouler** : arrêt habituel | 23 cm plus court | **1,11 m plus loin** | 42 cm plus court, et **40 cm du côté qui descend** | **1,10 m plus loin** | 6 cm plus court |
-| **Rouler** : écart, quels que soient les cailloux | **35 / 76 cm** | 16 / 45 cm | **69 cm / 4 m** | 8 / 38 cm | 18 / 43 cm |
+| **Rouler** : arrêt habituel | 41 cm plus court | **1 m plus loin** | 91 cm plus court, et **31 cm du côté qui descend** | **1,02 m plus loin** | 8 cm plus court |
+| **Rouler** : écart, quels que soient les cailloux | **60 cm / 1,78 m** | 17 cm / 1,30 m | **1,14 / 2,47 m** | 8 cm / 1,01 m | 21 cm / 1,25 m |
 
 À La Ciotat, et un peu moins au parc du Candou, il faut donc viser plus court. À La Ciotat, même une portée finit trop loin si on vise comme ailleurs. Au Vieux-Port, il faut **regarder où sont les cailloux** : passer à côté, ou porter par-dessus. Avant, ils ne comptaient presque pas : 12 cm sans caillou, 14 cm avec deux ou trois (Julian, 24 décembre 2026). Au terrain vague, **la portée est le coup sûr** : pointer est un pari.
 
@@ -453,14 +453,14 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
 | --- | --- |
 | **Pointer** | Une demi-portée : la boule tombe un peu avant les trois quarts du chemin et roule le reste. |
 | **Portée** | La boule monte haut et tombe près du but. Bien dosée, l'effet rétro l'arrête à moins de 50 cm de sa chute. |
-| **Rouler** | La roulette : lancée bas, la boule se pose entre 1,20 et 2 m devant le rond, puis roule jusqu'au but. [Détails](#rouler). |
+| **Rouler** | La roulette : lancée bas, la boule tombe un peu avant le tiers du chemin et roule le reste, à la merci du terrain. [Détails](#rouler). |
 | **Au fer** | Un tir : la boule vole jusqu'à la boule visée. |
 | **Raspaille** | Un tir : la boule se pose tôt et roule vite, au ras du sol, jusqu'à la boule visée. |
 
 - On vise d'abord, puis on joue **deux jauges**, au point comme au tir : la première cale la **ligne** (partir droit), la seconde dose la **force**. Pour chacune : maintenir et relâcher, ou appuyer pour démarrer et pour arrêter. On peut [annuler](#annuler-un-lancer) tant que la ligne n'est pas calée.
 - Une pression de plus de 0,235 s compte comme « maintenir et relâcher ». Plus courte, elle démarre la jauge, et la pression suivante l'arrête.
 - **Viser** : toucher un point du terrain, glisser, ou utiliser les flèches (Maj pour aller plus finement). **Le premier geste** pose le repère sous le doigt, qui l'emmène où il veut. **Les suivants** le déplacent depuis n'importe où sur l'écran : un geste vif l'emmène aussi loin que le doigt (dès 0,2 point par milliseconde), un geste lent trois fois moins (35 % sous 0,03), pour ajuster au centimètre. Même réglage au doigt et à la souris (`lib/drag.mjs`). Le vert s'affiche quand le doigt se lève, ou quand la jauge part. Il ne se cale jamais tout seul sur une boule : la prendre plein fer, c'est au joueur de le faire. Les touches 1 à 5 choisissent le lancer (Pointer, Portée, Au fer, Raspaille, Rouler), la barre d'espace lance, Z rapproche la vue. On ne peut plus changer la visée ni le lancer quand la jauge tourne.
-- **Ce qu'on vise** : au point, l'endroit où la boule **tombe**, jamais celui où elle s'arrête ([la donnée](#la-donnée-et-la-roulade)), sauf avec [Rouler](#rouler). Au tir, la boule à toucher.
+- **Ce qu'on vise** : au point, l'endroit où la boule **tombe**, jamais celui où elle s'arrête ([la donnée](#la-donnée-et-la-roulade)). C'est la règle pour tous les coups au point (Julian, 25 décembre 2026). Au tir, la boule à toucher.
 - **Rien n'est visé au départ** (Julian, 24 décembre 2026) : ni repère, ni vert, au point comme au tir, en partie, au tir de précision et dans le défi du jour. Placer le repère fait partie du geste. Tant qu'il n'est pas posé, on ne peut pas lancer. Au clavier, les flèches partent d'un point à 3 m devant le rond, le même pour tous, loin de tout but.
 - **Le repère reste où le joueur l'a mis** quand il change de lancer, entre Pointer, Portée, Rouler, Au fer et Raspaille, même si le changement passe la main à un coéquipier sur le même écran. Il ne disparaît qu'une fois la boule jouée.
 - **Le geste compte là où l'aiguille se voyait** à l'écran au moment où le doigt ou la touche a bougé, pas au moment où l'appareil le traite. L'aiguille est déplacée par le navigateur lui-même : elle glisse sans à-coups même quand la page est occupée, et le geste compte alors à une image près (1/60 s au plus) (`lib/gauge.mjs`).
@@ -486,7 +486,6 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
 
 Comme en vrai, on ne vise pas le cochonnet : on choisit la **donnée**, l'endroit où la boule tombe, et on juge soi-même combien elle va rouler ensuite.
 
-- [Rouler](#rouler) fait exception à cette section : on y vise l'arrêt, que le sol change ensuite.
 - **Rien ne dit où la boule s'arrêtera** : ni marque, ni trait après la donnée, ni distance chiffrée. L'œil lit la distance du cochonnet, le reste s'apprend en regardant rouler les boules. Leurs [trous](#trous-des-boules) restent toute la mène et montrent où elles sont tombées.
 - **Viser le cochonnet, même avec les deux jauges dans le vert, envoie la boule bien trop loin.**
 - La donnée s'affiche comme une **zone floue**, sans centre marqué, de 24 cm de rayon pour le Pointeur, 32 pour le Milieu et 40 pour le Tireur (`zone`). La boule tombe au milieu si le geste est parfait.
@@ -505,6 +504,7 @@ De la donnée au but, avec un geste parfait sur sol plat, distance du but mesur�
 | **Pointer**, Milieu | 1,7 m | 2 m | 2,3 m | 2,5 m | 2,8 m |
 | **Pointer**, Tireur | 1,8 m | 2 m | 2,3 m | 2,6 m | 2,9 m |
 | **Portée**, toutes les boules | 0,3 m | 0,3 à 0,4 m | 0,4 m | 0,4 à 0,5 m | 0,4 à 0,5 m |
+| **Rouler**, toutes les boules | 4,5 m | 5,2 m | 5,9 m | 6,6 m | 7,3 m |
 
 - **Ce tableau sert à régler le jeu.** Il ne doit apparaître ni dans l'aide, ni dans les astuces, ni à l'écran.
 - **Références** : une demi-portée se jette « jusqu'à plus ou moins la moitié de son chemin », une portée « sur 90 % de la distance » ([Decathlon](https://conseilsport.decathlon.fr/comment-pointer-a-la-petanque)). L'atelier de la [FFPJP](https://home.ffpjp.org:443/images/DTN/2022/referentiel_de_competences/Competence_C2/C2422_Maitriser_la_technique_du_point_en_demie_porte.pdf) place aussi la zone d'impact de la demi-portée à mi-distance. **Écart voulu** : ici, « Pointer » tombe vers 72 % du chemin. À mi-distance, la roulade était trop longue à juger (Julian, 24 décembre 2026). La finale de référence n'a pas donné de longueur de roulade : elle n'a été vue qu'une image toutes les 10 s.
@@ -579,7 +579,7 @@ Mesure à 8 m par le même joueur simulé (35 ms sur chaque jauge), qui juge par
 | --- | --- | --- | --- |
 | **Pointer** : vitesse, ligne | 31 %, 0,38 rad | 38 %, 0,45 rad | 45 %, 0,52 rad |
 | **Portée** : vitesse, ligne | 79 %, 0,3 rad | 90 %, 0,37 rad | 95 %, 0,5 rad |
-| **Rouler** : vitesse, ligne | 24 %, 0,38 rad | 29 %, 0,45 rad | 34 %, 0,52 rad |
+| **Rouler** : vitesse, ligne | 31 %, 0,38 rad | 38 %, 0,45 rad | 45 %, 0,52 rad |
 
 Le Milieu en tête-à-tête sert de référence. Le joueur simulé juge la roulade à 15 % près et pose sa visée à 3 cm près de côté et 5 cm en longueur (écarts types). La boule adverse est à 31 cm du but. Le point est repris, avec « Pointer » / « Portée » (« Rouler » a [son tableau](#rouler)) :
 
@@ -600,22 +600,22 @@ Le Milieu en tête-à-tête sert de référence. Le joueur simulé juge la roula
 
 La roulette du boulodrome, demandée par Julian le 25 décembre 2026. Le jeu l'appelle « Rouler » pour ne pas la confondre avec la roulette des terrains. C'est le troisième bouton quand on pointe, avec les deux mêmes jauges.
 
-- **Le geste** : la main lâche la boule à 40 cm du sol (`roll.height`). Elle se pose 0,3 s plus tard, à 1,25 m devant le rond pour un but à 6 m, 1,50 m à 8 m et 1,75 m à 10 m (Milieu). Elle garde 85 % de sa vitesse, fait un petit rebond, puis roule tout le reste, en environ 3 s à 8 m.
-- **On vise l'endroit où elle s'arrête**, à l'inverse des deux autres. Elle se pose toujours aux pieds du joueur : viser sa chute ne permettrait pas de choisir la longueur, car 10 cm y changeraient l'arrivée d'un mètre.
-- **Le repère vaut pour le sol de référence, plat et nu.** Il ignore la vitesse, les pentes, les bosses et les cailloux du terrain. Au parc du Candou et à La Ciotat, viser le but envoie la boule environ 1,10 m trop loin.
-- **La jauge** : aiguille en 1,25 s et même effet sur la ligne qu'en « Pointer », et la force la plus facile à doser des trois. Le vert vaut ±20 cm sur la ligne et ±1,8 % de vitesse, soit environ 25 cm de longueur à 8 m. La distance compte autant qu'en « Pointer ».
-- **Tout ce qui est au sol la gêne, dès sa chute** : une boule sur le passage l'arrête, même loin devant le but. À plus de 1 m/s (`roll.calm`), un caillou la dévie et la freine moins, en proportion de sa vitesse : c'est en fin de course qu'elle est fragile.
-- Une zone du terrain vague la freine ou la relance sur toute sa traversée. Au sol dur, son rebond suit la même règle que les autres boules.
+- **Ce n'est pas un coup fort** (Julian, 25 décembre 2026) : les champions ne s'en servent guère, car il subit tous les défauts du terrain. Il ne doit être le meilleur choix sur aucune map.
+- **On vise l'endroit où la boule tombe**, comme pour les autres coups. Elle tombe à 30 % du chemin (`roll.share`), quelle que soit la boule : à 2,10 m du bord du rond pour un but à 8 m. Il reste donc près de 6 m de roulade à juger.
+- **Viser est délicat** : 10 cm de plus à la chute font 33 cm de plus à l'arrivée. Le cercle flou est deux fois plus petit que pour les autres coups (`roll.zone`). Viser le but envoie la boule hors du terrain.
+- **Le geste** : la main lâche la boule à 40 cm du sol (`roll.height`), et elle ne monte pas à plus de 55 cm. Elle garde 85 % de sa vitesse à la chute, fait un petit rebond, puis roule, en 3 s environ à 8 m.
+- **La jauge** : aiguille en 1,25 s et mêmes effets d'un écart qu'en « Pointer ». Le vert vaut ±20 cm sur la ligne et ±1,8 % de vitesse, soit environ 25 cm de longueur à 8 m.
+- **Tout ce qui est au sol la gêne sur près de 6 m** : une boule sur le passage l'arrête, même loin devant le but, chaque caillou la dévie ou la freine comme une boule en « Pointer », et chaque pente l'emmène. La vitesse du sol aussi compte plus : au parc du Candou et à La Ciotat, elle finit environ 1 m plus loin.
 
-**Où elle est le bon choix.** Lancers du Milieu qui finissent à moins de 36 cm du but, passage libre, à 8 m, pour un joueur qui connaît la vitesse du terrain mais ne lit ni les cailloux ni les ondulations (500 lancers par case, donc à 4 points près). Il se trompe de 24 cm sur la distance en « Rouler », de 15 % sur la roulade dans les deux autres. À confirmer en jouant.
+Lancers du Milieu qui finissent à moins de 36 cm du but, passage libre, à 8 m, pour un joueur qui connaît la vitesse du terrain mais ne lit ni les cailloux ni les ondulations (500 lancers par case, donc à 4 points près). « Habitué » : il choisit sa chute aussi bien qu'en « Pointer », à 35 cm près environ sur l'arrivée. « Novice » : il juge la roulade à 15 % près, soit 84 cm. À confirmer en jouant.
 
-| Erreur sur chaque jauge : 20 / 35 ms | Rouler | Pointer | Portée |
-| --- | --- | --- | --- |
-| Parc du Candou | 55 / **48** % | 47 / 39 % | **56** / 29 % |
-| La Ciotat | **60** / **54** % | 44 / 39 % | 55 / 29 % |
-| Référence | **61** / **50** % | 50 / 40 % | 56 / 30 % |
-| Le Vieux-Port | 39 / 33 % | 46 / **36** % | **56** / 31 % |
-| Le terrain vague | 8 / 6 % | 26 / 22 % | **53** / **30** % |
+| Erreur sur chaque jauge : 20 / 35 ms | Rouler, novice | Rouler, habitué | Pointer | Portée |
+| --- | --- | --- | --- | --- |
+| Parc du Candou | 21 / 18 % | 39 / 33 % | 47 / **39** % | **56** / 29 % |
+| La Ciotat | 22 / 18 % | 42 / 38 % | 44 / **39** % | **55** / 29 % |
+| Référence | 22 / 17 % | 37 / 29 % | 50 / **40** % | **56** / 30 % |
+| Le Vieux-Port | 11 / 11 % | 21 / 15 % | 46 / **36** % | **56** / 31 % |
+| Le terrain vague | 4 / 2 % | 5 / 4 % | 26 / 22 % | **53** / **30** % |
 
 ### Tirer au fer
 
@@ -802,13 +802,13 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 - **Trois niveaux** : **Apéro** pour débuter, **Club** par défaut, **National** pour les bons joueurs. Tous les ordis d'une partie ont le même. Le niveau change leur précision et la qualité de leurs choix, jamais les règles, la physique ni leurs boules.
 - Le niveau se choisit avant la partie : dans les réglages repliés sous les équipes, sur le même écran, dès qu'une place est confiée à l'ordi, ou par le capitaine en ligne quand il complète les places libres. Il tient jusqu'à la fin, revanche comprise. L'appareil retient le dernier choisi. Le menu de la partie le rappelle.
 - **L'ordi qui remplace une personne** (absente, partie ou hors temps) joue toujours au niveau Club, quel que soit le niveau choisi. Une partie commencée avant ce choix continue au niveau Club.
-- Il envisage le tir si la meilleure boule est adverse et assez près du cochonnet. L'équipe annonce alors « on tire » selon le tableau, jamais si c'est au Pointeur de tirer. Si une personne a choisi pour lui, l'ordi suit ce choix. Sinon il pointe : en portée si une boule gêne le passage entre la donnée et le but, ou s'il y voit trop de cailloux (9, 5 ou 4 selon son niveau), en « Pointer » sinon. Sur un sol lisse (ondulations de 3 % au plus, sans pente ni zones : parc du Candou et La Ciotat), si aucune boule ne gêne dès 1,15 m devant le rond et qu'il y a un caillou au plus sur le passage, il lui arrive de choisir [Rouler](#rouler) au lieu de « Pointer ». Il choisit sa donnée pour finir près du but sur un sol plat, à l'écart du tableau près, et ne tient pas compte des ondulations. Il corrige une part de la vitesse et de la pente du terrain, selon son niveau, et tire d'autant moins à la raspaille qu'il y a de cailloux. S'il tire et que rien ne gêne le passage, il choisit rarement la raspaille, jamais au niveau National, sinon il tire au fer. Son écart sur la jauge est alors plus petit, dans le rapport des vitesses d'aiguille (0,9 / 1,3). En portée, son écart est plus grand, pour la même raison (1,25 / 0,9). Il pose sa visée d'un coup, avec l'écart du tableau. Il se trompe parfois de geste.
+- Il envisage le tir si la meilleure boule est adverse et assez près du cochonnet. L'équipe annonce alors « on tire » selon le tableau, jamais si c'est au Pointeur de tirer. Si une personne a choisi pour lui, l'ordi suit ce choix. Sinon il pointe : en portée si une boule gêne le passage entre la donnée et le but, ou s'il y voit trop de cailloux (9, 5 ou 4 selon son niveau), en « Pointer » sinon. Sur un sol lisse (ondulations de 3 % au plus, sans pente ni zones : parc du Candou et La Ciotat), si aucune boule ne gêne entre la chute et le but et qu'il y a un caillou au plus sur le passage, un ordi Apéro ou Club choisit parfois [Rouler](#rouler) au lieu de « Pointer », jamais un National : ce n'est pas un coup de champion. Il choisit sa donnée pour finir près du but sur un sol plat, à l'écart du tableau près, et ne tient pas compte des ondulations. Il corrige une part de la vitesse et de la pente du terrain, selon son niveau, et tire d'autant moins à la raspaille qu'il y a de cailloux. S'il tire et que rien ne gêne le passage, il choisit rarement la raspaille, jamais au niveau National, sinon il tire au fer. Son écart sur la jauge est alors plus petit, dans le rapport des vitesses d'aiguille (0,9 / 1,3). En portée, son écart est plus grand, pour la même raison (1,25 / 0,9). Il pose sa visée d'un coup, avec l'écart du tableau. Il se trompe parfois de geste.
 
 | | Apéro | Club | National |
 | --- | --- | --- | --- |
 | Écart maximal sur chaque jauge, au point | 18 % | 9 % | 6 % |
 | Cailloux sur le passage à partir desquels il porte | 9 | 5 | 4 |
-| Il choisit Rouler plutôt que Pointer, quand le sol et le passage s'y prêtent (`low`) | 30 % | 50 % | 80 % |
+| Il choisit Rouler plutôt que Pointer, quand le sol et le passage s'y prêtent (`low`) | 30 % | 15 % | Jamais |
 | Écart maximal sur chaque jauge, au tir | 21 % | 13 % | 10 % |
 | Écart maximal du point visé, Pointeur puis les autres | 26, 33 cm | 14, 18 cm | 9, 12 cm |
 | Distance où il envisage le tir | 20 cm | 30 cm | 32 cm |
@@ -1280,4 +1280,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Dédé suit le jeu : il parle toujours après deux boules ratées de suite, met en garde après un tir raté, donne un indice par mène quand il y en a un, et dit bien moins souvent les prénoms (#318). |
 | 2026-12-25 | Un tir au fer parfait ne donne plus un carreau à coup sûr : environ deux fois sur trois, selon le grain du sol et la boule, sinon un palet. Le Tireur en fait le plus. Toucher la cible n'est pas plus dur (#323). |
 | 2026-12-25 | Sur un sol dur, une boule rebondit plus haut et finit plus loin : à La Ciotat, et sur les plaques dures du terrain vague. Le Vieux-Port et le parc du Candou ne changent pas (#325). |
-| 2026-12-25 | Nouveau lancer au point : « Rouler », la roulette. La boule se pose devant le rond et roule jusqu'au but. À l'aise sur un sol lisse, mauvaise dans les cailloux. On y vise l'arrêt, et le repère ignore le sol. Les ordis s'en servent au parc du Candou et à La Ciotat (#327). |
+| 2026-12-25 | Nouveau lancer au point : « Rouler », la roulette. La boule tombe près du rond et roule presque tout le chemin. On vise où elle tombe, comme toujours. Très sensible aux défauts du terrain, ce n'est le meilleur choix nulle part, et les ordis National ne s'en servent pas (#327). |

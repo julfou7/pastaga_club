@@ -597,7 +597,6 @@ export default function Board({
   const ideal = sweetSpot(kit, aiming.style, dist(aiming));
   const target = stage === "play" && foe(g);
   const shooting = stage === "play" && isShot(aiming.style),
-    rolled = stage === "play" && aiming.style === 4,
     lining = charging !== "force",
     length = dist(aiming);
   // Simulating a green takes time on a phone: it waits for the finger to leave the marker, or the marker
@@ -1482,12 +1481,12 @@ export default function Board({
                 Glisse le rond où tu veux
               </span>
             )}
-            {(hint || aiming.idle || rolled) && !circling && !charging && !launching && (
+            {(hint || aiming.idle) && !circling && !charging && !launching && (
               <span className="tips">
                 <Hand size={17} />
                 {aiming.idle
-                  ? shooting ? "Touche pour viser" : rolled ? "Touche où elle s’arrête" : "Touche où elle tombe"
-                  : shooting ? "Glisse pour ajuster" : rolled ? "Choisis où elle s’arrête" : "Choisis où elle tombe"}
+                  ? shooting ? "Touche pour viser" : "Touche où elle tombe"
+                  : shooting ? "Glisse pour ajuster" : "Choisis où elle tombe"}
               </span>
             )}
             {launching && !charging && (
