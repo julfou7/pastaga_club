@@ -56,10 +56,11 @@ async function table(t) {
     return ws;
   };
   // Seconds go by. Players only send their free ping, and the alarm rings when it is due.
+  let ticks = 0; // across calls: ten waits of 1 s hold a ping too
   const wait = async (seconds) => {
     for (let i = 0; i < seconds * 10; i++) {
       t.mock.timers.tick(100);
-      if (i % 100 === 99) for (const ws of sockets) if (ws.alive) ws.ping = new Date();
+      if (++ticks % 100 === 0) for (const ws of sockets) if (ws.alive) ws.ping = new Date();
       if (alarm && Date.now() >= alarm) {
         alarm = null;
         wakes++;
