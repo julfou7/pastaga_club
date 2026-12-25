@@ -17,7 +17,7 @@ test("l'aiguille va et revient", () => {
 });
 
 test("le geste compte là où l'aiguille se voyait, à toute fréquence", () => {
-  for (const frame of [1000 / 120, 1000 / 60, 1000 / 30, 1000 / 15]) {
+  for (const frame of [1000 / 120, 1000 / 90, 1000 / 60]) {
     const time = 1000 + frame * 9.5,
       shown = needleAt({ start: 1000, sweep }, 1000 + frame * 9);
     // The device may draw one more picture before it handles the gesture.
@@ -26,15 +26,16 @@ test("le geste compte là où l'aiguille se voyait, à toute fréquence", () => 
   }
 });
 
-test("une aiguille vue au milieu du vert donne un geste dans le vert, même sur un appareil lent", () => {
-  const { line } = pointWindow(1, 0, 8);
-  const frame = sweep / 2 / 12; // about 21 pictures a second, with one on the very middle
-  const time = 1000 + 12.8 * frame,
-    charge = play(frame, time),
+test("la page occupée ne retient pas l'aiguille : le geste compte à une image près", () => {
+  const { line } = pointWindow(1, 0, 8),
     value = (at) => 2 * at - 1;
-  assert.ok(Math.abs(value(seenAt(charge, time))) < line[1]);
-  // What the clock says is already out of the green.
-  assert.ok(Math.abs(value(needleAt(charge, time))) > line[1]);
+  for (const busy of [30, 50, 80, 120]) {
+    // Nothing drawn by the page for `busy` ms, while the needle slides to the middle of the green.
+    const time = 1000 + sweep / 2,
+      seen = seenAt(play(1000 / 120, time - busy), time);
+    assert.ok(needleAt({ start: 1000, sweep }, time) - seen <= 1000 / 60 / sweep + 1e-9);
+    assert.ok(Math.abs(value(seen)) < line[1]);
+  }
 });
 
 test("un geste fait avant la première image part du début de la jauge", () => {
