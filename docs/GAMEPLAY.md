@@ -60,10 +60,10 @@ Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-
 | **Pointer** | 1,25 s | ±0,45 rad, ±38 % | 10,3, 4,9 et 3 % | 8,4, 5,3 et 4,1 % |
 | **Portée** | 0,9 s | ±0,37 rad, ±90 % | 7,5, 5,1 et 3,7 % | 2,2, 2 et 1,8 % |
 | **Rouler** | 1,25 s | ±0,36 rad, ±32 % | 12,9, 6,1 et 3,8 % | 13,6, 8,5 et 6,6 % |
-| **Au fer** | 0,9 s | ±0,115 rad, ±30 % | 13,9, 6,4 et 3,9 % | 21,8, 9,7 et 6,1 % |
+| **Au fer** | 0,9 s | ±0,115 rad, ±30 % | 13,9, 6,4 et 3,9 % | 13,2, 6,3 et 4,1 % |
 | **Raspaille** | 1,3 s | ±0,145 rad, ±100 % | 11,1, 5,4 et 3,4 % | 31,9, 18,2 et 12,2 % |
 
-À 8 m, l'aiguille reste donc environ 65 ms dans chaque vert avec « Pointer », 45 puis 18 ms avec « Portée », et 60 à 90 ms avec « Au fer ». À titre de repère, 20 ms de retard à chaque geste suffisent pour perdre 55 % des mènes contre un joueur d'adresse égale, et 40 ms pour en perdre 80 % (joueurs simulés, 25 ms d'écart type, 1 500 mènes au point). C'est pourquoi [le geste compte là où l'aiguille se voyait](#lancer). Le vert du point et celui du tir ne promettent pas la même chose : au point, il dit que la boule fait ce que le joueur a voulu, pas qu'il a bien choisi sa [donnée](#la-donnée-et-la-roulade). Au tir, il montre ce qui chasse une boule isolée, sur un sol plat. À la [raspaille](#raspaille), il ne compte ni le gravier ni les cailloux.
+À 8 m, l'aiguille reste donc environ 65 ms dans chaque vert avec « Pointer », 45 puis 18 ms avec « Portée », et 60 ms avec « Au fer ». À titre de repère, 20 ms de retard à chaque geste suffisent pour perdre 55 % des mènes contre un joueur d'adresse égale, et 40 ms pour en perdre 80 % (joueurs simulés, 25 ms d'écart type, 1 500 mènes au point). C'est pourquoi [le geste compte là où l'aiguille se voyait](#lancer). Le vert du point et celui du tir ne promettent pas la même chose : au point, il dit que la boule fait ce que le joueur a voulu, pas qu'il a bien choisi sa [donnée](#la-donnée-et-la-roulade). Au tir, il montre ce qui chasse une boule isolée, sur un sol plat. À la [raspaille](#raspaille), il ne compte ni le gravier ni les cailloux.
 
 ## Terrain et cochonnet
 
@@ -187,7 +187,7 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 - **Sur un sol dur, une boule rebondit plus haut et finit plus loin** (Julian, 25 décembre 2026). À 8 m, un « Pointer » du Milieu rebondit d'environ 10 cm à La Ciotat et 20 cm sur une plaque dure, au lieu de 4. Une « Portée » : 15 et 26 cm, au lieu de 6. Il faut donc donner plus court.
   - Un rebond de 160 rend 1,6 fois plus de vitesse de chute, donc un saut environ 2,5 fois plus haut. Une boule qui a tapé sur du dur continue par petits sauts, et les plus petits la freinent à peine.
   - **Rien ne le compte à la place du joueur** : ni la jauge, ni le vert, ni la visée. Les ordis en tiennent compte à La Ciotat selon leur niveau, comme pour la vitesse, jamais sur les plaques dures.
-  - Au tir, une boule trop courte saute plus facilement par-dessus la cible. Le cochonnet et la raspaille gardent leurs propres rebonds partout.
+  - Au tir, une boule trop courte saute bien plus souvent par-dessus la cible. Le cochonnet et la raspaille gardent leurs propres rebonds partout.
 - Vitesse 120 : une boule roule 20 % plus loin une fois au sol. **La jauge, le vert et la visée n'en tiennent pas compte** : au joueur de le sentir.
 - Un terrain qui penche s'inverse pour les équipes quand elles changent de côté. **Le décor se retourne aussi**, sur tous les terrains (`turns`) : on voit chaque bout une mène sur deux, comme si on avait traversé le terrain. Le soleil, les ombres et le public tournent avec lui. Le tir de précision reste toujours du côté des mènes impaires.
 
@@ -208,7 +208,7 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 
 #### La boule qui roule
 
-Une boule ne glisse pas sur le sol : elle sautille (Julian, 25 décembre 2026). C'est vrai pour toute boule qui roule après un lancer au point, « Pointer », « Portée » ou « Rouler », et pour celles qu'elle pousse. Réglages dans `tuning.ground.hop`, calcul dans `tumble` (`lib/physics.mjs`).
+Une boule ne glisse pas sur le sol : elle sautille (Julian, 25 décembre 2026). C'est vrai pour toute boule qui roule, au point comme au tir, et pour celles qu'elle pousse ou qu'elle chasse. Réglages dans `tuning.ground.hop`, calcul dans `tumble` (`lib/physics.mjs`).
 
 - **Sur le gravier**, tous les 20 cm (`stride`), le grain la fait décoller à 25 % de sa vitesse au plus (`lift`) et ajoute un petit écart au hasard du terrain (`stray`), qui suit le carré de la vitesse. Une boule rapide, comme avec « Rouler », est donc bien plus secouée qu'une « Pointer ». Un gravier fin, comme à La Ciotat, secoue moins.
 - **Sur un caillou**, le choc part du point où ils se touchent, vers l'arrière et vers le haut. La boule perd de la vitesse, saute, et s'écarte si elle l'a pris de côté. Plus le caillou dépasse, plus il freine. Autour d'un petit caillou, le sol cède un peu : il ne prend que 75 % du choc (`give`).
@@ -225,7 +225,7 @@ Une boule ne glisse pas sur le sol : elle sautille (Julian, 25 décembre 2026). 
 
 Le cochonnet garde [sa propre physique](#physique-du-cochonnet), la raspaille [la sienne](#raspaille).
 
-- Une boule lente est plus déviée par une pente qu'une boule rapide. Rien ne la dévie en vol : **un tir au fer ne dépend pas du sol**. Un tir trop court qui rebondit, si. Une [raspaille](#raspaille) roule vite : le gravier la dévie et les cailloux la font sauter, bien plus qu'une boule pointée.
+- Une boule lente est plus déviée par une pente qu'une boule rapide. Rien ne la dévie en vol : **un tir au fer ne dépend pas du sol**. Un [tir trop court qui rebondit](#tirer-court), si. Une [raspaille](#raspaille) roule vite : le gravier la dévie et les cailloux la font sauter, bien plus qu'une boule pointée.
 - Les petites pierres claires, les ombres et la gravette peintes dans le sable font partie du décor et ne comptent pas. Seules les **taches grises** du Vieux-Port annoncent de vrais cailloux, et les plaques du terrain vague de vraies [zones](#zones-du-terrain-vague).
 - Le **cochonnet** sent le sol plus qu'une boule, au lancer comme une fois touché : voir [sa physique](#physique-du-cochonnet). Posé à la main, il reste où on le pose.
 - **En ligne**, tout le monde a le même sol et voit le même lancer, même après avoir rechargé la page.
@@ -678,12 +678,12 @@ Au Vieux-Port, une ligne sans caillou est rare (17 % à 6 m, 7 % à 8 m), et « 
 | Tireur, à 8 m | Plein fer | 2 cm de côté | 4 cm | 6 cm | 7 cm |
 | --- | --- | --- | --- | --- | --- |
 | Angle de départ, geste parfait | 0° | 22° | 39° | 68° | Pas chassée |
-| Boule chassée, avec 35 ms d'erreur | 70 % | 67 % | 60 % | 49 % | 32 % |
+| Boule chassée, avec 35 ms d'erreur | 66 % | 64 % | 57 % | 44 % | 38 % |
 
 Au fer, même joueur simulé que plus haut, 900 tirs par case. À la [raspaille](#raspaille), le sol compte plus que la prise : 47 % de boules chassées plein fer, 44 % à 4 cm, 41 % à 6 cm. « Chassée » compte aussi les boules parties dans une autre direction que prévu. À confirmer en jouant.
 
-- **Un tir un peu court touche encore au rebond.** Il repart avec 24 % de sa vitesse de chute. Le vert de la force compte ce rebond : il est donc plus large du côté faible, et sa limite de ce côté n'est pas nette. Dans le vert, 95 % des forces au moins chassent la boule.
-- **Rater coûte cher** : une boule vraiment trop courte saute par-dessus la cible, et un trou sort du terrain dans plus de neuf cas sur dix.
+- **Un tir un peu court touche souvent au rebond**, mais pas toujours : voir [Tirer court](#tirer-court).
+- **Rater coûte cher** : un trou sort du terrain dans plus de neuf cas sur dix.
 - **L'impact porte** : plein fer, la boule tirée sort du terrain ou recule de plus de 5 m. Tous tirs réussis confondus, à 7, 8 et 9 m, elle recule de plus de 3 m ou sort 7 fois sur 10. Une boule touchée de haut ou de biais recule moins. La tireuse est freinée par son effet rétro.
 - **Un tir parfait donne un [carreau](#beaux-coups) environ deux fois sur trois, sinon presque toujours un palet** (Julian, 25 décembre 2026). Après le choc, la tireuse retombe et son effet rétro mord ou glisse, selon le grain du gravier à cet endroit (`bite`). S'il glisse, elle repart avec un peu de vitesse en plus, 2 m/s au plus, et s'arrête plus loin : 32 à 34 cm ou moins dans neuf cas sur dix.
   - **La boule compte** : plus elle est tendre, mieux elle tient. L'effet mord en entier jusqu'à un grain de 0,16 pour le Pointeur, 0,24 pour le Milieu et 0,34 pour le Tireur, sur une échelle de 0 à 1 où les petits grains sont les plus fréquents (`hold`).
@@ -705,6 +705,35 @@ Distances mesurées depuis le centre du rond, boule isolée, sol plat, 600 tirs 
   - Elle ne touche ni les boules en jeu ni le cochonnet, et ne compte pas. Entre elles, les boules nulles se poussent pour ne pas se chevaucher.
   - Le lancer dure jusqu'à son arrêt, au plus 2 s après celui des autres boules. Dehors, elle freine 1,8 fois plus fort.
 - **Intention d'équilibre** : tirer doit payer pour un joueur précis qui choisit bien sa cible, et perdre pour qui tire sur tout. Cet équilibre n'a été mesuré qu'avec des joueurs simulés. Il reste à confirmer en jouant.
+
+#### Tirer court
+
+Arrêter la force avant le vert, c'est **assurer** : la boule tombe devant la cible et peut la chasser au rebond, si la ligne est droite. Le rebond n'est pas toujours fiable, et au fer, dans les deux verts, reste le tir qui réussit le plus (Julian, 25 décembre 2026).
+
+- **Le rebond** : 18 % de la vitesse de chute en moyenne (`hop`). Plus la boule arrive vite, plus elle rebondit haut. Le grain du gravier le change de 130 % au plus (`skid.lift`), le tourne de 0,03 rad (1,7°) au plus (`stray`), et un caillou sous la boule l'envoie encore plus haut (`stone`). Un sol dur aussi. Sommet courant du premier rebond à 8 m, au Vieux-Port : 8 cm, et 16 cm ou plus une fois sur dix.
+- **Trop haut, il change tout** : la boule passe au-dessus de la cible, ne prend que le dessus (une [casquette](#beaux-coups)), ou va frapper une autre boule derrière.
+- **Rien n'est tiré au sort** : même geste, même sol, même endroit, même rebond.
+- **Le vert ne compte pas sur la chance** : il s'arrête là où même un rebond assez haut touche encore (`sure`, 36 %). Dans le vert, une ligne parfaite chasse la boule 96 fois sur 100 ou plus, sur tous les terrains.
+
+Boule chassée par un Milieu, ligne parfaite, force juste avant le vert (jusqu'à 10 % de la jauge), 600 tirs par case :
+
+| Cible à | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat |
+| --- | --- | --- | --- | --- |
+| 6 m | 81 % | 84 % | 72 % | 50 % |
+| 8 m | 70 % | 73 % | 65 % | **39 %** |
+| 9 m | 64 % | 71 % | 56 % | **37 %** |
+
+Avec une erreur sur chaque jauge, en visant le milieu du vert (« au fer ») ou 2,5 % de jauge avant le vert (« court »), au fer / court :
+
+| Erreur, cible à | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat |
+| --- | --- | --- | --- | --- |
+| 15 ms, 8 m | **91** / 75 % | **89** / 77 % | **90** / 65 % | **90** / 42 % |
+| 25 ms, 8 m | **69** / 62 % | **73** / 62 % | **72** / 58 % | **73** / 41 % |
+| 35 ms, 8 m | **54** / 48 % | **54** / 51 % | **50** / 46 % | **51** / 34 % |
+| 50 ms, 8 m | 31 / **40** % | 35 / 37 % | 32 / 36 % | 30 / 27 % |
+| 35 ms, 9 m | 29 / 32 % | 30 / 34 % | 31 / 28 % | **26** / 22 % |
+
+Tirer court rend donc service à une main peu sûre, de loin, sur un sol tendre. À La Ciotat, le sol dur en fait un mauvais calcul. Avec une autre boule 60 cm derrière la cible, un tir assez court (35 % de demi-jauge sous la force parfaite) chasse la cible 57 fois sur 100 au Vieux-Port, passe par-dessus 27 fois, prend l'autre boule 10 fois et fait casquette 4 fois. À confirmer en jouant.
 
 ### Raspaille
 
@@ -730,7 +759,7 @@ L'autre façon de tirer, « à la raspe ». **Ça passe ou ça casse** (Julian, 
 - Par demi-jauge d'écart (Pointeur, Milieu, Tireur) : ligne ±0,19, ±0,145 et ±0,115 rad, force ±110, ±100 et ±90 %.
 - **Intention d'équilibre** : à geste égal, le tir au fer est le meilleur choix dans la plupart des cas, même pour un joueur peu précis. La raspaille ne le rattrape que pour une main très peu sûre, ou pour un Pointeur qui doit tirer.
 
-**Le terrain change tout pour elle.** Milieu à 8 m, passage libre, 500 tirs par case, 2 500 au Vieux-Port, où les cailloux regroupés la gênent un peu plus qu'avant (43 % à 35 ms). Le tir au fer change peu d'un terrain à l'autre, sauf à La Ciotat, où une boule trop courte rebondit par-dessus la cible :
+**Le terrain change tout pour elle.** Milieu à 8 m, passage libre, 500 tirs par case, 2 500 au Vieux-Port, où les cailloux regroupés la gênent un peu plus qu'avant (43 % à 35 ms). Le tir au fer change peu d'un terrain à l'autre, car il touche le plus souvent sans passer par le sol :
 
 | Erreur sur chaque jauge | Aucune | 20 ms | 35 ms | 50 ms | 70 ms |
 | --- | --- | --- | --- | --- | --- |
@@ -739,8 +768,8 @@ L'autre façon de tirer, « à la raspe ». **Ça passe ou ça casse** (Julian, 
 | Raspaille, **Le terrain vague**, droit dessus | 11 % | 20 % | 19 % | 17 % | 14 % |
 | La même, visée 10 cm plus haut dans la pente | 19 % | 25 % | 23 % | 19 % | 17 % |
 | Raspaille, **La Ciotat** | 61 % | 66 % | 56 % | 48 % | 38 % |
-| Au fer, partout sauf à La Ciotat | 100 % | 81 % | 56 % | 36 % | 22 % |
-| Au fer, **La Ciotat** (sol dur, 1 500 tirs) | 100 % | 79 % | 45 % | 26 % | 14 % |
+| Au fer, Vieux-Port et parc du Candou (1 000 tirs) | 100 % | 81 % | 52 % | 36 % | 23 % |
+| Au fer, terrain vague et La Ciotat (1 000 tirs) | 100 % | 79 % | 51 % | 33 % | 18 % |
 
 En tête-à-tête en 13, un joueur simulé qui tire toujours à la raspaille gagne contre le même qui tire toujours au fer : au Vieux-Port, 13 % des parties à 25 ms et 31 % à 35 ms ; au parc du Candou, 34 % et 49 % ; à La Ciotat, 36 % et 51 % (150 à 240 parties par case, donc à 8 points près, mesuré avant le regroupement des cailloux au Vieux-Port, #244). Elle reste un coup risqué partout. **Au terrain vague, elle est presque injouable** : un geste parfait rate quatre fois sur cinq. À La Ciotat, une main moyenne peut la tenter sans y perdre.
 
@@ -1348,3 +1377,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Quand la dernière boule de la mène peut finir la partie, la caméra du joueur se resserre, la place se calme et le téléphone vibre doucement. Aucun réglage ne change (#119). |
 | 2026-12-25 | Avant une partie, la ligne à son nom n'ouvre plus tout le profil, seulement le choix de la boule et du rond (#334). |
 | 2026-12-25 | Une boule pointée qui roule sautille sur le gravier, saute sur les cailloux et peut s'arrêter net sur un gros, qui se voit mieux. « Rouler » roule moins, avec une jauge plus sûre et une arrivée plus incertaine. Boutons et touches dans l'ordre Rouler, Pointer, Portée (#332). |
+| 2026-12-25 | Tirer court pour assurer : au fer, une boule qui tombe devant la cible la chasse souvent au rebond, mais le rebond change avec la vitesse et le sol. Elle peut passer au-dessus, faire casquette ou prendre une autre boule. Le vert du tir est plus serré du côté faible et ne promet que ce qui tient. Les boules sautillent aussi au tir (#338). |
