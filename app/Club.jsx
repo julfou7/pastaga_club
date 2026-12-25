@@ -1061,7 +1061,7 @@ export default function Club() {
     setBusy(false);
     lock.current = false;
     // Leaving for good once a point is scored is a defeat. Closing the game is not: the seat waits.
-    if (old?.game && collection.quit(old.game, old.local ? 0 : old.me, old.away)) friends.keepRecord();
+    if (old?.game && !old.local && collection.quit(old.game, old.me, old.away)) friends.keepRecord();
     if (old && !old.local)
       request({ token: old.token, code: old.code, action: "leave" }).catch(
         () => {},
@@ -1146,10 +1146,10 @@ export default function Club() {
   // What a finished game brings to the player of this device. On the same screen, the first seat.
   const seat = local ? 0 : me,
     // Said before leaving, when it would count.
-    cost = g && isQuit(g, seat, room.away) ? " Elle comptera comme une défaite." : "",
+    cost = g && !local && isQuit(g, seat, room.away) ? " Elle comptera comme une défaite." : "",
     over = g && (g.phase === "won" || (g.defi && isDone(g)));
   useEffect(() => {
-    if (over && seat >= 0 && g.players[seat] && !g.players[seat].bot && collection.count(g, seat))
+    if (over && seat >= 0 && g.players[seat] && !g.players[seat].bot && collection.count(g, seat, local))
       friends.keepRecord();
   }, [over, g?.id, seat]);
   useEffect(() => {

@@ -93,14 +93,15 @@ export function useCollection() {
       });
     },
     // Counts a finished game once, even after a reload or in two tabs. True if it brought something.
-    count(g, i) {
+    // A game on this device only (`local`) brings experience, never figures.
+    count(g, i, local) {
       const now = ledger();
       if (!g.id || now.done.includes(g.id)) return false;
       const list = earned(g, i),
         next = xpOf(now.xp + sum(list));
       keep({
         xp: next,
-        stats: withGame(now.stats, g, i),
+        stats: local ? now.stats : withGame(now.stats, g, i),
         done: [...now.done, g.id].slice(-30),
         last: { id: g.id, list, from: now.xp, to: next },
       });

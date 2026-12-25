@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { era } from "../lib/stats.mjs";
 import { serveFriends } from "../lib/friends.mjs";
 import { accountOf, answerOf, digest, isInsideApp, signInURL } from "../lib/google.mjs";
 import { encode } from "../lib/push.mjs";
@@ -206,7 +207,7 @@ test("Une invitation sonne sur tous les appareils du compte", async () => {
 
 test("Les stats suivent le compte, celles qui comptent le plus de boules restent", async () => {
   const { call, google } = club();
-  const of = (boules) => ({ games: 1, boules, form: "V", since: 5 });
+  const of = (boules) => ({ era, games: 1, boules, form: "V", since: 5 });
   await google(phone, { name: "Ana", stats: of(20) });
   assert.equal((await google(computer, { stats: of(5) })).stats.boules, 20);
   assert.equal((await call(computer, "record", { stats: of(30) })).stats.boules, 30);
@@ -218,7 +219,7 @@ test("Les stats suivent le compte, celles qui comptent le plus de boules restent
 });
 test("Un compte garde ses stats quand un pseudo de l’appareil le rejoint", async () => {
   const { call, google } = club();
-  await google(phone, { name: "Ana", stats: { games: 2, boules: 40 } });
+  await google(phone, { name: "Ana", stats: { era, games: 2, boules: 40 } });
   await call(computer, "create", { name: "Autre" });
   const merged = await google(computer, { merge: true });
   assert.deepEqual([merged.name, merged.stats.boules], ["Ana", 40]);

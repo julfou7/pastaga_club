@@ -2,11 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { automatic, autoplay, begin, lobby, start, throwBall } from "../lib/game.mjs";
 import { startDefi } from "../lib/defi.mjs";
-import { liveOf, liveOfPlayer, isAhead, isQuit, statsOf, tally, withGame, withQuit } from "../lib/stats.mjs";
+import { era, liveOf, liveOfPlayer, isAhead, isQuit, statsOf, tally, withGame, withQuit } from "../lib/stats.mjs";
 
-const played = (play = (g) => throwBall(g, automatic(g))) => {
+const played = (play = (g) => throwBall(g, automatic(g)), bot = false) => {
   const g = lobby(1, "port", 7);
-  g.players = [{ name: "Ana", bot: false, kit: 1 }, { name: "Ordi", bot: true, kit: 1 }];
+  g.players = [{ name: "Ana", bot: false, kit: 1 }, { name: "Ben", bot, kit: 1 }];
   start(g, 0);
   while (g.phase !== "won") g.phase === "end" ? begin(g) : play(g);
   return g;
@@ -19,9 +19,28 @@ test("Une partie finie s’ajoute aux chiffres de la personne, jamais à ceux d�
   assert.ok(stats.shots + stats.points <= stats.boules);
   assert.ok(stats.hits <= stats.shots);
   assert.equal(stats.form, g.lead === 0 ? "V" : "D");
-  assert.deepEqual(withGame(statsOf(), g, 1), statsOf());
+  assert.equal(withGame(statsOf(), g, 1).boules, g.deeds[1].boules);
   const twice = withGame(stats, g, 0, 2000);
   assert.deepEqual([twice.games, twice.boules, twice.since], [2, 2 * stats.boules, 1000]);
+});
+test("Une partie contre des ordis seulement ne compte pas, même quittée", () => {
+  const g = played(undefined, true);
+  assert.ok(g.deeds[0].boules);
+  for (const i of [0, 1]) assert.deepEqual(withGame(statsOf(), g, i), statsOf());
+  assert.equal(isQuit({ ...g, phase: "play" }, 0), false);
+  assert.equal(isQuit({ ...played(), phase: "play" }, 0), true);
+});
+test("Les chiffres d’avant la remise à zéro ne valent plus rien", () => {
+  const old = { games: 40, wins: 30, boules: 900, form: "VVV", since: 5 };
+  assert.deepEqual(statsOf(old), statsOf());
+  assert.deepEqual(statsOf({ ...old, era: era - 1 }), statsOf());
+  assert.equal(statsOf({ ...old, era }).games, 40);
+  // A room opened before it: the game that ends there is the first one counted.
+  const g = lobby(1, "port", 7);
+  g.players = ["Ana", "Ben"].map((name) => ({ name, bot: false, kit: 1, stats: old }));
+  start(g, 0);
+  while (g.phase !== "won") g.phase === "end" ? begin(g) : throwBall(g, automatic(g));
+  assert.equal(g.players[0].stats.games, 1);
 });
 test("Une partie quittée, jouée par l’ordi, ou un défi ne comptent pas", () => {
   assert.deepEqual(withGame(statsOf(), played(autoplay), 0), statsOf());
@@ -59,10 +78,10 @@ test("Un tir est réussi quand une boule adverse est chassée, un point se mesur
   assert.deepEqual(point([jack]), {}); // out of the ground
 });
 test("Des chiffres abîmés sont ignorés, les dix dernières parties restent", () => {
-  const bad = statsOf({ games: -1, wins: "9", boules: 2.5, form: "V<b>", since: "hier" });
+  const bad = statsOf({ era, games: -1, wins: "9", boules: 2.5, form: "V<b>", since: "hier" });
   assert.deepEqual(bad, statsOf());
-  assert.equal(statsOf({ form: "D" + "V".repeat(10) }).form, "V".repeat(10));
-  assert.ok(isAhead(statsOf({ boules: 2 }), statsOf({ boules: 1 })));
+  assert.equal(statsOf({ era, form: "D" + "V".repeat(10) }).form, "V".repeat(10));
+  assert.ok(isAhead(statsOf({ era, boules: 2 }), statsOf({ era, boules: 1 })));
 });
 
 test("Les stats en direct additionnent un côté, ordis compris", () => {
@@ -79,7 +98,7 @@ test("Les stats en direct additionnent un côté, ordis compris", () => {
 });
 
 test("Les chiffres d’un joueur sont les siens, et ceux de son camp la somme", () => {
-  const g = played();
+  const g = played(undefined, true);
   for (const i of [0, 1]) assert.equal(liveOfPlayer(g, i).boules, liveOf(g, i).boules);
   assert.equal(liveOfPlayer(g, 0).boules, g.deeds[0].boules);
   assert.equal(liveOfPlayer(g, 1).boules, g.botDeeds[1].boules);
@@ -87,7 +106,7 @@ test("Les chiffres d’un joueur sont les siens, et ceux de son camp la somme", 
 });
 test("Les stats apportées dans un salon comptent la partie finie", () => {
   const g = lobby(1, "port", 7);
-  g.players = [{ name: "Ana", bot: false, kit: 1, stats: statsOf({ games: 4, boules: 30 }) }, { name: "Ben", bot: false, kit: 1 }];
+  g.players = [{ name: "Ana", bot: false, kit: 1, stats: statsOf({ era, games: 4, boules: 30 }) }, { name: "Ben", bot: false, kit: 1 }];
   start(g, 0);
   while (g.phase !== "won") g.phase === "end" ? begin(g) : throwBall(g, automatic(g));
   assert.equal(g.players[0].stats.games, 5);
@@ -105,7 +124,7 @@ test("Quitter compte comme une défaite dès qu’un point est marqué, jamais �
   for (const phase of ["won", "lobby"]) assert.equal(isQuit(game([7, 2], [{}, {}], phase), 0), false);
   assert.equal(isQuit({ ...game([0, 1]), defi: {} }, 0), false);
   assert.equal(isQuit({ ...game([0, 1]), deeds: [{ boules: 0, calls: {} }] }, 0), false);
-  const after = withQuit(statsOf({ games: 3, wins: 2, boules: 20, form: "VVD" }), game([6, 2]), 0, 1000);
+  const after = withQuit(statsOf({ era, games: 3, wins: 2, boules: 20, form: "VVD" }), game([6, 2]), 0, 1000);
   assert.deepEqual([after.games, after.wins, after.boules, after.carreaux, after.taken, after.form], [4, 2, 26, 1, 0, "VVDD"]);
 });
 test("Partir quand l’adversaire n’est plus là n’est pas un abandon", () => {
