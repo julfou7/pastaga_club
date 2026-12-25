@@ -210,3 +210,16 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* One against one: the record between the two players, in the room and on the result. */
+.panel .faceoff {
+  margin: 10px 0;
+  text-align: center;
+  font-weight: 900;
+}
+.faceoff .balance {
+  margin: 0 3px;
+  font-size: 1.15rem;
+}
+.stats dd .balance {
+  font: inherit;
+}

@@ -1161,6 +1161,24 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - **Victoires et défaites de chaque personne**, victoires en vert puis défaites en rouge, par exemple « Ludo 12 - 8 » (Julian, 25 décembre 2026) : à sa place dans un salon, dans la liste des joueurs en ligne, dans « Stats » et dans « Mes amis ». C'est son bilan [en ligne](#mon-profil), sans les parties hors ligne.
 - Rien pour un ordi, ni pour une personne sans stats connues : ami sans compte Google, jeu ouvert avant les profils. Il ne s'affiche pas dans le score, pour garder le haut de l'écran léger.
 
+### Bilan entre deux joueurs
+
+**Qui gagne quand on joue contre lui, et ce que ça donne quand on joue avec lui** (Julian, 25 décembre 2026). Trois comptes séparés, seulement en ligne, toujours dans le sens « gagnées - perdues » de celui qui regarde :
+
+| Compte | Parties comptées |
+| --- | --- |
+| **Tête-à-tête** | À 1 contre 1 |
+| **Contre** | Tous les autres formats, dans deux équipes adverses, peu importe les partenaires |
+| **Ensemble** | Dans la même équipe. Ces parties ne comptent jamais dans « Contre » |
+
+- **Où le voir** : les trois sur le [profil d'un autre joueur](#profil-des-autres-joueurs) et d'un ami, sous « Toi et Théo ». Le tête-à-tête s'écrit aussi dans le salon et sur le résultat, « Face-à-face : toi 5 - 3 Théo », dès qu'une partie a compté.
+- **Il faut un [pseudo](#amis-et-invitations) chacun**, avec ou sans compte Google, choisi avant le lancement : c'est lui qui dit au serveur qui joue. Changer de pseudo garde les bilans. Pas besoin d'être amis.
+- **Quand une partie compte** : elle est finie, et chacun des deux a lancé lui-même au moins une boule. Les ordis n'empêchent rien dans les équipes, mais n'ont pas de bilan. La revanche compte comme une autre partie.
+- **Quitter avec le bouton après un point marqué est une défaite** contre chaque adversaire qui a un pseudo et a déjà lancé, avec les règles des [stats](#mon-profil). Rien n'est compté avec les partenaires. Ceux qui restent finissent la partie, qui compte entre eux.
+- **Une coupure n'arrête pas la partie** : l'ordi joue pour l'absent, et le résultat final compte pour lui.
+- C'est le serveur qui compte, à partir du résultat qu'il a simulé. Personne ne voit le bilan entre deux autres joueurs.
+- **Les bilans partent de zéro** : les parties en ligne d'avant n'étaient pas gardées. Supprimer son pseudo ou son compte efface ses résultats, donc aussi le bilan que les autres avaient avec lui.
+
 ### Reconnaître un ordi
 
 - Les ordis portent des prénoms : Marius, Fanny, Jo le Bar, Zézette, Tonton Jo et Nine. Une personne peut choisir le même.
@@ -1232,16 +1250,16 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 - **Il se prépare** : une vue du lieu (5 s), la vue du dessus (4 s), une autre vue du lieu (5 s), et ainsi de suite. Les vues du lieu sont le plan large, le ras du sol derrière le cochonnet, la vue depuis le rond et la vue de côté. La première change à chaque lancer.
 - **Il lance** : la vue en cours reste pendant le geste, sauf celle de côté, remplacée par la vue depuis le rond. **Une autre vue prend le relais avant que la boule arrive** : 0,4 s avant l'impact d'un tir, à 2,20 m du cochonnet en « Pointer » et en « Rouler », juste avant la chute en portée, et au plus tard à 70 % du lancer. Environ une fois sur deux, c'est la vue du dessus. Sinon, c'est un gros plan ou la vue de côté, et la vue de l'impact pour un tir. Si la vue du dessus était déjà là au départ, elle reste.
 - **Boule qui finit loin** : à plus de 90 cm du cochonnet, ou du point visé pour un tir raté, la caméra suit la boule de sa chute à son arrêt, au lieu de rester sur le cochonnet (`strays`, `chaseView`). Pareil quand on lance soi-même. Seule exception : sa propre boule pointée qui reste trop courte se voit depuis le rond, sur les terrains filmés façon télé. Un tir qui touche là où il visait garde la vue de l'impact.
-- **Il lance le cochonnet** : pendant qu'il se prépare, un seul plan large. Le lancer se voit du dessus. Le choix de la place du rond aussi.
+- **Il lance le cochonnet** : pendant qu'il se prépare, un seul plan large. Le lancer part de la même vue que le nôtre, derrière le rond, puis la caméra descend et avance avec le cochonnet jusqu'à son arrêt (`jackFollow`). Les lignes de 6 et 10 m et une petite flèche au-dessus du cochonnet restent affichées. La caméra suit sa position du moment : rien n'annonce où il va finir. Quand un autre choisit la place du rond, on voit la même vue que lui (`traceView`). **Le décor entoure toujours le terrain** (Julian, 25 décembre 2026 : le tour noir, « c'est pas beau »).
 - **Toucher le terrain** pendant ce tour ramène la vue du dessus, jusqu'à la fin du lancer. Si c'est un coéquipier qui vise, l'appui suivant lui [montre un endroit](#montrer-un-endroit-à-ses-coéquipiers). Le bouton loupe aussi, tant qu'il est actif.
 - L'étiquette « Le point » s'affiche dans toutes ces vues, sauf le plan large.
-- Si l'appareil demande de réduire les animations, les vues changent, mais la caméra ne bouge pas pendant une vue du lieu.
+- Si l'appareil demande de réduire les animations, les vues changent, mais la caméra ne bouge pas pendant une vue du lieu ni pendant le lancer du cochonnet.
 
 **La vue du dessus** sert à voir qui a le point, le rond en bas comme quand on joue. Les bords du terrain sont assombris et le public n'y est pas dessiné. Réglages : `planBox` et `planView` (`lib/cameras.mjs`).
 
 - **Il se prépare** : le plan est serré sur le cochonnet et sur les boules à moins de 2,25 m de lui. Il montre au moins 1,15 m autour du cochonnet. **Un seul cercle**, à la couleur de l'équipe, est centré sur le cochonnet et touche le bord le plus proche de la boule qui a le point (Julian, 25 décembre 2026 : « on voit où il faut rentrer ») : une boule qui mord dedans prend le point. Sans boule au sol, ou à égalité, il n'y a pas de cercle. L'étiquette « Le point » porte l'écart de la boule la mieux placée, le même qu'au mètre. Les autres boules n'affichent aucune distance (Julian, 25 décembre 2026) : elles se lisent dans le mètre. **Elle seule est mise en valeur** (Julian, 25 décembre 2026), même pendant que les boules roulent : elle garde son éclat et porte l'anneau épais. Les autres sont assombries, sans reflet vif ni lumière dans le plastique (`dulled`, `lib/boules.js`), avec un anneau fin, ou aucun pour les boules de plage. À égalité, ou sans boule au sol, toutes gardent leur éclat.
 - **Il lance** : le plan s'ouvre jusqu'au rond, puis se resserre à mesure que la boule approche. Sa trace est en pointillé en l'air et pleine au sol, et ne dépasse jamais la boule. L'écart affiché et le cercle changent en direct pendant que les boules roulent.
-- **Il lance le cochonnet** : tout le terrain, du rond à 11 m, avec les lignes de 6 et 10 m. Le plan ne bouge pas avant l'arrêt : rien n'annonce où le cochonnet va finir. Il se resserre ensuite sur lui, ou reste large si le jet est raté.
+- **Il lance le cochonnet**, seulement si on a touché le terrain ou la loupe : tout le terrain, du rond à 11 m, avec les lignes de 6 et 10 m. Le plan ne bouge pas avant l'arrêt : rien n'annonce où le cochonnet va finir. Il se resserre ensuite sur lui, ou reste large si le jet est raté.
 - **Loupe** : le bouton serre le plan à 60 cm autour du cochonnet.
 - Le plan s'élargit pour garder la boule lancée, jusqu'aux bords du terrain. Les autres boules à plus de 2,50 m du cochonnet peuvent sortir de l'image. Au loin, une boule garde un rayon d'au moins 8,5 points à l'écran, le cochonnet 5.
 - **L'adversaire ne dévoile rien** : sa visée n'est ni envoyée ni montrée avant le lancer.
@@ -1319,6 +1337,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Niveaux, expérience, séries de boules | `lib/collection.mjs`, écrans dans `app/Collection.jsx` |
 | Stats du joueur : calcul et lecture | `lib/stats.mjs`, écran dans `app/Profile.jsx` |
 | Profil d'un autre joueur, étiquette des ordis | `app/PlayerCard.jsx`, `BotTag` dans `app/Presence.jsx`, stats envoyées au salon dans `dressOf` (`lib/service.mjs`) |
+| Bilan entre deux joueurs | `lib/rivals.mjs`, appelé par `lib/service.mjs`, écran dans `app/Rivals.jsx` |
 | Stats en direct de la partie | `liveOf` et `liveOfPlayer` dans `lib/stats.mjs`, écran dans `app/LiveStats.jsx` |
 | Résumé à partager : choix des coups, phrases de Dédé | `lib/recap.mjs`, dessin dans `lib/postcard.js`, écran dans `app/Recap.jsx` |
 | Position de l'aiguille retenue pour un geste | `lib/gauge.mjs` |
@@ -1499,5 +1518,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Après « Au hasard », chaque revanche tire un autre terrain que celui qu'on vient de jouer, avec la roulette. Un terrain choisi à la main reste (#357). |
 | 2026-12-25 | Vue du dessus : seule la boule qui a le point affiche sa distance, et un cercle au ras de cette boule montre où il faut rentrer. Il remplace les cercles à 50 cm et 1 m (#368). |
 | 2026-12-25 | Le cochonnet prêt à être lancé est à sa vraie taille : dans le rond, il était dessiné quatre fois trop gros. Celui en main passe de 62 à 41 % d'une boule (#366). |
+| 2026-12-25 | Quand un autre lance le cochonnet ou place le rond, le décor reste visible autour du terrain : la caméra part de derrière le rond et avance avec le cochonnet. Avant, la vue du dessus noircissait tout le tour, surtout sur ordinateur (#375). |
 | 2026-12-25 | Les stats de tous les joueurs repartent de zéro. Seules les parties en ligne jouées par au moins deux personnes comptent, victoires, défaites et abandons compris. Le niveau et ce qu'il débloque ne changent pas (#370). |
+| 2026-12-25 | Bilan entre deux joueurs en ligne : en tête-à-tête, l'un contre l'autre en équipe, et ensemble (#371). |
 | 2026-12-25 | Mode enfant : tout en images, le bon bouton en couleur, visée faite d'avance, une seule jauge, cochonnet posé, partie en 5 contre un ordi facile ou un parent sans aide. Ni jeu en ligne, ni chat, ni commentateur (#343, #344, #345, #346). |
