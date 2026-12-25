@@ -78,7 +78,7 @@ import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
 import { FriendInvites, Friends, InviteCard, useFriends } from "./Friends";
-import { Profile, ProfileRow } from "./Profile";
+import { Gear, Profile, ProfileRow } from "./Profile";
 import Board from "./Board";
 import { Roulette } from "./Roulette";
 import { useReactions } from "./Reactions";
@@ -1152,7 +1152,7 @@ export default function Club() {
   }, [dialog, seenAt]);
   function editSeat(i) {
     // Online, a tête-à-tête leaves no role to choose.
-    if (!local && g.size === 1) return visit("profile");
+    if (!local && g.size === 1) return visit("gear");
     setEdit({ i, ...g.players[i] });
     setDialog("edit");
   }
@@ -1215,7 +1215,7 @@ export default function Club() {
       name={user.name}
       collection={collection}
       rond={rond}
-      open={() => visit("profile")}
+      open={() => visit("gear")}
     />
   );
   const tipCheck = (
@@ -1700,6 +1700,11 @@ export default function Club() {
             apply={worn}
             later={live && !local}
           />
+        </Panel>
+      )}
+      {dialog === "gear" && (
+        <Panel title="Ma boule et mon rond" close={leave}>
+          <Gear collection={collection} rond={rond} chooseRing={chooseRing} close={leave} />
         </Panel>
       )}
       {dialog === "profile" && (

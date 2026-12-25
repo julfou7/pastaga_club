@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { ChartNoAxesColumn, Check, ChevronRight, KeyRound } from "lucide-react";
-import { levelAt, series } from "../lib/collection.mjs";
+import { isOpen, levelAt, series } from "../lib/collection.mjs";
 import { Boule, Rank, SeriesPick } from "./Collection";
 import { Account } from "./Friends";
 import { Ring, RingChoice } from "./Rings";
@@ -118,15 +118,66 @@ export function Profile({ name, rename, collection, boules, rond, chooseRing, fr
     </div>
   );
 }
-// Before a game: who is about to play, and the way to change it.
+// A series still to unlock can be touched too, to see its name and its level, like a ring.
+function SeriesChoice({ value, xp, change }) {
+  const [seen, setSeen] = useState(null),
+    shown = series[seen ?? value];
+  return (
+    <section className="prep-section">
+      <h3>
+        Ma boule
+        <small aria-live="polite">
+          {shown.name}
+          {seen && ` : niveau ${shown.level}`}
+        </small>
+      </h3>
+      <div className="ringchoice" role="group" aria-label="La boule">
+        {Object.entries(series).map(([id, { name, level }]) => {
+          const mine = isOpen(id, xp);
+          return (
+            <button
+              type="button"
+              key={id}
+              className={(mine ? "" : "shut ") + (seen === id ? "seen" : "")}
+              title={name}
+              aria-label={mine ? name : `${name}, à débloquer au niveau ${level}`}
+              aria-pressed={value === id}
+              onClick={() => {
+                setSeen(mine ? null : id);
+                if (mine) change(id);
+              }}
+            >
+              <Boule set={id} />
+              {!mine && <small>Niv. {level}</small>}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+// Before a game: only what the player brings to it. The rest of the profile stays on the home screen.
+export function Gear({ collection, rond, chooseRing, close }) {
+  return (
+    <div className="playergear">
+      <SeriesChoice value={collection.set} xp={collection.total} change={collection.choose} />
+      <RingChoice value={rond} xp={collection.total} change={chooseRing} />
+      <button type="button" className="btn gold" onClick={close}>
+        <Check />
+        Valider
+      </button>
+    </div>
+  );
+}
+// Before a game: who is about to play, and the way to change their boules and their ring.
 export function ProfileRow({ name, collection, rond, open }) {
   return (
     <button type="button" className="profilerow" onClick={open}>
       <Boule set={collection.set} />
       <Ring id={rond} />
       <span>
-        <b>{name || "Mon profil"}</b>
-        <small>Niveau {levelAt(collection.total).n} · modifier</small>
+        <b>{name || "Ma boule et mon rond"}</b>
+        <small>{name ? "Changer de boule ou de rond" : `Niveau ${levelAt(collection.total).n} · changer`}</small>
       </span>
       <ChevronRight />
     </button>
