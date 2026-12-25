@@ -1,0 +1,197 @@
+/* Preparing a game: one card for the terrain, the format, the players, and the button. */
+.panel.match-prep > h2 {
+  margin-bottom: var(--space);
+}
+.match-settings {
+  display: grid;
+  align-content: start;
+  gap: var(--space);
+}
+.placecard {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(104px, 19dvh, 168px);
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 3px var(--ink);
+  text-align: left;
+}
+.placecard .views {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.placecard .views i {
+  flex: 1;
+  background-size: cover;
+  background-position: center 38%;
+}
+.placecard .views i + i {
+  border-left: 2px solid var(--ink);
+}
+.placecard .caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px;
+  border-top: 2px solid var(--ink);
+  background: #fffaf1;
+}
+.placecard .caption > svg {
+  width: 22px;
+  height: 22px;
+}
+.placecard .caption > span {
+  flex: 1;
+  min-width: 0;
+}
+.placecard strong {
+  display: block;
+  font: 1.16rem/1.15 var(--display);
+}
+.placecard small {
+  display: block;
+  color: #455369;
+  font: 800 0.8rem/1.25 var(--font);
+}
+.placecard em {
+  font: 900 0.86rem var(--font);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.formatnote {
+  margin: 7px 0 0;
+  color: #455369;
+  text-align: center;
+  font: 800 0.84rem/1.25 var(--font);
+}
+.match-settings .match-goal {
+  margin-top: 0;
+}
+/* Settings that rarely change, behind one line that sums them up. */
+.more {
+  margin: 10px 0 14px;
+}
+.more summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  font: 850 0.93rem/1.25 var(--font);
+}
+.more summary::-webkit-details-marker {
+  display: none;
+}
+.more summary span {
+  flex: 1;
+  min-width: 0;
+}
+.more summary svg {
+  width: 20px;
+  height: 20px;
+  color: #076da9;
+}
+.more summary svg:last-child {
+  transition: transform 0.15s;
+}
+.more[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.more summary:focus-visible {
+  outline: 4px solid #009cff;
+  border-radius: 8px;
+}
+.more > div {
+  display: grid;
+  gap: 14px;
+  padding-top: 6px;
+}
+.lobby .more .tipcheck {
+  margin: 0;
+}
+.mapchoice > .btn {
+  margin-top: 16px;
+}
+
+/* « Au hasard »: the terrains go by while the one that came out loads. */
+.roulette {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 16px;
+  background: #052143a6;
+  color: #fff9dd;
+  text-align: center;
+}
+.roulette h2 {
+  font: 400 clamp(1.7rem, 6vmin, 2.6rem)/1.1 var(--display);
+}
+.reel {
+  width: min(90vw, 88dvh, 620px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  background: var(--ink);
+  box-shadow: 0 0 0 4px var(--sun), 0 10px 24px #03112b88;
+}
+/* At rest, the last picture shows: that is also what a player without animations sees. */
+.reel > div {
+  height: calc(var(--stops) * 100%);
+  transform: translateY(calc((1 / var(--stops) - 1) * 100%));
+  animation: reel cubic-bezier(0.16, 0.62, 0.16, 1) backwards;
+  will-change: transform;
+}
+.reel i {
+  display: block;
+  height: calc(100% / var(--stops));
+  background-size: cover;
+  background-position: center;
+}
+@keyframes reel {
+  from {
+    transform: translateY(0);
+  }
+}
+.landed .reel {
+  animation: landed 0.35s ease-out;
+}
+@keyframes landed {
+  40% {
+    transform: scale(1.04);
+  }
+}
+/* Its height is kept before the name comes out, so that nothing jumps. */
+.roulette p {
+  min-height: 4.6rem;
+}
+.roulette strong {
+  display: block;
+  color: var(--sun);
+  font: 400 clamp(1.9rem, 7vmin, 2.8rem)/1.15 var(--display);
+}
+.roulette span {
+  font-weight: 850;
+}
+@media (max-height: 530px) {
+  .roulette {
+    gap: 10px;
+  }
+  .reel {
+    width: min(60vw, 84dvh);
+  }
+  .roulette p {
+    min-height: 3.4rem;
+  }
+}

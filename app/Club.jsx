@@ -1,5 +1,6 @@
 "use client";
-import { anyMap, drawMap, mapChoiceOf, mapName, maps, nightOf, placeOf, places } from "../lib/maps.mjs";
+import { anyMap, drawMap, mapChoiceOf, mapName, mapOf, maps, nightOf, placeOf, places } from "../lib/maps.mjs";
+import { fetchScenery } from "../lib/fetch-scenery.js";
 import { useEffect, useRef, useState } from "react";
 import {
   UsersRound,
@@ -15,9 +16,9 @@ import {
   X,
   Check,
   Copy,
-  UserRound,
   Globe2,
   Crown,
+  ChevronDown,
   ChevronRight,
   Dices,
   Hand,
@@ -46,6 +47,7 @@ import {
   formats,
   goals,
   goalOf,
+  usualGoal,
   levels,
   levelOf,
   levelName,
@@ -78,6 +80,7 @@ import { UpdateButton, useUpdate } from "./Update";
 import { FriendInvites, Friends, InviteCard, useFriends } from "./Friends";
 import { Profile, ProfileRow } from "./Profile";
 import Board from "./Board";
+import { Roulette } from "./Roulette";
 import { useReactions } from "./Reactions";
 import { OpenGameCard, OpenGameList, useOpenGames } from "./OpenGames";
 import { Presence } from "./Presence";
@@ -214,23 +217,53 @@ function TeamsChoice({ draw, host, busy, send }) {
     </div>
   );
 }
-function MatchOptions({ size, crew, goal, map, onSize, onGoal, onMap }) {
+// The sceneries are heavy: the one that is picked comes while the player is still in the menu.
+function useScenery(map) {
+  useEffect(() => {
+    fetchScenery(map);
+  }, [map]);
+}
+// The terrain of the game, in one card. The list of all of them opens from it.
+function PlaceCard({ map, open }) {
+  useScenery(map);
+  const any = map === anyMap;
+  return (
+    <button type="button" className="placecard" onClick={open}>
+      <span className="views" aria-hidden="true">
+        {(any ? places : [map]).map((id) => (
+          <i key={id} style={{ backgroundImage: `url(/terrain-${id}.webp)` }} />
+        ))}
+      </span>
+      <span className="caption">
+        {any ? <Dices /> : maps[map].day ? <Moon /> : <MapPin />}
+        <span>
+          <strong>{mapName(map)}</strong>
+          <small>{groundNote(map)}</small>
+        </span>
+        <em>Changer</em>
+      </span>
+    </button>
+  );
+}
+function GoalChoice({ goal, change }) {
+  return (
+    <div className="match-goal">
+      <span>Premier à</span>
+      <div className="match-options" role="group" aria-label="Le score à atteindre">
+        {[...goals].reverse().map((n) => (
+          <button type="button" key={n} onClick={() => change(n)} aria-pressed={goal === n}>
+            {n} points
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+function MatchOptions({ size, crew, map, onSize, openMaps, children }) {
   return (
     <div className="match-settings">
-      <section className="prep-section">
-        <h3>
-          <MapPin />Terrain
-          <small aria-live="polite">{groundNote(map)}</small>
-        </h3>
-        <MapChoice map={map} change={onMap} />
-      </section>
-      <section className="prep-section">
-        <h3>
-          <SlidersHorizontal />Format
-          <small aria-live="polite">
-            {crew ?? `${size} contre ${size} · ${formats[size].boules} boules chacun`}
-          </small>
-        </h3>
+      <PlaceCard map={map} open={openMaps} />
+      <div>
         <div className="match-options" role="group" aria-label="Le format">
           {Object.keys(formats).map(Number).map((n) => (
             <button
@@ -243,17 +276,11 @@ function MatchOptions({ size, crew, goal, map, onSize, onGoal, onMap }) {
             </button>
           ))}
         </div>
-        <div className="match-goal">
-          <span>Premier à</span>
-          <div className="match-options" role="group" aria-label="Le score à atteindre">
-            {goals.map((n) => (
-              <button type="button" key={n} onClick={() => onGoal(n)} aria-pressed={goal === n}>
-                {n} points
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
+        <p className="formatnote" aria-live="polite">
+          {crew ?? `${size} contre ${size} · ${formats[size].boules} boules chacun`}
+        </p>
+      </div>
+      {children}
     </div>
   );
 }
@@ -279,14 +306,7 @@ function LevelChoice({ level, change }) {
   );
 }
 function MapChoice({ map, change }) {
-  // The sceneries are heavy: the one that is picked comes while the player is still in the menu.
-  useEffect(() => {
-    if (map === "candou") import("../lib/candou.js").then(({ preload }) => preload()).catch(() => {});
-    if (map === "vague") import("../lib/vague.js").then(({ preload }) => preload()).catch(() => {});
-    if (map === "finale") import("../lib/ciotat.js").then(({ preload }) => preload()).catch(() => {});
-    if (map === "port" || map === "nuit")
-      import("../lib/port.js").then(({ preload }) => preload(map === "nuit")).catch(() => {});
-  }, [map]);
+  useScenery(map);
   const place = placeOf(map),
     night = nightOf(map),
     dark = map === night,
@@ -560,7 +580,7 @@ export default function Club() {
     collection = useCollection();
   const [size, setSize] = useState(2),
     [map, setMap] = useState("port"),
-    [goal, setGoal] = useState(goals[0]),
+    [goal, setGoal] = useState(usualGoal),
     [level, setLevel] = useState(levelOf()),
     [user, setUser] = useState({ name: "", kit: 0 }),
     // Typed before the first game, by someone who has no name yet.
@@ -578,8 +598,8 @@ export default function Club() {
     [edit, setEdit] = useState(null);
   const [resume, setResume] = useState(null);
   const openGames = useOpenGames(!room && !resume);
-  // Tells which map came out, once the game starts.
-  const drawing = useRef(false);
+  // Map that just came out of « Au hasard »: the reel shows it, and the game waits behind.
+  const [drawn, setDrawn] = useState(null);
   const current = useRef(null),
     lock = useRef(false),
     noticeTimer = useRef(0),
@@ -656,6 +676,11 @@ export default function Club() {
     const old = current.current;
     if (value && !value.local) keepSeat(value.code, value.token);
     else if (!value && old && !old.local) dropSeat(old.code);
+    const before = old?.game,
+      after = value?.game;
+    if (!value) setDrawn(null);
+    else if (before?.phase === "lobby" && before.map === anyMap && after?.phase !== "lobby" && old.code === value.code)
+      setDrawn(after.map);
     current.current = value;
     setRoom(value);
     if (value)
@@ -674,7 +699,7 @@ export default function Club() {
     setChat(prefs("reactions", true));
     setUser(prefs("user", { name: "", kit: 0 }));
     setMap(mapChoiceOf(prefs("map", "port")));
-    setGoal(goalOf(prefs("goal")));
+    setGoal(goalOf(prefs("goal", usualGoal)));
     setLevel(levelOf(prefs("level")));
     setRing(prefs("rond", null));
     best.current = Number(prefs("tir", 0)) || 0;
@@ -869,7 +894,9 @@ export default function Club() {
   }
   function playTir() {
     const name = user.name.trim() || names[0];
-    commit({ local: true, game: dressed({ ...startTir(name, drawMap(map), record), rond }), me: -1, version: 1 });
+    const game = dressed({ ...startTir(name, drawMap(map), record), rond });
+    commit({ local: true, game, me: -1, version: 1 });
+    if (map === anyMap) setDrawn(game.map);
     setDialog(null);
   }
   // The attempt is kept from the first look at the ground: leaving the game does not give another one.
@@ -879,10 +906,11 @@ export default function Club() {
   }
   function playDefi() {
     // An attempt made in another tab counts too.
-    const game =
-      attemptOf(prefs("defi", defi)) ?? { ...startDefi(user.name.trim() || names[0], drawMap(map)), rond };
+    const begun = attemptOf(prefs("defi", defi)),
+      game = begun ?? { ...startDefi(user.name.trim() || names[0], drawMap(map)), rond };
     keepDefi(game);
     commit({ local: true, game: dressed(game), me: -1, version: 1, skip: game.last?.id });
+    if (!begun && map === anyMap) setDrawn(game.map);
     changeURL(null);
     setDialog(null);
   }
@@ -1085,21 +1113,14 @@ export default function Club() {
     };
   }, [room?.code, local]);
   useEffect(() => {
-    if (!local || !isLive(g) || !g.players[g.turn].bot || dialog) return;
+    if (!local || !isLive(g) || !g.players[g.turn].bot || dialog || drawn) return;
     const t = setTimeout(
       () => send(tracing(g) ? { action: "circle", spot: automaticCircle() } : { action: "throw", aim: automatic(g) }),
       // A call follows no throw, so there is no animation to wait for.
       (room.called ? 0 : durationFor(g)) + 1250,
     );
     return () => clearTimeout(t);
-  }, [room, dialog]);
-  useEffect(() => {
-    if (g?.phase === "lobby") drawing.current = g.map === anyMap;
-    else if (drawing.current) {
-      drawing.current = false;
-      if (g) pop("Terrain : " + mapName(g.map));
-    }
-  }, [g?.phase, g?.map]);
+  }, [room, dialog, drawn]);
   function editSeat(i) {
     // Online, a tête-à-tête leaves no role to choose.
     if (!local && g.size === 1) return visit("profile");
@@ -1168,6 +1189,16 @@ export default function Club() {
       open={() => visit("profile")}
     />
   );
+  const tipCheck = (
+    <label className="botcheck tipcheck">
+      <Lightbulb />
+      <span>
+        Astuces pour débutants
+        {!local && <small>Sur ton écran seulement</small>}
+      </span>
+      <input type="checkbox" checked={tips} onChange={toggleTips} />
+    </label>
+  );
   const nameInput = (val, on) => (
     <label className="label">
       Ton pseudo
@@ -1183,10 +1214,10 @@ export default function Club() {
   return (
     <div
       className={
-        "club " + (live ? "live" : !room && !dialog ? "home" : "setup")
+        "club " + (live && !drawn ? "live" : !room && !dialog ? "home" : "setup")
       }
     >
-      {!live && (
+      {(!live || drawn) && (
         <>
           <picture className="art">
             <source media="(max-aspect-ratio: 4/5)" srcSet="/phone.webp" />
@@ -1332,21 +1363,19 @@ export default function Club() {
             >
               <X />
             </button>
-            <div className="eyebrow">
-              {local
-                ? "Partie locale"
-                : `Salon en ligne · ${mapName(g.map)} · Premier à ${goalOf(g.goal)}`}
-            </div>
+            {!local && (
+              <div className="eyebrow">
+                Salon en ligne · {mapName(g.map)} · Premier à {goalOf(g.goal)}
+              </div>
+            )}
             <h2>{local ? "Préparer la partie" : formats[g.size].name + " entre amis"}</h2>
             {local ? (
               <MatchOptions
                 size={g.size}
                 crew={crewText(g)}
-                goal={goalOf(g.goal)}
                 map={mapChoiceOf(g.map)}
                 onSize={localSetup}
-                onGoal={chooseGoal}
-                onMap={chooseMap}
+                openMaps={() => visit("maps")}
               />
             ) : (
               <div className="share">
@@ -1368,12 +1397,6 @@ export default function Club() {
               />
             )}
             <div className={local ? "match-roster" : undefined}>
-              {local && (
-                <h3 className="roster-title">
-                  <UsersRound />Équipes
-                  <small>Joueurs et ordis</small>
-                </h3>
-              )}
               {!local && g.size > 1 && <TeamsChoice draw={!!g.draw} host={host} busy={busy} send={send} />}
               <Teams
                 g={g}
@@ -1395,17 +1418,25 @@ export default function Club() {
                   {g.map === anyMap ? "Le terrain" : "Le sol"} : {groundNote(mapChoiceOf(g.map)).toLowerCase()}.
                 </p>
               )}
-              {local && levelName(g) && (
-                <LevelChoice level={levelOf(g.level)} change={chooseLevel} />
+              {local ? (
+                <details className="more">
+                  <summary>
+                    <SlidersHorizontal />
+                    <span>
+                      Premier à {goalOf(g.goal)}
+                      {levelName(g) && ` · Ordis ${levelName(g)}`} · {tips ? "Avec" : "Sans"} astuces
+                    </span>
+                    <ChevronDown />
+                  </summary>
+                  <div>
+                    <GoalChoice goal={goalOf(g.goal)} change={chooseGoal} />
+                    {levelName(g) && <LevelChoice level={levelOf(g.level)} change={chooseLevel} />}
+                    {tipCheck}
+                  </div>
+                </details>
+              ) : (
+                tipCheck
               )}
-              <label className="botcheck tipcheck">
-                <Lightbulb />
-                <span>
-                  Astuces pour débutants
-                  {!local && <small>Sur ton écran seulement</small>}
-                </span>
-                <input type="checkbox" checked={tips} onChange={toggleTips} />
-              </label>
               {host ? (
                 <button
                   disabled={busy}
@@ -1427,7 +1458,10 @@ export default function Club() {
           </div>
         </main>
       )}
-      {live && (
+      {live && drawn && (
+        <Roulette map={drawn} note={groundNote(mapOf(drawn))} done={() => setDrawn(null)} />
+      )}
+      {live && !drawn && (
         <Board
           room={room}
           send={send}
@@ -1474,7 +1508,7 @@ export default function Club() {
       {(dialog === "create" || dialog === "join") && (
         <Panel
           title={dialog === "create" ? "Créer un salon" : "Rejoindre un salon"}
-          kicker="Pétanque en ligne"
+          kicker={dialog === "join" && "Pétanque en ligne"}
           className={dialog === "create" ? "match-prep" : ""}
           close={() => open(null)}
         >
@@ -1486,12 +1520,12 @@ export default function Club() {
             {dialog === "create" ? (
               <MatchOptions
                 size={size}
-                goal={goal}
                 map={map}
                 onSize={setSize}
-                onGoal={chooseGoal}
-                onMap={chooseMap}
-              />
+                openMaps={() => visit("maps")}
+              >
+                <GoalChoice goal={goal} change={chooseGoal} />
+              </MatchOptions>
             ) : (
               <label className="label">
                 Code du salon
@@ -1515,31 +1549,31 @@ export default function Club() {
               </label>
             )}
             <div className="player-setup">
-              {dialog === "create" && (
-                <h3 className="roster-title">
-                  <UserRound />Ton joueur
-                </h3>
-              )}
               {!user.name.trim() && nameInput(firstName, setFirstName)}
-              <KitChoice
-                value={
-                  dialog === "create" && !rolesFor(size).includes(user.kit)
-                    ? 0
-                    : user.kit
-                }
-                size={dialog === "create" ? size : 3}
-                onChange={(kit) => setUser({ ...user, kit })}
-                boules={collection.set}
-              >
-                {dialog === "join" &&
-                  "Si le rôle est déjà pris dans ton équipe, tu en reçois un libre."}
-              </KitChoice>
+              {dialog === "join" && (
+                <KitChoice
+                  value={user.kit}
+                  onChange={(kit) => setUser({ ...user, kit })}
+                  boules={collection.set}
+                >
+                  Si le rôle est déjà pris dans ton équipe, tu en reçois un libre.
+                </KitChoice>
+              )}
               {profileRow}
               <button className="btn gold" disabled={busy} type="submit">
                 {dialog === "create" ? "Créer le salon" : "Rejoindre la partie"}
               </button>
             </div>
           </form>
+        </Panel>
+      )}
+      {dialog === "maps" && (
+        <Panel title="Choisis le terrain" className="mapchoice" close={leave}>
+          <MapChoice map={mapChoiceOf(local ? g.map : map)} change={chooseMap} />
+          <button className="btn gold" onClick={leave}>
+            <Check />
+            Valider
+          </button>
         </Panel>
       )}
       {dialog === "edit" && edit && (
