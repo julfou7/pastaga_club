@@ -51,6 +51,12 @@ Le Vieux-Port, de jour comme de nuit, se regarde comme une finale filmée pour l
 - Une serviette vert foncé OBTUS est posée sur la bordure de gauche de chaque terrain (`towel`, `lib/gear.js`). C'est, avec PASTAG TV dans le bandeau de fin de mène, la dernière marque parodique : le logo est dans `lib/obtus.mjs`, le même que sur les boules.
 - **Dans les décors, les marques sont inventées**, drôles et locales, et loin des vraies. Vérifie sur le web qu'aucune entreprise ne porte déjà le nom.
 
+### Le vent
+
+- Le jeu reste léger : l'effet doit se remarquer sans attirer l'œil (Julian, 25 décembre 2026). Il s'entend avec le sol de chaque terrain. Quand et combien : [GAMEPLAY.md](GAMEPLAY.md#vent-et-poussière).
+- `lib/dust.js` dessine la poussière, les feuilles et la paille. Tout bouge dans les shaders, et rien n'est dessiné entre deux rafales.
+- `blow` (`lib/scenery.js`) donne la force de la rafale au feuillage, à l'ombre des arbres et aux herbes. Un nouveau terrain doit avoir son air dans `airs` (`lib/wind.mjs`).
+
 ### Le Vieux-Port
 
 Un terrain de terre posé sur le quai pour la grande finale d'un concours, d'après des photos envoyées par Julian. Elles n'ont servi que de modèle et ne sont pas dans le dépôt : leurs droits sont inconnus.
