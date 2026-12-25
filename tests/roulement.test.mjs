@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { maps } from "../lib/maps.mjs";
-import { landing, pointing, shootingStyles, simulate, tuning, types } from "../lib/physics.mjs";
+import { landing, pointing, shootingStyles, shotWindow, simulate, sweetSpot, tuning, types } from "../lib/physics.mjs";
 import { stonesOf } from "../lib/ground.mjs";
 
 const origin = { x: 0, z: 1.3 },
@@ -41,4 +41,30 @@ test("Un gros caillou peut arrêter la boule net, et elle s’arrête contre lui
 });
 test("Les boutons se suivent : Rouler, Pointer, Portée, puis Au fer et Raspaille", () => {
   assert.deepEqual([...pointing, ...shootingStyles].map((i) => types[i]), ["Rouler", "Pointer", "Portée", "Au fer", "Raspaille"]);
+});
+// Part des sols où un tir au fer du Milieu, droit, chasse la boule à 8 m. `off` : écart à la force parfaite.
+const chased = (id, off, z = 8) => {
+  const list = soils(id, 200),
+    error = sweetSpot(1, 2, z) + off;
+  return list.filter((soil) => {
+    const target = simulate({
+      before: [{ id: 1, k: 1, player: 1, x: 0, z }], actor: 0, k: 1, id: 0, origin, soil, aim: { x: 0, z, style: 2, line: 0, error },
+    }).end.find((p) => p.id === 1);
+    return !target || Math.hypot(target.x, target.z - z) > 0.2;
+  }).length / list.length;
+};
+test("Tirer court et droit touche souvent, jamais à coup sûr, et bien moins sur un sol dur", () => {
+  for (const off of [-0.2, -0.3, -0.45]) {
+    const port = chased("port", off);
+    assert.ok(port > 0.45 && port < 0.85, `${off} : ${port}`);
+    assert.ok(chased("finale", off) < port - 0.1);
+  }
+});
+test("Au fer, tout le vert de la force tient sa promesse, et bat un tir court", () => {
+  for (const id of ["port", "candou", "vague", "finale"]) {
+    const [low, high] = shotWindow(1, 8).force.map((edge) => edge - sweetSpot(1, 2, 8)),
+      green = [0.1, 0.4, 0.7, 0.95].map((at) => chased(id, low + at * (high - low)));
+    assert.ok(Math.min(...green) > 0.75 && middle(green) > 0.95, `${id} : ${green}`);
+    assert.ok(middle(green) > chased(id, low - 0.1) + 0.1);
+  }
 });
