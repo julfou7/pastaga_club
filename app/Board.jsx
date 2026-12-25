@@ -92,7 +92,7 @@ import { prepareScreen, wantsFast } from "../lib/screen.js";
 import Pace from "./Pace";
 import { tipFor, resultTip } from "../lib/tips.mjs";
 import { distances, shots, tirWindow } from "../lib/tir.mjs";
-import { BotTag, isCut, Named, Presence } from "./Presence";
+import { Balance, BotTag, isCut, Named, Presence } from "./Presence";
 import { Bursts, Talk, TalkBar, useKnock } from "./Reactions";
 import { LiveStats } from "./LiveStats";
 import { Fanny } from "./Fanny";
@@ -281,6 +281,7 @@ function Attendance({ g, me, away, crew, busy, see }) {
         >
           <button disabled={busy} aria-label={"Voir le profil de " + p.name} onClick={() => see(i)}>
             <b>{p.name}{i === me && " (toi)"}</b>
+            {!p.bot && <Balance stats={p.stats} />}
             <Presence p={p} away={away?.[i]} waiting />
           </button>
         </li>
@@ -1695,7 +1696,7 @@ export default function Board({
         </div>
       )}
       {panel === "stats" && (
-        <LiveStats g={g} score={score} close={() => setPanel("")} measure={() => setPanel("measure")} see={see} />
+        <LiveStats g={g} score={score} close={() => setPanel("")} measure={() => setPanel("measure")} see={see} own={{ seat: local ? 0 : me, stats }} />
       )}
       {panel === "recap" && <Recap g={g} close={() => setPanel("")} />}
       {panel === "measure" && <Measure g={g} close={() => setPanel("")} />}

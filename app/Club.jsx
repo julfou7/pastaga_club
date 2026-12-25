@@ -71,6 +71,7 @@ import { tracing } from "../lib/circle.mjs";
 import { feelOf } from "../lib/ground.mjs";
 import { kits, tuning } from "../lib/physics.mjs";
 import { ringWith } from "../lib/rings.mjs";
+import { isQuit } from "../lib/stats.mjs";
 import { levels as ranks, series, seriesFor } from "../lib/collection.mjs";
 import { ambience, audioOn, fx } from "../lib/sound.mjs";
 import { freshSession, isInstalled } from "../lib/install.mjs";
@@ -83,7 +84,7 @@ import Board from "./Board";
 import { Roulette } from "./Roulette";
 import { useReactions } from "./Reactions";
 import { OpenGameCard, OpenGameList, useOpenGames } from "./OpenGames";
-import { BotTag, Presence } from "./Presence";
+import { Balance, BotTag, Presence } from "./Presence";
 import { FriendCard, PlayerCard } from "./PlayerCard";
 import HowTo from "./HowTo";
 import { Boule, Collection, Gain, PlayerChip, SeriesPick, useCollection } from "./Collection";
@@ -395,6 +396,7 @@ function Seat({ p, look, alone, me, host, away, edit, remove, seat, see, local, 
                   {p.name}
                   {me ? " (toi)" : ""}
                 </b>
+                {!local && <Balance stats={p.stats} />}
                 {local ? p.bot && <BotTag /> : !me && <Presence p={p} away={away} />}
               </span>
               <small>
@@ -1016,6 +1018,8 @@ export default function Club() {
     setResume(null);
     setBusy(false);
     lock.current = false;
+    // Leaving for good once a point is scored is a defeat. Closing the game is not: the seat waits.
+    if (old?.game && collection.quit(old.game, old.local ? 0 : old.me, old.away)) friends.keepRecord();
     if (old && !old.local)
       request({ token: old.token, code: old.code, action: "leave" }).catch(
         () => {},
@@ -1091,6 +1095,8 @@ export default function Club() {
   const slots = g?.players.filter((p) => !p).length;
   // What a finished game brings to the player of this device. On the same screen, the first seat.
   const seat = local ? 0 : me,
+    // Said before leaving, when it would count.
+    cost = g && isQuit(g, seat, room.away) ? " Elle comptera comme une défaite." : "",
     over = g && (g.phase === "won" || (g.defi && isDone(g)));
   useEffect(() => {
     if (over && seat >= 0 && g.players[seat] && !g.players[seat].bot && collection.count(g, seat))
@@ -1755,6 +1761,7 @@ export default function Club() {
             {local || !live
               ? "Pour le rejoindre, tu quittes la partie en cours."
               : "Pour le rejoindre, tu quittes la partie en cours. L’ordi reprendra ta place."}
+            {cost}
           </p>
           <button
             className="btn gold"
@@ -1812,9 +1819,9 @@ export default function Club() {
                 ? "Ton record est gardé sur cet appareil."
                 : "Si tu quittes, cette série sera perdue. Ton record reste."
               : local
-              ? "Si tu quittes, cette partie sera perdue."
+              ? "Si tu quittes, cette partie sera perdue." + cost
               : live
-                ? "L’ordi reprendra ta place si tes amis restent."
+                ? "L’ordi reprendra ta place si tes amis restent." + cost
                 : "Ta place dans le salon sera libérée."}
           </p>
           <button className="btn gold" onClick={exitRoom}>

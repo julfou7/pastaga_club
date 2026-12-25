@@ -10,8 +10,8 @@ const share = (n, all) => (all ? Math.round((100 * n) / all) + " %" : "–");
 const day = (at) =>
   new Date(at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
-export const Tiles = ({ list }) => (
-  <dl className="stats">
+export const Tiles = ({ list, four }) => (
+  <dl className={"stats" + (four ? " four" : "")}>
     {list.map(([name, value]) => (
       <div key={name}>
         <dt>{name}</dt>
@@ -22,6 +22,7 @@ export const Tiles = ({ list }) => (
 );
 // `none`: what to say before the first finished game.
 export function Stats({ stats, title = "Mes stats", none = "Elles commencent à ta prochaine partie finie." }) {
+  const lost = stats.games - stats.wins;
   const { games, wins, shots, hits, points, gap, carreaux, biberons, given, taken, form, since } = stats;
   return (
     <section className="prep-section">
@@ -34,8 +35,14 @@ export function Stats({ stats, title = "Mes stats", none = "Elles commencent à 
         <>
           <Tiles
             list={[
-              [games > 1 ? "Parties" : "Partie", games],
-              [wins > 1 ? "Victoires" : "Victoire", share(wins, games)],
+              [wins > 1 ? "Victoires" : "Victoire", wins],
+              [lost > 1 ? "Défaites" : "Défaite", lost],
+              ["Gagnées", share(wins, games)],
+            ]}
+          />
+          <Tiles
+            four
+            list={[
               ["Tirs réussis", share(hits, shots)],
               ["Écart au but", points ? Math.round(gap / points / 10) + " cm" : "–"],
               [carreaux > 1 ? "Carreaux" : "Carreau", carreaux],

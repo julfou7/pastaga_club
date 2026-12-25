@@ -19,6 +19,17 @@ export const Named = ({ p, short }) => (
     )}
   </>
 );
+// Games won and lost by a person, beside their name. Nothing for a computer, nor for a game opened
+// before the figures were shared.
+export function Balance({ stats }) {
+  if (!stats) return null;
+  const lost = stats.games - stats.wins;
+  return (
+    <span className="balance" role="img" aria-label={`${stats.wins} victoire${stats.wins > 1 ? "s" : ""}, ${lost} défaite${lost > 1 ? "s" : ""}`}>
+      <b>{stats.wins}</b> - <i>{lost}</i>
+    </span>
+  );
+}
 // Says who really plays a seat online: a connected person, an absent one, or the computer.
 export const isCut = (p, away) => !p.bot && !!away;
 export function Presence({ p, away, waiting }) {

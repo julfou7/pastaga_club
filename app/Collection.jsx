@@ -14,7 +14,7 @@ import {
   unlockedAt,
   xpOf,
 } from "../lib/collection.mjs";
-import { isAhead, statsOf, withGame } from "../lib/stats.mjs";
+import { isAhead, isQuit, statsOf, withGame, withQuit } from "../lib/stats.mjs";
 import { ringWith, rings, ringsAt } from "../lib/rings.mjs";
 import { Ring } from "./Rings";
 import { logo, oldLogo } from "../lib/obtus.mjs";
@@ -105,6 +105,13 @@ export function useCollection() {
         last: { id: g.id, list, from: now.xp, to: next },
       });
       return next > now.xp;
+    },
+    // A game left for good, once a point is scored. It brings no experience. True if it counted.
+    quit(g, i, away) {
+      const now = ledger();
+      if (!isQuit(g, i, away) || !g.id || now.done.includes(g.id)) return false;
+      keep({ ...now, stats: withQuit(now.stats, g, i), done: [...now.done, g.id].slice(-30) });
+      return true;
     },
     gainOf: (g) => (g?.id && book.last?.id === g.id && book.last.list.length ? book.last : null),
   };
