@@ -617,7 +617,8 @@
   top: 0;
   bottom: 0;
   background: #66df7d;
-  border-inline: 1px solid #145b55;
+  /* The edges lie outside: from afar the green is only a few pixels wide, and must stay green. */
+  box-shadow: -1px 0 #145b55, 1px 0 #145b55;
 }
 .perfect::after {
   content: "";
@@ -627,7 +628,7 @@
   top: 0;
   bottom: 0;
   background: #347e53;
-  width: 3px;
+  width: min(3px, 30%);
 }
 /* As wide as the gauge, so that moving it by its own width takes the needle from end to end. On its own
    layer: the needle glides without anything else being drawn again (`slide` in lib/gauge.mjs). */

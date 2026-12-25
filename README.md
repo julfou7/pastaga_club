@@ -2,7 +2,7 @@
 
 # Pastaga Club
 
-Parties de pétanque en 3D sur le Vieux-Port, au parc du Candou, sur un terrain vague ou à La Ciotat, en tête-à-tête, en doublette ou en triplette. La première équipe à 7 points a gagné, ou à 13 dans une partie complète. On peut jouer hors ligne contre des ordis, ou se retrouver en ligne dans un salon à six caractères.
+Parties de pétanque en 3D sur le Vieux-Port, au parc du Candou, sur un terrain vague, à La Ciotat ou en salle au Pastaga Masters, en tête-à-tête, en doublette ou en triplette. La première équipe à 7 points a gagné, ou à 13 dans une partie complète. On peut jouer hors ligne contre des ordis, ou se retrouver en ligne dans un salon à six caractères.
 
 **[Jouer en ligne](https://pastaga-club.julianfouillade.workers.dev)** · [Contribuer](CONTRIBUTING.md)
 
@@ -33,7 +33,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Pour pointer, on vise l’endroit où la boule **tombe**, pas le cochonnet : elle roule ensuite, longtemps avec **Pointer**, dont le geste pardonne, presque pas avec **Portée**, un pari : bien dosée, l’effet rétro l’arrête sur place, trop forte, elle file. À toi de juger combien. Avec **Rouler**, la jauge est plus facile, mais elle tombe avant la moitié du chemin et roule le reste : le terrain décide de la fin. Le vert veut dire que la boule part comme tu l’as voulu.
 - Chaque lancer se joue en deux temps : une première jauge cale la ligne, une seconde dose la force. Pour chacune, maintiens **Lancer** ou la barre d’espace et relâche dans le vert. Tu peux aussi appuyer une fois pour démarrer la jauge et une fois pour arrêter le curseur. **Annuler** (ou Échap) ramène à la visée pour changer de lancer, tant que la ligne n’est pas calée. Le vert n’apparaît qu’une fois le point verrouillé par **Lancer** ; au tir, le point le reste même après une annulation.
 - Le terrain compte : il penche un peu, ses cailloux gris font sauter une boule qui roule, un gros peut l’arrêter net, et les trous des boules précédentes peuvent dévier la tienne. Il reste le même toute la partie, alors regarde rouler les boules. Le Vieux-Port, de jour comme la nuit, est bosselé et plein de cailloux, La Ciotat est plate, propre et roule plus vite. Le parc du Candou, en sable fin, roule encore plus vite. Le terrain vague penche, file sur ses plaques claires et freine dans sa terre brune. Au fer, un tir passe au-dessus de tout ça.
-- Plus la cible est proche, plus le lancer est simple : le vert des deux jauges s’élargit de près et rétrécit de loin, pour tous les lancers.
+- Plus la boule tombe près du rond, plus le lancer est simple : le vert des deux jauges s’élargit de près et rétrécit de loin, au point comme au tir. À 6, 8 ou 10 m, ce n’est pas le même jeu : choisis bien où tu lances le cochonnet.
 - Une ligne un peu ratée se rattrape en partie avec une très bonne force. Au fer, arrêter la force juste avant le vert assure le coup si la ligne est droite : la boule touche souvent au rebond, mais elle peut aussi passer au-dessus.
 - Reprendre le point en pointant est difficile quand la boule adverse est tout près du but : c’est souvent le moment de tirer.
 - Au tir, le vert montre la marge réelle pour chasser la boule visée. Prise sur un côté, elle part de l’autre et peut ouvrir un passage, mais plus la touche est fine, plus le vert est étroit. Le vert ne dit pas si tu vises bien : à toi de juger. Le vert dépend aussi du rôle : le tireur est à l’aise au tir, le pointeur au point, le milieu se débrouille partout.
@@ -101,6 +101,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/vague.js](lib/vague.js) | Décor du terrain vague, fait dans Blender : [art/vague](art/vague) |
 | [lib/candou.js](lib/candou.js) | Décor du parc du Candou, fait dans Blender : [art/candou](art/candou) |
 | [lib/ciotat.js](lib/ciotat.js) | Décor de La Ciotat, fait dans Blender : [art/ciotat](art/ciotat) |
+| [lib/masters.js](lib/masters.js) | Décor et écrans du Pastaga Masters, fait dans Blender : [art/masters](art/masters). Lumières et sol vidéo dans [lib/show.js](lib/show.js), chances de gagner dans [lib/odds.mjs](lib/odds.mjs) |
 | [lib/gens.js](lib/gens.js) | Public de tous les terrains, gestes dans [lib/supporters.js](lib/supporters.js), fabrication dans [art/public](art/public/README.md) |
 | [lib/cameras.mjs](lib/cameras.mjs) | Caméras, loupe et ralenti du carreau |
 | [lib/rematch.mjs](lib/rematch.mjs) | Réponses pour la revanche en ligne, écran dans [app/Rematch.jsx](app/Rematch.jsx) |

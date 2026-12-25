@@ -5,9 +5,10 @@ import { nuit, port } from "../lib/port.js";
 import { candou } from "../lib/candou.js";
 import { vague } from "../lib/vague.js";
 import { ciotat } from "../lib/ciotat.js";
+import { masters } from "../lib/masters.js";
 import { gesture, lineup } from "../lib/supporters.js";
 
-const scenes = { port, nuit, candou, vague, finale: ciotat };
+const scenes = { port, nuit, candou, vague, finale: ciotat, masters };
 const rest = { time: .6, age: 9, mood: null, calm: false, target: { x: 0, z: 9 } };
 
 test("Sur chaque terrain le public est varié, majoritairement les mains libres et hors piste", () => {
