@@ -133,7 +133,7 @@ const Mine = ({ g, t, mine }) =>
     <em className="mine">{isDuel(g) ? "Toi" : "Ton équipe"}</em>
   );
 // Colours behind the scenery, which only show without WebGL: those of the port otherwise.
-const sky = { candou: " candou", vague: " candou", finale: " candou", nuit: " night" };
+const sky = { candou: " candou", vague: " candou", finale: " candou", nuit: " night", masters: " night" };
 // Top of a phone, on all maps: the score also tells whose turn it is, the time left, who is
 // connected and what the mène would bring now (`p`, from `points`).
 function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy, crew, setCrew, order, measure, see }) {
@@ -311,7 +311,7 @@ function Interlude({ g, mine, tips, busy, next, measure, exit }) {
   return (
     <div className="interlude" role="dialog" aria-label={"Fin de la mène " + g.round}>
       <div className="headline">
-        <span>{reason === "But nul" ? "But nul : le bouchon a pris le large" : "La finale du Vieux-Port"}</span>
+        <span>{reason === "But nul" ? "But nul : le bouchon a pris le large" : g.map === "masters" ? "La finale du Pastaga Masters" : "La finale du Vieux-Port"}</span>
         <b>Mène {g.round}</b>
         <span>
           {call ? "Dernière boule : " + call[0].replace(" !", "") : "PASTAG TV"}
