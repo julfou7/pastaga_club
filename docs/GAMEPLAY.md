@@ -174,14 +174,19 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 
 | | Le Vieux-Port, de jour et la nuit | Parc du Candou | Le terrain vague | La Ciotat | Référence |
 | --- | --- | --- | --- | --- | --- |
-| Description avant la partie | « Bosselé, plein de cailloux » | « Rapide, peu de cailloux » | « Penché sur le côté, dur par endroits, mou à d'autres, plein de cailloux » | « Rapide, bien plat, peu de cailloux » | |
+| Description avant la partie | « Bosselé, plein de cailloux » | « Rapide, peu de cailloux » | « Penché sur le côté, dur par endroits, mou à d'autres, plein de cailloux » | « Rapide, dur, bien plat, peu de cailloux » | |
 | Vitesse | 100 | **120** | 100, et **de 40 à 160 dans les zones** | 115 | 100 |
+| Rebond d'une boule qui tombe (`bounce`) | 100 | 100 | 100, et **jusqu'à 220 sur une plaque dure** | **160** | 100 |
 | Pente de tout le terrain | Aucune | Aucune | **4 % sur le côté** | Aucune | Aucune |
 | Pente des ondulations, au plus | 6 % | 3 % | 4,5 % | 1,5 % | 4,5 % |
 | Cailloux | 220, de 1,4 à 4,2 cm, dont 8 sur 10 dans **7 zones abîmées** de 50 cm de rayon | 100, de 1,4 à 3,6 cm, partout | **400, de 2 à 5 cm**, partout, et plus pointus : une boule y monte 1,7 fois plus haut | 80, de 1,4 à 3,6 cm, partout | 140, de 1,4 à 3,6 cm, partout |
 | Gravier, pente ajoutée à un rebond, au plus | 3 % | 1,5 % | 3 % | 1 % | 2 % |
 
 - Seul le terrain vague penche d'un côté.
+- **Sur un sol dur, une boule rebondit plus haut et finit plus loin** (Julian, 25 décembre 2026). À 8 m, un « Pointer » du Milieu rebondit d'environ 10 cm à La Ciotat et 20 cm sur une plaque dure, au lieu de 4. Une « Portée » : 15 et 26 cm, au lieu de 6. Il faut donc donner plus court.
+  - Un rebond de 160 rend 1,6 fois plus de vitesse de chute, donc un saut environ 2,5 fois plus haut. Une boule qui a tapé sur du dur continue par petits sauts, et les plus petits la freinent à peine.
+  - **Rien ne le compte à la place du joueur** : ni la jauge, ni le vert, ni la visée. Les ordis en tiennent compte à La Ciotat selon leur niveau, comme pour la vitesse, jamais sur les plaques dures.
+  - Au tir, une boule trop courte saute plus facilement par-dessus la cible. Le cochonnet et la raspaille gardent leurs propres rebonds partout.
 - Vitesse 120 : une boule roule 20 % plus loin une fois au sol. **La jauge, le vert et la visée n'en tiennent pas compte** : au joueur de le sentir.
 - Un terrain qui penche s'inverse pour les équipes quand elles changent de côté. **Le décor se retourne aussi**, sur tous les terrains (`turns`) : on voit chaque bout une mène sur deux, comme si on avait traversé le terrain. Le soleil, les ombres et le public tournent avec lui. Le tir de précision reste toujours du côté des mènes impaires.
 
@@ -214,7 +219,7 @@ Trois sortes de zones changent la vitesse de roule (`zones`, dans `lib/maps.mjs`
 
 | Zone | Ce qu'on en voit | Nombre, rayon | Vitesse au milieu | Une boule qui y tombe |
 | --- | --- | --- | --- | --- |
-| **Plaque dure** | Terre claire et craquelée | 3, de 75 cm à 1,15 m | **160** : la boule file | Rebondit comme ailleurs |
+| **Plaque dure** | Terre claire et craquelée | 3, de 75 cm à 1,15 m | **160** : la boule file | Rebondit **2,2 fois plus fort** (`spring`) et finit environ 70 cm plus loin en « Pointer », 40 cm en « Portée » |
 | **Zone molle** | Terre brune, retournée | 3 au plus, de 60 à 95 cm | **60** : la boule s'arrête vite | Perd la moitié de sa vitesse et de son rebond |
 | **Touffe d'herbe** | De l'herbe sur le terrain | 5, de 16 à 24 cm | **40** | En perd 30 % |
 
@@ -222,7 +227,7 @@ Trois sortes de zones changent la vitesse de roule (`zones`, dans `lib/maps.mjs`
 - Le bord d'une zone est irrégulier. L'effet y monte peu à peu, sur 30 % du rayon. L'image et la physique lisent la même forme (`within`, dans `lib/ground.mjs`).
 - Une raspaille les sent aussi. Le cochonnet aussi. Un tir au fer passe au-dessus.
 - **Les ordis ne tiennent pas compte des zones**, même au niveau National. Ils corrigent la pente, comme sur les autres terrains.
-- Un geste parfait en « Pointer » finit 6 cm trop long s'il ne touche que du dur, 29 cm trop court s'il ne touche que du mou (en médiane, à 8 m).
+- Un geste parfait en « Pointer » finit environ 70 cm trop long s'il tombe au milieu d'une plaque dure (40 cm en « Portée »), 29 cm trop court s'il ne touche que du mou (en médiane, à 8 m).
 
 ### Effet sur un geste parfait
 
@@ -230,14 +235,14 @@ Pour un geste **sans erreur** du Milieu, à 8 m (500 sols) : où la boule s'arr�
 
 | | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat | Référence |
 | --- | --- | --- | --- | --- | --- |
-| **Pointer** : arrêt habituel | Au même endroit | **32 cm plus loin** | 7 cm plus court, et **17 cm du côté qui descend** | **24 cm plus loin** | |
-| **Pointer** : écart, 0 ou 1 caillou sur le passage | 13 / 28 cm | 8 / 17 cm, quels que soient les cailloux | **34 / 125 cm**, tout compris | 4 / 8 cm | 9 / 21 cm |
+| **Pointer** : arrêt habituel | Au même endroit | **32 cm plus loin** | 4 cm plus court, et **18 cm du côté qui descend** | **67 cm plus loin** | |
+| **Pointer** : écart, 0 ou 1 caillou sur le passage | 13 / 28 cm | 8 / 17 cm, quels que soient les cailloux | **46 / 134 cm**, tout compris | 5 / 11 cm | 9 / 21 cm |
 | **Pointer** : écart, 2 ou 3 cailloux | 21 / 55 cm | | | | 16 / 34 cm |
 | **Pointer** : écart, 4 cailloux ou plus (un sol sur 8 au Vieux-Port, dans l'axe) | **39 / 78 cm** | | | | |
-| **Portée** : arrêt habituel | Au même endroit | 2 cm plus loin | Au même endroit, 5 cm du côté qui descend | 2 cm plus loin | |
-| **Portée** : écart, quels que soient les cailloux | 5 / 9 cm | 2 / 5 cm | **5 / 19 cm** | 2 / 4 cm | 3 / 6 cm |
+| **Portée** : arrêt habituel | Au même endroit | 2 cm plus loin | Au même endroit, 5 cm du côté qui descend | **26 cm plus loin** | |
+| **Portée** : écart, quels que soient les cailloux | 5 / 9 cm | 2 / 5 cm | **7 / 41 cm** | 2 / 4 cm | 3 / 6 cm |
 
-À La Ciotat, et plus encore au parc du Candou, il faut donc viser plus court. Au Vieux-Port, il faut **regarder où sont les cailloux** : passer à côté, ou porter par-dessus. Avant, ils ne comptaient presque pas : 12 cm sans caillou, 14 cm avec deux ou trois (Julian, 24 décembre 2026). Au terrain vague, **la portée est le coup sûr** : pointer est un pari.
+À La Ciotat, et un peu moins au parc du Candou, il faut donc viser plus court. À La Ciotat, même une portée finit trop loin si on vise comme ailleurs. Au Vieux-Port, il faut **regarder où sont les cailloux** : passer à côté, ou porter par-dessus. Avant, ils ne comptaient presque pas : 12 cm sans caillou, 14 cm avec deux ou trois (Julian, 24 décembre 2026). Au terrain vague, **la portée est le coup sûr** : pointer est un pari.
 
 « Pointer » roule 1,5 à 3 m : le sol agit donc plus qu'avec « Portée ». L'erreur du joueur pèse plus : en « Pointer », 21 à 32 cm d'écart médian au but à 35 ms.
 
@@ -580,6 +585,7 @@ Le Milieu en tête-à-tête sert de référence. Le joueur simulé juge la roula
 | Une boule dans l'axe, 80 cm avant le but | 43 / **57** % | 33 / **45** % | 21 / **35** % |
 | Trois boules en mur devant le but | 19 / **57** % | 17 / **45** % | 12 / **34** % |
 
+- La ligne de La Ciotat date d'avant son sol dur (#325). Pour un joueur qui connaît le terrain, il retire 1 à 5 points à chaque geste, sans changer lequel est le meilleur choix (1 500 essais par case).
 - **Selon la main** : à 32 ms, « Pointer » reprend nettement plus souvent le point passage propre (48 contre 34 % à 8 m) et reste devant même dans les cailloux (38 contre 32 %). À 20 ms, les deux se valent passage propre, et la portée gagne partout ailleurs.
 - Dans des mènes entières entre ordis Club au Vieux-Port, à 25 ms : passage libre, « Pointer » est nettement meilleur (10 points ou plus) dans 33 % des situations, la portée dans 4 %. Avec deux boules ou plus sur le passage, c'est 8 % contre 42 %.
 - À confirmer en jouant.
@@ -649,7 +655,7 @@ L'autre façon de tirer, « à la raspe ». **Ça passe ou ça casse** (Julian, 
 - Par demi-jauge d'écart (Pointeur, Milieu, Tireur) : ligne ±0,19, ±0,145 et ±0,115 rad, force ±110, ±100 et ±90 %.
 - **Intention d'équilibre** : à geste égal, le tir au fer est le meilleur choix dans la plupart des cas, même pour un joueur peu précis. La raspaille ne le rattrape que pour une main très peu sûre, ou pour un Pointeur qui doit tirer.
 
-**Le terrain change tout pour elle.** Milieu à 8 m, passage libre, 500 tirs par case, 2 500 au Vieux-Port, où les cailloux regroupés la gênent un peu plus qu'avant (43 % à 35 ms). Le tir au fer ne change pas d'un terrain à l'autre :
+**Le terrain change tout pour elle.** Milieu à 8 m, passage libre, 500 tirs par case, 2 500 au Vieux-Port, où les cailloux regroupés la gênent un peu plus qu'avant (43 % à 35 ms). Le tir au fer change peu d'un terrain à l'autre, sauf à La Ciotat, où une boule trop courte rebondit par-dessus la cible :
 
 | Erreur sur chaque jauge | Aucune | 20 ms | 35 ms | 50 ms | 70 ms |
 | --- | --- | --- | --- | --- | --- |
@@ -658,7 +664,8 @@ L'autre façon de tirer, « à la raspe ». **Ça passe ou ça casse** (Julian, 
 | Raspaille, **Le terrain vague**, droit dessus | 11 % | 20 % | 19 % | 17 % | 14 % |
 | La même, visée 10 cm plus haut dans la pente | 19 % | 25 % | 23 % | 19 % | 17 % |
 | Raspaille, **La Ciotat** | 61 % | 66 % | 56 % | 48 % | 38 % |
-| Au fer, partout | 100 % | 81 % | 56 % | 36 % | 22 % |
+| Au fer, partout sauf à La Ciotat | 100 % | 81 % | 56 % | 36 % | 22 % |
+| Au fer, **La Ciotat** (sol dur, 1 500 tirs) | 100 % | 79 % | 45 % | 26 % | 14 % |
 
 En tête-à-tête en 13, un joueur simulé qui tire toujours à la raspaille gagne contre le même qui tire toujours au fer : au Vieux-Port, 13 % des parties à 25 ms et 31 % à 35 ms ; au parc du Candou, 34 % et 49 % ; à La Ciotat, 36 % et 51 % (150 à 240 parties par case, donc à 8 points près, mesuré avant le regroupement des cailloux au Vieux-Port, #244). Elle reste un coup risqué partout. **Au terrain vague, elle est presque injouable** : un geste parfait rate quatre fois sur cinq. À La Ciotat, une main moyenne peut la tenter sans y perdre.
 
@@ -1244,3 +1251,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Spec complétée d'après le jeu en ligne, sans changement de règle : apparition de la loupe, cochonnet posé par un ordi, fichiers des caméras et du compteur, bord des zones du terrain vague, grossissement du zoom au tir, recul de la caméra. « Physique du cochonnet » rejoint « Terrain et cochonnet » (#311). |
 | 2026-12-25 | Dédé suit le jeu : il parle toujours après deux boules ratées de suite, met en garde après un tir raté, donne un indice par mène quand il y en a un, et dit bien moins souvent les prénoms (#318). |
 | 2026-12-25 | Un tir au fer parfait ne donne plus un carreau à coup sûr : environ deux fois sur trois, selon le grain du sol et la boule, sinon un palet. Le Tireur en fait le plus. Toucher la cible n'est pas plus dur (#323). |
+| 2026-12-25 | Sur un sol dur, une boule rebondit plus haut et finit plus loin : à La Ciotat, et sur les plaques dures du terrain vague. Le Vieux-Port et le parc du Candou ne changent pas (#325). |
