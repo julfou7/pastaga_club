@@ -1167,7 +1167,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 - **Il lance** : la vue en cours reste pendant le geste, sauf celle de côté, remplacée par la vue depuis le rond. **Une autre vue prend le relais avant que la boule arrive** : 0,4 s avant l'impact d'un tir, à 2,20 m du cochonnet en « Pointer » et en « Rouler », juste avant la chute en portée, et au plus tard à 70 % du lancer. Environ une fois sur deux, c'est la vue du dessus. Sinon, c'est un gros plan ou la vue de côté, et la vue de l'impact pour un tir. Si la vue du dessus était déjà là au départ, elle reste.
 - **Boule qui finit loin** : à plus de 90 cm du cochonnet, ou du point visé pour un tir raté, la caméra suit la boule de sa chute à son arrêt, au lieu de rester sur le cochonnet (`strays`, `chaseView`). Pareil quand on lance soi-même. Seule exception : sa propre boule pointée qui reste trop courte se voit depuis le rond, sur les terrains filmés façon télé. Un tir qui touche là où il visait garde la vue de l'impact.
 - **Il lance le cochonnet** : pendant qu'il se prépare, un seul plan large. Le lancer se voit du dessus. Le choix de la place du rond aussi.
-- **Toucher le terrain** pendant ce tour ramène la vue du dessus, jusqu'à la fin du lancer. Le bouton loupe aussi, tant qu'il est actif.
+- **Toucher le terrain** pendant ce tour ramène la vue du dessus, jusqu'à la fin du lancer. Si c'est un coéquipier qui vise, l'appui suivant lui [montre un endroit](#montrer-un-endroit-à-ses-coéquipiers). Le bouton loupe aussi, tant qu'il est actif.
 - L'étiquette « Le point » s'affiche dans toutes ces vues, sauf le plan large.
 - Si l'appareil demande de réduire les animations, les vues changent, mais la caméra ne bouge pas pendant une vue du lieu.
 
@@ -1181,6 +1181,17 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 - **L'adversaire ne dévoile rien** : sa visée n'est ni envoyée ni montrée avant le lancer.
 - Si l'appareil demande de réduire les animations, le plan ne glisse pas : large pendant le lancer, serré ensuite.
 - Exceptions : entre personnes sur le même écran, la vue reste celle du rond. Sans WebGL aussi.
+
+### Montrer un endroit à ses coéquipiers
+
+En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa boule, on peut lui montrer un endroit du terrain. Aucun bouton : la phrase du bas dit « … vise. Touche le terrain pour lui montrer où ». Réglages : `lib/pings.mjs`.
+
+- **Le geste** : un premier appui sur le terrain amène la vue du dessus, le suivant pose le repère. La vue du dessus reste ensuite jusqu'à la fin du lancer. Celui qui vise ne peut rien montrer : ses appuis placent sa visée.
+- **Deux intentions**, choisies par l'endroit touché : **« Tire là »** à moins de 24 points d'une boule adverse, avec quatre arcs autour d'elle, **« Donne ici »** partout ailleurs sur le terrain, avec une cible au sol.
+- **Qui le voit** : seulement les joueurs de la même équipe, jamais l'adversaire, à qui le serveur n'envoie rien. Le repère est à la couleur de l'équipe, avec le prénom de son auteur. Il s'affiche aussi dans la loupe de celui qui vise, avec le petit bruit du chat.
+- **Durée** : **6 s**. Chez celui qui joue, il se cache dès que sa jauge démarre, et il disparaît une fois la boule partie. Un nouveau repère remplace le précédent du même joueur, au plus un toutes les **1,5 s**.
+- **Aucun effet sur le jeu** : ni sur la visée, ni sur le vert, ni sur le temps. Ce sont les joueurs qui se parlent, le jeu ne conseille toujours aucun coup.
+- **Couper le chat** coupe aussi les repères, envoyés et reçus. Rien n'est enregistré. Les ordis n'en posent pas. Pas de repère pendant le lancer du cochonnet, en tête-à-tête, sur le même écran ni dans les épreuves solo.
 
 ### Outils et stats en direct
 
@@ -1411,4 +1422,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Chrono au choix : 20 s par boule, en ligne et sur le même écran. À la fin du temps, l'ordi lance une boule moyenne et tout le monde en est prévenu. Avertissement sonore à 5 s. Le score passe dans la ligne repliée à la création d'un salon (#115). |
 | 2026-12-25 | Quitter une partie où un point est marqué compte comme une défaite, jamais à 0-0, ni après une coupure, ni si l'adversaire est déjà parti (#337). |
 | 2026-12-25 | Le bilan de chaque personne, « 12 - 8 » en vert et rouge, s'affiche à côté de son nom dans le salon, la liste des joueurs, « Stats » et les amis. Le profil donne victoires, défaites et part de parties gagnées (#337). |
+| 2026-12-25 | En équipe en ligne, montrer un endroit du terrain au coéquipier qui vise : « Donne ici » ou « Tire là », visible 6 s par sa seule équipe (#116). |
 | 2026-12-25 | Tirer court pour assurer : au fer, une boule qui tombe devant la cible la chasse souvent au rebond, mais le rebond change avec la vitesse et le sol. Elle peut passer au-dessus, faire casquette ou prendre une autre boule. Le vert du tir est plus serré du côté faible et ne promet que ce qui tient. Les boules sautillent aussi au tir (#338). |

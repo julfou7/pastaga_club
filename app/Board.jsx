@@ -81,6 +81,7 @@ import {
   sweepOf,
 } from "../lib/physics.mjs";
 import { asked } from "../lib/rematch.mjs";
+import { pingText } from "../lib/pings.mjs";
 import { Rematch } from "./Rematch";
 import { circleAt, tracing } from "../lib/circle.mjs";
 import { faults, headTo, placing, runAt, throwing } from "../lib/jack.mjs";
@@ -534,6 +535,8 @@ export default function Board({
   reactions,
   react,
   say,
+  pings,
+  point,
   expire,
   leave,
   gain,
@@ -744,9 +747,29 @@ export default function Board({
     talks = seated && chat,
     // Under the commands and the messages, the field of the chat.
     foot = talks && fold && !lying ? chatHeight : 0;
+  // A teammate prepares a throw: a touch on the view from above shows them a spot. What is shown goes away
+  // as soon as they start their gauge.
+  const guiding = talks && active && stage === "play" && !player.bot && me !== turn && me % 2 === turn % 2,
+    spots = useMemo(
+      () =>
+        talks && active && stage === "play" && !charging
+          ? Object.values(pings)
+              .filter((p) => p?.game === g.id && p.seq === g.seq)
+              .map((p) => ({ ...p, text: (p.seat === me ? "" : g.players[p.seat].name + " · ") + pingText(p) }))
+          : [],
+      [talks, active, stage, charging, pings, g.id, g.seq],
+    );
+  const heardPing = useRef(0);
+  useEffect(() => {
+    const last = spots.findLast((p) => p.seat !== me && p.at > heardPing.current);
+    if (!last) return;
+    heardPing.current = last.at;
+    fx("talk");
+  }, [spots]);
   useEffect(() => {
     if (loaded)
       court.current.update({
+        pings: spots,
         foot,
         g: shown,
         aim: aiming,
@@ -756,7 +779,7 @@ export default function Board({
         // Someone else is throwing: the broadcast camera faces the thrower.
         rival: local ? g.players[actor].bot : actor !== me,
       });
-  }, [shown, aimChoice, zoom, canPlay, anim, loaded, foot]);
+  }, [shown, aimChoice, zoom, canPlay, anim, loaded, foot, spots]);
   useEffect(() => {
     if (blocked || panel || !canPlay) releaseGate();
   }, [canPlay, blocked, panel]);
@@ -1029,7 +1052,9 @@ export default function Board({
   }
   function down(e) {
     if (!may || charging) {
-      court.current?.skip();
+      const spot = guiding && !panel && !blocked && court.current?.show(e.clientX, e.clientY, 1 - (turn % 2));
+      if (spot) point(spot);
+      else court.current?.skip();
       return;
     }
     if (launching && (e.button !== 0 || !e.isPrimary)) return;
@@ -1505,8 +1530,8 @@ export default function Board({
               ? "n’est plus en ligne, l’ordi va jouer"
               : stage === "jack"
                 ? tracing(g) ? "choisit où poser le rond" : placing(g) ? "pose le cochonnet" : "lance le cochonnet"
-                : "prépare son coup"}
-            …
+                : guiding ? "vise. Touche le terrain pour lui montrer où" : "prépare son coup"}
+            {guiding ? "" : "…"}
           </span>}
           {stepIn && (
             <button

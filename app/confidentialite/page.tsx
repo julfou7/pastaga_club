@@ -35,7 +35,7 @@ export default function Privacy() {
           <li>Pour chaque appareil connecté : l’empreinte d’un code secret qui te reconnaît.</li>
           <li>Pour une partie en ligne : les prénoms des joueurs, leur niveau, leurs statistiques, leurs boules et le jeu,
             environ 8 heures. Les messages du chat ne sont pas enregistrés : ils passent d’un joueur à
-            l’autre.</li>
+            l’autre. Les endroits montrés sur le terrain à ses coéquipiers non plus.</li>
         </ul>
         <p>Quand tu ouvres un salon en ligne, toute personne présente sur le site voit ton prénom ou ton
           pseudo, le format, le terrain et les places libres, et peut le rejoindre, jusqu’au lancement.</p>

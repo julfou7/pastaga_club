@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { serve } from "../lib/service.mjs";
 import { Salon } from "../lib/salon.mjs";
+import { cleanPing, pingPause } from "../lib/pings.mjs";
 import { database } from "./helpers.mjs";
 
 globalThis.WebSocketRequestResponsePair ??= class {};
@@ -36,7 +37,7 @@ async function table(t) {
     const res = await salon.fetch(post(token, { code, ...op }));
     return { status: res.status, ...(await res.json()) };
   };
-  const connect = async (token, chat = true) => {
+  const connect = async (token, chat = true, spots = chat) => {
     let note = { code };
     const ws = {
       ping: null, got: [], state: {}, alive: true,
@@ -48,7 +49,7 @@ async function table(t) {
         ws.state = { ...ws.state, ...m };
       },
       close: () => sockets.delete(ws),
-      hello: () => salon.webSocketMessage(ws, JSON.stringify({ token, version: ws.state.version, ...(chat && { chat }) })),
+      hello: () => salon.webSocketMessage(ws, JSON.stringify({ token, version: ws.state.version, ...(chat && { chat }), ...(spots && { spots }) })),
       cut: async () => { sockets.delete(ws); await salon.webSocketClose(ws); },
     };
     sockets.add(ws);
@@ -70,6 +71,7 @@ async function table(t) {
   };
   const react = (ws, id) => salon.webSocketMessage(ws, JSON.stringify({ react: id }));
   const say = (ws, text) => salon.webSocketMessage(ws, JSON.stringify({ say: text }));
+  const point = (ws, spot) => salon.webSocketMessage(ws, JSON.stringify({ spot }));
   await call(ben, { action: "join", name: "Ben" });
   const a = await connect(ana), b = await connect(ben);
   const start = () => call(ana, { action: "start", fill: true, version: a.state.version });
@@ -88,7 +90,7 @@ async function table(t) {
     }
     assert.fail("Le tour attendu n’arrive jamais.");
   };
-  return { a, b, call, react, say, connect, wait, start, turnOf, aim, code, sockets, alarm: () => alarm, wakes: () => wakes };
+  return { a, b, call, react, say, point, connect, wait, start, turnOf, aim, code, sockets, alarm: () => alarm, wakes: () => wakes };
 }
 
 test("Un coup arrive aussitôt chez les autres, sans qu’ils demandent", async (t) => {
@@ -280,6 +282,39 @@ test("Un message passe aux autres sans rien enregistrer, une fois nettoyé et ra
   await say(a, "Tu me lis ?");
   assert.equal(said(b).length, 3);
   assert.deepEqual(said(old), []);
+});
+
+test("Un endroit montré n’arrive qu’aux coéquipiers, sans rien enregistrer", async (t) => {
+  const { a, b, call, point, connect, start, wait } = await table(t),
+    cam = "c".repeat(32);
+  await call(cam, { action: "join", name: "Cam" });
+  const c = await connect(cam);
+  await start();
+  const all = [a, b, c],
+    mate = all.find((x) => x !== a && x.state.me % 2 === a.state.me % 2),
+    rival = all.find((x) => x.state.me % 2 !== a.state.me % 2),
+    shown = (ws) => ws.got.filter((m) => m.spot).map((m) => [m.by, m.spot]);
+  const { version } = mate.state;
+  await point(a, { x: 0.12345, z: 8, shoot: true, extra: "non" });
+  assert.deepEqual(shown(mate), [[a.state.me, { x: 0.123, z: 8, shoot: true }]]);
+  assert.deepEqual([shown(a), shown(rival)], [[], []]);
+  // Too soon.
+  await point(a, { x: 1, z: 7 });
+  assert.equal(shown(mate).length, 1);
+  await wait(pingPause / 1000);
+  await point(a, { x: 1, z: 7 });
+  assert.deepEqual(shown(mate)[1][1], { x: 1, z: 7, shoot: false });
+  assert.equal(mate.state.version, version);
+  // A game opened before this existed would take it for the state of the room.
+  const old = await connect(mate === c ? cam : ben, true, false);
+  await wait(2);
+  await point(a, { x: 1, z: 7 });
+  assert.equal(shown(mate).length, 3);
+  assert.deepEqual(shown(old), []);
+});
+
+test("Un endroit sans vraies coordonnées est ignoré", () => {
+  for (const bad of [null, {}, { x: "1", z: 2 }, { x: NaN, z: 2 }, { x: 0, z: 1e9 }, { x: 0 }]) assert.equal(cleanPing(bad), null);
 });
 
 test("Le chat reste ouvert à un joueur après un nouvel état du salon", async (t) => {
