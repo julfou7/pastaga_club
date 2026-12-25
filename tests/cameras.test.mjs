@@ -26,7 +26,10 @@ import {
   timing,
   traceView,
   grandView,
-  wideTurn,
+  watchShot,
+  watchEnd,
+  lowView,
+  sideView,
 } from "../lib/cameras.mjs";
 
 // Where a point falls on the screen, from -1 to 1 on both axes, or null behind the camera.
@@ -187,15 +190,45 @@ test("Sur chaque terrain, les plans larges montrent le cochonnet, du début à l
                 assert.ok(inside(seen(grandView(map, id, origin, { x: -origin.x, z }, narrow, push, turned), { x: -origin.x, z }, aspect)), JSON.stringify([map, narrow, origin, id, push, z, turned]));
 });
 
-test("Le plan large d’un lancer revient une fois sur deux environ, sans rythme régulier, et change d’angle", () => {
-  for (const step of [1, 2, 3]) {
-    const turns = Array.from({ length: 60 }, (_, i) => wideTurn(5 + i * step)),
-      share = turns.filter(Boolean).length / 60;
-    assert.ok(share > 0.35 && share < 0.65, `${step} ${share}`);
-    assert.ok(!turns.some((_, i) => i > 3 && turns.slice(i - 4, i + 1).every((v) => v === turns[i])));
+test("Pendant le tour d’un autre, les vues alternent, et celle du dessus reste minoritaire", () => {
+  const first = new Set();
+  for (let id = 1; id < 60; id++) {
+    first.add(watchShot(id, 0).name);
+    const names = Array.from({ length: 600 }, (_, i) => watchShot(id, i * 100).name),
+      cuts = names.filter((name, i) => name !== names[i - 1]);
+    assert.notEqual(names[0], "plan");
+    assert.equal(names[timing.scene / 100], "plan");
+    assert.ok(names.filter((name) => name === "plan").length < 200);
+    assert.equal(new Set(cuts).size, 5);
+    // Jamais deux fois la même vue d'affilée, ni d'un lancer au suivant.
+    assert.ok(cuts.length >= 12);
+    assert.notEqual(watchShot(id, 0).name, watchShot(id + 1, 0).name);
+    assert.ok(["wide", "plan"].includes(watchShot(id, id * 900, true).name));
+  }
+  assert.equal(first.size, 4);
+  for (const shot of [false, true]) {
+    const ends = Array.from({ length: 60 }, (_, id) => watchEnd(id, shot)),
+      share = ends.filter((name) => name === "plan").length / 60;
+    assert.ok(share > 0.35 && share < 0.65, share);
   }
   for (const map of Object.keys(maps))
     assert.ok(new Set(Array.from({ length: 30 }, (_, id) => grandView(map, id, { x: 0, z: 1 }, null, true).x)).size >= 2);
+});
+
+test("Au ras du sol et de côté, le cochonnet et la boule qui arrive restent à l’image", () => {
+  const b = { left: -2, right: 2, near: -1, far: 14 };
+  for (const [narrow, aspect] of [[true, 0.46], [false, 1.78], [false, 2.2]])
+    for (const x of [-1.4, 0, 1.4])
+      for (const z of [6, 8, 10])
+        for (const push of [0, 1]) {
+          const spot = { x, z };
+          assert.ok(inside(seen(lowView(spot, b, narrow, push), spot, aspect), 0.8), JSON.stringify(["low", narrow, spot, push]));
+          for (const thrown of [null, { x, z: z - 0.8 }, { x, z: z + 0.8 }]) {
+            const view = sideView(spot, b, narrow, push, thrown);
+            for (const p of thrown ? [spot, thrown] : [spot])
+              assert.ok(inside(seen(view, p, aspect)), JSON.stringify(["side", narrow, spot, push, p]));
+          }
+        }
 });
 
 test("Le ralenti du carreau ne perd ni ne répète aucune image", () => {
