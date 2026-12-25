@@ -3,7 +3,7 @@ import { PerspectiveCamera, Vector3 } from "three";
 import assert from "node:assert/strict";
 import { bounds, landing, simulate } from "../lib/physics.mjs";
 import { durationFor } from "../lib/game.mjs";
-import { home, room } from "../lib/circle.mjs";
+import { circleAt, home, room } from "../lib/circle.mjs";
 import { maps } from "../lib/maps.mjs";
 import { outer } from "../lib/rings.mjs";
 import {
@@ -25,6 +25,8 @@ import {
   throwTime,
   timing,
   traceView,
+  groundAt,
+  screenAt,
   grandView,
   watchShot,
   watchEnd,
@@ -203,7 +205,7 @@ test("Pendant le tour d’un autre, les vues alternent, et celle du dessus reste
     // Jamais deux fois la même vue d'affilée, ni d'un lancer au suivant.
     assert.ok(cuts.length >= 12);
     assert.notEqual(watchShot(id, 0).name, watchShot(id + 1, 0).name);
-    assert.ok(["wide", "plan"].includes(watchShot(id, id * 900, true).name));
+    assert.deepEqual(watchShot(id, id * 900, true), { name: "wide", n: 0 });
   }
   assert.equal(first.size, 4);
   for (const shot of [false, true]) {
@@ -357,4 +359,29 @@ test("Le plan bas montre la boule et le cochonnet, sans boule devant ni caméra 
     free = groundView(jack, last, [], [], 1),
     other = { x: (free.x + jack.x) / 2, z: (free.z + jack.z) / 2 };
   assert.notDeepEqual(groundView(jack, last, [], [other], 1), free);
+});
+
+test("Le rond suit le doigt, et repart d’un bord dès que le doigt revient", () => {
+  for (const [narrow, W, H] of [[true, 412, 891], [false, 1366, 768], [false, 844, 390]]) {
+    const view = traceView(bounds({ x: 0, z: 0 }), narrow),
+      slide = (spot, dx, dy) => {
+        const p = screenAt(view, spot, W, H);
+        return circleAt(groundAt(view, p.x + dx, p.y + dy, W, H));
+      },
+      near = (a, b) => assert.ok(Math.hypot(a.x - b.x, a.z - b.z) < 1e-6, JSON.stringify([a, b]));
+    // The same point as the camera draws.
+    const at = seen(view, home, W / H),
+      p = screenAt(view, home, W, H);
+    assert.ok(Math.abs(p.x - (W / 2) * (1 + at.x)) < 1e-6 && Math.abs(p.y - (H / 2) * (1 - at.y)) < 1e-6);
+    // Ten small moves or one large one: the same place.
+    let spot = home;
+    for (let i = 0; i < 10; i++) spot = slide(spot, 5, -4);
+    near(spot, slide(home, 50, -40));
+    // Pushed far beyond an edge, then back by 20 points.
+    const edge = slide(home, 5000, 0);
+    assert.equal(edge.x, room.side);
+    assert.ok(room.side - slide(edge, -20, 0).x > 0.05);
+    // A wild gesture towards the sky stays in the zone.
+    assert.equal(slide(home, 0, -5000).z, room.far);
+  }
 });

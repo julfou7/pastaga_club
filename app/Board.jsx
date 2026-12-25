@@ -620,14 +620,14 @@ export default function Board({
   }
   // The finger leaves the marker, or the throw starts while it is still down.
   function settle() {
-    if (drag.current?.grab) {
+    if (drag.current?.ring) {
       drag.current = null;
       return;
     }
     if (drag.current?.moved) setAimChoice((aim) => aim && { ...aim, sliding: false });
     drag.current = null;
   }
-  const moveCircle = (to) => to && setCircle({ game: g.id, spot: circleAt(to) });
+  const moveCircle = (to) => setCircle({ game: g.id, spot: circleAt(to) });
   function releaseGate() {
     charge.current = null;
     if (drag.current?.pull) drag.current = null;
@@ -930,12 +930,9 @@ export default function Board({
     if (launching && (e.button !== 0 || !e.isPrimary)) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     if (circling) {
-      const at = court.current.ground(e.clientX, e.clientY);
-      if (!at) return;
-      // Taken by the ring, it follows the finger from there. Elsewhere, it comes under it.
-      const grab = dist(at, spot) < 0.5 ? { x: spot.x - at.x, z: spot.z - at.z } : { x: 0, z: 0 };
-      drag.current = { id: e.pointerId, grab };
-      moveCircle({ x: at.x + grab.x, z: at.z + grab.z });
+      // The ring moves with the finger, from wherever the gesture starts: it is never hidden under it.
+      if (court.current.tracing())
+        drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, ring: spot, moved: false };
       return;
     }
     // The first gesture puts the marker under the finger. The next ones move it from where it is.
@@ -952,8 +949,14 @@ export default function Board({
   }
   function move(e) {
     const start = drag.current;
-    if (start?.grab) {
-      if (e.pointerId === start.id && may) moveCircle(court.current.ground(e.clientX, e.clientY, start.grab));
+    if (start?.ring) {
+      const dx = e.clientX - start.x,
+        dy = e.clientY - start.y;
+      if (e.pointerId !== start.id || !may || (!start.moved && Math.hypot(dx, dy) < 4)) return;
+      // From where the ring really is: held back by an edge, it leaves it as soon as the finger comes back.
+      const ring = circleAt(court.current.slide(start.ring, dx, dy));
+      drag.current = { ...start, x: e.clientX, y: e.clientY, ring, moved: true };
+      moveCircle(ring);
       return;
     }
     if (start?.pull) {
@@ -990,7 +993,9 @@ export default function Board({
       if (e.pointerId === drag.current.id) letGo(e.timeStamp);
       return;
     }
-    if (!drag.current.grab && !drag.current.moved && may && !charging) {
+    if (drag.current.ring) {
+      if (!drag.current.moved && may) moveCircle(court.current.ground(e.clientX, e.clientY));
+    } else if (!drag.current.moved && may && !charging) {
       const pick = court.current.pick(e.clientX, e.clientY);
       // Never onto a boule: hitting its middle is the skill.
       if (pick) setAim(pick);
