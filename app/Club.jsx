@@ -2,6 +2,7 @@
 import { anyMap, drawMap, mapChoiceOf, mapName, mapOf, maps, nightOf, placeOf, places } from "../lib/maps.mjs";
 import { fetchScenery } from "../lib/fetch-scenery.js";
 import { useEffect, useRef, useState } from "react";
+import { pingFor, pingPause } from "../lib/pings.mjs";
 import {
   UsersRound,
   Plus,
@@ -641,6 +642,18 @@ export default function Club() {
     reactions.pauseLine();
     return true;
   }
+  // Spots of the ground that this team shows itself, by seat.
+  const [pings, setPings] = useState({});
+  function addPing(seat, spot) {
+    const one = { ...spot, seat, at: performance.now() };
+    setPings((all) => ({ ...all, [seat]: one }));
+    setTimeout(() => setPings((all) => (all[seat] === one ? { ...all, [seat]: null } : all)), pingFor);
+  }
+  function point(spot) {
+    if (performance.now() - (pings[me]?.at ?? -Infinity) < pingPause) return;
+    if (!line.current?.point(spot)) return offline();
+    addPing(me, spot);
+  }
   function offline() {
     pop("Réseau en balade… réessaie dans un instant.");
     return false;
@@ -1110,6 +1123,7 @@ export default function Club() {
       receive: updateNet,
       reacted: reactions.show,
       told: reactions.tell,
+      shown: addPing,
       gone(message) {
         commit(null);
         changeURL(null);
@@ -1120,6 +1134,7 @@ export default function Club() {
     });
     line.current = link;
     reactions.clear();
+    setPings({});
     return () => {
       line.current = null;
       link.stop();
@@ -1519,6 +1534,8 @@ export default function Club() {
           reactions={reactions}
           react={react}
           say={say}
+          pings={pings}
+          point={point}
           leave={exitRoom}
           stats={collection.stats}
           friends={friends}
