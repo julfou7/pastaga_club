@@ -76,13 +76,43 @@ test("Le sol tient toute la partie, se retourne avec les équipes et change à l
   assert.notEqual(g.soil, soil);
 });
 
-test("Le cochonnet s’arrête où on l’envoie, quel que soit le sol", () => {
+// The jack thrown to stop at 8 m, on many grounds.
+const cast = (soil, more) =>
+  simulate({ k: 3, actor: 0, id: 9, rolls: true, before: [], origin, soil, aim: { x: 0, z: 8, style: 0, error: 0 }, ...more });
+
+test("Le sol dévie le cochonnet lancé bien plus qu’une boule, sans emporter un lancer au milieu de la zone", () => {
+  const off = grounds.map((soil) => dist(cast(soil).end[0], { x: 0, z: 8 })).sort((a, b) => a - b),
+    [middle, most, worst] = [0.5, 0.9, 0.99].map((q) => off[Math.floor(q * off.length)]);
+  console.log("cochonnet lancé", { middle, most, worst });
+  assert.ok(middle > 0.15 && middle < 0.45 && most < 0.8 && worst < 1.75);
+});
+
+test("Le même lancer de cochonnet donne le même résultat, au bit près", () => {
+  for (const soil of grounds.slice(0, 20)) assert.deepEqual(cast(soil, {}), cast({ ...soil }));
+});
+
+test("Un cochonnet posé à la main reste où on le pose, quel que soit le sol", () => {
   const [a, b] = [5, 77].map((soil) => {
     const g = match(soil);
+    g.misses = 2;
     throwBall(g, { x: 0.3, z: 8.4, style: 0, error: 0 });
+    assert.equal(g.last.rolls, undefined);
     return jack(g);
   });
   assert.deepEqual(a, b);
+  assert.ok(dist(a, { x: 0.3, z: 8.4 }) < 0.02);
+});
+
+test("Poussé par la même boule, le cochonnet part bien plus loin qu’une boule", () => {
+  // Bare ground: the same slow boule rolls into each of them.
+  const run = (k) => {
+    const { end } = simulate({
+      k: 1, actor: 0, id: 9, origin, before: [{ id: 0, k, player: 0, x: 0, z: 6 }],
+      aim: { x: 0, z: 4.6, style: 0, line: 0, error: 0 },
+    });
+    return end.find((p) => p.id === 0).z - 6;
+  };
+  for (const k of [0, 1, 2]) assert.ok(run(3) > 1.5 * run(k), `${run(3)} ${run(k)}`);
 });
 
 test("Un tir au fer ne dépend pas du sol", () => {

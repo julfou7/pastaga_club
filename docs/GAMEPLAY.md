@@ -23,13 +23,13 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 - Le format et le score se choisissent avant la partie, sur le même écran ou à la création du salon. Ils tiennent jusqu'à la fin, revanche comprise. L'appareil retient le dernier score choisi. Une partie commencée avant ce choix continue en 13.
 - Une équipe qui perd sans marquer est **Fanny**, en 13 comme en 7. Le commentateur ne le dit qu'en 13, car ses enregistrements disent « treize à zéro ».
 
-Longueur moyenne d'une partie entre ordis, cochonnets compris (30 parties par case) :
+Longueur moyenne d'une partie entre ordis Club au Vieux-Port, cochonnets compris (40 parties par case) :
 
 | Format | En 13 | En 7 |
 | --- | --- | --- |
-| **Tête-à-tête** | 89 lancers, 13 mènes | 47 lancers, 7 mènes |
-| **Doublette** | 139 lancers, 11 mènes | 78 lancers, 6 mènes |
-| **Triplette** | 139 lancers, 11 mènes | 81 lancers, 6 mènes |
+| **Tête-à-tête** | 101 lancers, 15 mènes | 47 lancers, 7 mènes |
+| **Doublette** | 158 lancers, 13 mènes | 86 lancers, 7 mènes |
+| **Triplette** | 147 lancers, 12 mènes | 77 lancers, 6 mènes |
 
 - Le tirage au sort désigne l'équipe qui ouvre la première mène. Ensuite, c'est l'équipe qui a marqué. Après une mène nulle, la même équipe ouvre à nouveau.
 
@@ -102,10 +102,10 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
   - **Annuler** : revenir à moins de 5 % sous le point de départ et lâcher, ou Échap. Tirer vers le haut ou seulement sur le côté ne lance rien. Annuler ne compte pas comme un essai.
 - **Au clavier** : les flèches choisissent la direction. On maintient la barre d'espace, la même flèche monte de 3 à 13 m en 1,5 s, puis redescend, sans fin, et on relâche à la bonne force. On peut aussi appuyer une fois pour partir et une fois pour arrêter. Il accélère avec la distance : un long est plus dur à arrêter. Échap annule.
 - La direction reste dans le terrain, à 8,25 m devant le rond.
-- Il s'arrête là où on l'a relâché, quel que soit le sol. Le geste compte là où on le voyait à l'écran, comme pour l'aiguille.
+- **La force décide où il s'arrêterait sur un sol plat et nu. Le vrai sol fait le reste** : rebonds, cailloux, pente et vitesse du terrain ([physique du cochonnet](#physique-du-cochonnet)). Le geste compte là où on le voyait à l'écran, comme pour l'aiguille.
 - **Jet raté** ([règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/2026/12/FIPJP-Reglement-officiel-du-jeu-de-petanque-version-2027-FR.pdf), art. 7 et 8) : trop court, trop long, à moins de 50 cm de la ligne du fond, ou sorti du terrain. Aucun minimum n'est demandé avec les lignes de côté. Le jeu annonce la raison.
   1. Chaque équipe n'a **qu'un essai**. Raté, le cochonnet passe à l'équipe adverse, qui le lance à son tour, du même rond.
-  2. Si elle rate aussi, il revient à la première équipe, qui le **pose à la main** : elle choisit l'endroit exact, limité à la zone valable, sans risque.
+  2. Si elle rate aussi, il revient à la première équipe, qui le **pose à la main** : elle choisit l'endroit exact, limité à la zone valable, sans risque. Il ne sent pas le sol.
 - **La première boule reste à l'équipe qui ouvre la mène**, même si l'autre a lancé le cochonnet (art. 7 et 16).
 - Dans chaque équipe, c'est le pointeur qui lance ou pose le cochonnet.
 - Écart avec le règlement : l'équipe adverse pourrait aussi poser le cochonnet au lieu de le lancer. Ici, elle le lance toujours.
@@ -132,6 +132,36 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 - Le pointeur de l'équipe qui ouvre lance aussi le cochonnet. S'il le rate, c'est au pointeur adverse.
 - Le règlement officiel n'impose aucun ordre entre coéquipiers : c'est une coutume, que le jeu rend obligatoire.
 - **Égalité** pendant la mène : l'équipe qui vient de jouer rejoue, puis on alterne tant que l'égalité tient. Exception : si la toute première boule sort et qu'il ne reste que le cochonnet, c'est à l'adversaire.
+
+### Physique du cochonnet
+
+C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lancer et quand une boule le touche.
+
+| | Cochonnet | Boule du Milieu |
+| --- | --- | --- |
+| Masse, diamètre | 15 g, 30 mm (règlement, art. 3 : 10 à 18 g, 30 mm à 1 mm près) | 710 g, 74 mm |
+| Freinage en roulant | **1,38 m/s²** | 1,88 m/s² |
+| Vitesse de chute rendue par un rebond (`rebound`) | **36 %**, à 30 % près selon le gravier (`lift`) | 15 % |
+| Vitesse gardée à la première chute, puis à chaque rebond (`keep`) | 51 %, puis **85 %** | 60 % en « Pointer », puis 72 % |
+| Déviation d'un rebond par le gravier (`grain`) | **3 fois** celle d'une boule | 1 |
+| Caillou pris de côté (`veer`) | Jusqu'à **0,8 rad** (46°) | 0,5 rad (29°) |
+| Caillou pris en plein | Perd jusqu'à 20 % de sa vitesse et **saute** (`skip`) | Perd jusqu'à 35 % |
+
+- Les effets d'un caillou sont donnés pour un rayon de 1,8 cm : moins pour un plus petit, un peu plus pour les plus gros.
+- La masse et la taille viennent du règlement. Le freinage et les rebonds sont réglés à l'œil et par simulation, pas mesurés sur un vrai terrain. À confirmer en jouant.
+- **L'imprévu vient du sol, jamais d'un tirage pendant le lancer** : le même geste sur le même sol donne le même résultat, en ligne et au défi du jour. Sur un sol sans relief, comme au tir de précision, il n'y a pas d'imprévu.
+- **Au lancer**, il tombe aux deux tiers environ de la distance, rebondit de 20 à 30 cm, puis roule. Écart avec la distance donnée par la force, pour un lancer à 8 m (400 sols) :
+
+| | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat |
+| --- | --- | --- | --- | --- |
+| Longueur, au milieu | +11 cm | **+34 cm** | -4 cm | **+27 cm** |
+| Longueur, neuf fois sur dix | de -49 à +95 cm | de -6 à +84 cm | **de -158 à +93 cm** | de -3 à +66 cm |
+| Côté, un lancer sur deux / neuf sur dix | 19 / 46 cm | 10 / 25 cm | 26 / 69 cm | 6 / 17 cm |
+| Jets ratés, force à 6,5 m / 8 m / 9,5 m | 10 / 0 / 18 % | 1 / 0 / 26 % | 28 / 3 / 15 % | 0 / 0 / 19 % |
+
+  **Viser le milieu de la zone est donc le choix sûr.** Un cochonnet très court ou très long est un risque.
+- **Touché par une boule pointée**, il part environ deux fois plus loin qu'avant ce réglage : 80 cm au lieu de 41 si la boule devait finir 60 cm derrière lui, 2 m au lieu d'1 m si elle devait finir 1,50 m derrière. Tiré en plein, il sort presque toujours.
+- Entre ordis Club, une mène sur sept finit donc en [but nul](#points), au lieu d'une sur quinze (80 parties en doublette).
 
 ## Sol
 
@@ -171,7 +201,7 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 
 - Une boule lente est plus déviée qu'une boule rapide. Rien ne la dévie en vol : **un tir au fer ne dépend pas du sol**. Un tir trop court qui rebondit, si. Une [raspaille](#raspaille) roule vite : le gravier la dévie et les cailloux la font sauter, bien plus qu'une boule pointée.
 - Les petites pierres claires, les ombres et la gravette peintes dans le sable font partie du décor et ne comptent pas. Seules les **taches grises** du Vieux-Port annoncent de vrais cailloux, et les plaques du terrain vague de vraies [zones](#zones-du-terrain-vague).
-- Le **cochonnet** s'arrête toujours où on l'envoie, quel que soit le terrain. Une fois touché par une boule, il suit le sol.
+- Le **cochonnet** sent le sol plus qu'une boule, au lancer comme une fois touché : voir [sa physique](#physique-du-cochonnet). Posé à la main, il reste où on le pose.
 - **En ligne**, tout le monde a le même sol et voit le même lancer, même après avoir rechargé la page.
 - Le **défi du jour** a le même sol pour tous, tiré de la date, à partir du défi n° 4. Le **tir de précision** se joue sur un sol plat, pour que les records se comparent. Les deux gardent les réglages de référence, quel que soit le terrain choisi.
 - La visée et le vert ne tiennent pas compte du sol : au joueur de le lire.
@@ -189,7 +219,7 @@ Trois sortes de zones changent la vitesse de roule (`zones`, dans `lib/maps.mjs`
 
 - Les zones sont tirées avec le reste du sol, au début de la partie. Elles ne se chevauchent pas et restent à plus de 2 m des deux bouts. Il manque parfois une zone, quand il n'y a plus la place.
 - Le bord d'une zone est irrégulier. L'effet y monte peu à peu, sur 30 % du rayon. L'image et la physique lisent la même forme (`within`, dans `lib/ground.mjs`).
-- Une raspaille les sent aussi. Un tir au fer passe au-dessus, et le cochonnet s'arrête où on l'envoie.
+- Une raspaille les sent aussi. Le cochonnet aussi. Un tir au fer passe au-dessus.
 - **Les ordis ne tiennent pas compte des zones**, même au niveau National. Ils corrigent la pente, comme sur les autres terrains.
 - Un geste parfait en « Pointer » finit 6 cm trop long s'il ne touche que du dur, 29 cm trop court s'il ne touche que du mou (en médiane, à 8 m).
 
@@ -744,7 +774,7 @@ L'écart de jauge est une part de la demi-jauge. L'écart du point visé vaut à
 Leur niveau n'a pas bougé de façon mesurable. Écart médian au but quand l'ordi pointe : environ 73, 39 et 27 cm.
 
 - Quand des ordis complètent les équipes, ils prennent les [rôles](#rôles) encore libres.
-- L'ordi vise une distance de cochonnet au hasard entre 6,3 et 9,8 m, et se trompe de 1,2 m au plus (Apéro), 0,7 m (Club) ou 0,35 m (National). Il rate donc environ 11, 4 et 0,4 % de ses jets, et le cochonnet change d'équipe comme pour une personne.
+- L'ordi vise une distance de cochonnet au hasard entre 6,7 et 9,3 m, et se trompe de 1,2 m au plus (Apéro), 0,7 m (Club) ou 0,35 m (National). Il ne tient pas compte du sol, qui déplace encore le cochonnet. Il rate donc environ 8, 3 et 1 % de ses jets, et 13, 9 et 8 % au terrain vague, et le cochonnet change d'équipe comme pour une personne.
 
 ## Sur le même écran et en ligne
 
@@ -974,7 +1004,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 | Formats (`formats`), partage des boules (`shareOf`), tirage des équipes (`drawTeams`), partie sans ordis (`gather`), scores au choix (`goals`), rôles, tours, points, noms des niveaux d'ordis (`levels`) | `lib/game.mjs` |
 | Boules, trajectoires, chocs | `lib/physics.mjs` |
 | Place du rond : zone permise (`room`), mène suivante (`nextCircle`) | `lib/circle.mjs`, choix d'un ordi dans `automaticCircle` (`lib/game.mjs`), vue dans `traceView` (`lib/cameras.mjs`) |
-| Lancer du cochonnet : zone valable, jet raté, geste en arrière, course au clavier | `lib/jack.mjs`, direction du geste dans `opposite` (`lib/cameras.mjs`), longueur du geste et vitesse dans `tuning.jack` et erreur des ordis dans `tuning.bots` (`lib/physics.mjs`) |
+| Lancer du cochonnet : zone valable, jet raté, geste en arrière, course au clavier | `lib/jack.mjs`, direction du geste dans `opposite` (`lib/cameras.mjs`), longueur du geste, vitesse, rebonds et effet du sol dans `tuning.jack`, rebond et masse dans `kits`, et erreur des ordis dans `tuning.bots` (`lib/physics.mjs`) |
 | Beaux coups : noms et seuils | `lib/calls.mjs` |
 | Place de l'étiquette « Le point » | `lib/tag.mjs` |
 | Astuces pour débutants : textes, ordre et conditions | `lib/tips.mjs` |
@@ -1142,5 +1172,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | La caméra suit la boule jusqu'à son arrêt quand elle finit loin : tir raté, portée trop longue, boule qui sort (#293). |
 | 2026-12-25 | L'aiguille des jauges glisse d'un pas égal : c'est le navigateur qui la déplace, même quand la page est occupée. Vitesse, vert et difficulté ne changent pas (#291). |
 | 2026-12-25 | Du vent et de la poussière : une boule soulève un peu de poussière de la couleur du sol, un tir raté une vraie gerbe, et une rafale passe de temps en temps. Seulement pour les yeux : les lancers ne changent pas (#283). |
+| 2026-12-25 | Le cochonnet a sa propre physique : il rebondit plus haut et de travers, roule plus longtemps que les boules et sent le sol dès le lancer. Posé à la main, il ne bouge pas. Les ordis le lancent moins près des limites (#296). |
 | 2026-12-25 | Au Vieux-Port, de jour et de nuit, les appareils puissants affichent l'image télé : lumière, reflets des boules, relief du sol et flou léger au loin. Une boule pointée près du cochonnet finit en plan bas, sans anneau d'équipe. Un appareil qui ralentit revient à l'image habituelle (#281). |
 | 2026-12-25 | Compteur d'images par seconde sous les boutons, à couper dans le menu (#281). |
