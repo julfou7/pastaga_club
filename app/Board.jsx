@@ -83,7 +83,7 @@ import { createCommentator } from "../lib/commentary.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import { calls } from "../lib/calls.mjs";
 import { levels as ranks } from "../lib/collection.mjs";
-import { onTrial, prepareScreen } from "../lib/screen.js";
+import { prepareScreen, wantsFast } from "../lib/screen.js";
 import Pace from "./Pace";
 import { tipFor, resultTip } from "../lib/tips.mjs";
 import { distances, shots, tirWindow } from "../lib/tir.mjs";
@@ -669,7 +669,7 @@ export default function Board({
   }
   useEffect(() => {
     let abort = false;
-    Promise.all([import("../lib/court.js"), prepareScreen(onTrial())])
+    Promise.all([import("../lib/court.js"), prepareScreen(wantsFast())])
       .then(([{ createCourt }]) => {
         if (abort) return;
         court.current = createCourt(
