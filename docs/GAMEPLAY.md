@@ -908,11 +908,19 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 ### Quand un autre joue
 
-Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, chacun voit le jeu **du dessus**, le rond en bas comme quand on joue. C'est la même vue sur toutes les maps, téléphone et ordinateur. Elle sert à lire le jeu avant son tour et à suivre le lancer. Les bords du terrain sont assombris et le public n'y est pas dessiné. Réglages : `planBox` et `planView` (`lib/cameras.mjs`).
+Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues alternent**, comme à la télé. C'est pareil sur toutes les maps, téléphone et ordinateur. Aucune ne retarde un tour, et la vue de celui qui joue ne change pas. Réglages : `watchShot`, `watchEnd` et `timing` (`lib/cameras.mjs`).
+
+- **Il se prépare** : une vue du lieu (5 s), la vue du dessus (4 s), une autre vue du lieu (5 s), et ainsi de suite. Les vues du lieu sont le plan large, le ras du sol derrière le cochonnet, la vue depuis le rond et la vue de côté. La première change à chaque lancer.
+- **Il lance** : la vue en cours reste pendant le geste, sauf celle de côté, remplacée par la vue depuis le rond. **Une autre vue prend le relais avant que la boule arrive** : 0,4 s avant l'impact d'un tir, à 2,20 m du cochonnet en « Pointer », juste avant la chute en portée, et au plus tard à 70 % du lancer. Environ une fois sur deux, c'est la vue du dessus. Sinon, c'est un gros plan ou la vue de côté, et la vue de l'impact pour un tir. Si la vue du dessus était déjà là au départ, elle reste.
+- **Il lance le cochonnet** : pendant qu'il se prépare, plan large et vue du dessus alternent. Le lancer se voit du dessus. Le choix de la place du rond aussi.
+- **Toucher le terrain** pendant ce tour ramène la vue du dessus, jusqu'à la fin du lancer. Le bouton loupe aussi, tant qu'il est actif.
+- L'étiquette « Le point » s'affiche dans toutes ces vues, sauf le plan large.
+- Si l'appareil demande de réduire les animations, les vues changent, mais la caméra ne bouge pas pendant une vue du lieu.
+
+**La vue du dessus** sert à lire les distances, le rond en bas comme quand on joue. Les bords du terrain sont assombris et le public n'y est pas dessiné. Réglages : `planBox` et `planView` (`lib/cameras.mjs`).
 
 - **Il se prépare** : le plan est serré sur le cochonnet et sur les boules à moins de 2,25 m de lui. Il montre au moins 1,15 m autour du cochonnet. Deux cercles marquent 50 cm et 1 m. À côté de chaque boule à moins de 2,50 m, son écart au cochonnet, le même qu'au mètre ; un chiffre qui cacherait une boule ne s'affiche pas. L'étiquette « Le point » porte l'écart de la boule la mieux placée.
 - **Il lance** : le plan s'ouvre jusqu'au rond, puis se resserre à mesure que la boule approche. Sa trace est en pointillé en l'air et pleine au sol, et ne dépasse jamais la boule. Les écarts changent en direct pendant que les boules roulent.
-- **Un plan large de temps en temps** : pour environ un lancer sur deux (`wideTurn`, `lib/cameras.mjs`), on voit tout le lieu en grand angle, sous un angle qui change, comme à la télé. Il commence avec le tour de l'autre joueur, 3 s au plus tant qu'il se prépare, et reprend pendant son geste. **La vue du dessus revient avant que la boule arrive** : 0,4 s avant l'impact d'un tir, à 2,20 m du cochonnet en « Pointer », juste avant la chute en portée, et au plus tard à 70 % du lancer. Jamais pendant le lancer du cochonnet. Toucher le terrain ou le bouton loupe ramène tout de suite la vue du dessus. Il ne retarde aucun tour.
 - **Il lance le cochonnet** : tout le terrain, du rond à 11 m, avec les lignes de 6 et 10 m. Le plan ne bouge pas avant l'arrêt : rien n'annonce où le cochonnet va finir. Il se resserre ensuite sur lui, ou reste large si le jet est raté.
 - **Loupe** : le bouton serre le plan à 60 cm autour du cochonnet.
 - Une boule partie loin sort de l'image. Au loin, une boule garde un rayon d'au moins 8,5 points à l'écran, le cochonnet 5.
@@ -1111,6 +1119,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Les parties en ligne qui attendent des joueurs se voient à l'accueil et se rejoignent sans lien ni code (#271). |
 | 2026-12-24 | La vue se retourne à chaque mène au Vieux-Port aussi, de jour et la nuit : une mène face à la Bonne Mère, la suivante face à l'Hôtel de Ville, avec une tribune pleine à ce bout. Sur tous les terrains, le soleil et l'ombre des boules tournent avec le décor (#263). |
 | 2026-12-24 | Nouveau terrain : le terrain vague, derrière un lotissement. Sol penché, plein de gros cailloux, avec des plaques dures, des zones molles et des touffes d'herbe à lire avant de jouer. Pointer y est un pari, la raspaille presque injouable, la portée le coup sûr. Le décor se retourne avec les équipes (#152, #110). |
+| 2026-12-24 | Pendant le tour d'un autre, les vues alternent : plan large, ras du sol, depuis le rond, de côté et du dessus. Avant, la vue du dessus restait figée après 3 s. Toucher le terrain la ramène (#278). |
 | 2026-12-24 | L'aiguille des jauges glisse aussi sur un appareil lent, comme une tablette : le décor se fige pendant la jauge, et la netteté baisse dès que l'image ralentit, sans attendre la fin d'un lancer. Vitesse et difficulté ne changent pas (#276). |
 | 2026-12-25 | Les boules ont du volume vues du dessus : plus grandes au loin, une vraie ombre du côté opposé au soleil, un anneau d'équipe plus fin et détaché. Les boules de plage ont une matière de plastique rempli d'eau, et un anneau seulement quand elles marqueraient. Rien ne change aux lancers (#277). |
 | 2026-12-25 | Du vent et de la poussière : une boule soulève un peu de poussière de la couleur du sol, et une rafale passe de temps en temps. Seulement pour les yeux : les lancers ne changent pas (#283). |
