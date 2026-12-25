@@ -41,6 +41,7 @@ import {
   Lightbulb,
   Lock,
   UserRoundPlus,
+  Baby,
 } from "lucide-react";
 import {
   lobby,
@@ -56,6 +57,7 @@ import {
   bot,
   assignRoles,
   canGather,
+  startKid,
   crewOf,
   crewText,
   hasRole,
@@ -95,6 +97,8 @@ import { startTir, total } from "../lib/tir.mjs";
 import { TirRules, TirSetup } from "./Tir";
 import { attemptOf, isDone, numberOf, scoreOf, startDefi } from "../lib/defi.mjs";
 import { DefiRules, DefiSetup } from "./Defi";
+import { kidMapOf } from "../lib/kid.mjs";
+import { KidExit, KidHome } from "./Kid";
 const names = ["Marcel", "Fanette", "Jeannot", "Magali", "Loulou", "Mireille"];
 const titles = ["Pointeur", "Milieu", "Tireur"];
 const prefs = (key, fallback) => {
@@ -632,7 +636,13 @@ export default function Club() {
     // Player whose profile is open: a seat and its name, or a friend.
     [seen, setSeen] = useState(null);
   const [resume, setResume] = useState(null);
-  const openGames = useOpenGames(!room && !resume);
+  // The child mode closes everything else: online games, friends, invitations. It stays on after a reload, until
+  // a parent leaves it. Null until the device has answered.
+  const [childish, setChildish] = useState(null),
+    [adult, setAdult] = useState(false),
+    [kidMap, setKidMap] = useState(kidMapOf()),
+    sealed = useRef(false);
+  const openGames = useOpenGames(!room && !resume && childish === false);
   // Map that just came out of « Au hasard »: the reel shows it, and the game waits behind.
   const [drawn, setDrawn] = useState(null);
   const current = useRef(null),
@@ -683,6 +693,7 @@ export default function Club() {
   // Room where a friend expects this player, who is already in another game.
   const [called, setCalled] = useState(null);
   const pop = (s) => {
+    if (sealed.current) return;
     noticeSet(s);
     clearTimeout(noticeTimer.current);
     noticeTimer.current = setTimeout(() => noticeSet(""), 3600);
@@ -699,7 +710,7 @@ export default function Club() {
       return game && isDone(game) ? { n: game.defi.n, points: scoreOf(game) } : null;
     },
     // The answers Google leaves to the player are given with the friends.
-    back: (data, from) => setDialog(!data.ask && from === "profile" ? "profile" : "friends"),
+    back: (data, from) => sealed.current || setDialog(!data.ask && from === "profile" ? "profile" : "friends"),
     found: keepRecord,
     named,
   });
@@ -755,6 +766,21 @@ export default function Club() {
     best.current = Number(prefs("tir", 0)) || 0;
     setRecord(best.current);
     setDefi(prefs("defi", null));
+    const fullscreen = () => setFull(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", fullscreen);
+    const close = () => {
+      ++sessionId.current;
+      document.removeEventListener("fullscreenchange", fullscreen);
+    };
+    sealed.current = prefs("enfant", false) === true;
+    setChildish(sealed.current);
+    if (sealed.current) {
+      // An invitation opened by mistake leads nowhere: no online game from here.
+      changeURL(null);
+      const game = getSession();
+      if (game?.local && game.game.kid) commit(game);
+      return close;
+    }
     const invite = new URL(location.href).searchParams
       .get("salon")
       ?.toUpperCase()
@@ -803,12 +829,7 @@ export default function Club() {
       else setDialog("join");
     } else if (new URL(location.href).searchParams.has("defi")) setDialog("defi");
     else if (new URL(location.href).searchParams.has("ami")) setDialog("friends");
-    const fullscreen = () => setFull(!!document.fullscreenElement);
-    document.addEventListener("fullscreenchange", fullscreen);
-    return () => {
-      ++sessionId.current;
-      document.removeEventListener("fullscreenchange", fullscreen);
-    };
+    return close;
   }, []);
   useEffect(() => {
     function wake(e) {
@@ -1026,7 +1047,23 @@ export default function Club() {
       setBusy(false);
     }
   }
+  function enterChild() {
+    sealed.current = true;
+    noticeSet("");
+    save("enfant", true);
+    setChildish(true);
+    open(null);
+  }
+  function leaveChild() {
+    sealed.current = false;
+    save("enfant", false);
+    setChildish(false);
+  }
+  function playChild() {
+    commit({ local: true, game: startKid(kidMap, adult), me: -1, version: 1 });
+  }
   function answerInvite(code) {
+    if (sealed.current) return;
     const now = current.current;
     if (now?.code === code) return;
     if (now) {
@@ -1145,7 +1182,7 @@ export default function Club() {
     cost = g && !local && isQuit(g, seat, room.away) ? " Elle comptera comme une défaite." : "",
     over = g && (g.phase === "won" || (g.defi && isDone(g)));
   useEffect(() => {
-    if (over && seat >= 0 && g.players[seat] && !g.players[seat].bot && collection.count(g, seat, local))
+    if (over && !g.kid && seat >= 0 && g.players[seat] && !g.players[seat].bot && collection.count(g, seat, local))
       friends.keepRecord();
   }, [over, g?.id, seat]);
   useEffect(() => {
@@ -1302,7 +1339,19 @@ export default function Club() {
           <div className="haze" />
         </>
       )}
-      {!live && (
+      {!live && childish && (
+        <KidHome
+          adult={adult}
+          setAdult={setAdult}
+          map={kidMap}
+          setMap={setKidMap}
+          play={playChild}
+          leave={leaveChild}
+          sound={sound}
+          toggle={toggle}
+        />
+      )}
+      {!live && !childish && (
         <header className="header">
           {room ? (
             <div className="location">
@@ -1359,7 +1408,7 @@ export default function Club() {
           </div>
         </header>
       )}
-      {!room && (
+      {!room && !childish && (
         <main className="landing">
           <h1 className="logo">
             <img
@@ -1404,13 +1453,17 @@ export default function Club() {
                 Tir de précision
               </button>
             </div>
+            <button className="btn green" onClick={enterChild}>
+              <Baby />
+              Mode enfant
+            </button>
             <button className="howtolink" onClick={() => open("rules")}>
               Comment jouer ?
             </button>
           </div>
         </main>
       )}
-      {!room && !dialog && !resume && friends.invite && (
+      {!room && !dialog && !resume && !childish && friends.invite && (
         <InviteCard
           invite={friends.invite}
           busy={busy}
@@ -1418,15 +1471,15 @@ export default function Club() {
           close={() => friends.seen(friends.invite.code)}
         />
       )}
-      {!room && !dialog && !resume && !friends.invite && update && (
+      {!room && !dialog && !resume && !childish && !friends.invite && update && (
         <div className="updatecard">
           <UpdateButton />
         </div>
       )}
-      {!room && !dialog && !resume && !friends.invite && !update && openGames.length > 0 && (
+      {!room && !dialog && !resume && !childish && !friends.invite && !update && openGames.length > 0 && (
         <OpenGameCard games={openGames} busy={busy} join={joinOpen} all={() => open("join")} />
       )}
-      {!room && !dialog && !resume && !friends.invite && !update && !openGames.length && app.suggest && (
+      {!room && !dialog && !resume && !childish && !friends.invite && !update && !openGames.length && app.suggest && (
         <InstallCard install={install} close={app.later} />
       )}
       {room && !live && (
@@ -1546,7 +1599,8 @@ export default function Club() {
           open={open}
           sound={sound}
           toggle={toggle}
-          comments={comments}
+          // He teases, and he talks about pastis: not for children.
+          comments={comments && !g.kid}
           toggleComments={() => toggleMute("comments")}
           crowd={crowd}
           toggleCrowd={() => toggleMute("crowd")}
@@ -1839,7 +1893,8 @@ export default function Club() {
           </HowTo>
         </Panel>
       )}
-      {dialog === "exit" && (
+      {dialog === "exit" && g?.kid && <KidExit stay={() => open(null)} leave={exitRoom} />}
+      {dialog === "exit" && !g?.kid && (
         <Panel title="Tu files déjà ?" small close={() => open(null)}>
           <p>
             {g?.defi
