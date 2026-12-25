@@ -69,6 +69,7 @@ import {
   legalAim,
   sweetSpot,
   shotWindow,
+  sideOf,
   pointWindow,
   pointing,
   shootingStyles,
@@ -563,6 +564,8 @@ export default function Board({
     // The jack is thrown, not placed: only its direction is aimed.
     launching = throwing(g);
   const [aimChoice, setAimChoice] = useState(null),
+    // Where the player started to shoot this boule: the marker of the shot no longer moves.
+    [locked, setLocked] = useState(null),
     [circle, setCircle] = useState(null),
     [zoom, setZoom] = useState(false),
     [crew, setCrew] = useState(-1),
@@ -615,7 +618,8 @@ export default function Board({
     length = dist(aiming);
   // Simulating a green takes time on a phone: it waits for the finger to leave the marker, or the marker
   // would lag behind. `reach`: distance of the marker once it is still.
-  const reach = aiming.idle || aiming.sliding ? null : length;
+  const reach = aiming.idle || aiming.sliding ? null : length,
+    side = shooting && !tir && reach !== null ? sideOf(aiming, g.balls) ?? 0 : 0;
   const zones = useMemo(
     () =>
       reach === null
@@ -623,12 +627,15 @@ export default function Board({
         : tir
           ? tirWindow(tir.shot)
           : shooting
-            ? shotWindow(kit, reach, aiming.style)
+            ? shotWindow(kit, reach, aiming.style, side)
             : pointWindow(kit, aiming.style, reach),
-    [tir?.shot, shooting, kit, aiming.style, reach],
+    [tir?.shot, shooting, kit, aiming.style, reach, side],
   );
+  // Seeing the gauge of a shot, then moving the marker, would tell how hard each spot is.
+  const lock = locked?.game === g.id && locked.seq === g.seq ? locked : null,
+    fixed = shooting && !!lock;
   // Green zone of the gauge, narrower out of one's role. For a shot it is the real range that
-  // drives the target away.
+  // drives the target away. It only shows once the needle runs: before, it would tell if the shot is easy.
   const zone = zones && zoneOf(zones[lining ? "line" : "force"], lining ? 0 : ideal);
   // What the player just did stays on screen until the boule has stopped, so that they can correct
   // themselves. Online, it also covers the wait for the server.
@@ -710,7 +717,7 @@ export default function Board({
     const shoot = isShot(i);
     if (shoot && !target) return;
     // The marker stays where the player left it, whatever the throw. Without one, still none.
-    const kept = { ...aiming, style: i, seq: g.seq };
+    const kept = { ...aiming, ...(shoot && lock && { x: lock.x, z: lock.z, idle: false }), style: i, seq: g.seq };
     // The team changes its mind, and someone else steps into the circle.
     const next = caller(g, shoot);
     if (next !== turn) {
@@ -1045,6 +1052,7 @@ export default function Board({
     }
     settle();
     startGauge("line");
+    if (shooting && !tir) setLocked({ game: g.id, seq: g.seq, x: aiming.x, z: aiming.z });
     if (g.left[turn] > 1) fx("hand", { k: kit });
   }
   function release(time) {
@@ -1057,7 +1065,7 @@ export default function Board({
       else court.current?.skip();
       return;
     }
-    if (launching && (e.button !== 0 || !e.isPrimary)) return;
+    if (fixed || (launching && (e.button !== 0 || !e.isPrimary))) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     if (circling) {
       // The ring moves with the finger, from wherever the gesture starts: it is never hidden under it.
@@ -1178,6 +1186,7 @@ export default function Board({
           });
           return;
         }
+        if (fixed) return;
         setAim({
           x:
             aiming.x +
@@ -1584,7 +1593,7 @@ export default function Board({
                 Glisse le rond où tu veux
               </span>
             )}
-            {(hint || aiming.idle) && !circling && !charging && !launching && (
+            {(hint || aiming.idle) && !fixed && !circling && !charging && !launching && (
               <span className="tips">
                 <Hand size={17} />
                 {aiming.idle
@@ -1643,16 +1652,22 @@ export default function Board({
               <div className="power">
                 <div className="meterlabel">
                   <span>
-                    {lining ? "1/2 · Ligne" : "2/2 · Force"}
+                    {gauging ? (lining ? "1/2 · Ligne" : "2/2 · Force") : "Visée"}
                   </span>
                   <b>{ease[unease(kit, aiming.style)]}</b>
                 </div>
-                <div className="gauge">
-                  {zone && <div style={zone} className="perfect" />}
-                  <div ref={pin} className="sweep">
-                    <div className="needle" />
+                {gauging ? (
+                  <div className="gauge">
+                    {zone && <div style={zone} className="perfect" />}
+                    <div ref={pin} className="sweep">
+                      <div className="needle" />
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <p className="unlocked">
+                    {fixed ? "Point verrouillé" : aiming.idle ? "Pose ton repère" : "Lancer verrouille le point"}
+                  </p>
+                )}
               </div>
               {control}
             </div>

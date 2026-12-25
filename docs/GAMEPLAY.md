@@ -513,10 +513,11 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
 
 - On vise d'abord, puis on joue **deux jauges**, au point comme au tir : la première cale la **ligne** (partir droit), la seconde dose la **force**. Pour chacune : maintenir et relâcher, ou appuyer pour démarrer et pour arrêter. On peut [annuler](#annuler-un-lancer) tant que la ligne n'est pas calée.
 - Une pression de plus de 0,235 s compte comme « maintenir et relâcher ». Plus courte, elle démarre la jauge, et la pression suivante l'arrête.
-- **Viser** : toucher un point du terrain, glisser, ou utiliser les flèches (Maj pour aller plus finement). **Le premier geste** pose le repère sous le doigt, qui l'emmène où il veut. **Les suivants** le déplacent depuis n'importe où sur l'écran : un geste vif l'emmène aussi loin que le doigt (dès 0,2 point par milliseconde), un geste lent trois fois moins (35 % sous 0,03), pour ajuster au centimètre. Même réglage au doigt et à la souris (`lib/drag.mjs`). Le vert s'affiche quand le doigt se lève, ou quand la jauge part. Il ne se cale jamais tout seul sur une boule : la prendre plein fer, c'est au joueur de le faire. Les touches 1 à 5 choisissent le lancer, dans l'ordre des boutons (Rouler, Pointer, Portée, Au fer, Raspaille), la barre d'espace lance, Z rapproche la vue. On ne peut plus changer la visée ni le lancer quand la jauge tourne.
+- **Viser** : toucher un point du terrain, glisser, ou utiliser les flèches (Maj pour aller plus finement). **Le premier geste** pose le repère sous le doigt, qui l'emmène où il veut. **Les suivants** le déplacent depuis n'importe où sur l'écran : un geste vif l'emmène aussi loin que le doigt (dès 0,2 point par milliseconde), un geste lent trois fois moins (35 % sous 0,03), pour ajuster au centimètre. Même réglage au doigt et à la souris (`lib/drag.mjs`). Le repère ne se cale jamais tout seul sur une boule : la prendre plein fer, c'est au joueur de le faire. Les touches 1 à 5 choisissent le lancer, dans l'ordre des boutons (Rouler, Pointer, Portée, Au fer, Raspaille), la barre d'espace lance, Z rapproche la vue. On ne peut plus changer la visée ni le lancer quand la jauge tourne.
+- **La jauge est cachée tant que le point n'est pas verrouillé** (Julian, 25 décembre 2026), au point comme au tir, dans tous les modes : son vert dirait d'avance si le lancer est facile. À sa place : « Pose ton repère », puis « Lancer verrouille le point ». Appuyer sur « Lancer » verrouille le repère et fait apparaître la jauge de la ligne, déjà en route. Celle de la force n'apparaît qu'une fois la ligne calée. « À sa main », « Se débrouille » ou « Pas son fort » reste affiché : c'est le rôle, pas le point visé.
 - **Ce qu'on vise** : au point, l'endroit où la boule **tombe**, jamais celui où elle s'arrête ([la donnée](#la-donnée-et-la-roulade)). C'est la règle pour tous les coups au point (Julian, 25 décembre 2026). Au tir, la boule à toucher.
 - **Rien n'est visé au départ** (Julian, 24 décembre 2026) : ni repère, ni vert, au point comme au tir, en partie, au tir de précision et dans le défi du jour. Placer le repère fait partie du geste. Tant qu'il n'est pas posé, on ne peut pas lancer. Au clavier, les flèches partent d'un point à 3 m devant le rond, le même pour tous, loin de tout but.
-- **Le repère reste où le joueur l'a mis** quand il change de lancer, entre Pointer, Portée, Rouler, Au fer et Raspaille, même si le changement passe la main à un coéquipier sur le même écran. Il ne disparaît qu'une fois la boule jouée.
+- **Le repère reste où le joueur l'a mis**, sauf [tir verrouillé](#annuler-un-lancer), quand il change de lancer, entre Pointer, Portée, Rouler, Au fer et Raspaille, même si le changement passe la main à un coéquipier sur le même écran. Il ne disparaît qu'une fois la boule jouée.
 - **Le geste compte là où l'aiguille se voyait** à l'écran au moment où le doigt ou la touche a bougé, pas au moment où l'appareil le traite. L'aiguille est déplacée par le navigateur lui-même : elle glisse sans à-coups même quand la page est occupée, et le geste compte alors à une image près (1/60 s au plus) (`lib/gauge.mjs`).
 - **L'aiguille passe avant le décor.** Sur un appareil trop lent, le décor et le public se figent pendant les deux jauges, puis reprennent là où ils en étaient. Le terrain se dessine aussi avec moins de points jusqu'à la fin de la partie. Un appareil est trop lent quand les images de plus de 20 ms prennent plus de la moitié du temps, pendant 1 s hors jauge ou 0,25 s pendant une jauge (`lib/pace.mjs`). Les autres ne changent rien à l'image. Avec l'[image télé](#image-télé), le décor se fige aussi pendant les jauges, même sur un appareil rapide. La vitesse de l'aiguille et le vert sont les mêmes partout.
 - **Après le lancer, les deux jauges restent à l'écran** jusqu'à l'arrêt de la boule, avec l'aiguille là où le joueur l'a arrêtée, le vert, et « Dans le vert », « À gauche », « À droite », « Trop faible » ou « Trop fort ». Seul le joueur qui a lancé les voit en ligne. Elles prennent la place des commandes, ne retardent pas le tour suivant et n'existent ni pour le cochonnet ni pour les ordis.
@@ -531,6 +532,7 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
 
 - Annuler sert à corriger un mauvais choix, par exemple un tir lancé alors qu'on voulait pointer (Julian, 24 décembre 2026).
 - **Pendant la première jauge seulement**, celle de la ligne, un bouton **Annuler** remplace « On pointe » et « On tire », au même endroit. Il ramène à la visée, repère gardé, et on peut choisir un autre lancer. Échap fait pareil. Quand on maintient « Lancer », on peut aussi glisser jusqu'à « Annuler » et lâcher. On annule autant qu'on veut : rien n'est encore joué.
+- **Au tir, le point reste verrouillé après une annulation**, jusqu'à la fin de cette boule : sinon, il suffirait d'annuler pour regarder la jauge de chaque point. On peut passer du fer à la raspaille, ou aller pointer avec un repère libre ; revenir au tir ramène le repère au point verrouillé. L'écran dit « Point verrouillé ». Au point, le repère se déplace encore. Le tir de précision n'est pas concerné : son vert ne dépend pas du repère.
 - **Dès que la ligne est calée, on n'annule plus** : la boule doit partir. Sinon, il suffirait de recommencer jusqu'à une ligne parfaite.
 - Le menu et les mesures sont fermés pendant les jauges. Une fois la boule partie, rien ne s'annule.
 - En ligne, rien n'est envoyé avant le lancer : l'adversaire ne voit pas l'annulation, et le temps du tour continue.
@@ -689,9 +691,10 @@ Au Vieux-Port, une ligne sans caillou est rare (17 % à 6 m, 7 % à 8 m), et « 
 
 - L'aiguille est plus rapide qu'au point : 0,9 s par traversée.
 - L'effet d'un écart de ligne ou de force dépend du [rôle](#à-chacun-son-geste). La force n'a pas d'effet sur la ligne.
-- **Le vert est honnête** : il montre la marge réelle qui déplace de plus de 20 cm une boule isolée, calculée avec la physique du jeu. La marge de ligne et celle de la force rétrécissent avec la distance.
-- **Prendre une boule sur le côté est plus dur que plein fer.** Touchée à droite, elle part à gauche : c'est le moyen de s'ouvrir un passage. Plus la touche est fine, moins la main a droit à l'erreur.
-  - **Le jeu ne dit jamais comment la boule sera prise**, ni si le repère est trop court, trop long ou à côté. Le vert est celui d'un tir plein fer à la distance du repère : bien viser reste l'affaire du joueur.
+- **Le vert est honnête** : il montre la marge réelle qui déplace de plus de 20 cm une boule isolée, prise comme le repère la prend, calculée avec la physique du jeu. La marge de ligne et celle de la force rétrécissent avec la distance.
+- **Prendre une boule sur le côté est plus dur que plein fer.** Touchée à droite, elle part à gauche : c'est le moyen de s'ouvrir un passage. Plus la touche est fine, moins la main a droit à l'erreur, et **plus le vert de la ligne est étroit** (Julian, 25 décembre 2026).
+  - **Rien ne le dit avant de verrouiller le point** : la [jauge est cachée](#lancer). Ensuite, le vert ne dit pas si le repère est trop court, trop long ou à côté : bien viser reste l'affaire du joueur.
+  - Le vert suit la boule la plus proche du repère, à moins de 20 cm (`graze.near`), des deux équipes. Il cesse de rétrécir à 80 % de la touche la plus fine (`graze.finest`, environ 6 cm entre les centres) : un repère qui passe à côté garde ce vert très mince, sans promettre de toucher. Sans boule à moins de 20 cm, c'est le vert d'un tir plein fer.
   - La difficulté vient seulement de la géométrie du choc. L'aiguille n'accélère pas et aucune erreur n'est ajoutée : sortir du vert du côté plein chasse encore la boule, mais dans une autre direction. Les ordis visent toujours plein fer.
   - La boule touchée part sur la ligne qui joint les deux centres. Pour un décalage `d` entre centres et des rayons `r1` et `r2`, l'angle de départ suit `sin(angle) = d / (r1 + r2)`. Il change donc de plus en plus vite quand la touche s'affine. Au billard, une boule prise à 60° demande [environ deux fois plus de précision](https://billiards.colostate.edu/technical_proofs/TP_3-4.pdf) que de face.
 
@@ -700,7 +703,17 @@ Au Vieux-Port, une ligne sans caillou est rare (17 % à 6 m, 7 % à 8 m), et « 
 | Angle de départ, geste parfait | 0° | 22° | 39° | 68° | Pas chassée |
 | Boule chassée, avec 35 ms d'erreur | 66 % | 64 % | 57 % | 44 % | 38 % |
 
-Au fer, même joueur simulé que plus haut, 900 tirs par case. À la [raspaille](#raspaille), le sol compte plus que la prise : 47 % de boules chassées plein fer, 44 % à 4 cm, 41 % à 6 cm. « Chassée » compte aussi les boules parties dans une autre direction que prévu. À confirmer en jouant.
+Largeur du vert de la ligne au fer, en part de la jauge entière :
+
+| À 8 m | Plein fer | 2 cm de côté | 4 cm | 5 cm | 6 cm et plus |
+| --- | --- | --- | --- | --- | --- |
+| **Pointeur** | 5,3 % | 3,8 % | 2,1 % | 1,3 % | 0,6 % |
+| **Milieu** | 7,3 % | 5,3 % | 3 % | 1,9 % | 0,9 % |
+| **Tireur** | 9,8 % | 6,9 % | 4,1 % | 2,6 % | 1,1 % |
+
+À la raspaille, il rétrécit dans la même proportion. Le vert de la force change peu jusqu'à 4 cm, puis rétrécit aussi au fer : 7,1 % plein fer et 4,1 % à 6 cm pour le Milieu.
+
+Boules chassées, tableau plus haut : au fer, même joueur simulé que plus haut, 900 tirs par case. À la [raspaille](#raspaille), le sol compte plus que la prise : 47 % de boules chassées plein fer, 44 % à 4 cm, 41 % à 6 cm. « Chassée » compte aussi les boules parties dans une autre direction que prévu. À confirmer en jouant.
 
 - **Un tir un peu court touche souvent au rebond**, mais pas toujours : voir [Tirer court](#tirer-court).
 - **Rater coûte cher** : un trou sort du terrain dans plus de neuf cas sur dix.
@@ -1259,7 +1272,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Image télé | `lib/tele.js`, choix de l'appareil dans `lib/pace.mjs`, plan bas dans `groundView` (`lib/cameras.mjs`) |
 | Compteur d'images par seconde, écrans 90 et 120 Hz | `app/Pace.jsx`, `lib/screen.js` |
 | Repérage d'un appareil trop lent | `lib/pace.mjs`, effets dans `keepPace` et `gauge` (`lib/court.js`) |
-| Vert du tir : marges de ligne et de force | `lineMargin` et `shotWindow` dans `lib/physics.mjs` |
+| Vert du tir : marges de ligne et de force | `lineMargin`, `shotWindow` et prise sur le côté (`sideOf`, `graze`) dans `lib/physics.mjs` |
 | Vitesse du repère sous le doigt | `lib/drag.mjs` |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
 | Réponses pour la revanche : qui est attendu, accord, refus et sa durée (`refusalFor`) | `lib/rematch.mjs`, écran dans `app/Rematch.jsx` |
@@ -1424,3 +1437,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Le bilan de chaque personne, « 12 - 8 » en vert et rouge, s'affiche à côté de son nom dans le salon, la liste des joueurs, « Stats » et les amis. Le profil donne victoires, défaites et part de parties gagnées (#337). |
 | 2026-12-25 | En équipe en ligne, montrer un endroit du terrain au coéquipier qui vise : « Donne ici » ou « Tire là », visible 6 s par sa seule équipe (#116). |
 | 2026-12-25 | Tirer court pour assurer : au fer, une boule qui tombe devant la cible la chasse souvent au rebond, mais le rebond change avec la vitesse et le sol. Elle peut passer au-dessus, faire casquette ou prendre une autre boule. Le vert du tir est plus serré du côté faible et ne promet que ce qui tient. Les boules sautillent aussi au tir (#338). |
+| 2026-12-25 | La jauge n'apparaît qu'une fois le point verrouillé par « Lancer ». Au tir, prendre une boule sur le côté resserre de nouveau le vert, et le point reste verrouillé après une annulation (#351). |
