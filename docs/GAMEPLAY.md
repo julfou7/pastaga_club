@@ -115,7 +115,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 ### Rond de lancer
 
 - Sept ronds OBTUS (`lib/rings.mjs`), d'après les modèles du commerce : **pliants** à huit segments (tricolore, noir et jaune, rouge) et **rigides** (corail, jaune, rouge, vert). Tous font 50 cm à l'intérieur et 56,6 cm à l'extérieur : **le choix ne change rien aux lancers**. Tout le monde commence avec le corail ; les autres se débloquent avec les [niveaux](#niveaux-et-collection-de-boules).
-- Le rond se choisit dans [« Mon profil »](#mon-profil). Les ronds à débloquer y sont montrés avec leur niveau. L'appareil retient le dernier choisi. Sans choix, ou si le rond choisi n'est pas encore débloqué, on joue avec le corail, sur tous les terrains. Une partie où personne n'a de rond prend aussi le corail.
+- Le rond se choisit dans [« Mon profil »](#mon-profil), ou avant une partie dans « Ma boule et mon rond ». Les ronds à débloquer y sont montrés avec leur niveau. L'appareil retient le dernier choisi. Sans choix, ou si le rond choisi n'est pas encore débloqué, on joue avec le corail, sur tous les terrains. Une partie où personne n'a de rond prend aussi le corail.
 - **Sur le même écran**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision et au défi du jour.
 - **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet en premier, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
 - Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
@@ -963,7 +963,9 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 
 ## Mon profil
 
-Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'ouvre par la carte en haut à gauche de l'accueil (pseudo et niveau), ou par la ligne à son nom quand on crée ou rejoint un salon et au vestiaire. Fermer le profil ramène à l'écran d'où l'on vient.
+Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'ouvre par la carte en haut à gauche de l'accueil (pseudo et niveau), ou par les récompenses à la fin d'une partie. Il ne s'ouvre pas en préparant une partie.
+
+**Avant une partie, seulement la boule et le rond** (Julian, 25 décembre 2026 : « Pas tout mélanger »). La ligne à son nom, quand on crée ou rejoint un salon et au vestiaire, ouvre « Ma boule et mon rond » : toutes les séries et tous les ronds, ceux à débloquer en pâle avec leur niveau. En tête-à-tête dans un salon, toucher sa propre place ouvre le même écran. Le choix est gardé sur l'appareil, comme depuis le profil. Ni pseudo, ni stats, ni compte ici. Fermer ramène à l'écran d'où l'on vient.
 
 - **On y trouve** : pseudo, niveau et expérience, stats, boules, rond de lancer, et compte Google (connexion, déconnexion, suppression).
 - **Avant une partie, il ne reste que ce qui change** : terrain, format, score et rôle. Un joueur qui n'a pas encore de nom peut le taper à la création du salon ou en le rejoignant.
@@ -988,7 +990,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 **Toucher un joueur ouvre son profil** (Julian, 25 décembre 2026). Aucun effet sur le jeu.
 
 - **Où toucher** :
-  - dans un salon, la place d'un autre joueur. Sa propre place sert toujours à choisir son rôle, ou à ouvrir « Mon profil » en tête-à-tête. Quand le capitaine fait les équipes « À la main », toucher un joueur le choisit pour le déplacer, et un lien « Voir le profil de… » apparaît sous les équipes ;
+  - dans un salon, la place d'un autre joueur. Sa propre place sert toujours à choisir son rôle, ou sa boule et son rond en tête-à-tête. Quand le capitaine fait les équipes « À la main », toucher un joueur le choisit pour le déplacer, et un lien « Voir le profil de… » apparaît sous les équipes ;
   - en partie, son nom dans la liste des joueurs en ligne, dans l'ordre de jeu, ou sous le tableau de « Stats », qui montre tout le monde, sur le même écran aussi. À la fin d'une partie en ligne, son nom dans les réponses pour la revanche. Sur téléphone en tête-à-tête, son nom dans le score. Dans le score et la liste, le nom ne répond pas pendant une jauge ni pendant un lancer ;
   - dans « Mes amis », le nom d'un ami.
 - **Une personne** : niveau, connexion en ligne, boules, rôle, rond, ses chiffres dans la partie en cours, puis les mêmes [stats](#mon-profil) que dans « Mon profil ». Elles arrivent avec elle dans le salon, avec ou sans compte Google, et comptent aussi les parties finies dans ce salon.
@@ -1308,3 +1310,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Nouveau lancer au point : « Rouler », la roulette. La boule tombe près du rond et roule presque tout le chemin. On vise où elle tombe, comme toujours. Très sensible aux défauts du terrain, ce n'est le meilleur choix nulle part, et les ordis National ne s'en servent pas (#327). |
 | 2026-12-25 | « Comment jouer » dit à quoi sert « Rouler » : un sol propre, une ligne sans caillou, un but proche. Aucun réglage ne change (#329). |
 | 2026-12-25 | Une Fanny a sa scène avant le résultat, sur tous les terrains et en ligne, et sur l'image à partager (#66). |
+| 2026-12-25 | Avant une partie, la ligne à son nom n'ouvre plus tout le profil, seulement le choix de la boule et du rond (#334). |

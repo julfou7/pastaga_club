@@ -53,7 +53,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Pour inviter un ami par notification, touche **Amis** à l’accueil, choisis un pseudo et ajoute le sien. Quand il a accepté, son nom apparaît dans ton salon : touche-le, et il te rejoint en touchant la notification. Sur iPhone, il faut d’abord installer le jeu sur l’écran d’accueil. Pour garder le même pseudo et les mêmes amis sur plusieurs appareils, touche **Continuer avec Google** au même endroit.
 - En ligne, un chat permet d’écrire et d’envoyer des réactions en emoji : en bas à gauche sur ordinateur, dans le champ toujours visible en bas de l'écran sur téléphone. Le menu de la partie permet de le couper.
 - Jouer fait monter ton niveau et débloque des boules, des boules de plage aux OBTUS en or, et des ronds de lancer. Ils changent seulement d’aspect.
-- **Mon profil**, en haut à gauche de l’accueil, garde ton pseudo, ton niveau, tes stats, tes boules, ton rond et ton compte Google : tu n’as plus à les redonner avant chaque partie.
+- **Mon profil**, en haut à gauche de l’accueil, garde ton pseudo, ton niveau, tes stats, tes boules, ton rond et ton compte Google : tu n’as plus à les redonner avant chaque partie. En préparant une partie, touche la ligne à ton nom pour changer seulement de boule ou de rond.
 - À la fin d’une partie, **Partager le résumé** crée une image à envoyer aux copains : score, joueurs, plus beau coup, pire boule et une phrase de Dédé.
 - Une partie perdue à zéro, c’est une **Fanny** : les perdants vont l’embrasser, dans une petite scène qu’on peut passer.
 - Le mètre affiche les distances qui déterminent les points.
