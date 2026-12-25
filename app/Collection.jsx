@@ -70,8 +70,9 @@ export function useCollection() {
     // What the other players see. Read from the device: an invitation is answered before `load`
     // shows on screen.
     dress() {
-      const { xp } = ledger();
+      const { xp, stats } = ledger();
       return {
+        stats,
         level: levelAt(xp).n,
         boules: seriesOf(read("boules"), xp),
         rond: ringWith(read("rond"), xp),

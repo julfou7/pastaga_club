@@ -228,3 +228,21 @@ test("En ligne, celui que le sort désigne pose le rond et tout le monde voit le
   assert.deepEqual(game.origin, spot);
   assert.ok(game.last);
 });
+test("En ligne, chacun voit les stats des autres, relues par le serveur", async (t) => {
+  const stats = { games: 12, wins: 7, boules: 100, form: "VDV<b>", secret: "x" };
+  const { ana, ben, call, code, poll, start } = { ana: "a".repeat(32), ben: "b".repeat(32), ...(await table(t, { level: 3, stats })) };
+  let s = await poll(ben);
+  const at = (name) => s.game.players.find((p) => p?.name === name);
+  assert.deepEqual([at("Ana").stats.games, at("Ana").stats.wins, at("Ana").stats.form], [12, 7, ""]);
+  assert.equal("secret" in at("Ana").stats, false);
+  // A game opened before the profiles sends none.
+  assert.equal(at("Ben").stats, undefined);
+  // A change of role does not send them again.
+  s = await call(ana, { action: "kit", code, version: s.version, name: "Ana", kit: 2, level: 3 });
+  assert.equal(at("Ana").stats.games, 12);
+  await start();
+  s = await call(ana, { action: "leave", code });
+  s = await poll(ben);
+  const standIn = s.game.players.find((p) => p.standIn);
+  assert.equal(standIn.bot && standIn.stats === undefined, true);
+});

@@ -83,7 +83,8 @@ import Board from "./Board";
 import { Roulette } from "./Roulette";
 import { useReactions } from "./Reactions";
 import { OpenGameCard, OpenGameList, useOpenGames } from "./OpenGames";
-import { Presence } from "./Presence";
+import { BotTag, Presence } from "./Presence";
+import { FriendCard, PlayerCard } from "./PlayerCard";
 import HowTo from "./HowTo";
 import { Boule, Collection, Gain, PlayerChip, SeriesPick, useCollection } from "./Collection";
 import { startTir, total } from "../lib/tir.mjs";
@@ -374,12 +375,14 @@ function MapChoice({ map, change }) {
     </>
   );
 }
-function Seat({ p, look, alone, me, host, away, edit, remove, seat, local, picked, pick }) {
+function Seat({ p, look, alone, me, host, away, edit, remove, seat, see, local, picked, pick }) {
+  const tap = pick ?? (p ? (edit ?? see) : seat);
   return (
     <div className={"seat" + (picked ? " picked" : "")}>
       <button
-        disabled={!(pick ?? (p ? edit : seat))}
-        onClick={pick ?? (p ? edit : seat)}
+        disabled={!tap}
+        onClick={tap}
+        aria-label={p && tap === see ? "Voir le profil de " + p.name : undefined}
         aria-pressed={pick ? picked : undefined}
         className="rowname"
       >
@@ -392,16 +395,15 @@ function Seat({ p, look, alone, me, host, away, edit, remove, seat, local, picke
                   {p.name}
                   {me ? " (toi)" : ""}
                 </b>
-                {!local && !me && <Presence p={p} away={away} />}
+                {local ? p.bot && <BotTag /> : !me && <Presence p={p} away={away} />}
               </span>
               <small>
-                {p.bot && "Ordi · "}
                 {local
                   ? (alone ? "Polyvalent" : titles[p.kit])
                   : `${alone ? "" : titles[p.kit] + " · "}${ranks[p.level - 1]?.name ?? kits[p.kit].gram + " g"}`}
               </small>
             </span>
-            {host && <Crown size={18} />} {edit && <Pencil size={15} />}
+            {host && <Crown size={18} />} {edit ? <Pencil size={15} /> : tap === see && <ChevronRight size={17} className="seemore" />}
           </>
         ) : (
           <>
@@ -424,7 +426,7 @@ function Seat({ p, look, alone, me, host, away, edit, remove, seat, local, picke
 }
 // One against one, there is no team: only the color of each player.
 const colors = ["En bleu", "En orange"];
-function Teams({ g, local, me, away, edit, send, add, drop }) {
+function Teams({ g, local, me, away, edit, see, send, add, drop }) {
   // The captain picks a player, then the seat to give them.
   const [picked, setPicked] = useState(null);
   const drawn = !local && !!g.draw,
@@ -439,6 +441,7 @@ function Teams({ g, local, me, away, edit, send, add, drop }) {
     };
   }
   return (
+    <>
     <div className="teams">
       {teams.map((name, t) => (
         <section key={t} className={"team t" + t}>
@@ -461,6 +464,7 @@ function Teams({ g, local, me, away, edit, send, add, drop }) {
                   me={!local && me === i}
                   away={away?.[i]}
                   edit={local || me === i ? () => edit(i) : null}
+                  see={p && !local ? () => see(i) : null}
                   seat={p || drawn ? null : local ? () => add(i) : () => send({ action: "seat", index: i })}
                   remove={
                     local
@@ -476,6 +480,13 @@ function Teams({ g, local, me, away, edit, send, add, drop }) {
         </section>
       ))}
     </div>
+    {/* The tap of the captain picks a player to move: the profile is one more tap away. */}
+    {from >= 0 && (
+      <button type="button" className="link seepicked" onClick={() => see(from)}>
+        Voir le profil de {g.players[from].name}
+      </button>
+    )}
+    </>
   );
 }
 // Before a game is chosen, `g` is absent: the rules then describe every format.
@@ -595,7 +606,9 @@ export default function Club() {
   const [room, setRoom] = useState(null),
     [busy, setBusy] = useState(false),
     [notice, noticeSet] = useState(""),
-    [edit, setEdit] = useState(null);
+    [edit, setEdit] = useState(null),
+    // Player whose profile is open: a seat and its name, or a friend.
+    [seen, setSeen] = useState(null);
   const [resume, setResume] = useState(null);
   const openGames = useOpenGames(!room && !resume);
   // Map that just came out of « Au hasard »: the reel shows it, and the game waits behind.
@@ -1121,6 +1134,20 @@ export default function Club() {
     );
     return () => clearTimeout(t);
   }, [room, dialog, drawn]);
+  function seePlayer(i) {
+    setSeen({ i, name: g.players[i].name });
+    visit("player");
+  }
+  function seeFriend(friend) {
+    setSeen({ friend });
+    visit("player");
+  }
+  // The teams may be drawn again while a profile is open: it follows the player, and closes when they leave.
+  const at = (i) => g?.players[i]?.name === seen?.name,
+    seenAt = !seen || seen.friend ? -1 : at(seen.i) ? seen.i : (g?.players.findIndex((_, i) => at(i)) ?? -1);
+  useEffect(() => {
+    if (dialog === "player" && !seen.friend && seenAt < 0) open(null);
+  }, [dialog, seenAt]);
   function editSeat(i) {
     // Online, a tête-à-tête leaves no role to choose.
     if (!local && g.size === 1) return visit("profile");
@@ -1404,6 +1431,7 @@ export default function Club() {
                 me={me}
                 away={room.away}
                 edit={editSeat}
+                see={seePlayer}
                 send={send}
                 add={(i) => localSeat(i, guest(i))}
                 drop={(i) => localSeat(i, null)}
@@ -1492,6 +1520,7 @@ export default function Club() {
           leave={exitRoom}
           stats={collection.stats}
           friends={friends}
+          see={seePlayer}
           gain={<Gain gain={collection.gainOf(g)} open={() => open("collection")} rings={() => open("profile")} />}
         />
       )}
@@ -1694,7 +1723,23 @@ export default function Club() {
             friends={friends}
             name={user.name}
             pop={pop}
+            see={seeFriend}
           />
+        </Panel>
+      )}
+      {dialog === "player" && (seen?.friend || seenAt >= 0) && (
+        <Panel title={seen.friend?.name ?? seen.name} close={leave}>
+          {seen.friend ? (
+            <FriendCard friend={seen.friend} />
+          ) : (
+            <PlayerCard
+              g={g}
+              i={seenAt}
+              local={local}
+              away={room.away?.[seenAt]}
+              own={seenAt === seat ? collection.stats : null}
+            />
+          )}
         </Panel>
       )}
       {dialog === "called" && (

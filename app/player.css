@@ -1,0 +1,162 @@
+/* The tag of the computers, and the profile of a player opened from their name. */
+
+/* Wherever the name of a computer is written. Cream and ink, as no team wears them. */
+.bottag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  padding: 1px 6px 1px 4px;
+  color: var(--ink);
+  background: var(--w);
+  border: 1.5px solid var(--ink);
+  border-radius: 7px;
+  font: 900 0.75rem/1.25 var(--font);
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+.bottag.short {
+  padding: 1px 2px;
+  border-radius: 5px;
+  vertical-align: -3px;
+}
+.standing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.standing:empty {
+  display: none;
+}
+/* The words stay there on a phone too. */
+.panel .playercard .presence span {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+.gear {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px 10px;
+}
+.gear > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.gear .boule,
+.gear div > svg {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}
+.gear div > svg {
+  fill: none;
+  stroke-width: 6;
+}
+.gear .edge {
+  stroke: var(--ink);
+  stroke-width: 9;
+}
+.gear span {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.gear .boule,
+.gear div > svg {
+  flex: none;
+}
+.gear b {
+  font: 1.05rem/1.15 var(--display);
+}
+.gear small {
+  font: 800 0.85rem/1.25 var(--font);
+}
+.botnote {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 15px;
+}
+.botnote > svg {
+  width: 40px;
+  height: 40px;
+}
+.panel .botnote p {
+  margin: 0;
+  text-align: left;
+}
+.botnote b {
+  display: block;
+  font: 1.15rem/1.2 var(--display);
+}
+.seepicked {
+  display: block;
+  min-height: 44px;
+  margin: 4px auto 0;
+}
+.seefriend {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  text-align: left;
+  font-weight: 900;
+}
+/* In the live figures: everyone in the game, each on their side. */
+.whoplays {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.whoplays > div {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.whoplays button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 8px 4px 10px;
+  background: var(--pale);
+  border: 2px solid var(--team);
+  border-radius: 12px;
+  font-weight: 900;
+}
+.whoplays button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.whoplays svg:last-child {
+  margin-left: auto;
+}
+/* On a phone, one against one, the name opens the profile: the target is as tall as the line. */
+.topscore .who1 {
+  display: grid;
+  min-width: 0;
+  color: white;
+}
+.topscore .who1::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
+}
+/* No room for it beside a name on a phone. */
+@media (max-width: 705px) {
+  .rowname > .seemore {
+    display: none;
+  }
+}

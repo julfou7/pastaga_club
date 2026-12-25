@@ -421,7 +421,7 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
   - Mesuré en rejouant 78 de ces situations 70 fois par option, avec une main de joueur : l'autre choix rapportait en moyenne 1 point de mène de plus au lieu de pointer et 0,7 au lieu de tirer. Rouler au lieu de plomber se présente rarement : 11 fois en 241 parties d'un joueur qui roule toujours. Dans ces situations, la portée reprenait le point 37 fois sur 100, « Pointer » 31.
   - Chaque phrase sort une fois par partie, jamais pour un ordi ni pour une boule jouée à la place d'un joueur, et pas après deux interventions de suite. Les deux premiers cas se taisent dans une fin serrée. En moyenne, une remarque toutes les deux parties en 7, une par partie en 13.
 - **D'une partie à l'autre.** Au premier bouchon, il salue une revanche, ou rappelle la victoire, la défaite ou la Fanny de la partie d'avant. À la fin, il note la revanche prise ou ratée, et les séries contre les ordis. En local, l'appareil retient les 10 dernières parties, sans compte (`lib/diary.mjs`). En ligne, seules comptent les parties jouées à la suite dans le même salon, pour que tout le monde entende la même chose.
-- **Profil.** Une fois par partie, une remarque tirée des stats du joueur de l'appareil : trois victoires ou trois défaites de suite au moins, un joueur qui tire moins de 12 % ou plus de la moitié de ses boules (dès 40 boules), une réussite au tir sous 25 % ou au-dessus de 60 % (dès 15 tirs). Ces stats sont privées : seul son appareil le dit.
+- **Profil.** Une fois par partie, une remarque tirée des stats du joueur de l'appareil : trois victoires ou trois défaites de suite au moins, un joueur qui tire moins de 12 % ou plus de la moitié de ses boules (dès 40 boules), une réussite au tir sous 25 % ou au-dessus de 60 % (dès 15 tirs). Seul son appareil le dit. Les autres joueurs peuvent en revanche ouvrir [son profil](#profil-des-autres-joueurs).
 - **Chat et réactions.** Boules arrêtées, Dédé peut répondre à une réaction, une fois sur deux, et pas plus d'une fois tous les trois numéros de lancer. La réponse dépend du coup : « La chatte ? Moi, je trouve ça beau. » suit un beau coup, « Applaudir ça ? C'est cruel. » suit un raté. Pour un message écrit, il reconnaît quelques mots (chance, rire, apéro, bravo) et sinon remarque que ça chambre. Couper les réactions coupe aussi ses réponses.
 - **Indices.** Avant le lancer d'un joueur, jamais d'un ordi, Dédé peut faire remarquer ce que l'écran n'explique pas : deux boules adverses serrées à moins de 10 cm (« Y a un tir à deux, là, non ? »), un bouchon qui vaudrait des points s'il sortait, un passage bouché, une boule d'appui derrière le bouchon, un adversaire sans boule. L'indice est toujours vrai, dit une fois sur trois au plus, une seule fois par mène, et chaque phrase une fois par partie. En réseau, tout le monde l'entend. Aucun indice dans le défi du jour ni au tir de précision.
 - **Ton.** On se moque du jeu, jamais de la famille, du physique ou de l'origine d'un joueur.
@@ -788,7 +788,7 @@ Leur niveau n'a pas bougé de façon mesurable. Écart médian au but quand l'or
 - **Rejoindre** se fait par la [liste des parties en attente](#parties-en-attente), le lien, le code ou une invitation d'ami.
 - Chaque tour en ligne dure **60 s** après la fin de l'animation. Ensuite, l'ordi joue le coup.
 - **Absence** : un joueur dont le jeu ne répond plus depuis 25 s (onglet fermé, téléphone en veille) est absent. Son tour ne dure plus que 6 s avant que l'ordi joue. Il garde sa place et reprend la main dès son retour.
-- **Qui est vraiment là** : en ligne, chaque joueur peut voir l'état de tous les autres, adversaires en premier. **En ligne** (point vert) : son jeu est connecté. **Déco** : il est absent et l'ordi joue à sa place jusqu'à son retour. **Ordi** (robot) : aucune personne ne tient cette place. L'état est à côté du prénom. Le salon l'affiche aussi avant la partie, où le téléphone n'écrit que « Déco ».
+- **Qui est vraiment là** : en ligne, chaque joueur peut voir l'état de tous les autres, adversaires en premier. **En ligne** (point vert) : son jeu est connecté. **Déco** : il est absent et l'ordi joue à sa place jusqu'à son retour. **Ordi** (étiquette avec un robot) : aucune personne ne tient cette place. L'état est à côté du prénom. Le salon l'affiche aussi avant la partie. Sur téléphone, les mots « En ligne » sont remplacés par le seul point vert.
 - **Pendant la partie, sur téléphone**, la liste est cachée. En équipe, toucher une équipe dans le score montre ses joueurs, un second appui les cache, une équipe à la fois. En tête-à-tête, un point à côté du prénom de l'adversaire suffit : vert en ligne, gris déconnecté. **Un joueur déconnecté s'affiche toujours**, avec « Déco, en attente de reco », jusqu'à son retour. **Sur un grand écran**, la liste reste visible.
 - L'état suit la connexion, pas l'attention : un joueur connecté qui ne joue pas reste « En ligne », même si l'ordi joue son coup après 60 s. Le jeu donne un signe de vie toutes les 10 s et l'absence compte 25 s après le dernier : elle s'affiche donc 15 à 25 s après la coupure, même hors du tour de l'absent. Dans le salon et entre deux mènes, le serveur ne cherche un joueur silencieux qu'une fois par minute : un onglet fermé s'affiche dans le même délai, un téléphone endormi en 85 s au plus. Un retour s'affiche aussitôt.
 - **Retour** : rouvrir le lien ou retaper le code dans le même navigateur rend la même place, jusqu'à 8 h après. Deux onglets du même navigateur sont le même joueur.
@@ -903,6 +903,26 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - Les stats suivent les règles de l'[expérience](#niveaux-et-collection-de-boules) : partie finie, comptée une fois, seulement les boules jouées par la personne, et la première place sur le même écran. Le tir de précision et le défi du jour n'y entrent pas.
 - **Elles commencent à la première partie finie avec cette version** et la date est affichée. Les parties d'avant n'étaient pas enregistrées. Une partie commencée avant et finie après ne compte ses tirs et ses écarts qu'à partir de la mise à jour.
 - Elles restent sur l'appareil, et suivent le joueur s'il a connecté son compte Google. Deux appareils ne s'additionnent pas : ceux qui ont joué chacun de leur côté gardent les stats comptant le plus de boules. Rien n'est vérifié par le serveur.
+
+## Profil des autres joueurs
+
+**Toucher un joueur ouvre son profil** (Julian, 25 décembre 2026). Aucun effet sur le jeu.
+
+- **Où toucher** :
+  - dans un salon, la place d'un autre joueur. Sa propre place sert toujours à choisir son rôle, ou à ouvrir « Mon profil » en tête-à-tête. Quand le capitaine fait les équipes « À la main », toucher un joueur le choisit pour le déplacer, et un lien « Voir le profil de… » apparaît sous les équipes ;
+  - en partie, son nom dans la liste des joueurs en ligne, dans l'ordre de jeu, ou sous le tableau de « Stats », qui montre tout le monde, sur le même écran aussi. Sur téléphone en tête-à-tête, son nom dans le score. Dans le score et la liste, le nom ne répond pas pendant une jauge ni pendant un lancer ;
+  - dans « Mes amis », le nom d'un ami.
+- **Une personne** : niveau, connexion en ligne, boules, rôle, rond, ses chiffres dans la partie en cours, puis les mêmes [stats](#mon-profil) que dans « Mon profil ». Elles arrivent avec elle dans le salon, avec ou sans compte Google, et comptent aussi les parties finies dans ce salon.
+- **Un ordi** : « C'est un ordi », son [niveau](#ordis), ses boules, son rôle et ses chiffres dans la partie. L'ordi qui remplace un joueur parti le dit, et joue au niveau Club.
+- **Sur le même écran**, seul le joueur de l'appareil a un niveau et des stats. Les autres n'ont que leurs boules et leurs chiffres de la partie.
+- **Un ami hors d'un salon** : niveau et stats s'il a connecté son compte Google. Sinon ils sont restés sur son appareil, et le jeu le dit.
+- Pendant une partie en ligne, le temps du tour continue. Sur le même écran, les ordis attendent la fermeture du profil.
+- Un joueur dont le jeu date d'avant ces profils n'envoie pas ses stats : le profil l'indique. Rien n'est vérifié par le serveur, comme pour le niveau.
+
+### Reconnaître un ordi
+
+- Les ordis portent des prénoms : Marius, Fanny, Jo le Bar, Zézette, Tonton Jo et Nine. Une personne peut choisir le même.
+- **Une étiquette crème avec un robot suit donc leur prénom** : dans le salon, le score, la liste des joueurs, le bandeau du tour, l'ordre de jeu, les mesures et la fin de mène. Elle dit « Ordi », ou montre le robot seul là où la place manque. Sur le même écran comme en ligne, sur téléphone comme sur ordinateur.
 
 ## Partager le résumé d'une partie
 
@@ -1031,7 +1051,8 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 | Aspect des boules | `metals`, `plastics` et `skin` dans `lib/boules.js`, logos dans `lib/obtus.mjs` |
 | Niveaux, expérience, séries de boules | `lib/collection.mjs`, écrans dans `app/Collection.jsx` |
 | Stats du joueur : calcul et lecture | `lib/stats.mjs`, écran dans `app/Profile.jsx` |
-| Stats en direct de la partie | `liveOf` dans `lib/stats.mjs`, écran dans `app/LiveStats.jsx` |
+| Profil d'un autre joueur, étiquette des ordis | `app/PlayerCard.jsx`, `BotTag` dans `app/Presence.jsx`, stats envoyées au salon dans `dressOf` (`lib/service.mjs`) |
+| Stats en direct de la partie | `liveOf` et `liveOfPlayer` dans `lib/stats.mjs`, écran dans `app/LiveStats.jsx` |
 | Résumé à partager : choix des coups, phrases de Dédé | `lib/recap.mjs`, dessin dans `lib/postcard.js`, écran dans `app/Recap.jsx` |
 | Position de l'aiguille retenue pour un geste | `lib/gauge.mjs` |
 | Vent et poussière, par terrain | `lib/wind.mjs`, dessin dans `lib/dust.js` |
@@ -1181,3 +1202,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Compteur d'images par seconde sous les boutons, à couper dans le menu (#281). |
 | 2026-12-25 | On voit mieux de loin en visant : au tir, la loupe devient un zoom de la vue de jeu, centré sur le repère ; au point, la vue du dessus est plus grande. La caméra de jeu monte de 2,3 à 3 m. Jauges et réglages inchangés (#301). |
 | 2026-12-25 | Création de partie allégée : le terrain en une carte, les réglages rares repliés, le rôle choisi dans le salon. 7 points par défaut au lieu de 13. « Au hasard » fait défiler les terrains comme une roulette pendant le chargement (#303). |
+| 2026-12-25 | Toucher un joueur ouvre son profil : niveau, boules, stats et chiffres de la partie. Une étiquette « Ordi » suit le prénom des ordis partout, sur le même écran comme en ligne (#309). |

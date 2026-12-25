@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Bell, BellOff, BellRing, Check, Share2, UserRoundPlus, X } from "lucide-react";
+import { Bell, BellOff, BellRing, Check, ChevronRight, Share2, UserRoundPlus, X } from "lucide-react";
 import { answerOf, clientId, isInsideApp, signInURL } from "../lib/google.mjs";
 import { isInstalled, platform } from "../lib/install.mjs";
 import { isAhead } from "../lib/stats.mjs";
@@ -490,7 +490,7 @@ function BellSwitch({ friends }) {
     </button>
   );
 }
-export function Friends({ friends, name, pop }) {
+export function Friends({ friends, name, pop, see }) {
   const { me, bell, busy, act, create, pending, google, choose, cancel } = friends;
   // Name carried by a friend's link.
   const [wanted, setWanted] = useState(
@@ -647,7 +647,10 @@ export function Friends({ friends, name, pop }) {
         <ul>
           {me.friends.map((f) => (
             <li key={f.name} className="friendrow">
-              <b>{f.name}</b>
+              <button className="seefriend" aria-label={"Voir le profil de " + f.name} onClick={() => see(f)}>
+                {f.name}
+                <ChevronRight />
+              </button>
               <small>{f.bell ? "Reçoit les notifs" : "Sans notifs"}</small>
               <button
                 className="remove"

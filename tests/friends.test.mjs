@@ -261,3 +261,18 @@ test("Changer de pseudo garde les amis et libère l’ancien", async (t) => {
   assert.deepEqual((await call(ben, "list")).friends.map((f) => f.name), ["Anita"]);
   assert.equal((await call(eve, "create", { name: "Ana" })).status, 200);
 });
+
+test("Le niveau et les stats d’un ami se voient seulement s’il a un compte", async (t) => {
+  const { db, call, befriend } = await club(t);
+  await befriend();
+  assert.equal("stats" in (await call(ana, "list")).friends[0], false);
+  await db
+    .prepare("UPDATE players SET google=?, xp=?, stats=? WHERE slug=?")
+    .bind("123", 700, JSON.stringify({ games: 9, boules: 80 }), "ben")
+    .run();
+  const [ben] = (await call(ana, "list")).friends;
+  assert.deepEqual([ben.xp, ben.stats.games, "google" in ben], [700, 9, false]);
+  // Someone who only asked sees nothing.
+  await call(eve, "create", { name: "Eve" });
+  assert.deepEqual((await call(eve, "add", { name: "Ben" })).waiting, ["Ben"]);
+});
