@@ -15,8 +15,10 @@ import {
   resultView,
   ringView,
   jackView,
-  lensFov,
   lensView,
+  zoomView,
+  zoomTall,
+  inLens,
   planBox,
   planReach,
   planView,
@@ -315,7 +317,7 @@ test("Quand on vise, on voit tout le rond et le cochonnet, au-dessus des boutons
 
 test("Quand on joue, le décor garde le haut de l’écran, à toutes les distances", () => {
   // The horizon, and the far end of the terrain, where the barriers and the people stand.
-  for (const [narrow, w, h, foot, sky, end] of [[true, 411, 891, 0, 0.19, 0.31], [true, 411, 891, 58, 0.19, 0.31], [true, 360, 640, 0, 0.19, 0.31], [false, 1440, 810, 0, 0.1, 0.24], [false, 891, 411, 0, 0.1, 0.24]])
+  for (const [narrow, w, h, foot, sky, end] of [[true, 411, 891, 0, 0.13, 0.3], [true, 411, 891, 58, 0.13, 0.3], [true, 360, 640, 0, 0.13, 0.3], [false, 1440, 810, 0, 0.03, 0.21], [false, 891, 411, 0, 0.03, 0.21]])
     for (const z of [6, 8, 10]) {
       const cam = playView({ x: 0, z }, narrow, h, foot),
         down = (p) => 0.5 - seen(cam, p, w / h).y / 2;
@@ -349,21 +351,19 @@ test("La loupe montre toutes les boules qui comptent autour du cochonnet", () =>
   const jack = { x: 0.4, z: 8 },
     around = (d) => Array.from({ length: 12 }, (_, i) => ({ x: 0.4 + d * Math.sin(i / 1.9), z: 8 + d * Math.cos(i / 1.9) }));
   for (const d of [0.05, 0.3, 0.6, 0.85]) {
-    const cam = lensView(jack, around(d)),
-      zoom = Math.tan((21 * Math.PI) / 180) / Math.tan((lensFov * Math.PI) / 360);
+    const cam = lensView(jack, around(d));
     for (const p of [jack, ...around(d)]) {
       const at = seen(cam, p, 1);
-      assert.ok(Math.abs(at.x * zoom) < 0.96 && Math.abs(at.y * zoom) < 0.96, `${d} ${JSON.stringify(at)}`);
+      assert.ok(Math.abs(at.x) < 0.96 && Math.abs(at.y) < 0.96, `${d} ${JSON.stringify(at)}`);
     }
   }
   // A boule far away does not shrink the others, unless it holds the point.
-  assert.equal(lensView(jack, [{ x: 0.5, z: 8 }, { x: 0.4, z: 11 }]).span, 1);
+  assert.equal(lensView(jack, [{ x: 0.5, z: 8 }, { x: 0.4, z: 11 }]).span, 0.7);
   for (const [x, z] of [[1.57, 8], [0.4, 9.3], [-1.6, 5], [0.4, 14]]) {
-    const cam = lensView(jack, [{ x, z }, { x: 8, z: 14 }]),
-      zoom = Math.tan((21 * Math.PI) / 180) / Math.tan((lensFov * Math.PI) / 360);
+    const cam = lensView(jack, [{ x, z }, { x: 8, z: 14 }]);
     for (const p of [jack, { x, z }]) {
       const at = seen(cam, p, 1);
-      assert.ok(Math.abs(at.x * zoom) < 0.97 && Math.abs(at.y * zoom) < 0.97, `${x} ${z} ${JSON.stringify(at)}`);
+      assert.ok(Math.abs(at.x) < 0.97 && Math.abs(at.y) < 0.97, `${x} ${z} ${JSON.stringify(at)}`);
     }
   }
 });
@@ -420,4 +420,24 @@ test("Le rond suit le doigt, et repart d’un bord dès que le doigt revient", (
     // A wild gesture towards the sky stays in the zone.
     assert.equal(slide(home, 0, -5000).z, room.far);
   }
+});
+
+test("Au tir, la loupe est un zoom de la vue de jeu, centré sur le repère", () => {
+  for (const narrow of [true, false])
+    for (const x of [-3, 0, 2])
+      for (const z of [4, 6, 8, 10]) {
+        const from = playView({ x, z }, narrow),
+          at = { x: x + 0.4, z: z + 0.3 },
+          view = zoomView(from, at),
+          lens = { x: 8, y: 400, w: 200, h: 138, view },
+          p = inLens(lens, at),
+          points = lens.h / zoomTall;
+        // Same eye as the game: a boule hides here what it hides there.
+        assert.deepEqual([view.x, view.y, view.z], [from.x, from.y, from.z]);
+        assert.ok(Math.abs(p.x - 108) < 0.01 && p.y > 469 && p.y < 469 + 0.07 * points, JSON.stringify([x, z, p]));
+        // The scale is right across the way of the throw, and what is behind is higher.
+        const side = inLens(lens, { x: at.x + 0.1 * Math.cos(view.yaw), z: at.z - 0.1 * Math.sin(view.yaw) });
+        assert.ok(Math.abs(side.x - p.x - 0.1 * points) < 0.5, JSON.stringify([side, p]));
+        assert.ok(inLens(lens, { x: at.x, z: at.z + 0.2 }).y < p.y);
+      }
 });
