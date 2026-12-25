@@ -2,7 +2,7 @@
 
 # Pastaga Club
 
-Parties de pétanque en 3D sur le Vieux-Port, au parc du Candou, sur un terrain vague ou à La Ciotat, en tête-à-tête, en doublette ou en triplette. La première équipe à 7 points a gagné, ou à 13 dans une partie complète. On peut jouer hors ligne contre des ordis, ou se retrouver en ligne dans un salon à six caractères.
+Parties de pétanque en 3D sur le Vieux-Port, au parc du Candou, sur un terrain vague, à La Ciotat ou en salle au Pastaga Masters, en tête-à-tête, en doublette ou en triplette. La première équipe à 7 points a gagné, ou à 13 dans une partie complète. On peut jouer hors ligne contre des ordis, ou se retrouver en ligne dans un salon à six caractères.
 
 **[Jouer en ligne](https://pastaga-club.julianfouillade.workers.dev)** · [Contribuer](CONTRIBUTING.md)
 
@@ -100,6 +100,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/vague.js](lib/vague.js) | Décor du terrain vague, fait dans Blender : [art/vague](art/vague) |
 | [lib/candou.js](lib/candou.js) | Décor du parc du Candou, fait dans Blender : [art/candou](art/candou) |
 | [lib/ciotat.js](lib/ciotat.js) | Décor de La Ciotat, fait dans Blender : [art/ciotat](art/ciotat) |
+| [lib/masters.js](lib/masters.js) | Décor et écrans du Pastaga Masters, fait dans Blender : [art/masters](art/masters). Lumières et sol vidéo dans [lib/show.js](lib/show.js), chances de gagner dans [lib/odds.mjs](lib/odds.mjs) |
 | [lib/gens.js](lib/gens.js) | Public de tous les terrains, gestes dans [lib/supporters.js](lib/supporters.js), fabrication dans [art/public](art/public/README.md) |
 | [lib/cameras.mjs](lib/cameras.mjs) | Caméras, loupe et ralenti du carreau |
 | [lib/rematch.mjs](lib/rematch.mjs) | Réponses pour la revanche en ligne, écran dans [app/Rematch.jsx](app/Rematch.jsx) |

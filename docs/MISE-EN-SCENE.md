@@ -40,9 +40,9 @@ Le Vieux-Port, de jour comme de nuit, se regarde comme une finale filmée pour l
 
 ## Les maps
 
-- « Au hasard » est présélectionné à chaque nouvelle partie. « Le Vieux-Port », « Parc du Candou », « Le terrain vague » et « La Ciotat » se choisissent avant la partie, hors ligne comme en ligne. Le Vieux-Port a deux moments, jour et nuit, choisis sous les terrains : dans le code, la nuit reste une map à part, `nuit`, rattachée à `port` par `day` (`lib/maps.mjs`). Le bouton « Nuit » est grisé sur les autres terrains. En ligne, celui qui crée le salon choisit pour tous.
-- Les règles, la visée et la jauge sont identiques partout. Chaque map a son propre [sol](GAMEPLAY.md#sol), et il se voit : terre usée, taches et gravette au Vieux-Port, de jour comme de nuit, sable fin sous les taches de soleil au parc du Candou, terre battue, plaques craquelées et terre retournée au terrain vague, gravette pâle, lissée et presque nue à La Ciotat.
-- La liste est dans `lib/maps.mjs`. Le décor du Vieux-Port est dans `lib/port.js`, celui du parc du Candou dans `lib/candou.js`, celui du terrain vague dans `lib/vague.js`, celui de La Ciotat dans `lib/ciotat.js`. La Ciotat garde dans le code la clé `finale`, son ancien nom : les parties et les choix déjà enregistrés continuent. Une partie sans map enregistrée se joue au Vieux-Port.
+- « Au hasard » est présélectionné à chaque nouvelle partie. « Le Vieux-Port », « Parc du Candou », « Le terrain vague », « La Ciotat » et « Pastaga Masters » se choisissent avant la partie, hors ligne comme en ligne. Le Vieux-Port a deux moments, jour et nuit, choisis sous les terrains : dans le code, la nuit reste une map à part, `nuit`, rattachée à `port` par `day` (`lib/maps.mjs`). Le bouton « Nuit » est grisé sur les autres terrains, et le choix disparaît au Pastaga Masters, qui est en salle (`indoor`). En ligne, celui qui crée le salon choisit pour tous.
+- Les règles, la visée et la jauge sont identiques partout. Chaque map a son propre [sol](GAMEPLAY.md#sol), et il se voit : terre usée, taches et gravette au Vieux-Port, de jour comme de nuit, sable fin sous les taches de soleil au parc du Candou, terre battue, plaques craquelées et terre retournée au terrain vague, gravette pâle, lissée et presque nue à La Ciotat, gravier clair et régulier au Pastaga Masters.
+- La liste est dans `lib/maps.mjs`. Le décor du Vieux-Port est dans `lib/port.js`, celui du parc du Candou dans `lib/candou.js`, celui du terrain vague dans `lib/vague.js`, celui de La Ciotat dans `lib/ciotat.js`, celui du Pastaga Masters dans `lib/masters.js`. La Ciotat garde dans le code la clé `finale`, son ancien nom : les parties et les choix déjà enregistrés continuent. Une partie sans map enregistrée se joue au Vieux-Port.
 
 ## Décor
 
@@ -109,6 +109,17 @@ Le boulodrome Jules Le Noir, où la pétanque est née en 1910, d'après des pho
 - **Les marques sont inventées** : CHANTIER TANQUÉ, MUTUELLE DU BUT NUL, CINÉ L'ARRIVÉE DU BUS et BOULANGERIE LA CROÛTE.
 - Tout est modélisé dans Blender, comme les autres terrains. Les scripts sont dans `art/ciotat`, avec leur mode d'emploi, les fichiers du jeu dans `public/ciotat`. Quand ils changent, il faut changer le numéro de `files` dans `lib/ciotat.js`.
 
+### Le Pastaga Masters
+
+Une salle inventée, inspirée des grands tournois de tennis en salle (Julian, 25 décembre 2026 : « Cette salle doit faire premium »). Elle ne reprend ni nom, ni logo, ni musique d'un vrai tournoi.
+
+- **Le terrain est la seule zone très éclairée** : gravier clair au milieu d'un sol dur bleu-vert, avec le nom du tournoi peint aux deux bouts et ton sur ton sur les côtés. Le public est dans la pénombre.
+- **Premium et sobre** : bois sombre, canapés crème, fins traits dorés, panneaux LED à fond foncé.
+- **Les marques sont celles du jeu** : OBTUS, avec son logo jaune (`lib/obtus.mjs`), et PASTAG TV (`lib/pastagtv.mjs`).
+- **Un écran géant à chaque bout, un écran rond suspendu au-dessus du terrain.** Ce qu'ils disent est décrit dans [GAMEPLAY.md](GAMEPLAY.md#le-spectacle-du-pastaga-masters).
+- **Les lumières** (`lib/show.js`) : un voile assombrit la salle sans toucher aux écrans, huit faisceaux bougent lentement, sans clignoter. Pendant une jauge, tout revient aussitôt à la pleine lumière et rien ne bouge.
+- Tout est modélisé dans Blender. Les scripts sont dans `art/masters`, avec leur mode d'emploi, les fichiers du jeu dans `public/masters`. Quand ils changent, il faut changer le numéro de `files` dans `lib/masters.js`.
+
 ## Public
 
 ![Les habitués et le reste du public en tribune, rendu de contrôle avec éclairage simplifié](tontons.jpg)
@@ -142,16 +153,16 @@ Seule la vue de secours sans WebGL utilise ces personnages. Dans les tribunes, l
 
 ### Rendu
 
-- Les fichiers des décors (`lib/port.js`, `lib/candou.js`, `lib/vague.js`, `lib/ciotat.js`) indiquent les places en mètres, leur orientation en radians, la hauteur du banc et le rang. `lib/supporters.js` distribue les personnages et calcule les gestes. La vue de secours sans WebGL reprend les portraits et les gestes des premiers rangs sur le terrain simplifié.
+- Les fichiers des décors (`lib/port.js`, `lib/candou.js`, `lib/vague.js`, `lib/ciotat.js`, `lib/masters.js`) indiquent les places en mètres, leur orientation en radians, la hauteur du banc et le rang. `lib/supporters.js` distribue les personnages et calcule les gestes. La vue de secours sans WebGL reprend les portraits et les gestes des premiers rangs sur le terrain simplifié.
 - `public/visages.webp` contient seize portraits vus sous cinq angles. Ils proviennent des deux planches du jeu (`public/finale/assis.webp` et `public/finale/ovation.webp`) rendues à partir de modèles [MakeHuman](https://static.makehumancommunity.org/oldsite/faq/what_changed_regarding_the_license_in_2020.html) sous licence CC0. Les visages sont orientés en fonction de la caméra et du regard. Ne pas ajouter de modèle sans vérifier sa licence.
 
 ## Caméras
 
-Au Vieux-Port, un changement de caméra est une **coupe franche**, comme à la télé : quand on joue, rien ne glisse d'un bout à l'autre du terrain. Au parc du Candou, au terrain vague et à La Ciotat, la caméra glisse vers notre boule pendant le lancer, puis revient derrière le rond. Quand un autre joue, ce sont des coupes franches partout.
+Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe franche**, comme à la télé : quand on joue, rien ne glisse d'un bout à l'autre du terrain. Au parc du Candou, au terrain vague et à La Ciotat, la caméra glisse vers notre boule pendant le lancer, puis revient derrière le rond. Quand un autre joue, ce sont des coupes franches partout.
 
 | Moment | Plan |
 | --- | --- |
-| Début de partie, première mène | Plan large du lieu, 1,5 s : un des [plans larges](#caméras) au Vieux-Port, la vue à hauteur d'yeux derrière le rond (`parkView`) sur les autres terrains. Viser ou appuyer le termine tout de suite |
+| Début de partie, première mène | Plan large du lieu, 1,5 s, ou 4,8 s pour l'entrée dans le noir du Pastaga Masters : un des [plans larges](#caméras) au Vieux-Port et au Pastaga Masters, la vue à hauteur d'yeux derrière le rond (`parkView`) sur les autres terrains. Viser ou appuyer le termine tout de suite |
 | Mènes suivantes | Vue de lancer du cochonnet, tout de suite. Julian (25 décembre 2026) : « trop d'angles avant de pouvoir le lancer » |
 | Premier tir de précision | [Rond de lancer](GAMEPLAY.md#rond-de-lancer) à nos pieds, 1,3 s. Viser ou appuyer le termine tout de suite |
 | Choix de la [place du rond](GAMEPLAY.md#place-du-rond), première mène | Vue fixe derrière et au-dessus du bout du terrain, à 6 m du sol sur téléphone droit, 5 m ailleurs. |

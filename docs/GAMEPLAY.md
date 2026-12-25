@@ -19,7 +19,7 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 
 - Une mène rapporte donc au plus 6 points à 3 comme à 5. Les [tours](#tours) ne changent pas : c'est l'équipe qui n'a pas le point qui joue, quel que soit le nombre de joueurs.
 - **Le terrain** se choisit avant la partie. **« Au hasard » est présélectionné à chaque nouvelle partie**, même si la précédente se jouait sur un terrain choisi (Julian, 25 décembre 2026 : « Terrain par défaut toujours hasard »). C'est la première ligne de la liste, au-dessus des photos des terrains. Il en tire un au lancement, parmi tous ceux du menu, avec les mêmes chances. Au Vieux-Port, le jour ou la nuit est tiré aussi, une chance sur deux. En ligne, c'est le serveur qui tire : tout le monde a le même. Pendant le chargement, les photos des lieux défilent comme une roulette et s'arrêtent sur le terrain tiré, avec son nom et son sol en quelques mots : 2,6 s de défilement, 0,9 s d'arrêt, puis au besoin l'attente du décor, 7 s en tout au plus. Un appareil qui réduit les animations montre tout de suite le résultat. La partie s'ouvre ensuite, et aucun ordi ne joue avant hors ligne. En ligne, le temps du premier tour court déjà. **À la revanche**, un terrain choisi à la main reste le même. Après « Au hasard », un autre est tiré à chaque fois, avec la roulette, jamais celui qu'on vient de jouer, les autres avec les mêmes chances (Julian, 25 décembre 2026). Le Vieux-Port de jour et de nuit comptent comme un seul lieu. Une partie commencée avant cette règle garde son terrain. « Au hasard » est aussi présélectionné au tir de précision, et le défi du jour tire toujours son décor. Le tirage se fait à l'ouverture de l'épreuve, et recommencer garde le terrain.
-- **Le moment**, jour ou nuit, se choisit sous la liste des terrains, une fois un terrain choisi : avec « Au hasard », le choix est caché. Seul le Vieux-Port se joue la nuit : ailleurs, le bouton « Nuit » est visible mais grisé (Julian, 24 décembre 2026). En ligne, le moment choisi à la création du salon vaut pour tous. L'appareil ne retient ni le terrain ni le moment d'une partie à l'autre. Le moment ne change ni le sol ni les règles.
+- **Le moment**, jour ou nuit, se choisit sous la liste des terrains, une fois un terrain choisi : avec « Au hasard », le choix est caché. Seul le Vieux-Port se joue la nuit : ailleurs, le bouton « Nuit » est visible mais grisé (Julian, 24 décembre 2026). **Le Pastaga Masters est en salle** (`indoor`) : le choix ne s'affiche pas, la lumière est toujours la même (Julian, 25 décembre 2026). En ligne, le moment choisi à la création du salon vaut pour tous. L'appareil ne retient ni le terrain ni le moment d'une partie à l'autre. Le moment ne change ni le sol ni les règles.
 - Le format et le score se choisissent en préparant la partie ou à la création du salon. Ils tiennent jusqu'à la fin, revanche comprise. L'appareil retient le dernier score choisi ; sans choix, c'est 7. Une partie commencée avant ce choix continue en 13.
 - **Le chrono** est un choix d'avant la partie : **20 s par boule**, en ligne comme hors ligne. Sans lui, un tour dure 60 s en ligne et n'a pas de limite hors ligne. Il est coupé au départ, l'appareil retient le dernier choix, et la revanche le garde. Détails dans [Temps pour jouer](#temps-pour-jouer).
 - **L'écran de préparation** tient sans défiler sur un téléphone courant : le terrain en une seule carte (la toucher ouvre la liste), le format, les équipes, puis « Lancer la partie ». Le score, le chrono, le niveau des ordis et les astuces sont repliés derrière une ligne qui les résume, par exemple « Premier à 7 · Avec astuces ». À la création d'un salon : le terrain, le format, le profil, et une ligne repliée pour le score et le chrono, par exemple « Premier à 7 · 60 s par boule ». Le rôle se choisit ensuite dans le salon, en touchant son nom ; au départ, c'est le dernier joué.
@@ -121,7 +121,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 - **Hors ligne**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision et au défi du jour.
 - **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet en premier, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
 - Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
-- **À chaque mène, celui qui lance le cochonnet arrive droit à la vue de lancer** : aucun autre plan ne passe avant. À la première mène de la partie seulement, un plan large du lieu s'affiche 1,5 s. Viser ou lancer le termine tout de suite. Le rond n'a plus son propre plan, sauf au tir de précision : 1,3 s avant le premier tir. Celui qui attend a déjà [ses propres vues](#quand-un-autre-joue).
+- **À chaque mène, celui qui lance le cochonnet arrive droit à la vue de lancer** : aucun autre plan ne passe avant. À la première mène de la partie seulement, un plan large du lieu s'affiche 1,5 s, ou 4,8 s avec l'[entrée dans le noir](#le-spectacle-du-pastaga-masters) du Pastaga Masters. Viser ou lancer le termine tout de suite. Le rond n'a plus son propre plan, sauf au tir de précision : 1,3 s avant le premier tir. Celui qui attend a déjà [ses propres vues](#quand-un-autre-joue).
 - **Pendant le lancer du cochonnet**, la caméra recule : on voit le rond en bas et le terrain jusqu'à 12 m. Une fois le cochonnet posé, le rond reste à l'image à chaque lancer : sa distance au cochonnet aide à juger la force.
 
 ### Physique du cochonnet
@@ -192,11 +192,11 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 
 - **Rien n'est tiré au sort pendant un lancer.** Le sol est tiré une fois, au début de la partie, et tout en découle. Le même geste au même endroit donne le même résultat.
 - Le sol reste le même toute la partie. Les équipes changent de côté à chaque mène, le sol ne bouge pas. La revanche en a un nouveau.
-- **Chaque terrain a son sol** (`ground` dans `lib/maps.mjs`) : vitesse de roule, pente de tout le terrain, sur le côté ou dans la longueur, ondulations, cailloux, gravier et [zones](#zones-du-terrain-vague). **Le Vieux-Port est terroir, La Ciotat est un beau terrain** (Julian, 24 décembre 2026). Le Vieux-Port se joue de jour ou **la nuit** : c'est le même sol, avec les mêmes réglages. Le parc du Candou est un sable fin, tassé : il roule encore plus vite, avec quelques ondulations. **Le terrain vague est pourri** : penché, plein de gros cailloux, dur par endroits et mou à d'autres. Le sol de référence sert au défi du jour.
+- **Chaque terrain a son sol** (`ground` dans `lib/maps.mjs`) : vitesse de roule, pente de tout le terrain, sur le côté ou dans la longueur, ondulations, cailloux, gravier et [zones](#zones-du-terrain-vague). **Le Vieux-Port est terroir, La Ciotat est un beau terrain** (Julian, 24 décembre 2026). Le Vieux-Port se joue de jour ou **la nuit** : c'est le même sol, avec les mêmes réglages. Le parc du Candou est un sable fin, tassé : il roule encore plus vite, avec quelques ondulations. **Le terrain vague est pourri** : penché, plein de gros cailloux, dur par endroits et mou à d'autres. Le sol de référence sert au défi du jour **et au Pastaga Masters**, qui n'a pas encore de réglage à lui.
 
 | | Le Vieux-Port, de jour et la nuit | Parc du Candou | Le terrain vague | La Ciotat | Référence |
 | --- | --- | --- | --- | --- | --- |
-| Description avant la partie | « Bosselé, plein de cailloux » | « Rapide, peu de cailloux » | « Penché sur le côté, dur par endroits, mou à d'autres, plein de cailloux » | « Rapide, dur, bien plat, peu de cailloux » | |
+| Description avant la partie | « Bosselé, plein de cailloux » | « Rapide, peu de cailloux » | « Penché sur le côté, dur par endroits, mou à d'autres, plein de cailloux » | « Rapide, dur, bien plat, peu de cailloux » | « Ni lent ni rapide, quelques cailloux », au Pastaga Masters |
 | Vitesse | 100 | **120** | 100, et **de 40 à 160 dans les zones** | 115 | 100 |
 | Rebond d'une boule qui tombe (`bounce`) | 100 | 100 | 100, et **jusqu'à 220 sur une plaque dure** | **160** | 100 |
 | Pente de tout le terrain | Aucune | Aucune | **4 % sur le côté** | Aucune | Aucune |
@@ -218,6 +218,7 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 | Parc du Candou | les arcades | le pavillon |
 | Le terrain vague | les pavillons | le chantier |
 | La Ciotat | le mur de pierre | le bar |
+| Pastaga Masters | un bout de la salle et son écran géant | l'autre bout, avec le même écran |
 - Avant la partie, le jeu décrit le sol du terrain choisi en quelques mots, sans conseiller un coup.
 
 | Ce qui dévie | Ce qu'on en voit | Effet |
@@ -327,7 +328,7 @@ Pour un geste **sans erreur** du Milieu, à 8 m (500 sols) : où la boule s'arr�
 
 ## La boule décisive
 
-Une boule est **décisive** quand elle peut finir la partie. Le jeu fait alors monter la pression, sans rien écrire à l'écran. **Aucun effet sur les règles, le sol, les jauges ou la difficulté.**
+Une boule est **décisive** quand elle peut finir la partie. Le jeu fait alors monter la pression, sans rien écrire à l'écran, sauf au [Pastaga Masters](#le-spectacle-du-pastaga-masters), où les panneaux LED l'annoncent. **Aucun effet sur les règles, le sol, les jauges ou la difficulté.**
 
 - **Laquelle** : la **dernière boule de la mène**, les deux équipes comprises, dans l'un de ces deux cas (`decisive`, `lib/stakes.mjs`) :
   - l'adversaire gagne la partie si rien ne change, Fanny comprise ;
@@ -339,6 +340,34 @@ Une boule est **décisive** quand elle peut finir la partie. Le jeu fait alors m
 - Si l'appareil demande de réduire les animations, seul le son change. Sans WebGL, la caméra ne bouge pas.
 - **Elle ne conseille rien** : elle s'en tient à ce que dit déjà le score. Une victoire que seul un tir donnerait ne la déclenche pas, car ce serait souffler le coup. Une partie déjà gagnée avant la dernière boule non plus.
 - Ni au tir de précision, ni au défi du jour.
+
+## Le spectacle du Pastaga Masters
+
+Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tennis en salle (Julian, 25 décembre 2026). Ses écrans, ses panneaux LED, ses lumières et son sol suivent la partie. **Aucun effet sur les règles, le sol, les jauges ou la difficulté**, et rien ne dit s'il faut pointer ou tirer. Code : `lib/masters.js`, `lib/show.js`, `lib/odds.mjs`.
+
+- **Entrée dans le noir** : au début de la partie, la salle est noire 4,8 s, avec des faisceaux bleus et les téléphones du public. L'écran géant annonce les joueurs, puis la salle s'allume. Viser ou appuyer passe tout de suite à la suite.
+- **Écrans géants et écran rond** : le score, la mène, et à qui est le point avec sa distance au cochonnet.
+- **Panneaux LED** : ils affichent les marques du jeu, et ils annoncent les moments forts (`headline`, `lib/stakes.mjs`) :
+  - « MÈNE DE MATCH » avant le cochonnet, quand une équipe est à un point de la victoire ;
+  - « BALLE DE MATCH » pour une [boule décisive](#la-boule-décisive).
+- **Rien ne bouge sur les écrans ni les panneaux quand on vise ou qu'une boule roule.** Une annonce ne change qu'une fois les boules arrêtées.
+- **Fin de mène** : la salle s'assombrit, les faisceaux et les panneaux prennent la couleur de l'équipe qui marque, avec son nom et ses points. À la fin de la partie, les téléphones se rallument. Une mène nulle n'a pas de spectacle.
+- **Sol vidéo** : un message sur le gravier, au milieu de la largeur du terrain, de 0,9 à 5,5 m devant le rond. Il s'affiche une fois les boules arrêtées, 5 s au plus pendant la mène. Il s'éteint dès qu'on vise.
+
+| Quand | Ce que dit le sol |
+| --- | --- |
+| Fin d'une mène, et début de la suivante | Les chances de gagner de chaque équipe |
+| Après un carreau | « CARREAU ! » et le nom du joueur |
+| Boule décisive | « BALLE DE MATCH » et l'équipe qui joue |
+| Après un autre tir | La réussite au tir de celui qui vient de tirer, sur ses tirs déjà joués dans la partie |
+| Après la 2e, la 5e, la 8e boule pointée d'un joueur, et ainsi de suite | Sa distance moyenne au cochonnet |
+| Fin de la partie | « VICTOIRE » et l'équipe |
+
+- **Les chances de gagner** (`chances`) viennent d'un calcul sur le score, le but à atteindre et le format. Il prend la part des mènes à 1, 2, 3 points et plus, mesurée sur 589 parties en 13 entre ordis de même niveau. Les mènes déjà gagnées comptent aussi : chaque équipe part comme si elle en avait gagné 4. **Les boules au sol ne comptent jamais** : le chiffre ne change qu'entre deux mènes et ne souffle aucun coup.
+- **En tête-à-tête, c'est le pseudo du joueur qui s'affiche**, au lieu du nom de l'équipe (Julian, 25 décembre 2026).
+- Ni sol vidéo, ni annonces, ni lumières de fin de mène au tir de précision et au défi du jour.
+- Si l'appareil demande de réduire les animations, il n'y a ni entrée dans le noir ni jeu de lumières. Le sol vidéo et les panneaux restent. Sans WebGL, rien de tout cela ne s'affiche.
+- Sur téléphone droit, la loupe et les astuces cachent une partie du sol vidéo.
 
 ## Beaux coups
 
@@ -1237,7 +1266,7 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
 
 ### Image télé
 
-Au Vieux-Port, de jour comme de nuit, un appareil puissant affiche une image plus travaillée. Les autres terrains gardent l'image habituelle. **Seule l'image change** : règles, sol, physique, jauges et difficulté sont les mêmes pour tous, et deux joueurs d'une même partie peuvent avoir une image différente.
+Au Vieux-Port, de jour comme de nuit, et au Pastaga Masters, un appareil puissant affiche une image plus travaillée. Les autres terrains gardent l'image habituelle. **Seule l'image change** : règles, sol, physique, jauges et difficulté sont les mêmes pour tous, et deux joueurs d'une même partie peuvent avoir une image différente.
 
 - **Ce qui change** : contraste et couleurs chaudes, halos des projecteurs, relief du sol, le sol qui se reflète dans les boules, ombres plus justes, et un flou léger au loin, choisi par Julian. Le flou est complet dans le plan bas, à 60 % pendant un lancer, à un quart de sa force quand on joue, et absent de la vue du dessus.
 - **Plan bas** : quand notre boule pointée s'arrête à 90 cm du cochonnet au plus, la fin du lancer se voit à 24 cm du sol, la boule et le cochonnet à l'image. Les boules n'y ont pas d'anneau d'équipe (Julian, 25 décembre 2026) : l'étiquette « Le point » donne la couleur de celle qui est la mieux placée. Une boule qui finit plus loin est suivie par la caméra, comme avec l'image habituelle.
@@ -1325,8 +1354,9 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
 | Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public et [boule décisive](#la-boule-décisive) dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
 | Caméras de tous les terrains, ralenti du carreau, vue du dessus, loupe au point (`lensView`) et au tir (`zoomView`) | `lib/cameras.mjs` |
-| Public de tous les terrains, tenues de chaque lieu | Affichage dans `lib/gens.js`, gestes dans `lib/supporters.js`, places dans `lib/candou.js`, `lib/port.js`, `lib/vague.js` et `lib/ciotat.js`, scripts Blender dans `art/public` |
+| Public de tous les terrains, tenues de chaque lieu | Affichage dans `lib/gens.js`, gestes dans `lib/supporters.js`, places dans `lib/candou.js`, `lib/port.js`, `lib/vague.js`, `lib/ciotat.js` et `lib/masters.js`, scripts Blender dans `art/public` |
 | Décor de La Ciotat | `lib/ciotat.js`, scripts Blender dans `art/ciotat` |
+| Pastaga Masters : salle, écrans et panneaux ; lumières et sol vidéo ; chances de gagner | `lib/masters.js`, scripts Blender dans `art/masters` ; `lib/show.js` ; `lib/odds.mjs` |
 | Tirage du terrain (`drawMap`), ordre et durées de la roulette (`reel`, `spin`) | `lib/maps.mjs`, écran dans `app/Roulette.jsx` |
 | Sol : tirage, vitesse, pente, cailloux, zones, description | `lib/ground.mjs`, valeurs de référence dans `tuning.ground` (`lib/physics.mjs`), différences d'un terrain dans `ground` (`lib/maps.mjs`) |
 | Trous des boules : seuil, taille et profondeur | `lib/holes.mjs`, dessin dans `holePaint` (`lib/court.js`) |
@@ -1525,3 +1555,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Mode enfant : tout en images, le bon bouton en couleur, visée faite d'avance, une seule jauge, cochonnet posé, partie en 5 contre un ordi facile ou un parent sans aide. Ni jeu en ligne, ni chat, ni commentateur (#343, #344, #345, #346). |
 | 2026-12-25 | Mode enfant : le cercle se déplace au doigt et montre où la boule s'arrête, plus où elle tombe (#380). Écrans refaits dans le style du jeu, bouton jaune, vert pendant la jauge, personnages en boules (#381). |
 | 2026-12-25 | « Au hasard » est présélectionné à chaque nouvelle partie, et tient sur une ligne en haut de la liste. Le choix jour ou nuit se cache avec lui (#384). |
+| 2026-12-25 | Nouveau terrain en salle, le Pastaga Masters : entrée dans le noir, écrans, annonces sur les panneaux LED, lumières de fin de mène, sol vidéo avec les chances de gagner et la réussite au tir. Ni jour ni nuit (#382). |
