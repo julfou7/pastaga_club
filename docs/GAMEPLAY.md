@@ -330,7 +330,7 @@ Une épreuve à jouer seul, depuis l'accueil, d'après le [règlement FIPJP 2025
 - Écarts avec le règlement : pas de limite de temps, et les boules obstacles sont celles du Tireur, sombres comme demandé mais de 75 mm au lieu de 74.
 - Les schémas officiels n'ont pas pu être ouverts. La place des obstacles vient du texte du règlement et de [Pétanque Academy](https://petanqueacademy.fr/en/precision-shooting/), qui donne aussi la règle de l'impact devant l'obstacle.
 
-Score médian d'un joueur simulé, sur 60 séries. L'écart est l'erreur type sur chaque jauge. « Posée à la main » ajoute 1,2 cm d'erreur type de côté et 5 cm en longueur. Le réglage du tir a baissé les scores d'environ 3 à 6 points le 24 décembre 2026 : un record d'avant est un peu plus dur à battre. À confirmer en jouant.
+Score médian d'un joueur simulé, sur 60 séries. L'écart est l'erreur type sur chaque jauge. « Posée à la main » ajoute 1,2 cm d'erreur type de côté et 5 cm en longueur. Le réglage du tir a baissé les scores d'environ 3 à 6 points le 24 décembre 2026 : un record d'avant est un peu plus dur à battre. Le carreau moins automatique (#323) leur retire environ 1 point de plus. À confirmer en jouant.
 
 | Erreur | 15 ms | 25 ms | 35 ms | 50 ms |
 | --- | --- | --- | --- | --- |
@@ -604,6 +604,21 @@ Au fer, même joueur simulé que plus haut, 900 tirs par case. À la [raspaille]
 - **Un tir un peu court touche encore au rebond.** Il repart avec 24 % de sa vitesse de chute. Le vert de la force compte ce rebond : il est donc plus large du côté faible, et sa limite de ce côté n'est pas nette. Dans le vert, 95 % des forces au moins chassent la boule.
 - **Rater coûte cher** : une boule vraiment trop courte saute par-dessus la cible, et un trou sort du terrain dans plus de neuf cas sur dix.
 - **L'impact porte** : plein fer, la boule tirée sort du terrain ou recule de plus de 5 m. Tous tirs réussis confondus, à 7, 8 et 9 m, elle recule de plus de 3 m ou sort 7 fois sur 10. Une boule touchée de haut ou de biais recule moins. La tireuse est freinée par son effet rétro.
+- **Un tir parfait donne un [carreau](#beaux-coups) environ deux fois sur trois, sinon presque toujours un palet** (Julian, 25 décembre 2026). Après le choc, la tireuse retombe et son effet rétro mord ou glisse, selon le grain du gravier à cet endroit (`bite`). S'il glisse, elle repart avec un peu de vitesse en plus, 2 m/s au plus, et s'arrête plus loin : 32 à 34 cm ou moins dans neuf cas sur dix.
+  - **La boule compte** : plus elle est tendre, mieux elle tient. L'effet mord en entier jusqu'à un grain de 0,16 pour le Pointeur, 0,24 pour le Milieu et 0,34 pour le Tireur, sur une échelle de 0 à 1 où les petits grains sont les plus fréquents (`hold`).
+  - **Rien ne l'annonce et rien n'est tiré au sort** : même geste, même sol, même endroit, même résultat. Un centimètre plus loin, il peut être différent.
+  - Toucher la boule n'est ni plus dur ni plus facile, et le vert ne change pas. Un tir qui touche le sol avant la boule n'est pas concerné : son effet est déjà dépensé.
+
+| Boules chassées au fer : part de carreaux / de palets | Pointeur | Milieu | Tireur |
+| --- | --- | --- | --- |
+| Geste parfait, de 6 à 9,40 m | 61 / 38 % | 64 / 34 % | 72 / 26 % |
+| 15 ms d'erreur, à 6,25 m | 12 / 38 % | 17 / 43 % | 39 / 36 % |
+| 25 ms d'erreur, à 6,25 m | 5 / 26 % | 9 / 32 % | 22 / 34 % |
+| 15 ms d'erreur, à 8 m | 3 / 20 % | 5 / 25 % | 15 / 30 % |
+| 25 ms d'erreur, à 8 m | 2 / 12 % | 3 / 14 % | 7 / 21 % |
+
+Distances mesurées depuis le centre du rond, boule isolée, sol plat, 600 tirs par case pour un geste parfait et 1 500 pour les autres. Avant ce réglage, un geste parfait donnait toujours un carreau, et avec 15 ms d'erreur, le Tireur en faisait 54 % à 6,25 m et 21 % à 8 m. À confirmer en jouant.
+
 - **Une boule nulle reste visible hors du terrain** jusqu'à la mène suivante (au tir de précision, jusqu'au tir suivant), sans anneau de couleur. Le cochonnet sorti aussi, sauf après un jet raté : il est ramassé.
   - Elle ne repasse jamais la ligne. Les bordures, à 50 cm des lignes de côté, 40 cm derrière le rond et 43 cm au fond, lui rendent au plus 25 % de sa vitesse et 0,8 m/s. Sortie de justesse, elle roule jusqu'à être tout entière dehors. En l'air au-delà des bordures, elle retombe à leur pied.
   - Elle ne touche ni les boules en jeu ni le cochonnet, et ne compte pas. Entre elles, les boules nulles se poussent pour ne pas se chevaucher.
@@ -1228,3 +1243,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Revanche en ligne : chacun répond oui ou non, et tout le monde voit les réponses. Elle part quand tous sont d'accord, sans le capitaine. En tête-à-tête, un refus s'affiche puis ramène à l'accueil (#308). |
 | 2026-12-25 | Spec complétée d'après le jeu en ligne, sans changement de règle : apparition de la loupe, cochonnet posé par un ordi, fichiers des caméras et du compteur, bord des zones du terrain vague, grossissement du zoom au tir, recul de la caméra. « Physique du cochonnet » rejoint « Terrain et cochonnet » (#311). |
 | 2026-12-25 | Dédé suit le jeu : il parle toujours après deux boules ratées de suite, met en garde après un tir raté, donne un indice par mène quand il y en a un, et dit bien moins souvent les prénoms (#318). |
+| 2026-12-25 | Un tir au fer parfait ne donne plus un carreau à coup sûr : environ deux fois sur trois, selon le grain du sol et la boule, sinon un palet. Le Tireur en fait le plus. Toucher la cible n'est pas plus dur (#323). |
