@@ -6,7 +6,7 @@ import { ciotat } from "../lib/ciotat.js";
 import { checkShapes } from "./shapes.mjs";
 
 const folder = new URL("../public/ciotat/", import.meta.url),
-  sized = ["platanes", "mur", "bar", "cote-mur", "cote-bar"], // two sizes: computer and phone
+  sized = ["platanes", "mur", "bar", "scooters", "cote-mur", "cote-bar"], // two sizes: computer and phone
   others = ["piste.webp", "ombre.webp", "sol.webp", "reflet.webp", "boulodrome.bin"],
   weight = (suffix) => [...others, ...sized.map((n) => n + suffix)].reduce((sum, n) => sum + statSync(new URL(n, folder)).size, 0);
 
@@ -18,7 +18,7 @@ test("La Ciotat a toutes ses images, et reste légère sur téléphone", () => {
 });
 
 test("Les formes du boulodrome tiennent dans leur fichier et ne pointent que sur leurs propres points", () => {
-  checkShapes(new URL("boulodrome.bin", folder), ["bar", "crown", "trunks", "wall"]);
+  checkShapes(new URL("boulodrome.bin", folder), ["bar", "crown", "scooters", "trunks", "wall"]);
 });
 
 test("Une partie commencée à « La finale » continue à La Ciotat, au calme et sur un sol dur", () => {
