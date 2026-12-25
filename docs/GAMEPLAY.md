@@ -218,6 +218,26 @@ Pour un geste **sans erreur** du Milieu, à 8 m (500 sols) : où la boule s'arr�
 - Un trou dévie un peu la boule qui tombe ou roule dedans : voir [Sol](#sol). Plusieurs boules au même endroit ne creusent pas plus profond.
 - Il n'a ni contour ni couleur d'équipe, et passe sous les boules, les anneaux et la visée.
 
+## Vent et poussière
+
+**Le vent se voit, il ne joue pas** : il ne dévie ni les boules ni le cochonnet, et la visée n'en tient pas compte. Aucun ordi n'y réagit. Valeurs dans `lib/wind.mjs`, dessin dans `lib/dust.js`.
+
+- **À l'impact**, une boule soulève un peu de poussière et quelques grains. Plus la chute est rapide, plus il y en a : rien sous 1 m/s, le maximum à 7 m/s. Le cochonnet en soulève 30 %.
+- **Un tir au fer qui tape le sol avant toute boule soulève une gerbe** : un vrai nuage à côté de la boule manquée, avec des graviers projetés vers l'avant. C'est le plaisir du trou (Julian, 25 décembre 2026). Elle a toujours la force maximale du terrain, quelle que soit la vitesse de chute. Un tir trop court qui touche ensuite une boule en soulève une aussi. Les rebonds suivants, une raspaille et une boule pointée ne soulèvent qu'un peu de poussière.
+- La poussière prend la couleur du sol, et le vent l'emporte. Elle s'efface en 1,6 s au plus.
+- **De temps en temps, une rafale** de 7 s traverse le terrain de gauche à droite, dans l'autre sens quand le décor se retourne : voiles de poussière au ras du sol, feuilles ou paille qui roulent, feuillage, ombre des arbres et herbes qui bougent plus fort.
+
+| | Le Vieux-Port, de jour et la nuit | Parc du Candou | Le terrain vague | La Ciotat |
+| --- | --- | --- | --- | --- |
+| Poussière d'un impact | 80 % | 90 % | **100 %** ; 35 % sur une plaque dure, 80 % et brune sur une zone molle, 15 % sur l'herbe | 55 % |
+| Une rafale toutes les | 40 s environ | 55 s environ | **35 s** environ | 55 s environ |
+| Ce qu'elle emporte | Poussière | Poussière, feuilles de platane | Poussière, paille | Poussière, feuilles de platane |
+
+- **Rien ne passe sur le terrain pendant que le joueur vise** : la rafale reste sur les côtés. Elle s'efface pendant une jauge et dans la loupe plein écran.
+- Sur un [appareil trop lent](#lancer), il n'y a pas de rafale, et deux fois moins de poussière à l'impact.
+- Si les animations sont réduites, il n'y a pas de rafale. La poussière d'un impact reste.
+- Chaque appareil a ses propres rafales : en ligne, deux joueurs ne les voient pas au même moment.
+
 ## Points
 
 - Une fois toutes les boules jouées, chaque boule mieux placée que la meilleure boule adverse vaut 1 point. L'écart se mesure entre les bords de la boule et du cochonnet.
@@ -970,6 +990,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 | Stats en direct de la partie | `liveOf` dans `lib/stats.mjs`, écran dans `app/LiveStats.jsx` |
 | Résumé à partager : choix des coups, phrases de Dédé | `lib/recap.mjs`, dessin dans `lib/postcard.js`, écran dans `app/Recap.jsx` |
 | Position de l'aiguille retenue pour un geste | `lib/gauge.mjs` |
+| Vent et poussière, par terrain | `lib/wind.mjs`, dessin dans `lib/dust.js` |
 | Repérage d'un appareil trop lent | `lib/pace.mjs`, effets dans `keepPace` et `gauge` (`lib/court.js`) |
 | Vert du tir : marges de ligne et de force | `lineMargin` et `shotWindow` dans `lib/physics.mjs` |
 | Vitesse du repère sous le doigt | `lib/drag.mjs` |
@@ -1109,3 +1130,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | La flèche du cochonnet est redessinée, crème et jaune doré, avec du volume et une ombre. Elle ne tremble plus : elle se balance lentement, avec la même ampleur. Le cochonnet perd son contour blanc et se dessine un peu plus gros de loin (#286). |
 | 2026-12-25 | La caméra suit la boule jusqu'à son arrêt quand elle finit loin : tir raté, portée trop longue, boule qui sort (#293). |
 | 2026-12-25 | L'aiguille des jauges glisse d'un pas égal : c'est le navigateur qui la déplace, même quand la page est occupée. Vitesse, vert et difficulté ne changent pas (#291). |
+| 2026-12-25 | Du vent et de la poussière : une boule soulève un peu de poussière de la couleur du sol, un tir raté une vraie gerbe, et une rafale passe de temps en temps. Seulement pour les yeux : les lancers ne changent pas (#283). |
