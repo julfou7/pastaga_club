@@ -129,7 +129,7 @@ test("Le menu montre un seul Vieux-Port, et lui seul a une nuit", () => {
   assert.equal(placeOf(anyMap), anyMap);
 });
 
-test("« Au hasard » tire parmi tous les terrains au lancement, puis n’en change plus", () => {
+test("« Au hasard » tire parmi tous les terrains au lancement", () => {
   const all = Object.keys(maps);
   assert.ok(!all.includes(anyMap));
   // Each place has one chance, whether or not it has a night; every map can come out.
@@ -138,15 +138,16 @@ test("« Au hasard » tire parmi tous les terrains au lancement, puis n’en cha
   for (const id of places) assert.equal(drawn.filter((d) => placeOf(d) === id).length, 2);
   assert.equal(drawMap("finale"), "finale");
   assert.equal(mapName(anyMap), "Terrain au hasard");
+  for (const last of all) {
+    const next = Array.from({ length: 40 }, (_, i) => placeOf(drawMap(anyMap, () => (i + 0.5) / 40, last)));
+    assert.deepEqual(new Set(next), new Set(places.filter((id) => id !== placeOf(last))));
+  }
   const g = lobby(1, anyMap);
   assert.equal(g.map, anyMap);
   g.players = [person("A"), person("B")];
   start(g);
   const { map } = g;
   assert.ok(all.includes(map));
-  g.phase = "won";
-  start(g);
-  assert.equal(g.map, map);
 });
 
 const token = (n) => "abcdef"[n].repeat(32);
@@ -262,4 +263,18 @@ test("Le menu propose 7 points, mais une partie d'avant ce choix continue en 13"
   assert.ok(goals.includes(usualGoal));
   assert.equal(usualGoal, 7);
   assert.equal(goalOf(undefined), 13);
+});
+
+test("À la revanche, « Au hasard » change de lieu, et un terrain choisi reste", () => {
+  for (const [choice, moves] of [[anyMap, true], ["candou", false]]) {
+    const g = lobby(1, choice);
+    g.players = [{ name: "A", bot: false, kit: 0 }, { name: "B", bot: false, kit: 0 }];
+    perform(g, { action: "start" }, g.host);
+    for (let i = 0; i < 12; i++) {
+      const last = placeOf(g.map);
+      g.phase = "won";
+      perform(g, { action: "again" }, g.host);
+      assert.equal(placeOf(g.map) !== last, moves);
+    }
+  }
 });
