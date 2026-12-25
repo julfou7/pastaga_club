@@ -13,9 +13,10 @@ const paths = [
   "M14 34Q96 -34 156 54L166 55",
   "M14 34Q90 -6 160 46",
   "M14 40Q32 42 48 54H158",
+  "M14 40Q28 42 42 54H170",
 ];
 function Throw({ i }) {
-  const shot = i > 1;
+  const shot = i === 2 || i === 3;
   return (
     <svg viewBox="0 0 220 64" aria-hidden>
       <Ground />
@@ -23,7 +24,7 @@ function Throw({ i }) {
       {i === 1 && <circle className="t1" cx="112" cy="51" r="7" />}
       {shot && <path className="push" d="M184 51H206M200 45L206 51L200 57" />}
       {shot ? <circle className="t1" cx="172" cy="51" r="7" /> : <circle className="but" cx="184" cy="54" r="4" />}
-      <circle className="t0" cx="14" cy={i === 3 ? 40 : 34} r="7" />
+      <circle className="t0" cx="14" cy={i > 2 ? 40 : 34} r="7" />
     </svg>
   );
 }
