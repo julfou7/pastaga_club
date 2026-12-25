@@ -80,6 +80,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
   - Le centre du rond va de 0,80 à 4,20 m de la ligne derrière lui, et jusqu'à 1,60 m de l'axe du terrain. Un cadre en pointillé montre la zone. Un lancer de 10 m y a toujours la place, à 50 cm de la ligne du fond.
   - Sans rien toucher, il est dans l'axe, à 1,05 m de la ligne.
   - La vue est fixe, derrière et au-dessus du bout du terrain : le rond bouge, pas le sol. La loupe est coupée.
+  - Le rond avance comme le doigt à l'écran, d'où que parte le geste : le doigt n'a pas à le cacher. Un simple appui le met à cet endroit. Contre un bord de la zone, il glisse le long, et repart dès que le doigt revient.
 - **Mènes suivantes : il se place tout seul là où était le cochonnet**, et on joue dans l'autre sens.
   - **Recul** : s'il est à plus de 4,20 m de la ligne derrière lui, un lancer de 10 m n'a plus la place. Il recule à 4,20 m, dans l'alignement de la mène précédente. C'est le cas le plus courant sur un terrain de 15 m.
   - **Bord** : trop près d'une ligne, il s'en écarte jusqu'à la zone ci-dessus.
@@ -1102,4 +1103,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-24 | Pendant le tour d'un autre, les vues alternent : plan large, ras du sol, depuis le rond, de côté et du dessus. Avant, la vue du dessus restait figée après 3 s. Toucher le terrain la ramène (#278). |
 | 2026-12-24 | L'aiguille des jauges glisse aussi sur un appareil lent, comme une tablette : le décor se fige pendant la jauge, et la netteté baisse dès que l'image ralentit, sans attendre la fin d'un lancer. Vitesse et difficulté ne changent pas (#276). |
 | 2026-12-25 | Les boules ont du volume vues du dessus : plus grandes au loin, une vraie ombre du côté opposé au soleil, un anneau d'équipe plus fin et détaché. Les boules de plage ont une matière de plastique rempli d'eau, et un anneau seulement quand elles marqueraient. Rien ne change aux lancers (#277). |
+| 2026-12-25 | Le rond suit le doigt sans trembler quand on le pose, et repart tout de suite d'un bord. La zone permise ne change pas (#287). |
 | 2026-12-25 | La flèche du cochonnet est redessinée, crème et jaune doré, avec du volume et une ombre. Elle ne tremble plus : elle se balance lentement, avec la même ampleur. Le cochonnet perd son contour blanc et se dessine un peu plus gros de loin (#286). |
