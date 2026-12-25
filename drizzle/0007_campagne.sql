@@ -1,0 +1,1 @@
+ALTER TABLE `players` ADD `campagne` integer DEFAULT 0 NOT NULL;

@@ -45,7 +45,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Le terrain **Au hasard**, présélectionné, est tiré au sort au lancement de la partie : les terrains défilent comme une roulette pendant le chargement. Chaque revanche en tire un autre.
 - Avec des ordis, choisis leur niveau avant la partie, dans les réglages repliés sous les équipes : **Apéro** pour débuter, **Club** ou **National**. En ligne, le capitaine le choisit en complétant les places libres.
 - Choisis ton rôle avant la partie en touchant ton nom, dans le salon ou sur l’écran de préparation : pointeur ou tireur en doublette, avec un milieu en triplette. Avant chaque boule, choisis **On pointe** ou **On tire** : on pointe dans l’ordre pointeur, milieu, tireur, et on tire dans l’ordre inverse. Touche le nom du lanceur pour revoir cet ordre.
-- Seul, essaie le **Tir de précision** depuis l’accueil : 5 ateliers à 6, 7, 8 et 9 m, 20 tirs sur 100 points. Ton record reste sur l’appareil.
+- Seul, passe les 24 niveaux du **Tir de précision** un par un, depuis l’accueil, jusqu’à la finale du championnat. L’épreuve officielle, 5 ateliers à 6, 7, 8 et 9 m et 20 tirs sur 100 points, reste ouverte en bas du même écran. Ton record et ta progression restent sur l’appareil, et suivent ton compte Google.
 - **Mode enfant**, à l’accueil : tout en images, le jeu vise et il ne reste qu’une jauge. Un enfant y joue contre un ordi facile, ou contre un parent sur le même écran, sans jeu en ligne ni chat. Un parent en sort en appuyant 2 secondes sur **Parents**.
 - Chaque jour, le **Défi du jour** donne à tous la même situation : trois boules, un seul essai, et un résultat à envoyer aux copains.
 - Tu débutes ? Laisse cochée la case **Astuces pour débutants** avant la partie, dans les réglages repliés ou dans le salon : les règles s’expliquent au fil du jeu. Le menu permet de les couper ou de les remettre.
@@ -75,6 +75,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/circle.mjs](lib/circle.mjs) | Place du rond de lancer |
 | [lib/jack.mjs](lib/jack.mjs) | Lancer du cochonnet : geste, zone valable et jet raté |
 | [lib/tir.mjs](lib/tir.mjs) | Tir de précision : ateliers et barème, écrans dans [app/Tir.jsx](app/Tir.jsx) |
+| [lib/campagne.mjs](lib/campagne.mjs) | Campagne de tir de précision : niveaux, objectifs et adversaires |
 | [lib/defi.mjs](lib/defi.mjs) | Défi du jour : situations tirées de la date, écrans dans [app/Defi.jsx](app/Defi.jsx) |
 | [lib/calls.mjs](lib/calls.mjs) | Nom des beaux coups : carreau, palet, biberon… |
 | [lib/howto.mjs](lib/howto.mjs) | Textes de « Comment jouer », dessins dans [app/HowTo.jsx](app/HowTo.jsx) |
