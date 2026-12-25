@@ -17,3 +17,4 @@ for n, f in (("around-wall", "cote-mur"), ("around-bar", "cote-bar")):
     if has(n): sizes(toned(O + n + ".png"), D + f, (4096, 1593), (2816, 1095), 76)
 for n, f in (("trunks", "platanes"), ("wall", "mur"), ("bar", "bar")):
     if has(n): sizes(toned(O + n + ".png"), D + f, (3072, 3072), (2048, 2048))
+if has("scooters"): sizes(toned(O + "scooters.png"), D + "scooters", (2048, 2048), (1024, 1024))

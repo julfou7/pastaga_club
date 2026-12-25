@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { era } from "../lib/stats.mjs";
 import { serve } from "../lib/service.mjs";
 import { database } from "./helpers.mjs";
 
@@ -230,7 +231,7 @@ test("En ligne, celui que le sort désigne pose le rond et tout le monde voit le
   assert.ok(game.last);
 });
 test("En ligne, chacun voit les stats des autres, relues par le serveur", async (t) => {
-  const stats = { games: 12, wins: 7, boules: 100, form: "VDV<b>", secret: "x" };
+  const stats = { era, games: 12, wins: 7, boules: 100, form: "VDV<b>", secret: "x" };
   const { ana, ben, call, code, poll, start } = { ana: "a".repeat(32), ben: "b".repeat(32), ...(await table(t, { level: 3, stats })) };
   let s = await poll(ben);
   const at = (name) => s.game.players.find((p) => p?.name === name);

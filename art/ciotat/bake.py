@@ -1,4 +1,4 @@
-"""Turns the boulodrome modelled in ciotat.py into files for the game: python bake.py court ground trunks wall bar around
+"""Turns the boulodrome modelled in ciotat.py into files for the game: python bake.py court ground trunks wall bar scooters around
 """
 import os; exec(open(os.path.join(os.getcwd(), "ciotat.py")).read())
 OUT = "out/"; os.makedirs(OUT, exist_ok=True); what = sys.argv[1:]
@@ -40,12 +40,19 @@ if "trunks" in what:
     for q in crowns.objects:
         if q.type == "EMPTY" or q.name.startswith("twigs"): q.hide_render = True
     paint(o, "trunks", 4096, 2048, 18); o.hide_render = True
+if "scooters" in what:
+    # Apart from the walls: a picture of their own, with the shine that they have seen from the court.
+    old = [ob for ob in close if ob.name.startswith("scooter")]; obs = [solo(real(ob)) for ob in old]
+    for o, ob in zip(obs, old): weigh(o, 2.5 if "plate" in ob.name else 1); ob.hide_render = True
+    o = gather(obs, .0015); export(o, "scooters"); paint(o, "scooters", 2048, 2048, 48); camera(0, 7.5, 1.9, -math.pi / 2, 0, 50); shine(o, "scooters", 2048, 64); o.hide_render = True
+    for ob in old: ob.hide_render = False
 for part in [p for p in ("wall", "bar") if p in what]:
     bare(); obs = []
     for ob in close:
+        if ob.name.startswith("scooter"): continue
         m = middle(ob)
         if (m.y > 5) != (part == "wall"): continue
         o = solo(real(ob)); big = max(ob.dimensions)
-        weigh(o, 1.5 if ob.name.startswith("panel") else .4 if big < .5 or ob.name.startswith("reeds") or m.y < -14 else .7 if ob.name.startswith(("chair", "scooter", "pergola")) else 1); obs.append(o); ob.hide_render = True
+        weigh(o, 1.5 if ob.name.startswith("panel") else .4 if big < .5 or ob.name.startswith("reeds") or m.y < -14 else .7 if ob.name.startswith(("chair", "pergola")) else 1); obs.append(o); ob.hide_render = True
     o = gather(obs, .0008); log(part, "unwrapped"); export(o, part); paint(o, part, 4096, 2048, 26); o.hide_render = True
     for ob in close: ob.hide_render = False

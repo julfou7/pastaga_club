@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { era } from "../lib/stats.mjs";
 import { inviteLife, nameOf, serveFriends, slugOf } from "../lib/friends.mjs";
 import { mostOf, numberOf } from "../lib/defi.mjs";
 import { serve } from "../lib/service.mjs";
@@ -262,13 +263,26 @@ test("Changer de pseudo garde les amis et libère l’ancien", async (t) => {
   assert.equal((await call(eve, "create", { name: "Ana" })).status, 200);
 });
 
+test("Un compte repart de zéro, et un appareil resté sur l’ancienne version ne ramène rien", async (t) => {
+  const { db, call } = await club(t);
+  await call(ana, "create", { name: "Ana" });
+  const old = { games: 40, wins: 30, boules: 900 };
+  await db.prepare("UPDATE players SET google=?, xp=?, stats=? WHERE slug=?").bind("9", 700, JSON.stringify(old), "ana").run();
+  const mine = await call(ana, "list");
+  assert.deepEqual([mine.stats.games, mine.xp], [0, 700]);
+  assert.equal((await call(ana, "record", { stats: { ...old, boules: 990 } })).stats.games, 0);
+  // Fewer boules than the old figures, and yet they take their place.
+  await call(ana, "record", { stats: { era, games: 1, wins: 1, boules: 12 } });
+  assert.deepEqual([(await call(ana, "list")).stats.games, (await call(ana, "list")).stats.boules], [1, 12]);
+});
+
 test("Le niveau et les stats d’un ami se voient seulement s’il a un compte", async (t) => {
   const { db, call, befriend } = await club(t);
   await befriend();
   assert.equal("stats" in (await call(ana, "list")).friends[0], false);
   await db
     .prepare("UPDATE players SET google=?, xp=?, stats=? WHERE slug=?")
-    .bind("123", 700, JSON.stringify({ games: 9, boules: 80 }), "ben")
+    .bind("123", 700, JSON.stringify({ era, games: 9, boules: 80 }), "ben")
     .run();
   const [ben] = (await call(ana, "list")).friends;
   assert.deepEqual([ben.xp, ben.stats.games, "google" in ben], [700, 9, false]);

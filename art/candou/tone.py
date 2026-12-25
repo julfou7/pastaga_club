@@ -40,6 +40,8 @@ for name in q.names:
     A = np.load(B + name + "-albedo.npy").astype(np.float32); L = (cleaned if q.clean else smooth)(np.load(O + name + "-light.npy").astype(np.float32)); k = A.shape[0] // L.shape[0]
     m = A.sum(-1) > 0; L = fill(L, L.sum(-1) > 0, 6); L = L.repeat(k, 0).repeat(k, 1)
     if k > 1: L = (L + np.roll(L, 1, 0) + np.roll(L, 1, 1) + np.roll(np.roll(L, 1, 0), 1, 1)) / 4
-    C = fill(A * L, m, 8); C[C.sum(-1) == 0] = C[m].mean(0); h = C.shape[0]
+    C = A * L
+    if os.path.exists(O + name + "-shine.npy"): C += smooth(np.load(O + name + "-shine.npy").astype(np.float32), 2)   # see `shine` in baking.py
+    C = fill(C, m, 8); C[C.sum(-1) == 0] = C[m].mean(0); h = C.shape[0]
     im = bpy.data.images.new(name, h, h, float_buffer=True); im.pixels.foreach_set(np.concatenate([C, np.ones((h, h, 1), np.float32)], -1).ravel()); im.update()
     sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGB"; im.save_render(O + name + ".png", scene=sc); print(name, "ok", flush=True)

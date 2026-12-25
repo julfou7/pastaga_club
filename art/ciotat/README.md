@@ -10,12 +10,14 @@ python signs.py                                      # panneaux et enseignes
 python crown.py                                      # place et lumière de chaque bouquet de feuilles
 python bake.py court ground && python bake.py trunks # sols, puis troncs
 python bake.py wall && python bake.py bar            # côté du mur, puis côté du bar
+python bake.py scooters                              # scooters, avec leurs reflets
 python bake.py around                                # maisons et arbres autour
-python ../candou/tone.py trunks wall bar --look Punchy --exposure .62   # couleur × lumière
+python ../candou/tone.py trunks wall bar scooters --look Punchy --exposure .62   # couleur × lumière
 python web.py                                        # images du jeu
-python ../candou/pack.py trunks wall bar --to ../../public/ciotat/boulodrome.bin   # formes du jeu
+python ../candou/pack.py trunks wall bar scooters --to ../../public/ciotat/boulodrome.bin   # formes du jeu
 ```
 
+- `scooter.py` modélise un scooter et gare les quatre de l'abri.
 - `ciotat.py` décrit le lieu, en mètres, dans le repère du terrain. Les platanes et les outils viennent de `art/candou`, les matières et les maisons de `art/port`.
 - Les feuilles et la gravette du jeu sont les images du parc du Candou et du Vieux-Port.
 - Après un changement, augmenter le numéro de `files` dans `lib/ciotat.js`.

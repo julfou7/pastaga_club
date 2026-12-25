@@ -94,14 +94,7 @@ for y in (4.8, 9, 13.2): b.box(-13.2, y, 0, 4, .16, 2.6, render_)
 for y in np.arange(.8, 17.6, 2.76): b.tube((-10.9, y, 0), (-10.9, y, 2.55), .045, .045, steel, 8)
 b.box(-15.0, 11, .9, .2, 2.4, 1.5, dark); b.box(-14.6, 6.8, 0, .7, 2.6, .8, plank); b.done(col=near, name="shelter")
 panel(-10.62, 3.4, 2.15, 2.3, .7, "pain", math.pi / 2)
-def scooter(x, y, turn, m):
-    b = Build(); tyre = dark
-    for q in (-.62, .62): b.tube((q, -.055, .25), (q, .055, .25), .25, .25, tyre, 20); b.tube((q, -.06, .25), (q, .06, .25), .13, .13, steel, 14)
-    b.box(-.38, 0, .36, .72, .3, .34, m, 0); b.box(-.35, 0, .7, .74, .27, .11, dark); b.box(.08, 0, .24, .5, .32, .08, m); b.box(-.78, 0, .55, .2, .2, .1, m); b.box(-.82, 0, .78, .3, .34, .3, dark)
-    b.tube((.38, 0, .28), (.55, 0, .98), .11, .08, m, 10); b.box(.46, 0, .3, .1, .4, .62, m); b.box(.6, 0, .86, .16, .26, .22, m); b.tube((.62, 0, .3), (.55, 0, .9), .035, .035, steel, 8); b.box(.62, 0, .5, .4, .13, .07, m)
-    b.tube((.5, -.32, 1.0), (.5, .32, 1.0), .018, .018, dark, 8); [b.tube((.5, q * .26, 1.0), (.45, q * .34, 1.22), .008, .008, dark, 5) or b.box(.44, q * .36, 1.2, .02, .12, .08, dark) for q in (-1, 1)]; b.box(.62, 0, 1.02, .03, .3, .34, town.glass, 0)
-    b.done((x, y, 0), turn, col=near, name="scooter", smooth=True)
-for x, y, t, c in ((-9.2, 5.2, 2.7, "#2f3338"), (-9.3, 6.4, 2.6, "#8f979c"), (-9.1, 7.7, 2.75, "#9c2f2a"), (-9.3, 12.9, 2.6, "#e3e0d6")): scooter(x, y, t, flat("scoot" + c, c, .25))
+import scooter; scooter.parked(near, TEX)
 def bench(x, y, turn, long=1.9):
     b = Build(); b.box(0, 0, .42, long, .34, .05, plank)
     for q in (-.75, .75): b.box(q * long / 2, 0, 0, .08, .3, .42, trough)

@@ -3,7 +3,7 @@ import { hasRole, levelOf, levels } from "../lib/game.mjs";
 import { levelAt, levels as ranks, series, seriesFor } from "../lib/collection.mjs";
 import { kits } from "../lib/physics.mjs";
 import { ringWith, rings } from "../lib/rings.mjs";
-import { liveOfPlayer } from "../lib/stats.mjs";
+import { liveOfPlayer, statsOf } from "../lib/stats.mjs";
 import { Boule } from "./Collection";
 import { Stats, Tiles } from "./Profile";
 import { Presence } from "./Presence";
@@ -90,7 +90,7 @@ export function PlayerCard({ g, i, local, away, own }) {
       </div>
     );
   }
-  const stats = own ?? p.stats;
+  const stats = own ?? (p.stats && statsOf(p.stats));
   return (
     <div className="profile playercard">
       <div className="standing">
@@ -100,7 +100,7 @@ export function PlayerCard({ g, i, local, away, own }) {
       {gear}
       {playing && <Now g={g} i={i} />}
       {stats ? (
-        <Stats stats={stats} title={own ? "Mes stats" : "Ses stats"} none="Aucune partie finie pour l’instant." />
+        <Stats stats={stats} title={own ? "Mes stats" : "Ses stats"} none="Aucune partie en ligne finie pour l’instant." />
       ) : (
         <p className="note">Ses stats ne sont pas arrivées jusqu’ici.</p>
       )}
@@ -119,7 +119,7 @@ export function FriendCard({ friend }) {
   return (
     <div className="profile playercard">
       <Rank level={levelAt(friend.xp)} />
-      <Stats stats={friend.stats} title="Ses stats" none="Aucune partie finie pour l’instant." />
+      <Stats stats={friend.stats} title="Ses stats" none="Aucune partie en ligne finie pour l’instant." />
     </div>
   );
 }

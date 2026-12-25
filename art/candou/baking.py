@@ -3,7 +3,7 @@ painted with their own colour and with the light they receive. `start` first."""
 import bpy, math, time, numpy as np
 from mathutils import Matrix
 from kit import link
-__all__ = ["start", "log", "dg", "real", "solo", "pick", "unwrap", "merge", "weigh", "gather", "paint", "export", "trunks_of"]
+__all__ = ["start", "log", "dg", "real", "solo", "pick", "unwrap", "merge", "weigh", "gather", "paint", "shine", "export", "trunks_of"]
 sc, OUT, T0 = None, "out/", time.time()
 def start(scene, out="out/"):
     global sc, OUT; sc, OUT = scene, out; sc.cycles.use_denoising = True
@@ -59,6 +59,12 @@ def paint(o, name, size, light, samples, colour=True):
         a = np.empty(px * px * 4, np.float32); im.pixels.foreach_get(a); log(name, kind, px); return a.reshape(px, px, 4)
     if colour: np.save(OUT + name + "-albedo.npy", shot("DIFFUSE", size, 4, pass_filter={"COLOR"})[..., :3].astype(np.float16))
     np.save(OUT + name + "-light.npy", shot("DIFFUSE", light, samples, pass_filter={"DIRECT", "INDIRECT"})[..., :3].astype(np.float16))
+def shine(o, name, size, samples):
+    """What varnish and chrome reflect, seen from the camera of the scene. After `paint`: tone.py adds it."""
+    im = bpy.data.images.new("shine" + name, size, size, float_buffer=True, alpha=True); im.generated_color = (0, 0, 0, 0); sc.render.bake.view_from = "ACTIVE_CAMERA"
+    for m in {s.material for s in o.material_slots}: n = m.node_tree.nodes.new("ShaderNodeTexImage"); n.image = im; m.node_tree.nodes.active = n
+    pick([o]); sc.cycles.samples = samples; bpy.ops.object.bake(type="GLOSSY", margin=max(2, size // 256), use_clear=False, pass_filter={"COLOR", "DIRECT", "INDIRECT"}); sc.render.bake.view_from = "ABOVE_SURFACE"
+    a = np.empty(size * size * 4, np.float32); im.pixels.foreach_get(a); log(name, "shine"); np.save(OUT + name + "-shine.npy", a.reshape(size, size, 4)[..., :3].astype(np.float16))
 def export(o, name):
     me = o.data; me.calc_loop_triangles(); nl = len(me.loops)
     co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
