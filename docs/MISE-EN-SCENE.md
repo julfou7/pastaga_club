@@ -146,7 +146,7 @@ Seule la vue de secours sans WebGL utilise ces personnages. Dans les tribunes, l
 
 ## Caméras
 
-Un changement de caméra est une **coupe franche**, comme à la télé. Quand on joue, rien ne glisse d'un bout à l'autre du terrain.
+Au Vieux-Port, un changement de caméra est une **coupe franche**, comme à la télé : quand on joue, rien ne glisse d'un bout à l'autre du terrain. Au parc du Candou, au terrain vague et à La Ciotat, la caméra glisse vers notre boule pendant le lancer, puis revient derrière le rond. Quand un autre joue, ce sont des coupes franches partout.
 
 | Moment | Plan |
 | --- | --- |
@@ -166,7 +166,7 @@ Un changement de caméra est une **coupe franche**, comme à la télé. Quand on
 - **Les plans larges** (Julian, 24 décembre 2026 : « comme sur un match de foot, variation rend le truc vivant ») sont dans `stands` (`lib/cameras.mjs`) : deux à quatre angles par terrain, choisis à l'œil pour éviter arbres et projecteurs. La caméra y avance lentement, sauf si l'appareil demande de réduire les animations. L'angle dépend du numéro du lancer ou de la mène, sans hasard. Un nouveau terrain ajoute les siens. Au Vieux-Port, quand le décor est retourné, la caméra change de côté pour rester au-dessus de la même tribune. Ils passent seulement quand le joueur n'a rien à jouer : ils ne retardent jamais un lancer.
 - Sur le même écran, la vue du dessus ne sert que pour les ordis : entre personnes, la vue reste celle du rond.
 - **Ras du sol et vue de côté** (`lowView`, `sideView`) : la caméra reste entre les planches, du côté où il y a le plus de place, donc rien ne la bouche. Le jeu est dans la moitié basse, le lieu au-dessus. Rien à régler pour un nouveau terrain, mais son autre bout doit être construit : le ras du sol regarde vers le lanceur.
-- La vue du dessus est la seule qui glisse : elle s'ouvre et se resserre avec la boule. Y entrer ou en sortir est une coupe franche.
+- Quand un autre joue, la vue du dessus est la seule qui glisse : elle s'ouvre et se resserre avec la boule. Y entrer ou en sortir est une coupe franche.
 - Quand un autre ouvre la mène, un seul plan large reste jusqu'à son lancer, puis la vue du dessus suit le cochonnet.
 - Le cochonnet reste à l'image dans tous ces plans, sur ordinateur et sur téléphone. `tests/cameras.test.mjs` le vérifie : complète-le si tu ajoutes un plan.
 - **Carreau (choix du jeu)** : l'image passe à 35 % de sa vitesse de 0,12 s avant l'impact à 0,36 s après. Le tour suivant attend, en ligne aussi.
