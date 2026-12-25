@@ -552,6 +552,7 @@ export default function Club() {
     // What the player has turned off in one game, the crowd or the commentator. The next game starts with both.
     [mutes, setMutes] = useState(null),
     [tips, setTips] = useState(true),
+    [paced, setPaced] = useState(true),
     [chat, setChat] = useState(true),
     [full, setFull] = useState(false),
     [canExpand, setCanExpand] = useState(false);
@@ -669,6 +670,7 @@ export default function Club() {
     setSound(prefs("audio", true));
     setMutes(getMutes());
     setTips(prefs("tips", true));
+    setPaced(prefs("ips", true));
     setChat(prefs("reactions", true));
     setUser(prefs("user", { name: "", kit: 0 }));
     setMap(mapChoiceOf(prefs("map", "port")));
@@ -754,6 +756,10 @@ export default function Club() {
   function toggleTips() {
     save("tips", !tips);
     setTips(!tips);
+  }
+  function togglePaced() {
+    save("ips", !paced);
+    setPaced(!paced);
   }
   function toggleChat() {
     save("reactions", !chat);
@@ -1442,6 +1448,8 @@ export default function Club() {
           update={update}
           tips={tips}
           toggleTips={toggleTips}
+          paced={paced}
+          togglePaced={togglePaced}
           chat={chat}
           toggleChat={toggleChat}
           reactions={reactions}

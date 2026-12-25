@@ -924,6 +924,7 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 - **Sur ordinateur**, pendant un tour, les outils sont à droite : **Stats**, **Loupe** (vue presque à la verticale) et **Mètre** (dès qu'une boule est en jeu). Stats et Mètre sont bloqués pendant qu'une jauge tourne.
 - **Sur téléphone**, **Stats**, **Loupe** et **Menu** forment une seule barre en haut à droite, à côté du score : en ligne, ou en colonne quand on joue en équipe, téléphone droit. Stats et Loupe sont grisés hors d'un tour, et Stats aussi pendant qu'une jauge tourne. Les mesures s'ouvrent en touchant le « +n » du score, ou depuis Stats.
 - **Stats en direct** compare les deux côtés depuis le début de la partie : boules jouées, écart moyen au point, tirs réussis (une boule adverse chassée), carreaux, biberons et meilleure mène. Le meilleur chiffre est entouré, sauf pour les boules jouées. En équipe, les joueurs d'un même côté sont additionnés. Les boules des ordis comptent, pas celles que l'ordi joue à la place d'un absent. Ces chiffres suivent les règles des [stats du profil](#mon-profil), sans rien y ajouter.
+- **Images par seconde** : un petit compteur sous ces boutons, sur tous les terrains et dans toutes les épreuves, mis à jour chaque seconde (Julian, 25 décembre 2026 : « j'adore »). Il est affiché au départ et se coupe dans le menu de la partie. L'appareil retient ce choix (`app/Pace.jsx`).
 - Il n'y a pas de stats en direct au tir de précision ni dans le défi du jour.
 
 ## Astuces pour débutants
@@ -1118,3 +1119,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | La flèche du cochonnet est redessinée, crème et jaune doré, avec du volume et une ombre. Elle ne tremble plus : elle se balance lentement, avec la même ampleur. Le cochonnet perd son contour blanc et se dessine un peu plus gros de loin (#286). |
 | 2026-12-25 | L'aiguille des jauges glisse d'un pas égal : c'est le navigateur qui la déplace, même quand la page est occupée. Vitesse, vert et difficulté ne changent pas (#291). |
 | 2026-12-25 | Au Vieux-Port, de jour et de nuit, les appareils puissants affichent l'image télé : lumière, reflets des boules, relief du sol et flou léger au loin. Une boule pointée près du cochonnet finit en plan bas, sans anneau d'équipe. Un appareil qui ralentit revient à l'image habituelle (#281). |
+| 2026-12-25 | Compteur d'images par seconde sous les boutons, à couper dans le menu (#281). |
