@@ -12,14 +12,30 @@ const call = (style, before, end, contacts, aim = { x: 0, z: 8 }) =>
   callFor({ before, actor: 0, id: 1, aim: { ...aim, style } }, { end, contacts });
 const thrown = (x, z = 8) => ({ id: 1, k: 1, player: 0, x, z });
 
-test("Un tir parfait sur une boule isolée est un carreau", () => {
-  for (const k of [0, 1, 2]) for (const z of [6.5, 8, 9.5]) {
+// What perfect shots at a lone boule give, all over the terrain.
+const perfectShots = (k, soil) =>
+  Array.from({ length: 150 }, (_, i) => {
+    const x = 2.4 * ((i * 0.618) % 1) - 1.2, z = 6.2 + 3.2 * ((i * 0.7548) % 1), len = Math.hypot(x, z);
     const move = {
-      actor: 0, k, id: 1, origin, before: [boule(2, 1, 0, z)],
-      aim: { x: 0, z, style: 2, line: 0, error: sweetSpot(k, 2, z) },
+      actor: 0, k, id: 1, origin, soil, before: [boule(2, 1, x, z)],
+      aim: { x, z, style: 2, line: 0, error: sweetSpot(k, 2, len) },
     };
-    assert.equal(callFor(move, simulate(move)), "carreau");
-  }
+    return callFor(move, simulate(move));
+  });
+
+test("Un tir parfait sur une boule isolée est un carreau ou un palet, plus souvent un carreau avec les boules du Tireur", () => {
+  const share = [0, 1, 2].map((k) => {
+    const named = perfectShots(k);
+    // The odd one rolls a little further than a palet.
+    assert.ok(named.filter((name) => name === "carreau" || name === "palet").length >= 140, `rôle ${k}`);
+    return named.filter((name) => name === "carreau").length / named.length;
+  });
+  assert.ok(share.every((n) => n > 0.45 && n < 0.85), share.join(" "));
+  assert.ok(share[0] < share[2], share.join(" "));
+});
+
+test("Le même tir au même endroit donne toujours le même résultat", () => {
+  assert.deepEqual(perfectShots(2, { seed: 7, side: 1 }), perfectShots(2, { seed: 7, side: 1 }));
 });
 
 test("Chaque tir remarquable a son nom", () => {

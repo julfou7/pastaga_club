@@ -5,7 +5,7 @@ import { createCommentator, lines, strikeOf } from "../lib/commentary.mjs";
 import { lasting, playOf, reveal } from "../lib/commentary-live.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import * as game from "../lib/game.mjs";
-import { dist } from "../lib/physics.mjs";
+import { dist, sweetSpot } from "../lib/physics.mjs";
 
 // Un tirage au sort qui se rejoue à l'identique.
 function dice(seed) {
@@ -16,7 +16,7 @@ function dice(seed) {
 }
 const zoe = { name: "Ludo", kit: 1, bot: false };
 // Une partie à deux, contre un ordi. `then` reçoit la partie après chaque lancer.
-function played(seed, then, { players = [zoe, game.bot(1)], goal = 7, roll = false } = {}) {
+function played(seed, then, { players = [zoe, game.bot(1)], goal = 7, roll = false, sure = false } = {}) {
   const random = dice(seed),
     g = game.lobby(1, "port", goal);
   g.players = structuredClone(players);
@@ -31,6 +31,8 @@ function played(seed, then, { players = [zoe, game.bot(1)], goal = 7, roll = fal
     if (g.phase === "play" && !g.players[g.turn].bot && random() < 0.4 && game.foe(g)) g.call = true;
     const aim = game.automatic(g, random);
     if (roll && aim.style === 2) aim.style = 3;
+    // Une main sûre : assez de carreaux en peu de parties.
+    if (sure && aim.style === 2) Object.assign(aim, { line: aim.line / 3, error: sweetSpot(g.players[g.turn].kit, 2, Math.hypot(aim.x, aim.z)) });
     if (aim.style < 2 && !g.players[g.turn].bot) aim.error += (random() - 0.5) * 0.7;
     game.throwBall(g, aim, random);
     then(g);
@@ -220,7 +222,7 @@ test("Un tir réussi se dit toujours au choc, même sur la dernière boule, et r
         assert.ok(!/^(score|un|deux|trois|treize|sept)-/.test(first.ids[0]), first.ids[0]);
         assert.ok(cues.some(({ at }) => at === play.over + reveal));
       }
-    }, { goal: 13 });
+    }, { goal: 13, sure: seed % 2 === 0 });
   }
   assert.ok(hits > 20 && last > 0 && crowns > 0, `${hits} ${last} ${crowns}`);
 });
