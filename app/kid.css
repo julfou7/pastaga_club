@@ -491,27 +491,3 @@
     display: none;
   }
 }
-.menu .green {
-  background: linear-gradient(#7be35c, #2fb344 90%);
-  --edge: #17803a;
-}
-/* No height left for one more line: next to « Jouer en local ». */
-@media (max-height: 570px) and (min-aspect-ratio: 1/1) {
-  .menu {
-    grid-template-columns: 1fr 1fr;
-  }
-  .menu > * {
-    grid-column: 1 / -1;
-  }
-  .menu > .btn:is(.blue, .green) {
-    grid-column: auto;
-    padding-inline: 6px;
-  }
-  .menu > .duo,
-  .menu > .howtolink {
-    order: 1;
-  }
-  .menu > :is(.blue, .green) > svg {
-    display: none;
-  }
-}

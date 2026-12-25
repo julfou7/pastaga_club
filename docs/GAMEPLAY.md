@@ -400,7 +400,7 @@ Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène e
 
 ## Tir de précision
 
-« Tir de précision », depuis l'accueil, ouvre la [campagne](#campagne-de-tir) : 24 niveaux à passer un par un. L'épreuve officielle de 20 tirs, décrite ici, reste ouverte à tous en bas de cet écran. La campagne en reprend les ateliers, le barème et les gestes.
+« Tir de précision », depuis l'accueil, dans « Solo », ouvre la [campagne](#campagne-de-tir) : 24 niveaux à passer un par un. L'épreuve officielle de 20 tirs, décrite ici, reste ouverte à tous en bas de cet écran. La campagne en reprend les ateliers, le barème et les gestes.
 
 L'épreuve se joue seul, d'après le [règlement FIPJP 2025](https://www.fipjp.org/images/pdf/2025/tir-de-precision2025.pdf). Elle se joue sans appel au serveur, sur toutes les maps, avec les deux jauges habituelles, toujours au fer : une raspaille se pose bien avant le cercle, ce que le règlement compte 0. Le joueur tire toujours avec le rôle et les boules de **Tireur**, pour que tous les records se comparent.
 
@@ -491,7 +491,7 @@ Part des essais réussis par un joueur simulé, avec un repère posé à la main
 
 ## Défi du jour
 
-Chaque jour, une situation déjà en place, la même pour tout le monde, à jouer seul depuis l'accueil. Elle se joue sans appel au serveur, sur la dernière map choisie. Seul le résultat final est envoyé, si le joueur a un pseudo.
+Chaque jour, une situation déjà en place, la même pour tout le monde, à jouer seul depuis l'accueil, dans « Solo ». Elle se joue sans appel au serveur, sur la dernière map choisie. Seul le résultat final est envoyé, si le joueur a un pseudo.
 
 - **La situation vient de la date seule**, au millimètre près. Elle change à minuit, heure de Paris. Le défi n° 1 est celui du 23 décembre 2026.
 - Le joueur est aux Cigales. Il lui reste **3 boules**, l'adversaire n'en a plus. Il pointe ou tire, avec les boules et la jauge du **Milieu**, comme en tête-à-tête. Les règles sont celles d'une mène, but nul compris.
@@ -1101,6 +1101,22 @@ Leur niveau n'a pas bougé de façon mesurable. Depuis #392, ils tirent un peu m
 - Quand des ordis complètent les équipes, ils prennent les [rôles](#rôles) encore libres.
 - L'ordi vise une distance de cochonnet au hasard entre 6,7 et 9,3 m, et se trompe de 1,2 m au plus (Apéro), 0,7 m (Club) ou 0,35 m (National). Il ne choisit pas la distance selon ses rôles ni selon le score, et ne tient pas compte du sol, qui déplace encore le cochonnet. Il rate donc environ 8, 3 et 1 % de ses jets, et 13, 9 et 8 % au terrain vague, et le cochonnet change d'équipe comme pour une personne. Quand il le pose à la main, c'est au hasard entre 6,25 et 9,75 m.
 
+## Accueil
+
+Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Multi**. Chacun remplace le menu par le sien, au même endroit. La flèche, Échap ou la touche retour d'un téléphone Android (navigateurs avec `CloseWatcher`) ramènent aux deux choix. Écrans dans `app/HomeMenu.jsx`.
+
+| Menu | Entrées |
+| --- | --- |
+| **Accueil** | Solo, Multi, puis Mode enfant en plus petit, avec le visage de la boule à casquette pour un enfant qui ne lit pas. |
+| **Solo** | Contre les ordis (la partie [hors ligne](#hors-ligne-et-en-ligne)), [Défi du jour](#défi-du-jour), [Tir de précision](#tir-de-précision). |
+| **Multi** | Créer un salon, Rejoindre, [Amis](#amis-et-invitations). |
+
+- **« Rejoindre » n'apparaît que si une partie attend des joueurs**, avec leur nombre. Sinon, « J'ai un code » le remplace et ouvre le même écran. L'accueil reçoit déjà la [liste](#parties-en-attente) : cela ne demande rien de plus au serveur.
+- **Un chiffre sur « Multi »** compte les parties en attente. Sans partie, un point jaune y signale une demande d'ami.
+- « Comment jouer » est dans l'en-tête, ou sous les choix sur un téléphone droit.
+- La carte d'une partie en attente et celle de l'installation se montrent seulement sur le premier menu. Une invitation d'ami et une nouvelle version se montrent sur les trois.
+- Après une partie, l'accueil revient au premier menu.
+
 ## Hors ligne et en ligne
 
 - **Hors ligne** : pas de limite de temps, sauf avec le [chrono](#temps-pour-jouer). **Une seule personne joue, à la première place, chez Les Cigales, et des ordis tiennent toutes les autres**, dans son équipe comme en face (Julian, 25 décembre 2026 : « Je ne peux jamais jouer dans les 2 équipes »). Rien à cocher : on ne confie pas sa place à l'ordi, et on ne joue pas à plusieurs personnes sur le même appareil, sauf un enfant et un parent dans le [mode enfant](#mode-enfant). Toucher sa place ouvre le vestiaire, avec son rôle, ses boules et son rond ; en tête-à-tête, où personne n'a de rôle, directement « Ma boule et mon rond ». Les places des ordis ne s'ouvrent pas. La croix d'un ordi retire sa place, pour jouer [à 3 ou à 5](#partie) ; « Ajouter un ordi » la rend. Chaque équipe garde au moins un joueur. Changer de format remet des ordis partout. Avec deux joueurs d'écart, la partie ne se lance pas.
@@ -1138,7 +1154,7 @@ Leur niveau n'a pas bougé de façon mesurable. Depuis #392, ils tirent un peu m
 **Tout salon ouvert se voit à l'accueil du jeu**, chez toutes les personnes présentes sur le site, sans lien ni code. Il n'y a pas de salon caché.
 
 - **Ce qu'on voit** : le pseudo du capitaine, le format, le terrain et le nombre de places libres. Le code du salon n'est pas affiché, mais le jeu le reçoit pour pouvoir rejoindre.
-- **À l'accueil**, une carte montre la partie ouverte le plus récemment, et un chiffre sur « Rejoindre un salon » compte les parties. La carte laisse sa place à une invitation d'ami ou à une nouvelle version du jeu. « Rejoindre un salon » ouvre la liste, de la plus récente à la plus ancienne, 30 au plus, puis le champ du code.
+- **À l'accueil**, une carte montre la partie ouverte le plus récemment, et un chiffre sur « Multi » compte les parties. La carte laisse sa place à une invitation d'ami ou à une nouvelle version du jeu. « Multi », puis « Rejoindre » ouvre la liste, de la plus récente à la plus ancienne, 30 au plus, puis le champ du code.
 - **« Rejoindre »** installe le joueur avec son pseudo et son dernier rôle. S'il n'a pas de nom, la carte ouvre d'abord l'écran où le taper.
 - **La liste se met à jour toute seule**, dès qu'une partie s'ouvre, se remplit ou disparaît.
 - **Une partie quitte la liste** dès qu'elle est complète, lancée ou que son dernier joueur la quitte. Elle y revient si une place se libère avant le lancement. Si le capitaine quitte le salon et qu'il reste un joueur, elle continue sous le nom du nouveau capitaine.
@@ -1173,7 +1189,7 @@ En ligne, pendant la partie, un joueur écrit un message ou envoie une réaction
 - **Le pseudo est aussi le nom en jeu.** Il remplace le nom du joueur dès qu'il le choisit, le change ou connecte son compte Google, et à chaque ouverture du jeu. On ne tape plus un autre nom pour une seule partie.
 - **Changer de pseudo** se fait dans « Mon profil ». Le nouveau doit être libre. Les amis restent, l'ancien pseudo redevient libre aussitôt.
 - **Sans compte, le pseudo est lié à l'appareil.** Il est perdu si le joueur change d'appareil ou efface les données du navigateur. Un pseudo inutilisé depuis un an redevient libre. Le joueur peut supprimer le sien dans « Mon profil », avec sa liste d'amis.
-- **Amis d'un commun accord.** On ajoute un ami avec son pseudo ou son lien. Il accepte ou refuse, sans que le refus soit annoncé. Une demande ne déclenche aucune notification : un point jaune sur « Amis » la signale. 50 amis au plus.
+- **Amis d'un commun accord.** On ajoute un ami avec son pseudo ou son lien. Il accepte ou refuse, sans que le refus soit annoncé. Une demande ne déclenche aucune notification : un point jaune sur « Amis » la signale, dans « Multi » et dans le salon. À l'accueil, il est sur « Multi » si aucune partie n'attend. 50 amis au plus.
 - **Inviter** : dans un salon où il reste une place, avant la partie, toucher un ami lui envoie une notification sur tous ses appareils qui les acceptent, au plus une par minute. Seul un joueur assis dans le salon peut inviter, et seulement un ami qui a accepté.
 - **Répondre** : toucher la notification installe le joueur dans le salon, avec son pseudo et son dernier rôle, même s'il a joué sous un autre nom. S'il joue déjà, le jeu demande avant de quitter sa partie.
 - L'invitation s'affiche aussi à l'accueil pendant 30 minutes, tant que la partie n'a pas commencé. Un ami sans notifications la voit donc en ouvrant le jeu.
@@ -1639,3 +1655,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Nouveau terrain en salle, le Pastaga Masters : entrée dans le noir, écrans, annonces sur les panneaux LED, lumières de fin de mène, sol vidéo avec les chances de gagner et la réussite au tir. Ni jour ni nuit (#382). |
 | 2026-12-25 | Au Pastaga Masters, toute la salle réagit 2,6 s quand un tir reprend le point : écrans, panneaux, sol et faisceaux à la couleur de l'équipe (#382). |
 | 2026-12-25 | Plus la boule tombe loin du rond, plus la jauge est serrée, au point comme au tir : passer de 6 à 8 m change le jeu autant que de 8 à 10 m. La portée reste abordable à 6 m et devient un pari à 10 m. Les tirs demandent une main un peu plus sûre. Le vert de « Rouler » est toujours au milieu (#392). |
+| 2026-12-25 | Accueil allégé : deux choix, Solo et Multi, et le mode enfant avec son visage. « Rejoindre » n'apparaît que si une partie attend (#387). |
