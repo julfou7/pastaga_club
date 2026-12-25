@@ -65,6 +65,7 @@ import {
   sweetSpot,
   shotWindow,
   pointWindow,
+  pointing,
   unease,
   tuning,
   clamp,
@@ -360,6 +361,7 @@ function StyleIcon({ i }) {
             "M4 17Q18 -13 31 17L35 18",
             "M3 15Q15 1 32 16",
             "M3 11Q8 13 11 18H28",
+            "M3 11Q6 12 8 19H29",
           ][i]
         }
         strokeWidth="2"
@@ -1068,7 +1070,7 @@ export default function Board({
         return;
       }
       if (charging) return;
-      if (["1", "2", "3", "4"].includes(e.key) && stage === "play")
+      if (["1", "2", "3", "4", "5"].includes(e.key) && stage === "play")
         setType(Number(e.key) - 1);
       const step = e.shiftKey ? 0.005 : zoom ? 0.01 : 0.035;
       if (e.key.startsWith("Arrow")) {
@@ -1521,7 +1523,7 @@ export default function Board({
             <div className={"console" + (tir ? " single" : "")}>
               {!tir && <div className="styles">
                 {gathered && choice}
-                {(shooting ? [2, 3] : [0, 1]).map((i) => [types[i], i]).map(([s, i]) => (
+                {(shooting ? [2, 3] : pointing).map((i) => [types[i], i]).map(([s, i]) => (
                   <button
                     disabled={charging}
                     type="button"

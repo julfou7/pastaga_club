@@ -1733,6 +1733,11 @@
     width: 24px;
     height: 14px;
   }
+  /* Three throws to point, two to shoot: with three, the words are smaller so that none is cut. */
+  .board .styles:has(.call):has(> button:nth-of-type(3)) button {
+    font-size: 0.84rem;
+    padding-inline: 0;
+  }
   .board .styles:has(.call) button {
     min-width: 0;
     font-size: 0.92rem;
