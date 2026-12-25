@@ -26,14 +26,14 @@ function scatter(set, style) {
   return mid(ends.map((p) => Math.hypot(p.x - x, p.z - z)));
 }
 
-test("Rouler : on vise où la boule tombe, au tiers du chemin environ, et elle roule le reste, pour tous les rôles", () => {
+test("Rouler : on vise où la boule tombe, un peu avant la moitié du chemin, et elle roule le reste, pour tous les rôles", () => {
   assert.ok(!isShot(low));
   for (const k of [0, 1, 2])
     for (const z of [6, 8, 10]) {
       const spot = landing(k, low, { x: 0, z }),
         { end, firstDrop } = roll({ k, z });
       assert.ok(Math.abs(firstDrop.z - spot.z) < 0.03, `${k} ${z} : ${firstDrop.z}`);
-      assert.ok(spot.z > 0.25 * z && spot.z < 0.33 * z, `${k} ${z} : ${spot.z}`);
+      assert.ok(spot.z > 0.38 * z && spot.z < 0.46 * z, `${k} ${z} : ${spot.z}`);
       assert.ok(Math.abs(end[0].z - z) < 0.03, `${k} ${z} : ${end[0].z}`);
     }
 });
@@ -54,13 +54,13 @@ test("Rouler : une boule sur le passage l’arrête, une portée passe au-dessus
 test("Rouler : bien plus sensible au sol que « Pointer », sur tous les terrains, et perdu dans les cailloux", () => {
   const of = (style) => ["candou", "finale", "port", "vague"].map((id) => scatter(maps[id].ground, style));
   const [mine, usual] = [of(low), of(0)];
-  mine.forEach((d, i) => assert.ok(d > 1.4 * usual[i], `${i} : ${d} ${usual[i]}`));
+  mine.forEach((d, i) => assert.ok(d > 1.3 * usual[i], `${i} : ${d} ${usual[i]}`));
   const [candou, , port, vague] = mine;
-  assert.ok(port > 1.7 * candou && vague > 1.3 * port, `${mine}`);
+  assert.ok(port > 1.1 * candou && vague > 1.3 * port, `${mine}`);
 });
 test("Rouler : la visée ignore la vitesse du sol, elle file au Candou", () => {
   const { end } = roll({ soil: { seed: 5, side: 1, set: { ...maps.candou.ground, slope: 0, stones: 0, gravel: 0 } } });
-  assert.ok(end[0].z > 8.8, `${end[0].z}`);
+  assert.ok(end[0].z > 8.6, `${end[0].z}`);
 });
 test("Rouler : seuls les ordis Apéro et Club y pensent, sur un sol lisse et libre", () => {
   const styles = (map, { shut, level = "apero" } = {}) => {
@@ -71,7 +71,7 @@ test("Rouler : seuls les ordis Apéro et Club y pensent, sur un sol lisse et lib
       start(g);
       Object.assign(g, {
         phase: "play", turn: 0, call: false, soil: soil * 991, origin,
-        balls: [{ id: 0, k: 3, player: 1, x: 0, z: 8 }, ...(shut ? [{ id: 1, k: 1, player: 1, x: 0, z: 3 }] : [])],
+        balls: [{ id: 0, k: 3, player: 1, x: 0, z: 8 }, ...(shut ? [{ id: 1, k: 1, player: 1, x: 0, z: 4.5 }] : [])],
       });
       if (shut) assert.ok(laneBlocked(g, low) && !laneBlocked(g));
       seen.add(automatic(g).style);

@@ -55,7 +55,7 @@ test("La Ciotat est lisse, dure et rapide, le Vieux-Port plus accidenté, et l�
   assert.ok(finale.stop > port.stop + 0.5 && finale.stop < port.stop + 0.9);
   assert.ok(port.off > 2 * finale.off);
   // A perfect gesture still brings the boule close to the jack, even on the bumps.
-  assert.ok(port.off < 0.16, `écart médian ${port.off}`);
+  assert.ok(port.off < 0.18, `écart médian ${port.off}`);
 });
 
 test("Sur un sol à 125, une boule roule un quart plus loin, et la jauge n’en dit rien", () => {

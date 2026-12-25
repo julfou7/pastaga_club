@@ -66,6 +66,7 @@ import {
   shotWindow,
   pointWindow,
   pointing,
+  shootingStyles,
   unease,
   tuning,
   clamp,
@@ -1082,7 +1083,7 @@ export default function Board({
       }
       if (charging) return;
       if (["1", "2", "3", "4", "5"].includes(e.key) && stage === "play")
-        setType(Number(e.key) - 1);
+        setType([...pointing, ...shootingStyles][Number(e.key) - 1]);
       const step = e.shiftKey ? 0.005 : zoom ? 0.01 : 0.035;
       if (e.key.startsWith("Arrow")) {
         e.preventDefault();
@@ -1534,7 +1535,7 @@ export default function Board({
             <div className={"console" + (tir ? " single" : "")}>
               {!tir && <div className="styles">
                 {gathered && choice}
-                {(shooting ? [2, 3] : pointing).map((i) => [types[i], i]).map(([s, i]) => (
+                {(shooting ? shootingStyles : pointing).map((i) => [types[i], i]).map(([s, i]) => (
                   <button
                     disabled={charging}
                     type="button"
