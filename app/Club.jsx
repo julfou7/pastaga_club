@@ -81,7 +81,7 @@ import { freshSession, isInstalled } from "../lib/install.mjs";
 import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
-import { FriendInvites, Friends, InviteCard, useFriends } from "./Friends";
+import { FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
 import { Gear, Profile, ProfileRow } from "./Profile";
 import Board from "./Board";
 import { Roulette } from "./Roulette";
@@ -89,6 +89,7 @@ import { useReactions } from "./Reactions";
 import { OpenGameCard, OpenGameList, useOpenGames } from "./OpenGames";
 import { Balance, BotTag, Presence } from "./Presence";
 import { FriendCard, PlayerCard } from "./PlayerCard";
+import { FaceOff } from "./Rivals";
 import HowTo from "./HowTo";
 import { Boule, Collection, Gain, PlayerChip, useCollection } from "./Collection";
 import { startTir, total } from "../lib/tir.mjs";
@@ -537,7 +538,10 @@ async function request(payload) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     cache: "no-store",
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      ...payload,
+      ...(["create", "join", "kit"].includes(payload.action) && { friend: friendSecret() }),
+    }),
   });
   let body;
   try {
@@ -1473,6 +1477,7 @@ export default function Club() {
                 open={() => open("friends")}
               />
             )}
+            {!local && g.size === 1 && <FaceOff g={g} me={me} rivals={room.rivals} />}
             <div className={local ? "match-roster" : undefined}>
               {!local && g.size > 1 && <TeamsChoice draw={!!g.draw} host={host} busy={busy} send={send} />}
               <Teams
@@ -1783,6 +1788,7 @@ export default function Club() {
               local={local}
               away={room.away?.[seenAt]}
               own={seenAt === seat ? collection.stats : null}
+              rival={room.rivals?.[seenAt]}
             />
           )}
         </Panel>

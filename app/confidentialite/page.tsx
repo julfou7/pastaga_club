@@ -24,8 +24,9 @@ export default function Privacy() {
         </p>
         <h2>Ce que le jeu garde en ligne</h2>
         <ul>
-          <li>Avec un pseudo : le pseudo, tes amis, tes invitations, ta dernière visite et ton
-            dernier défi du jour.</li>
+          <li>Avec un pseudo : le pseudo, tes amis, tes invitations, ta dernière visite, ton
+            dernier défi du jour et le résultat de tes parties en ligne finies : avec qui, contre qui,
+            qui a gagné et quand.</li>
           <li>Avec un compte Google : son numéro, ton record de tir de précision, ton
             expérience, d’où vient ton niveau, et tes statistiques de jeu.</li>
           <li>
@@ -44,6 +45,8 @@ export default function Privacy() {
         <p>Tes amis voient ton pseudo, si tu reçois les notifications et ton résultat au défi du
           jour. Si tu as connecté ton compte Google, ils voient aussi ton niveau et tes statistiques.
           Rien n’est vendu.</p>
+        <p>Un joueur que tu as rencontré en ligne voit combien de parties vous avez gagnées et perdues,
+          l’un contre l’autre et ensemble. Les autres ne voient pas ce bilan.</p>
         <h2>Ce qui reste sur ton appareil</h2>
         <p>
           Ton prénom, tes réglages, tes records, ton expérience, tes statistiques, tes boules, ton rond, le défi du jour, ce que le commentateur retient de tes dernières parties et le code secret de ton pseudo
@@ -58,7 +61,7 @@ export default function Privacy() {
         <h2>Effacer tes données</h2>
         <p>
           Dans le jeu, ouvre <b>Mon profil</b>, puis touche <b>Supprimer mon compte</b> ou{" "}
-          <b>Supprimer mon pseudo</b>. Pseudo, amis, invitations, record, expérience, statistiques, défi et numéro de compte sont
+          <b>Supprimer mon pseudo</b>. Pseudo, amis, invitations, record, expérience, statistiques, défi, résultats en ligne et numéro de compte sont
           effacés tout de suite. Un pseudo inutilisé depuis un an peut aussi être effacé quand un
           autre joueur le demande.
         </p>

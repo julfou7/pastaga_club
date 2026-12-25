@@ -48,3 +48,13 @@ export const settings = sqliteTable('settings', {
   name: text('name').primaryKey(),
   value: text('value').notNull(),
 });
+// One row per player with a nickname in each finished online game, from which the record between two
+// players comes (lib/rivals.mjs). side: 0 or 1. duel: 1 for one against one, 0 for teams.
+export const results = sqliteTable('results', {
+  game: text('game').notNull(),
+  player: integer('player').notNull(),
+  side: integer('side').notNull(),
+  won: integer('won').notNull(),
+  duel: integer('duel').notNull(),
+  at: integer('at').notNull(),
+}, t => [primaryKey({ columns: [t.game, t.player] }), index('results_player').on(t.player)]);

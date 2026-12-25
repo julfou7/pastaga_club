@@ -19,6 +19,8 @@ async function browser(id = "ben") {
   const p256dh = encode(new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey)));
   return { endpoint: "https://fcm.googleapis.com/fcm/send/" + id, keys: { p256dh, auth: encode(new Uint8Array(16)) } };
 }
+// Two friends who have not finished an online game yet.
+const never = { duel: [0, 0], against: [0, 0], together: [0, 0] };
 // Ana and Ben have a nickname. The push services are replaced by a list.
 async function club(t) {
   t.mock.timers.enable({ apis: ["Date"], now: 1_800_000_000_000 });
@@ -81,8 +83,8 @@ test("Une amitié demande l’accord des deux", async (t) => {
   assert.deepEqual([asked.requests, asked.friends], [["Ana"], []]);
   // Accepting one's own request does nothing.
   assert.deepEqual((await call(ana, "accept", { name: "Ben" })).friends, []);
-  assert.deepEqual((await call(ben, "accept", { name: "Ana" })).friends, [{ name: "Ana", bell: false, done: false, points: null }]);
-  assert.deepEqual((await call(ana, "list")).friends, [{ name: "Ben", bell: false, done: false, points: null }]);
+  assert.deepEqual((await call(ben, "accept", { name: "Ana" })).friends, [{ name: "Ana", bell: false, done: false, points: null, rival: never }]);
+  assert.deepEqual((await call(ana, "list")).friends, [{ name: "Ben", bell: false, done: false, points: null, rival: never }]);
   await call(ben, "remove", { name: "Ana" });
   assert.deepEqual((await call(ana, "list")).friends, []);
 });
@@ -95,7 +97,7 @@ test("Un refus tient, sans être annoncé, et celui qui a refusé peut changer d
   await call(ana, "remove", { name: "Ben" });
   await call(ana, "add", { name: "Ben" });
   assert.deepEqual((await call(ben, "list")).requests, []);
-  assert.deepEqual((await call(ben, "add", { name: "Ana" })).friends, [{ name: "Ana", bell: false, done: false, points: null }]);
+  assert.deepEqual((await call(ben, "add", { name: "Ana" })).friends, [{ name: "Ana", bell: false, done: false, points: null, rival: never }]);
 });
 
 test("Se demander l’un l’autre suffit pour être amis", async (t) => {
@@ -244,7 +246,7 @@ test("Les amis voient qui a fait le défi du jour, et les points seulement aprè
   assert.equal((await call(ana, "list")).defi, 2, "le premier résultat reste");
   for (const bad of [{ n: n - 1, points: 1 }, { n: n + 1, points: 1 }, { n, points: mostOf(n) + 1 }, { n, points: -1 }, { n, points: "2" }, {}])
     assert.equal((await call(ben, "defi", bad)).defi, null, JSON.stringify(bad));
-  assert.deepEqual((await call(ben, "defi", { n, points: 0 })).friends[0], { name: "Ana", bell: false, done: true, points: 2 });
+  assert.deepEqual((await call(ben, "defi", { n, points: 0 })).friends[0], { name: "Ana", bell: false, done: true, points: 2, rival: never });
   assert.deepEqual(await seen(ana), [["Ben", true, 0]]);
   assert.deepEqual(await seen(eve), [], "seulement entre amis");
   t.mock.timers.tick(24 * 3600000);

@@ -8,6 +8,7 @@ import { Boule } from "./Collection";
 import { Stats, Tiles } from "./Profile";
 import { Presence } from "./Presence";
 import { Ring } from "./Rings";
+import { Rivalry } from "./Rivals";
 
 function Rank({ level }) {
   return (
@@ -46,7 +47,7 @@ function Now({ g, i }) {
 }
 // Someone else, or oneself, seen by touching their name. `own`: figures kept on this device, for its
 // player. Those of the others came with them into the room.
-export function PlayerCard({ g, i, local, away, own }) {
+export function PlayerCard({ g, i, local, away, own, rival }) {
   const p = g.players[i],
     set = seriesFor(g, i, p.kit),
     playing = g.phase !== "lobby";
@@ -99,6 +100,7 @@ export function PlayerCard({ g, i, local, away, own }) {
       </div>
       {gear}
       {playing && <Now g={g} i={i} />}
+      {!local && !own && <Rivalry rival={rival} name={p.name} />}
       {stats ? (
         <Stats stats={stats} title={own ? "Mes stats" : "Ses stats"} none="Aucune partie finie pour l’instant." />
       ) : (
@@ -111,14 +113,18 @@ export function PlayerCard({ g, i, local, away, own }) {
 export function FriendCard({ friend }) {
   if (!friend.stats)
     return (
-      <p className="note">
-        {friend.name} joue sans compte Google : son niveau et ses stats restent sur son appareil. Tu les vois
-        quand vous êtes dans le même salon.
-      </p>
+      <div className="profile playercard">
+        <Rivalry rival={friend.rival} name={friend.name} />
+        <p className="note">
+          {friend.name} joue sans compte Google : son niveau et ses stats restent sur son appareil. Tu les vois
+          quand vous êtes dans le même salon.
+        </p>
+      </div>
     );
   return (
     <div className="profile playercard">
       <Rank level={levelAt(friend.xp)} />
+      <Rivalry rival={friend.rival} name={friend.name} />
       <Stats stats={friend.stats} title="Ses stats" none="Aucune partie finie pour l’instant." />
     </div>
   );
