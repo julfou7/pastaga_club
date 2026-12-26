@@ -78,9 +78,18 @@
 .kidpick span > svg {
   width: clamp(40px, min(17vw, 10dvh), 112px);
 }
-.kidpick:not([aria-pressed="true"]) :is(span, i) {
+.kidpick[aria-pressed="false"] :is(span, i) {
   filter: saturate(0.75);
   opacity: 0.75;
+}
+/* Solo has nothing to choose here: the same picture as in Multi, without the look of a button. */
+.kidpick.still {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+.kidrivals > :is(.kidpick, .still) {
+  min-height: calc(clamp(52px, 11dvh, 142px) + 1.6em);
 }
 .kidpick.place {
   align-content: start;
@@ -333,7 +342,7 @@
   text-align: center;
 }
 .kidrivals:not(.kidhere) .kidpick span > svg:not(.kidfar) {
-  width: clamp(30px, min(11vw, 9dvh), 88px);
+  width: clamp(36px, min(15vw, 8.5dvh), 88px);
 }
 .kidhere .kidcheck {
   position: static;

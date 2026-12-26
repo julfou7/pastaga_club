@@ -99,11 +99,11 @@ export function KidMenu({ go, call }) {
     <div className="menu kidmenu">
       <button className="btn gold" aria-label="Solo, contre l’ordi" onClick={() => go("solo")}>
         <KidFaces who={["kid", "bot"]} />
-        Solo
+        <b>Solo</b>
       </button>
       <button className={"btn blue " + (call ? "call" : "")} aria-label="Multi, avec un parent" onClick={() => go("multi")}>
         <KidFaces who={["kid", "adult"]} />
-        Multi
+        <b>Multi</b>
       </button>
     </div>
   );

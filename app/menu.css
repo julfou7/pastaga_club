@@ -150,6 +150,11 @@
   gap: 0.6em;
   font-size: clamp(1.6rem, min(8vw, 4.4vh), 2.7rem);
 }
+/* The same width for both words, so that the faces line up. */
+.kidmenu b {
+  width: 2.7em;
+  font-weight: 400;
+}
 .menu.kidmenu .btn.call {
   animation: kidgo 1.1s ease-in-out infinite;
 }

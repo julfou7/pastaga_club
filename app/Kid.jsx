@@ -300,7 +300,14 @@ export function KidHome({ mode, back, rival, setRival, seat, setSeat, near, join
       <img className="kidlogo" src="/logo.webp" alt="Pastaga Club" />
       <div className="kidcard">
         <h1>{mode === "solo" ? "Solo" : "Multi"}</h1>
-        {mode === "solo" ? <KidFaces who={["kid", "bot"]} /> : (
+        {mode === "solo" ? (
+          <div className="kidrivals">
+            <div className="kidpick still">
+              <span>{faces.kid}{faces.bot}</span>
+              <b>Contre l’ordi</b>
+            </div>
+          </div>
+        ) : (
         <div className="kidrivals" role="group" aria-label="Sur combien d’écrans ?">
           {rivals.map(([id, name, picture]) => (
             <button key={id} type="button" className={"kidpick" + (id === "far" && near && rival !== id ? " call" : "")} aria-pressed={rival === id} onClick={() => setRival(id)}>
