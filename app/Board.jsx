@@ -1672,7 +1672,7 @@ export default function Board({
     <div
       ref={root}
       className={"board" + (finale ? " finale" : "") + (sky[g.map] ?? "") + (compact ? " compact" : "") + (compact && !duel ? " squad" : "")}
-      style={{ "--listed": listed, "--foot": foot + "px" }}
+      style={{ "--listed": listed, "--others": seated ? g.players.filter(Boolean).length - 1 : 0, "--foot": foot + "px" }}
     >
       <div ref={back} className="vista"></div>
       <canvas className="scene" ref={cvs} />

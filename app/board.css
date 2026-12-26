@@ -1464,6 +1464,17 @@
 .board:has(.resultveil) .bursts {
   left: 2.4%;
 }
+/* On a computer, on the left edge like the chat, above the list of players. With a long list in a low
+   window, it covers its first names for a moment rather than the logo. */
+@media (min-width: 706px) and (min-height: 551px) {
+  .bursts {
+    left: max(2.4%, env(safe-area-inset-left));
+    top: auto;
+    bottom: min(60% + var(--others) * 39px, 100% - 236px);
+    grid-auto-flow: column;
+    align-items: end;
+  }
+}
 .burst {
   display: grid;
   justify-items: center;
@@ -1593,9 +1604,6 @@
     margin-top: 4px;
     font-size: 1.06rem;
   }
-  .bursts {
-    left: max(21%, var(--chatedge) + var(--chatwide) + 14px);
-  }
   .board:has(.talk) .tip {
     z-index: 12;
   }
@@ -1641,10 +1649,10 @@
     width: 52px;
   }
 }
-/* Wide enough for all the ready-made messages on two rows, and the reactions on a single one. */
+/* Wide enough for all the ready-made messages in sight, on two or three rows, and the reactions on a single one. */
 @media (min-width: 1400px) and (min-height: 700px) {
   .talk {
-    --rest: 208px;
+    --rest: 242px;
   }
   .talk .reactions {
     grid-template-columns: repeat(9, minmax(0, 1fr));
