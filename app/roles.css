@@ -67,3 +67,8 @@
 .tip.rolecall button::after {
   content: none;
 }
+/* The player of this device: `--me` made dark enough for the yellow of the chosen role. */
+.rolepick .match-options .you {
+  color: #0b5a35;
+  font-weight: 800;
+}
