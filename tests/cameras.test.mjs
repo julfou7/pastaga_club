@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { PerspectiveCamera, Vector3 } from "three";
 import assert from "node:assert/strict";
@@ -26,6 +27,7 @@ import {
   shotView,
   slowExtra,
   startAt,
+  drawFrom,
   throwTime,
   timing,
   traceView,
@@ -481,4 +483,42 @@ test("Le cochonnet arrêté, le plan garde les lignes de 6 et 10 m avec lui", ()
       const cam = planView(planBox(jack, [], null, b, false, false, true), screen[2], screen[0], screen[1]);
       for (const z of [6, Math.min(10.25, b.far)]) assert.ok(inArea(cam, { x: jack.x, z }, screen), JSON.stringify([screen, jack, z]));
     }
+});
+
+test("Au tir, un drapeau planté derrière le joueur ne bouche pas la loupe", () => {
+  // Vieux-Port, one mène out of two: the ring near the right edge, the jack on the left (#510).
+  const jack = { x: -2, z: 8.6 },
+    origin = { x: 1.6, z: 0.8 },
+    from = playView(jack, true),
+    view = zoomView(from, jack),
+    lens = new PerspectiveCamera(view.fov, 1.45, 0.05, 60);
+  lens.position.set(view.x, view.y, -view.z);
+  lens.rotation.set(-view.pitch, -view.yaw, 0, "YXZ");
+  lens.updateMatrixWorld();
+  lens.updateProjectionMatrix();
+  // The flag stands on the way from the eye to the jack, 2.6 m behind the end of the court.
+  const z = -2.6 - origin.z,
+    share = (z - view.z) / (jack.z - view.z),
+    flag = { x: view.x + (jack.x - view.x) * share, y: view.y + (0.06 - view.y) * share, z },
+    drawn = (p) => {
+      const on = new Vector3(p.x, p.y, -p.z).applyMatrix4(lens.matrixWorldInverse).applyMatrix4(lens.projectionMatrix);
+      return Math.abs(on.x) < 1 && Math.abs(on.y) < 1 && Math.abs(on.z) <= 1;
+    },
+    passes = [];
+  assert.ok(share > 0 && drawn(flag), "Le drapeau est devant la loupe");
+  drawFrom(
+    { render: (_, cam) => passes.push({ floor: cam.layers.mask === 2, flag: drawn(flag), jack: drawn({ ...jack, y: 0.06 }) }), clearDepth: () => passes.push("depth") },
+    null,
+    lens,
+    origin.z + 1.45,
+  );
+  // The floor alone first, then everything from the end of the court.
+  assert.deepEqual(passes, [{ floor: true, flag: true, jack: true }, "depth", { floor: false, flag: false, jack: true }]);
+});
+
+test("La vue de jeu et la loupe se dessinent toutes les deux par `drawFrom`", () => {
+  const code = readFileSync(new URL("../lib/court.js", import.meta.url), "utf8");
+  assert.doesNotMatch(code, /engine\.render\(scene,/);
+  assert.match(code, /drawFrom\(engine, scene, cam, back\)/);
+  assert.match(code, /drawFrom\(engine, scene, lensCam, back\)/);
 });
