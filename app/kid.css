@@ -82,13 +82,16 @@
   filter: saturate(0.75);
   opacity: 0.75;
 }
-/* Solo has nothing to choose here: the same picture as in Multi, without the look of a button. */
+/* Solo has nothing to choose here: only the child, without the look of a button. */
 .kidpick.still {
   border-color: transparent;
   background: none;
   box-shadow: none;
 }
-.kidrivals > :is(.kidpick, .still) {
+.kidrivals:not(.kidhere) .kidpick.still span > svg:not(.kidfar) {
+  width: clamp(52px, 11dvh, 120px);
+}
+.kidrivals > .kidpick {
   min-height: calc(clamp(52px, 11dvh, 142px) + 1.6em);
 }
 .kidpick.place {

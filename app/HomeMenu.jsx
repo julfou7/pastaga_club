@@ -93,15 +93,15 @@ export function HomeMenu({ at, go, waiting, news, local, defi, cent, create, joi
     </div>
   );
 }
-// The same two choices in the child mode, with who plays drawn on them. `call`: another device waits for this one.
+// The same two choices in the child mode, with who plays drawn on them, and Solo larger: a child plays it without help. `call`: another device waits for this one.
 export function KidMenu({ go, call }) {
   return (
     <div className="menu kidmenu">
       <button className="btn gold" aria-label="Solo, contre l’ordi" onClick={() => go("solo")}>
-        <KidFaces who={["kid", "bot"]} />
+        <KidFaces who={["kid"]} />
         <b>Solo</b>
       </button>
-      <button className={"btn blue " + (call ? "call" : "")} aria-label="Multi, avec un parent" onClick={() => go("multi")}>
+      <button className={"btn blue less " + (call ? "call" : "")} aria-label="Multi, avec un parent" onClick={() => go("multi")}>
         <KidFaces who={["kid", "adult"]} />
         <b>Multi</b>
       </button>

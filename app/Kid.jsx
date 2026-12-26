@@ -303,8 +303,7 @@ export function KidHome({ mode, back, rival, setRival, seat, setSeat, near, join
         {mode === "solo" ? (
           <div className="kidrivals">
             <div className="kidpick still">
-              <span>{faces.kid}{faces.bot}</span>
-              <b>Contre l’ordi</b>
+              <span>{faces.kid}</span>
             </div>
           </div>
         ) : (
