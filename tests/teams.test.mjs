@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   adjudicate, automatic, boulesOf, canGather, crewText, drawTeams, formatName, hasRole, lineup, lobby,
-  goalOf, goals, perform, remaining, start, throwBall, usualGoal,
+  goalKey, goalOf, goals, perform, remaining, start, throwBall, usualGoal,
 } from "../lib/game.mjs";
 import { anyMap, drawMap, mapName, maps, nightOf, placeOf, places, reel } from "../lib/maps.mjs";
 import { serve } from "../lib/service.mjs";
@@ -259,9 +259,12 @@ test("La roulette s'arrête sur le terrain tiré, sans montrer deux fois de suit
     strip.slice(1).forEach((id, i) => assert.notEqual(placeOf(id), placeOf(strip[i])));
   }
 });
-test("Le menu propose 7 points, mais une partie d'avant ce choix continue en 13", () => {
-  assert.ok(goals.includes(usualGoal));
-  assert.equal(usualGoal, 7);
+test("Le menu propose 13 points en équipe et 7 en tête-à-tête, et une partie d'avant ce choix continue en 13", () => {
+  assert.deepEqual([1, 2, 3].map(usualGoal), [7, 13, 13]);
+  assert.ok([1, 2, 3].every((size) => goals.includes(usualGoal(size))));
+  // The two team formats share the goal picked by hand, one against one has its own.
+  assert.equal(goalKey(2), goalKey(3));
+  assert.notEqual(goalKey(1), goalKey(2));
   assert.equal(goalOf(undefined), 13);
 });
 
