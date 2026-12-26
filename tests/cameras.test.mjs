@@ -40,6 +40,8 @@ import {
   sideView,
   strays,
   chaseView,
+  gameView,
+  holds,
 } from "../lib/cameras.mjs";
 
 // Where a point falls on the screen, from -1 to 1 on both axes, or null behind the camera.
@@ -291,6 +293,48 @@ test("Une boule qui finit loin du cochonnet ou de la cible reste à l’image, d
           }
         }
   assert.ok(gone > 60, gone);
+});
+
+test("Après un tir qui touche, le but et la boule qui a le point sont à l’image à la fin, où que parte la boule tirée", () => {
+  const origin = { x: 0, z: 1 },
+    soil = { seed: 7, side: 1 };
+  let hits = 0,
+    away = 0,
+    pushed = 0;
+  for (const style of [2, 3])
+    for (const z of [6.5, 8, 10])
+      for (const beside of [-0.5, 0.05, 0.9])
+        for (const error of [-0.1, 0, 0.1])
+          for (const line of [-0.3, -0.15, -0.05, 0, 0.05, 0.15, 0.3]) {
+            const jack = { id: 1, k: 3, player: 0, x: 0.1, z },
+              foe = { id: 2, k: 1, player: 1, x: jack.x + beside, z: z - 0.25 },
+              mine = { id: 3, k: 1, player: 0, x: -0.6, z: z + 0.6 },
+              aim = { x: foe.x, z: foe.z, style, error, line },
+              { frames, sounds } = simulate({ before: [jack, foe, mine], actor: 0, k: 1, aim, origin, id: 9, soil }, true),
+              end = frames.at(-1),
+              spot = end.find((p) => p.k === 3 && !p.out);
+            if (!sounds.some((s) => s.type === "hit") || !spot) continue;
+            hits++;
+            const far = (p) => Math.hypot(p.x - spot.x, p.z - spot.z),
+              boules = end.filter((p) => p.k !== 3 && !p.out),
+              first = boules.toSorted((a, b) => far(a) - far(b))[0],
+              thrown = end.find((p) => p.id === 9);
+            if (thrown && far(thrown) > 2) away++;
+            if (Math.hypot(spot.x - jack.x, spot.z - jack.z) > 1) pushed++;
+            for (const aspect of [0.46, 0.75, 1.78, 2.1]) {
+              const view = gameView(spot, boules, aspect);
+              // Under the score, above the message.
+              for (const p of [spot, first]) {
+                const at = seen(view, p, aspect);
+                assert.ok(inside(at, 0.9) && Math.abs(at.y) < 0.7, JSON.stringify([style, z, beside, error, line, aspect, at]));
+                assert.ok(holds(view, p, aspect));
+              }
+            }
+          }
+  assert.ok(hits > 60 && away > 20 && pushed > 0, JSON.stringify({ hits, away, pushed }));
+  // Not a boule beside the picture, nor one behind the camera.
+  const view = gameView({ x: 0, z: 8 }, [{ player: 0, x: 0.3, z: 8 }], 0.46);
+  assert.ok(!holds(view, { x: 3, z: 8 }, 0.46) && !holds(view, { x: 0, z: 1 }, 0.46));
 });
 
 test("Le ralenti du carreau ne perd ni ne répète aucune image", () => {
