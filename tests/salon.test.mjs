@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { serve } from "../lib/service.mjs";
 import { Salon } from "../lib/salon.mjs";
-import { cleanPing, helping, pingPause } from "../lib/pings.mjs";
+import { cleanPing, hasGame, helping, nearby, pingPause } from "../lib/pings.mjs";
+import { worthAsking } from "../lib/game.mjs";
 import { database } from "./helpers.mjs";
 
 globalThis.WebSocketRequestResponsePair ??= class {};
@@ -398,4 +399,16 @@ test("Un joueur dont le terrain n’arrive jamais ne bloque pas les autres", asy
   assert.equal(a.state.version, version);
   await wait(63);
   assert.ok(a.state.version > version);
+});
+
+test("La vue du dessus s'ouvre d'office seulement s'il y a une boule à juger près du but", () => {
+  const but = { k: 3, x: 0.2, z: 7 },
+    boule = (away, out = false) => ({ k: 0, x: 0.2, z: 7 - away, out });
+  assert.equal(hasGame({ balls: [] }), false);
+  assert.equal(hasGame({ balls: [but] }), false);
+  assert.equal(hasGame({ balls: [but, boule(3)] }), false);
+  assert.equal(hasGame({ balls: [but, boule(1, true)] }), false);
+  assert.equal(hasGame({ balls: [but, boule(3), boule(1)] }), true);
+  // Whenever the team votes, there is a boule to look at.
+  assert.ok(worthAsking < nearby);
 });
