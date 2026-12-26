@@ -1,18 +1,10 @@
 /* Teammates choose together whether to point or to shoot (app/Vote.jsx). */
-.vote {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-}
-.watch:has(.vote) {
+.watch:has(.wishes) {
   flex-direction: column;
 }
-.vote > span {
-  font: 400 1.05rem/1.15 var(--display);
-  text-wrap: balance;
-}
-.vote > div {
+.vote {
   display: flex;
+  justify-content: center;
   gap: 8px;
 }
 .board .vote .btn {
@@ -25,28 +17,60 @@
 .board .vote .btn[aria-pressed="true"] {
   background: var(--sun);
 }
-/* Over the commands of the player in the ring. */
-.votesay {
-  margin: 0;
-  padding: 7px 14px;
+/* What each one said, then where that leads. */
+.wishes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 8px;
+  font: 400 1rem/1.15 var(--display);
+  text-align: center;
+}
+.wish {
+  padding: 5px 11px;
+  border: 2px solid currentColor;
   border-radius: 14px;
   background: var(--hud);
   color: var(--w);
-  font: 400 1rem/1.15 var(--display);
-  text-align: center;
+  overflow-wrap: anywhere;
+  animation: wished 0.25s ease-out;
+}
+.wish.shoot {
+  color: var(--sun);
+}
+.wish.forced {
+  border-color: var(--sun);
+  background: var(--sun);
+  color: var(--ink);
+}
+@keyframes wished {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wish {
+    animation: none;
+  }
+}
+/* Over the commands of the player in the ring, straight on the ground. */
+.controls .wishend {
+  padding: 7px 13px;
+  border-radius: 14px;
+  background: var(--hud);
+  color: var(--w);
 }
 /* Asked for, while the others answer. */
 .board .call .wanted {
   box-shadow: inset 0 0 0 3px var(--sun);
 }
-/* A phone lying down has little height: the line and the two buttons side by side. */
+/* A phone lying down has little height: the choices and the two buttons side by side. */
 @media (max-height: 550px) and (min-aspect-ratio: 1/1) {
-  .watch:has(.vote) {
+  .watch:has(.wishes) {
+    flex-flow: row wrap;
+    justify-content: center;
     padding-block: 9px;
-  }
-  .vote {
-    grid-auto-flow: column;
-    align-items: center;
-    gap: 14px;
   }
 }

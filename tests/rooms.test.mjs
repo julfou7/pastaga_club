@@ -162,6 +162,7 @@ test("En ligne, deux coéquipiers d’accord pour tirer passent la main au tireu
   s = await poll(ben);
   s = await call(ben, { action: "call", shoot: false, code, version: s.version });
   assert.equal(s.game.turn, 0);
+  assert.ok(!s.game.forced, "ils étaient d’accord");
   assert.ok(s.timeLeft <= 11000);
 });
 
@@ -265,4 +266,7 @@ test("L’autre équipe ne reçoit pas les réponses des coéquipiers", () => {
     seenBy = (token) => view(room, { version: 1, code: "ABCDEF", token, now: 0, known: null }).game;
   assert.ok(seenBy("a").votes);
   assert.ok(!("votes" in seenBy("b")));
+  // Who shoots against a teammate's advice is no secret: the turn changed in front of everyone.
+  room.game.forced = { seq: 1, by: 2 };
+  assert.ok(seenBy("b").forced);
 });

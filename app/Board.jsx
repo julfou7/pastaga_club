@@ -35,7 +35,7 @@ import {
   Share2,
 } from "lucide-react";
 import { RoleAnswer, RolePick } from "./Roles";
-import { Vote, voteText } from "./Vote";
+import { Choices, Vote } from "./Vote";
 import {
   teams,
   isDuel,
@@ -59,6 +59,7 @@ import {
   caller,
   mayCall,
   mayVote,
+  forcerOf,
   isVoted,
   votersOf,
   votesOf,
@@ -733,7 +734,11 @@ export default function Board({
   const polled = active && !local && mayVote(g, me, room.away),
     // Where the vote stands is told until someone changes the call alone.
     voted = active && !local && isVoted(g, room.away) && votersOf(g, room.away).includes(me),
-    ballots = votesOf(g);
+    ballots = votesOf(g),
+    // What each one answered stays in sight until the boule leaves, whatever they decided. The server only sends it to
+    // the team. Everyone sees who shoots against a teammate's advice.
+    forcer = active && !local && !kid ? forcerOf(g) : -1,
+    chosen = active && !local && !kid && me >= 0 && me % 2 === turn % 2 && (voted || Object.keys(ballots).length > 0);
   const stepIn =
     active &&
     !local &&
@@ -874,7 +879,7 @@ export default function Board({
       [talks, active, stage, charging, pings, g.id, g.seq],
     );
   // A teammate has just answered.
-  const answers = voted ? Object.entries(ballots).filter(([i]) => Number(i) !== me).join() : "";
+  const answers = chosen ? Object.entries(ballots).filter(([i]) => Number(i) !== me).join() : "";
   useEffect(() => {
     if (answers) fx("talk");
   }, [answers]);
@@ -1005,6 +1010,14 @@ export default function Board({
     }, idleAfter);
     return () => clearTimeout(t);
   }, [comments, seen, anim, charging, stage, g.last?.id]);
+  // He follows the vote of a team, and who shoots all the same. Never over a gauge.
+  const poll = chosen || forcer >= 0 ? JSON.stringify([g.seq, g.call, ballots, forcer]) : "";
+  useEffect(() => {
+    if (!poll || !seen) return;
+    const ids = commentator().vote(g, room.away);
+    if (!ids || !comments || charging || document.hidden) return;
+    speak([{ ids, at: 0.2, patience: 2, mood: forcer >= 0 ? "normal" : "calm" }], true);
+  }, [poll, seen]);
   // A shot lands within a second: what he may say then is loaded while the player aims.
   useEffect(() => {
     if (comments && active && loaded && stage === "play") prepare(commentator().ready(g));
@@ -1869,7 +1882,7 @@ export default function Board({
         </aside>
       )}
       {asker < 0 && fresh && !charging && !zoom && <News key={newsKey} g={g} {...fresh} mine={fresh.i === (local ? 0 : me)} low={stage === "jack"} />}
-      {asker < 0 && !fresh && helped && active && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
+      {asker < 0 && !fresh && helped && active && !(small && (chosen || forcer >= 0)) && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
         <aside className={"tip" + (stage === "jack" ? " low" : "")} aria-live="polite">
           <Lightbulb size={20} />
           <div>
@@ -1895,6 +1908,7 @@ export default function Board({
                 : guiding ? "vise. Touche le terrain pour lui montrer où" : "prépare son coup"}
             {guiding ? "" : "…"}
           </span>}
+          {(chosen || forcer >= 0) && <Choices g={g} me={me} away={room.away} team={chosen} />}
           {voted && <Vote g={g} me={me} away={room.away} busy={busy} cast={cast} />}
           {stepIn && (
             <button
@@ -1981,7 +1995,7 @@ export default function Board({
               </span>
             )}
           </div>}
-          {voted && !charging && <p className="votesay" role="status">{voteText(g, me, room.away)}</p>}
+          {chosen && !charging && <Choices g={g} me={me} away={room.away} team />}
           {!gathered && choice}
           {launching ? (
             // Only a reminder: the gesture starts anywhere, even here.

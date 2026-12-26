@@ -112,7 +112,19 @@ async function evening(seed, wait) {
       const person = !g.players[g.turn].bot;
       // Un joueur regarde, vise, puis dose. L'appareil qui dose fait taire ce qui n'a pas commencé.
       if (person) {
-        if (g.phase === "play" && G.foe(g) && random() < 0.4) g.call = true;
+        const voters = !local && G.isAsked(g) ? G.votersOf(g) : [],
+          // Un appareil n'entend que le vote de son équipe, et tous les tirs forcés.
+          hear = () => (g.turn % 2 === people[0] % 2 || G.forcerOf(g) >= 0) && say.vote(g),
+          answer = async (i, shoot) => {
+            wait(1 + 3 * random());
+            G.perform(g, { action: "call", shoot }, i);
+            const ids = hear();
+            if (ids) await speak([{ ids, at: 0.2, patience: 2 }], true);
+          };
+        for (const i of voters) if (G.mayVote(g, i)) await answer(i, random() < 0.5);
+        const shooter = G.caller(g, true);
+        if (voters.includes(shooter) && !g.call && random() < 0.3) await answer(shooter, true);
+        if (!voters.length && g.phase === "play" && G.foe(g) && random() < 0.4) g.call = true;
         wait(4 + 8 * random());
         if (!local && g.turn !== people[0]) wait(3);
         else {
