@@ -103,10 +103,10 @@ import { faults, headTo, placing, runAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt, slide } from "../lib/gauge.mjs";
 import { gripOf, holdsFor, wheelTimes } from "../lib/closer.mjs";
 import { follow } from "../lib/drag.mjs";
-import { mapOf, maps } from "../lib/maps.mjs";
+import { entranceOf, mapOf, maps } from "../lib/maps.mjs";
 import { cancelPendingLine, fx, hushPublic, onLine, prepare, quiet, scene, setPlace, shout as shoutOut, speak } from "../lib/sound.mjs";
 import { createPublic } from "../lib/public.mjs";
-import { decisive, stakes } from "../lib/stakes.mjs";
+import { cheerOf, decisive, headline, stakes } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
 import { createTally, modeOf } from "../lib/audit.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
@@ -122,6 +122,8 @@ import { LiveStats } from "./LiveStats";
 import { Fanny } from "./Fanny";
 import { Winner } from "./Winner";
 import { Intro } from "./Intro";
+import { News } from "./News";
+import { newsFor, newsIn } from "../lib/news.mjs";
 import { Recap } from "./Recap";
 import { fannyOf } from "../lib/fanny.mjs";
 import { useMedia } from "../hooks/use-media";
@@ -1099,6 +1101,16 @@ export default function Board({
     if (was.kit !== now.kit) isLive(g) && pop(`Tu es maintenant ${kits[now.kit].role.toLowerCase()}.`);
     else if (was.asked != null && now.asked == null) pop("Ton équipier préfère garder son rôle.");
   }, [g, changes]);
+  // The first time someone plays with what a level unlocked, everyone sees it for a moment.
+  const news = seen && !kid && !stopped ? newsIn(g) : null,
+    newsKey = news && [g.id, news.i, news.kind].join(),
+    [newsSeen, setNewsSeen] = useState([]),
+    fresh = newsKey && !newsSeen.includes(newsKey) && news;
+  useEffect(() => {
+    if (!fresh) return;
+    const t = setTimeout(() => setNewsSeen((keys) => [...keys, newsKey]), newsFor);
+    return () => clearTimeout(t);
+  }, [newsKey, !fresh]);
   // One beginner tip per turn, each once per game. Computers play too fast to leave time to read.
   useEffect(() => {
     if (!helped || !seen || !active || player.bot || tip?.seq === g.seq) return;
@@ -1119,8 +1131,18 @@ export default function Board({
     return () => setPlace("port");
   }, [g.map]);
   useEffect(() => {
-    scene(charging || anim || tense ? "throw" : between ? "pause" : "play");
-  }, [charging, anim, between, tense]);
+    const now = charging || anim || tense ? "throw" : between ? "pause" : "play";
+    // The music of a hall waits for its entrance, or for the air of the point.
+    if (now === "pause" && seen && !tir && !laid) scene(now, headline(g) ? "tense" : "dance", entranceOf(g) / 1000 || 2.6);
+    else scene(now);
+  }, [charging, anim, between, tense, seen, headline(g)]);
+  // The air of a shot that takes the point back starts with its lights.
+  const saluted = useRef(g.last?.id);
+  useEffect(() => {
+    if (!seen || anim || !g.last || saluted.current === g.last.id) return;
+    saluted.current = g.last.id;
+    if (cheerOf(g)) fx("triumph");
+  }, [anim, g, seen]);
   useEffect(() => {
     if (seen && tense && canPlay && !matchMedia("(prefers-reduced-motion: reduce)").matches) fx("pulse");
   }, [seen, tense, canPlay, g.seq]);
@@ -1879,7 +1901,8 @@ export default function Board({
           <RoleAnswer g={g} seat={roleSeat} asker={asker} busy={busy} pick={pickRole} />
         </aside>
       )}
-      {asker < 0 && helped && active && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
+      {asker < 0 && fresh && !charging && !zoom && <News key={newsKey} g={g} {...fresh} mine={fresh.i === (local ? 0 : me)} low={stage === "jack"} />}
+      {asker < 0 && !fresh && helped && active && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
         <aside className={"tip" + (stage === "jack" ? " low" : "")} aria-live="polite">
           <Lightbulb size={20} />
           <div>

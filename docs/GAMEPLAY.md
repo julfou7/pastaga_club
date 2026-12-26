@@ -421,6 +421,7 @@ Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tenn
   - **Du score à la victoire** : le calcul joue toutes les suites possibles jusqu'au but à atteindre, avec la part des mènes à 1, 2, 3 points et plus, mesurée sur 589 parties en 13 entre ordis de même niveau. Le chiffre reste entre 1 et 99 % tant que la partie n'est pas finie. Savoir qui ouvre la mène ne change presque rien en simulation, donc le calcul n'en tient pas compte.
   - **Vérifié en simulation**, sur 2 473 parties en 7 ou en 13, de 1 à 3 par équipe, entre joueurs simulés de tous niveaux et ordis, avec les réglages du 26 décembre et ceux du rééquilibrage en cours (#412). Quand le jeu annonce 65, 75, 85 et 96 %, l'équipe gagne 65, 76, 85 et 96 fois sur 100. L'ancien calcul, sur le score et les mènes seuls, annonçait 66, 75, 85 et 96 % pour 60, 69, 80 et 93. Le favori gagne 78 fois sur 100, contre 71. D'une mène à l'autre, le chiffre bouge de 8 points au milieu des cas, contre 15. À confirmer avec de vrais joueurs.
 - **En tête-à-tête, c'est le pseudo du joueur qui s'affiche**, au lieu du nom de l'équipe (Julian, 25 décembre 2026).
+- **La musique et des airs courts suivent ces lumières** : l'entrée, la fin de mène, un tir qui reprend le point et la victoire ([détail](MISE-EN-SCENE.md#musique-et-airs-du-pastaga-masters)). Tout se tait dès qu'un joueur dose ou lance.
 - Ni sol vidéo, ni annonces, ni lumières de fin de mène au tir de précision, au défi du jour et aux 100 défis.
 - Si l'appareil demande de réduire les animations, il n'y a ni entrée dans le noir ni jeu de lumières. Le sol vidéo reste. Les panneaux gardent les marques et les moments forts, sans mouvement ni autre message. Sans WebGL, rien de tout cela ne s'affiche.
 - Sur téléphone droit, la loupe et les astuces cachent une partie du sol vidéo.
@@ -794,6 +795,8 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
   - au point, dès 4 boules, sa distance moyenne au bouchon si elle tombe à 2 cm ou 12 % près d'une des moyennes enregistrées (10 à 60 cm), et sa progression à partir de 6 boules, une fois par partie ;
   - le meilleur tireur ou le meilleur pointeur de la partie, ordis compris.
   - Les chiffres viennent de `deeds`, comme [les stats du profil](#mon-profil). Une boule jouée par l'ordi à la place d'un joueur ne compte pas, et rien n'est annoncé pour les ordis.
+- **Boules et rond neufs.** Au premier lancer avec une [série gagnée par un niveau](#niveaux-et-collection-de-boules), une phrase sur cette série ou sur le niveau passé, une fois la boule arrêtée. Elle passe avant les statistiques, les indices et le récit. Un rond neuf a la sienne quand le cochonnet s'arrête, à la place du mot d'accueil.
+- **Boules de plage.** Un joueur de niveau 1 se fait vanner sur ses boules de plage (Julian, 26 décembre 2026) : fête foraine, boules qui brillent parce qu'elles n'ont rien touché, « Boules » écrit sur la sacoche, chaussettes de foot. Une fois par joueur et par partie au plus, une chance sur deux à chaque lancer où Dédé n'a pas de statistique ni d'indice à dire. « Jamais touché personne » attend une première boule qui n'a rien touché, « jamais tiré » un joueur qui n'a pas encore tiré. Jamais à un enfant, à un ordi, ni dans une fin serrée.
 - **Raspaille.** Chaque raspaille se fait chambrer, touchée ou ratée, celle d'un joueur comme celle d'un ordi, même dans une fin serrée (Julian, 24 décembre 2026). Seule la fin de la partie passe avant. Le résultat de la mène suit la moquerie. Trois phrases quand la boule touche, trois quand elle rate, complétées par six moqueries des tirs dans le vide. Elles tournent : la moins récente sort d'abord, jamais la même deux fois de suite.
 - **Mauvais choix.** Quand un joueur se trompe franchement, Dédé le lui dit une fois la boule arrêtée, jamais avant (Julian, 24 décembre 2026). Il juge la situation que le joueur a trouvée, pas le résultat : si ça passe quand même, il parle de chance. Dans le doute, il se tait (`lib/choice.mjs`). L'autre équipe doit tenir le point, et un seul de ces trois cas compte :
   - **Pointer au lieu de tirer** : la boule adverse est à moins de 10 cm du bouchon et à moins de 9 m du rond, celle du joueur, à moins de 35 cm, prendrait le point si elle partait, et l'adversaire n'a pas plus de boules à jouer. Jamais pour un pointeur, ni quand c'est au tireur de l'équipe de tirer.
@@ -1209,21 +1212,20 @@ Les bruits du jeu et l'aspect des boules suivent de vrais modèles. Ils ne chang
 
 **Bruits**
 
-Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fabriqués. Boutons, points marqués et ambiance compris.
+Les bruits de boules partent de vrais enregistrements (`public/sons`), pas de sons fabriqués, comme les boutons et les points marqués. Sont générés : la planche, une partie des [fonds](MISE-EN-SCENE.md#fonds-des-terrains), et sur gravier les chocs et les chutes de haut.
 
 | Bruit | Quand | Prises |
 | --- | --- | --- |
-| Choc (`choc`) | Boule contre boule, boules en main | Cinq chocs de Paris, avec le poids d'une chute de Royan |
+| Choc (`choc`) | Boule contre boule hors gravier, boules en main | Cinq chocs de Paris, avec le poids d'une chute de Royan |
+| Choc sur gravier (`gravier-choc`) | Boule contre boule au Vieux-Port et au terrain vague : le coup, puis les petits cailloux qui crissent | Quatre prises générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)), dont une de Julian |
 | Carreau (`carreau`) | La boule prend la place de l'autre | Deux chocs de Paris et un de Royan au même instant, une chute de Royan jouée plus grave, une pierre de BigSoundBank dans le grave |
-| Portée (`…-portee`) | Une boule tombe de haut, ou un tir tombe à terre | Chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle |
+| Portée (`stabilise-portee`, `gravier-chute`) | Une boule tombe de haut, ou un tir tombe à terre | Sur stabilisé : chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle. Sur gravier : quatre prises générées avec ElevenLabs |
 | Pointage (`…-pointage`) | Une boule se pose bas, rebondit ou retombe après un choc | Chutes légères de Paris, puis la boule qui frotte le sol |
 | But, boutons, point marqué, [message ou réaction](#chat-et-réactions) d'un autre joueur (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
-| Fond du parc du Candou (`cigales`), en attendant ses propres sons | Les mêmes cigales, deux fois plus basses : 0,16, 0,12 pendant un lancer, 0,24 entre deux mènes | Cigales aux Docks de Marseille |
-| Fond de La Ciotat (`cigales`) | Les mêmes cigales, un peu plus basses que la prise d'origine : 0,26, 0,18 pendant un lancer, 0,36 entre deux mènes | Cigales aux Docks de Marseille |
-| Fond du terrain vague (`cigales`), en attendant ses propres sons | Les mêmes cigales, encore plus basses : 0,11, 0,08 pendant un lancer, 0,17 entre deux mènes | Cigales aux Docks de Marseille |
-| Fond du Vieux-Port, de jour (`cigales`) | Sous l'ambiance de grande finale ([détail](MISE-EN-SCENE.md#son)), en boucle de 36 s, à 0,22 du volume de la prise, 0,15 pendant un lancer, 0,26 entre deux mènes. La nuit, l'air du soir les remplace. Il s'efface quand une boule touche ou que le commentateur parle | Cigales aux Docks de Marseille |
+| Planche (`planche`, `planche-salle`) | Une boule sortie, ou le but, tape la planche autour du terrain à plus de 0,5 m/s. Plus fort et plus clair avec la vitesse. En salle, le coup résonne | Générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)) |
+| Fond de chaque terrain | Sous la partie, en boucle ([détail](MISE-EN-SCENE.md#fonds-des-terrains)) | Un public au loin et des cigales enregistrés, le reste généré avec ElevenLabs |
 
-**Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port et au terrain vague, stabilisé au parc du Candou et à La Ciotat. Le gravier vient de pas sur des graviers, le stabilisé de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
+**Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port et au terrain vague, stabilisé au parc du Candou et à La Ciotat. Le gravier du pointage vient de pas sur des graviers, le stabilisé de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
 
 **Sources**
 
@@ -1239,7 +1241,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 - Tous les sons passent par le même écho léger de plein air, plus marqué dans les grandes finales, et par un limiteur. C'est ce qui les place au même endroit.
 - Un choc lent est moins fort et plus sourd qu'un choc rapide.
 - **Un choc est sec et plein, il ne tinte pas** : 9/10 de son énergie passe dans les 15 premières millisecondes. Une version avec un tintement ajouté sonnait « casserole » (Julian, 23 décembre 2026). La vraie boule résonne vers 18 kHz, presque hors de portée de l'oreille.
-- N'ajoute pas de gravier fabriqué, il sonnait faux. Le frottement de la boule qui roule reste très discret.
+- **Sur gravier, garde les prises générées entières** : coupées ou superposées, elles sonnaient « pistolet » (Julian, 26 décembre 2026). Il les trouve bien meilleures que les anciennes, mais encore perfectibles (#302). Un gravier calculé sonnait faux aussi. Le frottement de la boule qui roule reste très discret.
 - **Image du carreau, sur toutes les maps** : ralenti bref, éclair, anneau au sol et étincelles en moins d'une demi-seconde, légère secousse de la caméra, ambiance qui se tait et vibration du téléphone s'il le permet. Pas de secousse ni d'étincelles si les animations sont réduites.
 - La foule et ses réactions sont décrites dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#son).
 - Une boule lancée tourne vers l'arrière jusqu'au sol, puis roule. Cet effet est seulement visuel.
@@ -1423,7 +1425,14 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 - **« Mes boules »** s'ouvre depuis [« Mon profil »](#mon-profil). On y voit son niveau et toutes les séries, à faire tourner du doigt, même celles qui restent à débloquer. Sans choix du joueur, le jeu prend la plus belle série débloquée. « Mon profil » permet aussi de changer d'un geste entre les séries débloquées.
 - Les trois séries OBTUS les plus rares sont **gravées au pseudo** du joueur.
 - **Le numéro du niveau accompagne toujours son nom** à côté d'un joueur, « Niv. 1 · Fanny », dans le salon et dans l'ordre de jeu : le nom seul ressemble à un pseudo (Julian, 25 décembre 2026).
-- **En ligne**, les autres voient les boules et le niveau de chacun, et le rond de celui qui lance le cochonnet. Un rond ou des boules au-dessus du niveau annoncé sont ignorés. Ils sont fixés au départ de la partie, revanche comprise. L'ordi qui remplace un joueur garde ses boules.
+- **En ligne**, les autres voient les boules et le niveau de chacun, et le rond de celui qui lance le cochonnet. Un rond ou des boules au-dessus du niveau annoncé sont ignorés. Ils sont fixés au départ de chaque partie : à la revanche, chacun joue avec ce qu'il a à ce moment-là, donc avec les boules qu'il vient de gagner. L'ordi qui remplace un joueur garde ses boules.
+- **Des boules ou un rond gagnés avec un niveau se font remarquer** la première fois qu'on joue avec, par tout le monde (Julian, 26 décembre 2026). Code : `lib/news.mjs`, `app/News.jsx`.
+  - À la [présentation](#présentation-des-joueurs), une étiquette jaune « Nouvelles boules » ou « Nouveau rond » sous le nom, et des rayons derrière la boule.
+  - En partie, une carte jaune à la place des [astuces](#astuces-pour-débutants) : le rond à la première mène où il sert, les boules juste avant leur premier lancer. Elle reste 5 s au plus, et disparaît dès qu'une jauge part ou que la boule est lancée. Le terrain n'attend pas.
+  - [Dédé](#commentateur) le dit aussi, une fois.
+  - **Une seule fois par série et par rond.** Remettre d'anciennes boules n'annonce rien. Une nouveauté pas encore portée attend : celui qui garde ses vieilles boules est fêté le jour où il change.
+  - L'appareil retient ce qui est neuf, pour les niveaux passés dessus. Un niveau passé sur un autre appareil, ou avant cette règle, ne s'annonce pas.
+  - Rien au tir de précision, au défi du jour, aux 100 défis, ni en mode enfant : la nouveauté attend une vraie partie.
 - Les ordis ont le coffre de tonton (Apéro), les Match Hic (Club) ou les Match++ (National).
 - L'**anneau au sol** est à la couleur de l'équipe pour toutes les séries : c'est lui qui dit à qui est la boule. Les boules de plage, colorées elles-mêmes, ne l'ont que lorsqu'elles marqueraient ou, vues du dessus, pour celle qui a le point.
 - L'expérience reste sur l'appareil, et suit le joueur s'il a connecté son compte Google. Entre deux appareils, la plus haute gagne. Le choix des boules reste sur l'appareil. Rien n'est vérifié par le serveur : c'est accepté entre amis, pas pour un classement.
@@ -1691,7 +1700,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Décor du parc du Candou | `lib/candou.js`, scripts Blender dans `art/candou` |
 | Décor du terrain vague, dessin des zones | `lib/vague.js`, scripts Blender dans `art/vague` |
 | Aspect des boules | `metals`, `plastics` et `skin` dans `lib/boules.js`, logos dans `lib/obtus.mjs` |
-| Niveaux, expérience, séries de boules | `lib/collection.mjs`, écrans dans `app/Collection.jsx` |
+| Niveaux, expérience, séries de boules | `lib/collection.mjs`, écrans dans `app/Collection.jsx`. Première fois avec des boules ou un rond gagnés : `lib/news.mjs` |
 | Stats du joueur : calcul et lecture | `lib/stats.mjs`, écran dans `app/Profile.jsx` |
 | Profil d'un autre joueur, étiquette des ordis | `app/PlayerCard.jsx`, `BotTag` dans `app/Presence.jsx`, stats envoyées au salon dans `dressOf` (`lib/service.mjs`) |
 | Bilan entre deux joueurs | `lib/rivals.mjs`, appelé par `lib/service.mjs`, écran dans `app/Rivals.jsx` |
@@ -1914,3 +1923,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | En équipe en ligne, quand un coéquipier prépare sa boule, on voit le jeu du dessus tout de suite et jusqu'à son lancer, avec l'endroit où tombe une boule pointée. Un seul appui pose un repère, au lieu de deux (#452). |
 | 2026-12-26 | En équipe en ligne, vote « Tirer » ou « Pointer » avant chaque boule : on tire si la majorité le veut, on pointe à égalité ou sans réponse. Pas de question quand c'est évident. Le tireur peut toujours prendre la main ensuite (#453). |
 | 2026-12-26 | Dédé raconte le match : cris, ce que le coup change, situation, paris, fils de la partie, tir au bouchon, présentation des terrains et histoires dans les temps morts (#458). |
+| 2026-12-26 | Chaque terrain a son propre bruit de fond. Au Pastaga Masters, de la musique entre deux mènes et des airs courts calés sur les lumières. Une boule sortie tape la planche (#461). |
+| 2026-12-26 | Au Vieux-Port et au terrain vague, nouveaux bruits de boule contre boule et de chute, avec le gravier qui crisse (#302). |
+| 2026-12-26 | Les boules et le rond gagnés avec un niveau se font remarquer la première fois : présentation, carte en partie, Dédé. À la revanche, on joue avec ce qu'on vient de gagner. Dédé vanne les boules de plage des joueurs de niveau 1 (#462). |

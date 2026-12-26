@@ -223,11 +223,11 @@ Le commentateur et les boules passent avant tout (Julian, 24 décembre 2026). Le
 
 | Moment | Son |
 | --- | --- |
-| Tout le temps | Un fond très léger : un public au loin, sans voix qui se détache, et l'air du soir. Deux prises de 47 et 61 s qui tournent ensemble et ne se retrouvent pas avant 47 minutes. Au Vieux-Port, de jour, des cigales de 36 s remplacent l'air du soir. À 0,22 du volume des prises |
-| Entre deux mènes, jusqu'au lancer du but, et à la fin de la partie | L'ambiance complète : huit passages de partie de pétanque de 17 ou 18 s, à 0,42, fondus l'un dans l'autre et tous entendus avant qu'un seul revienne. Le fond léger monte à 0,26 |
-| Une boule vient de s'arrêter | Les mêmes passages, à 0,2, s'effacent après 5 s |
-| Un joueur dose ou lance | Seul le fond léger reste, à 0,15 : le règlement demande le silence pendant un lancer |
-| Une [boule décisive](GAMEPLAY.md#la-boule-décisive) va se jouer | Déjà le niveau d'un lancer, 0,15, sans attendre le geste, et sans les passages d'ambiance après la boule d'avant |
+| Tout le temps | Un fond très léger, propre à chaque terrain ([détail](#fonds-des-terrains)). Au Vieux-Port, il s'ajoute au public au loin |
+| Entre deux mènes, jusqu'au lancer du but, et à la fin de la partie | Au Vieux-Port, l'ambiance complète : huit passages de partie de pétanque de 17 ou 18 s, à 0,42, fondus l'un dans l'autre et tous entendus avant qu'un seul revienne. Le fond léger monte à 0,26. Au Pastaga Masters, [la musique](#musique-et-airs-du-pastaga-masters) |
+| Une boule vient de s'arrêter, au Vieux-Port | Les mêmes passages, à 0,2, s'effacent après 5 s |
+| Un joueur dose ou lance | Seul le fond léger reste, au plus bas : le règlement demande le silence pendant un lancer. Au Masters, musique et airs s'arrêtent en moins d'une seconde |
+| Une [boule décisive](GAMEPLAY.md#la-boule-décisive) va se jouer | Déjà le niveau d'un lancer, sans attendre le geste, et sans les passages d'ambiance après la boule d'avant |
 | Une boule touche le sol ou une autre boule | Le fond descend à 30 % pendant 0,6 s |
 | Le commentateur parle | Le fond et le public descendent à 35 % |
 | Boule qui prend le point | Rien tant que l'enjeu est sous 0,2, puis des applaudissements de plus en plus forts |
@@ -248,13 +248,54 @@ La foule vient du Sud, parce que Julian veut une ambiance marseillaise (23 déce
 | Son | Prises |
 | --- | --- |
 | Fond léger (`public-loin`) | Plusieurs moments superposés, filtrés pour sonner loin : [pétanque à Leucate](https://archive.org/details/aporee_72925_85142), et à Marseille, par JF Cavro, [volley au Club des Catalans](https://archive.org/details/aporee_73195_85476) et [marché de producteurs](https://archive.org/details/aporee_72998_85221) |
-| Fond léger (`soir`) | [Cigales du soir à La Panouse](https://archive.org/details/aporee_73001_85226), à Marseille, par JF Cavro |
 | Passage (`fond-1` à `fond-4`) | Une partie de pétanque en France avec les joueurs qui discutent, par Félix Blume, fournie par Julian le 23 décembre 2026. Elle vient de [ZapSplat](https://www.zapsplat.com/license-agreement), compte gratuit : le crédit en bas des règles du jeu est obligatoire, et le fichier ne doit pas être redistribué seul |
 | Passage (`fond-5`, `fond-6`) | [La partie de boules, fin de journée](https://archive.org/details/aporee_62550_71976), au Puech dans les Cévennes, par JF Cavro |
 | Passage (`fond-7`, `fond-8`) | [Partie de pétanque à Leucate](https://archive.org/details/aporee_72925_85142) |
 | Applaudissements (`clap-1` à `clap-3`), bravos (`bravo-1`, `bravo-2`) | [Fin de spectacle à Sauve](https://archive.org/details/aporee_69882_81370), dans le Gard |
 
-Elles ont été coupées, mises à niveau et débarrassées des graves. Toute nouvelle prise doit venir du Sud, avec une licence vérifiée, et Julian l'écoute avant sa mise en ligne.
+Elles ont été coupées, mises à niveau et débarrassées des graves. Toute nouvelle prise de foule doit venir du Sud, avec une licence vérifiée, et Julian l'écoute avant sa mise en ligne.
+
+### Fonds des terrains
+
+Chaque terrain a son propre bruit de fond (Julian, 26 décembre 2026). Volumes : quand un joueur réfléchit, pendant un lancer, entre deux mènes (`places`, dans `lib/sound.mjs`).
+
+| Terrain | Fond | Réflexion | Lancer | Entre deux mènes |
+| --- | --- | --- | --- | --- |
+| Vieux-Port, le jour | Public au loin, quai en fin d'après-midi (`quai-1`) | 0,22 | 0,15 | 0,26 |
+| Vieux-Port, la nuit | Public au loin, eau contre le quai (`port-nuit-1`) | 0,22 | 0,15 | 0,26 |
+| Parc du Candou | Vent dans les platanes, oiseaux (`parc-1`, `parc-2`) | 0,17 | 0,12 | 0,26 |
+| Terrain vague | Tondeuse et chien au loin (`vague-1`, `vague-2`) | 0,15 | 0,1 | 0,22 |
+| La Ciotat | Vraies cigales (`cigales`), village (`village-1`) | 0,22 | 0,16 | 0,32 |
+| Pastaga Masters | Murmure d'une salle assise (`salle-1`, `salle-2`) | 0,2 | 0,12 | 0,16, sous la musique |
+
+Deux boucles de longueurs différentes tournent ensemble (23 et 26 s, 26 et 36 s ou 26 et 47 s) : elles mettent plusieurs minutes à se retrouver au même point. Les graves sous 140 Hz sont coupés.
+
+### Musique et airs du Pastaga Masters
+
+- **Entre deux mènes**, de l'électro qui fait danser : dix morceaux de 30 s, tous entendus avant qu'un seul revienne. La musique commence 2,6 s après la fin de la mène, ou 4,8 s après le début de la partie, une fois l'entrée finie. Elle joue pendant qu'on place le rond et qu'on vise, et s'arrête dès qu'on dose le but.
+- **Avant une [mène de match](GAMEPLAY.md#le-spectacle-du-pastaga-masters)**, un des deux morceaux de suspense la remplace.
+- **Jamais de musique pendant une mène**, ni au tir de précision, au défi du jour et aux 100 défis.
+- **Des airs courts suivent les lumières**, un sur quatre au hasard :
+
+| Lumière | Air | Moment |
+| --- | --- | --- |
+| Entrée dans le noir | `entree` | Son grand coup tombe quand la salle s'allume, à 3,36 s. Passer l'entrée le coupe |
+| Fin de mène | `point` | Avec les faisceaux à la couleur de l'équipe |
+| Tir qui reprend le point, victoire | `triomphe` | Avec les faisceaux. S'arrête dès qu'on joue |
+
+- **Des bruitages discrets s'ajoutent**, tirés au hasard parmi deux ou trois (Julian, 26 décembre 2026) :
+
+| Lumière | Bruitage | Volume |
+| --- | --- | --- |
+| Les projecteurs s'allument, à la fin de l'entrée | `projecteurs` | 0,4 |
+| Les faisceaux balaient la salle : fin de mène, victoire, tir qui reprend le point | `faisceaux` | 0,3 |
+| Le [sol vidéo](GAMEPLAY.md#le-spectacle-du-pastaga-masters) s'éclaire pendant une mène, sauf si les faisceaux tournent déjà | `sol-lumiere` | 0,2, car il revient souvent |
+
+- Musique, airs et bruitages passent par le canal du public : ils descendent à 35 % quand Dédé parle, et **Couper le public et l'ambiance** les coupe aussi.
+
+### Sons générés
+
+Les fonds sauf `public-loin` et `cigales`, la musique, les airs, les bruitages, les planches, les chocs et les chutes sur gravier ont été générés avec ElevenLabs le 26 décembre 2026, depuis l'abonnement Starter de Julian (Sound Effects v3, Music v2.5). [Conditions de la musique](https://elevenlabs.io/music-terms).
 
 ## À faire
 
