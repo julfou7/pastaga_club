@@ -362,6 +362,7 @@ Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tenn
   - tout s'éteint dès qu'on vise. Un ordi attend 2,9 s avant de jouer, hors ligne comme en ligne. Un joueur peut jouer tout de suite ;
   - rien si le tir touche sans reprendre le point, si la mène est finie, ni en mode enfant.
 - **Sol vidéo** : un message sur le gravier, au milieu de la largeur du terrain, de 0,9 à 5,5 m devant le rond. Il s'affiche une fois les boules arrêtées, 5 s au plus pendant la mène. Il s'éteint dès qu'on vise.
+- **Personne ne voit le sol vidéo à l'envers** (Julian, 26 décembre 2026) : il est écrit pour être lu depuis le rond. Il disparaît dans les vues qui regardent vers le joueur ou en travers du terrain, à plus de 60° du sens du lancer (`readable`, `lib/cameras.mjs`), quand un autre joue comme en fin de mène. Dans les autres vues, tout le monde le voit à l'endroit, sauf dans la vue du dessus, où il n'est jamais affiché.
 
 | Quand | Ce que dit le sol |
 | --- | --- |
@@ -1786,3 +1787,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Un enfant peut rejoindre une partie en ligne normale : lui seul a l'aide et les gros boutons, sans chat ni commentateur. La partie ne compte alors dans les stats de personne (#403). |
 | 2026-12-26 | Accueil : plus rien sous Solo et Multi. L'aide est une icône dans un coin, et le mode enfant un interrupteur, qu'un parent maintient 2 s pour l'éteindre. Allumé, Solo oppose l'enfant à l'ordi et Multi à un parent, sur un ou deux écrans (#402). |
 | 2026-12-26 | Sur ordinateur aussi, le « +n » de la mène en cours est à côté du score. Il quitte le bandeau « a le point », qui garde la distance (#408). |
+| 2026-12-26 | Pastaga Masters : le sol vidéo ne se voit plus à l'envers ni couché. Il disparaît dans les vues qui ne regardent pas dans le sens du lancer (#410). |
