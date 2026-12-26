@@ -33,10 +33,10 @@
   height: 1.1em;
 }
 /* Who plays, at the left of the header: the profile and the switch of the child mode. */
-.who {
+.homewho {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 7px;
   min-width: 0;
 }
 .kidswitch {
@@ -120,10 +120,8 @@
   .home .logo {
     top: max(11.5%, 98px);
   }
-  .who {
+  .homewho {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
   }
 }
 /* Child mode: the same two buttons, taller, with faces. */
