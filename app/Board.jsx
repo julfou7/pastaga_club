@@ -1687,6 +1687,17 @@ export default function Board({
         {zoom || near ? <ZoomOut /> : <ZoomIn />}
         <span aria-hidden>{near ? "Retour" : "Loupe"}</span>
       </button>
+    ),
+    measureTool = (
+      <button
+        className="round"
+        aria-label="Mesurer les boules"
+        disabled={!active || !!charging || !rank.length}
+        onClick={() => setPanel("measure")}
+      >
+        <Ruler />
+        <span aria-hidden>Mètre</span>
+      </button>
     );
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
@@ -1765,8 +1776,9 @@ export default function Board({
           </button>
           {compact && (
             <>
-              {statsTool}
+              {measureTool}
               {zoomTool}
+              {statsTool}
             </>
           )}
           <button
@@ -1865,17 +1877,7 @@ export default function Board({
         <div className="side" role="group" aria-label="Outils">
           {!tir && !laid && statsTool}
           {zoomTool}
-          {!!rank.length && (
-            <button
-              className="round"
-              aria-label="Mesurer les boules"
-              disabled={!!charging}
-              onClick={() => setPanel("measure")}
-            >
-              <Ruler />
-              <span aria-hidden>Mètre</span>
-            </button>
-          )}
+          {!!rank.length && measureTool}
         </div>
       )}
       {(active || anim) && !compact && !kid && p.team >= 0 && (
@@ -1953,7 +1955,7 @@ export default function Board({
               {g.players[flying.actor].name}
             </span>
           ) : notice || (flying.k === 3
-            ? "Envoie le bouchon !"
+            ? (local ? !g.players[flying.actor].bot : flying.actor === me) ? "Envoie le bouchon !" : `${g.players[flying.actor].name} envoie le bouchon !`
             : isShot(flying.aim.style)
               ? flying.aim.style === 3 ? "À la raspaille !" : "Au fer !"
               : flying.aim.style === 1

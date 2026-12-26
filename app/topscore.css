@@ -241,13 +241,24 @@
   .squad .topscore {
     right: 56px;
   }
+  /* Two by two: as tall as the score of a tête-à-tête, which gets the width that is left. */
+  .board.compact:not(.squad) .toolset {
+    display: grid;
+    grid-template-columns: auto auto;
+  }
+  .board.compact:not(.squad) .toolset .round {
+    height: 41px;
+  }
+  .board.compact:not(.squad) .topscore {
+    right: 102px;
+  }
 }
 @media (max-width: 385px) {
   .board.compact:not(.squad) .toolset .round {
     width: 41px;
   }
   .board.compact:not(.squad) .topscore {
-    right: 133px;
+    right: 94px;
   }
   .topscore .mark {
     grid-template-columns: 30px 30px;
@@ -279,7 +290,7 @@
     top: calc(var(--under) + 100px);
   }
   .board.compact .talkbar .talk {
-    right: calc(max(2.4%, env(safe-area-inset-right)) + 152px);
+    right: calc(max(2.4%, env(safe-area-inset-right)) + 197px);
   }
   .board.compact .talkbar.open .talk {
     right: max(2.4%, env(safe-area-inset-right));
