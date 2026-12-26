@@ -1247,6 +1247,7 @@ Les bruits du jeu et l'aspect des boules suivent de vrais modèles. Ils ne chang
 
 - Le satiné, les traits de polissage croisés, la gravure penchée et les stries suivent les photos d'Obut. Chaque boule a quatre faces marquées. Celles du **Pointeur** sont striées : un cercle creusé entoure chaque face, sauf sur les boules de plage, striées pour tous les rôles.
 - **La marque est OBTUS**, jamais le vrai nom ni le vrai logo (`lib/obtus.mjs`). Le logo reprend les hautes lettres du logo actuel ; l'ancien ovale est réservé aux vieilles boules du papé.
+- **Le cochonnet est une bille de hêtre peinte et mate** (`jackSkin`, `lib/boules.js`), sans aucun reflet du soleil : veines du bois sous la peinture, quelques éclats où le bois apparaît, poussière dans deux fines rainures. **Une bague peinte en fait le tour**, avec le logo OBTUS imprimé trois fois. Rouge à bague crème et logo bordeaux partout, jaune à bague noire et logo jaune au Vieux-Port, de jour et de nuit (`jack`, `lib/maps.mjs`). De loin, on voit la couleur et la bague. Le logo se lit de près, surtout sur le cochonnet en main, sur ordinateur. Sa taille et sa physique n'en dépendent pas.
 - Les vignettes de `public/boules` sont dessinées avec les mêmes textures. Après un changement d'aspect, relance `node scripts/vignettes.mjs`.
 
 **Bruits**
@@ -2001,6 +2002,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Le jeu compte les lancers et les parties des vrais joueurs, sans leur nom et jamais ceux des enfants, pour régler la difficulté. On peut refuser en bas de « Mon profil » (#497). |
 | 2026-12-26 | Au Pastaga Masters, une boule qui tombe de haut ou un tir qui touche le sol reprend son bruit d'avant : celui qui résonnait ne convenait pas (#302). |
 | 2026-12-26 | Au Vieux-Port, de jour et la nuit, le cochonnet est jaune. Il reste rouge ailleurs (#502). |
+| 2026-12-26 | Le cochonnet est une bille de bois peinte et mate : veines, petits éclats, bague autour et logo OBTUS lisible de près. Il ne brille plus. Rouge à bague crème, jaune à bague noire au Vieux-Port (#509). |
 | 2026-12-26 | Vue du dessus plus calme : cercle crème, caché quand la boule qui a le point est très près du but, pas de flèche sur le but dès qu'une boule a le point, anneaux plus fins, étiquette « Le point » bleu nuit avec une pastille d'équipe (#504). |
 | 2026-12-26 | Quand un coéquipier joue en ligne, la vue du dessus ne s'ouvre d'office que s'il y a une boule à moins de 2,25 m du cochonnet (#507). |
 | 2026-12-26 | Nouvel écran de fin de mène, le même partout : prénoms, points marqués et score côte à côte, boules visibles au-dessus. Il reste au moins 3 s. En ligne, la mène suivante attend toutes les personnes présentes, avec une coche pour chacune, 30 s au plus après la première. « Dernière boule », les mesures et « Quitter » n'y sont plus (#506). |
