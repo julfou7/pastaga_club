@@ -180,6 +180,8 @@ Le terrain ne se montre qu'une fois prêt. Tant qu'il charge, un écran présent
   - tout cela dure 20 s au plus après le lancement, roulette comprise, puis la partie continue sans les retardataires.
 - **Recharger la page en cours de partie ne rend pas de temps** : les autres attendent déjà.
 - L'[entrée dans le noir](#le-spectacle-du-pastaga-masters) du Pastaga Masters commence quand l'écran s'ouvre.
+- **Une musique joue derrière la présentation** (Julian, 26 décembre 2026), en boucle si le chargement dure, et s'efface en une seconde environ quand l'écran s'ouvre. Pour un enfant ou une épreuve, dont l'écran passe en une seconde, elle n'arrive qu'après 1,5 s d'attente. Elle est chargée dès le menu : si elle n'est pas encore là, le jeu ne l'attend pas. Elle suit le réglage du son et se coupe avec le public et l'ambiance.
+- **Les menus sont silencieux** (Julian, 26 décembre 2026) : le bruit de fond d'un terrain commence avec la partie et s'arrête quand on la quitte.
 
 ## Tours
 
@@ -1559,8 +1561,7 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
   - **Le tour** : une flèche jaune marque le côté qui joue, l'autre est assombri. En ligne, les secondes restantes sont à côté du nom, en rouge à la fin ([temps pour jouer](#temps-pour-jouer)).
   - **Le point** : du côté qui l'a, un « **+n** » en pointillés, juste à droite du score, à l'opposé des boules restantes, dit ce que la mène rapporterait si elle s'arrêtait là. Il n'est pas encore gagné. Le toucher ouvre [les mesures](#voir-qui-a-le-point). Pendant un lancer, il reste tel qu'avant, sans pouvoir être touché, jusqu'à l'[arrêt des boules](#points). Il ne dit pas la distance.
   - **En équipe**, une deuxième ligne montre le prénom de celui qui joue, et pour l'autre équipe ceux de ses joueurs. Toucher ce prénom affiche l'ordre de jeu, les rôles et le poids des boules. En ligne, toucher le nom de l'équipe montre qui est connecté. L'étiquette est « Toi ».
-  - **Le score à atteindre** reste visible toute la partie : « /13 » ou « /7 », en petit à droite du score. Le « +n » prend cette place du côté qui a le point, et l'autre côté garde le sien.
-  - Sous les deux lignes : « Premier à 13 » ou « Premier à 7 », et la mène, seulement jusqu'à ce que le cochonnet soit posé. Cette ligne laisse ensuite la place au décor.
+  - **Sous les deux lignes**, une ligne fine reste toute la partie : « Premier à 13 » ou « Premier à 7 », et la mène (Julian, 26 décembre 2026).
   - Le tir de précision, le défi du jour et les 100 défis gardent leur affichage.
 - **Sur ordinateur**, le même « **+n** » en pointillés est juste à côté du score de l'équipe qui a le point (Julian, 26 décembre 2026), avec les mêmes règles : inchangé jusqu'à l'arrêt des boules, et le toucher ouvre les mesures. Le bandeau du tour reste, et celui de gauche dit qui a le point et à quelle distance.
 
@@ -1945,5 +1946,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Le choix « tirer » ou « pointer » de chaque coéquipier s'affiche en direct avec son prénom, et un tir forcé se voit chez tout le monde. Dédé réagit au vote et au tir forcé, puis revient sur son résultat (#465). |
 | 2026-12-26 | 13 points par défaut en doublette et en triplette, 7 en tête-à-tête. L'appareil retient un score choisi pour chacun des deux (#471). |
 | 2026-12-26 | Dédé dit juste pour les boules sans sacoche : toutes dans une seule chaussette de foot, un nœud au fond (#467). |
+| 2026-12-26 | Les menus sont silencieux : on n'y entend plus le Vieux-Port. Une petite musique joue pendant que le terrain charge (#476). |
 | 2026-12-26 | Sur téléphone, le score à atteindre reste visible pendant la partie : « /13 » ou « /7 » à droite du score (#473). |
 | 2026-12-26 | Dédé dit les prénoms de 30 façons de plus, et « Oh, Ludo ! » ou « Aïe, Ludo… » une seule fois par partie (#470). Il connaît Jordan, Guilhem, Johan, Jérémy, Rémi, Damien et Yohann (#468). |
+| 2026-12-26 | Sur téléphone, « Premier à 13 » ou « Premier à 7 » et la mène restent sous le score toute la partie, à la place du « /13 » (#478). |

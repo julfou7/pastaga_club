@@ -231,23 +231,15 @@ function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy
             <Pips g={g} t={t} />
             <div className="mark">
               <strong>{score[t]}</strong>
-              {/* One side at most has the point: the other always tells how many points win the game. */}
-              {p?.team === t ? (
-                <Held g={g} t={t} p={p} busy={busy} measure={measure} />
-              ) : (
-                <small className="outof" aria-label={"sur " + goalOf(g.goal)}>/{goalOf(g.goal)}</small>
-              )}
+              <Held g={g} t={t} p={p} busy={busy} measure={measure} />
             </div>
           </div>
         );
       })}
-      {/* Then it leaves its place to the scenery. */}
-      {!jack(g) && (
-        <div className="goal">
-          <span>Premier à {goalOf(g.goal)}</span>
-          <span>Mène {g.round}</span>
-        </div>
-      )}
+      <div className="goal">
+        <span>Premier à {goalOf(g.goal)}</span>
+        <span>Mène {g.round}</span>
+      </div>
     </div>
   );
 }
@@ -1116,7 +1108,7 @@ export default function Board({
   }
   useEffect(() => {
     setPlace(mapOf(g.map));
-    return () => setPlace("port");
+    return () => setPlace(null);
   }, [g.map]);
   useEffect(() => {
     const now = charging || anim || tense ? "throw" : between ? "pause" : "play";
@@ -1679,7 +1671,7 @@ export default function Board({
   return (
     <div
       ref={root}
-      className={"board" + (finale ? " finale" : "") + (sky[g.map] ?? "") + (compact ? " compact" : "") + (compact && !duel ? " squad" : "") + (compact && !jack(g) ? " starts" : "")}
+      className={"board" + (finale ? " finale" : "") + (sky[g.map] ?? "") + (compact ? " compact" : "") + (compact && !duel ? " squad" : "")}
       style={{ "--listed": listed, "--foot": foot + "px" }}
     >
       <div ref={back} className="vista"></div>

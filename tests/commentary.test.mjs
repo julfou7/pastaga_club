@@ -222,9 +222,9 @@ test("Le prénom se dit de bien des façons, chacune une fois, et « Oh, Kévin 
     const players = people("Kévin", "Sam", "Zoé", "Lou"), pick = createCommentator(), named = [];
     let called = 0;
     for (let i = 0; i < 400; i++) {
-      // Un beau coup entre deux ratés : deux ratés de suite ont leurs propres phrases.
-      if (shot) pick({ ...play(0.2, { id: 2 + 2 * i, actor: 2 }), players });
-      const said = pick({ ...play(shot ? 2 : 0.2, { id: 3 + 2 * i, shot, call: shot ? "trou" : undefined }), players }) ?? [];
+      // Un tir touché entre deux ratés : deux ratés de suite ont leurs propres phrases.
+      if (shot) pick({ ...play(0.2, { id: 13 + 20 * i, shot, before: [target], balls: [] }), players });
+      const said = pick({ ...play(shot ? 2 : 0.2, { id: 23 + 20 * i, shot, call: shot ? "trou" : undefined }), players }) ?? [];
       if (said.some((id) => id.startsWith("appel-"))) called++;
       const at = said.indexOf(`prenom-kevin-${mood}`);
       if (at < 0) continue;
@@ -235,7 +235,7 @@ test("Le prénom se dit de bien des façons, chacune une fois, et « Oh, Kévin 
       named.push(id);
     }
     assert.ok(called <= 1);
-    assert.ok(named.length >= 8, String(named.length));
+    assert.ok(named.length >= 8, `${mood} ${named.length}`);
     assert.equal(new Set(named).size, named.length);
     if (shot) assert.ok(!named.includes("nom-mal-2") && !named.includes("oups-nom-3"));
   }

@@ -270,6 +270,10 @@ Chaque terrain a son propre bruit de fond (Julian, 26 décembre 2026). Volumes :
 
 Deux boucles de longueurs différentes tournent ensemble (23 et 26 s, 26 et 36 s ou 26 et 47 s) : elles mettent plusieurs minutes à se retrouver au même point. Les graves sous 140 Hz sont coupés.
 
+### Musique du chargement
+
+« Accordion Bounce » (`musique-accordion-bounce`), une house à l'accordéon déjà jouée au Pastaga Masters, à 0,34. `welcome`, dans `lib/sound.mjs`, la lance derrière la [présentation des joueurs](GAMEPLAY.md#présentation-des-joueurs).
+
 ### Musique et airs du Pastaga Masters
 
 - **Entre deux mènes**, de l'électro qui fait danser : dix morceaux de 30 s, tous entendus avant qu'un seul revienne. La musique commence 2,6 s après la fin de la mène, ou 4,8 s après le début de la partie, une fois l'entrée finie. Elle joue pendant qu'on place le rond et qu'on vise, et s'arrête dès qu'on dose le but.
