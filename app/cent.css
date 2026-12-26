@@ -127,6 +127,9 @@
 .centscore .pips {
   margin-top: 0;
 }
+.centscore .theirs .ready {
+  background: #ff7a45;
+}
 .centchoices {
   display: flex;
   flex-wrap: wrap;
