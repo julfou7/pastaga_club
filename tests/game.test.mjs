@@ -792,16 +792,16 @@ const dice = (seed) => () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>
 
 test("Chaque niveau d’ordi pointe mieux que le précédent", () => {
   const median = (level) => {
-    const random = dice(5), gaps = [];
-    for (let n = 0; n < 150; n++) {
-      const g = match();
-      // As many grounds as throws, the same ones for each level.
+    const gaps = [];
+    for (let n = 0; n < 300; n++) {
+      // As many grounds and draws as throws, the same ones for each level.
+      const g = match(), random = dice(5 + n * 7919);
       Object.assign(g, { level, phase: "play", balls: [target], turn: 0, soil: 1 + n * 7919 });
       throwBall(g, automatic(g, random), random);
       const b = g.balls.find((p) => p.k !== 3), j = jack(g);
       gaps.push(b && j ? gap(b, j) : 9);
     }
-    return gaps.sort((a, b) => a - b)[75];
+    return gaps.sort((a, b) => a - b)[150];
   };
   const [apero, club, national] = Object.keys(levels).map(median);
   assert.ok(apero > club * 1.25 && club > national * 1.25, [apero, club, national].join(" "));
