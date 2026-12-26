@@ -1251,20 +1251,20 @@ Les bruits du jeu et l'aspect des boules suivent de vrais modèles. Ils ne chang
 
 **Bruits**
 
-Les bruits de boules partent de vrais enregistrements (`public/sons`), pas de sons fabriqués, comme les boutons et les points marqués. Sont générés : la planche, une partie des [fonds](MISE-EN-SCENE.md#fonds-des-terrains), et sur gravier les chocs et les chutes de haut.
+Tous les bruits sont dans `public/sons`. Les chocs, les chutes de haut, la planche et une partie des [fonds](MISE-EN-SCENE.md#fonds-des-terrains) sont générés avec ElevenLabs et choisis à l'écoute. Les autres, carreau, pointage, boutons et points marqués compris, partent de vrais enregistrements.
 
 | Bruit | Quand | Prises |
 | --- | --- | --- |
-| Choc (`choc`) | Boule contre boule hors gravier, boules en main | Cinq chocs de Paris, avec le poids d'une chute de Royan |
-| Choc sur gravier (`gravier-choc`) | Boule contre boule au Vieux-Port et au terrain vague : le coup, puis les petits cailloux qui crissent | Quatre prises générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)), dont une de Julian |
+| Choc (`gravier-choc`, `stabilise-choc`, `salle-choc`) | Boule contre boule. Sur gravier, les petits cailloux crissent après le coup. Sur terre, il est plus sec. En salle, il résonne | Quatre, trois et quatre prises générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)), dont une de Julian sur gravier |
+| Boules en main (`choc`) | Un joueur frappe ses deux boules avant de jouer | Cinq chocs de Paris, avec le poids d'une chute de Royan |
 | Carreau (`carreau`) | La boule prend la place de l'autre | Deux chocs de Paris et un de Royan au même instant, une chute de Royan jouée plus grave, une pierre de BigSoundBank dans le grave |
-| Portée (`stabilise-portee`, `gravier-chute`) | Une boule tombe de haut, ou un tir tombe à terre | Sur stabilisé : chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle. Sur gravier : quatre prises générées avec ElevenLabs |
+| Portée (`gravier-chute`, `stabilise-chute`, `salle-chute`) | Une boule tombe de haut, ou un tir tombe à terre | Quatre prises par sol, générées avec ElevenLabs |
 | Pointage (`…-pointage`) | Une boule se pose bas, rebondit ou retombe après un choc | Chutes légères de Paris, puis la boule qui frotte le sol |
 | But, boutons, point marqué, [message ou réaction](#chat-et-réactions) d'un autre joueur (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
 | Planche (`planche`, `planche-salle`) | Une boule sortie, ou le but, tape la planche autour du terrain à plus de 0,5 m/s. Plus fort et plus clair avec la vitesse. En salle, le coup résonne | Générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)) |
 | Fond de chaque terrain | Sous la partie, en boucle ([détail](MISE-EN-SCENE.md#fonds-des-terrains)) | Un public au loin et des cigales enregistrés, le reste généré avec ElevenLabs |
 
-**Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port et au terrain vague, stabilisé au parc du Candou et à La Ciotat. Le gravier du pointage vient de pas sur des graviers, le stabilisé de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
+**Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port et au terrain vague, stabilisé au parc du Candou et à La Ciotat, salle au Pastaga Masters. Le gravier du pointage vient de pas sur des graviers, le stabilisé et la salle de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
 
 **Sources**
 
@@ -1979,5 +1979,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Le but est annulé bien moins souvent : touché par un tir, il est freiné par le gravier au lieu de filer hors du terrain. Poussé doucement, il roule comme avant. Le défi n° 24 est ajusté, sa boule adverse est 5 cm plus loin (#487). |
 | 2026-12-26 | Dédé juge un tir sur ce qu'il change dans la mène : un tir qui prend le point grâce à une boule en seconde est un bon tir, un tir qui aggrave la mène n'est plus félicité (#477). |
 | 2026-12-26 | Dédé ne finit plus une phrase par un prénom, qui traînait (« du grand… luuudo »). Il le dit devant, puis enchaîne (#488). |
+| 2026-12-26 | Au parc du Candou, à La Ciotat et au Pastaga Masters, nouveaux bruits de boule contre boule et de chute : plus secs sur la terre, qui résonnent dans la salle (#302). |
 | 2026-12-26 | Le Tireur tire au fer un poil moins facilement et pointe un poil plus facilement, avec un cercle de visée plus serré au point. Le tir de précision et sa campagne, joués avec ce rôle, sont un peu plus durs. Les autres rôles et le tête-à-tête ne changent pas (#491). |
 | 2026-12-26 | Dix phrases de plus après un prénom, et Ludo, Julian, Johan et Clémence y ont droit aussi (#495). |
