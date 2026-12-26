@@ -35,7 +35,7 @@ import {
   Share2,
 } from "lucide-react";
 import { RoleAnswer, RolePick } from "./Roles";
-import { Choices, Countdown, Unsure, Vote } from "./Vote";
+import { Countdown, Forced, Vote, waitText } from "./Vote";
 import {
   teams,
   isDuel,
@@ -61,7 +61,6 @@ import {
   mayVote,
   forcerOf,
   isVoted,
-  votersOf,
   votesOf,
   foe,
   points,
@@ -734,13 +733,14 @@ export default function Board({
   // Online, teammates choose together whether to point or to shoot. Otherwise one of them can step in to make the
   // other call.
   const polled = active && !local && mayVote(g, me, room.away),
-    // Where the vote stands is told until someone changes the call alone.
-    voted = active && !local && isVoted(g, room.away) && votersOf(g, room.away).includes(me),
     ballots = votesOf(g),
-    // What each one answered stays in sight until the boule leaves, whatever they decided. The server only sends it to
-    // the team. Everyone sees who shoots against a teammate's advice.
+    // The team decides in two steps: first the question alone, then the wait or the throw.
+    asking = polled && !(me in ballots),
+    waiting = polled && !asking,
+    // Everyone sees who shoots against a teammate's advice.
     forcer = active && !local && !kid ? forcerOf(g) : -1,
-    chosen = active && !local && !kid && me >= 0 && me % 2 === turn % 2 && (voted || Object.keys(ballots).length > 0);
+    // Whether the one in the ring is on the side of this player, who then knows the answers.
+    team = active && !local && !kid && me >= 0 && me % 2 === turn % 2;
   const stepIn =
     active &&
     !local &&
@@ -882,7 +882,7 @@ export default function Board({
       [talks, active, stage, charging, pings, g.id, g.seq],
     );
   // A teammate has just answered.
-  const answers = chosen ? Object.entries(ballots).filter(([i]) => Number(i) !== me).join() : "";
+  const answers = team ? Object.entries(ballots).filter(([i]) => Number(i) !== me).join() : "";
   useEffect(() => {
     if (answers) fx("talk");
   }, [answers]);
@@ -898,8 +898,6 @@ export default function Board({
       court.current.update({
         pings: spots,
         foot,
-        // The vote is written over the commands: the magnifier leaves it room.
-        asks: !!chosen || polled,
         g: shown,
         aim: aiming,
         zoom: zoom && !circling,
@@ -914,7 +912,7 @@ export default function Board({
         pause: local ? pauseOf(g) : 600,
         hail: hailing,
       });
-  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots, hailing, helps, !!chosen || polled]);
+  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots, hailing, helps]);
   function raise() {
     court.current?.reveal();
     setRaised(true);
@@ -1016,7 +1014,7 @@ export default function Board({
     return () => clearTimeout(t);
   }, [comments, seen, anim, charging, stage, g.last?.id]);
   // He follows the vote of a team, and who shoots all the same. Never over a gauge.
-  const poll = chosen || forcer >= 0 ? JSON.stringify([g.seq, g.call, ballots, forcer]) : "";
+  const poll = (team && (isVoted(g, room.away) || Object.keys(ballots).length > 0)) || forcer >= 0 ? JSON.stringify([g.seq, g.call, ballots, forcer]) : "";
   useEffect(() => {
     if (!poll || !seen) return;
     const ids = commentator().vote(g, room.away);
@@ -1907,7 +1905,7 @@ export default function Board({
         </aside>
       )}
       {asker < 0 && fresh && !charging && !zoom && <News key={newsKey} g={g} {...fresh} mine={fresh.i === (local ? 0 : me)} low={stage === "jack"} />}
-      {asker < 0 && !fresh && helped && active && !(small && (chosen || forcer >= 0)) && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
+      {asker < 0 && !fresh && helped && active && !(small && (waiting || forcer >= 0)) && !asking && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
         <aside className={"tip" + (stage === "jack" ? " low" : "")} aria-live="polite">
           <Lightbulb size={20} />
           <div>
@@ -1925,7 +1923,11 @@ export default function Board({
       {active && !canPlay && !kid && (
         <div className="watch">
           {thumbs}
-          {notice || <span>
+          {asking ? (
+            <Vote g={g} me={me} room={room} busy={busy} cast={cast} />
+          ) : waiting ? (
+            <span role="status">{waitText(g, me, room.away)}</span>
+          ) : notice || <span>
             <Named p={player} />{" "}
             {room.away?.[turn]
               ? "n’est plus en ligne, l’ordi va jouer"
@@ -1934,11 +1936,10 @@ export default function Board({
                 : guiding ? "vise. Touche le terrain pour lui montrer où" : "prépare son coup"}
             {guiding ? "" : "…"}
           </span>}
-          {(chosen || forcer >= 0) && <Choices g={g} me={me} away={room.away} team={chosen} />}
-          {voted && <Vote g={g} me={me} room={room} busy={busy} cast={cast} />}
+          {forcer >= 0 && <Forced g={g} me={me} />}
           {stepIn && (
             <button
-              className="btn gold compact"
+              className="stepin"
               disabled={busy}
               onClick={() => cast(!g.call)}
             >
@@ -1992,15 +1993,16 @@ export default function Board({
       )}
       {canPlay && !little && !kept && !passing && (
         <div className={"controls t" + (turn % 2) + " " + (stage === "jack" ? "jack" : "")}>
-          {/* On a phone, the vote takes the place of the hint: one of the two at a time, under the magnifier. */}
-          {(small && stage === "play" ? brief : notice) || (gathered && (chosen || polled) && !charging ? null : <div className="aimer">
+          {/* One message at a time: the question has none, then who is awaited, then the hint. */}
+          {(small && stage === "play" ? brief : notice) || (asking ? null : <div className="aimer">
+            {waiting && !charging && <span className="tips" role="status">{waitText(g, me, room.away)}</span>}
             {circling && (
               <span className="tips">
                 <Hand size={17} />
                 Glisse le rond où tu veux
               </span>
             )}
-            {(hint || aiming.idle) && !fixed && !circling && !charging && !launching && (
+            {(hint || aiming.idle) && !waiting && !fixed && !circling && !charging && !launching && (
               <span className="tips">
                 <Hand size={17} />
                 {aiming.idle
@@ -2022,15 +2024,15 @@ export default function Board({
               </span>
             )}
           </div>)}
-          {(chosen || polled) && !charging && (
-            <div className="ballot">
-              {chosen && <Choices g={g} me={me} away={room.away} team short={gathered} />}
-              {polled && <Unsure mine={ballots[me]} busy={busy} cast={cast} />}
-            </div>
-          )}
-          {!gathered && choice}
+          {forcer >= 0 && !charging && <Forced g={g} me={me} />}
+          {asking ? null : !gathered && choice}
           {stage === "jack" && thumbs}
-          {launching ? (
+          {asking && !charging ? (
+            <div className="console asking">
+              {thumbs}
+              <Vote g={g} me={me} room={room} busy={busy} cast={cast} />
+            </div>
+          ) : launching ? (
             // Only a reminder: the gesture starts anywhere, even here.
             charging !== "pull" && (
               <p className="pullback">
