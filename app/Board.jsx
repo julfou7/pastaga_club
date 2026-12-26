@@ -89,7 +89,7 @@ import {
   sweepOf,
 } from "../lib/physics.mjs";
 import { asked } from "../lib/rematch.mjs";
-import { pingText } from "../lib/pings.mjs";
+import { helping, pingText } from "../lib/pings.mjs";
 import { FaceOff } from "./Rivals";
 import { Rematch } from "./Rematch";
 import { circleAt, tracing } from "../lib/circle.mjs";
@@ -841,9 +841,10 @@ export default function Board({
     talks = seated && chat,
     // Under the commands and the messages, the field of the chat.
     foot = talks && fold && !lying ? chatHeight : 0;
-  // A teammate prepares a throw: a touch on the view from above shows them a spot. What is shown goes away
+  // A teammate prepares a throw: the game is seen from above, and a touch shows them a spot. What is shown goes away
   // as soon as they start their gauge.
-  const guiding = talks && active && stage === "play" && !player.bot && me !== turn && me % 2 === turn % 2,
+  const helps = seated && helping(g, me),
+    guiding = talks && active && helps,
     spots = useMemo(
       () =>
         talks && active && stage === "play" && !charging
@@ -873,11 +874,13 @@ export default function Board({
         animate: anim && raised,
         // Someone else is throwing: the broadcast camera faces the thrower.
         rival: local ? g.players[actor].bot : actor !== me,
+        // The one who gets ready is a teammate, who may want advice.
+        helps,
         // How long a computer takes before it throws. Online, the server decides and the news takes a moment to come.
         pause: local ? pauseOf(g) : 600,
         hail: hailing,
       });
-  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots, hailing]);
+  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots, hailing, helps]);
   function raise() {
     court.current?.reveal();
     setRaised(true);

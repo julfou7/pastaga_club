@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { serve } from "../lib/service.mjs";
 import { Salon } from "../lib/salon.mjs";
-import { cleanPing, pingPause } from "../lib/pings.mjs";
+import { cleanPing, helping, pingPause } from "../lib/pings.mjs";
 import { database } from "./helpers.mjs";
 
 globalThis.WebSocketRequestResponsePair ??= class {};
@@ -346,6 +346,15 @@ test("Un endroit montré n’arrive qu’aux coéquipiers, sans rien enregistrer
   await point(a, { x: 1, z: 7 });
   assert.equal(shown(mate).length, 3);
   assert.deepEqual(shown(old), []);
+});
+
+test("On aide un coéquipier qui prépare sa boule, pas un ordi, un adversaire ni soi-même", () => {
+  const person = { name: "Ana", bot: false },
+    g = { phase: "play", turn: 2, players: [person, person, person, person, { name: "Dédé", bot: true }, null] };
+  assert.deepEqual([-1, 0, 1, 2, 3, 4].map((me) => helping(g, me)), [false, true, false, false, false, true]);
+  assert.equal(helping({ ...g, turn: 4 }, 0), false);
+  assert.equal(helping({ ...g, phase: "jack" }, 0), false);
+  assert.equal(helping({ ...g, phase: "end" }, 0), false);
 });
 
 test("Un endroit sans vraies coordonnées est ignoré", () => {
