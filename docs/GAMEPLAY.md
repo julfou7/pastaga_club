@@ -1545,6 +1545,7 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
   - **Le tour** : une flèche jaune marque le côté qui joue, l'autre est assombri. En ligne, les secondes restantes sont à côté du nom, en rouge à la fin ([temps pour jouer](#temps-pour-jouer)).
   - **Le point** : du côté qui l'a, un « **+n** » en pointillés, juste à droite du score, à l'opposé des boules restantes, dit ce que la mène rapporterait si elle s'arrêtait là. Il n'est pas encore gagné. Le toucher ouvre [les mesures](#voir-qui-a-le-point). Pendant un lancer, il reste tel qu'avant, sans pouvoir être touché, jusqu'à l'[arrêt des boules](#points). Il ne dit pas la distance.
   - **En équipe**, une deuxième ligne montre le prénom de celui qui joue, et pour l'autre équipe ceux de ses joueurs. Toucher ce prénom affiche l'ordre de jeu, les rôles et le poids des boules. En ligne, toucher le nom de l'équipe montre qui est connecté. L'étiquette est « Toi ».
+  - **Le score à atteindre** reste visible toute la partie : « /13 » ou « /7 », en petit à droite du score. Le « +n » prend cette place du côté qui a le point, et l'autre côté garde le sien.
   - Sous les deux lignes : « Premier à 13 » ou « Premier à 7 », et la mène, seulement jusqu'à ce que le cochonnet soit posé. Cette ligne laisse ensuite la place au décor.
   - Le tir de précision, le défi du jour et les 100 défis gardent leur affichage.
 - **Sur ordinateur**, le même « **+n** » en pointillés est juste à côté du score de l'équipe qui a le point (Julian, 26 décembre 2026), avec les mêmes règles : inchangé jusqu'à l'arrêt des boules, et le toucher ouvre les mesures. Le bandeau du tour reste, et celui de gauche dit qui a le point et à quelle distance.
@@ -1928,3 +1929,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Les boules et le rond gagnés avec un niveau se font remarquer la première fois : présentation, carte en partie, Dédé. À la revanche, on joue avec ce qu'on vient de gagner. Dédé vanne les boules de plage des joueurs de niveau 1 (#462). |
 | 2026-12-26 | 13 points par défaut en doublette et en triplette, 7 en tête-à-tête. L'appareil retient un score choisi pour chacun des deux (#471). |
 | 2026-12-26 | Dédé dit juste pour les boules sans sacoche : toutes dans une seule chaussette de foot, un nœud au fond (#467). |
+| 2026-12-26 | Sur téléphone, le score à atteindre reste visible pendant la partie : « /13 » ou « /7 » à droite du score (#473). |
