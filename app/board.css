@@ -207,11 +207,9 @@
   align-items: center;
   gap: 4px;
 }
-.crew .mine {
-  padding: 2px 5px;
-  font-size: 0.75rem;
-  border: 0;
-  border-radius: 6px;
+/* The player of this device. Green, since yellow says whose turn it is and white is for the others. */
+.crew .you b {
+  color: var(--me);
 }
 /* Boules in their own look, with a light edge: a blue one shows on the blue side too. The thrown ones
    leave a thin outline. */

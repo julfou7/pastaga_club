@@ -160,9 +160,6 @@ const Mine = ({ g, t, mine }) =>
   );
 // The seat of the person holding the device: on one screen, the first person of the team, if any.
 const seatOf = (g, me, mine) => (me >= 0 ? me : g.players.findIndex((p, i) => p && !p.bot && i % 2 === mine));
-// Beside the boules of that person. One against one, their own name is enough, unless both have the same.
-const Me = ({ g, i, me, mine }) =>
-  i === seatOf(g, me, mine) && (!isDuel(g) || sideName(g, 0) === sideName(g, 1)) && <em className="mine">Toi</em>;
 // Colours behind the scenery, which only show without WebGL: those of the port otherwise.
 const sky = { candou: " candou", vague: " candou", finale: " candou", nuit: " night", masters: " night" };
 // What the mène would bring if it stopped now (`p`, from `points`), beside the score of the team that has the point.
@@ -191,8 +188,8 @@ function Boules({ g, i }) {
   );
 }
 // The players of a side, each over their own boules. `extra`: what goes beside the boules of the player `i`.
-// `tap`: what a press on them does, as [label, action], or nothing.
-const Side = ({ g, t, up, busy, tap, extra }) => (
+// `tap`: what a press on them does, as [label, action], or nothing. The name of `you` has its own colour.
+const Side = ({ g, t, you, up, busy, tap, extra }) => (
   <div className="crew">
     {g.players.map((p, i) => {
       if (!p || i % 2 !== t) return null;
@@ -201,8 +198,10 @@ const Side = ({ g, t, up, busy, tap, extra }) => (
       return (
         <One
           key={i}
-          className={"one" + (up === i ? " on" : "")}
-          {...(press && { type: "button", disabled: busy, "aria-label": press[0], onClick: press[1] })}
+          className={"one" + (up === i ? " on" : "") + (you === i ? " you" : "")}
+          {...(press
+            ? { type: "button", disabled: busy, "aria-label": press[0] + (you === i ? " (toi)" : ""), onClick: press[1] }
+            : you === i && { role: "group", "aria-label": p.name + " (toi)" })}
         >
           <b>{p.name}</b>
           <span className="rest">
@@ -227,6 +226,7 @@ function TopScore({ g, score, mine, me, seated, away, actor, secs, p, busy, crew
           <Side
             g={g}
             t={t}
+            you={seatOf(g, me, mine)}
             up={actor}
             busy={busy}
             tap={(i) =>
@@ -235,14 +235,11 @@ function TopScore({ g, score, mine, me, seated, away, actor, secs, p, busy, crew
                 : i === actor && [g.players[i].name + ". Voir l’ordre de jeu", order]
             }
             extra={(i) => {
-              const one = g.players[i],
-                timed = i === actor && secs != null;
-              // On one's own turn, the time takes the place of « Toi »: the commands say the rest.
+              const one = g.players[i];
               return (
                 <>
-                  {(duel || !timed) && <Me g={g} i={i} me={me} mine={mine} />}
                   {seated && !one.bot && i !== me && (duel || isCut(one, away?.[i])) && <Presence p={one} away={away?.[i]} />}
-                  {timed && <time className={secs <= hurry(g) ? "low" : ""}>{secs} s</time>}
+                  {i === actor && secs != null && <time className={secs <= hurry(g) ? "low" : ""}>{secs} s</time>}
                 </>
               );
             }}
@@ -276,7 +273,7 @@ function PortScore({ g, score, mine, me, held }) {
     <div className="score">
       {[0, 1].map((t) => (
         <div key={t} className={"scoreteam t" + t}>
-          <Side g={g} t={t} extra={(i) => <Me g={g} i={i} me={me} mine={mine} />} />
+          <Side g={g} t={t} you={seatOf(g, me, mine)} />
           <div className="mark">
             <strong>{score[t]}</strong>
             <Held g={g} t={t} {...held} />
@@ -296,7 +293,7 @@ function FinaleScore({ g, score, mine, me, held }) {
     <div className="score">
       {[0, 1].map((t) => (
         <div key={t} className={"scoreteam t" + t}>
-          <Side g={g} t={t} extra={(i) => <Me g={g} i={i} me={me} mine={mine} />} />
+          <Side g={g} t={t} you={seatOf(g, me, mine)} />
           <div className="mark">
             <strong>{score[t]}</strong>
             <Held g={g} t={t} {...held} />
