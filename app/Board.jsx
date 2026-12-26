@@ -91,6 +91,7 @@ import { Rematch } from "./Rematch";
 import { circleAt, tracing } from "../lib/circle.mjs";
 import { faults, headTo, placing, runAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt, slide } from "../lib/gauge.mjs";
+import { gripOf, holdsFor, wheelTimes } from "../lib/closer.mjs";
 import { follow } from "../lib/drag.mjs";
 import { mapOf, maps } from "../lib/maps.mjs";
 import { cancelPendingLine, fx, prepare, quiet, scene, setPlace, speak } from "../lib/sound.mjs";
@@ -615,6 +616,8 @@ export default function Board({
     [locked, setLocked] = useState(null),
     [circle, setCircle] = useState(null),
     [zoom, setZoom] = useState(false),
+    // The picture is enlarged by the wheel or two fingers: see lib/closer.mjs.
+    [near, setNear] = useState(false),
     [crew, setCrew] = useState(-1),
     [panel, setPanel] = useState(""),
     [charging, setCharging] = useState("");
@@ -633,6 +636,9 @@ export default function Board({
     back = useRef(),
     court = useRef(),
     drag = useRef(),
+    fingers = useRef(new Map()),
+    grip = useRef(null),
+    root = useRef(),
     meter = useRef(),
     pin = useRef(),
     charge = useRef(null),
@@ -756,7 +762,7 @@ export default function Board({
       drag.current = null;
       return;
     }
-    if (drag.current?.moved) setAimChoice((aim) => aim && { ...aim, sliding: false });
+    if (drag.current?.moved && !drag.current.look) setAimChoice((aim) => aim && { ...aim, sliding: false });
     drag.current = null;
   }
   const moveCircle = (to) => setCircle({ game: g.id, spot: circleAt(to) });
@@ -810,6 +816,7 @@ export default function Board({
             setPresent(court.current.present());
           },
           g.map,
+          setNear,
         );
         setLoaded(true);
       })
@@ -1149,16 +1156,83 @@ export default function Board({
   function release(time) {
     if (charge.current && time - charge.current.start > (little ? longPress : 235)) shoot(time);
   }
+  // Two fingers enlarge the picture and move it. They never aim and never throw: whatever the first one had just
+  // started is undone, and nothing listens until both have left. Not in the child mode, where stray fingers are common.
+  function pinch(e) {
+    if (e.pointerType !== "touch") return false;
+    // The only finger on the screen: one that left unseen must not count any more.
+    if (e.isPrimary) {
+      fingers.current.clear();
+      grip.current = null;
+    }
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.current.size < 2) return false;
+    const first = drag.current,
+      holds = charging || first?.ring || first?.pull || (first?.moved && !first.look && e.timeStamp - first.since > holdsFor);
+    if (!grip.current && (kid || blocked || panel || holds)) return false;
+    if (first?.moved && !first.look) setAimChoice(first.before);
+    drag.current = null;
+    grip.current = gripOf([...fingers.current.values()]);
+    return true;
+  }
+  // The place of a finger or of the mouse changed. True when it belongs to two fingers.
+  function pinching(e) {
+    if (!fingers.current.has(e.pointerId)) return false;
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!grip.current) return false;
+    if (fingers.current.size < 2) return true;
+    const last = grip.current,
+      next = gripOf([...fingers.current.values()]);
+    // Two fingers that only rest there change nothing.
+    if (!last.live && Math.abs(next.apart - last.apart) < 6 && Math.hypot(next.x - last.x, next.y - last.y) < 6) return true;
+    court.current?.closer(next.apart / last.apart, last.x, last.y, next.x - last.x, next.y - last.y);
+    grip.current = { ...next, live: true };
+    return true;
+  }
+  function lifted(e) {
+    if (!fingers.current.delete(e.pointerId) || !grip.current) return false;
+    if (!fingers.current.size) grip.current = null;
+    else if (fingers.current.size > 1) grip.current = { ...gripOf([...fingers.current.values()]), live: true };
+    return true;
+  }
+  // A touch on the court while there is nothing to aim at.
+  function tap(x, y) {
+    const spot = guiding && !panel && !blocked && court.current?.show(x, y, 1 - (turn % 2));
+    if (spot) point(spot);
+    else court.current?.skip();
+  }
+  useEffect(() => {
+    const board = root.current,
+      wheel = (e) => {
+        // Lists and the chat scroll as usual. Over the game, the browser never enlarges the page itself.
+        const over = e.target === hud.current;
+        if (over || (e.ctrlKey && !panel && !blocked)) e.preventDefault();
+        if (over && !kid && !blocked && !panel) court.current?.closer(wheelTimes(e), e.clientX, e.clientY, 0, 0, true);
+      },
+      // Safari has its own events for two fingers, on a screen or a touchpad, and enlarges the page.
+      stay = (e) => e.target === hud.current && e.preventDefault();
+    // Not through React, whose wheel events cannot hold the page back.
+    board.addEventListener("wheel", wheel, { passive: false });
+    board.addEventListener("gesturestart", stay);
+    board.addEventListener("gesturechange", stay);
+    return () => {
+      board.removeEventListener("wheel", wheel);
+      board.removeEventListener("gesturestart", stay);
+      board.removeEventListener("gesturechange", stay);
+    };
+  });
   function down(e) {
+    if (pinch(e) || grip.current) return;
     // Another finger, or the palm, on the screen: the first one keeps what it holds.
     if (drag.current && drag.current.id !== e.pointerId) return;
-    if (!may || charging) {
-      const spot = guiding && !panel && !blocked && court.current?.show(e.clientX, e.clientY, 1 - (turn % 2));
-      if (spot) point(spot);
-      else court.current?.skip();
+    const other = e.pointerType === "mouse" && e.button !== 0;
+    if (!may || charging || other) {
+      // It drags the enlarged picture. A simple touch waits for the finger to leave: it may be the first of two.
+      e.currentTarget.setPointerCapture(e.pointerId);
+      drag.current = { look: true, id: e.pointerId, x: e.clientX, y: e.clientY, from: { x: e.clientX, y: e.clientY }, moved: false, silent: other };
       return;
     }
-    if (fixed || (launching && (e.button !== 0 || !e.isPrimary))) return;
+    if (fixed || (launching && !e.isPrimary)) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     if (circling) {
       // The ring moves with the finger, from wherever the gesture starts: it is never hidden under it.
@@ -1172,6 +1246,7 @@ export default function Board({
     drag.current = {
       id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, speed: 0,
       a: from, at: court.current.where(from), moved: false, first: !!aiming.idle || little,
+      since: e.timeStamp, before: aimChoice,
     };
     if (!launching) return;
     Object.assign(drag.current, { pull: true, shot: null });
@@ -1180,7 +1255,15 @@ export default function Board({
     court.current.pull(0, 0);
   }
   function move(e) {
+    if (pinching(e)) return;
     const start = drag.current;
+    if (start?.look) {
+      if (e.pointerId !== start.id || !court.current?.enlarged) return;
+      if (!start.moved && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 8) return;
+      court.current.closer(1, e.clientX, e.clientY, e.clientX - start.x, e.clientY - start.y);
+      drag.current = { ...start, x: e.clientX, y: e.clientY, moved: true };
+      return;
+    }
     if (start?.ring) {
       const dx = e.clientX - start.x,
         dy = e.clientY - start.y;
@@ -1220,7 +1303,14 @@ export default function Board({
     setHint(false);
   }
   function up(e) {
+    if (lifted(e)) return;
     if (!drag.current || e.pointerId !== drag.current.id) return;
+    if (drag.current.look) {
+      const { from, moved, silent } = drag.current;
+      drag.current = null;
+      if (!moved && !silent) tap(from.x, from.y);
+      return;
+    }
     if (drag.current.pull) {
       letGo(e.timeStamp);
       return;
@@ -1271,6 +1361,10 @@ export default function Board({
       if (tirDone && e.code === "Space") {
         e.preventDefault();
         if (!e.repeat) send({ action: "next" });
+        return;
+      }
+      if (e.key.toLowerCase() === "z" && near) {
+        court.current?.widen();
         return;
       }
       if (e.key.toLowerCase() === "z" && active && !tracing(g) && !kid) {
@@ -1429,18 +1523,19 @@ export default function Board({
     zoomTool = (
       <button
         className="round"
-        aria-label={zoom ? "Vue du cercle" : "Zoomer sur le jeu"}
-        aria-pressed={zoom}
-        disabled={!active || tracing(g)}
-        onClick={() => setZoom(!zoom)}
+        aria-label={near ? "Revenir à la vue normale" : zoom ? "Vue du cercle" : "Zoomer sur le jeu"}
+        aria-pressed={zoom || near}
+        disabled={!near && (!active || tracing(g))}
+        onClick={() => (near ? court.current?.widen() : setZoom(!zoom))}
       >
-        {zoom ? <ZoomOut /> : <ZoomIn />}
-        <span aria-hidden>Loupe</span>
+        {zoom || near ? <ZoomOut /> : <ZoomIn />}
+        <span aria-hidden>{near ? "Retour" : "Loupe"}</span>
       </button>
     );
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
     <div
+      ref={root}
       className={"board" + (finale ? " finale" : "") + (sky[g.map] ?? "") + (compact ? " compact" : "") + (compact && !duel ? " squad" : "") + (compact && !jack(g) ? " starts" : "")}
       style={{ "--listed": listed, "--foot": foot + "px" }}
     >
@@ -1449,11 +1544,13 @@ export default function Board({
       <canvas
         className={"hud " + (may ? "drag" : "")}
         ref={hud}
-        aria-label="Boulodrome en 3D. Touche le terrain ou glisse pour viser, touche Z pour zoomer et espace pour lancer. Pour le cochonnet, tire en arrière et lâche. En début de partie, glisse le rond où tu veux."
+        aria-label="Boulodrome en 3D. Touche le terrain ou glisse pour viser, molette ou deux doigts pour voir de plus près, touche Z pour zoomer et espace pour lancer. Pour le cochonnet, tire en arrière et lâche. En début de partie, glisse le rond où tu veux."
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
+        onContextMenu={(e) => e.preventDefault()}
         onPointerCancel={(e) => {
+          if (lifted(e)) return;
           if (drag.current && drag.current.id !== e.pointerId) return;
           if (drag.current?.pull) releaseGate();
           settle();
