@@ -99,7 +99,7 @@ import { attemptOf, isDone, numberOf, scoreOf, startDefi } from "../lib/defi.mjs
 import { DefiRules, DefiSetup } from "./Defi";
 import { kidMapOf } from "../lib/kid.mjs";
 import { followView } from "../lib/view.mjs";
-import { KidExit, KidHome } from "./Kid";
+import { KidExit, KidHome, KidWait } from "./Kid";
 const names = ["Marcel", "Fanette", "Jeannot", "Magali", "Loulou", "Mireille"];
 const titles = ["Pointeur", "Milieu", "Tireur"];
 const prefs = (key, fallback) => {
@@ -536,7 +536,7 @@ async function request(payload) {
     cache: "no-store",
     body: JSON.stringify({
       ...payload,
-      ...(["create", "join", "kit"].includes(payload.action) && { friend: friendSecret() }),
+      ...(["create", "join", "kit"].includes(payload.action) && !payload.kid && !payload.sign && { friend: friendSecret() }),
     }),
   });
   let body;
@@ -593,6 +593,11 @@ function dropSeat(code) {
   delete rest[code];
   save("seats", rest);
 }
+const newToken = () =>
+  crypto.randomUUID?.() ||
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
 function changeURL(c) {
   try {
     history.replaceState(null, "", c ? "?salon=" + c : location.pathname);
@@ -637,10 +642,16 @@ export default function Club() {
   // The child mode closes everything else: online games, friends, invitations. It stays on after a reload, until
   // a parent leaves it. Null until the device has answered.
   const [childish, setChildish] = useState(null),
-    [adult, setAdult] = useState(false),
+    // Against whom: "bot", "adult" on this screen, or "far" on another device, where `kidSeat` says who holds this one.
+    [rival, setRival] = useState("bot"),
+    [kidSeat, setKidSeat] = useState("kid"),
+    // The other device could not be joined: the drawing was wrong, or the game is gone.
+    [missed, setMissed] = useState(false),
     [kidMap, setKidMap] = useState(kidMapOf()),
     sealed = useRef(false);
-  const openGames = useOpenGames(!room && !resume && childish === false);
+  const openGames = useOpenGames(!room && !resume && childish === false),
+    // Games of the child mode that wait on this network. Heard while waiting too: both may have opened one.
+    nearGames = useOpenGames(childish === true && (!room || room.game.phase === "lobby"), "/api/enfant").filter((one) => one.code !== room?.code);
   // Map that just came out of « Au hasard »: the reel shows it, and the game waits behind.
   const [drawn, setDrawn] = useState(null);
   // Part of the home menu: "solo", "multi", or null for the first choice.
@@ -741,7 +752,11 @@ export default function Club() {
   }
   function commit(value) {
     const old = current.current;
-    if (value && !value.local) keepSeat(value.code, value.token);
+    const child = value?.game.kid && !value.local;
+    // A child who closes the game finds it again, and no invitation leads there.
+    if (sealed.current) save("salon-enfant", child ? { code: value.code, token: value.token } : null);
+    if (child);
+    else if (value && !value.local) keepSeat(value.code, value.token);
     else if (!value && old && !old.local) dropSeat(old.code);
     const before = old?.game,
       after = value?.game;
@@ -753,7 +768,7 @@ export default function Club() {
     if (value) setMenu(null);
     current.current = value;
     setRoom(value);
-    if (value)
+    if (value && !child)
       putSession(
         value.local ? value : { code: value.code, token: value.token },
       );
@@ -791,6 +806,13 @@ export default function Club() {
       changeURL(null);
       const game = getSession();
       if (game?.local && game.game.kid) commit(game);
+      const far = !game && prefs("salon-enfant", null);
+      if (far) {
+        const sid = sessionId.current;
+        request({ ...far, action: "poll" })
+          .then((data) => sid === sessionId.current && !current.current && commit({ ...far, ...data, stamp: Date.now(), skip: data.game?.seq }))
+          .catch((e) => [403, 404].includes(e.status) && save("salon-enfant", null));
+      }
       return close;
     }
     const invite = new URL(location.href).searchParams
@@ -1040,11 +1062,7 @@ export default function Club() {
   async function enter(action, code, who) {
     if (lock.current) return;
     const token =
-      (action === "join" && seats()[code]?.token) ||
-      crypto.randomUUID?.() ||
-      Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
-        b.toString(16).padStart(2, "0"),
-      ).join("");
+      (action === "join" && seats()[code]?.token) || newToken();
     setBusy(true);
     lock.current = true;
     try {
@@ -1088,7 +1106,26 @@ export default function Club() {
     setChildish(false);
   }
   function playChild() {
-    commit({ local: true, game: startKid(kidMap, adult), me: -1, version: 1 });
+    if (rival === "far") return enterFar({ action: "create", kid: kidSeat, map: kidMap });
+    commit({ local: true, game: startKid(kidMap, rival === "adult"), me: -1, version: 1 });
+  }
+  // On two devices. Neither a name nor a nickname goes with it.
+  async function enterFar(op) {
+    if (lock.current) return;
+    const token = newToken(),
+      sid = sessionId.current;
+    lock.current = true;
+    setBusy(true);
+    setMissed(false);
+    try {
+      const data = await request({ ...op, token });
+      if (sid === sessionId.current) commit({ ...data, token, stamp: Date.now() });
+    } catch {
+      setMissed(true);
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
   }
   function answerInvite(code) {
     if (sealed.current) return;
@@ -1122,7 +1159,7 @@ export default function Club() {
     setBusy(false);
     lock.current = false;
     // Leaving for good once a point is scored is a defeat. Closing the game is not: the seat waits.
-    if (old?.game && !old.local && collection.quit(old.game, old.me, old.away)) friends.keepRecord();
+    if (old?.game && !old.local && !old.game.kid && collection.quit(old.game, old.me, old.away)) friends.keepRecord();
     if (old && !old.local)
       request({ token: old.token, code: old.code, action: "leave" }).catch(
         () => {},
@@ -1379,10 +1416,22 @@ export default function Club() {
           <div className="haze" />
         </>
       )}
-      {!live && childish && (
+      {!live && childish && room && (
+        <KidWait g={g} sign={room.sign} other={nearGames.length > 0} leave={exitRoom} sound={sound} toggle={toggle} />
+      )}
+      {!live && childish && !room && (
         <KidHome
-          adult={adult}
-          setAdult={setAdult}
+          rival={rival}
+          setRival={(who) => {
+            setMissed(false);
+            setRival(who);
+          }}
+          seat={kidSeat}
+          setSeat={setKidSeat}
+          near={nearGames[0]}
+          join={(sign) => enterFar({ action: "join", code: nearGames[0].code, sign })}
+          missed={missed}
+          busy={busy}
           map={kidMap}
           setMap={setKidMap}
           play={playChild}
@@ -1501,7 +1550,7 @@ export default function Club() {
       {!room && !dialog && !resume && !childish && !menu && !friends.invite && !update && !openGames.length && app.suggest && (
         <InstallCard install={install} close={app.later} />
       )}
-      {room && !live && (
+      {room && !live && !childish && (
         <main className="lobby">
           <div className={local ? "panel match-prep" : "panel wide"}>
             <button

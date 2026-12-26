@@ -615,7 +615,7 @@ export default function Board({
   // Two people share the screen: it first says who takes it, each time that changes.
   const [handed, setHanded] = useState(""),
     hands = g.id + ":" + turn,
-    passing = kid && canPlay && loaded && !blocked && g.players.every((p) => !p.bot) && handed !== hands;
+    passing = kid && local && canPlay && loaded && !blocked && g.players.every((p) => !p.bot) && handed !== hands;
   const may = canPlay && !busy && loaded && !blocked && !panel && !passing;
   // The team that opens the game puts the ring down. Until then, only this screen knows where it is.
   const circling = canPlay && tracing(g),
@@ -675,7 +675,7 @@ export default function Board({
   const actor = flying ? g.last.actor : turn;
   // On the same screen, only a boule played with the short time has a limit.
   const limit = turnTime(g),
-    timed = active && !player.bot && (!local || limit < paces[0]);
+    timed = active && !player.bot && !kid && (!local || limit < paces[0]);
   const stopped = !isLive(g) && !anim;
   // A Fanny has its scene before the result, once per game. Not after a reload on the result.
   const [feted, setFeted] = useState(() => (g.phase === "won" && !anim ? g.id : "")),
@@ -770,7 +770,7 @@ export default function Board({
       court.current = null;
     };
   }, []);
-  const seated = !local && me >= 0,
+  const seated = !local && !kid && me >= 0,
     talks = seated && chat,
     // Under the commands and the messages, the field of the chat.
     foot = talks && fold && !lying ? chatHeight : 0;
@@ -1395,6 +1395,7 @@ export default function Board({
             score={score}
             up={stopped ? -1 : actor % 2}
             rolling={anim}
+            away={room.away}
             sound={sound}
             toggle={toggle}
             exit={() => open("exit")}
@@ -1765,6 +1766,8 @@ export default function Board({
       {stopped && kid && (
         <KidEnd
           g={g}
+          me={me}
+          away={room.away}
           busy={busy}
           next={() => send({ action: "next" })}
           again={() => send({ action: "again" })}

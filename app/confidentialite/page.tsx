@@ -37,9 +37,12 @@ export default function Privacy() {
           <li>Pour une partie en ligne : les prénoms des joueurs, leur niveau, leurs statistiques, leurs boules et le jeu,
             environ 8 heures. Les messages du chat ne sont pas enregistrés : ils passent d’un joueur à
             l’autre. Les endroits montrés sur le terrain à ses coéquipiers non plus.</li>
+          <li>Pour une partie du mode enfant sur deux appareils : ni prénom, ni niveau, ni statistiques. Pour vérifier
+            que les deux appareils sont sur le même réseau, le jeu garde une empreinte de l’adresse internet de la
+            maison, effacée de la partie dès que le deuxième appareil arrive, ou au bout d’environ 8 heures.</li>
         </ul>
         <p>Quand tu ouvres un salon en ligne, toute personne présente sur le site voit ton prénom ou ton
-          pseudo, le format, le terrain et les places libres, et peut le rejoindre, jusqu’au lancement.</p>
+          pseudo, le format, le terrain et les places libres, et peut le rejoindre, jusqu’au lancement. Une partie du mode enfant n’est jamais montrée au public.</p>
         <p>Dans un salon ou une partie en ligne, les autres joueurs peuvent ouvrir ton profil : ton
           niveau, tes boules, ton rond et tes statistiques.</p>
         <p>Tes amis voient ton pseudo, si tu reçois les notifications et ton résultat au défi du
