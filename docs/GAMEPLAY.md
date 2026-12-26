@@ -1665,6 +1665,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Défi du jour : situations, tirage, texte à partager | `lib/defi.mjs`, écrans dans `app/Defi.jsx` |
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
+| Fréquence réelle de chaque phrase de Dédé, simulée ou en vraie partie | `lib/audit.mjs`, bilan par `scripts/dede.mjs` |
 | Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public et [boule décisive](#la-boule-décisive) dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
 | Voir de plus près : limite, gestes, molette | `lib/closer.mjs` |
 | Caméras de tous les terrains, ralenti du carreau, vue du dessus, loupe au point (`lensView`) et au tir (`zoomView`) | `lib/cameras.mjs` |

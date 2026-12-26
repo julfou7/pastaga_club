@@ -104,9 +104,10 @@ import { draw, seenAt, slide } from "../lib/gauge.mjs";
 import { gripOf, holdsFor, wheelTimes } from "../lib/closer.mjs";
 import { follow } from "../lib/drag.mjs";
 import { mapOf, maps } from "../lib/maps.mjs";
-import { cancelPendingLine, fx, prepare, quiet, scene, setPlace, speak } from "../lib/sound.mjs";
+import { cancelPendingLine, fx, onLine, prepare, quiet, scene, setPlace, speak } from "../lib/sound.mjs";
 import { decisive, stakes } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
+import { createTally, modeOf } from "../lib/audit.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import { calls } from "../lib/calls.mjs";
 import { levelTag } from "../lib/collection.mjs";
@@ -1004,7 +1005,31 @@ export default function Board({
   useEffect(() => {
     if (local && g.phase === "won" && !tir && !laid && !kid) keepGame(g);
   }, [local, g.phase, g.id]);
+  // Before the count below: a line cut by leaving is part of it.
   useEffect(() => quiet, []);
+  // Counts what he says, for the team (lib/audit.mjs). The totals leave with the game, or when the player looks away.
+  const mode = modeOf(g, local);
+  useEffect(() => {
+    if (kid) return;
+    const tally = createTally();
+    let first = true;
+    onLine(tally.note);
+    const post = () => {
+      const lines = tally.take();
+      if (!lines) return;
+      navigator.sendBeacon?.("/api/dede", JSON.stringify({ mode, first, lines }));
+      first = false;
+    };
+    const away = () => document.hidden && post();
+    document.addEventListener("visibilitychange", away);
+    addEventListener("pagehide", post);
+    return () => {
+      document.removeEventListener("visibilitychange", away);
+      removeEventListener("pagehide", post);
+      onLine(() => {});
+      post();
+    };
+  }, [g.id, mode, kid]);
   // Says what the teammates decided about the roles: a new one, or a no.
   const roleSeat = local ? 0 : me,
     changes = mayChangeRole(g, roleSeat),

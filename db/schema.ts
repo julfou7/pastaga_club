@@ -46,6 +46,15 @@ export const invites = sqliteTable('invites', {
   at: integer('at').notNull(),
   open: integer('open').notNull(),
 }, t => [primaryKey({ columns: [t.host, t.guest] }), index('invites_guest').on(t.guest)]);
+// How often the commentator says each line (lib/audit.mjs): totals per game and device, with the day and nothing
+// about the player. first: 1 for the first totals of a game. lines: { id: [said, cut, dropped] }, in JSON.
+export const dede = sqliteTable('dede', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  day: integer('day').notNull(),
+  mode: text('mode').notNull(),
+  first: integer('first').notNull(),
+  lines: text('lines').notNull(),
+}, t => [index('dede_day').on(t.day)]);
 // Values the server makes for itself, such as the key that signs notifications.
 export const settings = sqliteTable('settings', {
   name: text('name').primaryKey(),
