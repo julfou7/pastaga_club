@@ -349,10 +349,15 @@ Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tenn
 
 - **Entrée dans le noir** : au début de la partie, la salle est noire 4,8 s, avec des faisceaux bleus et les téléphones du public. L'écran géant annonce les joueurs, puis la salle s'allume. Viser ou appuyer passe tout de suite à la suite. Tout le monde la voit, quel que soit celui qui lance le cochonnet : un ordi attend 4,8 s avant de commencer, hors ligne comme en ligne.
 - **Écrans géants et écran rond** : le score, la mène, et à qui est le point avec sa distance au cochonnet.
-- **Panneaux LED** : ils affichent les marques du jeu, et ils annoncent les moments forts (`headline`, `lib/stakes.mjs`) :
+- **Panneaux LED au bord du terrain** (`lib/boards.mjs`) : entre deux lancers, les marques du jeu défilent doucement vers la gauche (35 cm par seconde) et une lumière passe dessus toutes les 6 s environ, sans flash (Julian, 26 décembre 2026). Un message court prend leur place en roulant vers le haut (0,8 s), encadré par deux marques. Le premier arrive 1,2 s après l'arrêt des boules, chacun reste 4,5 s, puis les marques reviennent 6 s. Les messages passent dans cet ordre, en boucle :
+  1. qui joue : « À FANETTE DE JOUER », ou « FANETTE LANCE LE COCHONNET » ;
+  2. le score ;
+  3. **une seule stat de la partie par lancer**, s'il y en a une. Elle change d'une boule à l'autre parmi : la distance moyenne au point du joueur (dès 2 boules pointées), ses tirs réussis (dès 2 tirs), ses carreaux, la meilleure mène de son équipe (dès 2 points). Jamais de stat pour un enfant.
+- Au tir de précision, au défi du jour et aux 100 défis, les panneaux ne montrent que les marques.
+- **Moments forts** (`headline`, `lib/stakes.mjs`) : ils prennent tous les panneaux et y restent, sans alterner :
   - « MÈNE DE MATCH » avant le cochonnet, quand une équipe est à un point de la victoire ;
   - « BALLE DE MATCH » pour une [boule décisive](#la-boule-décisive).
-- **Rien ne bouge sur les écrans ni les panneaux quand on vise ou qu'une boule roule.** Une annonce ne change qu'une fois les boules arrêtées.
+- **Rien ne bouge sur les écrans ni les panneaux quand on vise ou qu'une boule roule.** Au tour d'un joueur, les panneaux vivent jusqu'à ce qu'il déplace sa visée, puis ils ralentissent et s'arrêtent sur ce qu'ils montrent. Pendant une jauge, tout est immobile. Une annonce ne change qu'une fois les boules arrêtées.
 - **Fin de mène** : la salle s'assombrit, les faisceaux et les panneaux prennent la couleur de l'équipe qui marque, avec son nom et ses points. À la fin de la partie, les téléphones se rallument. Une mène nulle n'a pas de spectacle.
 - **Tir qui reprend le point** (`retake`, `lib/stakes.mjs`) : le tir chasse une boule adverse de plus de 20 cm et le point change de camp. Toute la salle réagit ensemble 2,6 s, à la couleur de l'équipe :
   - la salle s'assombrit et les huit faisceaux partent des tribunes pour entourer le cochonnet ;
@@ -384,7 +389,7 @@ Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tenn
   - **Vérifié en simulation**, sur 2 473 parties en 7 ou en 13, de 1 à 3 par équipe, entre joueurs simulés de tous niveaux et ordis, avec les réglages du 26 décembre et ceux du rééquilibrage en cours (#412). Quand le jeu annonce 65, 75, 85 et 96 %, l'équipe gagne 65, 76, 85 et 96 fois sur 100. L'ancien calcul, sur le score et les mènes seuls, annonçait 66, 75, 85 et 96 % pour 60, 69, 80 et 93. Le favori gagne 78 fois sur 100, contre 71. D'une mène à l'autre, le chiffre bouge de 8 points au milieu des cas, contre 15. À confirmer avec de vrais joueurs.
 - **En tête-à-tête, c'est le pseudo du joueur qui s'affiche**, au lieu du nom de l'équipe (Julian, 25 décembre 2026).
 - Ni sol vidéo, ni annonces, ni lumières de fin de mène au tir de précision, au défi du jour et aux 100 défis.
-- Si l'appareil demande de réduire les animations, il n'y a ni entrée dans le noir ni jeu de lumières. Le sol vidéo et les panneaux restent. Sans WebGL, rien de tout cela ne s'affiche.
+- Si l'appareil demande de réduire les animations, il n'y a ni entrée dans le noir ni jeu de lumières. Le sol vidéo reste. Les panneaux gardent les marques et les moments forts, sans mouvement ni autre message. Sans WebGL, rien de tout cela ne s'affiche.
 - Sur téléphone droit, la loupe et les astuces cachent une partie du sol vidéo.
 
 ## Beaux coups
@@ -1583,7 +1588,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Public de tous les terrains, tenues de chaque lieu | Affichage dans `lib/gens.js`, gestes dans `lib/supporters.js`, places dans `lib/candou.js`, `lib/port.js`, `lib/vague.js`, `lib/ciotat.js` et `lib/masters.js`, scripts Blender dans `art/public` |
 | Décor de La Ciotat | `lib/ciotat.js`, scripts Blender dans `art/ciotat` |
 | Choix des ordis : chances de chaque lancer ; quand tirer, où lancer le cochonnet | `lib/plan.mjs` ; `threat`, `pointChoices` et `jackWish` dans `lib/game.mjs` |
-| Pastaga Masters : salle, écrans et panneaux ; lumières et sol vidéo ; chances de gagner | `lib/masters.js`, scripts Blender dans `art/masters` ; `lib/show.js` ; `lib/odds.mjs` |
+| Pastaga Masters : salle, écrans et panneaux ; lumières et sol vidéo ; chances de gagner | `lib/masters.js`, messages des panneaux dans `lib/boards.mjs`, scripts Blender dans `art/masters` ; `lib/show.js` ; `lib/odds.mjs` |
 | Tirage du terrain (`drawMap`), ordre et durées de la roulette (`reel`, `spin`) | `lib/maps.mjs`, écran dans `app/Roulette.jsx` |
 | Sol : tirage, vitesse, pente, cailloux, zones, description | `lib/ground.mjs`, valeurs de référence dans `tuning.ground` (`lib/physics.mjs`), différences d'un terrain dans `ground` (`lib/maps.mjs`) |
 | Trous des boules : seuil, taille et profondeur | `lib/holes.mjs`, dessin dans `holePaint` (`lib/court.js`) |
@@ -1797,3 +1802,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Pastaga Masters : le sol vidéo ne se voit plus à l'envers ni couché. Il disparaît dans les vues qui ne regardent pas dans le sens du lancer (#410). |
 | 2026-12-26 | Sur ordinateur, le chat est bien plus grand et suit la taille de la fenêtre : boîte, texte, réactions et champ. Les commandes se décalent un peu à droite sur un petit écran. Rien ne change sur téléphone (#407). |
 | 2026-12-26 | Pastaga Masters : les chances de gagner tiennent compte de la réussite au tir, de l'écart moyen au point, des stats en ligne et du niveau des ordis, en plus du score (#414). |
+| 2026-12-26 | Pastaga Masters : les panneaux LED bougent entre deux lancers. Les marques défilent et laissent la place à qui joue, au score et à une stat. Tout s'arrête quand on vise (#416). |
