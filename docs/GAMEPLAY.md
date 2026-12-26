@@ -779,7 +779,7 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
 - **Bouchon manqué.** Trop court, trop long, trop au fond ou dehors : une moquerie pour chacun, une fois par partie.
 - **Joueur.** Après un beau coup ou un raté, Dédé s'adresse à celui qui vient de jouer :
   - une vanne à son prénom, si `roasts` en contient (une fois sur deux, une fois sur quatre s'il y en a moins de cinq), chacune une seule fois par partie ;
-  - sinon son prénom devant la réplique (« Aïe, Kévin… »), une fois sur quatre, si le prénom est dans `callable`. Un pseudo de plusieurs mots est reconnu à son premier mot. Un prénom inconnu ne change rien ;
+  - sinon son prénom devant la réplique (« Aïe, Kévin… »), une fois sur quatre, si le prénom est dans `callable`, et **une seule fois par partie, tous joueurs confondus** (Julian, 26 décembre 2026). Jérémie et Rémy se disent comme Jérémy et Rémi (`spellings`). Un pseudo de plusieurs mots est reconnu à son premier mot. Un prénom inconnu ne change rien ;
   - une remarque sur le pointeur qui rate son tir ou le tireur qui pointe mal, une fois sur deux, hors tête-à-tête ;
   - une phrase au nom du Pastaga Gang, une fois sur neuf ;
   - une moquerie propre au joueur qui rate deux tirs de suite.
@@ -1944,3 +1944,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | 13 points par défaut en doublette et en triplette, 7 en tête-à-tête. L'appareil retient un score choisi pour chacun des deux (#471). |
 | 2026-12-26 | Dédé dit juste pour les boules sans sacoche : toutes dans une seule chaussette de foot, un nœud au fond (#467). |
 | 2026-12-26 | Sur téléphone, le score à atteindre reste visible pendant la partie : « /13 » ou « /7 » à droite du score (#473). |
+| 2026-12-26 | « Oh, Ludo ! » et « Aïe, Ludo… » ne sortent plus qu'une fois par partie (#470). Dédé connaît Jordan, Guilhem, Jérémy et Rémi (#468). |
