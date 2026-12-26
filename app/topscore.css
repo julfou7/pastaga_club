@@ -230,25 +230,54 @@
 .board.compact:has(.resultveil) .bursts {
   top: max(12px, env(safe-area-inset-top));
 }
-/* A team needs the width: its tools stand in a column, as tall as the score. */
+/* The tools of a turn, just over the commands: Mètre and Loupe. On the left when the magnifier is on the right. */
+.board.compact .console {
+  position: relative;
+}
+.thumbs {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: auto;
+}
+.board[data-lens="right"] .thumbs {
+  right: auto;
+  left: 0;
+}
+.controls.jack .thumbs {
+  bottom: 0;
+}
+.board .thumbs .round {
+  flex-direction: column;
+  gap: 2px;
+  width: 48px;
+  height: 46px;
+  color: var(--w);
+  background: var(--hud);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+.board .thumbs .round span {
+  font: 850 0.75rem/1 var(--font);
+}
+.board .thumbs .round[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--w);
+}
 @media (min-height: 551px), (max-aspect-ratio: 1/1) {
-  .board.compact.squad .toolset {
-    flex-direction: column;
-  }
-  .board.compact.squad .toolset .round {
-    height: 40px;
-  }
-  .squad .topscore {
+  .topscore {
     right: 56px;
+  }
+  /* What is written over the commands leaves room for them on both sides. */
+  .board.compact .controls > :not(.console, .thumbs) {
+    max-width: calc(100% - 108px);
   }
 }
 @media (max-width: 385px) {
-  .board.compact:not(.squad) .toolset .round {
-    width: 41px;
-  }
-  .board.compact:not(.squad) .topscore {
-    right: 133px;
-  }
   .topscore .mark {
     grid-template-columns: 30px 30px;
   }
@@ -259,6 +288,9 @@
 }
 /* Held sideways. */
 @media (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .thumbs {
+    flex-direction: row;
+  }
   .board.compact {
     --under: calc(90px + var(--goal));
   }
@@ -279,7 +311,7 @@
     top: calc(var(--under) + 100px);
   }
   .board.compact .talkbar .talk {
-    right: calc(max(2.4%, env(safe-area-inset-right)) + 152px);
+    right: calc(max(2.4%, env(safe-area-inset-right)) + 62px);
   }
   .board.compact .talkbar.open .talk {
     right: max(2.4%, env(safe-area-inset-right));

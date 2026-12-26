@@ -1636,6 +1636,24 @@ export default function Board({
         {zoom || near ? <ZoomOut /> : <ZoomIn />}
         <span aria-hidden>{near ? "Retour" : "Loupe"}</span>
       </button>
+    ),
+    measureTool = (
+      <button
+        className="round"
+        aria-label="Mesurer les boules"
+        disabled={!active || !!charging || !rank.length}
+        onClick={() => setPanel("measure")}
+      >
+        <Ruler />
+        <span aria-hidden>Mètre</span>
+      </button>
+    ),
+    // On a phone, the two tools of a turn sit under the thumb, on the side that the magnifier leaves free.
+    thumbs = compact && active && !charging && (
+      <div className="thumbs" role="group" aria-label="Outils">
+        {!!rank.length && measureTool}
+        {zoomTool}
+      </div>
     );
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
@@ -1712,12 +1730,6 @@ export default function Board({
           >
             {sound ? <Volume2 /> : <VolumeX />}
           </button>
-          {compact && (
-            <>
-              {statsTool}
-              {zoomTool}
-            </>
-          )}
           <button
             className={"round" + (update ? " news" : "")}
             disabled={!!charging}
@@ -1814,17 +1826,7 @@ export default function Board({
         <div className="side" role="group" aria-label="Outils">
           {!tir && !laid && statsTool}
           {zoomTool}
-          {!!rank.length && (
-            <button
-              className="round"
-              aria-label="Mesurer les boules"
-              disabled={!!charging}
-              onClick={() => setPanel("measure")}
-            >
-              <Ruler />
-              <span aria-hidden>Mètre</span>
-            </button>
-          )}
+          {!!rank.length && measureTool}
         </div>
       )}
       {(active || anim) && !compact && !kid && p.team >= 0 && (
@@ -1869,6 +1871,7 @@ export default function Board({
       )}
       {active && !canPlay && !kid && (
         <div className="watch">
+          {thumbs}
           {notice || <span>
             <Named p={player} />{" "}
             {room.away?.[turn]
@@ -1902,7 +1905,7 @@ export default function Board({
               {g.players[flying.actor].name}
             </span>
           ) : notice || (flying.k === 3
-            ? "Envoie le bouchon !"
+            ? (local ? !g.players[flying.actor].bot : flying.actor === me) ? "Envoie le bouchon !" : `${g.players[flying.actor].name} envoie le bouchon !`
             : isShot(flying.aim.style)
               ? flying.aim.style === 3 ? "À la raspaille !" : "Au fer !"
               : flying.aim.style === 1
@@ -1968,6 +1971,7 @@ export default function Board({
           {chosen && !charging && <Choices g={g} me={me} away={room.away} team />}
           {polled && !charging && <Unsure mine={ballots[me]} busy={busy} cast={cast} />}
           {!gathered && choice}
+          {stage === "jack" && thumbs}
           {launching ? (
             // Only a reminder: the gesture starts anywhere, even here.
             charging !== "pull" && (
@@ -1985,6 +1989,7 @@ export default function Board({
             control
           ) : (
             <div className={"console" + (tir ? " single" : "")}>
+              {thumbs}
               {!tir && <div className="styles">
                 {gathered && choice}
                 {(shooting ? shootingStyles : pointing).map((i) => [types[i], i]).map(([s, i]) => (
@@ -2177,6 +2182,11 @@ export default function Board({
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre
             </button>
+            {compact && (
+              <button className="link" disabled={!active} onClick={() => setPanel("stats")}>
+                <ChartNoAxesColumn /> Stats en direct
+              </button>
+            )}
             {changes && <RolePick g={g} seat={roleSeat} busy={busy} pick={pickRole} />}
             {update && <UpdateButton playing />}
             <button
