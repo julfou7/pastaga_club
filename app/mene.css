@@ -1,0 +1,255 @@
+/* End of a mène, at the bottom of the screen on every terrain (app/Mene.jsx). */
+.board .meneend {
+  position: absolute;
+  z-index: 10;
+  left: 50%;
+  bottom: calc(max(3.5vh, env(safe-area-inset-bottom)) + var(--foot));
+  width: min(94%, 860px);
+  overflow: hidden;
+  transform: translateX(-50%);
+  color: white;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: #071c43f2;
+  box-shadow: 0 8px 24px #070d2180;
+  animation: meneend 0.35s ease-out;
+}
+@keyframes meneend {
+  from {
+    transform: translate(-50%, 30px);
+    opacity: 0;
+  }
+}
+.meneend .headline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-right: 14px;
+  font: 800 0.88rem/1.15 var(--font);
+  text-align: right;
+}
+.meneend .headline b {
+  flex: none;
+  padding: 5px 12px;
+  color: var(--ink);
+  background: var(--sun);
+  font: 400 1rem/1 var(--display);
+}
+/* One line per team: who, what they just won, the score. */
+.meneend .sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.meneend .sides > div {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 40px;
+  background: linear-gradient(90deg, var(--deep), var(--team));
+}
+.meneend .names {
+  flex: 1;
+  align-self: center;
+  min-width: 0;
+  padding: 2px 12px;
+  overflow-wrap: anywhere;
+  font: 400 1.25rem/1.08 var(--display);
+}
+.meneend .names span {
+  display: inline-block;
+  max-width: 100%;
+}
+.meneend .names i {
+  font-style: normal;
+  opacity: 0.65;
+}
+.meneend .side3 .names {
+  font-size: 1.02rem;
+}
+.meneend .won,
+.meneend .sides strong {
+  flex: none;
+  display: grid;
+  place-items: center;
+  font: 400 1.75rem/1 var(--display);
+}
+.meneend .won {
+  min-width: 54px;
+  padding: 0 9px;
+  color: var(--ink);
+  background: var(--sun);
+}
+.meneend .sides strong {
+  width: 58px;
+  background: #071c43d9;
+}
+/* Side by side, the scores meet in the middle. */
+@media (min-width: 706px) {
+  .meneend .sides .t1 {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+  .meneend .sides .t1 strong {
+    border-left: 2px solid #ffffff2e;
+  }
+}
+.meneend .onward {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 8px 12px 9px;
+}
+.meneend .onward .btn {
+  width: min(100%, 420px);
+  min-height: 44px;
+  margin: 0;
+  padding-block: 4px;
+  color: var(--ink);
+  font-size: 1.2rem;
+}
+.onward .left {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.onward .left::before {
+  content: "· ";
+}
+/* The button fills up while the result has to stay. */
+.onward .filling {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.onward .filling::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #fff3cf;
+  transform-origin: right;
+  animation: filling 3s linear forwards;
+}
+@keyframes filling {
+  to {
+    transform: scaleX(0);
+  }
+}
+/* Who wants to go on: one tick per person. */
+.onward ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 11px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.onward li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 800 0.9rem/1.15 var(--font);
+}
+.onward li > i {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border: 2.5px solid var(--shine);
+  border-radius: 50%;
+}
+.onward li svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 5;
+}
+.onward .yes > i {
+  color: #06351d;
+  border-color: #6fe08f;
+  background: #6fe08f;
+}
+.onward .cut {
+  opacity: 0.6;
+}
+.onward .cut > i {
+  border-color: transparent;
+}
+.onward .cut svg {
+  stroke-width: 3;
+}
+.meneend .tipline {
+  padding: 0 14px 9px;
+  text-align: center;
+  font-size: 0.88rem;
+}
+/* The role takes one line: its name, then the choice. */
+.meneend .rolepick {
+  width: min(100% - 24px, 460px);
+  margin-top: 8px;
+}
+.meneend .rolepick:not(:has(.roleanswer)) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 10px;
+}
+.meneend .rolepick h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.meneend .rolepick .match-options button {
+  min-height: 40px;
+  padding: 2px 4px;
+  font-size: 0.95rem;
+  line-height: 1.1;
+}
+.meneend .rolepick .match-options small {
+  margin: 0;
+  font-size: 0.75rem;
+}
+.meneend .rolepick .note {
+  grid-column: 1 / -1;
+  margin: 0 auto;
+  font-size: 0.88rem;
+}
+@media (min-width: 706px) {
+  .meneend:has(.rolepick) {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    align-items: center;
+  }
+  .meneend:has(.rolepick) > :is(.headline, .sides, .tipline) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 705px) {
+  .meneend .sides {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .meneend .sides > div {
+    min-height: 38px;
+  }
+  /* Three roles need the whole width, and say enough. */
+  .meneend .rolepick:has(.match-options button:nth-child(3)) {
+    display: block;
+  }
+  .meneend .rolepick:has(.match-options button:nth-child(3)) h3 {
+    display: none;
+  }
+}
+@media (max-width: 705px) and (max-height: 700px) {
+  .meneend .tipline {
+    display: none;
+  }
+}
+@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .board .meneend {
+    width: min(84%, 720px);
+    bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .meneend .tipline {
+    display: none;
+  }
+}

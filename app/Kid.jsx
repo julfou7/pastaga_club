@@ -8,7 +8,9 @@ import { kidMaps } from "../lib/kid.mjs";
 import { maps } from "../lib/maps.mjs";
 import { signs } from "../lib/home.mjs";
 import { answerOf, isRefused, waitedFor } from "../lib/rematch.mjs";
+import { isKeen, lateFor } from "../lib/pause.mjs";
 import { fetchScenery } from "../lib/fetch-scenery.js";
+import { usePause } from "./Mene";
 import { useBack } from "./useBack";
 
 const Drawing = ({ children, box = "0 0 100 100", className }) => (
@@ -568,11 +570,13 @@ export function KidPass({ player, team, done }) {
 export function KidEnd({ g, me = -1, away, busy, next, again, exit }) {
   const won = g.phase === "won",
     alone = won && me >= 0 && isRefused(g),
-    waits = won && me >= 0 && !alone && answerOf(g, me) === true,
+    // The result stays a moment before the arrow answers.
+    held = usePause() && !won,
+    waits = me >= 0 && !alone && (won ? answerOf(g, me) === true : isKeen(g, me)),
     { team, n } = g.result,
     seen = won ? g.lead : team,
     // Whom this child waits for: several people in a usual game.
-    late = waits ? waitedFor(g, away).filter((i) => i !== me) : [],
+    late = waits ? (won ? waitedFor : lateFor)(g, away).filter((i) => i !== me) : [],
     // A nickname chosen by a stranger is not for a child.
     name = (t) => (g.kid ? sideName(g, t) : isDuel(g) ? (t === me % 2 ? "Tu" : "L’autre") : t === me % 2 ? "Ton équipe" : "L’autre équipe"),
     verb = (t, one, you) => name(t) + (name(t) === "Tu" ? you : one);
@@ -604,7 +608,7 @@ export function KidEnd({ g, me = -1, away, busy, next, again, exit }) {
             {late.length > 0 && <i>…</i>}
           </span>
         ) : (
-          <button type="button" className="kidgo" disabled={busy} aria-label={won ? "Rejouer" : "Continuer"} onClick={won ? again : next}>
+          <button type="button" className="kidgo" disabled={busy || held} aria-label={won ? "Rejouer" : "Continuer"} onClick={won ? again : next}>
             <Arrow />
           </button>
         )}
