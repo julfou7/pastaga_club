@@ -9,13 +9,46 @@
 }
 .board .vote .btn {
   width: auto;
-  min-width: 118px;
+  min-width: min(118px, 25vw);
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+.board .controls > .unsure {
+  width: auto;
   min-height: 44px;
   margin: 0;
   padding: 6px 16px;
+  pointer-events: auto;
 }
-.board .vote .btn[aria-pressed="true"] {
+.board .vote .btn[aria-pressed="true"],
+.board .controls > .unsure[aria-pressed="true"] {
   background: var(--sun);
+}
+/* The time left to answer, inside the button of the choice that is winning. */
+:is(.vote, .call) button:has(.votefill) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.votefill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--shine);
+  opacity: 0.55;
+  transform-origin: left;
+  animation: votefill linear both;
+}
+.vote .votefill {
+  background: #ff8a1f;
+  opacity: 0.7;
+}
+@keyframes votefill {
+  from {
+    transform: scaleX(0);
+  }
 }
 /* What each one said, then where that leads. */
 .wishes {
@@ -38,6 +71,9 @@
 }
 .wish.shoot {
   color: var(--sun);
+}
+.wish.unsure {
+  border-style: dashed;
 }
 .wish.forced {
   border-color: var(--sun);

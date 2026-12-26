@@ -27,6 +27,13 @@ test("Chaque vote a la phrase qui lui convient, et beaucoup passent en silence",
     [{ 0: true, 2: true }, { call: true, turn: 2 }, "vote-accord-tir"],
     [{ 0: false, 2: false }, {}, "vote-accord-point"],
     [{ 0: false }, {}, null],
+    // « Je sais pas » n'est pas un désaccord, ni un accord.
+    [{ 0: null }, {}, null],
+    [{ 0: null, 2: null }, {}, null],
+    [{ 0: false, 2: null }, {}, null],
+    [{ 0: null, 2: true }, { call: true, turn: 2 }, null],
+    // L'autre n'a pas répondu à temps : ce n'est pas un accord.
+    [{ 2: true }, { call: true, turn: 2 }, null],
     [{}, {}, null],
   ];
   for (const [by, more, key] of cases) {

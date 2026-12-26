@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   lobby, start, begin, bot, remaining, jack, throwBall,
   automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam,
-  levels, levelOf, levelName, startAim, scoreShown, standingShown, ranking, nullBoules, isAsked, isVoted, isVoting, votesOf,
+  levels, levelOf, levelName, startAim, scoreShown, standingShown, ranking, nullBoules, isAsked, isVoted, isVoting, votesOf, closeVote,
   forcerOf, wasForced
 } from "../lib/game.mjs";
 import { missOf } from "../lib/plan.mjs";
@@ -667,6 +667,55 @@ test("Après le vote, le tireur peut reprendre la main, et le pointeur aussi", (
   assert.equal(h.turn, 0);
   call(h, 0, true);
   assert.equal(h.turn, 2);
+});
+
+test("« Je sais pas » ne compte pour aucun camp : les autres décident", () => {
+  // [seat, answer] in order, then who has the turn and whether they shoot.
+  const cases = [
+    [[0, 2], [[0, null], [2, true]], 2, true],
+    [[0, 2], [[2, true], [0, null]], 2, true],
+    [[0, 2], [[0, null], [2, false]], 0, false],
+    [[0, 2], [[0, null], [2, null]], 0, false],
+    [[0, 2, 4], [[0, null], [2, true]], 0, false],
+    [[0, 2, 4], [[0, null], [2, true], [4, true]], 2, true],
+    [[0, 2, 4], [[0, null], [2, true], [4, false]], 0, false],
+    [[0, 2, 4], [[0, null], [2, null], [4, true]], 2, true],
+  ];
+  for (const [seats, votes, turn, shoot] of cases) {
+    const g = choice(...seats);
+    for (const [i, answer] of votes) call(g, i, answer);
+    assert.deepEqual([g.turn, g.call, forcerOf(g)], [turn, shoot, -1], JSON.stringify(votes));
+  }
+  // Once the vote is over, it is no longer an answer. Shooting against someone who did not know forces nothing.
+  const g = choice(0, 2);
+  call(g, 0, null);
+  call(g, 2, null);
+  assert.throws(() => call(g, 2, null), /décider/);
+  call(g, 2, true);
+  assert.deepEqual([g.turn, forcerOf(g)], [2, -1]);
+});
+
+test("Le temps de répondre écoulé, seuls les choix déjà faits comptent", () => {
+  const cases = [
+    [[0, 2], [[2, true]], 2, true],
+    [[0, 2], [[2, false]], 0, false],
+    [[0, 2, 4], [[4, true]], 2, true],
+    [[0, 2, 4], [[4, true], [0, false]], 0, false],
+    [[0, 2, 4], [[4, true], [0, null]], 2, true],
+  ];
+  for (const [seats, votes, turn, shoot] of cases) {
+    const g = choice(...seats);
+    for (const [i, answer] of votes) call(g, i, answer);
+    assert.ok(isVoting(g));
+    closeVote(g);
+    assert.deepEqual([g.turn, g.call, isVoting(g), forcerOf(g)], [turn, shoot, false, -1], JSON.stringify(votes));
+  }
+  // The tireur can still take the turn, against the one who had answered.
+  const g = choice(0, 2);
+  call(g, 0, false);
+  closeVote(g);
+  call(g, 2, true);
+  assert.deepEqual([g.turn, forcerOf(g)], [2, 2]);
 });
 
 test("À trois, la majorité décide", () => {

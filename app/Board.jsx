@@ -35,7 +35,7 @@ import {
   Share2,
 } from "lucide-react";
 import { RoleAnswer, RolePick } from "./Roles";
-import { Choices, Vote } from "./Vote";
+import { Choices, Countdown, Unsure, Vote } from "./Vote";
 import {
   teams,
   isDuel,
@@ -563,6 +563,7 @@ export default function Board({
   room,
   busy,
   send,
+  mention,
   open,
   sound,
   toggle,
@@ -811,7 +812,8 @@ export default function Board({
     };
     setCharging(step);
   }
-  const cast = (shoot) => send({ action: "call", shoot, seq: g.seq });
+  // `vote`: an answer to the teammates. If it comes too late, it changes nothing.
+  const cast = (shoot) => send({ action: "call", shoot, seq: g.seq, ...(polled && { vote: true }) });
   function setType(i) {
     if (charging || !may || tir || little) return;
     const shoot = isShot(i);
@@ -1282,6 +1284,8 @@ export default function Board({
       return;
     }
     startGauge("line");
+    // Taking a throw to point is an answer: the time of the vote must not take the boule away meanwhile.
+    if (polled && ballots[me] !== false) mention({ action: "call", shoot: false, seq: g.seq, vote: true });
     if (shooting && !tir) setLocked({ game: g.id, seq: g.seq, x: aiming.x, z: aiming.z });
     if (g.left[turn] > 1) fx("hand", { k: kit });
   }
@@ -1641,6 +1645,7 @@ export default function Board({
               else if (polled && ballots[me] !== shoot) cast(shoot);
             }}
           >
+            {polled && <Countdown room={room} shoot={shoot} />}
             {shoot ? "On tire" : "On pointe"}
             {hasRole(g, turn) && (
               <small><Named p={g.players[caller(g, shoot)]} short /></small>
@@ -1909,7 +1914,7 @@ export default function Board({
             {guiding ? "" : "…"}
           </span>}
           {(chosen || forcer >= 0) && <Choices g={g} me={me} away={room.away} team={chosen} />}
-          {voted && <Vote g={g} me={me} away={room.away} busy={busy} cast={cast} />}
+          {voted && <Vote g={g} me={me} room={room} busy={busy} cast={cast} />}
           {stepIn && (
             <button
               className="btn gold compact"
@@ -1996,6 +2001,7 @@ export default function Board({
             )}
           </div>}
           {chosen && !charging && <Choices g={g} me={me} away={room.away} team />}
+          {polled && !charging && <Unsure mine={ballots[me]} busy={busy} cast={cast} />}
           {!gathered && choice}
           {launching ? (
             // Only a reminder: the gesture starts anywhere, even here.

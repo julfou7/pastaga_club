@@ -1262,6 +1262,13 @@ export default function Club() {
     )
       commit({ ...c, ...res, stamp: Date.now() });
   }
+  // Said on the way, while something else is being done: it neither waits, nor holds the next action, nor complains.
+  function mention(op) {
+    const prev = current.current;
+    if (!prev || prev.local) return;
+    const { code, token, version } = prev;
+    request({ code, token, version, ...op }).then((result) => updateNet(result, prev), () => {});
+  }
   async function send(op) {
     const prev = current.current;
     if (!prev || lock.current) return false;
@@ -1728,6 +1735,7 @@ export default function Club() {
                 edit={editSeat}
                 see={seePlayer}
                 send={send}
+          mention={mention}
                 add={(i) => localSeat(i, bot(i))}
                 drop={(i) => localSeat(i, null)}
               />
