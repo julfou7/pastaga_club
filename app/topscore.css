@@ -1,12 +1,9 @@
 /* Top of the screen on a phone, on both maps: one scoreboard with the turn, the time and who holds
    the point, then one bar of tools. Nothing else over the ground. */
 .board.compact {
-  /* Until the jack is down, the score has one more line. */
-  --goal: 0px;
+  /* The thin line under the score. */
+  --goal: 18px;
   --under: calc(max(92px, env(safe-area-inset-top) + 84px) + var(--goal));
-}
-.board.compact.starts {
-  --goal: 22px;
 }
 .board.compact.squad {
   --under: calc(max(118px, env(safe-area-inset-top) + 110px) + var(--goal));
@@ -165,8 +162,8 @@
   display: grid;
   grid-template-columns: repeat(3, 8px);
 }
-/* The score, then the points that win the game, or the provisional ones: never beside the boules, where
-   they would read as more of them. */
+/* The score, then room for the provisional points: never beside the boules, where they would read as
+   more of them. */
 .topscore .mark {
   flex: none;
   align-self: stretch;
@@ -179,16 +176,12 @@
   text-align: center;
   font: 400 1.35rem/1 var(--display);
 }
-.topscore .outof {
-  color: #ffffffc7;
-  font: 850 0.88rem/1 var(--font);
-}
 .topscore .goal {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  padding: 3px 9px 4px;
-  font: 900 0.78rem/1.2 var(--font);
+  padding: 1px 9px 2px;
+  font: 900 0.75rem/15px var(--font);
   white-space: nowrap;
 }
 .topscore .goal span:last-child {
