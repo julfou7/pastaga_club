@@ -528,7 +528,7 @@ Demandés par Julian le 26 décembre 2026 : allonger la durée de vie du jeu, et
 - **Même position, même terrain, même sol pour tous**, à chaque essai. Chaque défi a son terrain : le terrain choisi pour les parties ne compte pas.
 - Le joueur est aux Cigales, avec 1 à 3 boules et la jauge du **Milieu**, comme au défi du jour. Tous les lancers sont permis.
 - **L'adversaire n'a plus de boule, sauf du n° 60 au n° 51** : il lui en reste alors une ou deux, en orange à côté de celles du joueur. Il les joue comme un ordi du niveau [Club](#ordis), avec ses réussites et ses ratés : sa réponse change d'un essai à l'autre.
-- **L'objectif s'affiche en haut** avec le décompte : « Prends le point », « Marque 2 points », « Marque 3 points », « Arrête une boule à moins de 50 cm du but », « Ne perds pas plus d'un point » ou « Ne perds aucun point ». Pour ces deux derniers, le décompte est celui des points de l'adversaire. Le défi s'arrête dès que la réponse est connue quand il faut arrêter une boule près du but, et à la dernière boule pour les autres.
+- **L'objectif s'affiche en haut** avec le décompte : « Prends le point », « Marque 2 points », « Marque 3 points », « Marque 4 points », « Arrête une boule à moins de 50 cm du but », « Ne perds pas plus d'un point » ou « Ne perds aucun point ». Pour ces deux derniers, le décompte est celui des points de l'adversaire. Le défi s'arrête dès que la réponse est connue quand il faut arrêter une boule près du but, et à la dernière boule pour les autres.
 
 | Défis | Palier | Ce qu'il fait travailler |
 | --- | --- | --- |
@@ -580,16 +580,16 @@ Du n° 50 au n° 41, le défi change le sol de son terrain (`ground`, dans `lib/
 
 ### Difficulté
 
-Un défi n'entre dans le jeu que si son bon choix gagne en simulation contre tous les autres premiers lancers. Chances de réussir un essai avec le bon choix, selon l'erreur type sur chaque jauge (300 essais simulés par choix à 35 ms, 120 à 200 pour les autres) : moyenne du palier, puis le plus dur et le plus facile. À confirmer en jouant.
+Un défi n'entre dans le jeu que si son bon choix est, en simulation, le meilleur premier lancer ou presque : au moins 80 % des chances du meilleur. Chances de réussir un essai avec le bon choix, selon l'erreur type sur chaque jauge (300 essais simulés par choix à 35 ms, 100 pour les autres) : moyenne du palier, puis le plus dur et le plus facile. À confirmer en jouant.
 
 | Palier | 20 ms, main sûre | 35 ms, joueur moyen | 50 ms, débutant |
 | --- | --- | --- | --- |
-| **Lire la donnée** | 79 % (62 à 98) | 70 % (49 à 98) | 63 % (35 à 97) |
-| **Pointer ou tirer** | 78 % (65 à 89) | 59 % (46 à 77) | 45 % (28 à 75) |
-| **Attaque placée** | 74 % (55 à 86) | 56 % (39 à 82) | 44 % (27 à 74) |
-| **Défense** | 72 % (57 à 88) | 55 % (42 à 70) | 42 % (31 à 58) |
-| **Jouer contre l'autre** | 56 % (34 à 85) | 46 % (30 à 74) | 36 % (19 à 63) |
-| **Terrains hostiles** | 67 % (56 à 83) | 54 % (40 à 74) | 42 % (23 à 60) |
+| **Lire la donnée** | 80 % (64 à 97) | 70 % (49 à 98) | 62 % (31 à 96) |
+| **Pointer ou tirer** | 79 % (64 à 88) | 57 % (46 à 77) | 42 % (28 à 77) |
+| **Attaque placée** | 74 % (59 à 87) | 55 % (39 à 82) | 42 % (23 à 70) |
+| **Défense** | 68 % (56 à 83) | 51 % (39 à 70) | 38 % (21 à 59) |
+| **Jouer contre l'autre** | 55 % (37 à 82) | 47 % (33 à 74) | 36 % (18 à 62) |
+| **Terrains hostiles** | 65 % (56 à 77) | 50 % (40 à 68) | 41 % (21 à 60) |
 
 - **Après un changement de physique, de jauge ou de situation**, relancer `node scripts/defis.mjs` (environ 6 minutes, ou `node scripts/defis.mjs 90 81 --ecrire` pour quelques défis) : il mesure tout, retrouve un bon coup pour le miroir et réécrit `lib/cent-mesures.mjs`. `npm test` échoue si un défi n'est plus faisable avec son bon coup.
 
@@ -1463,7 +1463,8 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
   - **Le point** : du côté qui l'a, un « **+n** » en pointillés, juste à droite du score, à l'opposé des boules restantes, dit ce que la mène rapporterait si elle s'arrêtait là. Il n'est pas encore gagné. Le toucher ouvre [les mesures](#voir-qui-a-le-point). Il se cache pendant un lancer et ne dit pas la distance.
   - **En équipe**, une deuxième ligne montre le prénom de celui qui joue, et pour l'autre équipe ceux de ses joueurs. Toucher ce prénom affiche l'ordre de jeu, les rôles et le poids des boules. En ligne, toucher le nom de l'équipe montre qui est connecté. L'étiquette est « Toi ».
   - Sous les deux lignes : « Premier à 13 » ou « Premier à 7 », et la mène, seulement jusqu'à ce que le cochonnet soit posé. Cette ligne laisse ensuite la place au décor.
-  - Le tir de précision, le défi du jour et les 100 défis gardent leur affichage. L'ordinateur garde ses bandeaux, car il a la place.
+  - Le tir de précision, le défi du jour et les 100 défis gardent leur affichage.
+- **Sur ordinateur**, le même « **+n** » en pointillés est juste à côté du score de l'équipe qui a le point (Julian, 26 décembre 2026), avec les mêmes règles : caché pendant un lancer, et le toucher ouvre les mesures. Le bandeau du tour reste, et celui de gauche dit qui a le point et à quelle distance.
 
 ## Voir qui a le point
 
@@ -1784,3 +1785,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Les 100 défis, deuxième partie : 30 situations de plus, du n° 70 au n° 41. Défense, adversaire qui a encore des boules, terrains hostiles avec montée, descente, dévers et double cassure (#400). |
 | 2026-12-26 | Un enfant peut rejoindre une partie en ligne normale : lui seul a l'aide et les gros boutons, sans chat ni commentateur. La partie ne compte alors dans les stats de personne (#403). |
 | 2026-12-26 | Accueil : plus rien sous Solo et Multi. L'aide est une icône dans un coin, et le mode enfant un interrupteur, qu'un parent maintient 2 s pour l'éteindre. Allumé, Solo oppose l'enfant à l'ordi et Multi à un parent, sur un ou deux écrans (#402). |
+| 2026-12-26 | Sur ordinateur aussi, le « +n » de la mène en cours est à côté du score. Il quitte le bandeau « a le point », qui garde la distance (#408). |

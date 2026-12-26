@@ -179,23 +179,6 @@
   text-align: center;
   font: 400 1.35rem/1 var(--display);
 }
-/* What the mène would bring if it stopped now: dashed, because it is not won yet. */
-.topscore .held {
-  position: relative;
-  justify-self: start;
-  min-width: 27px;
-  height: 22px;
-  padding: 0 4px;
-  color: white;
-  border: 1.5px dashed #fffc;
-  border-radius: 8px;
-  font: 400 0.92rem/1 var(--display);
-}
-.topscore .held::after {
-  content: "";
-  position: absolute;
-  inset: -6px -8px;
-}
 .topscore .goal {
   display: flex;
   justify-content: space-between;
