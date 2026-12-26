@@ -1,6 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, SendHorizontal, SmilePlus } from "lucide-react";
-import { cleanLine, isReaction, kept, lineMax, linePause, pause, reactions, readFor, shownFor } from "../lib/reactions.mjs";
+import {
+  cleanLine,
+  isReaction,
+  kept,
+  lineMax,
+  linePause,
+  listNames,
+  pause,
+  phrases,
+  reactions,
+  readFor,
+  shownFor,
+  typingEvery,
+  typingFor,
+} from "../lib/reactions.mjs";
 import { fx } from "../lib/sound.mjs";
 
 // Chat of an online game: reactions and written messages. What each seat said last, for a few
@@ -10,6 +24,8 @@ export function useReactions() {
     [log, setLog] = useState([]),
     [resting, setResting] = useState(false),
     [waiting, setWaiting] = useState(false),
+    // Seats of the others who are writing.
+    [typing, setTyping] = useState([]),
     // Last line seen in the chat of a phone, where the lines are folded.
     [read, setRead] = useState(0);
   const timers = useRef({}),
@@ -29,7 +45,15 @@ export function useReactions() {
   const show = (seat, id) => isReaction(id) && add(seat, { id }, shownFor);
   function tell(seat, text) {
     const line = cleanLine(text);
-    if (line) add(seat, { text: line }, readFor);
+    if (!line) return;
+    add(seat, { text: line }, readFor);
+    type(seat, false);
+  }
+  // Someone who goes quiet without a word, or loses the connection, no longer writes either.
+  function type(seat, on) {
+    setTyping((all) => (all.includes(seat) === on ? all : on ? [...all, seat] : all.filter((s) => s !== seat)));
+    if (on) later("typing" + seat, () => type(seat, false), typingFor);
+    else clearTimeout(timers.current["typing" + seat]);
   }
   function rest() {
     setResting(true);
@@ -43,8 +67,9 @@ export function useReactions() {
   function clear() {
     setShown({});
     setLog([]);
+    setTyping([]);
   }
-  return { shown, log, show, tell, resting, rest, waiting, pauseLine, read, setRead, clear };
+  return { shown, log, show, tell, typing, type, resting, rest, waiting, pauseLine, read, setRead, clear };
 }
 // Knocks when someone else talks. One sound at most in this time, however many lines arrive, and
 // none while this player measures a throw.
@@ -88,29 +113,66 @@ export function Bursts({ players, shown }) {
     </div>
   );
 }
-// The latest lines, the reactions and the field to write. On a computer, always in sight on the
-// left. `sent` is called once something has left, `more` is a button before the field.
+// "Ana écrit", with three moving dots.
+function Typing({ names, as: Tag = "li" }) {
+  return (
+    <Tag className="typing">
+      <span>
+        <b>{listNames(names)}</b> <em>{names.length > 1 ? "écrivent" : "écrit"}</em>
+      </span>
+      <span className="dots" aria-hidden>
+        <i />
+        <i />
+        <i />
+      </span>
+    </Tag>
+  );
+}
+// The latest lines, the reactions, the ready-made messages and the field to write. On a computer, always in sight on the
+// left. `sent` is called once something has left, `more` is a button before the field. `closed`: only
+// the field shows, and tells who is writing.
 //
 // With a mouse and a keyboard, the field stays ready for the next message. A touch screen puts its
 // keyboard away instead, to show the game again.
 const typist = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
 const queueMax = 3; // Messages written faster than they may leave, which go one after the other.
-export function Talk({ players, chat, busy, react, say, sent, locked, more, hint = "Écris ici…" }) {
+export function Talk({ players, me, chat, busy, react, say, type, sent, closed, locked, more, hint = "Écris ici…" }) {
   const { log, resting, waiting } = chat,
     [text, setText] = useState(""),
     [queue, setQueue] = useState([]),
     lines = useRef(),
     form = useRef(),
+    told = useRef(-Infinity), // when the others last heard that this player is writing
+    writers = busy ? [] : chat.typing.filter((seat) => seat !== me && players[seat]).map((seat) => players[seat].name),
+    covered = closed && !text && writers.length > 0,
     last = log.at(-1)?.key;
   const latest = () => lines.current && (lines.current.scrollTop = lines.current.scrollHeight);
   useEffect(() => void latest(), [last]);
+  // Who is writing comes under the last line, unless one is reading further up.
+  useEffect(() => {
+    const list = lines.current;
+    if (list && list.scrollHeight - list.scrollTop - list.clientHeight < 60) latest();
+  }, [writers.length]);
+  function tellTyping(line) {
+    const now = performance.now();
+    if (!cleanLine(line)) {
+      if (told.current > -Infinity) type(false);
+      told.current = -Infinity;
+    } else if (now - told.current >= typingEvery && type(true)) told.current = now;
+  }
+  // The others take a message for the end of the writing: the next letter tells them again.
+  function speak(line) {
+    if (!say(line)) return false;
+    told.current = -Infinity;
+    return true;
+  }
   // A tip or a smaller window shortens the list: the latest lines stay in sight.
   useEffect(() => {
     if (!lines.current) return;
     const seen = new ResizeObserver(latest);
     seen.observe(lines.current);
     return () => seen.disconnect();
-  }, [!last]);
+  }, [!last && !writers.length]);
   const eager = () => !sent && typist();
   function send(line = text) {
     const field = form.current.elements.line,
@@ -119,7 +181,7 @@ export function Talk({ players, chat, busy, react, say, sent, locked, more, hint
     if (said && stays && (waiting || queue.length)) {
       if (queue.length >= queueMax) return;
       setQueue((all) => [...all, said]);
-    } else if (said && (waiting || !say(line))) return;
+    } else if (said && (waiting || !speak(line))) return;
     // Nothing to send, or a touch screen: the keyboard goes back to the game. It leaves first: a phone may
     // still write the word it was suggesting.
     if (said && stays) field.focus();
@@ -135,7 +197,7 @@ export function Talk({ players, chat, busy, react, say, sent, locked, more, hint
   useEffect(() => {
     if (waiting || !queue.length) return;
     const next = setTimeout(() => {
-      if (say(queue[0])) return setQueue((all) => all.slice(1));
+      if (speak(queue[0])) return setQueue((all) => all.slice(1));
       // The connection is lost: what was waiting comes back in the field.
       setText((now) => [...queue, now].join(" ").trim());
       setQueue([]);
@@ -144,7 +206,7 @@ export function Talk({ players, chat, busy, react, say, sent, locked, more, hint
   }, [waiting, queue]);
   return (
     <section className="talk" aria-label="Chat">
-      {log.length ? (
+      {log.length || writers.length ? (
         <ol ref={lines}>
           {log.map(({ key, seat, id, text }) => (
             <li key={key} className={"t" + (seat % 2)}>
@@ -157,6 +219,7 @@ export function Talk({ players, chat, busy, react, say, sent, locked, more, hint
               )}
             </li>
           ))}
+          {writers.length > 0 && <Typing names={writers} />}
         </ol>
       ) : (
         <p>Dis quelque chose !</p>
@@ -176,7 +239,28 @@ export function Talk({ players, chat, busy, react, say, sent, locked, more, hint
             }}
           >
             <i>{emoji}</i>
-            {said && <small>{name}</small>}
+            {said && <small>{name.replace(" !", "\u00a0!")}</small>}
+          </button>
+        ))}
+      </div>
+      {/* One row on a small screen: the wheel of a mouse moves it sideways. */}
+      <div
+        className="phrases"
+        role="group"
+        aria-label="Choisis une phrase"
+        onWheel={(e) => (e.currentTarget.scrollLeft += e.deltaY)}
+      >
+        {phrases.map((phrase) => (
+          <button
+            key={phrase}
+            type="button"
+            disabled={busy || waiting || queue.length > 0}
+            onClick={(e) => {
+              if (e.detail) e.currentTarget.blur();
+              if (speak(phrase)) sent?.();
+            }}
+          >
+            {phrase}
           </button>
         ))}
       </div>
@@ -195,7 +279,7 @@ export function Talk({ players, chat, busy, react, say, sent, locked, more, hint
           rows={1}
           disabled={locked}
           aria-label="Ton message"
-          placeholder={hint}
+          placeholder={covered ? "" : hint}
           value={text}
           maxLength={lineMax}
           autoComplete="off"
@@ -218,8 +302,10 @@ export function Talk({ players, chat, busy, react, say, sent, locked, more, hint
             setText(line);
             // Some keyboards of phones only tell that a new line was typed, in one way or another.
             if (line !== e.target.value && !/Paste|Drop/.test(inputType)) send(line);
+            else tellTyping(line);
           }}
         />
+        {covered && <Typing as="p" names={writers} />}
         <button type="submit" aria-label="Envoyer" disabled={(waiting && !eager()) || !cleanLine(text)}>
           <SendHorizontal size={19} />
         </button>
@@ -306,6 +392,8 @@ export function TalkBar({ me, chat, busy, ...rest }) {
       <div className={"talkbar" + (shown ? " open" : "")} ref={box} onFocus={(e) => e.target.name === "line" && setOpen(true)}>
         <Talk
           {...rest}
+          me={me}
+          closed={!shown}
           chat={chat}
           busy={busy}
           locked={busy}

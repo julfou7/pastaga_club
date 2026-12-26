@@ -146,6 +146,7 @@ test("Dédé répond au chat selon le coup, au plus une fois tous les trois lanc
     let last = -9;
     played(seed, (g) => {
       say.live(g);
+      assert.equal(say.reply(g, g.last.id % 2, { text: "On tire ?" }), null, "Une question à son partenaire n’est pas pour lui");
       const ids = say.reply(g, g.last.id % 2, texts[g.last.id % texts.length]);
       if (!ids) return;
       assert.ok(g.last.id - last >= 3);

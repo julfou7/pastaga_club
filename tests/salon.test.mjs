@@ -37,7 +37,7 @@ async function table(t) {
     const res = await salon.fetch(post(token, { code, ...op }));
     return { status: res.status, ...(await res.json()) };
   };
-  const connect = async (token, chat = true, spots = chat) => {
+  const connect = async (token, chat = true, spots = chat, typists = chat) => {
     let note = { code };
     const ws = {
       ping: null, got: [], state: {}, alive: true,
@@ -49,7 +49,7 @@ async function table(t) {
         ws.state = { ...ws.state, ...m };
       },
       close: () => sockets.delete(ws),
-      hello: () => salon.webSocketMessage(ws, JSON.stringify({ token, version: ws.state.version, ...(chat && { chat }), ...(spots && { spots }) })),
+      hello: () => salon.webSocketMessage(ws, JSON.stringify({ token, version: ws.state.version, ...(chat && { chat }), ...(spots && { spots }), ...(typists && { typists }) })),
       cut: async () => { sockets.delete(ws); await salon.webSocketClose(ws); },
     };
     sockets.add(ws);
@@ -71,6 +71,7 @@ async function table(t) {
   };
   const react = (ws, id) => salon.webSocketMessage(ws, JSON.stringify({ react: id }));
   const say = (ws, text) => salon.webSocketMessage(ws, JSON.stringify({ say: text }));
+  const type = (ws, typing) => salon.webSocketMessage(ws, JSON.stringify({ typing }));
   const point = (ws, spot) => salon.webSocketMessage(ws, JSON.stringify({ spot }));
   await call(ben, { action: "join", name: "Ben" });
   const a = await connect(ana), b = await connect(ben);
@@ -94,7 +95,7 @@ async function table(t) {
     }
     assert.fail("Le tour attendu n’arrive jamais.");
   };
-  return { a, b, call, react, say, point, connect, wait, start, turnOf, aim, code, sockets, alarm: () => alarm, wakes: () => wakes };
+  return { a, b, call, react, say, type, point, connect, wait, start, turnOf, aim, code, sockets, alarm: () => alarm, wakes: () => wakes };
 }
 
 test("Un coup arrive aussitôt chez les autres, sans qu’ils demandent", async (t) => {
@@ -286,6 +287,36 @@ test("Un message passe aux autres sans rien enregistrer, une fois nettoyé et ra
   await say(a, "Tu me lis ?");
   assert.equal(said(b).length, 3);
   assert.deepEqual(said(old), []);
+});
+
+test("Les autres savent qui écrit, jamais quoi, et rien n’est enregistré", async (t) => {
+  const { a, b, say, type, connect, start, wait } = await table(t);
+  await start();
+  const typed = (ws) => ws.got.filter((m) => "typing" in m),
+    { me } = a.state,
+    { version } = b.state;
+  await type(a, false);
+  assert.deepEqual(typed(b), [], "Rien à arrêter");
+  await type(a, true);
+  await type(a, true);
+  assert.deepEqual(typed(b), [{ typing: true, by: me }], "Trop tôt pour le redire");
+  await wait(3);
+  await type(a, true);
+  await type(a, false);
+  assert.deepEqual(typed(b).slice(1), [{ typing: true, by: me }, { typing: false, by: me }]);
+  // After a message, the next one may be told at once.
+  await type(a, true);
+  await say(a, "Salut");
+  await type(a, true);
+  assert.equal(typed(b).length, 5);
+  // Another tab of the same player learns nothing, nor does a game opened before this existed.
+  const twin = await connect(ana),
+    old = await connect(ben, true, true, false);
+  await wait(3);
+  await type(a, true);
+  assert.equal(typed(b).length, 6);
+  assert.deepEqual([typed(a), typed(twin), typed(old)], [[], [], []]);
+  assert.equal(b.state.version, version);
 });
 
 test("Un endroit montré n’arrive qu’aux coéquipiers, sans rien enregistrer", async (t) => {

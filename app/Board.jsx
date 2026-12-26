@@ -577,6 +577,7 @@ export default function Board({
   reactions,
   react,
   say,
+  type,
   pings,
   point,
   expire,
@@ -1667,10 +1668,11 @@ export default function Board({
               busy={!!charging}
               react={react}
               say={say}
+              type={type}
               hint={duel ? `Écrire à ${g.players[1 - me].name}…` : "Écrire aux autres…"}
             />
           ) : (
-            <Talk players={g.players} chat={reactions} busy={!!charging} react={react} say={say} />
+            <Talk players={g.players} chat={reactions} busy={!!charging} me={me} react={react} say={say} type={type} />
           )}
         </>
       )}
