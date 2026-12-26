@@ -91,6 +91,14 @@ export function PlayerCard({ g, i, local, away, own, rival }) {
       </div>
     );
   }
+  if (p.kid)
+    return (
+      <div className="profile playercard">
+        <div className="standing">{!local && <Presence p={p} away={away} />}</div>
+        <p className="note">C’est un enfant. Le jeu vise pour lui et il n’a qu’une jauge. Il ne voit pas le chat, et cette partie ne compte dans les stats de personne.</p>
+        {playing && <Now g={g} i={i} />}
+      </div>
+    );
   const stats = own ?? (p.stats && statsOf(p.stats));
   return (
     <div className="profile playercard">
