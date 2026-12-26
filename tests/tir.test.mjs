@@ -172,8 +172,8 @@ test("Sur les vingt tirs, aucune annonce de mène ni de victoire et des répéti
     if (said) {
       assert.ok(said.length === 1 || said.some((id) => /^(appel|prenom)-marcel-bien$/.test(id)));
       const line = said.findLast((id) => !id.startsWith("prenom-"));
-      assert.match(line, /^(carreau|palet|solo3|solo5|solo-but|gang-bien|nom-bien|bravo-nom|tir-fin-haut)-/);
-      if (i >= 16 && i < shots - 1) assert.match(line, /^(solo|gang-bien|nom-bien|bravo-nom)/);
+      assert.match(line, /^(carreau|palet|solo3|solo5|solo-but|gang-bien|nom-bien|tir-fin-haut)-/);
+      if (i >= 16 && i < shots - 1) assert.match(line, /^(solo|gang-bien|nom-bien)/);
       spoken++;
     }
     if (i === shots - 1) assert.match(said[0], /^tir-fin-haut-/);

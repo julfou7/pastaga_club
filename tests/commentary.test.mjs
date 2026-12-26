@@ -217,10 +217,10 @@ test("Une vanne à un prénom ne sert qu'une fois par partie", () => {
   assert.equal(new Set(roasts).size, roasts.length);
 });
 
-test("Le prénom se dit de bien des façons, chacune une fois, et « Oh, Kévin ! » une seule fois par partie", () => {
-  for (const [shot, mood, before, after] of [[false, "bien", "nom-bien", "bravo-nom"], [true, "mal", "nom-mal", "oups-nom"]]) {
-    const players = people("Kévin", "Sam", "Zoé", "Lou"), pick = createCommentator(), named = [];
-    let called = 0;
+test("Le prénom vient toujours devant, et « Oh, Kévin ! » une seule fois par partie", () => {
+  for (const [shot, mood] of [[false, "bien"], [true, "mal"]]) {
+    const players = people("Kévin", "Sam", "Zoé", "Lou"), pick = createCommentator(), shared = [];
+    let called = 0, ordinary = 0;
     for (let i = 0; i < 400; i++) {
       // Un tir touché entre deux ratés : deux ratés de suite ont leurs propres phrases.
       if (shot) pick({ ...play(0.2, { id: 13 + 20 * i, shot, before: [target], balls: [] }), players });
@@ -228,24 +228,25 @@ test("Le prénom se dit de bien des façons, chacune une fois, et « Oh, Kévin 
       if (said.some((id) => id.startsWith("appel-"))) called++;
       const at = said.indexOf(`prenom-kevin-${mood}`);
       if (at < 0) continue;
-      // « Kévin ! » puis la phrase, ou la phrase puis « Kévin ! ».
-      const id = said[at + 1]?.startsWith(before) ? said[at + 1] : said[at - 1];
-      assert.match(id, new RegExp(`^(${before}|${after})-`));
-      assert.equal(id.startsWith(after), said[at - 1] === id);
-      named.push(id);
+      assert.ok(said[at + 1], "une phrase suit le prénom");
+      if (said[at + 1].startsWith(`nom-${mood}`)) shared.push(said[at + 1]);
+      else ordinary++;
     }
     assert.ok(called <= 1);
-    assert.ok(named.length >= 8, `${mood} ${named.length}`);
-    assert.equal(new Set(named).size, named.length);
-    if (shot) assert.ok(!named.includes("nom-mal-2") && !named.includes("oups-nom-3"));
+    assert.ok(shared.length >= 4 && ordinary >= 4, `${mood} ${shared.length} ${ordinary}`);
+    assert.equal(new Set(shared).size, shared.length);
+    if (shot) assert.ok(!shared.includes("nom-mal-2"));
   }
 });
 
 test("Un prénom écrit autrement garde sa voix, et Johan ne se dit pas Yohann", () => {
-  for (const [name, voice] of [["JEREMIE", "jeremy"], ["Rémy 13", "remi"], ["Johann", "johan"], ["Yoann", "yohann"], ["damien", "damien"]]) {
+  for (const [name, voice] of [["JEREMIE", "jeremy"], ["Rémy 13", "remi"], ["Yoann", "yohann"], ["damien", "damien"]]) {
     const ids = createCommentator().ready({ ...play(0.2), turn: 0, players: people(name, "Sam", "Zoé", "Lou") });
     assert.ok(ids.includes(`prenom-${voice}-bien`), name);
   }
+  // Sa prise seule est à refaire : il reste « Oh, Johan ! ».
+  const ids = createCommentator().ready({ ...play(0.2), turn: 0, players: people("Johann", "Sam", "Zoé", "Lou") });
+  assert.ok(ids.includes("appel-johan-bien"));
 });
 
 test("Perdre contre les ordis, revenir de loin et rester à zéro se font remarquer", () => {
