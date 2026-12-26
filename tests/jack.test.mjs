@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { lobby, start, begin, bot, jack, throwBall, automatic, perform } from "../lib/game.mjs";
-import { bounds, dist, tuning } from "../lib/physics.mjs";
+import { bounds, dist, simulate, tuning } from "../lib/physics.mjs";
 import { landing, powerOf, tremble, faultOf, headTo, missesOf, placing, pullAt, range, runAt, spotAt, throwing } from "../lib/jack.mjs";
 import { jackView, opposite } from "../lib/cameras.mjs";
 import { tipFor } from "../lib/tips.mjs";
@@ -190,4 +190,34 @@ test("Le même instant donne le même lancer, et la flèche ne dit pas la distan
   // Its strength is even: nothing changes at the edges of the zone.
   const step = (d) => powerOf(d + 0.1) - powerOf(d);
   assert.ok(Math.abs(step(5.9) - step(7)) < 1e-9 && Math.abs(step(9.95) - step(7)) < 1e-9);
+});
+test("Un but frappé en plein est freiné par le gravier, un but poussé doucement roule comme avant", () => {
+  const { rub } = tuning.jack.ground,
+    { by } = rub,
+    lies = { x: 0, z: 7.5 },
+    run = (aim) => {
+      const end = simulate({ actor: 0, k: 1, id: 1, origin: { x: 0, z: 1.05 }, before: [{ id: 0, k: 3, player: 0, ...lies }], aim }).end;
+      return end.find((p) => p.k === 3);
+    },
+    both = (aim) => {
+      const now = run(aim);
+      rub.by = 0;
+      try {
+        return [now, run(aim)];
+      } finally {
+        rub.by = by;
+      }
+    };
+  // Shot in the middle: it used to leave the terrain.
+  const [shot, free] = both({ ...lies, style: 2, line: 0, error: 0 });
+  assert.ok(shot && dist(shot, lies) > 2, "il part loin, mais reste en jeu");
+  assert.equal(free, undefined);
+  // The boule that just reaches it: under `from`, nothing changes.
+  const touched = [];
+  for (let z = 4; z < 6.5; z += 0.05) {
+    const [soft, before] = both({ x: 0, z, style: 0, line: 0, error: 0 }),
+      far = before && dist(before, lies);
+    if (far > 0.02 && far < 0.3) touched.push(Math.abs(dist(soft, lies) - far));
+  }
+  assert.ok(touched.length && Math.max(...touched) < 0.03);
 });

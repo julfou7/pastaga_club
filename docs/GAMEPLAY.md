@@ -133,12 +133,13 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 
 ### Physique du cochonnet
 
-C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lancer et quand une boule le touche.
+C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lancer et quand une boule le touche, sauf le freinage en plus d'un but touché.
 
 | | Cochonnet | Boule du Milieu |
 | --- | --- | --- |
 | Masse, diamètre | 15 g, 30 mm (règlement, art. 3 : 10 à 18 g, 30 mm à 1 mm près) | 710 g, 74 mm |
 | Freinage en roulant | **1,38 m/s²** | 1,88 m/s² |
+| Freinage en plus, une fois touché (`rub`) | **1,8 m/s²** pour chaque m/s au-dessus de 1 m/s | Aucun |
 | Vitesse de chute rendue par un rebond (`rebound`) | **36 %**, à 30 % près selon le gravier (`lift`) | 15 % |
 | Vitesse gardée à la première chute, puis à chaque rebond (`keep`) | 51 %, puis **85 %** | 60 % en « Pointer », puis 72 % |
 | Déviation d'un rebond par le gravier (`grain`) | **3 fois** celle d'une boule | 1 |
@@ -158,8 +159,19 @@ C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lanc
 | Jets ratés, force à 6,5 m / 8 m / 9,5 m | 10 / 0 / 18 % | 1 / 0 / 26 % | 28 / 3 / 15 % | 0 / 0 / 19 % |
 
   **Viser le milieu de la zone est donc le choix sûr.** Un cochonnet très court ou très long est un risque.
-- **Touché par une boule pointée**, il part environ deux fois plus loin qu'avant ce réglage : 80 cm au lieu de 41 si la boule devait finir 60 cm derrière lui, 2 m au lieu d'1 m si elle devait finir 1,50 m derrière. Tiré en plein, il sort presque toujours.
-- Entre ordis Club, une mène sur sept finit donc en [but nul](#points), au lieu d'une sur quinze (80 parties en doublette).
+- **Touché, il ne garde pas une grande vitesse** (Julian, 26 décembre 2026) : petit et léger, il est freiné par le gravier d'autant plus fort qu'il va vite. Sous 1 m/s, rien ne change : un but poussé doucement roule longtemps.
+  - Par une boule pointée au Vieux-Port, il part de 61 cm si la boule devait finir 60 cm derrière lui, de 1,16 m si elle devait finir 1,50 m derrière. Au parc du Candou, 94 cm et 1,48 m.
+  - Tiré en plein à 7,50 m, il s'arrête 4 m plus loin environ, et sort 25 à 40 fois sur 100 selon le terrain. Tirer le but pour annuler la mène reste possible, surtout près d'une ligne.
+- **Mènes finies en [but nul](#points)**, en 13, sur les six terrains (250 à 900 mènes simulées par case, donc à 2 à 5 points près). Presque toujours sur un tir :
+
+| | Avant #487 | Maintenant |
+| --- | --- | --- |
+| Doublette, ordis Apéro | 6 % | **1 %** |
+| Doublette, ordis Club | 15 % | **4 %** |
+| Doublette, ordis National | 20 % | **9 %** |
+| Triplette, ordis National | 22 % | **12 %** |
+| Tête-à-tête, ordis National | 8 % | **3 %** |
+| Doublette, joueurs qui tirent dès qu'une boule adverse est à moins de 60 cm du but | 18 % | **5 %** |
 
 ## Présentation des joueurs
 
@@ -645,16 +657,16 @@ Un défi n'entre dans le jeu que si son bon choix est, en simulation, le meilleu
 
 | Palier | 20 ms, main sûre | 35 ms, joueur moyen | 50 ms, débutant |
 | --- | --- | --- | --- |
-| **Lire la donnée** | 80 % (64 à 97) | 70 % (49 à 98) | 62 % (31 à 96) |
-| **Pointer ou tirer** | 79 % (64 à 88) | 57 % (46 à 77) | 42 % (28 à 77) |
-| **Attaque placée** | 74 % (59 à 87) | 55 % (39 à 82) | 42 % (23 à 70) |
-| **Défense** | 68 % (56 à 83) | 51 % (39 à 70) | 38 % (21 à 59) |
-| **Jouer contre l'autre** | 55 % (37 à 82) | 47 % (33 à 74) | 36 % (18 à 62) |
-| **Terrains hostiles** | 65 % (56 à 77) | 50 % (40 à 68) | 41 % (21 à 60) |
-| **Pièges géométriques** | 61 % (40 à 76) | 41 % (26 à 61) | 29 % (18 à 48) |
-| **Moins de boules que l'autre** | 52 % (29 à 73) | 44 % (28 à 62) | 39 % (22 à 63) |
-| **Chirurgie du but** | 46 % (25 à 73) | 27 % (15 à 48) | 19 % (8 à 47) |
-| **Légende** | 31 % (10 à 52) | 20 % (8 à 30) | 15 % (5 à 27) |
+| **Lire la donnée** | 80 % (64 à 97) | 71 % (49 à 98) | 63 % (31 à 96) |
+| **Pointer ou tirer** | 78 % (64 à 86) | 59 % (49 à 77) | 44 % (28 à 77) |
+| **Attaque placée** | 76 % (59 à 87) | 56 % (40 à 82) | 41 % (14 à 71) |
+| **Défense** | 68 % (56 à 85) | 50 % (39 à 70) | 38 % (22 à 59) |
+| **Jouer contre l'autre** | 57 % (37 à 76) | 48 % (30 à 74) | 36 % (21 à 63) |
+| **Terrains hostiles** | 65 % (56 à 77) | 50 % (40 à 68) | 42 % (21 à 60) |
+| **Pièges géométriques** | 61 % (39 à 76) | 42 % (26 à 61) | 30 % (18 à 48) |
+| **Moins de boules que l'autre** | 53 % (34 à 71) | 44 % (28 à 60) | 38 % (27 à 53) |
+| **Chirurgie du but** | 49 % (28 à 73) | 30 % (16 à 48) | 21 % (10 à 47) |
+| **Légende** | 34 % (16 à 56) | 22 % (14 à 41) | 16 % (5 à 33) |
 
 - **Après un changement de physique, de jauge ou de situation**, relancer `node scripts/defis.mjs` (environ 10 minutes, ou `node scripts/defis.mjs 90 81 --ecrire` pour quelques défis) : il mesure tout, retrouve un bon coup pour le miroir et réécrit `lib/cent-mesures.mjs`. `npm test` échoue si un défi n'est plus faisable avec son bon coup.
 
@@ -1952,3 +1964,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Sur téléphone, « Premier à 13 » ou « Premier à 7 » et la mène restent sous le score toute la partie, à la place du « /13 » (#478). |
 | 2026-12-26 | Sur ordinateur, le grand emoji reçu s'affiche contre le bord gauche, aligné sur le chat, au lieu d'être entre le chat et la piste. Rien ne change sur téléphone (#482). |
 | 2026-12-26 | Trois phrases toutes faites de plus dans le chat : « Oui, on tire », « Non » et « Pan ! » (#483). |
+| 2026-12-26 | Le but est annulé bien moins souvent : touché par un tir, il est freiné par le gravier au lieu de filer hors du terrain. Poussé doucement, il roule comme avant. Le défi n° 24 est ajusté, sa boule adverse est 5 cm plus loin (#487). |
