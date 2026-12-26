@@ -53,7 +53,7 @@ export function RolePick({ g, seat, busy, pick }) {
               onClick={() => (one !== kit || asked != null) && pick(one)}
             >
               {kits[one].role}
-              <small>{one === kit ? "Toi" : g.players[holder]?.name ?? "Libre"}</small>
+              <small className={one === kit ? "you" : undefined}>{one === kit ? g.players[seat].name : g.players[holder]?.name ?? "Libre"}</small>
             </button>
           );
         })}
