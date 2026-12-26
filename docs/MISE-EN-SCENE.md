@@ -299,7 +299,7 @@ Deux boucles de longueurs différentes tournent ensemble (23 et 26 s, 26 et 36 s
 
 ### Sons générés
 
-Les fonds sauf `public-loin` et `cigales`, la musique, les airs, les bruitages, les planches, les chocs et les chutes sur gravier ont été générés avec ElevenLabs le 26 décembre 2026, depuis l'abonnement Starter de Julian (Sound Effects v3, Music v2.5). [Conditions de la musique](https://elevenlabs.io/music-terms).
+Les fonds sauf `public-loin` et `cigales`, la musique, les airs, les bruitages, les planches, les chocs et les chutes des boules ont été générés avec ElevenLabs le 26 décembre 2026, depuis l'abonnement Starter de Julian (Sound Effects v3, Music v2.5). [Conditions de la musique](https://elevenlabs.io/music-terms).
 
 ## À faire
 
