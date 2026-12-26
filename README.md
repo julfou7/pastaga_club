@@ -26,7 +26,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 
 ## Jouer
 
-- Le bouton **Comment jouer**, à l’accueil et dans le menu de la partie, explique le jeu en sept chapitres.
+- **Comment jouer**, le point d’interrogation de l’accueil, aussi dans le menu de la partie, explique le jeu en sept chapitres.
 - Vise au doigt, à la souris ou avec les flèches du clavier : touche le terrain pour poser ton repère, puis glisse pour l’ajuster : vite pour traverser le terrain, lentement pour être précis. Il n’est jamais placé d’avance. Une loupe montre les boules vues du dessus quand tu pointes, et zoome sur ton repère quand tu tires. **Z** rapproche la caméra.
 - À la première mène, l’équipe tirée au sort glisse le rond où elle veut et le pose. Ensuite, il se place là où était le cochonnet.
 - Lance le cochonnet : appuie sur le terrain, tire en arrière et lâche. La flèche montre ta force, pas où il tombe : à toi de juger pour qu’il s’arrête entre 6 et 10 m. Il est léger : il rebondit de travers et roule longtemps, alors vise le milieu de la zone. Au clavier, choisis la direction avec les flèches, maintiens espace et relâche. Raté, il passe à l’équipe adverse. Pour les boules, choisis **Rouler**, **Pointer** ou **Portée** pour pointer, **Au fer** ou **Raspaille** pour tirer. La raspaille roule au ras du sol, et ça passe ou ça casse : l’aiguille est plus lente, mais le gravier la dévie, un caillou la fait sauter et elle emporte ce qui est devant, même tes boules.
@@ -47,7 +47,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Choisis ton rôle avant la partie en touchant ton nom, dans le salon ou sur l’écran de préparation : pointeur ou tireur en doublette, avec un milieu en triplette. Avant chaque boule, choisis **On pointe** ou **On tire** : on pointe dans l’ordre pointeur, milieu, tireur, et on tire dans l’ordre inverse. Touche le nom du lanceur pour revoir cet ordre.
 - Seul, depuis **Solo**, descends **Les 100 défis** : une mène déjà commencée, un bon lancer à trouver, puis à réussir. On part du n° 100 et on vise le n° 1. Les 30 premiers sont prêts.
 - En bas de l’écran des 100 défis, passe les 24 niveaux du **Tir de précision** un par un, jusqu’à la finale du championnat. L’épreuve officielle, 5 ateliers à 6, 7, 8 et 9 m et 20 tirs sur 100 points, reste ouverte en bas du même écran. Ton record et ta progression restent sur l’appareil, et suivent ton compte Google.
-- **Mode enfant**, à l’accueil : tout en images, le jeu vise et il ne reste qu’une jauge. Un enfant y joue contre un ordi facile, ou contre un parent, sur le même écran ou chacun sur son appareil, sur le même wifi. Sans chat ni liste publique. Un enfant peut aussi entrer dans une partie en ligne normale, avec **Un enfant** au moment de rejoindre. Un parent en sort en appuyant 2 secondes sur **Parents**.
+- **Mode enfant**, avec l’interrupteur **Enfant** de l’accueil : tout en images, le jeu vise et il ne reste qu’une jauge. Un enfant y joue contre un ordi facile, ou contre un parent, sur le même écran ou chacun sur son appareil, sur le même wifi. Sans chat ni liste publique. **Solo** l’oppose à l’ordi, **Multi** à un parent. Un enfant peut aussi entrer dans une partie en ligne normale, avec **Un enfant** au moment de rejoindre. Un parent en sort en maintenant l’interrupteur 2 secondes.
 - Chaque jour, le **Défi du jour** donne à tous la même situation : trois boules, un seul essai, et un résultat à envoyer aux copains.
 - Tu débutes ? Laisse cochée la case **Astuces pour débutants** avant la partie, dans les réglages repliés ou dans le salon : les règles s’expliquent au fil du jeu. Le menu permet de les couper ou de les remettre.
 - Sur téléphone, le jeu propose de s’installer sur l’écran d’accueil pour jouer en plein écran. Sur ordinateur, le plein écran est dans l’en-tête de l’accueil et dans le menu de la partie.
@@ -68,7 +68,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 
 | Fichier | Responsabilité |
 | --- | --- |
-| [app/HomeMenu.jsx](app/HomeMenu.jsx) | Menu de l’accueil : Solo, Multi et mode enfant |
+| [app/HomeMenu.jsx](app/HomeMenu.jsx) | Menu de l’accueil : Solo et Multi, aussi en mode enfant |
 | [app/Club.jsx](app/Club.jsx) | Accueil, équipement, création de salon et invitations |
 | [app/Install.jsx](app/Install.jsx) | Suggestion d’installation sur mobile (règles dans [lib/install.mjs](lib/install.mjs), manifeste et icônes dans `public/`) |
 | [app/Update.jsx](app/Update.jsx) | Bouton « Nouvelle version, recharger » (détection dans [lib/update.mjs](lib/update.mjs), numéro de version dans [scripts/version.mjs](scripts/version.mjs)) |

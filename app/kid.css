@@ -45,39 +45,6 @@
   width: 56px;
   height: 56px;
 }
-.kidhold {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 48px;
-  padding: 7px 16px;
-  border-radius: 24px;
-  color: var(--w);
-  background: #061737b3;
-  font: 850 0.95rem/1.15 var(--font);
-  text-align: left;
-  touch-action: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
-.kidhold svg {
-  flex: none;
-  width: 19px;
-}
-.kidhold::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #ffffff40;
-  transform: scaleX(0);
-  transform-origin: left;
-}
-.kidhold.down::before {
-  transform: none;
-  transition: transform var(--held) linear;
-}
 .kidrivals,
 .kidplaces {
   display: grid;
@@ -111,9 +78,21 @@
 .kidpick span > svg {
   width: clamp(40px, min(17vw, 10dvh), 112px);
 }
-.kidpick:not([aria-pressed="true"]) :is(span, i) {
+.kidpick[aria-pressed="false"] :is(span, i) {
   filter: saturate(0.75);
   opacity: 0.75;
+}
+/* Solo has nothing to choose here: only the child, without the look of a button. */
+.kidpick.still {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+.kidrivals:not(.kidhere) .kidpick.still span > svg:not(.kidfar) {
+  width: clamp(52px, 11dvh, 120px);
+}
+.kidrivals > .kidpick {
+  min-height: calc(clamp(52px, 11dvh, 142px) + 1.6em);
 }
 .kidpick.place {
   align-content: start;
@@ -429,7 +408,7 @@
   text-align: center;
 }
 .kidrivals:not(.kidhere) .kidpick span > svg:not(.kidfar) {
-  width: clamp(30px, min(11vw, 9dvh), 88px);
+  width: clamp(36px, min(15vw, 8.5dvh), 88px);
 }
 .kidhere .kidcheck {
   position: static;
