@@ -1118,7 +1118,17 @@ Boules chassées, tableau plus haut : au fer, même joueur simulé que plus haut
 Distances mesurées depuis le centre du rond, boule isolée, sol plat, 600 tirs par case pour un geste parfait et 1 500 pour les autres. Mesuré avant #491 : avec une erreur, le Tireur fait depuis jusqu'à 3 carreaux de moins sur 100 boules chassées. Avant #323, un geste parfait donnait toujours un carreau, et avec 15 ms d'erreur, le Tireur en faisait 54 % à 6,25 m et 21 % à 8 m. À confirmer en jouant.
 
 - **Une boule nulle reste visible hors du terrain** jusqu'à la mène suivante (au tir de précision, jusqu'au tir suivant), sans anneau de couleur. Le cochonnet sorti aussi, sauf après un jet raté : il est ramassé.
-  - Elle ne repasse jamais la ligne. Les bordures, à 50 cm des lignes de côté, 40 cm derrière le rond et 43 cm au fond, lui rendent au plus 25 % de sa vitesse et 0,8 m/s. Sortie de justesse, elle roule jusqu'à être tout entière dehors. En l'air au-delà des bordures, elle retombe à leur pied.
+  - Elle ne repasse jamais la ligne. Les bordures lui rendent au plus 25 % de sa vitesse et 0,8 m/s. Sortie de justesse, elle roule jusqu'à être tout entière dehors. En l'air au-delà des bordures, elle retombe à leur pied.
+  - **La boule tape la bordure là où on la voit**, et le bruit part à cet instant (`boards` dans `lib/maps.mjs`, `boardsOf`). Une mène sur deux, les bordures tournent avec le décor. Distance entre la ligne et la face de la bordure :
+
+    | Terrain | Côtés | Derrière le premier rond | À l'autre bout |
+    | --- | --- | --- | --- |
+    | Vieux-Port, jour et nuit | 60 cm | 1,13 m | 1,05 m |
+    | Parc du Candou | 60 cm | 1,03 m | 1,04 m |
+    | Terrain vague | 56 à 66 cm selon la planche | 1,16 m | 1,08 m |
+    | La Ciotat | 55 cm | 1,11 m | 1,11 m |
+    | Pastaga Masters | 71 cm | 1,21 m | 1,21 m |
+
   - Elle ne touche ni les boules en jeu ni le cochonnet, et ne compte pas. Entre elles, les boules nulles se poussent pour ne pas se chevaucher.
   - Le lancer dure jusqu'à son arrêt, au plus 2 s après celui des autres boules. Dehors, elle freine 1,8 fois plus fort.
 - **Intention d'équilibre** : tirer doit payer pour un joueur précis qui choisit bien sa cible, et perdre pour qui tire sur tout. Cet équilibre n'a été mesuré qu'avec des joueurs simulés. Il reste à confirmer en jouant.
@@ -1265,7 +1275,7 @@ Tous les bruits sont dans `public/sons`. Les chocs, les chutes de haut sauf en s
 | Portée (`gravier-chute`, `stabilise-chute`, `salle-portee`) | Une boule tombe de haut, ou un tir tombe à terre | Sur gravier et sur terre : quatre prises par sol, générées avec ElevenLabs. En salle : chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle |
 | Pointage (`…-pointage`) | Une boule se pose bas, rebondit ou retombe après un choc | Chutes légères de Paris, puis la boule qui frotte le sol |
 | But, boutons, point marqué, [message ou réaction](#chat-et-réactions) d'un autre joueur (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
-| Planche (`planche`, `planche-salle`) | Une boule sortie, ou le but, tape la planche autour du terrain à plus de 0,5 m/s. Plus fort et plus clair avec la vitesse. En salle, le coup résonne | Générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)) |
+| Planche (`planche`, `planche-salle`) | Une boule sortie, ou le but, tape la planche autour du terrain à plus de 0,5 m/s. Le bruit part quand elle touche la planche à l'image. Plus fort et plus clair avec la vitesse. En salle, le coup résonne | Générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)) |
 | Fond de chaque terrain | Sous la partie, en boucle ([détail](MISE-EN-SCENE.md#fonds-des-terrains)) | Un public au loin et des cigales enregistrés, le reste généré avec ElevenLabs |
 
 **Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port et au terrain vague, stabilisé au parc du Candou et à La Ciotat, salle au Pastaga Masters. Le gravier du pointage vient de pas sur des graviers, le stabilisé et la salle de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
@@ -1595,12 +1605,16 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
 ## Reconnaître son équipe
 
 - Les Cigales sont en **bleu**, Les Fadas en **orange**. Le score, le bandeau du tour, le bouton de lancer et l'anneau des boules au sol prennent la couleur de l'équipe. Le jaune, le crème et le blanc n'appartiennent à personne.
-- L'étiquette « Ton équipe » marque dans le score l'équipe du joueur. En ligne, c'est celle de sa place. Hors ligne, c'est toujours Les Cigales.
-- **En tête-à-tête, pas de nom d'équipe** : les prénoms le remplacent partout (score, bandeaux, annonces, astuces, résultat) et l'étiquette disparaît. Si les deux joueurs ont le même prénom, une étiquette « Toi » reste. Dans le salon, les places s'appellent « En bleu » et « En orange ». Le tir de précision, le défi du jour et les 100 défis gardent leur propre affichage.
+- **Le score montre les prénoms des joueurs, pas le nom de l'équipe** (Julian, 26 décembre 2026), sur téléphone et sur ordinateur. « Les Cigales » et « Les Fadas » restent dans les bandeaux, les annonces, le résultat et la bouche de Dédé.
+  - **Sous chaque prénom, ses boules restantes en miniature**, avec leur vrai aspect ([série](#niveaux-et-collection-de-boules) et rôle), pour les reconnaître au sol. Elles n'ont aucun contour (Julian, 26 décembre 2026). Une boule jouée reste à sa place, très estompée. Deux joueurs aux mêmes boules se distinguent par la place de leur prénom et la couleur de l'équipe.
+  - À côté des boules : un robot pour un ordi.
+  - **Le prénom du joueur de l'appareil est en vert clair**, les autres en blanc (Julian, 26 décembre 2026), aussi en tête-à-tête. Il n'y a pas d'étiquette « Toi ». Hors ligne, c'est la première personne de l'équipe, et personne si des gens jouent des deux côtés.
+  - Le score est au milieu de sa case, avec la même place à gauche et à droite : le « +n » s'affiche à droite sans le décaler.
+- **En tête-à-tête, pas de nom d'équipe** : les prénoms le remplacent partout (score, bandeaux, annonces, astuces, résultat). Dans le tableau de score, le sien est en vert clair. Dans le salon, les places s'appellent « En bleu » et « En orange ». Le tir de précision, le défi du jour et les 100 défis gardent leur propre affichage.
 - **Sur téléphone, tout est dans le tableau de score**, en haut à gauche, sur tous les terrains. Il n'y a ni bandeau du tour ni bandeau de qui a le point.
-  - **Le tour** : une flèche jaune marque le côté qui joue, l'autre est assombri. En ligne, les secondes restantes sont à côté du nom, en rouge à la fin ([temps pour jouer](#temps-pour-jouer)).
+  - **Le tour** : une flèche jaune marque le joueur dont c'est le tour, et l'autre côté est assombri. En ligne, les secondes restantes sont à côté de ses boules, en rouge à la fin ([temps pour jouer](#temps-pour-jouer)).
   - **Le point** : du côté qui l'a, un « **+n** » en pointillés, juste à droite du score, à l'opposé des boules restantes, dit ce que la mène rapporterait si elle s'arrêtait là. Il n'est pas encore gagné. Le toucher ouvre [les mesures](#voir-qui-a-le-point). Pendant un lancer, il reste tel qu'avant, sans pouvoir être touché, jusqu'à l'[arrêt des boules](#points). Il ne dit pas la distance.
-  - **En équipe**, une deuxième ligne montre le prénom de celui qui joue, et pour l'autre équipe ceux de ses joueurs. Toucher ce prénom affiche l'ordre de jeu, les rôles et le poids des boules. En ligne, toucher le nom de l'équipe montre qui est connecté. L'étiquette est « Toi ».
+  - **Toucher** le joueur dont c'est le tour affiche l'ordre de jeu, les rôles et le poids des boules. En ligne et en équipe, toucher le reste de la ligne, ou sa petite flèche blanche, montre qui est connecté. En tête-à-tête, toucher un prénom ouvre son profil. En ligne, un point gris marque un joueur déconnecté, et en tête-à-tête un point vert un adversaire connecté.
   - **Sous les deux lignes**, une ligne fine reste toute la partie : « Premier à 13 » ou « Premier à 7 », et la mène (Julian, 26 décembre 2026).
   - Le tir de précision, le défi du jour et les 100 défis gardent leur affichage.
 - **Sur ordinateur**, le même « **+n** » en pointillés est juste à côté du score de l'équipe qui a le point (Julian, 26 décembre 2026), avec les mêmes règles : inchangé jusqu'à l'arrêt des boules, et le toucher ouvre les mesures. Le bandeau du tour reste, et celui de gauche dit qui a le point et à quelle distance.
@@ -2014,6 +2028,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Le jeu compte les lancers et les parties des vrais joueurs, sans leur nom et jamais ceux des enfants, pour régler la difficulté. On peut refuser en bas de « Mon profil » (#497). |
 | 2026-12-26 | Au Pastaga Masters, une boule qui tombe de haut ou un tir qui touche le sol reprend son bruit d'avant : celui qui résonnait ne convenait pas (#302). |
 | 2026-12-26 | Au Vieux-Port, de jour et la nuit, le cochonnet est jaune. Il reste rouge ailleurs (#502). |
+| 2026-12-26 | Tableau de score : les prénoms remplacent les noms d'équipe, avec sous chacun ses vraies boules en miniature, et le sien est en vert clair. Le score et « Premier à 13 » sont centrés, et le tableau est moins haut en équipe sur téléphone (#512). |
 | 2026-12-26 | Le cochonnet est une bille de bois peinte et mate : veines, petits éclats, bague autour et logo OBTUS lisible de près. Il ne brille plus. Rouge à bague crème, jaune à bague noire au Vieux-Port (#509). |
 | 2026-12-26 | Vue du dessus plus calme : cercle crème, caché quand la boule qui a le point est très près du but, pas de flèche sur le but dès qu'une boule a le point, anneaux plus fins, étiquette « Le point » bleu nuit avec une pastille d'équipe (#504). |
 | 2026-12-26 | Quand un coéquipier joue en ligne, la vue du dessus ne s'ouvre d'office que s'il y a une boule à moins de 2,25 m du cochonnet (#507). |
@@ -2021,4 +2036,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Au tir, un drapeau planté derrière le joueur ne bouche plus la loupe. Cela arrivait au Vieux-Port, une mène sur deux, avec le rond près d'un bord (#510). |
 | 2026-12-26 | Nouvel écran de fin de mène, le même partout : prénoms, points marqués et score côte à côte, boules visibles au-dessus. Il reste au moins 3 s. En ligne, la mène suivante attend toutes les personnes présentes, avec une coche pour chacune, 30 s au plus après la première. « Dernière boule », les mesures et « Quitter » n'y sont plus (#506). |
 | 2026-12-26 | Après un tir ou une raspaille qui touche, la caméra revient sur le but et la boule qui a le point, au lieu de suivre la boule tirée (#525). |
+| 2026-12-26 | Une boule sortie, ou le but, tape la bordure là où on la voit, et le bruit tombe sur le choc. Avant, elle butait sur un mur invisible, jusqu'à 78 cm trop tôt. Elle roule donc un peu plus loin dehors, et celles qui sortent doucement s'arrêtent plus souvent avant la planche. Le résultat des lancers ne change pas (#530). |
 | 2026-12-26 | En fin de mène, le prénom du joueur de l'appareil est en vert clair, au lieu du mot « Toi » (#526). |
