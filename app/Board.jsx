@@ -34,6 +34,7 @@ import {
   Gauge,
   Share2,
 } from "lucide-react";
+import { RoleAnswer, RolePick } from "./Roles";
 import {
   teams,
   isDuel,
@@ -41,6 +42,9 @@ import {
   formats,
   formatName,
   hasRole,
+  mayChangeRole,
+  roleAsked,
+  askerOf,
   goalOf,
   hurry,
   turnTime,
@@ -323,7 +327,7 @@ function Attendance({ g, me, away, crew, busy, see }) {
   );
 }
 // Banner at the bottom of the screen between two mènes, so that the boules stay in sight.
-function Interlude({ g, mine, tips, busy, next, measure, exit }) {
+function Interlude({ g, mine, tips, busy, next, measure, exit, roles }) {
   const { team, n, reason } = g.result,
     call = calls[g.last?.call];
   return (
@@ -360,6 +364,7 @@ function Interlude({ g, mine, tips, busy, next, measure, exit }) {
           </div>
         ))}
       </div>
+      {roles}
       {tips && <p className="tipline">{resultTip(g)}</p>}
       <div className="after">
         <button className="link" onClick={measure}>
@@ -415,7 +420,7 @@ function StyleIcon({ i }) {
     </svg>
   );
 }
-function LineupPopup({ g, shoot, close, see }) {
+function LineupPopup({ g, shoot, close, see, roles }) {
   const t = g.turn % 2,
     order = lineup(g, t);
   if (shoot) order.reverse();
@@ -467,6 +472,7 @@ function LineupPopup({ g, shoot, close, see }) {
               ? "Pour pointer, c’est l’ordre inverse."
               : "Pour tirer, c’est l’ordre inverse."}
         </p>
+        {roles}
       </div>
     </div>
   );
@@ -881,13 +887,16 @@ export default function Board({
     if (blocked || panel || !canPlay) releaseGate();
   }, [canPlay, blocked, panel]);
   useEffect(() => {
-    const prev = lastGame.current;
+    const prev = lastGame.current,
+      // The menu stays while the others play: a computer would close it before a role is picked.
+      stays = isLive(g) && g.turn !== (local ? 0 : me),
+      closePanel = () => setPanel((open) => (open === "menu" && stays ? open : ""));
     if (g.seq !== prev.seq) {
       setZoom(false);
-      setPanel("");
+      closePanel();
       setHint(!g.tir && g.round === 1 && g.phase === "play" && g.balls.length === 1);
     }
-    if (prev.turn !== g.turn) setPanel("");
+    if (prev.turn !== g.turn) closePanel();
     lastGame.current = g;
   }, [g]);
   // Names a notable throw once the boules have stopped, even if the next one starts meanwhile.
@@ -969,6 +978,25 @@ export default function Board({
     if (local && g.phase === "won" && !tir && !laid && !kid) keepGame(g);
   }, [local, g.phase, g.id]);
   useEffect(() => quiet, []);
+  // Says what the teammates decided about the roles: a new one, or a no.
+  const roleSeat = local ? 0 : me,
+    changes = mayChangeRole(g, roleSeat),
+    asker = askerOf(g, roleSeat),
+    lastRole = useRef({});
+  const pickRole = (kit) => {
+    // Taking back one's own request is not a refusal.
+    if (kit === g.players[roleSeat].kit) lastRole.current.asked = null;
+    send({ action: "role", kit });
+  };
+  useEffect(() => {
+    const was = lastRole.current,
+      now = { id: g.id, kit: g.players[roleSeat]?.kit, asked: roleAsked(g, roleSeat) };
+    lastRole.current = now;
+    if (!changes || was.id !== g.id) return;
+    // Between two mènes, the choice on screen already shows it.
+    if (was.kit !== now.kit) isLive(g) && pop(`Tu es maintenant ${kits[now.kit].role.toLowerCase()}.`);
+    else if (was.asked != null && now.asked == null) pop("Ton équipier préfère garder son rôle.");
+  }, [g, changes]);
   // One beginner tip per turn, each once per game. Computers play too fast to leave time to read.
   useEffect(() => {
     if (!helped || !seen || !active || player.bot || tip?.seq === g.seq) return;
@@ -1740,7 +1768,12 @@ export default function Board({
       )}
       {defi && !g.last && canPlay && !charging && !zoom && <DefiNote g={g} />}
       {cent && !g.last && !stopped && (canPlay || cent.mirror) && !charging && !zoom && <CentNote g={g} begin={reading && seen ? () => setBegun(g.id) : null} />}
-      {helped && active && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
+      {asker >= 0 && active && !charging && !zoom && (
+        <aside className={"tip rolecall" + (stage === "jack" ? " low" : "")} aria-live="polite">
+          <RoleAnswer g={g} seat={roleSeat} asker={asker} busy={busy} pick={pickRole} />
+        </aside>
+      )}
+      {asker < 0 && helped && active && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
         <aside className={"tip" + (stage === "jack" ? " low" : "")} aria-live="polite">
           <Lightbulb size={20} />
           <div>
@@ -1947,6 +1980,7 @@ export default function Board({
           next={() => send({ action: "next" })}
           measure={() => setPanel("measure")}
           exit={() => open("exit")}
+          roles={changes && <RolePick g={g} seat={roleSeat} busy={busy} pick={pickRole} />}
         />
       )}
       {feting && seen && <Fanny key={g.id} g={g} mine={mine} close={() => setFeted(g.id)} />}
@@ -2018,6 +2052,7 @@ export default function Board({
                 {sideName(g, g.lead)} {duel ? "ouvre" : "ouvrent"} la prochaine mène.
               </p>
             )}
+            {changes && <RolePick g={g} seat={roleSeat} busy={busy} pick={pickRole} />}
             {stage === "won" && gain}
             {fanny && (
               <button className="link" onClick={() => setFeted("")}>
@@ -2078,6 +2113,7 @@ export default function Board({
           g={g}
           shoot={isShot(aiming.style)}
           see={see}
+          roles={changes && turn % 2 === roleSeat % 2 && <RolePick g={g} seat={roleSeat} busy={busy} pick={pickRole} />}
           close={() => setPanel("")} />
       )}
       {panel === "menu" && (
@@ -2101,6 +2137,7 @@ export default function Board({
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre
             </button>
+            {changes && <RolePick g={g} seat={roleSeat} busy={busy} pick={pickRole} />}
             {update && <UpdateButton playing />}
             <button
               className="link"

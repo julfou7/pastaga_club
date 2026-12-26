@@ -1,0 +1,69 @@
+/* Choice of the role, before and during a game (app/Roles.jsx). */
+.rolepick {
+  margin-top: 12px;
+}
+.rolepick h3 {
+  margin: 0 0 4px;
+  font: 400 1.05rem/1.1 var(--display);
+  text-align: center;
+}
+.rolepick .match-options {
+  color: var(--ink);
+}
+.rolepick .match-options button {
+  min-width: 0;
+  padding: 5px 4px 6px;
+}
+.rolepick .match-options small {
+  display: block;
+  margin-top: 2px;
+  font: 700 0.8rem/1.15 var(--font);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rolepick .match-options .asked {
+  background: #ffedac;
+  box-shadow: inset 0 0 0 3px #ffb820;
+}
+.rolepick .note {
+  margin: 7px auto 0;
+  text-align: center;
+}
+.menuplay .rolepick,
+.resultveil .rolepick {
+  width: 100%;
+  margin-block: 14px 6px;
+}
+.interlude .rolepick {
+  width: min(100% - 28px, 440px);
+  margin: 10px auto 0;
+}
+.interlude .rolepick .note {
+  color: white;
+}
+.roleanswer b {
+  font: 400 1.08rem/1.15 var(--display);
+}
+.roleanswer > span {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.board .roleanswer .btn {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 12px;
+}
+.rolepick .roleanswer {
+  text-align: center;
+}
+.tip.rolecall {
+  padding-right: 13px;
+}
+.tip.rolecall button::after {
+  content: none;
+}
