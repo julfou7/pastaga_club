@@ -34,6 +34,7 @@ import {
   Gauge,
   Share2,
 } from "lucide-react";
+import { MeneEnd } from "./Mene";
 import { RoleAnswer, RolePick } from "./Roles";
 import { Countdown, Forced, Vote, waitText } from "./Vote";
 import {
@@ -332,60 +333,6 @@ function Attendance({ g, me, away, crew, busy, see }) {
         </li>
       ))}
     </ul>
-  );
-}
-// Banner at the bottom of the screen between two mènes, so that the boules stay in sight.
-function Interlude({ g, mine, tips, busy, next, measure, exit, roles }) {
-  const { team, n, reason } = g.result,
-    call = calls[g.last?.call];
-  return (
-    <div className="interlude" role="dialog" aria-label={"Fin de la mène " + g.round}>
-      <div className="headline">
-        <span>{reason === "But nul" ? "But nul : le bouchon a pris le large" : g.map === "masters" ? "La finale du Pastaga Masters" : "La finale du Vieux-Port"}</span>
-        <b>Mène {g.round}</b>
-        <span>
-          {call ? "Dernière boule : " + call[0].replace(" !", "") : "PASTAG TV"}
-        </span>
-      </div>
-      <div className="lineups">
-        {[0, 1].map((t) => (
-          <div key={t} className={"t" + t}>
-            <div>
-              <b>{sideName(g, t)}</b>
-              {isDuel(g) && g.players[t].bot && <BotTag />}
-              <Mine g={g} t={t} mine={mine} />
-              {!isDuel(g) && (
-                <small>
-                  {g.players
-                    .filter((p, i) => p && i % 2 === t)
-                    .map((p, n) => (
-                      <Fragment key={n}>
-                        {n > 0 && " · "}
-                        <Named p={p} short />
-                      </Fragment>
-                    ))}
-                </small>
-              )}
-            </div>
-            {team === t && <i className="scored">+{n}</i>}
-            <strong>{g.score[t]}</strong>
-          </div>
-        ))}
-      </div>
-      {roles}
-      {tips && <p className="tipline">{resultTip(g)}</p>}
-      <div className="after">
-        <button className="link" onClick={measure}>
-          Voir les mesures
-        </button>
-        <button className="btn gold compact" disabled={busy} onClick={next}>
-          Mène suivante
-        </button>
-        <button className="link" onClick={exit}>
-          Quitter
-        </button>
-      </div>
-    </div>
   );
 }
 function StyleIcon({ i }) {
@@ -908,6 +855,8 @@ export default function Board({
         rival: local ? g.players[actor].bot : actor !== me,
         // The one who gets ready is a teammate, who may want advice.
         helps,
+        // The team of whoever looks at this screen, or a negative number.
+        mine,
         // How long a computer takes before it throws. Online, the server decides and the news takes a moment to come.
         pause: local ? pauseOf(g) : 600,
         hail: hailing,
@@ -1159,7 +1108,7 @@ export default function Board({
     return () => clearTimeout(t);
   }, [tirDone, blocked, panel]);
   useEffect(() => {
-    if (local || !isLive(g)) return;
+    if (local || !(isLive(g) || g.keen?.length)) return;
     const tick = () =>
       setSecs(
         Math.max(
@@ -2119,18 +2068,6 @@ export default function Board({
           {update && <UpdateButton playing />}
         </CentEnd>
       )}
-      {stopped && !tir && !laid && !kid && finale && stage !== "won" && (
-        <Interlude
-          g={g}
-          mine={mine}
-          tips={tips}
-          busy={busy}
-          next={() => send({ action: "next" })}
-          measure={() => setPanel("measure")}
-          exit={() => open("exit")}
-          roles={changes && <RolePick g={g} seat={roleSeat} busy={busy} pick={pickRole} />}
-        />
-      )}
       {feting && seen && <Fanny key={g.id} g={g} mine={mine} close={() => setFeted(g.id)} />}
       {hailing && <Winner team={g.lead} words={sideName(g, g.lead) + (duel ? " gagne !" : " gagnent !")} close={() => setHailed(g.id)} />}
       {passing && <KidPass player={player} team={turn % 2} done={() => setHanded(hands)} />}
@@ -2145,32 +2082,24 @@ export default function Board({
           exit={leave}
         />
       )}
-      {stopped && !feting && !hailing && !tir && !laid && !kid && (!finale || stage === "won") && (
+      {stopped && !tir && !laid && !kid && stage !== "won" && (
+        <MeneEnd
+          g={g}
+          me={local ? -1 : me}
+          away={room.away}
+          secs={secs}
+          busy={busy}
+          next={() => send({ action: "next" })}
+          roles={changes && <RolePick g={g} seat={roleSeat} busy={busy} pick={pickRole} />}
+          tip={tips && resultTip(g)}
+        />
+      )}
+      {stopped && !feting && !hailing && !tir && !laid && !kid && stage === "won" && (
         <div className="veil resultveil">
           <div className="panel small">
-            <div className="eyebrow">
-              {stage === "won"
-                ? "Partie terminée"
-                : "Mène " + g.round + " · " + g.result.reason}
-            </div>
-            {stage === "won" && <Trophy className="cup" />}
-            <h2>
-              {stage === "won"
-                ? sideName(g, g.lead) + (duel ? " gagne !" : " gagnent !")
-                : g.result.team < 0
-                  ? "Mène nulle"
-                  : sideName(g, g.lead) +
-                    (duel ? " marque " : " marquent ") +
-                    g.result.n +
-                    " point" +
-                    (g.result.n > 1 ? "s" : "") +
-                    " !"}
-            </h2>
-            {calls[g.last?.call] && (
-              <p className={"lastcall t" + (g.last.actor % 2)}>
-                Dernière boule : <b>{calls[g.last.call][0]}</b>
-              </p>
-            )}
+            <div className="eyebrow">Partie terminée</div>
+            <Trophy className="cup" />
+            <h2>{sideName(g, g.lead) + (duel ? " gagne !" : " gagnent !")}</h2>
             <div className="results">
               {[0, 1].map((t) => (
                 <span key={t} className={"t" + t}>
@@ -2183,65 +2112,42 @@ export default function Board({
                 </span>
               ))}
             </div>
-            {stage === "won" && duel && !local && <FaceOff g={g} me={me} rivals={room.rivals} />}
+            {duel && !local && <FaceOff g={g} me={me} rivals={room.rivals} />}
             {voting ? (
               <Rematch g={g} me={me} away={room.away} busy={busy} send={send} leave={leave} held={!!panel || blocked} see={see} />
-            ) : stage === "won" ? (
+            ) : (
               <p>
                 {g.score.includes(0)
                   ? `Oh fan ! Une Fanny ! ${sideName(g, 1 - g.lead)} ${duel ? "n’a" : "n’ont"} pas marqué un point.`
                   : "La Bonne Mère en a vu des parties, mais celle-là !"}
               </p>
-            ) : (
-              <p>
-                {g.result.reason === "But nul"
-                  ? "Le bouchon a pris le large ! "
-                  : ""}
-                {sideName(g, g.lead)} {duel ? "ouvre" : "ouvrent"} la prochaine mène.
-              </p>
             )}
-            {changes && <RolePick g={g} seat={roleSeat} busy={busy} pick={pickRole} />}
-            {stage === "won" && gain}
+            {gain}
             {fanny && (
               <button className="link" onClick={() => setFeted("")}>
                 Revoir la Fanny
               </button>
-            )}
-            {tips && stage !== "won" && (
-              <p className="tipline">{resultTip(g)}</p>
             )}
             {rank.length > 0 && (
               <button className="link" onClick={() => setPanel("measure")}>
                 Voir les mesures
               </button>
             )}
-            {voting ? null : stage === "won" ? (
-              host ? (
-                <button
-                  className="btn gold"
-                  disabled={busy}
-                  onClick={() => send({ action: "again" })}
-                >
-                  La revanche
-                </button>
-              ) : (
-                <p>Le capitaine peut lancer la revanche.</p>
-              )
-            ) : (
+            {!voting && (host ? (
               <button
                 className="btn gold"
                 disabled={busy}
-                onClick={() => send({ action: "next" })}
+                onClick={() => send({ action: "again" })}
               >
-                Mène suivante
+                La revanche
               </button>
-            )}
-            {stage === "won" && (
-              <button className="btn compact" onClick={() => setPanel("recap")}>
-                <Share2 /> Partager le résumé
-              </button>
-            )}
-            {stage === "won" && update && <UpdateButton playing />}
+            ) : (
+              <p>Le capitaine peut lancer la revanche.</p>
+            ))}
+            <button className="btn compact" onClick={() => setPanel("recap")}>
+              <Share2 /> Partager le résumé
+            </button>
+            {update && <UpdateButton playing />}
             {!voting && (
               <button className="link" onClick={() => open("exit")}>
                 Quitter la partie
