@@ -9,6 +9,7 @@ import { chronoOf, formatName, goalOf } from "../lib/game.mjs";
 import { kindOf, longest, posterOf, rises, shortest, slowAfter } from "../lib/intro.mjs";
 import { mapName, mapOf } from "../lib/maps.mjs";
 import { kits } from "../lib/physics.mjs";
+import { welcome } from "../lib/sound.mjs";
 import { Boule } from "./Collection";
 import { faceOf } from "./Kid";
 import { BotTag } from "./Presence";
@@ -164,6 +165,10 @@ export function Intro({ g, court, loaded, failed, child, local, me, own, rivals,
     const t = setInterval(() => look.current(), 100);
     return () => clearInterval(t);
   }, [state]);
+  // A trial or a child is there for a second at most: the music only comes if the terrain is long to load.
+  useEffect(() => {
+    if (state === "shut") return welcome(kind === "match" ? 0 : 1.5);
+  }, [state, kind]);
   if (state === "gone") return null;
   const pass = () => {
     passed.current = true;
