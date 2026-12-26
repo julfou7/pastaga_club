@@ -43,7 +43,9 @@ export default function Privacy() {
             maison, effacée de la partie dès que le deuxième appareil arrive, ou au bout d’environ 8 heures.</li>
         </ul>
         <p>Quand tu ouvres un salon en ligne, toute personne présente sur le site voit ton prénom ou ton
-          pseudo, le format, le terrain et les places libres, et peut le rejoindre, jusqu’au lancement. Une partie du mode enfant n’est jamais montrée au public.</p>
+          pseudo, le format, le terrain et les places libres, et peut le rejoindre, jusqu’au lancement. Une partie du mode enfant n’est jamais montrée au public. Quand un
+          adulte indique qu’un enfant joue sur son appareil, les autres voient seulement « L’enfant », et ni prénom,
+          ni niveau, ni statistiques ne sont envoyés.</p>
         <p>Dans un salon ou une partie en ligne, les autres joueurs peuvent ouvrir ton profil : ton
           niveau, tes boules, ton rond et tes statistiques.</p>
         <p>Tes amis voient ton pseudo, si tu reçois les notifications et ton résultat au défi du

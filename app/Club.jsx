@@ -38,6 +38,7 @@ import {
   Download,
   Lightbulb,
   Lock,
+  UserRound,
   UserRoundPlus,
 } from "lucide-react";
 import {
@@ -102,7 +103,7 @@ import { attemptOf, isDone, numberOf, scoreOf, startDefi } from "../lib/defi.mjs
 import { DefiRules, DefiSetup } from "./Defi";
 import { kidMapOf } from "../lib/kid.mjs";
 import { followView } from "../lib/view.mjs";
-import { KidExit, KidHome, KidWait } from "./Kid";
+import { KidExit, KidFace, KidHome, KidRoom, KidWait } from "./Kid";
 const names = ["Marcel", "Fanette", "Jeannot", "Magali", "Loulou", "Mireille"];
 const titles = ["Pointeur", "Milieu", "Tireur"];
 const prefs = (key, fallback) => {
@@ -652,6 +653,8 @@ export default function Club() {
     [kidSeat, setKidSeat] = useState("kid"),
     // The other device could not be joined: the drawing was wrong, or the game is gone.
     [missed, setMissed] = useState(false),
+    // Joining a usual game: the one who will play on this device is a child.
+    [forChild, setForChild] = useState(false),
     [kidMap, setKidMap] = useState(kidMapOf()),
     sealed = useRef(false);
   const openGames = useOpenGames(!room && !resume && childish === false),
@@ -669,7 +672,9 @@ export default function Club() {
     live = g && g.phase !== "lobby",
     me = room?.me,
     local = room?.local,
-    host = local || me === g?.host;
+    host = local || me === g?.host,
+    // The screens of a child, for a whole game or for the one who holds this device.
+    small = !!g && (g.kid || (!local && !!g.players[me]?.kid));
   const off = live && mutes?.game === g.id ? mutes : null,
     comments = !off?.comments,
     crowd = !off?.crowd;
@@ -742,6 +747,7 @@ export default function Club() {
     trail.current = [];
     setDialog(d);
     if (!d && !room) changeURL(null);
+    setForChild(false);
   };
   // Every new game starts with a map drawn at random, whatever the last one was.
   function prepare(d) {
@@ -1013,7 +1019,7 @@ export default function Club() {
   // its ring serves every mène. A room that has started keeps what everyone came with.
   function present() {
     const p = g?.players[seat];
-    if (!p || p.bot || (!local && g.phase !== "lobby")) return;
+    if (!p || p.bot || p.kid || (!local && g.phase !== "lobby")) return;
     const next = {
       ...p,
       name: user.name.trim() || p.name,
@@ -1076,6 +1082,7 @@ export default function Club() {
   }
   function connect(e) {
     e.preventDefault();
+    if (dialog === "join" && forChild) return enter("join", code, {}, true);
     const who = { ...user, name: user.name.trim() || firstName.trim() };
     setUser(who);
     save("user", who);
@@ -1088,6 +1095,7 @@ export default function Club() {
   }
   // From the list of open rooms. Someone without a name first gets the screen where to type it.
   function joinOpen(code) {
+    if (forChild) return enter("join", code, {}, true);
     const who = { ...user, name: user.name.trim() || firstName.trim() };
     if (!who.name && dialog !== "join") {
       setCode(code);
@@ -1097,7 +1105,8 @@ export default function Club() {
     save("user", who);
     enter("join", code, who);
   }
-  async function enter(action, code, who) {
+  // `child`: a child holds this device. Nothing of the grown-up it belongs to goes with them.
+  async function enter(action, code, who, child = false) {
     if (lock.current) return;
     const token =
       (action === "join" && seats()[code]?.token) || newToken();
@@ -1114,9 +1123,9 @@ export default function Club() {
         // The captain can then pick the teams in the room.
         draw: true,
         token,
-        ...who,
-        ...collection.dress(),
-        name: who.name?.trim() || names[Math.floor(Math.random() * 6)],
+        ...(child
+          ? { kid: true }
+          : { ...who, ...collection.dress(), name: who.name?.trim() || names[Math.floor(Math.random() * 6)] }),
       });
       commit({ ...data, token, stamp: Date.now() });
       setDialog(null);
@@ -1292,7 +1301,7 @@ export default function Club() {
     cost = g && !local && isQuit(g, seat, room.away) ? " Elle comptera comme une défaite." : "",
     over = g && (g.phase === "won" || (isLaidOut(g) && isDone(g)));
   useEffect(() => {
-    if (over && !g.kid && seat >= 0 && g.players[seat] && !g.players[seat].bot && collection.count(g, seat, local))
+    if (over && !g.kid && !g.players[seat]?.kid && seat >= 0 && g.players[seat] && !g.players[seat].bot && collection.count(g, seat, local))
       friends.keepRecord();
   }, [over, g?.id, seat]);
   useEffect(() => {
@@ -1479,7 +1488,7 @@ export default function Club() {
           toggle={toggle}
         />
       )}
-      {!live && !childish && (
+      {!live && !childish && !small && (
         <header className="header">
           {room ? (
             <div className="location">
@@ -1589,7 +1598,10 @@ export default function Club() {
       {!room && !dialog && !resume && !childish && !menu && !friends.invite && !update && !openGames.length && app.suggest && (
         <InstallCard install={install} close={app.later} />
       )}
-      {room && !live && !childish && (
+      {room && !live && !childish && small && (
+        <KidRoom g={g} away={room.away} leave={() => open("exit")} sound={sound} toggle={toggle} />
+      )}
+      {room && !live && !childish && !small && (
         <main className="lobby">
           <div className={local ? "panel match-prep" : "panel wide"}>
             <button
@@ -1657,6 +1669,15 @@ export default function Club() {
                   {g.map === anyMap ? "Le terrain" : "Le sol"} : {groundNote(mapChoiceOf(g.map)).toLowerCase()}.
                 </p>
               )}
+              {!local && g.players.some((p) => p?.kid) && (
+                <p className="note">Un enfant joue : le jeu l’aide, il ne voit pas le chat, et la partie ne compte dans les stats de personne.</p>
+              )}
+              {!local && !host && (
+                <button type="button" className="link childlink" disabled={busy} onClick={() => send({ action: "kit", kid: true })}>
+                  <KidFace />
+                  C’est un enfant qui joue ici
+                </button>
+              )}
               {local ? (
                 <MoreSettings
                   text={[
@@ -1708,7 +1729,7 @@ export default function Club() {
           sound={sound}
           toggle={toggle}
           // He teases, and he talks about pastis: not for children.
-          comments={comments && !g.kid}
+          comments={comments && !small}
           toggleComments={() => toggleMute("comments")}
           crowd={crowd}
           toggleCrowd={() => toggleMute("crowd")}
@@ -1766,6 +1787,24 @@ export default function Club() {
           className={dialog === "create" ? "match-prep" : ""}
           close={() => open(null)}
         >
+          {dialog === "join" && (
+            <div className="childask">
+              <div className="match-options" role="group" aria-label="Qui joue sur cet appareil ?">
+                <button type="button" aria-pressed={!forChild} onClick={() => setForChild(false)}>
+                  <UserRound /> Moi
+                </button>
+                <button type="button" aria-pressed={forChild} onClick={() => setForChild(true)}>
+                  <KidFace /> Un enfant
+                </button>
+              </div>
+              {forChild && (
+                <p className="note">
+                  Le jeu l’aide, sans chat ni commentateur. Les autres joueurs peuvent être des inconnus : ils voient juste
+                  « L’enfant ». La partie ne compte dans les stats de personne.
+                </p>
+              )}
+            </div>
+          )}
           {dialog === "join" && <OpenGameList games={openGames} busy={busy} join={joinOpen} />}
           <form
             onSubmit={connect}
@@ -1806,8 +1845,8 @@ export default function Club() {
               </label>
             )}
             <div className="player-setup">
-              {!user.name.trim() && nameInput(firstName, setFirstName)}
-              {dialog === "join" && (
+              {!(dialog === "join" && forChild) && !user.name.trim() && nameInput(firstName, setFirstName)}
+              {dialog === "join" && !forChild && (
                 <KitChoice
                   value={user.kit}
                   onChange={(kit) => setUser({ ...user, kit })}
@@ -1816,7 +1855,7 @@ export default function Club() {
                   Si le rôle est déjà pris dans ton équipe, tu en reçois un libre.
                 </KitChoice>
               )}
-              {profileRow}
+              {!(dialog === "join" && forChild) && profileRow}
               <button className="btn gold" disabled={busy} type="submit">
                 {dialog === "create" ? "Créer le salon" : "Rejoindre la partie"}
               </button>
@@ -2031,8 +2070,8 @@ export default function Club() {
           </HowTo>
         </Panel>
       )}
-      {dialog === "exit" && g?.kid && <KidExit stay={() => open(null)} leave={exitRoom} />}
-      {dialog === "exit" && !g?.kid && (
+      {dialog === "exit" && small && <KidExit stay={() => open(null)} leave={exitRoom} />}
+      {dialog === "exit" && !small && (
         <Panel title="Tu files déjà ?" small close={() => open(null)}>
           <p>
             {g?.defi
