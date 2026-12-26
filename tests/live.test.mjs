@@ -5,7 +5,7 @@ import { follow } from "../lib/live.mjs";
 function page(t, { up = true, poll = async () => ({ version: 1 }) } = {}) {
   t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
   t.mock.method(Math, "random", () => 0.5);
-  const events = {}, sockets = [], log = { polls: 0, got: [], reacted: [], told: [], shown: [], gone: null, trouble: 0 };
+  const events = {}, sockets = [], log = { polls: 0, got: [], reacted: [], told: [], typed: [], shown: [], gone: null, trouble: 0 };
   const net = { up, answers: true };
   globalThis.document = {
     hidden: false,
@@ -29,12 +29,13 @@ function page(t, { up = true, poll = async () => ({ version: 1 }) } = {}) {
     close() { this.closed = true; }
   };
   const room = { code: "ABCDEF", token: "a".repeat(32), version: 1 };
-  const { stop, react, say, point } = follow({
+  const { stop, react, say, type, point } = follow({
     current: () => room,
     poll: async () => { log.polls++; return poll(); },
     receive: (s) => log.got.push(s),
     reacted: (by, id) => log.reacted.push([by, id]),
     told: (by, text) => log.told.push([by, text]),
+    typed: (by, typing) => log.typed.push([by, typing]),
     shown: (by, spot) => log.shown.push([by, spot]),
     gone: (m) => { log.gone = m; },
     trouble: () => { log.trouble++; },
@@ -47,7 +48,7 @@ function page(t, { up = true, poll = async () => ({ version: 1 }) } = {}) {
       await Promise.resolve();
     }
   };
-  return { net, events, sockets, log, wait, stop, react, say, point };
+  return { net, events, sockets, log, wait, stop, react, say, type, point };
 }
 const hellos = (ws) => ws.sent.filter((m) => m !== "ping").length;
 
@@ -151,6 +152,24 @@ test("Un message écrit passe par la même connexion", async (t) => {
   await wait(100);
   assert.deepEqual(log.told, [[1, "Bien joué"]]);
   assert.equal(log.got.length, got);
+  stop();
+});
+
+test("Dire qu’on écrit passe par la même connexion, sans toucher à l’état de la partie", async (t) => {
+  const { net, sockets, log, wait, stop, type } = page(t);
+  assert.equal(type(true), false);
+  await wait(30);
+  assert.equal(JSON.parse(sockets[0].sent[0]).typists, true);
+  const states = log.got.length;
+  net.state = { typing: true, by: 1 };
+  assert.equal(type(true), true);
+  assert.equal(sockets[0].sent.at(-1), '{"typing":true}');
+  await wait(20);
+  net.state = { typing: false, by: 1 };
+  type(false);
+  await wait(20);
+  assert.deepEqual(log.typed, [[1, true], [1, false]]);
+  assert.equal(log.got.length, states);
   stop();
 });
 

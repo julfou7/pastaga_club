@@ -700,6 +700,7 @@ export default function Club() {
     reactions.pauseLine();
     return true;
   }
+  const type = (typing) => !!line.current?.type(typing);
   // Spots of the ground that this team shows itself, by seat.
   const [pings, setPings] = useState({});
   function addPing(seat, spot) {
@@ -1342,6 +1343,7 @@ export default function Club() {
       receive: updateNet,
       reacted: reactions.show,
       told: reactions.tell,
+      typed: reactions.type,
       shown: addPing,
       gone(message) {
         commit(null);
@@ -1796,6 +1798,7 @@ export default function Club() {
           reactions={reactions}
           react={react}
           say={say}
+          type={type}
           pings={pings}
           point={point}
           expire={expire}
