@@ -76,8 +76,13 @@ test("La musique du Masters joue entre deux mènes et se tait dès qu'on joue", 
   const [early, late] = playing("entree-");
   assert.ok(Math.abs(early.at - 10.9) < 1e-9 && early.from === 0);
   assert.ok(late.at === 10 && Math.abs(late.from - 1.1) < 1e-9);
+  const [lamps] = playing("projecteurs-");
+  assert.ok(Math.abs(lamps.at - 13) < 1e-9, "les projecteurs claquent quand la salle s'allume");
   fx("hush");
-  assert.equal(playing("entree-").length, 0);
+  assert.equal(playing("entree-").length + playing("projecteurs-").length, 0);
+  fx("glow");
+  fx("triumph");
+  assert.deepEqual(["sol-lumiere-", "triomphe-", "faisceaux-"].map((name) => playing(name).length), [1, 1, 1]);
 
   // Every tune comes once before one comes back.
   const before = asked.length;

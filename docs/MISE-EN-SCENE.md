@@ -283,11 +283,19 @@ Deux boucles de longueurs différentes tournent ensemble (23 et 26 s, 26 et 36 s
 | Fin de mène | `point` | Avec les faisceaux à la couleur de l'équipe |
 | Tir qui reprend le point, victoire | `triomphe` | Avec les faisceaux. S'arrête dès qu'on joue |
 
-- Musique et airs passent par le canal du public : ils descendent à 35 % quand Dédé parle, et **Couper le public et l'ambiance** les coupe aussi.
+- **Des bruitages discrets s'ajoutent**, un sur trois au hasard (Julian, 26 décembre 2026) :
+
+| Lumière | Bruitage | Volume |
+| --- | --- | --- |
+| Les projecteurs s'allument, à la fin de l'entrée | `projecteurs` | 0,4 |
+| Les faisceaux balaient la salle : fin de mène, victoire, tir qui reprend le point | `faisceaux` | 0,3 |
+| Le [sol vidéo](GAMEPLAY.md#le-spectacle-du-pastaga-masters) s'éclaire pendant une mène, sauf si les faisceaux tournent déjà | `sol-lumiere` | 0,2, car il revient souvent |
+
+- Musique, airs et bruitages passent par le canal du public : ils descendent à 35 % quand Dédé parle, et **Couper le public et l'ambiance** les coupe aussi.
 
 ### Sons générés
 
-Les fonds sauf `public-loin` et `cigales`, la musique, les airs et les planches ont été générés avec ElevenLabs le 26 décembre 2026, depuis l'abonnement Starter de Julian (Sound Effects v3, Music v2.5). [Conditions de la musique](https://elevenlabs.io/music-terms).
+Les fonds sauf `public-loin` et `cigales`, la musique, les airs, les bruitages et les planches ont été générés avec ElevenLabs le 26 décembre 2026, depuis l'abonnement Starter de Julian (Sound Effects v3, Music v2.5). [Conditions de la musique](https://elevenlabs.io/music-terms).
 
 ## À faire
 
