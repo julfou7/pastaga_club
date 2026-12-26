@@ -410,9 +410,6 @@
   text-align: center;
   font-size: 0.92rem;
 }
-.lastcall b {
-  color: var(--team);
-}
 @keyframes shout {
   0% {
     opacity: 0;
@@ -1617,10 +1614,10 @@
   }
   /* The banner between two mènes takes the bottom of the screen. */
   .board:has(.interlude) .talk {
-    bottom: calc(max(3.5vh, env(safe-area-inset-bottom)) + 200px);
+    bottom: calc(max(3.5vh, env(safe-area-inset-bottom)) + 232px);
   }
   .board:has(.interlude) .talk ol {
-    max-height: clamp(54px, calc(56.5vh - 268px - var(--rest)), 420px);
+    max-height: clamp(54px, calc(56.5vh - 300px - var(--rest)), 420px);
   }
 }
 /* Larger reactions and field, where the height allows it. */
