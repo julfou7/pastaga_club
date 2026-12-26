@@ -96,9 +96,15 @@ export function Talk({ players, chat, busy, react, say, sent, locked, more, hint
     lines = useRef(),
     form = useRef(),
     last = log.at(-1)?.key;
+  const latest = () => lines.current && (lines.current.scrollTop = lines.current.scrollHeight);
+  useEffect(() => void latest(), [last]);
+  // A tip or a smaller window shortens the list: the latest lines stay in sight.
   useEffect(() => {
-    if (lines.current) lines.current.scrollTop = lines.current.scrollHeight;
-  }, [last]);
+    if (!lines.current) return;
+    const seen = new ResizeObserver(latest);
+    seen.observe(lines.current);
+    return () => seen.disconnect();
+  }, [!last]);
   function send(line = text) {
     if (cleanLine(line) && (waiting || !say(line))) return;
     // The keyboard goes back to the game, also when there is nothing to send. It leaves first: a phone
