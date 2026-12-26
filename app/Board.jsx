@@ -36,7 +36,7 @@ import {
 } from "lucide-react";
 import { MeneEnd } from "./Mene";
 import { RoleAnswer, RolePick } from "./Roles";
-import { Choices, Countdown, Unsure, Vote } from "./Vote";
+import { Countdown, Forced, Vote, waitText } from "./Vote";
 import {
   teams,
   isDuel,
@@ -62,7 +62,6 @@ import {
   mayVote,
   forcerOf,
   isVoted,
-  votersOf,
   votesOf,
   foe,
   points,
@@ -683,13 +682,14 @@ export default function Board({
   // Online, teammates choose together whether to point or to shoot. Otherwise one of them can step in to make the
   // other call.
   const polled = active && !local && mayVote(g, me, room.away),
-    // Where the vote stands is told until someone changes the call alone.
-    voted = active && !local && isVoted(g, room.away) && votersOf(g, room.away).includes(me),
     ballots = votesOf(g),
-    // What each one answered stays in sight until the boule leaves, whatever they decided. The server only sends it to
-    // the team. Everyone sees who shoots against a teammate's advice.
+    // The team decides in two steps: first the question alone, then the wait or the throw.
+    asking = polled && !(me in ballots),
+    waiting = polled && !asking,
+    // Everyone sees who shoots against a teammate's advice.
     forcer = active && !local && !kid ? forcerOf(g) : -1,
-    chosen = active && !local && !kid && me >= 0 && me % 2 === turn % 2 && (voted || Object.keys(ballots).length > 0);
+    // Whether the one in the ring is on the side of this player, who then knows the answers.
+    team = active && !local && !kid && me >= 0 && me % 2 === turn % 2;
   const stepIn =
     active &&
     !local &&
@@ -831,7 +831,7 @@ export default function Board({
       [talks, active, stage, charging, pings, g.id, g.seq],
     );
   // A teammate has just answered.
-  const answers = chosen ? Object.entries(ballots).filter(([i]) => Number(i) !== me).join() : "";
+  const answers = team ? Object.entries(ballots).filter(([i]) => Number(i) !== me).join() : "";
   useEffect(() => {
     if (answers) fx("talk");
   }, [answers]);
@@ -965,7 +965,7 @@ export default function Board({
     return () => clearTimeout(t);
   }, [comments, seen, anim, charging, stage, g.last?.id]);
   // He follows the vote of a team, and who shoots all the same. Never over a gauge.
-  const poll = chosen || forcer >= 0 ? JSON.stringify([g.seq, g.call, ballots, forcer]) : "";
+  const poll = (team && (isVoted(g, room.away) || Object.keys(ballots).length > 0)) || forcer >= 0 ? JSON.stringify([g.seq, g.call, ballots, forcer]) : "";
   useEffect(() => {
     if (!poll || !seen) return;
     const ids = commentator().vote(g, room.away);
@@ -1638,6 +1638,24 @@ export default function Board({
         {zoom || near ? <ZoomOut /> : <ZoomIn />}
         <span aria-hidden>{near ? "Retour" : "Loupe"}</span>
       </button>
+    ),
+    measureTool = (
+      <button
+        className="round"
+        aria-label="Mesurer les boules"
+        disabled={!active || !!charging || !rank.length}
+        onClick={() => setPanel("measure")}
+      >
+        <Ruler />
+        <span aria-hidden>Mètre</span>
+      </button>
+    ),
+    // On a phone, the two tools of a turn sit under the thumb, on the side that the magnifier leaves free.
+    thumbs = compact && active && !charging && (
+      <div className="thumbs" role="group" aria-label="Outils">
+        {!!rank.length && measureTool}
+        {zoomTool}
+      </div>
     );
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
@@ -1713,12 +1731,6 @@ export default function Board({
           >
             {sound ? <Volume2 /> : <VolumeX />}
           </button>
-          {compact && (
-            <>
-              {statsTool}
-              {zoomTool}
-            </>
-          )}
           <button
             className={"round" + (update ? " news" : "")}
             disabled={!!charging}
@@ -1815,17 +1827,7 @@ export default function Board({
         <div className="side" role="group" aria-label="Outils">
           {!tir && !laid && statsTool}
           {zoomTool}
-          {!!rank.length && (
-            <button
-              className="round"
-              aria-label="Mesurer les boules"
-              disabled={!!charging}
-              onClick={() => setPanel("measure")}
-            >
-              <Ruler />
-              <span aria-hidden>Mètre</span>
-            </button>
-          )}
+          {!!rank.length && measureTool}
         </div>
       )}
       {(active || anim) && !compact && !kid && p.team >= 0 && (
@@ -1853,7 +1855,7 @@ export default function Board({
         </aside>
       )}
       {asker < 0 && fresh && !charging && !zoom && <News key={newsKey} g={g} {...fresh} mine={fresh.i === (local ? 0 : me)} low={stage === "jack"} />}
-      {asker < 0 && !fresh && helped && active && !(small && (chosen || forcer >= 0)) && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
+      {asker < 0 && !fresh && helped && active && !(small && (waiting || forcer >= 0)) && !asking && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
         <aside className={"tip" + (stage === "jack" ? " low" : "")} aria-live="polite">
           <Lightbulb size={20} />
           <div>
@@ -1870,7 +1872,12 @@ export default function Board({
       )}
       {active && !canPlay && !kid && (
         <div className="watch">
-          {notice || <span>
+          {thumbs}
+          {asking ? (
+            <Vote g={g} me={me} room={room} busy={busy} cast={cast} />
+          ) : waiting ? (
+            <span role="status">{waitText(g, me, room.away)}</span>
+          ) : notice || <span>
             <Named p={player} />{" "}
             {room.away?.[turn]
               ? "n’est plus en ligne, l’ordi va jouer"
@@ -1879,11 +1886,10 @@ export default function Board({
                 : guiding ? "vise. Touche le terrain pour lui montrer où" : "prépare son coup"}
             {guiding ? "" : "…"}
           </span>}
-          {(chosen || forcer >= 0) && <Choices g={g} me={me} away={room.away} team={chosen} />}
-          {voted && <Vote g={g} me={me} room={room} busy={busy} cast={cast} />}
+          {forcer >= 0 && <Forced g={g} me={me} />}
           {stepIn && (
             <button
-              className="btn gold compact"
+              className="stepin"
               disabled={busy}
               onClick={() => cast(!g.call)}
             >
@@ -1903,7 +1909,7 @@ export default function Board({
               {g.players[flying.actor].name}
             </span>
           ) : notice || (flying.k === 3
-            ? "Envoie le bouchon !"
+            ? (local ? !g.players[flying.actor].bot : flying.actor === me) ? "Envoie le bouchon !" : `${g.players[flying.actor].name} envoie le bouchon !`
             : isShot(flying.aim.style)
               ? flying.aim.style === 3 ? "À la raspaille !" : "Au fer !"
               : flying.aim.style === 1
@@ -1937,14 +1943,16 @@ export default function Board({
       )}
       {canPlay && !little && !kept && !passing && (
         <div className={"controls t" + (turn % 2) + " " + (stage === "jack" ? "jack" : "")}>
-          {(small && stage === "play" ? brief : notice) || <div className="aimer">
+          {/* One message at a time: the question has none, then who is awaited, then the hint. */}
+          {(small && stage === "play" ? brief : notice) || (asking ? null : <div className="aimer">
+            {waiting && !charging && <span className="tips" role="status">{waitText(g, me, room.away)}</span>}
             {circling && (
               <span className="tips">
                 <Hand size={17} />
                 Glisse le rond où tu veux
               </span>
             )}
-            {(hint || aiming.idle) && !fixed && !circling && !charging && !launching && (
+            {(hint || aiming.idle) && !waiting && !fixed && !circling && !charging && !launching && (
               <span className="tips">
                 <Hand size={17} />
                 {aiming.idle
@@ -1965,11 +1973,16 @@ export default function Board({
                 <small>6 à 10 m</small>
               </span>
             )}
-          </div>}
-          {chosen && !charging && <Choices g={g} me={me} away={room.away} team />}
-          {polled && !charging && <Unsure mine={ballots[me]} busy={busy} cast={cast} />}
-          {!gathered && choice}
-          {launching ? (
+          </div>)}
+          {forcer >= 0 && !charging && <Forced g={g} me={me} />}
+          {asking ? null : !gathered && choice}
+          {stage === "jack" && thumbs}
+          {asking && !charging ? (
+            <div className="console asking">
+              {thumbs}
+              <Vote g={g} me={me} room={room} busy={busy} cast={cast} />
+            </div>
+          ) : launching ? (
             // Only a reminder: the gesture starts anywhere, even here.
             charging !== "pull" && (
               <p className="pullback">
@@ -1986,6 +1999,7 @@ export default function Board({
             control
           ) : (
             <div className={"console" + (tir ? " single" : "")}>
+              {thumbs}
               {!tir && <div className="styles">
                 {gathered && choice}
                 {(shooting ? shootingStyles : pointing).map((i) => [types[i], i]).map(([s, i]) => (
@@ -2178,6 +2192,11 @@ export default function Board({
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre
             </button>
+            {compact && (
+              <button className="link" disabled={!active} onClick={() => setPanel("stats")}>
+                <ChartNoAxesColumn /> Stats en direct
+              </button>
+            )}
             {changes && <RolePick g={g} seat={roleSeat} busy={busy} pick={pickRole} />}
             {update && <UpdateButton playing />}
             <button
