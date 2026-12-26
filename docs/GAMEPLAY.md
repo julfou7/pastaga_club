@@ -154,6 +154,26 @@ C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lanc
 - **Touché par une boule pointée**, il part environ deux fois plus loin qu'avant ce réglage : 80 cm au lieu de 41 si la boule devait finir 60 cm derrière lui, 2 m au lieu d'1 m si elle devait finir 1,50 m derrière. Tiré en plein, il sort presque toujours.
 - Entre ordis Club, une mène sur sept finit donc en [but nul](#points), au lieu d'une sur quinze (80 parties en doublette).
 
+## Présentation des joueurs
+
+Le terrain ne se montre qu'une fois prêt. Tant qu'il charge, un écran présente les joueurs, puis s'ouvre en deux sur le terrain (Julian, 26 décembre 2026). Code : `lib/intro.mjs`, `app/Intro.jsx`.
+
+- **En ligne, une affiche de match de boxe** : le terrain, le format, les deux camps face à face, et pour chaque joueur ses **5 derniers résultats** (V ou D, le plus récent à droite), tous adversaires confondus. Comme les autres [stats](#mon-profil), ils ne comptent que les parties en ligne finies.
+  - **En tête-à-tête entre deux personnes** : le bilan [entre elles](#bilan-entre-deux-joueurs), puis un comparatif : niveau, parties gagnées, tirs réussis, écart au but. Le meilleur des deux est en jaune. Sans pseudo d'un côté, pas de bilan. Un joueur sans partie finie a des tirets.
+  - **En équipe** : pour chacun, son rôle, son niveau, ses 5 résultats et une seule stat : l'écart au but pour le pointeur, les tirs réussis pour le tireur, les parties gagnées pour le milieu. S'y ajoute son bilan avec le joueur de l'appareil, contre lui ou ensemble.
+- **Contre les ordis**, la même affiche sans comparatif. D'un ordi, elle dit seulement l'étiquette « Ordi » et son niveau.
+- **Un enfant** apparaît sans niveau ni chiffre. Sur son écran, il ne voit que des visages, sans texte ni pseudo.
+- **Tir de précision, défi du jour, 100 défis, et retour dans une partie commencée** : personne à présenter. L'écran montre la photo du terrain et le nom de l'épreuve. Une revanche sur le même terrain, ou la mène suivante, n'a pas d'écran : le terrain est déjà là.
+- **Quand il s'ouvre** : dès que tous les fichiers du terrain et du public sont arrivés et dessinés, mais pas avant 4 s en ligne, 2,5 s contre les ordis, 1,2 s pour un enfant et 0,5 s pour une épreuve. Une fois le terrain prêt, un appui passe tout de suite.
+- **Si c'est long** : après 6 s, on peut « Entrer sans attendre » ou « Quitter ». Sans rien toucher, le jeu entre quand même après 12 s en ligne et 30 s hors ligne. Si le code du terrain lui-même n'arrive pas, l'écran reste avec « Quitter », ou « Recharger le terrain » en cas d'échec.
+- **Rien ne se joue devant l'écran.** Hors ligne, l'ordi et le chrono attendent. En ligne, au début d'une partie :
+  - un ordi attend que tout le monde voie le terrain ;
+  - le temps d'un joueur part quand **lui** voit le terrain ;
+  - un joueur prêt peut jouer sans attendre les autres : ceux qui chargent encore voient son dernier lancer en arrivant ;
+  - tout cela dure 20 s au plus après le lancement, roulette comprise, puis la partie continue sans les retardataires.
+- **Recharger la page en cours de partie ne rend pas de temps** : les autres attendent déjà.
+- L'[entrée dans le noir](#le-spectacle-du-pastaga-masters) du Pastaga Masters commence quand l'écran s'ouvre.
+
 ## Tours
 
 - L'équipe qui **n'a pas le point** joue. Si elle n'a plus de boules, l'autre finit les siennes.
@@ -178,7 +198,7 @@ C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lanc
 | **Hors ligne** | Sans limite | Sans limite |
 | **Hors ligne, avec le chrono** | **20 s** | Sans limite |
 
-- Le temps part quand les boules du lancer précédent sont arrêtées. Comme il ne presse ni le rond ni le cochonnet, la roulette des terrains ne prend rien sur les 20 s.
+- Le temps part quand les boules du lancer précédent sont arrêtées et, au début d'une partie, quand le joueur [voit le terrain](#présentation-des-joueurs). Comme il ne presse ni le rond ni le cochonnet, la roulette des terrains ne prend rien sur les 20 s.
 - **À zéro, l'ordi lance à la place du joueur**, même si une jauge est en cours. Sa boule est **moyenne, ni excellente ni ratée exprès** (Julian, 25 décembre 2026) : niveau Club, mais avec un écart toujours pris entre 35 et 65 % du maximum de ce niveau, et sans se tromper de geste. Il respecte « on tire » si la boule adverse est assez près pour que ça vaille le coup, sinon il pointe. Au Vieux-Port, elle finit le plus souvent vers 30 cm du but (la moitié à moins de 29 cm, neuf sur dix à moins de 66 cm), et un tir touche une fois sur deux, sans carreau sur 364 essais.
 - **Tout le monde est prévenu**, adversaires compris : pendant le lancer, « Temps écoulé, l'ordi joue pour Ludo » avec l'étiquette « Ordi », puis « L'ordi a joué » une fois les boules arrêtées, sauf si la mène est finie. Si le joueur est absent, le message dit « Déconnecté ». Cela vaut aussi sans le chrono.
 - **Avertissement sonore** : à **5 s** de la fin, trois notes aiguës rapides, puis un petit coup sec à chaque seconde. Seul celui qui joue les entend, chaque fois que son temps est limité, sauf si le son est coupé.
@@ -347,7 +367,7 @@ Une boule est **décisive** quand elle peut finir la partie. Le jeu fait alors m
 
 Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tennis en salle (Julian, 25 décembre 2026). Ses écrans, ses panneaux LED, ses lumières et son sol suivent la partie. **Aucun effet sur les règles, le sol, les jauges ou la difficulté**, et rien ne dit s'il faut pointer ou tirer. Code : `lib/masters.js`, `lib/show.js`, `lib/odds.mjs`.
 
-- **Entrée dans le noir** : au début de la partie, la salle est noire 4,8 s, avec des faisceaux bleus et les téléphones du public. L'écran géant annonce les joueurs, puis la salle s'allume. Viser ou appuyer passe tout de suite à la suite. Tout le monde la voit, quel que soit celui qui lance le cochonnet : un ordi attend 4,8 s avant de commencer, hors ligne comme en ligne.
+- **Entrée dans le noir** : au début de la partie, la salle est noire 4,8 s, avec des faisceaux bleus et les téléphones du public. L'écran géant annonce les joueurs, puis la salle s'allume. Viser ou appuyer passe tout de suite à la suite. Tout le monde la voit, quel que soit celui qui lance le cochonnet : un ordi attend 4,8 s avant de commencer, hors ligne comme en ligne, une fois le [terrain visible](#présentation-des-joueurs).
 - **Écrans géants et écran rond** : le score, la mène, et à qui est le point avec sa distance au cochonnet.
 - **Panneaux LED au bord du terrain** (`lib/boards.mjs`) : entre deux lancers, les marques du jeu défilent doucement vers la gauche (35 cm par seconde) et une lumière passe dessus toutes les 6 s environ, sans flash (Julian, 26 décembre 2026). Un message court prend leur place en roulant vers le haut (0,8 s), encadré par deux marques. Le premier arrive 1,2 s après l'arrêt des boules, chacun reste 4,5 s, puis les marques reviennent 6 s. Les messages passent dans cet ordre, en boucle :
   1. qui joue : « À FANETTE DE JOUER », ou « FANETTE LANCE LE COCHONNET » ;
@@ -1820,3 +1840,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Les 100 défis, troisième et dernière partie : 40 situations de plus, du n° 40 au n° 1. Pièges géométriques, moins de boules que l'autre, tir au but, et dix fins de partie en 20 s par boule. Trophée « N° 1 de la pétanque ». Au Vieux-Port, sur un téléphone couché, le nom du joueur ne cache plus l'objectif du défi (#400). |
 | 2026-12-26 | Pastaga Masters : les panneaux LED bougent entre deux lancers. Les marques défilent et laissent la place à qui joue, au score et à une stat. Tout s'arrête quand on vise (#416). |
 | 2026-12-26 | Mode enfant : le cercle part de là où il est quand on le glisse, au lieu de sauter sous le doigt et de tomber à 2 m (#421). |
+| 2026-12-26 | Les joueurs sont présentés pendant que le terrain se charge, en ligne comme une affiche de boxe. Ni l'ordi ni le temps du tour ne partent avant que le terrain se voie (#424). |

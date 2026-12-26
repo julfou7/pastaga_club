@@ -1,0 +1,208 @@
+"use client";
+// In front of the terrain while it loads: the players, like the poster of a boxing match, then two halves that open on
+// a terrain that is ready. What it says and when it goes: lib/intro.mjs. Styles: intro.css.
+import { useEffect, useRef, useState } from "react";
+import { Swords, UsersRound } from "lucide-react";
+import { challengeOf } from "../lib/cent.mjs";
+import { seriesFor } from "../lib/collection.mjs";
+import { chronoOf, formatName, goalOf } from "../lib/game.mjs";
+import { kindOf, longest, posterOf, rises, shortest, slowAfter } from "../lib/intro.mjs";
+import { mapName, mapOf } from "../lib/maps.mjs";
+import { kits } from "../lib/physics.mjs";
+import { Boule } from "./Collection";
+import { faceOf } from "./Kid";
+import { BotTag } from "./Presence";
+
+const opens = 650; // how long the two halves take to leave, in ms: see intro.css
+const results = { V: "gagnée", D: "perdue" };
+
+function Form({ form }) {
+  if (!form.length) return <small className="newcomer">Aucune partie en ligne finie</small>;
+  return (
+    <span className="lastfive" role="img" aria-label={"Dernières parties : " + form.map((x) => results[x]).join(", ")}>
+      {form.map((x, i) => (
+        <i key={i} className={x === "V" ? "won" : ""}>
+          {x}
+        </i>
+      ))}
+    </span>
+  );
+}
+function Fighter({ g, p, compared }) {
+  const player = g.players[p.i],
+    sub = [p.role != null && kits[p.role].role, p.bot ? p.level : !compared && p.rank && "Niveau " + p.rank.n].filter(Boolean).join(" · ");
+  return (
+    <li>
+      <span className="glove">{p.kid ? faceOf(player) : <Boule set={seriesFor(g, p.i, player.kit)} kit={player.kit} team={p.i % 2} />}</span>
+      <div>
+        <b>{p.name}</b>
+        {p.bot && <BotTag />}
+        {sub && <small>{sub}</small>}
+        {p.form && <Form form={p.form} />}
+        {p.figure && !compared && (
+          <small>
+            {p.figure.name} <strong>{p.figure.text}</strong>
+          </small>
+        )}
+        {p.met && (
+          <small className="met">
+            {p.met.mate ? <UsersRound size={14} /> : <Swords size={14} />}
+            {p.met.mate ? `Ensemble : ${p.met.won}\u00a0V,\u00a0${p.met.lost}\u00a0D` : `Contre toi : ${p.met.lost}\u00a0V,\u00a0${p.met.won}\u00a0D`}
+          </small>
+        )}
+      </div>
+    </li>
+  );
+}
+function Tape({ rows, record }) {
+  return (
+    <div className="tape">
+      {record && (
+        <p className="record">
+          {record[0] + record[1] ? (
+            <>
+              <b className={record[0] > record[1] ? "best" : ""}>{record[0]}</b>
+              <span>Face-à-face</span>
+              <b className={record[1] > record[0] ? "best" : ""}>{record[1]}</b>
+            </>
+          ) : (
+            <span>Aucun face-à-face fini</span>
+          )}
+        </p>
+      )}
+      {rows.map(({ name, values, best }) => (
+        <p key={name}>
+          <b className={best === 0 ? "best" : ""}>{values[0]}</b>
+          <span>{name}</span>
+          <b className={best === 1 ? "best" : ""}>{values[1]}</b>
+        </p>
+      ))}
+    </div>
+  );
+}
+function Match({ g, me, own, rivals }) {
+  const { sides, rows, record } = posterOf(g, { me, own, rivals });
+  return (
+    <div className={"bout" + (rows ? " compared" : "") + (g.size > 1 ? " crews" : "")}>
+      {sides.map((list, t) => (
+        <ul key={t} className={"fighters f" + t}>
+          {list.map((p) => (
+            <Fighter key={p.i} g={g} p={p} compared={!!rows} />
+          ))}
+        </ul>
+      ))}
+      <strong className="versus">VS</strong>
+      {rows && <Tape rows={rows} record={record} />}
+    </div>
+  );
+}
+// For a child: who plays, without a word to read, nor a nickname chosen by a stranger.
+function Faces({ g }) {
+  return (
+    <div className="bout faces">
+      {[0, 1].map((t) => (
+        <ul key={t} className={"fighters f" + t}>
+          {g.players.map((p, i) => p && i % 2 === t && <li key={i}>{faceOf(p)}</li>)}
+        </ul>
+      ))}
+      <strong className="versus">VS</strong>
+    </div>
+  );
+}
+const titleOf = (g) =>
+  g.defi ? "Défi du jour"
+  : g.cent ? `Défi ${g.cent.n} · ${challengeOf(g.cent.n).name}`
+  : g.tir?.level ? "Niveau " + g.tir.level
+  : g.tir ? "Tir de précision"
+  : "On reprend la partie";
+
+// `court`: ref to the terrain, once it exists (`loaded`). `me`: seat of the player of this device, `own` their figures.
+// `raise`: the terrain can be seen, the game goes on.
+export function Intro({ g, court, loaded, failed, child, local, me, own, rivals, raise, exit }) {
+  const [kind] = useState(() => kindOf(g, child)),
+    [share, setShare] = useState(0),
+    [ready, setReady] = useState(false),
+    [slow, setSlow] = useState(false),
+    [state, setState] = useState("shut"); // then "open", and "gone"
+  const start = useRef(0),
+    passed = useRef(false),
+    look = useRef();
+  function check() {
+    const elapsed = performance.now() - start.current,
+      settled = !!court.current?.settled;
+    setShare((n) => Math.max(n, settled ? 1 : 0.1 * loaded + 0.85 * (court.current?.share ?? 0)));
+    setReady(settled);
+    setSlow(!settled && elapsed >= slowAfter);
+    const least = kind === "match" ? shortest[local ? "local" : "online"] : shortest[kind];
+    if (state === "shut" && rises({ elapsed, settled, loaded, passed: passed.current, least, most: longest[local ? "local" : "online"] })) {
+      setState("open");
+      raise();
+    }
+  }
+  useEffect(() => {
+    look.current = check;
+  });
+  useEffect(() => {
+    if (state === "open") {
+      const t = setTimeout(() => setState("gone"), opens);
+      return () => clearTimeout(t);
+    }
+    if (state === "gone") return;
+    start.current ||= performance.now();
+    const t = setInterval(() => look.current(), 100);
+    return () => clearInterval(t);
+  }, [state]);
+  if (state === "gone") return null;
+  const pass = () => {
+    passed.current = true;
+    check();
+  };
+  const map = mapOf(g.map);
+  return (
+    <section className={`intro ${kind} ${state}`} aria-label="Présentation de la partie" onClick={ready ? pass : undefined}>
+      <i className="half f0" />
+      <i className="half f1" />
+      <div className="poster">
+        {kind !== "kid" && (
+          <header>
+            <h2>{kind === "plain" ? titleOf(g) : mapName(map)}</h2>
+            <p>{kind === "plain" ? mapName(map) : [formatName(g), `Premier à ${goalOf(g.goal)}`, chronoOf(g.chrono) && "Chrono"].filter(Boolean).join(" · ")}</p>
+          </header>
+        )}
+        {kind === "match" ? (
+          <Match g={g} me={me} own={own} rivals={rivals} />
+        ) : kind === "kid" ? (
+          <Faces g={g} />
+        ) : (
+          <div className="postcard" style={{ backgroundImage: `url(/terrain-${map}.webp)` }} />
+        )}
+        <footer>
+          {/* The boule rolls up to the jack as the files arrive. */}
+          <span className="approach" style={{ "--share": share }} aria-hidden="true">
+            <i>
+              <Boule set="inox" />
+            </i>
+          </span>
+          {failed ? (
+            <button type="button" className="btn gold compact" onClick={() => location.reload()}>
+              Recharger le terrain
+            </button>
+          ) : slow ? (
+            <span className="late">
+              {loaded && (
+                <button type="button" className="btn gold compact" onClick={pass}>
+                  Entrer sans attendre
+                </button>
+              )}
+              <button type="button" className="link" onClick={exit}>
+                Quitter
+              </button>
+            </span>
+          ) : (
+            kind !== "kid" && <p role="status">{ready ? "C’est prêt !" : "On ratisse la piste…"}</p>
+          )}
+        </footer>
+      </div>
+    </section>
+  );
+}
