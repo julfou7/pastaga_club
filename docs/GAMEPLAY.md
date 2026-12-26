@@ -345,7 +345,7 @@ Pour un geste **sans erreur** du Milieu, à 8 m (500 sols) : où la boule s'arr�
 
 - Une fois toutes les boules jouées, chaque boule mieux placée que la meilleure boule adverse vaut 1 point. L'écart se mesure entre les bords de la boule et du cochonnet.
 - Si les meilleures boules des deux équipes sont à égalité, la mène est nulle.
-- **Suspens** : le score affiché, celui des panneaux au bord du terrain, le résultat de la mène, le nom du coup, l'annonce de la marque par le commentateur et la réaction du public attendent l'arrêt de toutes les boules, plus 0,75 s. En ligne aussi, où chaque joueur voit d'abord le lancer jusqu'au bout. Trois choses suivent les boules en direct, car elles se voient déjà sur le terrain : l'étiquette « Le point », le claquement d'un [carreau](#bruits-et-aspect-des-boules) et la [voix](#commentateur) sur le geste, qui ne dit jamais le résultat de la mène avant l'heure.
+- **Suspens** : le score affiché, le « +n » à côté de lui, le bandeau « a le point », celui des panneaux au bord du terrain, le résultat de la mène, le nom du coup, l'annonce de la marque par le commentateur et la réaction du public attendent l'arrêt de toutes les boules, plus 0,75 s. En ligne aussi, où chaque joueur voit d'abord le lancer jusqu'au bout. Pendant le lancer, le « +n », le bandeau et l'étoile du mode enfant restent ceux d'avant le lancer, puis changent d'un coup à l'arrêt (Julian, 26 décembre 2026). Trois choses suivent les boules en direct, car elles se voient déjà sur le terrain : l'étiquette « Le point », le claquement d'un [carreau](#bruits-et-aspect-des-boules) et la [voix](#commentateur) sur le geste, qui ne dit jamais le résultat de la mène avant l'heure.
 - **But nul** : la mène s'arrête si le cochonnet sort ou se retrouve à moins de 3 m du rond. Si une seule équipe a encore des boules, elle marque 1 point par boule restante. Sinon, la mène est nulle.
 
 ## La boule décisive
@@ -1509,11 +1509,11 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
 - **En tête-à-tête, pas de nom d'équipe** : les prénoms le remplacent partout (score, bandeaux, annonces, astuces, résultat) et l'étiquette disparaît. Si les deux joueurs ont le même prénom, une étiquette « Toi » reste. Dans le salon, les places s'appellent « En bleu » et « En orange ». Le tir de précision, le défi du jour et les 100 défis gardent leur propre affichage.
 - **Sur téléphone, tout est dans le tableau de score**, en haut à gauche, sur tous les terrains. Il n'y a ni bandeau du tour ni bandeau de qui a le point.
   - **Le tour** : une flèche jaune marque le côté qui joue, l'autre est assombri. En ligne, les secondes restantes sont à côté du nom, en rouge à la fin ([temps pour jouer](#temps-pour-jouer)).
-  - **Le point** : du côté qui l'a, un « **+n** » en pointillés, juste à droite du score, à l'opposé des boules restantes, dit ce que la mène rapporterait si elle s'arrêtait là. Il n'est pas encore gagné. Le toucher ouvre [les mesures](#voir-qui-a-le-point). Il se cache pendant un lancer et ne dit pas la distance.
+  - **Le point** : du côté qui l'a, un « **+n** » en pointillés, juste à droite du score, à l'opposé des boules restantes, dit ce que la mène rapporterait si elle s'arrêtait là. Il n'est pas encore gagné. Le toucher ouvre [les mesures](#voir-qui-a-le-point). Pendant un lancer, il reste tel qu'avant, sans pouvoir être touché, jusqu'à l'[arrêt des boules](#points). Il ne dit pas la distance.
   - **En équipe**, une deuxième ligne montre le prénom de celui qui joue, et pour l'autre équipe ceux de ses joueurs. Toucher ce prénom affiche l'ordre de jeu, les rôles et le poids des boules. En ligne, toucher le nom de l'équipe montre qui est connecté. L'étiquette est « Toi ».
   - Sous les deux lignes : « Premier à 13 » ou « Premier à 7 », et la mène, seulement jusqu'à ce que le cochonnet soit posé. Cette ligne laisse ensuite la place au décor.
   - Le tir de précision, le défi du jour et les 100 défis gardent leur affichage.
-- **Sur ordinateur**, le même « **+n** » en pointillés est juste à côté du score de l'équipe qui a le point (Julian, 26 décembre 2026), avec les mêmes règles : caché pendant un lancer, et le toucher ouvre les mesures. Le bandeau du tour reste, et celui de gauche dit qui a le point et à quelle distance.
+- **Sur ordinateur**, le même « **+n** » en pointillés est juste à côté du score de l'équipe qui a le point (Julian, 26 décembre 2026), avec les mêmes règles : inchangé jusqu'à l'arrêt des boules, et le toucher ouvre les mesures. Le bandeau du tour reste, et celui de gauche dit qui a le point et à quelle distance.
 
 ## Voir qui a le point
 
@@ -1861,3 +1861,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Mode enfant : le cercle part de là où il est quand on le glisse, au lieu de sauter sous le doigt et de tomber à 2 m (#421). |
 | 2026-12-26 | Les joueurs sont présentés pendant que le terrain se charge, en ligne comme une affiche de boxe. Ni l'ordi ni le temps du tour ne partent avant que le terrain se voie (#424). |
 | 2026-12-26 | Un lanceur en 3D dans le rond : on le voit lancer pendant le tour des autres, accroupi pour pointer, debout pour tirer, puis sur un carreau, à l'entrée du Pastaga Masters et à la victoire. Rien ne change quand on vise (#396). |
+| 2026-12-26 | Pendant un lancer, le « +n » à côté du score, le bandeau « a le point » et l'étoile du mode enfant restent ceux d'avant, et ne changent qu'à l'arrêt des boules (#436). |
