@@ -20,7 +20,8 @@ function player(ms, seed) {
   const random = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296),
     normal = () => (ms ? Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random()) : 0);
   // `off`: where to stop from the jack (m), for the search of a model.
-  function aim(g, choice, off = [0, -0.05]) {
+  // `side`: where to hit the jack (m), to send it out on the other side.
+  function aim(g, choice, off = [0, -0.05], side = 0) {
     const [kind, id] = choice.split(":"),
       style = styles[kind],
       slip = () => (normal() * 2 * ms) / sweepOf(style),
@@ -28,7 +29,7 @@ function player(ms, seed) {
     let spot;
     if (isShot(style)) {
       const t = kind === "but" ? j : g.balls.find((p) => p.id === Number(id));
-      spot = { x: t.x + off[0] * !ms + normal() * 0.012, z: t.z + off[1] * !ms + normal() * 0.05 };
+      spot = { x: t.x + (kind === "but" && ms ? side : 0) + off[0] * !ms + normal() * 0.012, z: t.z + off[1] * !ms + normal() * 0.05 };
     } else {
       const goal = { x: j.x + off[0], z: j.z + off[1] },
         drop = reread(soilOf(g), g.origin, kit, style, goal, 1),
@@ -47,7 +48,7 @@ const still = (g, choice) => {
   return id && !g.balls.some((p) => p.id === Number(id)) ? rightOf(g)[0] : choice;
 };
 // Out of 100 tries, how many succeed when the first boule is `choice`. `always`: the others too, otherwise the right one.
-function rate(n, choice, ms, tries, always = false) {
+function rate(n, choice, ms, tries, always = false, side = 0) {
   const hand = player(ms, 777 + n);
   let won = 0;
   for (let i = 0; i < tries; i++) {
@@ -55,7 +56,7 @@ function rate(n, choice, ms, tries, always = false) {
     for (let turn = 0; outcomeOf(g) === null; turn++)
       performCent(
         g,
-        { action: "throw", aim: g.turn ? automatic(g, hand.random) : hand.aim(g, turn && !always ? rightOf(g)[0] : still(g, choice)) },
+        { action: "throw", aim: g.turn ? automatic(g, hand.random) : hand.aim(g, turn && !always ? rightOf(g)[0] : still(g, choice), undefined, side) },
         hand.random,
       );
     won += outcomeOf(g);
@@ -113,7 +114,9 @@ function measure({ n, ms, tries, model }) {
   const g = startCent("", n),
     foes = g.balls.filter((p) => p.player === 1).map((p) => p.id),
     choices = ["pointe", "porte", "roule", ...foes.flatMap((id) => ["tire:" + id, "raspe:" + id]), ...(foes.length ? ["but"] : [])],
-    odds = Object.fromEntries(choices.map((c) => [c, rate(n, c, ms, tries)]).filter(([, v]) => v).sort((a, b) => b[1] - a[1])),
+    // Near a line, a player hits the jack on one side or in the middle. The best one counts.
+    inward = -Math.sign(jack(g).x) * (Math.abs(jack(g).x) > 1),
+    odds = Object.fromEntries(choices.map((c) => [c, Math.max(...(inward ? [0, 0.02, 0.035] : [0]).slice(0, c === "but" || inward && rightOf(g)[0] === "but" ? 3 : 1).map((s) => rate(n, c, ms, tries, false, s * inward)))]).filter(([, v]) => v).sort((a, b) => b[1] - a[1])),
     same = challengeOf(n).boules > 1 ? Object.fromEntries(["pointe", "porte", "roule"].map((c) => [c, rate(n, c, ms, tries, true)])) : null;
   return { n, right: rightOf(g), odds, same, ...(model && { model: modelOf(n) }) };
 }
