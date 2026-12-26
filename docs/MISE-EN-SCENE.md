@@ -283,7 +283,7 @@ Deux boucles de longueurs différentes tournent ensemble (23 et 26 s, 26 et 36 s
 | Fin de mène | `point` | Avec les faisceaux à la couleur de l'équipe |
 | Tir qui reprend le point, victoire | `triomphe` | Avec les faisceaux. S'arrête dès qu'on joue |
 
-- **Des bruitages discrets s'ajoutent**, un sur trois au hasard (Julian, 26 décembre 2026) :
+- **Des bruitages discrets s'ajoutent**, tirés au hasard parmi deux ou trois (Julian, 26 décembre 2026) :
 
 | Lumière | Bruitage | Volume |
 | --- | --- | --- |
@@ -295,7 +295,7 @@ Deux boucles de longueurs différentes tournent ensemble (23 et 26 s, 26 et 36 s
 
 ### Sons générés
 
-Les fonds sauf `public-loin` et `cigales`, la musique, les airs, les bruitages et les planches ont été générés avec ElevenLabs le 26 décembre 2026, depuis l'abonnement Starter de Julian (Sound Effects v3, Music v2.5). [Conditions de la musique](https://elevenlabs.io/music-terms).
+Les fonds sauf `public-loin` et `cigales`, la musique, les airs, les bruitages, les planches, les chocs et les chutes sur gravier ont été générés avec ElevenLabs le 26 décembre 2026, depuis l'abonnement Starter de Julian (Sound Effects v3, Music v2.5). [Conditions de la musique](https://elevenlabs.io/music-terms).
 
 ## À faire
 

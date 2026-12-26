@@ -1210,19 +1210,20 @@ Les bruits du jeu et l'aspect des boules suivent de vrais modèles. Ils ne chang
 
 **Bruits**
 
-Les bruits de boules partent de vrais enregistrements (`public/sons`), pas de sons fabriqués, comme les boutons et les points marqués. Seuls la planche et une partie des [fonds](MISE-EN-SCENE.md#fonds-des-terrains) sont générés.
+Les bruits de boules partent de vrais enregistrements (`public/sons`), pas de sons fabriqués, comme les boutons et les points marqués. Sont générés : la planche, une partie des [fonds](MISE-EN-SCENE.md#fonds-des-terrains), et sur gravier les chocs et les chutes de haut.
 
 | Bruit | Quand | Prises |
 | --- | --- | --- |
-| Choc (`choc`) | Boule contre boule, boules en main | Cinq chocs de Paris, avec le poids d'une chute de Royan |
+| Choc (`choc`) | Boule contre boule hors gravier, boules en main | Cinq chocs de Paris, avec le poids d'une chute de Royan |
+| Choc sur gravier (`gravier-choc`) | Boule contre boule au Vieux-Port et au terrain vague : le coup, puis les petits cailloux qui crissent | Quatre prises générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)), dont une de Julian |
 | Carreau (`carreau`) | La boule prend la place de l'autre | Deux chocs de Paris et un de Royan au même instant, une chute de Royan jouée plus grave, une pierre de BigSoundBank dans le grave |
-| Portée (`…-portee`) | Une boule tombe de haut, ou un tir tombe à terre | Chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle |
+| Portée (`stabilise-portee`, `gravier-chute`) | Une boule tombe de haut, ou un tir tombe à terre | Sur stabilisé : chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle. Sur gravier : quatre prises générées avec ElevenLabs |
 | Pointage (`…-pointage`) | Une boule se pose bas, rebondit ou retombe après un choc | Chutes légères de Paris, puis la boule qui frotte le sol |
 | But, boutons, point marqué, [message ou réaction](#chat-et-réactions) d'un autre joueur (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
 | Planche (`planche`, `planche-salle`) | Une boule sortie, ou le but, tape la planche autour du terrain à plus de 0,5 m/s. Plus fort et plus clair avec la vitesse. En salle, le coup résonne | Générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)) |
 | Fond de chaque terrain | Sous la partie, en boucle ([détail](MISE-EN-SCENE.md#fonds-des-terrains)) | Un public au loin et des cigales enregistrés, le reste généré avec ElevenLabs |
 
-**Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port et au terrain vague, stabilisé au parc du Candou et à La Ciotat. Le gravier vient de pas sur des graviers, le stabilisé de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
+**Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port et au terrain vague, stabilisé au parc du Candou et à La Ciotat. Le gravier du pointage vient de pas sur des graviers, le stabilisé de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
 
 **Sources**
 
@@ -1238,7 +1239,7 @@ Les bruits de boules partent de vrais enregistrements (`public/sons`), pas de so
 - Tous les sons passent par le même écho léger de plein air, plus marqué dans les grandes finales, et par un limiteur. C'est ce qui les place au même endroit.
 - Un choc lent est moins fort et plus sourd qu'un choc rapide.
 - **Un choc est sec et plein, il ne tinte pas** : 9/10 de son énergie passe dans les 15 premières millisecondes. Une version avec un tintement ajouté sonnait « casserole » (Julian, 23 décembre 2026). La vraie boule résonne vers 18 kHz, presque hors de portée de l'oreille.
-- N'ajoute pas de gravier fabriqué, il sonnait faux. Le frottement de la boule qui roule reste très discret.
+- **Sur gravier, garde les prises générées entières** : coupées ou superposées, elles sonnaient « pistolet » (Julian, 26 décembre 2026). Il les trouve bien meilleures que les anciennes, mais encore perfectibles (#302). Un gravier calculé sonnait faux aussi. Le frottement de la boule qui roule reste très discret.
 - **Image du carreau, sur toutes les maps** : ralenti bref, éclair, anneau au sol et étincelles en moins d'une demi-seconde, légère secousse de la caméra, ambiance qui se tait et vibration du téléphone s'il le permet. Pas de secousse ni d'étincelles si les animations sont réduites.
 - La foule et ses réactions sont décrites dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#son).
 - Une boule lancée tourne vers l'arrière jusqu'au sol, puis roule. Cet effet est seulement visuel.
@@ -1914,3 +1915,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | En équipe en ligne, vote « Tirer » ou « Pointer » avant chaque boule : on tire si la majorité le veut, on pointe à égalité ou sans réponse. Pas de question quand c'est évident. Le tireur peut toujours prendre la main ensuite (#453). |
 | 2026-12-26 | Dédé raconte le match : cris, ce que le coup change, situation, paris, fils de la partie, tir au bouchon, présentation des terrains et histoires dans les temps morts (#458). |
 | 2026-12-26 | Chaque terrain a son propre bruit de fond. Au Pastaga Masters, de la musique entre deux mènes et des airs courts calés sur les lumières. Une boule sortie tape la planche (#461). |
+| 2026-12-26 | Au Vieux-Port et au terrain vague, nouveaux bruits de boule contre boule et de chute, avec le gravier qui crisse (#302). |
