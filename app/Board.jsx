@@ -109,6 +109,9 @@ import { fannyOf } from "../lib/fanny.mjs";
 import { useMedia } from "../hooks/use-media";
 import { LevelEnd, TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "./Tir";
 import { DefiEnd, DefiNote, DefiScore } from "./Defi";
+import { CentEnd, CentNote, CentScore } from "./Cent";
+import { outcomeOf } from "../lib/cent.mjs";
+import { isLaidOut } from "../lib/solo.mjs";
 import { UpdateButton } from "./Update";
 import { isKid, kidPick, kidTarget, kidWindow } from "../lib/kid.mjs";
 import { KidControls, KidEnd, KidPass, KidScore, KidStroke } from "./Kid";
@@ -550,6 +553,9 @@ export default function Board({
   gain,
   playLevel,
   campaign,
+  playCent,
+  centMap,
+  stars,
   stats,
   friends,
   see,
@@ -559,9 +565,13 @@ export default function Board({
     tir = g.tir,
     // Daily challenge. See lib/defi.mjs.
     defi = g.defi,
+    // One of « Les 100 défis ». See lib/cent.mjs.
+    cent = g.cent,
+    // The boules were laid out in advance: a mène on its own, not a game.
+    laid = isLaidOut(g),
     // Child mode. See lib/kid.mjs.
     kid = !!g.kid,
-    helped = tips && !tir && !defi && !kid,
+    helped = tips && !tir && !laid && !kid,
     duel = isDuel(g),
     // The game is over: online, everyone says whether they play again.
     voting = !local && g.phase === "won" && asked(g).length > 1,
@@ -684,7 +694,7 @@ export default function Board({
   // Between two mènes, until the jack is thrown, or once it is all over. Alone, one shot follows another.
   // This boule can end the game: the place goes quiet, and the phone of its player beats.
   const tense = active && decisive(g);
-  const between = tir ? stopped && isPlayed(g) : stopped || (!defi && !jack(g));
+  const between = tir ? stopped && isPlayed(g) : stopped || (!laid && !jack(g));
   // The state already knows how the throw ends: the score waits for the boules.
   const score = scoreShown(g, anim);
   // The player got on with the next throw: nothing about the last one stays in the way.
@@ -896,7 +906,7 @@ export default function Board({
     }
   }, [reactions.shown, chat, anim]);
   useEffect(() => {
-    if (local && g.phase === "won" && !tir && !defi && !kid) keepGame(g);
+    if (local && g.phase === "won" && !tir && !laid && !kid) keepGame(g);
   }, [local, g.phase, g.id]);
   useEffect(() => quiet, []);
   // One beginner tip per turn, each once per game. Computers play too fast to leave time to read.
@@ -929,7 +939,7 @@ export default function Board({
     if (!stopped) return;
     // A lost level has nothing to celebrate.
     if (g.phase === "won") (!tir?.level || standingOf(g).passed) && fx("win");
-    else if (!tir || g.result.points) fx("score", { heat: stakes(g) });
+    else if (cent ? !cent.mirror && outcomeOf(g) : !tir || g.result.points) fx("score", { heat: stakes(g) });
   }, [stopped, stage === "won"]);
   // Twenty shots in a row: the next one comes by itself, unless a window is open.
   const tirDone = tir && stopped && stage === "end";
@@ -1300,7 +1310,7 @@ export default function Board({
     </button>
   );
   // A phone has one scoreboard and one bar of tools. The two solo modes have their own display.
-  const compact = small && !tir && !defi,
+  const compact = small && !tir && !laid,
     // Lines of the list on a phone. A tip opens under them.
     listed = seated
       ? g.players.filter((p, i) => p && (crew === i % 2 || isCut(p, room.away?.[i]))).length
@@ -1404,6 +1414,8 @@ export default function Board({
           <TirScore g={g} anim={anim} />
         ) : defi ? (
           <DefiScore g={g} anim={anim} />
+        ) : cent ? (
+          <CentScore g={g} anim={anim} />
         ) : compact ? (
           <TopScore
             g={g}
@@ -1533,7 +1545,7 @@ export default function Board({
       )}
       {active && !compact && !kid && (
         <div className="side" role="group" aria-label="Outils">
-          {!tir && !defi && statsTool}
+          {!tir && !laid && statsTool}
           {zoomTool}
           {!!rank.length && (
             <button
@@ -1567,6 +1579,7 @@ export default function Board({
         <TirNote g={g} />
       )}
       {defi && !g.last && canPlay && !charging && !zoom && <DefiNote g={g} />}
+      {cent && !g.last && !stopped && (canPlay || cent.mirror) && !charging && !zoom && <CentNote g={g} />}
       {helped && active && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
         <aside className={"tip" + (stage === "jack" ? " low" : "")} aria-live="polite">
           <Lightbulb size={20} />
@@ -1750,7 +1763,21 @@ export default function Board({
           {update && <UpdateButton playing />}
         </DefiEnd>
       )}
-      {stopped && !tir && !defi && !kid && finale && stage !== "won" && (
+      {stopped && cent && (
+        <CentEnd
+          g={g}
+          stars={stars}
+          again={() => send({ action: "again" })}
+          watch={() => send({ action: "again", mirror: true })}
+          play={playCent}
+          map={centMap}
+          look={() => setPanel("measure")}
+        >
+          {gain}
+          {update && <UpdateButton playing />}
+        </CentEnd>
+      )}
+      {stopped && !tir && !laid && !kid && finale && stage !== "won" && (
         <Interlude
           g={g}
           mine={mine}
@@ -1774,7 +1801,7 @@ export default function Board({
           exit={leave}
         />
       )}
-      {stopped && !feting && !tir && !defi && !kid && (!finale || stage === "won") && (
+      {stopped && !feting && !tir && !laid && !kid && (!finale || stage === "won") && (
         <div className="veil resultveil">
           <div className="panel small">
             <div className="eyebrow">
@@ -1902,12 +1929,12 @@ export default function Board({
               <X />
             </button>
             <div className="eyebrow">
-              {tir || defi ? "En solo" : local ? "Contre les ordis" : "Salon " + room.code}
-              {!tir && !defi && levelName(g) && " · Ordis niveau " + levelName(g)}
+              {tir || laid ? "En solo" : local ? "Contre les ordis" : "Salon " + room.code}
+              {!tir && !laid && levelName(g) && " · Ordis niveau " + levelName(g)}
               {chronoOf(g.chrono) && ` · ${g.chrono} s par boule`}
             </div>
             <h2>
-              {tir ? (tir.level ? `Niveau ${tir.level} · ${levelIn(g).name}` : "Tir de précision") : defi ? "Défi du jour" : `${formatName(g)}, premier à ${goalOf(g.goal)}`}
+              {tir ? (tir.level ? `Niveau ${tir.level} · ${levelIn(g).name}` : "Tir de précision") : defi ? "Défi du jour" : cent ? `Défi n° ${cent.n}` : `${formatName(g)}, premier à ${goalOf(g.goal)}`}
             </h2>
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre
@@ -1938,7 +1965,7 @@ export default function Board({
                 {comments ? "Couper le commentateur" : "Activer le commentateur"}
               </button>
             )}
-            {!tir && !defi && (
+            {!tir && !laid && (
               <button className="link" onClick={switchTips}>
                 <Lightbulb />
                 {tips ? "Couper les astuces" : "Activer les astuces"}
@@ -1967,7 +1994,7 @@ export default function Board({
                 open("exit");
               }}
             >
-              <LogOut /> {tir ? (tir.level ? "Quitter le niveau" : "Quitter l’épreuve") : defi ? "Quitter le défi" : "Quitter la partie"}
+              <LogOut /> {tir ? (tir.level ? "Quitter le niveau" : "Quitter l’épreuve") : laid ? "Quitter le défi" : "Quitter la partie"}
             </button>
           </div>
         </div>

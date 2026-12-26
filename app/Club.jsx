@@ -95,6 +95,9 @@ import { Boule, Collection, Gain, PlayerChip, useCollection } from "./Collection
 import { standingOf, startTir, total } from "../lib/tir.mjs";
 import { passedOf } from "../lib/campagne.mjs";
 import { Campaign, TirRules, TirSetup } from "./Tir";
+import { botAim, joinStars, outcomeOf, passedOf as centOf, rankOf, startCent, starsOf, triesOf, wise, withStar } from "../lib/cent.mjs";
+import { isLaidOut } from "../lib/solo.mjs";
+import { CentMap, CentRules } from "./Cent";
 import { attemptOf, isDone, numberOf, scoreOf, startDefi } from "../lib/defi.mjs";
 import { DefiRules, DefiSetup } from "./Defi";
 import { kidMapOf } from "../lib/kid.mjs";
@@ -629,6 +632,8 @@ export default function Club() {
     [record, setRecord] = useState(0),
     // Levels of precision shooting passed so far.
     [passed, setPassed] = useState(0),
+    // « Les 100 défis »: how many are passed, and where every choice was right.
+    [cent, setCent] = useState({ passed: 0, stars: starsOf() }),
     // Attempt at the daily challenge kept on this device, maybe from another day.
     [defi, setDefi] = useState(null);
   const rond = ringWith(ring, collection.total);
@@ -710,13 +715,16 @@ export default function Club() {
     noticeTimer.current = setTimeout(() => noticeSet(""), 3600);
   };
   const best = useRef(0),
-    climbed = useRef(0);
+    climbed = useRef(0),
+    descended = useRef({ passed: 0, stars: starsOf() });
   const friends = useFriends({
     pop,
     playing: !!live,
     record: best,
     campaign: climbed,
     foundCampaign: keepLevel,
+    hundred: descended,
+    foundHundred: keepCent,
     book: collection.known,
     foundBook: collection.found,
     daily: () => {
@@ -792,6 +800,8 @@ export default function Club() {
     setRecord(best.current);
     climbed.current = passedOf(prefs("campagne", 0));
     setPassed(climbed.current);
+    descended.current = { passed: centOf(prefs("cent", 0)), stars: starsOf(prefs("cent-etoiles", "")) };
+    setCent(descended.current);
     setDefi(prefs("defi", null));
     const fullscreen = () => setFull(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", fullscreen);
@@ -981,6 +991,16 @@ export default function Club() {
     setPassed(climbed.current);
     save("campagne", climbed.current);
   }
+  // « Les 100 défis »: they never go down either, and the stars of two devices add up.
+  function keepCent(passed, stars) {
+    const next = { passed: Math.max(centOf(passed), descended.current.passed), stars: joinStars(stars, descended.current.stars) };
+    if (next.passed === descended.current.passed && next.stars === descended.current.stars) return false;
+    descended.current = next;
+    setCent(next);
+    save("cent", next.passed);
+    save("cent-etoiles", next.stars);
+    return true;
+  }
   // Puts the boules of the player of this device on the ground, in a game played here.
   function dressed(game, boules = collection.set) {
     const [p, ...others] = game.players;
@@ -1020,6 +1040,24 @@ export default function Club() {
       game = startTir(name, null, record, 0, { level, fresh: level > climbed.current });
     commit({ local: true, game: { ...dressed(game), rond }, me: -1, version: 1 });
     setDialog(null);
+  }
+  function playCent(n) {
+    // Another tab may have gone further.
+    keepCent(centOf(prefs("cent", 0)), prefs("cent-etoiles", ""));
+    const { passed } = descended.current,
+      rank = 101 - n; // how far down the list: 1 for number 100
+    if (rank > passed + 1) return;
+    const game = startCent(user.name.trim() || names[0], n, 0, { fresh: rank > passed, ...prefs("cent-essais", {})[n] });
+    commit({ local: true, game: { ...dressed(game), rond }, me: -1, version: 1 });
+    setDialog(null);
+  }
+  // The end of a try: what it brings, and how many were lost on this one, for the clues.
+  function closeCent(game) {
+    const { n, mirror } = game.cent;
+    if (mirror) return;
+    save("cent-essais", { ...prefs("cent-essais", {}), [n]: triesOf(game) });
+    const { stars } = descended.current;
+    if (keepCent(outcomeOf(game) ? 101 - n : 0, wise(game) ? withStar(stars, n) : stars)) friends.keepRecord();
   }
   // The attempt is kept from the first look at the ground: leaving the game does not give another one.
   function keepDefi(game) {
@@ -1207,6 +1245,7 @@ export default function Club() {
           keepRecord(total(game));
           friends.keepRecord();
         }
+        if (game.cent && game.phase !== "play" && g.phase === "play") closeCent(game);
         if (game.defi) {
           keepDefi(game);
           if (isDone(game) && !isDone(g)) friends.keepDefi({ n: game.defi.n, points: scoreOf(game) });
@@ -1251,7 +1290,7 @@ export default function Club() {
   const seat = local ? 0 : me,
     // Said before leaving, when it would count.
     cost = g && !local && isQuit(g, seat, room.away) ? " Elle comptera comme une défaite." : "",
-    over = g && (g.phase === "won" || (g.defi && isDone(g)));
+    over = g && (g.phase === "won" || (isLaidOut(g) && isDone(g)));
   useEffect(() => {
     if (over && !g.kid && seat >= 0 && g.players[seat] && !g.players[seat].bot && collection.count(g, seat, local))
       friends.keepRecord();
@@ -1294,10 +1333,10 @@ export default function Club() {
     const t = setTimeout(
       () => {
         entered.current = g.id;
-        send(tracing(g) ? { action: "circle", spot: automaticCircle() } : { action: "throw", aim: automatic(g) });
+        send(tracing(g) ? { action: "circle", spot: automaticCircle() } : { action: "throw", aim: g.cent ? botAim(g) : automatic(g) });
       },
       // A call follows no throw, so there is no animation to wait for.
-      Math.max((room.called ? 0 : durationFor(g)) + Math.max(1250, room.called ? 0 : cheerOf(g)), entrance),
+      Math.max((room.called ? 0 : durationFor(g)) + Math.max(g.cent?.mirror && !g.last ? 3500 : 1250, room.called ? 0 : cheerOf(g)), entrance),
     );
     return () => clearTimeout(t);
   }, [room, dialog, drawn]);
@@ -1519,7 +1558,7 @@ export default function Club() {
             news={friends.news}
             local={() => localSetup(size, anyMap)}
             defi={() => prepare("defi")}
-            tir={() => prepare("tir")}
+            cent={() => prepare("cent")}
             create={() => prepare("create")}
             join={() => {
               setCode("");
@@ -1695,8 +1734,15 @@ export default function Club() {
           playLevel={playLevel}
           campaign={() => {
             exitRoom();
+            trail.current = ["cent"];
             setDialog("tir");
           }}
+          playCent={playCent}
+          centMap={() => {
+            exitRoom();
+            setDialog("cent");
+          }}
+          stars={cent.stars}
           stats={collection.stats}
           friends={friends}
           see={seePlayer}
@@ -1888,6 +1934,7 @@ export default function Club() {
             chooseRing={chooseRing}
             friends={friends}
             passed={passed}
+            rank={rankOf(cent.passed)}
           />
         </Panel>
       )}
@@ -1940,8 +1987,13 @@ export default function Club() {
           </button>
         </Panel>
       )}
+      {dialog === "cent" && (
+        <Panel title="Les 100 défis" kicker="Du n° 100 au n° 1" close={() => open(null)}>
+          <CentMap passed={cent.passed} stars={cent.stars} play={playCent} tir={() => visit("tir")} />
+        </Panel>
+      )}
       {dialog === "tir" && (
-        <Panel title="Tir de précision" kicker="La campagne" close={() => open(null)}>
+        <Panel title="Tir de précision" kicker="La campagne" close={leave}>
           <Campaign passed={passed} record={record} play={playLevel} official={() => visit("epreuve")} />
         </Panel>
       )}
@@ -1962,12 +2014,17 @@ export default function Club() {
           <DefiRules close={() => open(null)} />
         </Panel>
       )}
+      {dialog === "rules" && g?.cent && (
+        <Panel title="Les 100 défis" kicker="Règle du jeu" close={() => open(null)}>
+          <CentRules close={() => open(null)} />
+        </Panel>
+      )}
       {dialog === "rules" && g?.tir && (
         <Panel title="Le tir de précision" kicker="Règle du jeu" close={() => open(null)}>
           <TirRules level={g.tir.level} close={() => open(null)} />
         </Panel>
       )}
-      {dialog === "rules" && !g?.tir && !g?.defi && (
+      {dialog === "rules" && !g?.tir && !(g && isLaidOut(g)) && (
         <Panel title="Comment jouer" close={() => open(null)} wide className="howto">
           <HowTo close={() => open(null)}>
             <Credits />
@@ -1982,6 +2039,8 @@ export default function Club() {
               ? isDone(g)
                 ? "Ton résultat est gardé sur cet appareil."
                 : "Ton essai t’attend à l’accueil jusqu’à minuit, heure de Paris."
+              : g?.cent
+              ? "Cet essai sera perdu. Tes défis réussis et tes étoiles restent."
               : g?.tir
               ? g.tir.level
                 ? "Cet essai sera perdu. Tes niveaux réussis restent."
@@ -1995,7 +2054,7 @@ export default function Club() {
                 : "Ta place dans le salon sera libérée."}
           </p>
           <button className="btn gold" onClick={exitRoom}>
-            {g?.tir ? (g.tir.level ? "Quitter le niveau" : "Quitter l’épreuve") : g?.defi ? "Quitter le défi" : "Quitter la partie"}
+            {g?.tir ? (g.tir.level ? "Quitter le niveau" : "Quitter l’épreuve") : g && isLaidOut(g) ? "Quitter le défi" : "Quitter la partie"}
           </button>
           <button className="link" onClick={() => open(null)}>
             Rester

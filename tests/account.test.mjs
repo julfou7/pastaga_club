@@ -6,6 +6,7 @@ import { accountOf, answerOf, digest, isInsideApp, signInURL } from "../lib/goog
 import { encode } from "../lib/push.mjs";
 import { serve } from "../lib/service.mjs";
 import { database } from "./helpers.mjs";
+import { withStar } from "../lib/cent.mjs";
 
 const id = "jeu.apps.googleusercontent.com", proof = "f".repeat(64);
 const phone = "a".repeat(64), computer = "b".repeat(64), tablet = "c".repeat(64), ben = "d".repeat(64);
@@ -171,6 +172,25 @@ test("Un record invraisemblable ou plus bas est ignoré", async () => {
   for (const campagne of [3, "9", 8.5, null])
     assert.equal((await call(phone, "record", { campagne })).campagne, 7, String(campagne));
   assert.equal((await call(phone, "record", { campagne: 99 })).campagne, 24);
+});
+
+test("Les 100 défis suivent le compte, et les étoiles de deux appareils s’ajoutent", async () => {
+  const { call, google } = club(),
+    stars = (...list) => list.reduce(withStar, "");
+  assert.equal((await google(phone, { name: "Ana", cent: 6, etoiles: stars(100, 97) })).cent, 6);
+  const both = await google(computer, { cent: 4, etoiles: stars(98) });
+  assert.equal(both.cent, 6);
+  assert.equal(both.etoiles, stars(100, 98, 97));
+  for (const [cent, etoiles] of [[3, "f"], ["9", null], [8.5, 12], [null, "z".repeat(25)]]) {
+    const me = await call(phone, "record", { cent, etoiles });
+    assert.equal(me.cent, 6, String(cent));
+    assert.equal(me.etoiles, both.etoiles);
+  }
+  assert.equal((await call(phone, "record", { cent: 999 })).cent, 100);
+  // The nickname of a device that joins the account brings what it has.
+  await call(ben, "create", { name: "Ben" });
+  const joined = await google(ben, { merge: true, etoiles: stars(71) });
+  assert.equal(joined.etoiles, stars(100, 98, 97, 71));
 });
 
 test("L’expérience suit le compte et ne redescend jamais", async () => {
