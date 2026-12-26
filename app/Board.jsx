@@ -5,7 +5,6 @@ import {
   Minus,
   UsersRound,
   Mic,
-  MicOff,
   Volume2,
   VolumeX,
   BookOpen,
@@ -30,7 +29,6 @@ import {
   Lightbulb,
   MessageCircle,
   ChartNoAxesColumn,
-  Drum,
   Gauge,
   Share2,
 } from "lucide-react";
@@ -373,6 +371,17 @@ function StyleIcon({ i }) {
         fill="currentColor"
       />
     </svg>
+  );
+}
+// A setting of the menu, on or off. Off, its icon is crossed out: the colour is never the only sign.
+function Switch({ icon: Icon, on, flip, label, disabled, children }) {
+  return (
+    <button type="button" aria-pressed={on} aria-label={label} disabled={disabled} onClick={flip}>
+      <i aria-hidden>
+        <Icon />
+      </i>
+      {children}
+    </button>
   );
 }
 function LineupPopup({ g, shoot, close, see, roles }) {
@@ -2182,71 +2191,51 @@ export default function Board({
             </button>
             <div className="eyebrow">
               {tir || laid ? "En solo" : local ? "Contre les ordis" : "Salon " + room.code}
-              {!tir && !laid && levelName(g) && " · Ordis niveau " + levelName(g)}
-              {chronoOf(g.chrono) && ` · ${g.chrono} s par boule`}
+              {!tir && !laid && levelName(g) && (local ? " · " : " · Ordis ") + levelName(g)}
+              {chronoOf(g.chrono) && <span>{g.chrono} s par boule</span>}
             </div>
             <h2>
-              {tir ? (tir.level ? `Niveau ${tir.level} · ${levelIn(g).name}` : "Tir de précision") : defi ? "Défi du jour" : cent ? `Défi n° ${cent.n}` : `${formatName(g)}, premier à ${goalOf(g.goal)}`}
+              {tir ? (tir.level ? `Niveau ${tir.level} · ${levelIn(g).name}` : "Tir de précision") : defi ? "Défi du jour" : cent ? `Défi n° ${cent.n}` : `${formatName(g)}, premier à\u00a0${goalOf(g.goal)}`}
             </h2>
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre
             </button>
-            {compact && (
-              <button className="link" disabled={!active} onClick={() => setPanel("stats")}>
-                <ChartNoAxesColumn /> Stats en direct
-              </button>
-            )}
             {changes && <RolePick g={g} seat={roleSeat} busy={busy} pick={pickRole} />}
             {update && <UpdateButton playing />}
+            <div className="menudoors">
+              {compact && (
+                <button type="button" disabled={!active} onClick={() => setPanel("stats")}>
+                  <ChartNoAxesColumn /> Stats
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setPanel("");
+                  open("rules");
+                }}
+              >
+                <BookOpen /> Comment jouer
+              </button>
+              {expand && (
+                <button type="button" onClick={expand}>
+                  {full ? <Minimize /> : <Maximize />}
+                  {full ? "Réduire" : "Plein écran"}
+                </button>
+              )}
+            </div>
+            <div className="menuswitches" role="group" aria-label="Réglages">
+              <Switch icon={Volume2} on={sound} flip={toggle}>Son</Switch>
+              {/* Without sound, neither can be heard: they stay in place, but cannot be pressed. */}
+              <Switch icon={UsersRound} on={sound && crowd} flip={toggleCrowd} disabled={!sound} label="Public et ambiance">Public</Switch>
+              <Switch icon={Mic} on={sound && comments} flip={toggleComments} disabled={!sound} label="Dédé, le commentateur">Dédé</Switch>
+              {!tir && !laid && <Switch icon={Lightbulb} on={tips} flip={switchTips}>Astuces</Switch>}
+              {seated && <Switch icon={MessageCircle} on={chat} flip={toggleChat}>Chat</Switch>}
+              <Switch icon={Gauge} on={paced} flip={togglePaced} label="Images par seconde">Images/s</Switch>
+            </div>
             <button
-              className="link"
-              onClick={() => {
-                setPanel("");
-                open("rules");
-              }}
-            >
-              <BookOpen /> Comment jouer
-            </button>
-            <button className="link" onClick={toggle}>
-              {sound ? <Volume2 /> : <VolumeX />}
-              {sound ? "Couper le son" : "Activer le son"}
-            </button>
-            {sound && (
-              <button className="link" onClick={toggleCrowd}>
-                <Drum />
-                {crowd ? "Couper le public et l'ambiance" : "Activer le public et l'ambiance"}
-              </button>
-            )}
-            {sound && (
-              <button className="link" onClick={toggleComments}>
-                {comments ? <Mic /> : <MicOff />}
-                {comments ? "Couper le commentateur" : "Activer le commentateur"}
-              </button>
-            )}
-            {!tir && !laid && (
-              <button className="link" onClick={switchTips}>
-                <Lightbulb />
-                {tips ? "Couper les astuces" : "Activer les astuces"}
-              </button>
-            )}
-            {seated && (
-              <button className="link" onClick={toggleChat}>
-                <MessageCircle />
-                {chat ? "Couper le chat" : "Activer le chat"}
-              </button>
-            )}
-            <button className="link" onClick={togglePaced}>
-              <Gauge />
-              {paced ? "Cacher les images par seconde" : "Afficher les images par seconde"}
-            </button>
-            {expand && (
-              <button className="link" onClick={expand}>
-                {full ? <Minimize /> : <Maximize />}
-                {full ? "Quitter le plein écran" : "Plein écran"}
-              </button>
-            )}
-            <button
-              className="link"
+              type="button"
+              className="link menuexit"
               onClick={() => {
                 setPanel("");
                 open("exit");
