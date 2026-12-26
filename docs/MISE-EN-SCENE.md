@@ -48,7 +48,7 @@ Le Vieux-Port, de jour comme de nuit, se regarde comme une finale filmée pour l
 
 - Le terrain est la zone la plus claire : les boules, les anneaux et la visée doivent s'y lire aussi bien de nuit que de jour. Sa bordure reste sobre (Julian, 24 décembre 2026 : « Attention à pas trop faire sapin de Noël »).
 - Le panneau à chiffres, visible des deux côtés, affiche le **vrai score**, aux couleurs des équipes, une fois les boules arrêtées.
-- Une serviette vert foncé OBTUS est posée sur la bordure de gauche de chaque terrain (`towel`, `lib/gear.js`). C'est, avec PASTAG TV dans le bandeau de fin de mène, la dernière marque parodique : le logo est dans `lib/obtus.mjs`, le même que sur les boules.
+- Une serviette vert foncé OBTUS est posée sur la bordure de gauche de chaque terrain (`towel`, `lib/gear.js`). C'est la dernière marque parodique : le logo est dans `lib/obtus.mjs`, le même que sur les boules.
 - **Dans les décors, les marques sont inventées**, drôles et locales, et loin des vraies. Vérifie sur le web qu'aucune entreprise ne porte déjà le nom.
 
 ### Le vent
@@ -198,7 +198,7 @@ Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe fr
 | Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact, qui se relève pour suivre la boule chassée |
 | Carreau, de n'importe qui | [Le lanceur](#lanceur) à la taille, qui serre le poing jusqu'à la fin du lancer (1,15 s au plus), une fois la boule en place et s'il reste au moins 0,8 s (`praiseAt`) |
 | Partie gagnée, avant le résultat | Le lanceur des gagnants, les poings levés, puis un plan plus serré à 1,75 s pour le baiser au public et le clin d'œil. 4,5 s en tout. Pas après une Fanny, qui a [sa scène](GAMEPLAY.md#la-fanny) |
-| Fin de mène | Vue plongeante sur les boules, au-dessus du bandeau, 3 s, puis plan large du lieu sur les terrains `televised`. Toucher le terrain ramène les boules. Ailleurs, le panneau du résultat couvre l'image |
+| Fin de mène | Vue plongeante sur les boules, au-dessus du bandeau, 3 s, puis plan large du lieu sur les terrains `televised`. Toucher le terrain ramène les boules. Ailleurs, la caméra glisse jusqu'à cette vue plongeante et y reste |
 
 - **Le décor doit se voir pendant la partie, pas seulement au plan large** (Julian, 24 décembre 2026). Les vues qui suivent un lancer visent donc plus haut que les boules, avec un angle de 58° : gros plan à 1,80 m du sol (1,60 m sur ordinateur) sur les terrains filmés façon télé (`televised`, `lib/maps.mjs`), caméra à 1,45 m et 2,85 m derrière le cochonnet au parc du Candou, au terrain vague et à La Ciotat (`followView`). Les boules restent dans la moitié basse, au-dessus du message.
 - **Les plans larges** (Julian, 24 décembre 2026 : « comme sur un match de foot, variation rend le truc vivant ») sont dans `stands` (`lib/cameras.mjs`) : deux à quatre angles par terrain, choisis à l'œil pour éviter arbres et projecteurs. La caméra y avance lentement, sauf si l'appareil demande de réduire les animations. L'angle dépend du numéro du lancer ou de la mène, sans hasard. Un nouveau terrain ajoute les siens. Au Vieux-Port, quand le décor est retourné, la caméra change de côté pour rester au-dessus de la même tribune. Ils passent seulement quand le joueur n'a rien à jouer : ils ne retardent jamais un lancer.
@@ -212,7 +212,7 @@ Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe fr
 ## Affichage
 
 - **Score** en haut à gauche : une ligne par équipe avec sa couleur, ses boules restantes et ses points, puis la mène. L'étiquette « Ton équipe » dépasse à droite de la bonne ligne. En tête-à-tête, les prénoms remplacent les équipes et l'étiquette disparaît. Le « +n » provisoire est à droite du score. Sur téléphone, le même tableau sert sur tous les terrains et contient aussi le tour et le temps ([détails](GAMEPLAY.md#reconnaître-son-équipe)). Aucun texte sous 12 px.
-- **Bandeau de fin de mène** en bas : équipes, joueurs, points marqués et par qui, score, numéro de la mène et bouton « Mène suivante ». Les boules restent visibles au-dessus.
+- **Bandeau de fin de mène** en bas, le même sur tous les terrains : prénoms, points marqués, score, numéro de la mène, bouton « Continuer » et qui a accepté. Les boules restent visibles au-dessus.
 - La fin de la partie garde son panneau, au centre.
 
 ## Son

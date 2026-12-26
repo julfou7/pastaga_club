@@ -34,7 +34,7 @@ import {
   Gauge,
   Share2,
 } from "lucide-react";
-import { MeneEnd, Onward, reasonOf } from "./Mene";
+import { MeneEnd } from "./Mene";
 import { RoleAnswer, RolePick } from "./Roles";
 import { Choices, Countdown, Unsure, Vote } from "./Vote";
 import {
@@ -112,7 +112,6 @@ import { createCommentator } from "../lib/commentary.mjs";
 import { createTally, modeOf } from "../lib/audit.mjs";
 import { createMeter, deviceOf, mayMeasure } from "../lib/meter.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
-import { scorersOf } from "../lib/pause.mjs";
 import { calls } from "../lib/calls.mjs";
 import { levelTag } from "../lib/collection.mjs";
 import { prepareScreen, wantsFast } from "../lib/screen.js";
@@ -335,51 +334,6 @@ function Attendance({ g, me, away, crew, busy, see }) {
         </li>
       ))}
     </ul>
-  );
-}
-// Banner at the bottom of the screen between two mènes, so that the boules stay in sight.
-function Interlude({ g, mine, tips, roles, onward }) {
-  const { team, n, reason } = g.result,
-    won = scorersOf(g);
-  return (
-    <div className="interlude" role="dialog" aria-label={"Fin de la mène " + g.round}>
-      <div className="headline">
-        <span>{reason === "But nul" ? "But nul : le bouchon a pris le large" : g.map === "masters" ? "La finale du Pastaga Masters" : "La finale du Vieux-Port"}</span>
-        <b>Mène {g.round}</b>
-        <span>PASTAG TV</span>
-      </div>
-      <div className="lineups">
-        {[0, 1].map((t) => (
-          <div key={t} className={"t" + t}>
-            <div>
-              <b>{sideName(g, t)}</b>
-              {isDuel(g) && g.players[t].bot && <BotTag />}
-              <Mine g={g} t={t} mine={mine} />
-              {!isDuel(g) && (
-                <small>
-                  {g.players
-                    .map((p, i) => ({ p, i, own: won.find((one) => one.i === i)?.n }))
-                    .filter(({ p, i }) => p && i % 2 === t)
-                    .map(({ p, i, own }) => (
-                      <Fragment key={i}>
-                        {i > 1 && " · "}
-                        <Named p={p} short />
-                        {own && <i className="own"> +{own}</i>}
-                      </Fragment>
-                    ))}
-                </small>
-              )}
-            </div>
-            {team === t && <i className="scored">+{n}</i>}
-            <strong>{g.score[t]}</strong>
-          </div>
-        ))}
-      </div>
-      <p className="cause">{reasonOf(g)}</p>
-      {roles}
-      {tips && <p className="tipline">{resultTip(g)}</p>}
-      <div className="after">{onward}</div>
-    </div>
   );
 }
 function StyleIcon({ i }) {
@@ -1682,22 +1636,6 @@ export default function Board({
       </button>
     );
   const lastPlayer = g.last && g.players[g.last.actor];
-  // Between two mènes. Online, everyone who is there has to be ready.
-  const onward = <Onward g={g} me={local ? -1 : me} away={room.away} secs={secs} busy={busy} next={() => send({ action: "next" })} />,
-    results = (
-      <div className="results">
-        {[0, 1].map((t) => (
-          <span key={t} className={"t" + t}>
-            <span className="scorename">
-              {sideName(g, t)}
-              {duel && g.players[t].bot && <BotTag />}
-            </span>
-            <b>{g.score[t]}</b>
-            <Mine g={g} t={t} mine={mine} />
-          </span>
-        ))}
-      </div>
-    );
   return (
     <div
       ref={root}
@@ -2114,15 +2052,6 @@ export default function Board({
           {update && <UpdateButton playing />}
         </CentEnd>
       )}
-      {stopped && !tir && !laid && !kid && finale && stage !== "won" && (
-        <Interlude
-          g={g}
-          mine={mine}
-          tips={tips}
-          roles={changes && <RolePick g={g} seat={roleSeat} busy={busy} pick={pickRole} />}
-          onward={onward}
-        />
-      )}
       {feting && seen && <Fanny key={g.id} g={g} mine={mine} close={() => setFeted(g.id)} />}
       {hailing && <Winner team={g.lead} words={sideName(g, g.lead) + (duel ? " gagne !" : " gagnent !")} close={() => setHailed(g.id)} />}
       {passing && <KidPass player={player} team={turn % 2} done={() => setHanded(hands)} />}
@@ -2137,14 +2066,16 @@ export default function Board({
           exit={leave}
         />
       )}
-      {stopped && !tir && !laid && !kid && !finale && stage !== "won" && (
+      {stopped && !tir && !laid && !kid && stage !== "won" && (
         <MeneEnd
           g={g}
-          results={results}
+          me={local ? -1 : me}
+          away={room.away}
+          secs={secs}
+          busy={busy}
+          next={() => send({ action: "next" })}
           roles={changes && <RolePick g={g} seat={roleSeat} busy={busy} pick={pickRole} />}
-          tip={tips && <p className="tipline">{resultTip(g)}</p>}
-          onward={onward}
-          menu={() => setPanel("menu")}
+          tip={tips && resultTip(g)}
         />
       )}
       {stopped && !feting && !hailing && !tir && !laid && !kid && stage === "won" && (
@@ -2153,7 +2084,18 @@ export default function Board({
             <div className="eyebrow">Partie terminée</div>
             <Trophy className="cup" />
             <h2>{sideName(g, g.lead) + (duel ? " gagne !" : " gagnent !")}</h2>
-            {results}
+            <div className="results">
+              {[0, 1].map((t) => (
+                <span key={t} className={"t" + t}>
+                  <span className="scorename">
+                    {sideName(g, t)}
+                    {duel && g.players[t].bot && <BotTag />}
+                  </span>
+                  <b>{g.score[t]}</b>
+                  <Mine g={g} t={t} mine={mine} />
+                </span>
+              ))}
+            </div>
             {duel && !local && <FaceOff g={g} me={me} rivals={room.rivals} />}
             {voting ? (
               <Rematch g={g} me={me} away={room.away} busy={busy} send={send} leave={leave} held={!!panel || blocked} see={see} />

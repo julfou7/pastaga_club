@@ -1,13 +1,12 @@
 "use client";
-// The end of a mène: who scored, and the button that starts the next one. Styles: mene.css.
-import { Check, Menu } from "lucide-react";
-import { useEffect, useState } from "react";
-import { fmtGap, isDuel, ranking, sideName } from "../lib/game.mjs";
-import { isKeen, lateFor, leastPause, scorersOf } from "../lib/pause.mjs";
-import { Named } from "./Presence";
+// The end of a mène, on every terrain: who plays, the score, the points just won, and who is ready to go on.
+// It stays at the bottom, so that the boules remain in sight. Styles: mene.css.
+import { Check, WifiOff } from "lucide-react";
+import { Fragment, useEffect, useState } from "react";
+import { goalOf } from "../lib/game.mjs";
+import { isKeen, lateFor, leastPause } from "../lib/pause.mjs";
+import { isCut, Named } from "./Presence";
 
-const listed = (names) => new Intl.ListFormat("fr", { type: "conjunction" }).format(names);
-const count = (n) => `${n}\u00a0point${n > 1 ? "s" : ""}`;
 // True until the result has been on screen long enough.
 export function usePause() {
   const [held, setHeld] = useState(true);
@@ -17,78 +16,70 @@ export function usePause() {
   }, []);
   return held;
 }
-// What decided the mène, in one sentence.
-export function reasonOf(g) {
+// What the points alone do not tell.
+function noteOf(g) {
   const { team, reason } = g.result;
-  if (reason === "But nul") return team < 0 ? "Le bouchon est sorti." : "Le bouchon est sorti : chaque boule pas encore jouée vaut un point.";
-  if (team < 0) return "Les deux meilleures boules sont à égalité.";
-  const all = ranking(g),
-    other = all.find((b) => b.team !== team);
-  return `Le point à ${fmtGap(all[0].d)}, ${other ? `contre ${fmtGap(other.d)}` : "sans boule"} en face.`;
+  if (reason === "But nul") return team < 0 ? "But nul, personne ne marque" : "But nul : 1 point par boule restante";
+  return team < 0 ? "Égalité, personne ne marque" : `Premier à ${goalOf(g.goal)}`;
 }
-function Scorers({ g }) {
-  const { team } = g.result,
-    scorers = isDuel(g) ? [] : scorersOf(g);
+function Side({ g, t }) {
+  const { team, n } = g.result,
+    crew = g.players.filter((p, i) => p && i % 2 === t);
   return (
-    <div className="scorers">
-      {scorers.length > 0 && (
-        <ul aria-label="Points par joueur">
-          {scorers.map(({ i, n }) => (
-            <li key={i} className={"t" + team}>
-              <Named p={g.players[i]} short />
-              <b>+{n}</b>
-            </li>
-          ))}
-        </ul>
-      )}
-      <p>{reasonOf(g)}</p>
+    <div className={`side${crew.length} t${t}${team === t ? " scores" : ""}`}>
+      <b className="names">
+        {crew.map((p, i) => (
+          <Fragment key={i}>
+            {i > 0 && <i aria-hidden> / </i>}
+            <span><Named p={p} short /></span>
+          </Fragment>
+        ))}
+      </b>
+      {team === t && <em className="won" aria-label={`${n} point${n > 1 ? "s" : ""} dans cette mène`}>+{n}</em>}
+      <strong aria-label={"Score " + g.score[t]}>{g.score[t]}</strong>
     </div>
   );
 }
 // `me`: seat of this player, online only. `secs`: time left to the others, once someone is ready.
-export function Onward({ g, me, away, secs, busy, next }) {
+export function MeneEnd({ g, me, away, secs, busy, next, roles, tip }) {
   const held = usePause(),
     ready = isKeen(g, me),
-    late = lateFor(g, away).filter((i) => i !== me),
-    names = (seats) => listed(seats.map((i) => g.players[i].name)),
-    keen = (g.keen ?? []).filter((i) => i !== me);
+    // The people, this player's team first. Alone, there is nobody to wait for.
+    people = g.players.flatMap((p, i) => (p && !p.bot ? [i] : [])).sort((a, b) => (a + me) % 2 - (b + me) % 2 || a - b),
+    waits = me >= 0 && people.length > 1,
+    timed = waits && g.keen?.length > 0 && lateFor(g, away).length > 0 && <span className="left">{secs} s</span>;
   return (
-    <div className="onward">
-      <button className={"btn gold" + (held ? " filling" : "")} disabled={busy || held || ready} onClick={next}>
-        {ready && <Check />}
-        {ready ? "C’est bon" : "Mène suivante"}
-      </button>
-      {me >= 0 && (ready || keen.length + late.length > 0) && (
-        <p role="status">
-          {ready
-            ? late.length ? `On attend ${names(late)}` : "C’est parti !"
-            : keen.length ? `${names(keen)} t’${keen.length > 1 ? "attendent" : "attend"}` : "On attend tout le monde"}
-          {g.keen?.length > 0 && (late.length > 0 || !ready) && <span aria-hidden> · {secs} s</span>}
-        </p>
-      )}
-    </div>
-  );
-}
-export function MeneEnd({ g, results, roles, tip, onward, menu }) {
-  const { team, n } = g.result,
-    duel = isDuel(g);
-  return (
-    <div className="veil resultveil">
-      <div className="panel small meneend">
-        <button className="round close" aria-label="Menu de la partie" onClick={menu}>
-          <Menu />
-        </button>
-        <div className="eyebrow">Fin de la mène {g.round}</div>
-        <h2 className={team < 0 ? "" : "t" + team}>
-          {team < 0 ? "Personne ne marque" : <>{sideName(g, team)} {duel ? "marque" : "marquent"} <b>{count(n)}</b>&nbsp;!</>}
-        </h2>
-        <Scorers g={g} />
-        {results}
-        <p>{sideName(g, g.lead)} {duel ? "ouvre" : "ouvrent"} la prochaine mène.</p>
-        {roles}
-        {tip}
-        {onward}
+    <div className="meneend" role="dialog" aria-label={"Fin de la mène " + g.round}>
+      <div className="headline">
+        <b>Mène {g.round}</b>
+        <span>{noteOf(g)}</span>
       </div>
+      <div className="sides">
+        <Side g={g} t={0} />
+        <Side g={g} t={1} />
+      </div>
+      {roles}
+      <div className="onward">
+        <button className={"btn gold" + (held ? " filling" : "")} disabled={busy || held || ready} onClick={next}>
+          {ready ? "On attend" : "Continuer"}
+          {timed}
+        </button>
+        {waits && (
+          <ul aria-label="Qui veut continuer">
+            {people.map((i) => {
+              const yes = isKeen(g, i),
+                cut = !yes && isCut(g.players[i], away?.[i]);
+              return (
+                <li key={i} className={`t${i % 2}${yes ? " yes" : cut ? " cut" : ""}`}>
+                  <i role="img" aria-label={yes ? "Prêt à continuer" : cut ? "Déconnecté" : "Pas encore"}>{yes ? <Check /> : cut ? <WifiOff /> : null}</i>
+                  {i === me ? "Toi" : g.players[i].name}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+      {tip && <p className="tipline">{tip}</p>}
     </div>
   );
 }

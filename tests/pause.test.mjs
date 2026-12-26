@@ -2,8 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { serve } from "../lib/service.mjs";
 import { Salon } from "../lib/salon.mjs";
-import { lobby, perform } from "../lib/game.mjs";
-import { lateFor, leastPause, patience, scorersOf } from "../lib/pause.mjs";
+import { lateFor, leastPause, patience } from "../lib/pause.mjs";
 import { database } from "./helpers.mjs";
 
 globalThis.WebSocketRequestResponsePair ??= class {};
@@ -130,18 +129,4 @@ test("Quand l’autre s’en va, la mène part aussitôt ; quand le seul prêt s
   assert.equal(two.a.state.game.phase, "end");
   await two.call(ana, next);
   assert.equal(two.a.state.game.phase, "jack");
-});
-
-test("Les points reviennent à ceux dont les boules comptent", () => {
-  const g = lobby(2);
-  perform(g, { action: "start", fill: true }, 0);
-  const ball = (player, x) => ({ id: x * 100, k: 1, player, x, z: 8 });
-  g.balls = [{ id: 1, k: 3, x: 0, z: 8 }, ball(2, 0.2), ball(0, 0.3), ball(2, 0.4), ball(1, 0.6), ball(0, 0.9)];
-  g.result = { team: 0, n: 3, reason: "Mesure" };
-  assert.deepEqual(scorersOf(g), [{ i: 2, n: 2 }, { i: 0, n: 1 }]);
-  g.result = { team: -1, n: 0, reason: "Égalité" };
-  assert.deepEqual(scorersOf(g), []);
-  g.left = [0, 1, 0, 2];
-  g.result = { team: 1, n: 3, reason: "But nul" };
-  assert.deepEqual(scorersOf(g), [{ i: 3, n: 2 }, { i: 1, n: 1 }]);
 });

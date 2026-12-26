@@ -405,11 +405,6 @@
 .tipline {
   text-wrap: balance;
 }
-.interlude .tipline {
-  padding: 8px 14px 0;
-  text-align: center;
-  font-size: 0.92rem;
-}
 @keyframes shout {
   0% {
     opacity: 0;
@@ -1613,10 +1608,10 @@
     display: none;
   }
   /* The banner between two mènes takes the bottom of the screen. */
-  .board:has(.interlude) .talk {
+  .board:has(.meneend) .talk {
     bottom: calc(max(3.5vh, env(safe-area-inset-bottom)) + 232px);
   }
-  .board:has(.interlude) .talk ol {
+  .board:has(.meneend) .talk ol {
     max-height: clamp(54px, calc(56.5vh - 300px - var(--rest)), 420px);
   }
 }
