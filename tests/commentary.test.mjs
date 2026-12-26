@@ -240,13 +240,23 @@ test("Le prénom vient toujours devant, et « Oh, Kévin ! » une seule fois par
 });
 
 test("Un prénom écrit autrement garde sa voix, et Johan ne se dit pas Yohann", () => {
-  for (const [name, voice] of [["JEREMIE", "jeremy"], ["Rémy 13", "remi"], ["Yoann", "yohann"], ["damien", "damien"]]) {
+  for (const [name, voice] of [["JEREMIE", "jeremy"], ["Rémy 13", "remi"], ["Johann", "johan"], ["Yoann", "yohann"], ["damien", "damien"]]) {
     const ids = createCommentator().ready({ ...play(0.2), turn: 0, players: people(name, "Sam", "Zoé", "Lou") });
     assert.ok(ids.includes(`prenom-${voice}-bien`), name);
   }
-  // Sa prise seule est à refaire : il reste « Oh, Johan ! ».
-  const ids = createCommentator().ready({ ...play(0.2), turn: 0, players: people("Johann", "Sam", "Zoé", "Lou") });
-  assert.ok(ids.includes("appel-johan-bien"));
+});
+
+test("Les platanes n’applaudissent que sur les terrains qui en ont", () => {
+  const heard = (map) => {
+    const all = new Set();
+    for (let seed = 1; seed <= 60; seed++) {
+      const pick = createCommentator();
+      for (let i = 0; i < 20; i++)
+        for (const id of pick({ ...play(0.2, { id: 23 + 20 * i }), map, soil: { seed }, players: people("Kévin", "Sam", "Zoé", "Lou") }) ?? []) all.add(id);
+    }
+    return all.has("nom-bien-10");
+  };
+  assert.deepEqual(["candou", "finale", "port", "masters"].map(heard), [true, true, false, false]);
 });
 
 test("Perdre contre les ordis, revenir de loin et rester à zéro se font remarquer", () => {
