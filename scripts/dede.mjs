@@ -121,7 +121,7 @@ async function evening(seed, wait) {
             const ids = hear();
             if (ids) await speak([{ ids, at: 0.2, patience: 2 }], true);
           };
-        for (const i of voters) if (G.mayVote(g, i)) await answer(i, random() < 0.5);
+        for (const i of voters) if (G.mayVote(g, i)) await answer(i, random() < 0.15 ? null : random() < 0.5);
         const shooter = G.caller(g, true);
         if (voters.includes(shooter) && !g.call && random() < 0.3) await answer(shooter, true);
         if (!voters.length && g.phase === "play" && G.foe(g) && random() < 0.4) g.call = true;
