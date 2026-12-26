@@ -35,6 +35,7 @@ import {
   Share2,
 } from "lucide-react";
 import { RoleAnswer, RolePick } from "./Roles";
+import { Vote, voteText } from "./Vote";
 import {
   teams,
   isDuel,
@@ -56,6 +57,11 @@ import {
   remaining,
   lineup,
   caller,
+  mayCall,
+  mayVote,
+  isVoted,
+  votersOf,
+  votesOf,
   foe,
   points,
   scoreShown,
@@ -721,7 +727,12 @@ export default function Board({
     (anim
       ? g.last.id === stroke.id && (stroke.green || g.last.aim.error === stroke.error)
       : busy && g.seq + 1 === stroke.id);
-  // Online, a teammate can step in to make the other call.
+  // Online, teammates choose together whether to point or to shoot. Otherwise one of them can step in to make the
+  // other call.
+  const polled = active && !local && mayVote(g, me, room.away),
+    // Where the vote stands is told until someone changes the call alone.
+    voted = active && !local && isVoted(g, room.away) && votersOf(g, room.away).includes(me),
+    ballots = votesOf(g);
   const stepIn =
     active &&
     !local &&
@@ -729,7 +740,8 @@ export default function Board({
     me !== turn &&
     me % 2 === turn % 2 &&
     target &&
-    caller(g, !g.call) === me;
+    !polled &&
+    mayCall(g, me, room.away);
   const thrower = flying ? g.players[g.last.actor] : player;
   const actor = flying ? g.last.actor : turn;
   // On the same screen, only a boule played with the short time has a limit.
@@ -793,16 +805,22 @@ export default function Board({
     };
     setCharging(step);
   }
+  const cast = (shoot) => send({ action: "call", shoot, seq: g.seq });
   function setType(i) {
     if (charging || !may || tir || little) return;
     const shoot = isShot(i);
     if (shoot && !target) return;
+    // The marker stays: they only shoot if the teammates agree.
+    if (shoot && polled) {
+      if (!ballots[me]) cast(true);
+      return;
+    }
     // The marker stays where the player left it, whatever the throw. Without one, still none.
     const kept = { ...aiming, ...(shoot && lock && { x: lock.x, z: lock.z, idle: false }), style: i, seq: g.seq };
     // The team changes its mind, and someone else steps into the circle.
     const next = caller(g, shoot);
     if (next !== turn) {
-      send({ action: "call", shoot }).then((done) => done && setAimChoice({ ...kept, turn: next }));
+      cast(shoot).then((done) => done && setAimChoice({ ...kept, turn: next }));
       return;
     }
     setAimChoice({ ...kept, turn });
@@ -853,6 +871,11 @@ export default function Board({
           : [],
       [talks, active, stage, charging, pings, g.id, g.seq],
     );
+  // A teammate has just answered.
+  const answers = voted ? Object.entries(ballots).filter(([i]) => Number(i) !== me).join() : "";
+  useEffect(() => {
+    if (answers) fx("talk");
+  }, [answers]);
   const heardPing = useRef(0);
   useEffect(() => {
     const last = spots.findLast((p) => p.seat !== me && p.at > heardPing.current);
@@ -1532,8 +1555,11 @@ export default function Board({
             type="button"
             disabled={!may || !!charging}
             aria-pressed={shooting === shoot}
-            className={shooting === shoot ? "chosen" : ""}
-            onClick={() => shooting !== shoot && setType(shoot ? 2 : 0)}
+            className={shooting === shoot ? "chosen" : polled && ballots[me] === shoot ? "wanted" : ""}
+            onClick={() => {
+              if (shooting !== shoot) setType(shoot ? 2 : 0);
+              else if (polled && ballots[me] !== shoot) cast(shoot);
+            }}
           >
             {shoot ? "On tire" : "On pointe"}
             {hasRole(g, turn) && (
@@ -1801,11 +1827,12 @@ export default function Board({
                 : guiding ? "vise. Touche le terrain pour lui montrer où" : "prépare son coup"}
             {guiding ? "" : "…"}
           </span>}
+          {voted && <Vote g={g} me={me} away={room.away} busy={busy} cast={cast} />}
           {stepIn && (
             <button
               className="btn gold compact"
               disabled={busy}
-              onClick={() => send({ action: "call", shoot: !g.call })}
+              onClick={() => cast(!g.call)}
             >
               {g.call ? "On pointe, j’y vais" : "On tire, j’y vais"}
             </button>
@@ -1886,6 +1913,7 @@ export default function Board({
               </span>
             )}
           </div>}
+          {voted && !charging && <p className="votesay" role="status">{voteText(g, me, room.away)}</p>}
           {!gathered && choice}
           {launching ? (
             // Only a reminder: the gesture starts anywhere, even here.

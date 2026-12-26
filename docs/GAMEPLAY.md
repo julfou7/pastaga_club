@@ -188,8 +188,14 @@ Le terrain ne se montre qu'une fois prêt. Tant qu'il charge, un écran présent
   - **On pointe** : le pointeur joue. S'il n'a plus de boules, c'est le milieu, puis le tireur.
   - **On tire** : c'est l'ordre inverse, tireur, milieu, pointeur.
 - Le choix fixe aussi le geste : « on pointe » donne [Rouler](#rouler), Pointer ou Portée, « on tire » donne Au fer ou Raspaille. On ne peut tirer que s'il y a une boule adverse en jeu.
-- Par défaut, on pointe et le pointeur a la main. Il peut changer le choix jusqu'à son lancer. Si le joueur désigné pour pointer est un ordi et que celui désigné pour tirer est une personne, c'est elle qui a la main et qui décide.
-- En ligne, le joueur que désignerait l'autre choix peut aussi l'annoncer et prendre la main. Le premier changement laisse au moins 30 s pour jouer, 10 s avec le [chrono](#temps-pour-jouer).
+- Par défaut, on pointe et le pointeur a la main. Il peut changer le choix jusqu'à son lancer, seul hors ligne, avec ses coéquipiers en ligne. Si le joueur désigné pour pointer est un ordi et que celui désigné pour tirer est une personne, c'est elle qui a la main et qui décide.
+- **En ligne, les coéquipiers votent** « Tirer » ou « Pointer » et voient la réponse des autres (Julian, 26 décembre 2026) :
+  - **On tire si plus de la moitié le veut** : les deux en doublette, deux sur trois en triplette. Le tireur prend alors la main. À égalité, on pointe.
+  - **Personne n'attend** : le pointeur garde la main pendant le vote et peut lancer sans réponse. On peut changer sa réponse tant que tous n'ont pas répondu. L'équipe d'en face ne voit rien.
+  - **Votent** les personnes présentes, même sans boule en triplette. Pas les ordis, les enfants ni les absents.
+  - **La question ne se pose pas quand c'est évident** : aucune boule adverse en jeu, ou la meilleure à plus de 1 m du cochonnet (`worthAsking`). Ni quand le même joueur pointerait et tirerait, parce que l'autre n'a plus de boules, ni quand une seule personne peut répondre. Elle se pose même si l'adversaire n'a plus de boules : un tir peut encore rapporter des points.
+  - Si l'ordi est pointeur, le tireur garde la main comme ci-dessus, sans vote.
+- **Après le vote, ou sans vote**, le joueur que désignerait l'autre choix peut encore l'annoncer seul et prendre la main : « On tire, j'y vais » ou « On pointe, j'y vais ». Le premier changement de joueur laisse au moins 30 s pour jouer, 10 s avec le [chrono](#temps-pour-jouer). Voter ne change pas le temps.
 - Le pointeur de l'équipe qui ouvre lance aussi le cochonnet. S'il le rate, c'est au pointeur adverse.
 - Le règlement officiel n'impose aucun ordre entre coéquipiers : c'est une coutume, que le jeu rend obligatoire.
 - **Égalité** pendant la mène : l'équipe qui vient de jouer rejoue, puis on alterne tant que l'égalité tient. Exception : si la toute première boule sort et qu'il ne reste que le cochonnet, c'est à l'adversaire.
@@ -1893,3 +1899,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Dans le chat, on voit le pseudo de celui qui écrit, avec trois points animés (#448). |
 | 2026-12-26 | Sept phrases toutes faites à envoyer d'un appui, en plus des réactions : « On tire ? », « On pointe ? », « Y’a un tir, là ! »… Sur un grand écran, les réactions passent sur une seule rangée pour leur faire de la place (#449). |
 | 2026-12-26 | Une neuvième réaction dans le chat : 😡 Énervé (#451). |
+| 2026-12-26 | En équipe en ligne, vote « Tirer » ou « Pointer » avant chaque boule : on tire si la majorité le veut, on pointe à égalité ou sans réponse. Pas de question quand c'est évident. Le tireur peut toujours prendre la main ensuite (#453). |
