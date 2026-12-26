@@ -367,7 +367,7 @@ Une boule est **décisive** quand elle peut finir la partie. Le jeu fait alors m
 
 Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tennis en salle (Julian, 25 décembre 2026). Ses écrans, ses panneaux LED, ses lumières et son sol suivent la partie. **Aucun effet sur les règles, le sol, les jauges ou la difficulté**, et rien ne dit s'il faut pointer ou tirer. Code : `lib/masters.js`, `lib/show.js`, `lib/odds.mjs`.
 
-- **Entrée dans le noir** : au début de la partie, la salle est noire 4,8 s, avec des faisceaux bleus et les téléphones du public. L'écran géant annonce les joueurs, puis la salle s'allume. Viser ou appuyer passe tout de suite à la suite. Tout le monde la voit, quel que soit celui qui lance le cochonnet : un ordi attend 4,8 s avant de commencer, hors ligne comme en ligne, une fois le [terrain visible](#présentation-des-joueurs).
+- **Entrée dans le noir** : au début de la partie, la salle est noire 4,8 s, avec des faisceaux bleus et les téléphones du public. L'écran géant annonce les joueurs. À 2,7 s, la caméra passe sur [le lanceur](#le-lanceur) qui ouvre la partie, en silhouette dans le rond, puis la salle s'allume sur lui. Viser ou appuyer passe tout de suite à la suite. Tout le monde la voit, quel que soit celui qui lance le cochonnet : un ordi attend 4,8 s avant de commencer, hors ligne comme en ligne, une fois le [terrain visible](#présentation-des-joueurs).
 - **Écrans géants et écran rond** : le score, la mène, et à qui est le point avec sa distance au cochonnet.
 - **Panneaux LED au bord du terrain** (`lib/boards.mjs`) : entre deux lancers, les marques du jeu défilent doucement vers la gauche (35 cm par seconde) et une lumière passe dessus toutes les 6 s environ, sans flash (Julian, 26 décembre 2026). Un message court prend leur place en roulant vers le haut (0,8 s), encadré par deux marques. Le premier arrive 1,2 s après l'arrêt des boules, chacun reste 4,5 s, puis les marques reviennent 6 s. Les messages passent dans cet ordre, en boucle :
   1. qui joue : « À FANETTE DE JOUER », ou « FANETTE LANCE LE COCHONNET » ;
@@ -431,6 +431,7 @@ Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène e
 | **Boule nulle** | Point : elle sort du terrain |
 
 - « Chassée » veut dire déplacée de plus de 20 cm, ou sortie. « Point » couvre aussi la portée.
+- **Sur un carreau, le nôtre compris**, la caméra finit sur [le lanceur](#le-lanceur), qui serre le poing, s'il reste le temps de le voir. Le tour ne dure pas plus longtemps.
 - Les noms viennent des lexiques d'[Obut](https://www.obut.com/en/blog/petanque/le-lexique-de-la-petanque) et de [Decathlon](https://conseilsport.decathlon.fr/petanque-notre-lexique-ensoleille). Les seuils sont des choix du jeu.
 
 ## Tir de précision
@@ -610,7 +611,7 @@ Du n° 50 au n° 41, le défi change le sol de son terrain (`ground`, dans `lib/
 - **Un mauvais choix perdu donne un indice**, puis un second à la perte suivante. Il n'y en a pas après un bon choix : l'écran dit alors pourquoi c'était le bon.
 - Un défi réussi avec un mauvais choix donne le premier indice, pour chercher mieux.
 - Les astuces pour débutants n'apparaissent pas ici.
-- **Coup miroir** : « Voir le bon coup » montre Dédé jouer la situation avec les bons lancers, les deux jauges au milieu. Le bouton apparaît quand le défi est réussi, ou après 3 essais perdus. Regarder ne compte pas comme un essai et ne rapporte rien. « À moi ! » rend la main, sur la même situation.
+- **Coup miroir** : « Voir le bon coup » montre Dédé jouer la situation avec les bons lancers, les deux jauges au milieu : [son geste](#le-lanceur), puis tout le trajet de la boule vu du dessus. Le bouton apparaît quand le défi est réussi, ou après 3 essais perdus. Regarder ne compte pas comme un essai et ne rapporte rien. « À moi ! » rend la main, sur la même situation.
 - Les essais perdus de chaque défi restent sur l'appareil seulement.
 
 ### Progression
@@ -1303,6 +1304,7 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 
 ### Fin de partie et revanche
 
+- **La victoire se fête dans le rond, avant le résultat** : [le lanceur](#le-lanceur) de l'équipe gagnante lève les poings, puis envoie un baiser au public. 4,5 s, que l'on passe d'un appui.
 - **Hors ligne, ou seul en ligne avec des ordis** : le résultat propose « La revanche », qui part aussitôt, et « Quitter la partie ».
 - **En ligne, dès qu'il y a au moins deux personnes, chacun répond** : « On rejoue ! » ou « Non merci ». Le capitaine n'a pas de rôle particulier.
 - **Tout le monde voit les réponses en direct**, à côté de chaque prénom : « Réfléchit… », « Oui », « Non » ou « Déco ». Les ordis ne sont pas dans la liste. Au-dessus, une phrase dit où on en est : « Ludo veut rejouer ! », « On attend Ludo », « Ludo a dit non ». Un oui d'un autre joueur s'entend aussi.
@@ -1478,7 +1480,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 ## La Fanny
 
-Une partie perdue sans un seul point, en 7 comme en 13, se termine par une courte scène dessinée, avant le résultat. **Aucun effet sur le jeu.** Elle se joue sur tous les terrains, hors ligne comme en ligne, dans tous les formats, ordis compris. Le tir de précision, le défi du jour et les 100 défis n'en ont pas. Code : `lib/fanny.mjs`, `app/Fanny.jsx`.
+Une partie perdue sans un seul point, en 7 comme en 13, se termine par une courte scène dessinée, avant le résultat. Elle remplace la joie du [lanceur](#le-lanceur). **Aucun effet sur le jeu.** Elle se joue sur tous les terrains, hors ligne comme en ligne, dans tous les formats, ordis compris. Le tir de précision, le défi du jour et les 100 défis n'en ont pas. Code : `lib/fanny.mjs`, `app/Fanny.jsx`.
 
 - **La scène** : les volets de « Chez Fanny » s'ouvrent sur une ânesse de Provence, vue de dos. Les perdants sont des boules au foulard de leur équipe. Chacun saute lui donner un baiser, qui laisse une trace de rouge à lèvres, et la queue de l'ânesse renvoie le dernier. Les gagnants rient à côté, un verre à la main.
 - **Les phrases** se lisent, elles ne s'entendent pas. En équipe, chaque perdant est appelé par son prénom. En tête-à-tête, le jeu dit « tu » au perdant sur son appareil.
@@ -1540,12 +1542,12 @@ Au Vieux-Port, de jour comme de nuit, et au Pastaga Masters, un appareil puissan
 
 Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues alternent**, comme à la télé. C'est pareil sur toutes les maps, téléphone et ordinateur. Aucune ne retarde un tour, et la vue de celui qui joue ne change pas. Réglages : `watchShot`, `watchEnd` et `timing` (`lib/cameras.mjs`).
 
-- **Il se prépare** : une vue du lieu (5 s), la vue du dessus (4 s), une autre vue du lieu (5 s), et ainsi de suite. Les vues du lieu sont le plan large, le ras du sol derrière le cochonnet, la vue depuis le rond et la vue de côté. La première change à chaque lancer.
-- **Il lance** : la vue en cours reste pendant le geste, sauf celle de côté, remplacée par la vue depuis le rond. **Une autre vue prend le relais avant que la boule arrive** : 0,4 s avant l'impact d'un tir, à 2,20 m du cochonnet en « Pointer » et en « Rouler », juste avant la chute en portée, et au plus tard à 70 % du lancer. Environ une fois sur deux, c'est la vue du dessus. Sinon, c'est un gros plan ou la vue de côté, et la vue de l'impact pour un tir. Si la vue du dessus était déjà là au départ, elle reste.
+- **Il se prépare** : une vue du lieu (5 s), la vue du dessus (4 s), une autre vue du lieu (5 s), et ainsi de suite. Les vues du lieu sont [le lanceur](#le-lanceur) en grand dans le rond, le plan large, le ras du sol derrière le cochonnet et la vue de côté. **Trois fois sur quatre, on voit d'abord le lanceur.** Une fois sur quatre, c'est le ras du sol, où il est debout ou accroupi au loin, derrière les boules. S'il ne peut pas être là, la vue depuis le rond le remplace, et la première vue change à chaque lancer.
+- **Il lance** : le lanceur est à l'image, en grand, ou au loin si un ordi joue pendant la vue au ras du sol. **Une autre vue prend le relais avant que la boule arrive** : 0,55 s après que la boule a quitté sa main quand on le voit en grand. Sinon, 0,4 s avant l'impact d'un tir, à 2,20 m du cochonnet en « Pointer » et en « Rouler », juste avant la chute en portée. Et toujours au plus tard à 70 % du lancer. Environ une fois sur deux, et chaque fois dans un [coup miroir](#indices-et-coup-miroir) où l'on a vu le geste, c'est la vue du dessus. Sinon, c'est un gros plan ou la vue de côté, et la vue de l'impact pour un tir. Sans le lanceur, la vue en cours reste pendant le geste, sauf celle de côté, remplacée par la vue depuis le rond, et la vue du dessus reste jusqu'au bout si elle était déjà là.
 - **Boule qui finit loin** : à plus de 90 cm du cochonnet, ou du point visé pour un tir raté, la caméra suit la boule de sa chute à son arrêt, au lieu de rester sur le cochonnet (`strays`, `chaseView`). Pareil quand on lance soi-même. Seule exception : sa propre boule pointée qui reste trop courte se voit depuis le rond, sur les terrains filmés façon télé. Un tir qui touche là où il visait garde la vue de l'impact.
 - **Il lance le cochonnet** : pendant qu'il se prépare, un seul plan large. Le lancer part de la même vue que le nôtre, derrière le rond, puis la caméra descend et avance avec le cochonnet jusqu'à son arrêt (`jackFollow`). Les lignes de 6 et 10 m et une petite flèche au-dessus du cochonnet restent affichées. La caméra suit sa position du moment : rien n'annonce où il va finir. Quand un autre choisit la place du rond, on voit la même vue que lui (`traceView`). **Le décor entoure toujours le terrain** (Julian, 25 décembre 2026 : le tour noir, « c'est pas beau »).
 - **Toucher le terrain** pendant ce tour ramène la vue du dessus, jusqu'à la fin du lancer. Si c'est un coéquipier qui vise, l'appui suivant lui [montre un endroit](#montrer-un-endroit-à-ses-coéquipiers). Le bouton loupe aussi, tant qu'il est actif.
-- L'étiquette « Le point » s'affiche dans toutes ces vues, sauf le plan large.
+- L'étiquette « Le point » s'affiche dans toutes ces vues, sauf le plan large et le lanceur en grand.
 - Si l'appareil demande de réduire les animations, les vues changent, mais la caméra ne bouge pas pendant une vue du lieu ni pendant le lancer du cochonnet.
 
 **La vue du dessus** sert à voir qui a le point, le rond en bas comme quand on joue. Les bords du terrain sont assombris et le public n'y est pas dessiné. Réglages : `planBox` et `planView` (`lib/cameras.mjs`).
@@ -1558,6 +1560,23 @@ Pendant le tour d'un autre joueur, adversaire, coéquipier ou ordi, **les vues a
 - **L'adversaire ne dévoile rien** : sa visée n'est ni envoyée ni montrée avant le lancer.
 - Si l'appareil demande de réduire les animations, le plan ne glisse pas : large pendant le lancer, serré ensuite.
 - Exception : sans WebGL, la vue reste celle du rond.
+
+### Le lanceur
+
+Un joueur de pétanque en 3D se tient dans le rond et lance (#396). On le voit **quand un autre joue et à trois moments forts, jamais quand on vise** : la vue de celui qui joue, ses jauges et la durée des tours ne changent pas. Aucun effet sur les règles, la physique ou la difficulté. Code : `lib/lanceur.js` (le personnage), `lib/gesture.mjs` (ses gestes), `watchShot`, `portrait` et `playerView` (`lib/cameras.mjs`).
+
+- **Son geste dit le lancer** : accroupi pour « Pointer », « Portée » et « Rouler », debout pour « Tirer au fer » et « Raspaille ». Il porte le polo de son équipe et tourne le corps vers le cochonnet, ou vers la boule adverse la mieux placée quand son équipe a annoncé un tir. Sa prochaine boule attend dans sa main gauche, s'il lui en reste.
+- **Un ordi joue** : son geste est calé sur le moment où il lance. Après une [fête de la salle](#le-spectacle-du-pastaga-masters), la caméra revient sur lui 0,9 s avant. Dans un [coup miroir](#indices-et-coup-miroir), Dédé prend tout de suite la pose du bon coup.
+- **Une personne joue en ligne** : il vise aussi longtemps qu'elle. **Il ne dévoile rien** : ni sa visée, ni le moment où elle va lancer. Quand elle lance, l'image passe sur une autre caméra.
+- **La boule part vraiment de sa main**, puis rejoint sa trajectoire en 0,3 s. Son bras part de l'arrière et la lâche 0,46 s après le début du lancer. Ce temps est pris sur la pause de fin de lancer : le tour garde sa durée.
+- **Trois moments forts** (`moments`), où l'on voit aussi son propre joueur :
+  - **l'entrée du Pastaga Masters**, avant le premier cochonnet ;
+  - **un carreau** : une fois la boule en place, il serre le poing jusqu'à la fin du lancer (1,15 s au plus). S'il reste moins de 0,8 s, l'image reste sur les boules : presque jamais quand on tire soi-même, environ une fois sur trois quand c'est un autre ;
+  - **la victoire** : celui qui a lancé la dernière boule, ou le premier joueur des gagnants. « Les Cigales gagnent ! » s'affiche, avec le prénom en tête-à-tête. « Voir le résultat », un appui n'importe où, Échap, Espace ou Entrée passent la scène. En ligne, chaque appareil la joue de son côté : elle ne bloque ni les autres ni la revanche. Recharger la page sur un résultat ne la relance pas.
+- **Toucher le terrain** le fait partir jusqu'à la fin du lancer, au profit de la vue du dessus.
+- **Il n'apparaît pas** au tir de précision, dans une partie du [mode enfant](#mode-enfant), quand plusieurs personnes se passent le même appareil (sauf à ses trois moments forts), si l'appareil demande de réduire les animations, sans WebGL, ni sur un appareil trop lent. Le jeu montre alors les vues habituelles.
+- **On ne l'attend jamais** : ses fichiers (1,9 Mo) arrivent après ceux du terrain, et il se prépare derrière l'écran qui [présente les joueurs](#présentation-des-joueurs), sans le retarder. S'il n'est pas prêt quand le terrain se montre, il entre dans le rond dès qu'il l'est, même au milieu d'un tour s'il reste au moins 0,9 s avant le lancer.
+- Pour le moment, tout le monde a le même corps d'homme, Fanny, Zézette et Nine comprises.
 
 ### Montrer un endroit à ses coéquipiers
 
@@ -1841,3 +1860,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Pastaga Masters : les panneaux LED bougent entre deux lancers. Les marques défilent et laissent la place à qui joue, au score et à une stat. Tout s'arrête quand on vise (#416). |
 | 2026-12-26 | Mode enfant : le cercle part de là où il est quand on le glisse, au lieu de sauter sous le doigt et de tomber à 2 m (#421). |
 | 2026-12-26 | Les joueurs sont présentés pendant que le terrain se charge, en ligne comme une affiche de boxe. Ni l'ordi ni le temps du tour ne partent avant que le terrain se voie (#424). |
+| 2026-12-26 | Un lanceur en 3D dans le rond : on le voit lancer pendant le tour des autres, accroupi pour pointer, debout pour tirer, puis sur un carreau, à l'entrée du Pastaga Masters et à la victoire. Rien ne change quand on vise (#396). |

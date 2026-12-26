@@ -12,6 +12,7 @@
 @import "./intro.css";
 @import "./rematch.css";
 @import "./fanny.css";
+@import "./winner.css";
 @import "./kid.css";
 :root {
   --ink: #071c43;

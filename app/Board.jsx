@@ -58,6 +58,7 @@ import {
   jack,
   ranking,
   durationFor,
+  pauseOf,
   fmtM,
   fmtGap,
   startAim,
@@ -104,6 +105,7 @@ import { Balance, BotTag, isCut, Named, Presence } from "./Presence";
 import { Bursts, Talk, TalkBar, useKnock } from "./Reactions";
 import { LiveStats } from "./LiveStats";
 import { Fanny } from "./Fanny";
+import { Winner } from "./Winner";
 import { Intro } from "./Intro";
 import { Recap } from "./Recap";
 import { fannyOf } from "../lib/fanny.mjs";
@@ -605,6 +607,8 @@ export default function Board({
     [panel, setPanel] = useState(""),
     [charging, setCharging] = useState("");
   const [played, setPlayed] = useState(room.skip || -1),
+    // Whether the player in the ring could show up when the boules of the last throw stopped. See lib/lanceur.js.
+    [present, setPresent] = useState(false),
     [loaded, setLoaded] = useState(false),
     // Until the terrain is ready, the players are introduced in front of it, and the game waits.
     [raised, setRaised] = useState(false),
@@ -709,6 +713,9 @@ export default function Board({
   const [feted, setFeted] = useState(() => (g.phase === "won" && !anim ? g.id : "")),
     fanny = useMemo(() => (kid ? null : fannyOf(g)), [g, kid]),
     feting = stopped && !!fanny && feted !== g.id;
+  // Otherwise the winner shows his joy in the ring, once per game too.
+  const [hailed, setHailed] = useState(""),
+    hailing = stopped && stage === "won" && present && !fanny && !tir && !laid && !kid && hailed !== g.id;
   // Between two mènes, until the jack is thrown, or once it is all over. Alone, one shot follows another.
   // This boule can end the game: the place goes quiet, and the phone of its player beats.
   const tense = active && decisive(g);
@@ -784,7 +791,10 @@ export default function Board({
           cvs.current,
           hud.current,
           back.current,
-          (id) => setPlayed(id),
+          (id) => {
+            setPlayed(id);
+            setPresent(court.current.present());
+          },
           g.map,
         );
         setLoaded(true);
@@ -835,8 +845,11 @@ export default function Board({
         animate: anim && raised,
         // Someone else is throwing: the broadcast camera faces the thrower.
         rival: local ? g.players[actor].bot : actor !== me,
+        // How long a computer takes before it throws. Online, the server decides and the news takes a moment to come.
+        pause: local ? pauseOf(g) : 600,
+        hail: hailing,
       });
-  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots]);
+  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots, hailing]);
   function raise() {
     court.current?.reveal();
     setRaised(true);
@@ -1826,6 +1839,7 @@ export default function Board({
         />
       )}
       {feting && seen && <Fanny key={g.id} g={g} mine={mine} close={() => setFeted(g.id)} />}
+      {hailing && <Winner team={g.lead} words={sideName(g, g.lead) + (duel ? " gagne !" : " gagnent !")} close={() => setHailed(g.id)} />}
       {passing && <KidPass player={player} team={turn % 2} done={() => setHanded(hands)} />}
       {stopped && kid && (
         <KidEnd
@@ -1838,7 +1852,7 @@ export default function Board({
           exit={leave}
         />
       )}
-      {stopped && !feting && !tir && !laid && !kid && (!finale || stage === "won") && (
+      {stopped && !feting && !hailing && !tir && !laid && !kid && (!finale || stage === "won") && (
         <div className="veil resultveil">
           <div className="panel small">
             <div className="eyebrow">
