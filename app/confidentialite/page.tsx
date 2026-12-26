@@ -12,7 +12,7 @@ export default function Privacy() {
         <Link href="/">Retour au jeu</Link>
         <h1>Confidentialité</h1>
         <p>
-          Pastaga Club est un jeu entre amis, gratuit, sans publicité et sans outil de mesure d’audience.
+          Pastaga Club est un jeu entre amis, gratuit, sans publicité et sans outil de mesure d’audience extérieur.
           On y joue sans compte. Mis à jour le 26 décembre 2026.
         </p>
         <h2>Si tu connectes ton compte Google</h2>
@@ -41,6 +41,13 @@ export default function Privacy() {
           <li>Pour régler le commentateur : combien de fois il a dit chaque phrase dans une partie, avec le jour et le
             type de partie. Ni prénom, ni pseudo, ni appareil, ni adresse : ces totaux ne disent pas qui jouait. Ils sont
             effacés après environ 90 jours. Rien n’est compté sur l’appareil d’un enfant.</li>
+          <li>Pour régler la difficulté : ce qui se passe dans les parties en ligne et contre les ordis. Pour chaque boule, le
+            lancer choisi, la distance, le rôle, la précision du geste, le résultat et le nombre de voix pour tirer ou
+            pointer. Pour la partie, le terrain, le format, le score, la durée, téléphone, tablette ou ordinateur, si le son
+            est coupé, la version du jeu et le jour. Ni prénom, ni pseudo, ni compte, ni message, ni adresse : ces chiffres ne
+            disent pas qui jouait. Ils sont effacés après environ 90 jours. Rien n’est compté dans une partie où joue un
+            enfant. Pour refuser, ces chiffres comme ceux du commentateur, ouvre <b>Mon profil</b> et décoche{" "}
+            <b>Aider à régler le jeu</b>.</li>
           <li>Pour une partie du mode enfant sur deux appareils : ni prénom, ni niveau, ni statistiques. Pour vérifier
             que les deux appareils sont sur le même réseau, le jeu garde une empreinte de l’adresse internet de la
             maison, effacée de la partie dès que le deuxième appareil arrive, ou au bout d’environ 8 heures.</li>
