@@ -2,8 +2,8 @@
    the point, then one bar of tools. Nothing else over the ground. */
 .board.compact {
   /* The thin line under the score. */
-  --goal: 18px;
-  --row: 36px;
+  --goal: 16px;
+  --row: 34px;
   --under: calc(max(28px, env(safe-area-inset-top) + 20px) + 2 * var(--row) + var(--goal));
 }
 .topscore {
@@ -11,7 +11,8 @@
   left: 0;
   top: 0;
   right: 146px;
-  max-width: 306px;
+  /* As narrow as the players allow (Julian, 2026-12-26: no room lost on a phone): one, two, then three. */
+  max-width: 184px;
   overflow: hidden;
   color: white;
   background: var(--ink);
@@ -20,13 +21,19 @@
   box-shadow: 0 4px 14px #070d2166;
   pointer-events: auto;
 }
+.squad .topscore {
+  max-width: 262px;
+}
+.squad .topscore:has(.one:nth-child(3)) {
+  max-width: 278px;
+}
 .topscore .line {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   height: var(--row);
-  padding-left: 8px;
+  padding-left: 7px;
   background: linear-gradient(90deg, var(--deep), var(--team));
 }
 .topscore .line + .line {
@@ -148,7 +155,7 @@
   align-self: stretch;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  width: 84px;
+  width: 54px;
   align-items: center;
   background: #071c43d9;
 }
@@ -156,13 +163,18 @@
 .board.finale .scoreteam strong {
   grid-column: 2;
 }
+/* Small and without its frame, it fits beside a score that stays in the middle of a narrow box. */
 .topscore .held {
-  min-width: 24px;
-  padding: 0 2px;
+  min-width: 0;
+  height: 16px;
+  padding: 0;
   justify-self: center;
+  border-width: 0 0 1.5px;
+  border-radius: 0;
+  font-size: 0.75rem;
 }
 .topscore strong {
-  font: 400 1.35rem/1 var(--display);
+  font: 400 1.25rem/1 var(--display);
 }
 .topscore .goal {
   display: flex;
@@ -269,9 +281,6 @@
   }
 }
 @media (max-width: 385px) {
-  .topscore .mark {
-    width: 80px;
-  }
   .topscore .line {
     gap: 5px;
     padding-left: 6px;
@@ -287,10 +296,7 @@
   }
   .topscore {
     right: auto;
-    width: 246px;
-  }
-  .squad .topscore {
-    width: 306px;
+    width: 100%;
   }
   .board.compact .tip {
     top: calc(var(--under) + 2px);
