@@ -137,6 +137,18 @@ const Mine = ({ g, t, mine }) =>
   );
 // Colours behind the scenery, which only show without WebGL: those of the port otherwise.
 const sky = { candou: " candou", vague: " candou", finale: " candou", nuit: " night", masters: " night" };
+// What the mène would bring if it stopped now (`p`, from `points`), beside the score of the team that has the point.
+const Held = ({ g, t, p, busy, measure }) =>
+  p?.team === t && (
+    <button
+      className="held"
+      aria-label={`${sideName(g, t)} ${isDuel(g) ? "a" : "ont"} le point, plus ${p.n} si la mène s’arrête là. Voir les mesures`}
+      disabled={busy}
+      onClick={measure}
+    >
+      +{p.n}
+    </button>
+  );
 // Top of a phone, on all maps: the score also tells whose turn it is, the time left, who is
 // connected and what the mène would bring now (`p`, from `points`).
 function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy, crew, setCrew, order, measure, see }) {
@@ -198,16 +210,7 @@ function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy
             <Pips g={g} t={t} />
             <div className="mark">
               <strong>{score[t]}</strong>
-              {p?.team === t && (
-                <button
-                  className="held"
-                  aria-label={`${sideName(g, t)} ${duel ? "a" : "ont"} le point, plus ${p.n} si la mène s’arrête là. Voir les mesures`}
-                  disabled={busy}
-                  onClick={measure}
-                >
-                  +{p.n}
-                </button>
-              )}
+              <Held g={g} t={t} p={p} busy={busy} measure={measure} />
             </div>
           </div>
         );
@@ -222,7 +225,7 @@ function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy
     </div>
   );
 }
-function PortScore({ g, score, mine }) {
+function PortScore({ g, score, mine, held }) {
   return (
     <div className="score">
       {[0, 1].map((t) => (
@@ -240,7 +243,10 @@ function PortScore({ g, score, mine }) {
               ))}
             </span>
           </div>
-          <strong>{score[t]}</strong>
+          <div className="mark">
+            <strong>{score[t]}</strong>
+            <Held g={g} t={t} {...held} />
+          </div>
         </div>
       ))}
       <div className="inning">
@@ -260,7 +266,7 @@ function Pips({ g, t }) {
   );
 }
 // Score of a televised final: one line per team, boules left to play, then the mène.
-function FinaleScore({ g, score, mine }) {
+function FinaleScore({ g, score, mine, held }) {
   return (
     <div className="score">
       {[0, 1].map((t) => (
@@ -269,7 +275,10 @@ function FinaleScore({ g, score, mine }) {
           {isDuel(g) && g.players[t].bot && <BotTag />}
           <Mine g={g} t={t} mine={mine} />
           <Pips g={g} t={t} />
-          <strong>{score[t]}</strong>
+          <div className="mark">
+            <strong>{score[t]}</strong>
+            <Held g={g} t={t} {...held} />
+          </div>
         </div>
       ))}
       <div className="inning">
@@ -1310,6 +1319,7 @@ export default function Board({
                 : "Lancer"}
     </button>
   );
+  const held = { p: active ? p : null, busy: !active || !!charging, measure: () => setPanel("measure") };
   // A phone has one scoreboard and one bar of tools. The two solo modes have their own display.
   const compact = small && !tir && !laid,
     // Lines of the list on a phone. A tip opens under them.
@@ -1431,17 +1441,15 @@ export default function Board({
             thrower={thrower}
             see={see}
             secs={timed ? Math.min(limit, secs) : null}
-            p={active ? p : null}
-            busy={!active || !!charging}
+            {...held}
             crew={crew}
             setCrew={setCrew}
             order={() => setPanel("turn")}
-            measure={() => setPanel("measure")}
           />
         ) : finale ? (
-          <FinaleScore g={g} score={score} mine={mine} />
+          <FinaleScore g={g} score={score} mine={mine} held={held} />
         ) : (
-          <PortScore g={g} score={score} mine={mine} />
+          <PortScore g={g} score={score} mine={mine} held={held} />
         )}
         {!kid && <div className="toolset">
           <button
@@ -1566,7 +1574,7 @@ export default function Board({
       {active && !compact && !kid && p.team >= 0 && (
         <button
           className={"leading t" + p.team}
-          aria-label={`${sideName(g, p.team)} ${duel ? "a" : "ont"} le point à ${fmtGap(rank[0].d)}, plus ${p.n}. Voir les mesures`}
+          aria-label={`${sideName(g, p.team)} ${duel ? "a" : "ont"} le point à ${fmtGap(rank[0].d)}. Voir les mesures`}
           disabled={!!charging}
           onClick={() => setPanel("measure")}
         >
@@ -1575,7 +1583,6 @@ export default function Board({
             <span className="holder">{sideName(g, p.team)} <i>{duel ? "a" : "ont"} le point</i> · </span>
             {fmtGap(rank[0].d)}
           </span>
-          <span className="pluspt">+{p.n}</span>
         </button>
       )}
       {tir && canPlay && !charging && !zoom && isNewStation(g) && (
