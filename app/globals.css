@@ -579,8 +579,10 @@ button:active:not(:disabled) {
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  max-height: 156px;
-  margin-top: 12px;
+  /* The list scrolls, so it cuts whatever sticks out: room for a lifted button and its focus ring. */
+  max-height: 172px;
+  margin: 4px -8px -8px;
+  padding: 8px;
   overflow: auto;
 }
 .friend {
