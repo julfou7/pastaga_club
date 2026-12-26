@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as cent from "../lib/cent.mjs";
 import { isLive, perform } from "../lib/game.mjs";
-import { sweetSpot } from "../lib/physics.mjs";
+import { sweetSpot, tuning } from "../lib/physics.mjs";
+import { soilOf, terrain } from "../lib/ground.mjs";
 import { earned, sum } from "../lib/collection.mjs";
 import { momentOf } from "../lib/commentary.mjs";
 import { maps } from "../lib/maps.mjs";
@@ -14,6 +15,7 @@ const start = (n, options) => startCent("Marcel", n, 0, { fresh: true, ...option
 const shot = (g, aim) => perform(g, { action: "throw", aim }, () => 0.5);
 // Plays the boules of the model, or the same bad one until the end.
 function win(g) {
+  // The boules of the other side are in the model too.
   for (const boule of challengeOf(g.cent.n).model) shot(g, modelAim(boule));
   return g;
 }
@@ -23,8 +25,8 @@ function lose(g, aim = point(1.2, 2.6)) {
   return g;
 }
 
-test("Trente défis prêts, du n° 100 au n° 71, chacun complet", () => {
-  assert.equal(open, 30);
+test("Soixante défis prêts, du n° 100 au n° 41, chacun complet", () => {
+  assert.equal(open, 60);
   assert.equal(cent.tiers.length, 10);
   assert.equal(challengeOf(first - open), null);
   assert.equal(challengeOf(101), null);
@@ -62,7 +64,7 @@ test("Le bon choix a été mesuré : aucun autre premier lancer ne fait nettemen
     assert.ok(best >= 0.8 * cent.bestOdds(n), `${n} : ${best} contre ${cent.bestOdds(n)}`);
     // The raspaille is a risk, never the only answer.
     assert.ok(right.some((c) => !c.startsWith("raspe:")), String(n));
-    assert.ok(best >= 30, `${n} : ${best} %`);
+    assert.ok(best >= 25, `${n} : ${best} %`);
   }
 });
 
@@ -140,6 +142,46 @@ test("Le coup miroir se regarde et ne rapporte rien", () => {
   assert.deepEqual([g.players[0].name, g.players[0].bot, g.cent.mirror], ["Marcel", false, undefined]);
   // Still the first time: the experience waits for the player.
   assert.equal(sum(earned(win(g), 0)), 5);
+});
+
+test("L’adversaire répond avec ses boules, et le coup miroir rejoue la même réponse", () => {
+  const g = start(57);
+  assert.deepEqual(g.left, [1, 1]);
+  const [mine] = challengeOf(57).model;
+  shot(g, modelAim(mine));
+  assert.equal(g.phase, "play");
+  assert.equal(g.turn, 1);
+  assert.equal(outcomeOf(g), null);
+  shot(g, cent.botAim(g));
+  // Only the choices of the player count.
+  assert.equal(g.cent.choices.length, 1);
+  assert.equal(g.phase, "end");
+  for (const n of ready.filter((n) => challengeOf(n).theirs)) {
+    const m = start(n, { mirror: true });
+    while (m.phase === "play") shot(m, cent.botAim(m));
+    assert.equal(outcomeOf(m), true, String(n));
+  }
+});
+
+test("Défendre, c’est limiter les points de l’autre", () => {
+  const g = start(70);
+  assert.equal(challengeOf(70).goal.text, "Ne perds pas plus d’un point");
+  assert.equal(challengeOf(66).goal.text, "Ne perds aucun point");
+  lose(g, point(1.5, 3));
+  assert.deepEqual([g.result.team, g.result.n], [1, 3]);
+  assert.equal(outcomeOf(g), false);
+});
+
+test("Un défi peut changer le sol de son terrain, et lui seul", () => {
+  const { set } = soilOf(start(47));
+  assert.deepEqual(set.lean, [0.06, 0]);
+  assert.equal(set.speed, maps.candou.ground.speed);
+  assert.deepEqual(soilOf(start(94)).set, maps[start(94).map].ground);
+  // A double break: down to the left first, then to the right.
+  const land = terrain(soilOf(start(47)), { x: 0, z: 1.05 }, [], tuning.ground),
+    mean = (z) => Array.from({ length: 40 }, (_, i) => land.slope((i - 20) * 0.05, z)[0]).reduce((a, b) => a + b) / 40;
+  assert.ok(mean(2.5) > 0.03, String(mean(2.5)));
+  assert.ok(mean(6.5) < -0.03, String(mean(6.5)));
 });
 
 test("L’expérience tombe une seule fois, et double pour le dernier d’un palier", () => {

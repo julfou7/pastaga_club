@@ -69,7 +69,8 @@ export function CentMap({ passed, stars, play, tir }) {
           </small>
           <b>{challenge.name}</b>
           <span>
-            {challenge.goal.text}, avec {plural(challenge.boules)}.
+            {challenge.goal.text}, avec {plural(challenge.boules)}
+            {challenge.theirs ? ` contre ${challenge.theirs}` : ""}.
           </span>
         </div>
       </section>
@@ -157,7 +158,8 @@ export function CentRules({ close }) {
 }
 export function CentScore({ g, anim }) {
   const { n } = g.cent,
-    { goal, boules } = challengeOf(n),
+    { goal, boules, theirs = 0 } = challengeOf(n),
+    hold = goal.kind === "hold", // the points of the other side are the ones to watch
     // The points of the throw in progress wait for the boules to stop.
     balls = anim ? g.last.before : g.balls,
     jack = balls.find((p) => p.k === 3),
@@ -165,13 +167,13 @@ export function CentScore({ g, anim }) {
     score =
       goal.kind === "near"
         ? balls.filter((p) => p.player === 0 && p.k !== 3 && jack && Math.hypot(p.x - jack.x, p.z - jack.z) <= goal.cm / 100).length
-        : now.team === 0 ? now.n : 0,
-    left = g.left[0];
+        : now.team === (hold ? 1 : 0) ? now.n : 0,
+    [left, rest] = g.left;
   return (
     <div className="tirscore centscore">
       <strong>
         {score}
-        <small>/{goal.n}</small>
+        <small>{hold ? ` max ${goal.n}` : `/${goal.n}`}</small>
       </strong>
       <div>
         <span className="centhead">
@@ -181,6 +183,13 @@ export function CentScore({ g, anim }) {
               <i key={i} className={left > i ? "ready" : ""} />
             ))}
           </span>
+          {theirs > 0 && (
+            <span className="pips theirs" aria-label={`${plural(rest)} à jouer pour l’adversaire`}>
+              {Array.from({ length: theirs }, (_, i) => (
+                <i key={i} className={rest > i ? "ready" : ""} />
+              ))}
+            </span>
+          )}
         </span>
         <span>{goal.text}</span>
       </div>
