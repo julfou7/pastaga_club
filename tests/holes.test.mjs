@@ -9,6 +9,8 @@ function match() {
   g.players = g.players.map((_, i) => bot(i));
   start(g, 0);
   throwBall(g, { x: 0, z: 8, style: 0, error: 0 });
+  // The jack rolls at random: once in thousands of games it stops right where the boules of these tests fall.
+  Object.assign(g.balls[0], { x: 0, z: 8 });
   return g;
 }
 const aim = { x: 0.4, z: 8, error: 0, line: 0 };
