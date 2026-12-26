@@ -48,7 +48,8 @@ export async function browser(profile, size = [1280, 720], flags = []) {
     if (!m.id) return on.get(m.method)?.(m.params)
     const w = wait.get(m.id)
     wait.delete(m.id)
-    m.error ? w[1](new Error(m.error.message)) : w[0](m.result)
+    if (m.error) w[1](new Error(m.error.message))
+    else w[0](m.result)
   }
   const send = (method, params = {}, sessionId) => new Promise((ok, no) => { wait.set(++id, [ok, no]); s.send(JSON.stringify({ id, method, params, sessionId })) })
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' })

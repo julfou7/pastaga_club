@@ -368,7 +368,8 @@ class Peintre:
         self.h = self.h + a1 * 0.00006 + a2 * 0.0001 + a3 * 0.00003 + a4 * 0.00003
         # L'intérieur de la bouche et des orbites
         k = self.dans("bouche")
-        base[k] = np.array([0.42, 0.16, 0.14]) * (0.4 + 0.6 * detail[k])
+        self.gorge = lisse(-0.146, -0.108, y) * k  # de plus en plus sombre vers la gorge
+        base[k] = np.array([0.46, 0.15, 0.13]) * (0.4 + 0.6 * detail[k]) * (1 - 0.65 * self.gorge[k])[:, None]
         k = self.dans("orbite_l", "orbite_r")
         base[k] = np.array([0.74, 0.47, 0.41])
         self.levre = levre
@@ -395,9 +396,10 @@ class Peintre:
         T, m, d = self.toile, self.m, self.dossier
         rel = T.relief(self.h)
         e, tr = self.matiere()
-        cav = 1 - 0.45 * np.clip(self.cavite, 0, 1)
+        cav = (1 - 0.45 * np.clip(self.cavite, 0, 1)) * (1 - 0.8 * self.gorge) * np.where(self.dans("bouche"), 0.6, 1)
         images = [T.pleine(self.couleur), T.pleine(rel * 0.5 + 0.5), T.pleine(np.stack([cav, e, tr], -1))]
         visage.poser_oeil(*images, GRAIN.get("yeux", "noisette"))
+        visage.poser_dents(*images)
         for nom, im in zip(("couleur", "relief", "matiere"), images):
             ecrire(f"{d}/peau_{nom}.png", im)
         w = self.sq.peau(m["src"])

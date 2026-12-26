@@ -10,7 +10,7 @@ const canvas = document.createElement('canvas')
 document.body.append(canvas)
 const CIGALES = { club: 'cigales', equipe: '#0d62bf' }, FADAS = { club: 'fadas', equipe: '#d8431a' }
 const p = await plateau({ canvas, lieu: get('lieu', 'port'), W, H, tourne: get('tourne', '') === '1' })
-const homme = await lanceur({ plateau: p, pieces: 'peau,yeux,ombre_yeux,cils,sourcils,cheveux,meches,chaussures,chaussettes,polo,bermuda'.split(','), leger: true, base: get('base', '/leger/'), ciel: +get('ciel', 0.7), percee: +get('percee', 0.3), ...CIGALES })
+const homme = await lanceur({ plateau: p, pieces: 'peau,yeux,dents,ombre_yeux,cils,sourcils,cheveux,meches,chaussures,chaussettes,polo,bermuda'.split(','), leger: true, base: get('base', '/leger/'), ciel: +get('ciel', 0.7), percee: +get('percee', 0.3), ...CIGALES })
 const v3 = (...a) => new T.Vector3(...a), borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), doux = (a, b, x) => { const k = borne((x - a) / (b - a)); return k * k * (3 - 2 * k) }
 const mix = (a, b, k) => a + (b - a) * k, X = v3(1, 0, 0), HAUT = v3(0, 1, 0)
 
@@ -86,7 +86,7 @@ const but = v3(-0.12, 0.015, -8.2)
   d.tourne = (x) => new T.Quaternion().setFromAxisAngle(X, 9 * x)
   const q0 = d.tourne(t).multiply(d.q)
   let bas = 0.2, haut = 6
-  for (let i = 0; i < 24; i++) { const m = (bas + haut) / 2, f = chemin(ici, v, q0, { frein: m }); f(5.9).p.distanceTo(ici) > loin ? (bas = m) : (haut = m) }
+  for (let i = 0; i < 24; i++) { const m = (bas + haut) / 2, f = chemin(ici, v, q0, { frein: m }); if (f(5.9).p.distanceTo(ici) > loin) bas = m; else haut = m }
   d.suite = chemin(ici, v, q0, { frein: haut })
   d.arret = (() => { let x = 0; while (x < 5.8 && d.suite(x + 0.02).p.distanceTo(d.suite(x).p) > 2e-5) x += 0.02; return t + x })()
 }
@@ -120,7 +120,7 @@ const plans = [
     const k = doux(0, 3.1, u)
     return [entre([2.45, 0.62, -1.2], [2.3, 0.6, -1.55], k), entre([0, 0.62, -0.05], [0, 0.66, -0.32], k), 35, 'spine_03']
   } },
-  { nom: 'roule', geste: 'pointe', tourne: true, duree: 3.0, temps: allure(0.75, [0, 1]), etat: (t) => ({ rolling: true, attention: 1 }), cam(u, t) {
+  { nom: 'roule', geste: 'pointe', tourne: true, duree: 3.0, temps: allure(0.75, [0, 1]), etat: () => ({ rolling: true, attention: 1 }), cam(u) {
     const k = doux(0, 3, u)
     return [entre([-0.11, 0.18, -9.85], [-0.1, 0.17, -9.7], k), [0.0, 0.36, 0], 16.5, 'boule']
   } },
@@ -136,10 +136,10 @@ const plans = [
     const k = doux(0, 3.7, u)
     return [entre([2.55, 0.95, -2.5], [2.35, 0.85, -2.75], k), entre([0.05, 0.93, -0.02], [0.05, 1.0, -0.25], k), 33, 'spine_03']
   } },
-  { nom: 'carreau', geste: 'tire', duree: 2.5, temps: allure(0.62, [0, 1], [0.32, 1], [0.44, 0.22], [1.0, 0.22], [1.25, 1]), etat: (t) => (t > D.tire.sol ? { mood: 'ole', heat: 1, age: t - D.tire.sol } : { rolling: true, attention: 1 }), cam(u, t) {
+  { nom: 'carreau', geste: 'tire', duree: 2.5, temps: allure(0.62, [0, 1], [0.32, 1], [0.44, 0.22], [1.0, 0.22], [1.25, 1]), etat: (t) => (t > D.tire.sol ? { mood: 'ole', heat: 1, age: t - D.tire.sol } : { rolling: true, attention: 1 }), cam() {
     return [[0.05, 0.16, -9.2], [0.0, 0.55, 0], 20, 'visee']
   } },
-  { nom: 'souffle', geste: 'tire', tenue: (t) => (t < CHANGE ? CIGALES : FADAS), duree: 2.3, temps: allure(2.35, [0, 1]), etat: (t) => ({ mood: 'clap', heat: 1, age: 0.6 }), cam(u) {
+  { nom: 'souffle', geste: 'tire', tenue: (t) => (t < CHANGE ? CIGALES : FADAS), duree: 2.3, temps: allure(2.35, [0, 1]), etat: () => ({ mood: 'clap', heat: 1, age: 0.6 }), cam(u) {
     const k = doux(0, 2.3, u)
     return [entre([-0.62, 1.55, -1.45], [-0.55, 1.56, -1.28], k), entre([0.0, 1.5, -0.05], [0.0, 1.53, -0.05], k), 27, 'head']
   } },

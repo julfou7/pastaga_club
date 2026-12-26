@@ -126,6 +126,11 @@ export async function lanceur({ base = '/data/', plateau, pieces = ['peau'], ges
       const map = await charge('peau_couleur', true)
       return eclairer(new T.MeshStandardMaterial({ ...commun, envMapIntensity: 0.8, map, roughness: 0.09 }), 'oeil', daylight)
     },
+    // Les dents et la langue aussi. On ne les voit que la bouche ouverte.
+    async dents() {
+      const map = await charge('peau_couleur', true)
+      return eclairer(new T.MeshStandardMaterial({ ...commun, envMapIntensity: 0.22, map, roughness: 0.3 }), 'oeil', daylight)
+    },
     async ombre_yeux() {
       const m = new T.MeshBasicMaterial({ color: '#1b0b07', transparent: true, depthWrite: false })
       m.onBeforeCompile = (s) => {
@@ -234,6 +239,7 @@ export async function lanceur({ base = '/data/', plateau, pieces = ['peau'], ges
   function mimer(mine) {
     const visage = { oeil_r: mine.ferme, oeil_l: Math.max(mine.ferme, mine.ferme_g), plisse: mine.plisse, sourcils_haut: Math.max(0, mine.sourcils), sourcils_bas: Math.max(0, -mine.sourcils), sourire: mine.sourire, souffle: mine.souffle, bouche: mine.bouche }
     for (const o of Object.values(meshes)) o.userData.mines?.forEach((n, k) => { o.morphTargetInfluences[k] = (visage[n] ?? 0) * (forces[n] ?? 1) })
+    if (meshes.dents) meshes.dents.visible = mine.bouche > 0.02
   }
   // La version légère : le geste, les plis des habits et le visage, tout au même instant
   function poser(geste, t) {

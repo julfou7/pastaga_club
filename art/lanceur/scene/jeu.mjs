@@ -1,0 +1,175 @@
+// Le vrai terrain du jeu (lib/court.js), sans l'interface, avec une horloge que l'on tient : chaque image tombe à l'instant voulu.
+// jeu.html?terrain=port&mene=2&prises=tire:0:-0.7,pointe:1:0.1,low:-:-0.5&ecrans=390x844x2&large=300&nom=x.jpg
+//   prises : <geste>:<numéro de caméra>:<seconde du geste, 0 au lâcher>, ou <vue>:<geste>:<seconde>, avec vue = low, wide ou hall.
+//     Un « p » après le numéro : une personne se prépare, au lieu d'un ordi.
+//     Ou un de ses moments : entree:<seconde de l'ouverture>, carreau:<seconde>, victoire:<seconde>, avec « p » si c'est à toi.
+//   mene : 1 ou 2, un bout ou l'autre. rond=x,z : la place du rond. cadres=1 : la place des bandeaux.
+import * as jeu from '/lib/game.mjs'
+import { portrait, watchShot } from '/lib/cameras.mjs'
+import { gestures } from '/lib/gesture.mjs'
+import { createCourt } from '/lib/court.js'
+
+const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) ?? d
+const $ = (id) => document.getElementById(id), ecran = $('ecran')
+
+// ---- L'horloge et le hasard
+let heure = 1000, suivant = 0, graine = +get('graine', 7)
+const file = new Map()
+performance.now = () => heure
+window.requestAnimationFrame = (f) => (file.set(++suivant, f), suivant)
+window.cancelAnimationFrame = (n) => file.delete(n)
+Math.random = () => { graine = (graine + 0x6d2b79f5) | 0; let t = Math.imul(graine ^ (graine >>> 15), 1 | graine); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
+const avance = (ms) => { heure += ms; const list = [...file.values()]; file.clear(); for (const f of list) f(heure) }
+// Laisse passer du temps comme le ferait un bon appareil : lib/pace.mjs ne voit que des images à l'heure, ou une vraie pause.
+const passe = (ms) => { while (ms > 1700) { avance(1200); ms -= 1200 } while (ms > 0) { avance(Math.min(16, ms)); ms -= 16 } }
+const souffle = (ms = 0) => new Promise((ok) => setTimeout(ok, ms))
+
+// ---- Une partie déjà commencée
+const terrain = get('terrain', 'port'), mene = +get('mene', 1), rond = get('rond', '')
+function partie(coups) {
+  const g = jeu.lobby(2, terrain, 13, 'national')
+  g.players = g.players.map((_, i) => jeu.bot(i))
+  jeu.start(g)
+  const tour = () => (g.tracing ? jeu.perform(g, { action: 'circle', spot: rond ? { x: +rond.split(',')[0], z: +rond.split(',')[1] } : jeu.automaticCircle() }, g.turn) : jeu.perform(g, { action: 'throw', aim: jeu.automatic(g) }, g.turn))
+  while (g.round < mene) { while (jeu.isLive(g)) tour(); jeu.perform(g, { action: 'next' }, 0) }
+  for (let i = 0; i < coups && jeu.isLive(g); ) { const r = g.tracing; tour(); if (!r) i++ }
+  return g
+}
+const base = partie(+get('coups', 5))
+
+// ---- L'écran
+const court = createCourt($('terrain'), $('hud'), $('fond'), () => {}, terrain)
+async function pose_ecran([W, H, D = 1]) {
+  Object.defineProperty(window, 'devicePixelRatio', { value: D, configurable: true })
+  ecran.style.cssText = `width:${W}px;height:${H}px`
+  await souffle(60)
+  avance(8)
+}
+const montre = (g, plus) => court.update({ pings: [], foot: 0, g, aim: jeu.startAim(g), zoom: false, canPlay: false, animate: false, rival: true, pause: 1250, ...plus })
+
+const ecrans = get('ecrans', '390x844x2').split(',').map((e) => e.split('x').map(Number)), prises = get('prises', 'tire:0:-0.7').split(',').map((p) => p.split(':'))
+await pose_ecran(ecrans[0])
+montre(base)
+// Le décor, puis le lanceur : ses fichiers, leur lecture, ses programmes.
+for (const fin = Date.now() + 40000; !court.present(); ) {
+  avance(8)
+  await souffle(2)
+  if (Date.now() > fin) throw new Error('le lanceur ne vient pas')
+}
+// Dans le jeu, l'écran qui présente les joueurs s'ouvre ici (app/Intro.jsx).
+court.reveal()
+
+// ---- Une prise d'un de ses moments
+let beau = null
+function carreau() {
+  if (beau) return beau
+  for (let essai = 0; essai < 60; essai++) {
+    const g = partie(0)
+    while (jeu.isLive(g)) {
+      jeu.perform(g, g.tracing ? { action: 'circle', spot: jeu.automaticCircle() } : { action: 'throw', aim: jeu.automatic(g) }, g.turn)
+      if (g.last?.call === 'carreau' && jeu.isLive(g)) return (beau = g)
+    }
+  }
+  throw new Error('aucun carreau')
+}
+function moment(quoi, t, moi) {
+  const tour = { canPlay: false, rival: !moi }
+  passe(9700)
+  if (quoi === 'entree') {
+    // L'ouverture ne vient qu'avec une nouvelle partie.
+    const g = partie(0), avant = structuredClone(g)
+    avant.round = 2
+    montre(avant, tour)
+    avance(8)
+    montre(g, { ...tour, canPlay: moi })
+    avance(8)
+  } else if (quoi === 'carreau') {
+    const g = structuredClone(carreau())
+    g.last.id = g.seq = rang += 40
+    montre({ ...g, last: { ...g.last, id: -1 } }, tour)
+    avance(8)
+    montre(g, { ...tour, animate: true })
+    avance(8)
+    t += Math.max(0, jeu.durationFor(g) - 1150) / 1000
+  } else {
+    const g = structuredClone(base)
+    g.phase = 'won'; g.lead = g.last.actor % 2; g.score[g.lead] = 13; g.result = { team: g.lead, n: 2, reason: 'Boules épuisées' }
+    montre(g, tour)
+    passe(400)
+    montre(g, { ...tour, hail: true })
+    avance(8)
+  }
+  passe(t * 1000)
+}
+
+// ---- Une prise
+let rang = 0
+async function prise([quoi, n, t]) {
+  if (['entree', 'carreau', 'victoire'].includes(quoi)) {
+    moment(quoi, parseFloat(n), /p$/.test(n))
+    return `${quoi} ${n}`
+  }
+  // Le lancer d'avant est fini.
+  passe(9700)
+  const personne = /p$/.test(n), vue = ['low', 'wide', 'hall'].includes(quoi) ? quoi : 'player', geste = vue === 'player' ? quoi : n === 'pointe' ? 'pointe' : 'tire', tir = geste === 'tire'
+  const g = structuredClone(base)
+  // Une équipe qui a encore des boules, et une boule à tirer en face.
+  const equipe = [0, 1].find((e) => jeu.foe(g, e) && g.players.some((_, i) => i % 2 === e && g.left[i] > 0)) ?? 0
+  g.phase = 'play'
+  g.call = tir
+  g.turn = jeu.caller(g, tir, equipe)
+  if (personne) g.players[g.turn] = { ...g.players[g.turn], bot: false }
+  t = +t
+  const num = parseInt(n), pret = personne && t < -0.46
+  rang += 40
+  for (g.seq = 200 + rang; g.seq < 9000; g.seq++) {
+    const id = g.seq + 1, v = watchShot(id, vue === 'wide' ? 9500 : 0, false, true)
+    if (v.name === vue && (vue !== 'player' || !Number.isFinite(num) || portrait(geste, id, personne, pret) === num)) break
+  }
+  montre(g)
+  avance(8)
+  // Un ordi lance 1,25 s après son tour. Une personne vise d'abord.
+  const [debut] = [gestures[geste].from]
+  const attente = vue === 'wide' ? 9500 : pret ? (t - debut) / 0.85 * 1000 : 1250
+  if (t < -0.46) passe(personne || vue === 'wide' ? attente : 1250 + (t + 0.46) * 1000)
+  else {
+    passe(attente)
+    const lance = structuredClone(g)
+    jeu.throwBall(lance, jeu.automatic(lance))
+    montre(lance, { animate: true })
+    passe((t + 0.46) * 1000)
+  }
+  return `${quoi} ${n} ${t}`
+}
+
+// ---- La planche
+const large = +get('large', 300), nom = get('nom', 'jeu.jpg'), cadres = get('cadres', '') === '1'
+window.prises = async () => {
+  const debut = Date.now(), lignes = []
+  for (const e of ecrans) {
+    await pose_ecran(e)
+    const [W, H] = e, l = Math.round(large * Math.sqrt((W * H) / (390 * 844)) * (W / H > 1 ? 1.25 : 1)), h = Math.round((l * H) / W), ligne = []
+    for (const p of prises) {
+      const titre = await prise([...p]), c = document.createElement('canvas')
+      c.width = l; c.height = h
+      const x = c.getContext('2d')
+      x.imageSmoothingQuality = 'high'
+      for (const id of ['terrain', 'hud']) x.drawImage($(id), 0, 0, l, h)
+      if (cadres) { const k = l / W, haut = W / H < 0.83 ? 110 : H <= 550 ? 56 : 84, bas = W / H < 0.83 ? 70 : H <= 550 ? 64 : 70; x.fillStyle = '#0a2a5c99'; x.fillRect(6 * k, 6 * k, (W / H < 0.83 ? 270 : 250) * k, haut * k); x.fillRect(W / 2 * k - 150 * k, (H - bas) * k, 300 * k, 50 * k) }
+      x.fillStyle = '#000a'; x.fillRect(0, 0, 118, 18); x.fillStyle = '#fff'; x.font = '700 13px sans-serif'; x.fillText(titre, 4, 13)
+      ligne.push(c)
+      await souffle()
+    }
+    lignes.push(ligne)
+  }
+  const n = +get('colonnes', prises.length), rangs = lignes.flatMap((l) => Array.from({ length: Math.ceil(l.length / n) }, (_, i) => l.slice(i * n, i * n + n)))
+  const S = document.createElement('canvas')
+  S.width = Math.max(...rangs.map((r) => r.reduce((a, c) => a + c.width, 0))); S.height = rangs.reduce((a, r) => a + r[0].height, 0)
+  const x = S.getContext('2d')
+  let y = 0
+  for (const r of rangs) { let k = 0; for (const c of r) { x.drawImage(c, k, y); k += c.width } y += r[0].height }
+  const blob = await new Promise((ok) => S.toBlob(ok, 'image/jpeg', 0.92))
+  await fetch('/' + nom, { method: 'POST', body: blob })
+  return `${nom} ${S.width}x${S.height}, ${((Date.now() - debut) / 1000).toFixed(1)} s`
+}
+window.pret = true

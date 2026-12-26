@@ -8,7 +8,7 @@ const canvas = document.createElement('canvas'), planche = document.createElemen
 planche.width = W * times.length; planche.height = H * vues.length
 document.body.append(planche)
 const p = await plateau({ canvas, lieu: get('lieu', 'port'), W, H, tourne: get('tourne', '') === '1', foule: get('foule', '1') === '1' })
-const leger = get('leger', '') === '1', tout = 'peau,yeux,ombre_yeux,cils,sourcils,cheveux,meches,chaussures,chaussettes' + (leger ? ',polo,bermuda' : '')
+const leger = get('leger', '') === '1', tout = 'peau,yeux,dents,ombre_yeux,cils,sourcils,cheveux,meches,chaussures,chaussettes' + (leger ? ',polo,bermuda' : '')
 const homme = await lanceur({ plateau: p, pieces: liste('pieces', tout), gestes: [geste], leger, base: get('base', '/data/'), ...(get('club', '') === 'fadas' ? { club: 'fadas', equipe: '#d8431a' } : {}) })
 for (const n of liste('tissus', '')) await homme.brut(n)
 // Pour chercher un défaut : ?sans=ombre,relief
@@ -21,7 +21,7 @@ const look = { kit: 0, set: 'inox', team: 0, name: '' }, b = [p.boule(look), p.b
 const cam = new T.PerspectiveCamera(30, W / H, 0.05, 300)
 // Où se met la caméra : [os visé, décalage du regard, place de la caméra par rapport à lui, ouverture]
 const angles = {
-  pied: [null, [0, 0.86, 0], [1.6, 0.35, -3.4], 30], dos: [null, [0, 0.9, 0], [0.8, 0.6, 3.6], 30], profil: [null, [0, 0.88, 0], [3.7, 0.25, -0.1], 30], gauche: [null, [0, 0.88, 0], [-3.7, 0.25, -0.1], 30],
+  pied: [null, [0, 0.86, 0], [1.6, 0.35, -3.4], 30], serre: [null, [0, 1.42, 0], [-0.684, 0.08, -1.88], 38], dos: [null, [0, 0.9, 0], [0.8, 0.6, 3.6], 30], profil: [null, [0, 0.88, 0], [3.7, 0.25, -0.1], 30], gauche: [null, [0, 0.88, 0], [-3.7, 0.25, -0.1], 30],
   bas: [null, [0, 0.5, 0], [1.7, 0.1, -2.6], 32],
   face: ['head', [0, 0.045, 0], [0.12, 0.0, -0.95], 24], trois: ['head', [0, 0.045, 0], [0.62, 0.02, -0.72], 24], trois2: ['head', [0, 0.045, 0], [-0.62, 0.02, -0.72], 24], cote: ['head', [0, 0.045, 0], [0.95, 0.02, -0.06], 24], nuque: ['head', [0, 0.02, 0], [0.45, 0.1, 0.82], 24],
   talons: ['foot_r', [0.08, 0, 0.02], [0.55, 0.35, 1.0], 26], lacets: ['ball_r', [0, 0.05, 0], [0.12, 0.42, -0.42], 26],
@@ -31,16 +31,13 @@ const angles = {
 const attend = async () => { const fin = performance.now() + 25000; while (!p.ready() && performance.now() < fin) await new Promise((ok) => setTimeout(ok, 30)) }
 await attend()
 const c = planche.getContext('2d')
-let cpu = 0
 times.forEach((t, i) => {
   const e = homme.pose(geste, t)
   b[0].mettre(e.boule); b[1].mettre(e.boule_g)
   vues.forEach((v, j) => {
     const [os, vise, place, fov] = angles[v], h = (os ? homme.ou(os) : new T.Vector3()).add(new T.Vector3(...vise))
     cam.position.copy(h).add(new T.Vector3(...place)); cam.lookAt(h); cam.fov = fov
-    const a = performance.now()
     p.dessiner(cam, 10 + t, { net: cam.position.distanceTo(h), flou: +get('flou', 0.5) })
-    cpu += performance.now() - a
     c.drawImage(canvas, i * W, j * H)
   })
 })

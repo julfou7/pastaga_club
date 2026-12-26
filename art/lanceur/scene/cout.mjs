@@ -9,7 +9,7 @@ const canvas = document.createElement('canvas')
 document.body.append(canvas)
 const p = await plateau({ canvas, lieu: q.get('lieu') ?? 'port', W, H })
 const avant = { ...p.engine.info.memory }, debut = performance.now()
-const homme = await lanceur({ plateau: p, pieces: 'peau,yeux,ombre_yeux,cils,sourcils,cheveux,meches,chaussures,chaussettes,polo,bermuda'.split(','), leger: true, base: '/leger/', ciel: 0.7, percee: 0.3 })
+const homme = await lanceur({ plateau: p, pieces: 'peau,yeux,dents,ombre_yeux,cils,sourcils,cheveux,meches,chaussures,chaussettes,polo,bermuda'.split(','), leger: true, base: '/leger/', ciel: 0.7, percee: 0.3 })
 const charge = performance.now() - debut
 const gl = p.engine.getContext(), ext = gl.getExtension('EXT_disjoint_timer_query_webgl2')
 const cam = new T.PerspectiveCamera(34, W / H, 0.05, 300)

@@ -2,6 +2,7 @@
 python alleger.py plis <geste> dossier_habits dossier_travail [0/2]   une fois par geste ; 0/2 puis 1/2 : partagé entre deux processus
 python alleger.py paquet dossier_habits dossier_travail dossier_final
 python alleger.py fixe dossiers_des_pieces dossier_final, puis images, puis peser
+python alleger.py jeu dossier_final ../../public/lanceur   en dernier : les seuls fichiers que le jeu lit
 À l'écran, un habit = sa forme moyenne + une somme de plis (morph targets), puis les os, comme la peau."""
 import glob, json, os, sys, time
 import numpy as np
@@ -796,7 +797,7 @@ def fixe(dossiers, sortie):
     P.tete["noms"], P.tete["parents"] = OS, [OS.index(PARENT[o]) if PARENT[o] else -1 for o in OS]
     P.reels("repos", np.array([J[o] for o in OS]) @ C.T, "u2")
     tri += simple(P, dossiers, "peau", sous_les_habits)
-    for nom in ("yeux", "ombre_yeux", "cils", "sourcils"):
+    for nom in ("yeux", "dents", "ombre_yeux", "cils", "sourcils"):
         tri += simple(P, dossiers, nom)
     P.ecrire(sortie + "/corps.bin")
     for fichier, noms in (("coiffure", ("cheveux", "meches")), ("pieds", ("chaussures", "chaussettes"))):
@@ -851,6 +852,21 @@ def peser(sortie):
     print("total pour une équipe : %.2f Mo" % (total / 1048576))
 
 
+def jeu(leger, dossier):
+    """Ce que le jeu sert, dans public/lanceur : les paquets compressés, que lib/pack.mjs décompresse, et les images telles quelles.
+    Après un changement, augmenter le numéro de `files` dans lib/lanceur.js : les téléphones gardent ces fichiers un an."""
+    import gzip
+    os.makedirs(dossier, exist_ok=True)
+    total = 0
+    for p in sorted(glob.glob(leger + "/*.bin") + glob.glob(leger + "/*.webp")):
+        b = open(p, "rb").read()
+        if p.endswith(".bin"):
+            b = gzip.compress(b, 9, mtime=0)
+        open(dossier + "/" + os.path.basename(p), "wb").write(b)
+        total += len(b)
+    print("%.2f Mo dans %s" % (total / 1048576, dossier))
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "plis":
         plis(*sys.argv[2:6])
@@ -862,3 +878,5 @@ if __name__ == "__main__":
         images(sys.argv[2].split(","), sys.argv[3])
     elif sys.argv[1] == "peser":
         peser(sys.argv[2])
+    elif sys.argv[1] == "jeu":
+        jeu(*sys.argv[2:4])

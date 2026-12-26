@@ -1,4 +1,4 @@
-"""Ce qui se pose sur le visage, chaque pièce à part : yeux, cils, sourcils, cheveux. Et les mimiques.
+"""Ce qui se pose sur le visage, chaque pièce à part : yeux, dents, cils, sourcils. Et les mimiques.
 python visage.py dossier   (après peau.py, qui écrit peau.npz dans le même dossier)
 Les pièces viennent de MakeHuman (CC0) quand leur nom commence par `libre:`, le reste est calculé ici."""
 import os, sys
@@ -17,10 +17,12 @@ MINES = {
     "sourcils_bas": {"browDownLeft": 1.0, "browDownRight": 1.0},
     "sourire": {"mouthSmileLeft": 0.62, "mouthSmileRight": 0.62, "cheekSquintLeft": 0.3, "cheekSquintRight": 0.3, "mouthDimpleLeft": 0.25, "mouthDimpleRight": 0.25},
     "souffle": {"mouthPucker": 0.95, "cheekPuff": 0.28, "mouthFunnel": 0.2},
-    "bouche": {"jawOpen": 0.5, "mouthFunnel": 0.12},
+    "bouche": {"jawOpen": 0.5, "mouthFunnel": 0.12, "mouthUpperUpLeft": 0.3, "mouthUpperUpRight": 0.3},
 }
 # La place de l'image de l'oeil, dans le coin libre de la texture de la peau : centre et rayon. Puis celle du bord des paupières.
 OEIL, HUMIDE = ((0.880, 0.115), 0.098), (0.7835, 0.0185)
+# Celle des dents : cinq images côte à côte, des dents de devant à celles du fond, puis la langue.
+DENTS, UNE_DENT, LANGUE = (0.757, 0.262), (0.0175, 0.027), ((0.8485, 0.262), 0.022)
 IRIS, LARGE = 21.6, 100.0  # degrés : bord de l'iris, bord de l'image
 PUISSANCE = 0.72
 
@@ -200,6 +202,91 @@ def poser_oeil(couleur, relief, matiere, teinte="noisette"):
     couleur[y - k:y + k, x - k:x + k], matiere[y - k:y + k, x - k:x + k], relief[y - k:y + k, x - k:x + k] = [0.80, 0.60, 0.55], [1, 0.08, 0], [0.5, 0.5, 1.0]
 
 
+# ---- Les dents et la langue : on ne les voit que quand il ouvre la bouche
+
+def dents(sq):
+    """D'après celles de MakeHuman, refaites avec bien moins de points. Celles du bas et la langue suivent la mâchoire."""
+    mh = lambda v: np.c_[v[:, 0], v[:, 2], -v[:, 1]] * 10  # de nos mètres au repère de MakeHuman
+    poser = lambda nom, v: corps.metres(corps.worn(nom, mh(v))[0])
+    bouge = mine("bouche")
+    q, ouvert = poser("teeth_teeth_base", sq.v), poser("teeth_teeth_base", sq.v + bouge)
+    pere = np.arange(len(q))
+    def chef(i):
+        while pere[i] != i:
+            i = pere[i]
+        return i
+    for f in corps.worn("teeth_teeth_base", mh(sq.v))[1]:
+        for a in f[1:]:
+            pere[chef(int(a))] = chef(int(f[0]))
+    chefs = np.array([chef(i) for i in range(len(q))])
+    une = [np.flatnonzero(chefs == c) for c in np.unique(chefs)]
+    une = [i for i in une if len(i) < 200]  # sans les gencives
+    affine = lambda a, b: np.linalg.lstsq(np.c_[a, np.ones(len(a))], b - a, rcond=None)[0]
+    V, U, F, D, sens = [], [], [], [], []
+    for bas in (False, True):
+        rang = [i for i in une if ((ouvert - q)[i, 2].mean() < -0.003) == bas]
+        rang.sort(key=lambda i: np.arctan2(q[i, 0].mean(), -(q[i, 1].mean() + 0.09)))
+        centre = np.array([q[i].mean(0) for i in rang])
+        suit = affine(q[np.concatenate(rang)], ouvert[np.concatenate(rang)]) if bas else np.zeros((4, 3))
+        milieu = (len(rang) - 1) / 2
+        for k in range(2, len(rang) - 2):
+            t = unit((centre[k + 1] - centre[k - 1]) * [1, 1, 0])
+            n = np.array([t[1], -t[0], 0.0])  # vers les lèvres
+            p = q[rang[k]]
+            x, y = p @ t, p @ n
+            au_bord, racine = (p[:, 2].max(), p[:, 2].min()) if bas else (p[:, 2].min(), p[:, 2].max())
+            loin_ = int(abs(k - milieu))  # 0 : les incisives du milieu, 2 : la canine
+            s, h = np.array([-1, -0.5, 0.5, 1.0]), np.array([0, 0, 0.42, 1.0])  # le dessous de la dent, puis sa face
+            S, H = np.meshgrid(s, h)
+            fond = np.array([0.0036, 0.0007, 0.0, 0.0006])[:, None] + 0.0016 * np.abs(S) ** 3
+            bout = np.array([0.0006, 0, 0, 0])[:, None] + (H == 0) * (0.0007 * np.abs(S) ** 3 - (0.0007 * (np.abs(S) < 0.9) if loin_ == 2 else 0))
+            z = au_bord + (racine - au_bord) * H + np.sign(racine - au_bord) * bout
+            large = (x.max() - x.min()) / 2 * (1 - 0.16 * H)
+            v = ((x.max() + x.min()) / 2 + S * large)[..., None] * t + (y.max() - fond)[..., None] * n + z[..., None] * [0, 0, 1.0]
+            v = v.reshape(-1, 3)
+            image = min(4, max(0, loin_ - 1)) if loin_ > 1 else 0
+            uv = np.stack([DENTS[0] + (image + 0.5 + 0.49 * S) * UNE_DENT[0], DENTS[1] + np.clip(H, 0.02, 0.98) * UNE_DENT[1]], -1).reshape(-1, 2)
+            F.append(oriente(v, grille(4, 4, False), np.repeat([n + [0, 0, 0.3 if bas else -0.3]], len(v), 0)) + sum(map(len, V)))
+            D.append(np.c_[v, np.ones(len(v))] @ suit + [0, 0, 0])
+            V.append(v + [0, 0, -0.0025 if bas else -0.0015]), U.append(uv)
+    # La langue, posée derrière les dents du bas
+    p = poser("tongue_tongue01", sq.v)
+    X, Y = np.meshgrid(np.linspace(-1, 1, 5), np.linspace(0, 1, 6))
+    y = p[:, 1].min() + 0.004 + Y * 0.045
+    pres = [np.abs(p[:, 1] - a) < 0.005 for a in y[:, 0]]
+    large, haut = np.array([np.abs(p[k, 0]).max() for k in pres]), np.array([p[k, 2].max() for k in pres])
+    v = np.stack([X * large[:, None] * 0.9, y, haut[:, None] - 0.004 * X ** 2 - 0.0012 * np.exp(-(X / 0.3) ** 2) - 0.003 * (Y == 0)], -1).reshape(-1, 3)
+    F.append(oriente(v, grille(6, 5, False), np.repeat([[0, 0, 1.0]], len(v), 0)) + sum(map(len, V)))
+    D.append(np.c_[v, np.ones(len(v))] @ suit + [0, 0, -0.004])
+    V.append(v), U.append(np.stack([LANGUE[0][0] + (0.5 + 0.46 * X) * LANGUE[1], LANGUE[0][1] + (0.04 + 0.92 * Y) * LANGUE[1]], -1).reshape(-1, 2))
+    v, f = np.concatenate(V), np.concatenate(F)
+    return dict(v=v, n=normales(v, f), uv=np.concatenate(U), f=f, w=tete_seule(len(v)), mine_bouche=np.concatenate(D).astype(np.float32))
+
+
+def poser_dents(couleur, relief, matiere):
+    """Peint les dents et la langue dans le coin libre des trois images de la peau. L'ombre des lèvres et du fond de la bouche est dedans."""
+    N = couleur.shape[0]
+    sm = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
+    marge = 5
+    x0, x1 = int(DENTS[0] * N) - marge, int((LANGUE[0][0] + LANGUE[1]) * N) + marge
+    y0, y1 = int((1 - DENTS[1] - UNE_DENT[1]) * N) - marge, int((1 - DENTS[1]) * N) + marge
+    X, Y = np.meshgrid((np.arange(x0, x1) + 0.5) / N, 1 - (np.arange(y0, y1) + 0.5) / N)
+    k = (X - DENTS[0]) / UNE_DENT[0]
+    image = np.clip(np.floor(k), 0, 4).astype(int)
+    s, h = np.clip((k - image) * 2 - 1, -1, 1), np.clip((Y - DENTS[1]) / UNE_DENT[1], 0, 1)
+    ivoire = np.array([0.94, 0.895, 0.815]) * (1 - h[..., None] * [0.02, 0.06, 0.13])
+    ivoire = ivoire * np.array([1, 0.93, 0.80, 0.62, 0.45])[image][..., None]
+    ivoire = ivoire * (1 - 0.30 * sm(0.35, 1.0, h))[..., None] * (1 - 0.08 * sm(0.12, 0.0, h))[..., None]
+    fente = sm(0.80, 1.0, np.abs(s))[..., None]
+    c = ivoire * (1 - fente * [0.26, 0.34, 0.40])
+    gencive = sm(-0.03, 0.03, h - (0.95 - 0.20 * s ** 2))[..., None]
+    c = c * (1 - gencive) + np.array([0.50, 0.20, 0.18]) * np.array([1, 0.9, 0.75, 0.6, 0.45])[image][..., None] * gencive
+    a, b = (X - LANGUE[0][0]) / LANGUE[1], (Y - LANGUE[0][1]) / LANGUE[1]
+    langue = np.array([0.70, 0.27, 0.25]) * ((1 - 0.72 * sm(0.15, 1, b)) * (1 - 0.22 * np.exp(-(((a - 0.5) / 0.07) ** 2))) * (1 - 0.35 * sm(0.3, 0.5, np.abs(a - 0.5))))[..., None]
+    c = np.where((k > 5.15)[..., None], langue, c)
+    couleur[y0:y1, x0:x1], relief[y0:y1, x0:x1], matiere[y0:y1, x0:x1] = np.clip(c, 0, 1), [0.5, 0.5, 1.0], [1, 0.3, 0]
+
+
 # ---- Les pièces libres de MakeHuman, posées sur ce corps
 
 def libre(nom, sq, ecart=0.0, mines=()):
@@ -262,6 +349,7 @@ if __name__ == "__main__":
     sq = Squelette()
     P = np.load(dossier + "/peau.npz")
     pieces = yeux(sq, P)
+    pieces["dents"] = dents(sq)
     traits = perso.LANCEUR.get("visage", {})
     pieces["cils"] = cils_courts(libre(traits.get("cils", "eyelashes_eyelashes01"), sq, 0.0, ("oeil_l", "oeil_r", "plisse")), sq, P)
     image_libre(traits.get("cils", "eyelashes_eyelashes01"), dossier + "/cils.png")

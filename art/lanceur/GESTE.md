@@ -50,4 +50,4 @@ Durée du lancer accroupi : 0,2 s entre le bas du balancier et la main devant.
 
 ## À savoir pour le jeu
 
-`docs/GAMEPLAY.md` fait partir la boule de 0,87 m pour Pointer, Portée et Au fer. C'est la hauteur d'un joueur **debout**. Un pointeur accroupi la lâche vers 0,5 m. À voir au moment de l'intégration : rien n'est changé ici.
+`docs/GAMEPLAY.md` fait partir la boule de 0,87 m pour Pointer, Portée et Au fer. C'est la hauteur d'un joueur **debout**. Un pointeur accroupi la lâche vers 0,5 m. La physique du jeu n'a pas changé pour lui : à l'image, la boule quitte la main là où elle est, puis rejoint sa vraie trajectoire en 0,3 s (`fromHand`, `lib/gesture.mjs`).
