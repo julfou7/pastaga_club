@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   lobby, start, begin, bot, remaining, jack, throwBall,
   automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam,
-  levels, levelOf, levelName, startAim, scoreShown, ranking, nullBoules
+  levels, levelOf, levelName, startAim, scoreShown, standingShown, ranking, nullBoules
 } from "../lib/game.mjs";
 import { missOf } from "../lib/plan.mjs";
 import { bounds, dist, gap, radius, simulate, sweetSpot, shotWindow, sideOf, pointWindow, landing, sweepOf, tuning, isShot, forceOf, swayOf } from "../lib/physics.mjs";
@@ -47,10 +47,12 @@ test("Le score affiché attend l'arrêt des boules, partie gagnée comprise", ()
   const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
   while (g.phase !== "won") {
     if (g.phase === "end") begin(g);
-    const before = [...g.score];
+    const before = [...g.score], held = points(g);
     throwBall(g, automatic(g, random), random);
     assert.deepEqual(scoreShown(g, true), before);
     assert.deepEqual(scoreShown(g, false), g.score);
+    assert.deepEqual(points(standingShown(g, true)), held);
+    assert.deepEqual(points(standingShown(g, false)), points(g));
     if (String(before) !== String(g.score)) ends++;
   }
   assert.ok(ends > 1);
