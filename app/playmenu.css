@@ -1,6 +1,7 @@
 /* Menu opened during a game (app/Board.jsx): pages to open, settings to switch, then the way out. */
 .board .panel.menuplay {
   gap: 14px;
+  padding-bottom: 26px;
 }
 .board .menuplay > * {
   flex-shrink: 0;
@@ -25,7 +26,6 @@
 .menudoors {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
   gap: 8px;
 }
 .menudoors button {
@@ -42,18 +42,19 @@
   font-size: 0.97rem;
   font-weight: 900;
   line-height: 1.1;
+  white-space: nowrap;
 }
 .menudoors svg {
   flex: none;
   width: 23px;
   height: 23px;
 }
-/* Three doors: the icon goes above the word. */
+/* Three doors: the icon goes above the word, all on one line so that they stay level and centred. */
 .menudoors:has(> :nth-child(3)) button {
   flex-direction: column;
-  justify-content: flex-start;
-  gap: 4px;
-  padding: 9px 4px 8px;
+  gap: 5px;
+  min-height: 66px;
+  padding: 6px;
   font-size: 0.9rem;
 }
 .menuswitches {
@@ -120,7 +121,7 @@
   justify-content: center;
   gap: 9px;
   min-height: 46px;
-  margin-bottom: -10px;
+  margin-bottom: -13px;
   padding-top: 4px;
   border-top: 2px solid #ecd9ae;
   text-decoration: none;
@@ -145,6 +146,9 @@
   .board .panel.menuplay {
     gap: 10px;
     padding-block: 16px 20px;
+  }
+  .board .menuplay .menuexit {
+    margin-bottom: -8px;
   }
   .board .menuplay h2 {
     margin-top: 6px;
@@ -173,7 +177,6 @@
   }
   .board .menudoors button {
     flex-direction: row;
-    justify-content: center;
     min-height: 44px;
     padding: 6px 8px;
   }
@@ -191,6 +194,6 @@
   }
   .board .menuplay .menuexit {
     min-height: 40px;
-    margin-bottom: -6px;
+    margin-bottom: -4px;
   }
 }
