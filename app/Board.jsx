@@ -104,7 +104,8 @@ import { draw, seenAt, slide } from "../lib/gauge.mjs";
 import { gripOf, holdsFor, wheelTimes } from "../lib/closer.mjs";
 import { follow } from "../lib/drag.mjs";
 import { mapOf, maps } from "../lib/maps.mjs";
-import { cancelPendingLine, fx, onLine, prepare, quiet, scene, setPlace, speak } from "../lib/sound.mjs";
+import { cancelPendingLine, fx, hushPublic, onLine, prepare, quiet, scene, setPlace, shout as shoutOut, speak } from "../lib/sound.mjs";
+import { createPublic } from "../lib/public.mjs";
 import { decisive, stakes } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
 import { createTally, modeOf } from "../lib/audit.mjs";
@@ -1006,6 +1007,35 @@ export default function Board({
     }, idleAfter);
     return () => clearTimeout(t);
   }, [comments, seen, anim, charging, stage, g.last?.id]);
+  // The public speaks up: about the throw that has just ended, then to the next player. Silence as soon as
+  // someone starts a gauge or throws.
+  const people = useRef(null),
+    answered = useRef(),
+    cheered = useRef();
+  useEffect(() => {
+    if (!crowd || !seen || anim || charging) {
+      hushPublic();
+      return;
+    }
+    people.current ??= createPublic();
+    let wait = 0.7;
+    if (g.last && answered.current !== g.last.id) {
+      answered.current = g.last.id;
+      const cue = people.current.after(g);
+      if (cue) {
+        shoutOut(cue);
+        wait = 3.2;
+      }
+    }
+    if (cheered.current === g.seq) return;
+    const t = setTimeout(() => {
+      cheered.current = g.seq;
+      const cue = !document.hidden && people.current.before(g);
+      if (cue) shoutOut(cue);
+    }, wait * 1000);
+    return () => clearTimeout(t);
+  }, [crowd, seen, anim, charging, g.id, g.seq, g.last?.id]);
+  useEffect(() => hushPublic, []);
   // A shot lands within a second: what he may say then is loaded while the player aims.
   useEffect(() => {
     if (comments && active && loaded && stage === "play") prepare(commentator().ready(g));

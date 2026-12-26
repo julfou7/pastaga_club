@@ -1,0 +1,63 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
+import { castOf, createPublic, underdog, voices } from "../lib/public.mjs";
+
+const jack = { id: 0, k: 3, x: 0, z: 8 },
+  boule = (id, player, cm) => ({ id, k: 1, player, x: 0.05 + cm / 100, z: 8 });
+// Une mène en cours : l'équipe 1 tient le point, l'équipe 0 va jouer.
+const game = (score, more) => ({
+  map: "masters", phase: "play", goal: 13, turn: 0, seq: 20, score, left: [2, 2], players: [{}, {}],
+  balls: [jack, boule(1, 1, 20)], ...more,
+});
+const kindOf = (cue) => cue?.id.replace(/-\d+$/, "");
+// Combien de fois sur mille le public parle.
+const often = (say) => Array.from({ length: 1000 }, () => say(createPublic())).filter(Boolean).length;
+
+test("Le public encourage surtout l'équipe menée, et plus quand la partie avance", () => {
+  assert.equal(underdog({ score: [3, 9] }), 0);
+  assert.equal(underdog({ score: [9, 3] }), 1);
+  assert.equal(underdog({ score: [8, 9] }), null);
+  const behind = often((p) => p.before(game([8, 11]))),
+    ahead = often((p) => p.before(game([11, 8]))),
+    early = often((p) => p.before(game([0, 0])));
+  assert.ok(behind > 2 * ahead, `${behind} contre ${ahead}`);
+  assert.ok(early < behind / 3);
+});
+test("Avant la boule qui peut finir la partie, on fait seulement chut", () => {
+  const last = game([11, 12], { left: [1, 0] });
+  for (let i = 0; i < 50; i++) assert.equal(kindOf(createPublic().before(last)), "chut");
+});
+test("Un raté n'est jamais fêté, et les meneurs n'ont pas de mot gentil", () => {
+  const missed = (score) => game(score, { last: { id: 9, k: 1, actor: 0, call: "trou" } });
+  for (let i = 0; i < 300; i++) {
+    assert.ok([undefined, "foule-oh", "dommage"].includes(kindOf(createPublic().after(missed([5, 9])))));
+    assert.ok([undefined, "foule-oh"].includes(kindOf(createPublic().after(missed([9, 5])))));
+  }
+});
+test("La foule crie d'une seule voix dans les tribunes, jamais sur un petit terrain", () => {
+  for (const map of ["candou", "vague", "finale"])
+    for (let i = 0; i < 300; i++) {
+      const p = createPublic(),
+        carreau = { id: 9, k: 1, actor: 0, call: "carreau" };
+      for (const cue of [p.before(game([10, 12], { map })), p.after(game([10, 12], { map, last: carreau }))])
+        assert.ok(!cue || !/^(foule|chant)/.test(cue.id), cue?.id);
+    }
+  assert.ok(castOf("masters").sings && !castOf("port").sings);
+});
+test("Tir de précision et défis : personne n'encourage, le score ne compte pas", () => {
+  assert.equal(often((p) => p.before(game([8, 11], { tir: {} }))), 0);
+  assert.equal(often((p) => p.before(game([8, 11], { phase: "jack" }))), 0);
+});
+test("Toutes les prises passent avant qu'une seule revienne, jamais deux fois de suite", () => {
+  const p = createPublic(),
+    last = game([11, 12], { left: [1, 0] }),
+    said = Array.from({ length: 30 }, () => p.before(last).id);
+  assert.equal(new Set(said.slice(0, voices.chut)).size, voices.chut);
+  said.forEach((id, i) => assert.notEqual(id, said[i - 1]));
+});
+test("Chaque prise annoncée a son fichier, et rien ne traîne", () => {
+  const files = readdirSync(new URL("../public/sons/public", import.meta.url)).sort(),
+    wanted = Object.entries(voices).flatMap(([kind, n]) => Array.from({ length: n }, (_, i) => `${kind}-${i + 1}.mp3`));
+  assert.deepEqual(files, wanted.sort());
+});
