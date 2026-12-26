@@ -22,7 +22,7 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 - **Le moment**, jour ou nuit, se choisit sous la liste des terrains, une fois un terrain choisi : avec « Au hasard », le choix est caché. Seul le Vieux-Port se joue la nuit : ailleurs, le bouton « Nuit » est visible mais grisé (Julian, 24 décembre 2026). **Le Pastaga Masters est en salle** (`indoor`) : le choix ne s'affiche pas, la lumière est toujours la même (Julian, 25 décembre 2026). En ligne, le moment choisi à la création du salon vaut pour tous. L'appareil ne retient ni le terrain ni le moment d'une partie à l'autre. Le moment ne change ni le sol ni les règles.
 - Le format et le score se choisissent en préparant la partie ou à la création du salon. Ils tiennent jusqu'à la fin, revanche comprise. L'appareil retient le dernier score choisi ; sans choix, c'est 7. Une partie commencée avant ce choix continue en 13.
 - **Le chrono** est un choix d'avant la partie : **20 s par boule**, en ligne comme hors ligne. Sans lui, un tour dure 60 s en ligne et n'a pas de limite hors ligne. Il est coupé au départ, l'appareil retient le dernier choix, et la revanche le garde. Détails dans [Temps pour jouer](#temps-pour-jouer).
-- **L'écran de préparation** tient sans défiler sur un téléphone courant : le terrain en une seule carte (la toucher ouvre la liste), le format, les équipes, puis « Lancer la partie ». Le score, le chrono, le niveau des ordis et les astuces sont repliés derrière une ligne qui les résume, par exemple « Premier à 7 · Avec astuces ». À la création d'un salon : le terrain, le format, le profil, et une ligne repliée pour le score et le chrono, par exemple « Premier à 7 · 60 s par boule ». Le rôle se choisit ensuite dans le salon, en touchant son nom ; au départ, c'est le dernier joué.
+- **L'écran de préparation** tient sans défiler sur un téléphone courant : le terrain en une seule carte (la toucher ouvre la liste), le format, les équipes, puis « Lancer la partie ». Le score, le chrono, le niveau des ordis et les astuces sont repliés derrière une ligne qui les résume, par exemple « Premier à 7 · Avec astuces ». À la création d'un salon : le terrain, le format, le profil, et une ligne repliée pour le score et le chrono, par exemple « Premier à 7 · 60 s par boule ». Le rôle se choisit sous les équipes, dans le salon comme sur l'écran de préparation ; au départ, c'est le dernier joué.
 - Une équipe qui perd sans marquer est **Fanny**, en 13 comme en 7. Elle a droit à [sa scène](#la-fanny). Le commentateur ne le dit qu'en 13, car ses enregistrements disent « treize à zéro ».
 
 Longueur moyenne d'une partie entre ordis Club au Vieux-Port, cochonnets compris (40 parties par case) :
@@ -40,9 +40,16 @@ Longueur moyenne d'une partie entre ordis Club au Vieux-Port, cochonnets compris
 - En doublette, chaque équipe a un **pointeur** et un **tireur**. En triplette, un **pointeur**, un **milieu** et un **tireur**. Jamais deux fois le même rôle dans une équipe.
 - **En tête-à-tête, personne n'a de rôle** : chacun pointe et tire, avec les boules et la jauge du profil **Milieu**, les mêmes pour les deux joueurs. Le jeu n'affiche pas de rôle.
 - **À 3 contre 2**, l'équipe de deux a un pointeur et un tireur : au lancement, un milieu y prend le rôle libre. **À 2 contre 1**, la personne seule n'a pas de rôle : comme en tête-à-tête, elle pointe et tire avec les boules et la jauge du **Milieu**. Le jeu l'appelle « Polyvalent ».
-- Les rôles se choisissent avant la partie et tiennent jusqu'à la fin, revanche comprise. Chaque rôle vient avec ses [boules](#boules).
+- **Avant la partie**, « Ton rôle » est affiché sous les équipes, sur l'écran de préparation et dans le salon : un bouton par rôle, avec le nom de celui qui l'a. Un seul geste suffit. Toucher son propre nom ouvre aussi ce choix, avec les boules et le rond. Chaque rôle vient avec ses [boules](#boules).
+- **Pendant la partie, on demande un autre rôle quand on veut** : dans le menu, dans l'ordre de jeu de son équipe, ou sur l'écran de fin de mène (Julian, 26 décembre 2026).
+  - **L'échange se fait à la mène suivante**, ou tout de suite entre deux mènes. Le règlement laisse les coéquipiers libres à tout moment ; le jeu attend la fin de la mène, sinon chacun prendrait la meilleure jauge avant chaque boule.
+  - **Avec un ordi ou un enfant, il est automatique.** Avec une personne, elle lit « Ana veut être tireur » et répond « D'accord » ou « Non ». Sans réponse, rien ne change et la demande reste. Si elle quitte la partie, l'ordi qui la remplace accepte.
+  - On peut reprendre sa demande tant que l'échange n'est pas fait, en touchant son rôle actuel. Un rôle déjà demandé par un coéquipier ne peut pas l'être une deuxième fois.
+  - Une demande ne touche ni au temps du tour ni au lancer en cours.
+  - Le nouveau rôle tient jusqu'au prochain échange, revanche comprise. Un joueur seul dans son équipe et un enfant ne changent pas de rôle.
+- Le menu ouvert reste ouvert pendant que les autres jouent. Il se ferme quand c'est à soi.
 - Avant la partie, prendre le rôle d'un coéquipier lui donne celui qui reste. Un joueur qui rejoint une équipe où son rôle est pris en reçoit un libre. Le salon retient le rôle demandé : si les équipes changent, le joueur le retrouve dès qu'il est libre.
-- L'ordi qui remplace un joueur parti garde son rôle.
+- L'ordi qui remplace un joueur parti garde son rôle, jusqu'à un échange.
 
 ## Tête-à-tête
 
@@ -1621,6 +1628,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 
 | Sujet | Code |
 | --- | --- |
+| Changement de rôle pendant la partie (`askRole`, `swapRoles`, `g.swaps`) | `lib/game.mjs`, affichage dans `app/Roles.jsx` |
 | Formats (`formats`), partage des boules (`shareOf`), tirage des équipes (`drawTeams`), partie sans ordis (`gather`), scores au choix (`goals`), rôles, tours, points, noms des niveaux d'ordis (`levels`) | `lib/game.mjs` |
 | Boules, trajectoires, chocs | `lib/physics.mjs` |
 | Place du rond : zone permise (`room`), mène suivante (`nextCircle`) | `lib/circle.mjs`, choix d'un ordi dans `automaticCircle` (`lib/game.mjs`), vue dans `traceView` (`lib/cameras.mjs`) |
@@ -1863,3 +1871,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Un lanceur en 3D dans le rond : on le voit lancer pendant le tour des autres, accroupi pour pointer, debout pour tirer, puis sur un carreau, à l'entrée du Pastaga Masters et à la victoire. Rien ne change quand on vise (#396). |
 | 2026-12-26 | Le mètre liste aussi les boules sorties, en pâle, avec « Morte » à la place de l'écart. Une raspaille lancée à fond, encore en l'air au-delà des lignes au bout de 8 s, est enfin nulle : elle restait en jeu et pouvait compter (#437). |
 | 2026-12-26 | Pendant un lancer, le « +n » à côté du score, le bandeau « a le point » et l'étoile du mode enfant restent ceux d'avant, et ne changent qu'à l'arrêt des boules (#436). |
+| 2026-12-26 | Le rôle se choisit en clair sous les équipes, au lieu d'être caché derrière le nom (#444). On peut en changer pendant la partie, pour la mène suivante, avec l'accord du coéquipier (#445). |

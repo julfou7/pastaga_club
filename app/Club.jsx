@@ -91,6 +91,7 @@ import { OpenGameCard, OpenGameList, useOpenGames } from "./OpenGames";
 import { Balance, BotTag, Presence } from "./Presence";
 import { FriendCard, PlayerCard } from "./PlayerCard";
 import { FaceOff } from "./Rivals";
+import { RolePick } from "./Roles";
 import { HomeMenu, KidMenu } from "./HomeMenu";
 import HowTo from "./HowTo";
 import { Boule, Collection, Gain, PlayerChip, useCollection } from "./Collection";
@@ -1261,7 +1262,8 @@ export default function Club() {
         perform(
           game,
           op,
-          ["start", "again"].includes(op.action) ? g.host : g.turn,
+          // The player of this device has the first seat.
+          op.action === "role" ? 0 : ["start", "again"].includes(op.action) ? g.host : g.turn,
         );
         if (game.tir?.level) {
           // Kept as soon as the goal is reached, even if the player leaves before the result.
@@ -1282,7 +1284,7 @@ export default function Club() {
           ...prev,
           game,
           version: prev.version + 1,
-          called: op.action === "call",
+          called: op.action === "role" ? prev.called : op.action === "call",
         });
         return true;
       } catch (e) {
@@ -1403,9 +1405,13 @@ export default function Club() {
   }
   async function applyEdit(e) {
     e.preventDefault();
+    if (await dress(edit.i, edit.kit)) setDialog(null);
+  }
+  // The player of this device, at the seat `i`, with the role `kit` and what the profile says.
+  async function dress(i, kit) {
     const p = {
-      name: user.name.trim() || edit.name.trim() || names[0],
-      kit: edit.kit,
+      name: user.name.trim() || g.players[i].name.trim() || names[0],
+      kit,
       bot: false,
       boules: collection.set,
       level: collection.level,
@@ -1413,16 +1419,16 @@ export default function Club() {
     };
     if (local) {
       const game = structuredClone(g);
-      game.players[edit.i] = p;
-      assignRoles(game, edit.i, true);
+      game.players[i] = p;
+      assignRoles(game, i, true);
       commit({ ...room, game });
-    } else if (!(await send({ ...p, action: "kit" }))) return;
+    } else if (!(await send({ ...p, action: "kit" }))) return false;
     if (g.size > 1) {
       const u = { ...user, kit: p.kit };
       setUser(u);
       save("user", u);
     }
-    setDialog(null);
+    return true;
   }
   async function invite() {
     const link = location.origin + location.pathname + "?salon=" + room.code;
@@ -1700,6 +1706,7 @@ export default function Club() {
                 add={(i) => localSeat(i, bot(i))}
                 drop={(i) => localSeat(i, null)}
               />
+              {hasRole(g, seat) && <RolePick g={g} seat={seat} busy={busy} pick={(kit) => dress(seat, kit)} />}
               {!local && (
                 <p className="note">
                   {slots
