@@ -16,6 +16,7 @@
 @import "./winner.css";
 @import "./kid.css";
 @import "./roles.css";
+@import "./mene.css";
 @import "./vote.css";
 :root {
   --ink: #071c43;
