@@ -141,6 +141,9 @@ test("Une boule trop loin du cochonnet ou sortie du terrain n’éloigne pas le 
   assert.ok(planBox(jack, [], { x: 9, z: 30 }, b).far <= b.far + 0.4);
   assert.ok(planBox(jack, [], { x: 9, z: 30 }, b).right <= b.right + 0.4);
   assert.equal(planBox(jack, [], null, b, true).right, planReach.zoom);
+  // For a teammate, the place where a pointed boule lands is there too, unless one asks for the boules.
+  assert.deepEqual(planBox(jack, [], null, b, false, true), { ...alone, near: jack.z * planReach.landing });
+  assert.deepEqual(planBox(jack, [], null, b, true, true), planBox(jack, [], null, b, true));
 });
 
 test("Le début de mène montre tout le rond de lancer", () => {
