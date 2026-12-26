@@ -45,39 +45,6 @@
   width: 56px;
   height: 56px;
 }
-.kidhold {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 48px;
-  padding: 7px 16px;
-  border-radius: 24px;
-  color: var(--w);
-  background: #061737b3;
-  font: 850 0.95rem/1.15 var(--font);
-  text-align: left;
-  touch-action: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
-.kidhold svg {
-  flex: none;
-  width: 19px;
-}
-.kidhold::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #ffffff40;
-  transform: scaleX(0);
-  transform-origin: left;
-}
-.kidhold.down::before {
-  transform: none;
-  transition: transform var(--held) linear;
-}
 .kidrivals,
 .kidplaces {
   display: grid;

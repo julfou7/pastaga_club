@@ -89,7 +89,7 @@ import { OpenGameCard, OpenGameList, useOpenGames } from "./OpenGames";
 import { Balance, BotTag, Presence } from "./Presence";
 import { FriendCard, PlayerCard } from "./PlayerCard";
 import { FaceOff } from "./Rivals";
-import { HomeMenu } from "./HomeMenu";
+import { HomeMenu, KidMenu } from "./HomeMenu";
 import HowTo from "./HowTo";
 import { Boule, Collection, Gain, PlayerChip, useCollection } from "./Collection";
 import { standingOf, startTir, total } from "../lib/tir.mjs";
@@ -99,7 +99,7 @@ import { attemptOf, isDone, numberOf, scoreOf, startDefi } from "../lib/defi.mjs
 import { DefiRules, DefiSetup } from "./Defi";
 import { kidMapOf } from "../lib/kid.mjs";
 import { followView } from "../lib/view.mjs";
-import { KidExit, KidHome, KidWait } from "./Kid";
+import { KidExit, KidSwitch, KidHome, KidWait } from "./Kid";
 const names = ["Marcel", "Fanette", "Jeannot", "Magali", "Loulou", "Mireille"];
 const titles = ["Pointeur", "Milieu", "Tireur"];
 const prefs = (key, fallback) => {
@@ -703,8 +703,8 @@ export default function Club() {
   }
   // Room where a friend expects this player, who is already in another game.
   const [called, setCalled] = useState(null);
-  const pop = (s) => {
-    if (sealed.current) return;
+  const pop = (s) => sealed.current || tell(s);
+  const tell = (s) => {
     noticeSet(s);
     clearTimeout(noticeTimer.current);
     noticeTimer.current = setTimeout(() => noticeSet(""), 3600);
@@ -1105,6 +1105,18 @@ export default function Club() {
     save("enfant", false);
     setChildish(false);
   }
+  // Solo or Multi. When the other device already waits, straight to its drawing.
+  function openChild(mode) {
+    setMissed(false);
+    setRival(mode === "solo" ? "bot" : nearGames.length ? "far" : "adult");
+    setMenu(mode);
+  }
+  // Back to where the drawing of the other device is asked for.
+  function leaveFar() {
+    exitRoom();
+    setRival("far");
+    setMenu("multi");
+  }
   function playChild() {
     if (rival === "far") return enterFar({ action: "create", kid: kidSeat, map: kidMap });
     commit({ local: true, game: startKid(kidMap, rival === "adult"), me: -1, version: 1 });
@@ -1417,10 +1429,12 @@ export default function Club() {
         </>
       )}
       {!live && childish && room && (
-        <KidWait g={g} sign={room.sign} other={nearGames.length > 0} leave={exitRoom} sound={sound} toggle={toggle} />
+        <KidWait g={g} sign={room.sign} other={nearGames.length > 0} leave={leaveFar} sound={sound} toggle={toggle} />
       )}
-      {!live && childish && !room && (
+      {!live && childish && !room && menu && (
         <KidHome
+          mode={menu}
+          back={() => setMenu(null)}
           rival={rival}
           setRival={(who) => {
             setMissed(false);
@@ -1435,12 +1449,11 @@ export default function Club() {
           map={kidMap}
           setMap={setKidMap}
           play={playChild}
-          leave={leaveChild}
           sound={sound}
           toggle={toggle}
         />
       )}
-      {!live && !childish && (
+      {!live && childish !== null && !(childish && (room || menu)) && (
         <header className="header">
           {room ? (
             <div className="location">
@@ -1450,7 +1463,14 @@ export default function Club() {
               </span>
             </div>
           ) : (
-            <PlayerChip collection={collection} name={user.name} open={() => visit("profile")} />
+            <div className="who">
+              {!childish && <PlayerChip collection={collection} name={user.name} open={() => visit("profile")} />}
+              <KidSwitch
+                on={childish}
+                change={(on) => (on ? enterChild() : leaveChild())}
+                hint={() => tell("Parents : maintenez l’interrupteur 2 secondes.")}
+              />
+            </div>
           )}
           <div className="toolset">
             {room && (
@@ -1463,14 +1483,17 @@ export default function Club() {
                 <span>Amis</span>
               </button>
             )}
-            <button
-              className="round rulebtn helpbtn"
-              aria-label="Comment jouer"
-              onClick={() => open("rules")}
-            >
-              <BookOpen />
-              <span>Comment jouer</span>
-            </button>
+            {!childish && (
+              <button
+                className={"round " + (room ? "rulebtn" : "")}
+                aria-label="Comment jouer"
+                title="Comment jouer"
+                onClick={() => open("rules")}
+              >
+                {room ? <BookOpen /> : <CircleHelp />}
+                {room && <span>Comment jouer</span>}
+              </button>
+            )}
             <button
               className="round"
               aria-label={sound ? "Couper le son" : "Activer le son"}
@@ -1487,7 +1510,7 @@ export default function Club() {
                 {full ? <Minimize /> : <Maximize />}
               </button>
             )}
-            {app.os && !app.suggest && (
+            {!childish && app.os && !app.suggest && (
               <button
                 className="round"
                 aria-label="Installer le jeu"
@@ -1499,7 +1522,7 @@ export default function Club() {
           </div>
         </header>
       )}
-      {!room && !childish && (
+      {!room && !(childish && menu) && (
         <main className="landing">
           <h1 className="logo">
             <img
@@ -1512,6 +1535,7 @@ export default function Club() {
             <i className="star s1" />
             <i className="star s2" />
           </h1>
+          {childish ? <KidMenu go={openChild} call={nearGames.length > 0} /> : (
           <HomeMenu
             at={menu}
             go={setMenu}
@@ -1526,9 +1550,8 @@ export default function Club() {
               open("join");
             }}
             friends={() => open("friends")}
-            child={enterChild}
-            rules={() => open("rules")}
           />
+          )}
         </main>
       )}
       {!room && !dialog && !resume && !childish && friends.invite && (

@@ -2,13 +2,14 @@
 // Screens of the child mode, for someone who cannot read: pictures and colors, and one button that moves, the
 // right one. Rules: lib/kid.mjs. Styles: kid.css.
 import { useEffect, useRef, useState } from "react";
-import { Check, House, Lock, Repeat2, Trophy, Volume2, VolumeX, Wifi, WifiOff } from "lucide-react";
+import { ArrowLeft, Check, House, Lock, Repeat2, Trophy, Volume2, VolumeX, Wifi, WifiOff } from "lucide-react";
 import { boulesOf, goalOf, jack, points, remaining, sideName } from "../lib/game.mjs";
 import { kidMaps } from "../lib/kid.mjs";
 import { maps } from "../lib/maps.mjs";
 import { signs } from "../lib/home.mjs";
 import { answerOf, isRefused } from "../lib/rematch.mjs";
 import { fetchScenery } from "../lib/fetch-scenery.js";
+import { useBack } from "./useBack";
 
 const Drawing = ({ children, box = "0 0 100 100", className }) => (
   <svg viewBox={box} className={className} aria-hidden="true" stroke="#071c43" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round">
@@ -73,7 +74,13 @@ const faces = {
     </Head>
   ),
 };
-export const KidFace = () => faces.kid;
+export const KidFaces = ({ who }) => (
+  <span className="kidfaces">
+    {who.map((id) => (
+      <span key={id}>{faces[id]}</span>
+    ))}
+  </span>
+);
 // Who left after the game keeps their face on its result (`gone`).
 const faceOf = (p) => faces[p.gone] ?? (p.kid ? faces.kid : p.bot ? faces.bot : faces.adult);
 const Jack = ({ x, y, r = 8 }) => (
@@ -203,8 +210,7 @@ const Device = ({ x, wide, children }) => (
   </svg>
 );
 const rivals = [
-  ["bot", "Tout seul", <>{faces.kid}{faces.bot}</>],
-  ["adult", "Avec un parent", <>{faces.kid}{faces.adult}</>],
+  ["adult", "Un écran", <>{faces.kid}{faces.adult}</>],
   ["far", "Deux écrans", (
     <Drawing key="far" box="0 0 210 100" className="kidfar">
       <Device x="0">{faces.kid}</Device>
@@ -214,24 +220,44 @@ const rivals = [
 ];
 // A parent holds it, a child who taps everywhere does not. `held`: ms.
 const held = 2000;
-function HoldButton({ done }) {
-  const [down, setDown] = useState(false);
+// On the home screen. A touch turns the child mode on, only a long press turns it off. `hint`: a touch was too short.
+export function KidSwitch({ on, change, hint }) {
+  const [down, setDown] = useState(false),
+    off = useRef(false);
   useEffect(() => {
     if (!down) return;
-    const t = setTimeout(done, held);
+    const t = setTimeout(() => {
+      off.current = true;
+      setDown(false);
+      change(false);
+    }, held);
     return () => clearTimeout(t);
   }, [down]);
-  const key = (on) => (e) => {
-    if (e.key !== "Enter" && e.key !== " ") return;
+  // The end of the long press also counts as a click, which must not turn the mode on again.
+  const click = () => {
+    if (off.current) off.current = false;
+    else if (on) hint();
+    else change(true);
+  };
+  const press = () => {
+    off.current = false;
+    if (on) setDown(true);
+  };
+  const key = (pressed) => (e) => {
+    if (!on || (e.key !== "Enter" && e.key !== " ")) return;
     e.preventDefault();
-    if (!e.repeat) setDown(on);
+    if (!e.repeat) setDown(pressed);
   };
   return (
     <button
       type="button"
-      className={"kidhold" + (down ? " down" : "")}
+      role="switch"
+      aria-checked={on}
+      aria-label={on ? "Mode enfant. Parents : maintenez 2 secondes pour l’éteindre" : "Mode enfant"}
+      className={"kidswitch" + (down ? " down" : "")}
       style={{ "--held": held + "ms" }}
-      onPointerDown={() => setDown(true)}
+      onClick={click}
+      onPointerDown={press}
       onPointerUp={() => setDown(false)}
       onPointerLeave={() => setDown(false)}
       onPointerCancel={() => setDown(false)}
@@ -240,8 +266,11 @@ function HoldButton({ done }) {
       onKeyDown={key(true)}
       onKeyUp={key(false)}
     >
-      <Lock />
-      <span>Parents : appuyez 2 secondes pour sortir</span>
+      <b>Enfant</b>
+      <i>
+        {faces.kid}
+        {on && <Lock />}
+      </i>
     </button>
   );
 }
@@ -253,7 +282,9 @@ const Sound = ({ on, toggle }) => (
 // Everything to choose before a game, on one screen, by pictures. A choice is already made.
 // `rival`: "bot", "adult" or "far", on another device, where `seat` holds this one. `near`: a game that waits for
 // this device on the same network. `missed`: the last try to play with the other device failed.
-export function KidHome({ rival, setRival, seat, setSeat, near, join, missed, busy, map, setMap, play, leave, sound, toggle }) {
+// `mode`: "solo" or "multi", chosen on the home screen.
+export function KidHome({ mode, back, rival, setRival, seat, setSeat, near, join, missed, busy, map, setMap, play, sound, toggle }) {
+  useBack(back);
   useEffect(() => {
     fetchScenery(map);
   }, [map]);
@@ -261,13 +292,16 @@ export function KidHome({ rival, setRival, seat, setSeat, near, join, missed, bu
   return (
     <main className="kidhome">
       <div className="kidtop">
-        <HoldButton done={leave} />
+        <button type="button" className="round kidround" aria-label="Retour" onClick={back}>
+          <ArrowLeft />
+        </button>
         <Sound on={sound} toggle={toggle} />
       </div>
       <img className="kidlogo" src="/logo.webp" alt="Pastaga Club" />
       <div className="kidcard">
-        <h1>Mode enfant</h1>
-        <div className="kidrivals" role="group" aria-label="Contre qui ?">
+        <h1>{mode === "solo" ? "Solo" : "Multi"}</h1>
+        {mode === "solo" ? <KidFaces who={["kid", "bot"]} /> : (
+        <div className="kidrivals" role="group" aria-label="Sur combien d’écrans ?">
           {rivals.map(([id, name, picture]) => (
             <button key={id} type="button" className={"kidpick" + (id === "far" && near && rival !== id ? " call" : "")} aria-pressed={rival === id} onClick={() => setRival(id)}>
               <span>{picture}</span>
@@ -276,6 +310,7 @@ export function KidHome({ rival, setRival, seat, setSeat, near, join, missed, bu
             </button>
           ))}
         </div>
+        )}
         {joining ? (
           <KidSigns who={near.kid} missed={missed} busy={busy} pick={join} />
         ) : (
@@ -362,7 +397,7 @@ export function KidWait({ g, sign, other, leave, sound, toggle }) {
           </button>
         ) : (
           <p className="kidhelp">
-            <b>Parents :</b> sur l’autre appareil, ouvrez « Mode enfant », puis « Deux écrans ». Le dessin n’y est pas ? Mettez
+            <b>Parents :</b> sur l’autre appareil, allumez « Enfant », puis « Multi » et « Deux écrans ». Le dessin n’y est pas ? Mettez
             les deux appareils sur le même wifi, sans données mobiles ni VPN.
           </p>
         )}
