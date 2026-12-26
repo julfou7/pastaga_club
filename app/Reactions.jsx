@@ -90,9 +90,15 @@ export function Bursts({ players, shown }) {
 }
 // The latest lines, the reactions and the field to write. On a computer, always in sight on the
 // left. `sent` is called once something has left, `more` is a button before the field.
+//
+// With a mouse and a keyboard, the field stays ready for the next message. A touch screen puts its
+// keyboard away instead, to show the game again.
+const typist = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
+const queueMax = 3; // Messages written faster than they may leave, which go one after the other.
 export function Talk({ players, chat, busy, react, say, sent, locked, more, hint = "Écris ici…" }) {
   const { log, resting, waiting } = chat,
     [text, setText] = useState(""),
+    [queue, setQueue] = useState([]),
     lines = useRef(),
     form = useRef(),
     last = log.at(-1)?.key;
@@ -105,14 +111,37 @@ export function Talk({ players, chat, busy, react, say, sent, locked, more, hint
     seen.observe(lines.current);
     return () => seen.disconnect();
   }, [!last]);
+  const eager = () => !sent && typist();
   function send(line = text) {
-    if (cleanLine(line) && (waiting || !say(line))) return;
-    // The keyboard goes back to the game, also when there is nothing to send. It leaves first: a phone
-    // may still write the word it was suggesting.
-    form.current.elements.line.blur();
-    setText("");
+    const field = form.current.elements.line,
+      said = cleanLine(line),
+      stays = eager();
+    if (said && stays && (waiting || queue.length)) {
+      if (queue.length >= queueMax) return;
+      setQueue((all) => [...all, said]);
+    } else if (said && (waiting || !say(line))) return;
+    // Nothing to send, or a touch screen: the keyboard goes back to the game. It leaves first: a phone may
+    // still write the word it was suggesting.
+    if (said && stays) field.focus();
+    else field.blur();
+    // Longer than a message only when several came back after a cut: the rest waits in the field.
+    setText(line.length > lineMax ? line.slice(said.length).trimStart() : "");
     sent?.();
   }
+  // A throw that starts takes the keyboard back: the space bar must stop the gauge, not write.
+  useEffect(() => {
+    if (busy && !sent) form.current.elements.line.blur();
+  }, [busy]);
+  useEffect(() => {
+    if (waiting || !queue.length) return;
+    const next = setTimeout(() => {
+      if (say(queue[0])) return setQueue((all) => all.slice(1));
+      // The connection is lost: what was waiting comes back in the field.
+      setText((now) => [...queue, now].join(" ").trim());
+      setQueue([]);
+    });
+    return () => clearTimeout(next);
+  }, [waiting, queue]);
   return (
     <section className="talk" aria-label="Chat">
       {log.length ? (
@@ -172,6 +201,13 @@ export function Talk({ players, chat, busy, react, say, sent, locked, more, hint
           autoComplete="off"
           enterKeyHint="send"
           onKeyDown={(e) => {
+            // The field stays ready after a message: a space bar meant for the throw gives the keyboard back
+            // to the game, and only the next one throws.
+            if (e.code === "Space" && !text && eager()) {
+              e.preventDefault();
+              e.currentTarget.blur();
+              return;
+            }
             if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
             e.preventDefault();
             send();
@@ -184,7 +220,7 @@ export function Talk({ players, chat, busy, react, say, sent, locked, more, hint
             if (line !== e.target.value && !/Paste|Drop/.test(inputType)) send(line);
           }}
         />
-        <button type="submit" aria-label="Envoyer" disabled={waiting || !cleanLine(text)}>
+        <button type="submit" aria-label="Envoyer" disabled={(waiting && !eager()) || !cleanLine(text)}>
           <SendHorizontal size={19} />
         </button>
       </form>
