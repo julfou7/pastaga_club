@@ -1,0 +1,99 @@
+/* New boules or a new ring, the first time they are played with: app/News.jsx, and on the poster of app/Intro.jsx. */
+.tip.news {
+  align-items: center;
+  gap: 11px;
+  padding: 9px 14px 10px 10px;
+  background: var(--sun);
+  animation: news 0.5s cubic-bezier(0.2, 1.3, 0.5, 1);
+}
+.news .prize {
+  flex-shrink: 0;
+}
+.news .prize .boule,
+.news .prize svg {
+  display: block;
+  width: 58px;
+  height: auto;
+  margin: 0;
+  fill: none;
+  stroke-width: 6;
+}
+.news .prize svg .edge {
+  stroke: var(--ink);
+  stroke-width: 9;
+}
+.news p {
+  font-weight: 800;
+}
+@keyframes news {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+.fighters .fresh {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 5px;
+  padding: 3px 9px;
+  color: var(--ink);
+  background: var(--sun);
+  border: 2px solid var(--ink);
+  border-radius: 11px;
+}
+.fighters .fresh i {
+  font-style: normal;
+}
+.fighters .fresh svg {
+  width: 20px;
+  fill: none;
+  stroke-width: 9;
+}
+.fighters .fresh .edge {
+  stroke: var(--ink);
+  stroke-width: 13;
+}
+/* A light behind the new boule, that turns once. */
+.glove.shiny {
+  position: relative;
+  isolation: isolate;
+}
+.glove.shiny::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -24%;
+  background: repeating-conic-gradient(#ffd84a 0 12deg, #ffd84a00 12deg 30deg);
+  border-radius: 50%;
+  mask: radial-gradient(#000 50%, #0000 70%);
+  animation: shiny 4s ease-out;
+}
+@keyframes shiny {
+  from {
+    rotate: -90deg;
+  }
+}
+@media (max-width: 700px) {
+  .board .tip.news {
+    width: fit-content;
+    padding: 6px 13px 7px 8px;
+  }
+  .news .prize .boule,
+  .news .prize svg {
+    width: 44px;
+  }
+}
+@media (max-height: 550px) {
+  .news .prize .boule,
+  .news .prize svg {
+    width: 38px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tip.news,
+  .glove.shiny::before {
+    animation: none;
+  }
+}
