@@ -231,7 +231,12 @@ function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy
             <Pips g={g} t={t} />
             <div className="mark">
               <strong>{score[t]}</strong>
-              <Held g={g} t={t} p={p} busy={busy} measure={measure} />
+              {/* One side at most has the point: the other always tells how many points win the game. */}
+              {p?.team === t ? (
+                <Held g={g} t={t} p={p} busy={busy} measure={measure} />
+              ) : (
+                <small className="outof" aria-label={"sur " + goalOf(g.goal)}>/{goalOf(g.goal)}</small>
+              )}
             </div>
           </div>
         );

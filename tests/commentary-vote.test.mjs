@@ -56,7 +56,7 @@ test("Après un tir forcé, Dédé revient dessus selon le résultat, et ne met 
       g = {
         ...table(6, {}), balls: hit ? [jack, boule(2, 1, 3), boule(6, 2, 1)] : [...before, boule(6, 2, 2, 11)],
         forced: { seq: 5, by: 2 },
-        last: { id: 6, k: 1, actor: 2, aim: { style: 2, x: 0.1, z: 8 }, before, hit: hit ? "hit" : null, call: hit ? null : "trou" },
+        last: { id: 6, k: 1, actor: 2, origin: { x: 0, z: 0 }, aim: { style: 2, x: 0.1, z: 8, line: 0, error: 0.2 }, before, hit: hit ? "hit" : null, call: hit ? null : "trou" },
       },
       play = { touch: hit ? 0.9 : null, drop: 0, near: 1, stop: 2, over: 2, settled: 1, passed: 0.9 },
       cues = createCommentator().live(g, play);
