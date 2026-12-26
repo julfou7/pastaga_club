@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { placeTag, tag } from "../lib/tag.mjs";
+import { placeOnLine, placeTag, tag } from "../lib/tag.mjs";
 
 const area = { left: 6, right: 406, top: 130, bottom: 650 },
   boule = { x: 200, y: 400, r: 8 };
@@ -39,4 +39,15 @@ test("l'étiquette garde sa place tant qu'elle ne gêne pas", () => {
   assert.equal(p.spot, 2);
   const moved = placeTag(boule, [{ x: p.x, y: p.y, r: 6 }], area, 2);
   assert.notEqual(moved.spot, 2);
+});
+
+test("La distance d’une ligne s’écrit sur la ligne, le plus à droite possible, jamais sous un panneau", () => {
+  const line = Array.from({ length: 81 }, (_, i) => ({ x: -100 + i * 8, y: 200 + Math.abs(i - 40) })),
+    screen = { w: 412, h: 915 },
+    alone = placeOnLine(line, 50, 26, screen, []);
+  assert.ok(line.includes(alone) && alone.x <= 412 - 31 && alone.x > 412 - 40);
+  const tools = { left: 350, right: 402, top: 16, bottom: 210 },
+    beside = placeOnLine(line, 50, 26, screen, [tools]);
+  assert.ok(line.includes(beside) && beside.x + 25 < 350 && beside.x > 300);
+  assert.equal(placeOnLine(line, 50, 26, screen, [{ left: 0, right: 412, top: 100, bottom: 400 }]), null);
 });
