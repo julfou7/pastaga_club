@@ -1,0 +1,179 @@
+/* « Les 100 défis ». It shares the panels and the score of tir.css and defi.css. */
+.tiers {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tiers li {
+  display: grid;
+  gap: 8px;
+}
+.tiers li > p {
+  margin: 0;
+  font-weight: 700;
+}
+.tier {
+  display: grid;
+  grid-template-columns: 5.2em 1fr auto 20px;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  color: var(--ink);
+  background: white;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  text-align: left;
+  font: 800 0.95rem/1.15 var(--font);
+}
+.tier small {
+  font-size: 0.85rem;
+}
+.tier span {
+  font: 400 1.05rem/1 var(--display);
+}
+.tier svg {
+  width: 20px;
+  height: 20px;
+}
+.tier[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.tier:disabled {
+  background: #0000000d;
+  border-color: #071c4355;
+  opacity: 1;
+}
+.tier:disabled span {
+  grid-column: 3 / -1;
+  font: 800 0.85rem/1 var(--font);
+}
+.cent .rungs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px 4px;
+  padding-bottom: 6px;
+}
+.cent .rungs > span {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+}
+.centstars {
+  display: flex;
+  justify-content: center;
+}
+.centstars svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: #071c4377;
+}
+.centstars .won svg {
+  color: var(--ink);
+  fill: var(--sun);
+  opacity: 1;
+}
+.centstars > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.centstars.words {
+  gap: 18px;
+  font-weight: 800;
+}
+.centstars.words svg {
+  width: 30px;
+  height: 30px;
+}
+.centplan {
+  width: 62px;
+  background: #e2b67c;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+}
+.centplan .ring {
+  fill: none;
+  stroke: #fff8;
+  stroke-width: 2;
+}
+.centplan .team0 {
+  fill: #0074d4;
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+.centplan .team1 {
+  fill: #e35322;
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+.centplan .jack {
+  fill: white;
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.centscore strong {
+  white-space: nowrap;
+}
+.centhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.centscore .pips {
+  margin-top: 0;
+}
+.centchoices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.centchoices li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px 5px 8px;
+  background: #0000000d;
+  border-radius: 99px;
+  font-weight: 800;
+}
+.centchoices .good {
+  background: #cfe8b4;
+}
+.centchoices svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 3.5;
+}
+.panel.small .centhint {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 13px;
+  text-align: left;
+  background: white;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+}
+.centhint svg {
+  flex: none;
+  width: 21px;
+  height: 21px;
+}
+.panel.small.centend .note {
+  margin: 0;
+}
+/* The button stays in sight on a short screen. */
+.centend > .btn.gold {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
