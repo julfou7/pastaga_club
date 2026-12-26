@@ -65,4 +65,4 @@ node scene/serveur.mjs 'cout.html' images 1440 3120           # ce qu'il coûte 
 
 Poids : 1,84 Mo pour une équipe (polo 536 Ko, bermuda 283 Ko, corps 222 Ko, gestes 148 Ko).
 
-Coût mesuré sur un PC (RTX 4070 portable, 1440 × 3120), avant les dernières retouches des habits et de la tête : 2,22 ms par image sans lui, 2,82 ms avec lui. Pas encore mesuré sur un téléphone.
+Coût mesuré le 26/12/2026 sur un PC (RTX 4070 portable, 1440 × 3120) avec le modèle final : la carte graphique met 2,2 ms par image sans lui, 2,6 ms avec lui. Pas encore mesuré sur un téléphone.
