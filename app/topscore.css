@@ -230,7 +230,7 @@
 .board.compact:has(.resultveil) .bursts {
   top: max(12px, env(safe-area-inset-top));
 }
-/* The tools of a turn, just over the commands: Mètre and Loupe. On the left when the magnifier is on the right. */
+/* The tools of a turn, just over the commands: Stats, Mètre and Loupe. On the left when the magnifier is on the right. */
 .board.compact .console {
   position: relative;
 }

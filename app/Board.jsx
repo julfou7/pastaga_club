@@ -481,11 +481,13 @@ const zoneOf = ([lo, hi], best) => ({
   width: 50 * (hi - lo) + "%",
   "--spot": (100 * (best - lo)) / (hi - lo || 1) + "%",
 });
+// What each gauge sets. The second one is the length, except at the raspaille: there it is how hard the boule hits.
+const dose = (style) => (style === 3 ? "Force" : "Longueur");
 // Both gauges of the last throw, with the needles where the player stopped them.
-function Stroke({ line, error, zones, ideal }) {
+function Stroke({ line, error, zones, ideal, style }) {
   const gauges = [
-    ["Ligne", line, zones.line, 0, ["À gauche", "À droite"]],
-    ["Force", error, zones.force, ideal, ["Trop faible", "Trop fort"]],
+    ["Direction", line, zones.line, 0, ["À gauche", "À droite"]],
+    [dose(style), error, zones.force, ideal, style === 3 ? ["Trop faible", "Trop fort"] : ["Trop court", "Trop long"]],
   ];
   return (
     <div className="controls">
@@ -1210,7 +1212,7 @@ export default function Board({
       spot = thrown ? court.current.letGo(time) : aiming,
       error = pos * 2 - 1;
     // The jack has no gauge. A throw takes the next number of the game.
-    if (charge.current && !thrown) setStroke({ id: g.seq + 1, line, error, zones, ideal, green });
+    if (charge.current && !thrown) setStroke({ id: g.seq + 1, line, error, zones, ideal, green, style: aiming.style });
     releaseGate();
     setHint(false);
     send({
@@ -1648,9 +1650,10 @@ export default function Board({
         <span aria-hidden>Mètre</span>
       </button>
     ),
-    // On a phone, the two tools of a turn sit under the thumb, on the side that the magnifier leaves free.
+    // On a phone, the tools of a turn sit under the thumb, on the side that the magnifier leaves free.
     thumbs = compact && active && !charging && (
       <div className="thumbs" role="group" aria-label="Outils">
+        {!tir && !laid && !kid && statsTool}
         {!!rank.length && measureTool}
         {zoomTool}
       </div>
@@ -2012,15 +2015,15 @@ export default function Board({
                   >
                     <StyleIcon i={i} />
                     {s}
+                    {aiming.style === i && <small>{ease[unease(kit, i)]}</small>}
                   </button>
                 ))}
               </div>}
               <div className="power">
                 <div className="meterlabel">
                   <span>
-                    {fixed && !gauging ? "Point verrouillé" : lining ? "1/2 · Ligne" : "2/2 · Force"}
+                    {fixed && !gauging ? "Point verrouillé" : lining ? "Étape 1 - Direction" : `Étape 2 - ${dose(aiming.style)}`}
                   </span>
-                  <b>{ease[unease(kit, aiming.style)]}</b>
                 </div>
                 {/* While the player aims, the gauge waits without its green: that would tell if the throw is easy. */}
                 <div className={"gauge" + (gauging ? "" : " waiting")}>
@@ -2191,11 +2194,6 @@ export default function Board({
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre
             </button>
-            {compact && (
-              <button className="link" disabled={!active} onClick={() => setPanel("stats")}>
-                <ChartNoAxesColumn /> Stats en direct
-              </button>
-            )}
             {changes && <RolePick g={g} seat={roleSeat} busy={busy} pick={pickRole} />}
             {update && <UpdateButton playing />}
             <button
