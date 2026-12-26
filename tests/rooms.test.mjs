@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { era } from "../lib/stats.mjs";
-import { serve } from "../lib/service.mjs";
+import { isAsked } from "../lib/game.mjs";
+import { serve, view } from "../lib/service.mjs";
 import { database } from "./helpers.mjs";
 
 const ana = "a".repeat(32), ben = "b".repeat(32), eve = "e".repeat(32);
@@ -123,7 +124,7 @@ test("En ligne, chacun a son rôle et l’ordi remplaçant le garde", async (t) 
   assert.deepEqual(kits(s), [2, 0, 0, 2]);
 });
 
-test("En ligne, un coéquipier annonce le tir et prend la main une fois", async (t) => {
+test("En ligne, deux coéquipiers d’accord pour tirer passent la main au tireur", async (t) => {
   const { call, poll, start, wait, code } = await table(t);
   let s = await poll(ben);
   await call(ben, { action: "seat", index: 2, code, version: s.version });
@@ -131,10 +132,9 @@ test("En ligne, un coéquipier annonce le tir et prend la main une fois", async 
   // Ana is the pointeur and Ben the tireur. Reach a ball where the other team has the point.
   for (let i = 0; i < 400; i++) {
     s = await poll(ana);
-    const foes = s.game.balls.some((b) => b.k !== 3 && b.player % 2 === 1);
     if (s.game.phase === "end")
       await call(ana, { action: "next", code, version: s.version });
-    else if (!s.readyIn && s.game.turn === 0 && foes) break;
+    else if (!s.readyIn && s.game.turn === 0 && isAsked(s.game)) break;
     else if (!s.readyIn && [0, 2].includes(s.game.turn))
       await call(s.game.turn ? ben : ana, {
         action: "throw", code, version: s.version,
@@ -145,7 +145,16 @@ test("En ligne, un coéquipier annonce le tir et prend la main une fois", async 
   assert.equal(s.game.turn, 0);
   await wait(50, ana, ben);
   s = await poll(ben);
-  s = await call(ben, { action: "call", shoot: true, code, version: s.version });
+  // Both answer without knowing what the other said. Neither the time nor the throw being prepared is touched.
+  const { seq } = s.game,
+    before = s,
+    say = (who, shoot, at = seq) => call(who, { action: "call", shoot, seq: at, code, version: before.version });
+  assert.equal((await say(ben, true, seq - 1)).status, 409, "trop tard : une autre boule");
+  assert.equal((await say(ben, true)).status, 200);
+  s = await poll(ana);
+  assert.deepEqual([s.game.turn, s.game.votes.by[2]], [0, true]);
+  assert.ok(s.timeLeft <= before.timeLeft);
+  s = await say(ana, true);
   assert.equal(s.status, 200);
   assert.equal(s.game.turn, 2);
   assert.ok(s.timeLeft >= 29000);
@@ -249,4 +258,11 @@ test("En ligne, chacun voit les stats des autres, relues par le serveur", async 
   s = await poll(ben);
   const standIn = s.game.players.find((p) => p.standIn);
   assert.equal(standIn.bot && standIn.stats === undefined, true);
+});
+
+test("L’autre équipe ne reçoit pas les réponses des coéquipiers", () => {
+  const room = { game: { turn: 0, votes: { seq: 1, by: { 2: true } } }, tokens: ["a", "b"], seen: [null, null], ready: 0, deadline: 0 },
+    seenBy = (token) => view(room, { version: 1, code: "ABCDEF", token, now: 0, known: null }).game;
+  assert.ok(seenBy("a").votes);
+  assert.ok(!("votes" in seenBy("b")));
 });

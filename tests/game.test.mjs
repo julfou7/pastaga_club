@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   lobby, start, begin, bot, remaining, jack, throwBall,
   automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam,
-  levels, levelOf, levelName, startAim, scoreShown, standingShown, ranking, nullBoules
+  levels, levelOf, levelName, startAim, scoreShown, standingShown, ranking, nullBoules, isAsked, isVoted, isVoting, votesOf
 } from "../lib/game.mjs";
 import { missOf } from "../lib/plan.mjs";
 import { bounds, dist, gap, radius, simulate, sweetSpot, shotWindow, sideOf, pointWindow, landing, sweepOf, tuning, isShot, forceOf, swayOf } from "../lib/physics.mjs";
@@ -617,20 +617,89 @@ function choice(...humans) {
 }
 const point = { x: 0, z: 8, style: 0, error: 0 };
 
-test("On tire : le tireur prend la main, et la rend si on pointe", () => {
+const call = (g, i, shoot, away) => perform(g, { action: "call", shoot }, i, away);
+
+test("On tire si les coéquipiers sont d’accord, et le tireur rend la main si on pointe", () => {
   const g = choice(0, 2);
   assert.equal(g.turn, 0);
   assert.throws(() => perform(g, { action: "throw", aim: { ...point, style: 2 } }, 0), /tirer/);
-  assert.throws(() => perform(g, { action: "call", shoot: true }, 4), /décider/);
-  assert.throws(() => perform(g, { action: "call", shoot: true }, 1), /décider/);
-  perform(g, { action: "call", shoot: true }, 0);
+  assert.throws(() => call(g, 4, true), /décider/);
+  assert.throws(() => call(g, 1, true), /décider/);
+  call(g, 0, true);
+  assert.equal(g.turn, 0, "il faut l’autre voix");
+  call(g, 2, true);
   assert.equal(g.turn, 2);
   assert.throws(() => perform(g, { action: "throw", aim: point }, 2), /pointer/);
-  perform(g, { action: "call", shoot: false }, 2);
+  call(g, 2, false);
   assert.equal(g.turn, 0);
-  perform(g, { action: "call", shoot: true }, 2);
+  call(g, 2, true);
   perform(g, { action: "throw", aim: { ...point, style: 2 } }, 2);
   assert.equal(g.left[2], 1);
+  assert.deepEqual(votesOf(g), {}, "chaque boule a son vote");
+});
+
+test("Pas d’accord, ou pas de réponse : on pointe, sans attendre", () => {
+  for (const votes of [[], [[2, true]], [[0, true]], [[0, false], [2, true]], [[0, true], [2, false]]]) {
+    const g = choice(0, 2);
+    for (const [i, shoot] of votes) call(g, i, shoot);
+    assert.deepEqual([g.turn, g.call], [0, false]);
+    perform(g, { action: "throw", aim: point }, 0);
+    assert.equal(g.left[0], 1);
+  }
+});
+
+test("Après le vote, le tireur peut reprendre la main, et le pointeur aussi", () => {
+  const g = choice(0, 2);
+  call(g, 2, true);
+  call(g, 2, true);
+  assert.equal(g.turn, 0, "insister ne remplace pas la réponse de l’autre");
+  call(g, 0, false);
+  assert.deepEqual([g.turn, isVoted(g)], [0, true]);
+  call(g, 2, true);
+  assert.deepEqual([g.turn, g.call, isVoted(g)], [2, true, false]);
+  call(g, 0, false);
+  assert.deepEqual([g.turn, g.call, isVoting(g)], [0, false, false]);
+  // The first answer is always a vote: this one makes a tie.
+  const h = choice(0, 2);
+  call(h, 2, false);
+  call(h, 0, true);
+  assert.equal(h.turn, 0);
+  call(h, 0, true);
+  assert.equal(h.turn, 2);
+});
+
+test("À trois, la majorité décide", () => {
+  const g = choice(0, 2, 4);
+  call(g, 0, false);
+  call(g, 2, true);
+  assert.equal(g.turn, 0);
+  call(g, 4, true);
+  assert.equal(g.turn, 2);
+});
+
+test("La question ne se pose pas quand c’est évident ou qu’une seule personne peut répondre", () => {
+  assert.ok(isAsked(choice(0, 2)));
+  assert.ok(!isAsked(choice(0)), "les autres sont des ordis");
+  assert.ok(!isAsked(choice(0, 2), [false, false, true]), "l’autre est absent");
+  const far = choice(0, 2);
+  far.balls = [target, { ...boule(1, 1.3), id: 1 }];
+  assert.ok(!isAsked(far));
+  // The choice stays open all the same, for either of them.
+  call(far, 2, true);
+  assert.equal(far.turn, 2);
+  const none = choice(0, 2);
+  none.balls = [target];
+  assert.ok(!isAsked(none));
+  const alone = choice(0, 2);
+  alone.left = [0, 1, 2, 2, 0, 2];
+  assert.ok(!isAsked(alone));
+  // Without a boule left in front, a shot may still bring more points.
+  const last = choice(0, 2);
+  last.left = [2, 0, 2, 0, 2, 0];
+  assert.ok(isAsked(last));
+  const gone = choice(0, 2);
+  call(gone, 0, true, [false, false, true]);
+  assert.equal(gone.turn, 2, "seul, on décide comme avant");
 });
 
 test("Sans boule adverse, on ne tire pas", () => {
