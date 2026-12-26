@@ -13,7 +13,7 @@ function wish(g, i, me, shoot) {
   return `${who} ${i === me ? "suggères" : "suggère"} ${shoot ? "le tir" : "de pointer"}`;
 }
 // Where the vote stands, in a few words, for the player at seat `me`.
-export function voteText(g, me, away) {
+export function voteText(g, me, away, short = false) {
   const by = votesOf(g),
     mates = votersOf(g, away).filter((i) => i !== me),
     said = mates.filter((i) => i in by);
@@ -28,11 +28,13 @@ export function voteText(g, me, away) {
     if (count(null) === all.length) return "Personne ne sait : on pointe";
     return count(false) > 1 && !count(null) ? "D’accord : on pointe" : "On pointe";
   }
-  return `On attend ${listNames(mates.filter((i) => !(i in by)).map((i) => g.players[i].name))}. Sans réponse, on ${wouldShoot(g, away) ? "tire" : "pointe"}`;
+  const awaited = `On attend ${listNames(mates.filter((i) => !(i in by)).map((i) => g.players[i].name))}`;
+  // On a phone, the button that fills up already tells what wins without an answer.
+  return short ? awaited : `${awaited}. Sans réponse, on ${wouldShoot(g, away) ? "tire" : "pointe"}`;
 }
 // What each one answered, until the boule leaves. `team`: whether the player sees the vote. The opponents only see who
 // shoots all the same.
-export function Choices({ g, me, away, team }) {
+export function Choices({ g, me, away, team, short }) {
   const by = team ? votesOf(g) : {},
     forcer = forcerOf(g),
     said = Object.keys(by).map(Number).filter((i) => i !== forcer && g.players[i]);
@@ -44,7 +46,7 @@ export function Choices({ g, me, away, team }) {
       ))}
       {forcer >= 0
         ? <span key="forced" className="wish forced">{forcer === me ? "Tu forces le tir !" : `${g.players[forcer].name} force le tir !`}</span>
-        : <span className="wishend">{voteText(g, me, away)}</span>}
+        : <span className="wishend">{voteText(g, me, away, short)}</span>}
     </div>
   );
 }

@@ -276,6 +276,24 @@
   .board.compact .controls > :not(.console, .thumbs) {
     max-width: calc(100% - 108px);
   }
+  .board.compact .controls > .ballot {
+    align-self: flex-start;
+    width: calc(100% - 56px);
+    max-width: none;
+    margin-bottom: -3px;
+  }
+  .board.compact[data-lens="right"] .controls > .ballot {
+    align-self: flex-end;
+  }
+  .board.compact .ballot .unsure {
+    padding-inline: 12px;
+    font-size: 1rem;
+  }
+  .board.compact .ballot .wishes {
+    flex: 1;
+    gap: 4px 6px;
+    font-size: 0.9rem;
+  }
 }
 @media (max-width: 385px) {
   .topscore .mark {

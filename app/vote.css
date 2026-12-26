@@ -15,7 +15,8 @@
   padding: 6px 12px;
   white-space: nowrap;
 }
-.board .controls > .unsure {
+.board .controls .unsure {
+  flex-shrink: 0;
   width: auto;
   min-height: 44px;
   margin: 0;
@@ -23,7 +24,7 @@
   pointer-events: auto;
 }
 .board .vote .btn[aria-pressed="true"],
-.board .controls > .unsure[aria-pressed="true"] {
+.board .controls .unsure[aria-pressed="true"] {
   background: var(--sun);
 }
 /* The time left to answer, inside the button of the choice that is winning. */
@@ -97,6 +98,18 @@
   border-radius: 14px;
   background: var(--hud);
   color: var(--w);
+}
+.ballot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+}
+/* On a phone, one row beside the two tools: the magnifier stays in sight above. */
+.board.compact .ballot {
+  flex-direction: row;
+  justify-content: center;
+  gap: 8px;
 }
 /* Asked for, while the others answer. */
 .board .call .wanted {

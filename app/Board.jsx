@@ -898,6 +898,8 @@ export default function Board({
       court.current.update({
         pings: spots,
         foot,
+        // The vote is written over the commands: the magnifier leaves it room.
+        asks: !!chosen || polled,
         g: shown,
         aim: aiming,
         zoom: zoom && !circling,
@@ -912,7 +914,7 @@ export default function Board({
         pause: local ? pauseOf(g) : 600,
         hail: hailing,
       });
-  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots, hailing, helps]);
+  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots, hailing, helps, !!chosen || polled]);
   function raise() {
     court.current?.reveal();
     setRaised(true);
@@ -1990,7 +1992,8 @@ export default function Board({
       )}
       {canPlay && !little && !kept && !passing && (
         <div className={"controls t" + (turn % 2) + " " + (stage === "jack" ? "jack" : "")}>
-          {(small && stage === "play" ? brief : notice) || <div className="aimer">
+          {/* On a phone, the vote takes the place of the hint: one of the two at a time, under the magnifier. */}
+          {(small && stage === "play" ? brief : notice) || (gathered && (chosen || polled) && !charging ? null : <div className="aimer">
             {circling && (
               <span className="tips">
                 <Hand size={17} />
@@ -2018,9 +2021,13 @@ export default function Board({
                 <small>6 à 10 m</small>
               </span>
             )}
-          </div>}
-          {chosen && !charging && <Choices g={g} me={me} away={room.away} team />}
-          {polled && !charging && <Unsure mine={ballots[me]} busy={busy} cast={cast} />}
+          </div>)}
+          {(chosen || polled) && !charging && (
+            <div className="ballot">
+              {chosen && <Choices g={g} me={me} away={room.away} team short={gathered} />}
+              {polled && <Unsure mine={ballots[me]} busy={busy} cast={cast} />}
+            </div>
+          )}
           {!gathered && choice}
           {stage === "jack" && thumbs}
           {launching ? (
