@@ -26,15 +26,15 @@
   justify-content: space-between;
   gap: 10px;
   padding-right: 14px;
-  font: 800 0.95rem/1.2 var(--font);
+  font: 800 0.88rem/1.15 var(--font);
   text-align: right;
 }
 .meneend .headline b {
   flex: none;
-  padding: 7px 14px;
+  padding: 5px 12px;
   color: var(--ink);
   background: var(--sun);
-  font: 400 1.1rem/1 var(--display);
+  font: 400 1rem/1 var(--display);
 }
 /* One line per team: who, what they just won, the score. */
 .meneend .sides {
@@ -45,16 +45,16 @@
   display: flex;
   align-items: stretch;
   min-width: 0;
-  min-height: 72px;
+  min-height: 40px;
   background: linear-gradient(90deg, var(--deep), var(--team));
 }
 .meneend .names {
   flex: 1;
   align-self: center;
   min-width: 0;
-  padding: 6px 14px;
+  padding: 2px 12px;
   overflow-wrap: anywhere;
-  font: 400 1.5rem/1.12 var(--display);
+  font: 400 1.25rem/1.08 var(--display);
 }
 .meneend .names span {
   display: inline-block;
@@ -65,22 +65,23 @@
   opacity: 0.65;
 }
 .meneend .side3 .names {
-  font-size: 1.15rem;
+  font-size: 1.02rem;
 }
 .meneend .won,
 .meneend .sides strong {
   flex: none;
   display: grid;
   place-items: center;
-  font: 400 2.7rem/1 var(--display);
+  font: 400 1.75rem/1 var(--display);
 }
 .meneend .won {
-  padding: 0 13px;
+  min-width: 54px;
+  padding: 0 9px;
   color: var(--ink);
   background: var(--sun);
 }
 .meneend .sides strong {
-  width: 78px;
+  width: 58px;
   background: #071c43d9;
 }
 /* Side by side, the scores meet in the middle. */
@@ -95,13 +96,17 @@
 }
 .meneend .onward {
   display: grid;
-  gap: 11px;
+  gap: 6px;
   justify-items: center;
-  padding: 12px 14px 14px;
+  padding: 8px 12px 9px;
 }
 .meneend .onward .btn {
   width: min(100%, 420px);
+  min-height: 44px;
+  margin: 0;
+  padding-block: 4px;
   color: var(--ink);
+  font-size: 1.2rem;
 }
 .onward .left {
   white-space: nowrap;
@@ -135,7 +140,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 7px 12px;
+  gap: 4px 11px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -143,21 +148,21 @@
 .onward li {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font: 800 1rem/1.2 var(--font);
+  gap: 5px;
+  font: 800 0.9rem/1.15 var(--font);
 }
 .onward li > i {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 3px solid var(--shine);
+  width: 19px;
+  height: 19px;
+  border: 2.5px solid var(--shine);
   border-radius: 50%;
 }
 .onward li svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 4.5;
+  width: 13px;
+  height: 13px;
+  stroke-width: 5;
 }
 .onward .yes > i {
   color: #06351d;
@@ -174,14 +179,44 @@
   stroke-width: 3;
 }
 .meneend .tipline {
-  padding: 0 14px 12px;
+  padding: 0 14px 9px;
   text-align: center;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
+}
+/* The role takes one line: its name, then the choice. */
+.meneend .rolepick {
+  width: min(100% - 24px, 460px);
+  margin-top: 8px;
+}
+.meneend .rolepick:not(:has(.roleanswer)) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 10px;
+}
+.meneend .rolepick h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.meneend .rolepick .match-options button {
+  min-height: 40px;
+  padding: 2px 4px;
+  font-size: 0.95rem;
+  line-height: 1.1;
+}
+.meneend .rolepick .match-options small {
+  margin: 0;
+  font-size: 0.75rem;
+}
+.meneend .rolepick .note {
+  grid-column: 1 / -1;
+  margin: 0 auto;
+  font-size: 0.88rem;
 }
 @media (min-width: 706px) {
   .meneend:has(.rolepick) {
     display: grid;
-    grid-template-columns: 1fr 2fr;
+    grid-template-columns: 2fr 3fr;
     align-items: center;
   }
   .meneend:has(.rolepick) > :is(.headline, .sides, .tipline) {
@@ -194,71 +229,25 @@
     gap: 2px;
   }
   .meneend .sides > div {
-    min-height: 62px;
+    min-height: 38px;
   }
-  .meneend .sides strong {
-    width: 68px;
+  /* Three roles need the whole width, and say enough. */
+  .meneend .rolepick:has(.match-options button:nth-child(3)) {
+    display: block;
   }
-}
-/* A short phone: the jack must stay in sight. */
-@media (max-width: 705px) and (max-height: 700px) {
-  .meneend .sides > div {
-    min-height: 48px;
-  }
-  .meneend .names,
-  .meneend .side3 .names {
-    font-size: 1.05rem;
-  }
-  .meneend .won,
-  .meneend .sides strong {
-    font-size: 2rem;
-  }
-  .meneend .rolepick {
-    margin-top: 6px;
-  }
-  .meneend .onward {
-    gap: 7px;
-    padding-block: 8px 9px;
-  }
-  .meneend .onward .btn {
-    min-height: 46px;
-  }
-  .meneend .tipline {
+  .meneend .rolepick:has(.match-options button:nth-child(3)) h3 {
     display: none;
   }
-  .onward ul {
-    gap: 5px 9px;
-  }
-  .onward li {
-    gap: 5px;
-    font-size: 0.88rem;
+}
+@media (max-width: 705px) and (max-height: 700px) {
+  .meneend .tipline {
+    display: none;
   }
 }
 @media (max-height: 550px) and (min-aspect-ratio: 1/1) {
   .board .meneend {
     width: min(84%, 720px);
     bottom: max(8px, env(safe-area-inset-bottom));
-  }
-  .meneend .headline b {
-    padding-block: 5px;
-    font-size: 1rem;
-  }
-  .meneend .sides > div {
-    min-height: 50px;
-  }
-  .meneend .names {
-    font-size: 1.2rem;
-  }
-  .meneend .won,
-  .meneend .sides strong {
-    font-size: 2rem;
-  }
-  .meneend .onward {
-    gap: 7px;
-    padding: 7px 12px 9px;
-  }
-  .meneend .onward .btn {
-    min-height: 44px;
   }
   .meneend .tipline {
     display: none;

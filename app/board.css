@@ -1609,10 +1609,10 @@
   }
   /* The banner between two mènes takes the bottom of the screen. */
   .board:has(.meneend) .talk {
-    bottom: calc(max(3.5vh, env(safe-area-inset-bottom)) + 232px);
+    bottom: calc(max(3.5vh, env(safe-area-inset-bottom)) + 170px);
   }
   .board:has(.meneend) .talk ol {
-    max-height: clamp(54px, calc(56.5vh - 300px - var(--rest)), 420px);
+    max-height: clamp(54px, calc(56.5vh - 238px - var(--rest)), 420px);
   }
 }
 /* Larger reactions and field, where the height allows it. */
