@@ -79,7 +79,11 @@ async function table(t, chrono) {
     return poll(ana);
   };
   let s = await call(ben, { action: "join", code, name: "Ben" });
-  s = await call(ana, { action: "start", code, version: s.version });
+  await call(ana, { action: "start", code, version: s.version });
+  // Both see the terrain at once.
+  await call(ana, { action: "here", code });
+  await call(ben, { action: "here", code });
+  s = await poll(ana);
   const act = async (op) => {
     s = await poll(ana);
     return call(s.game.turn ? ben : ana, { code, version: s.version, ...op });

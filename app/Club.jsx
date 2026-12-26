@@ -225,7 +225,7 @@ function TeamsChoice({ draw, host, busy, send }) {
 // The sceneries are heavy: the one that is picked comes while the player is still in the menu.
 function useScenery(map) {
   useEffect(() => {
-    fetchScenery(map);
+    if (map) fetchScenery(map);
   }, [map]);
 }
 // The terrain of the game, in one card. The list of all of them opens from it.
@@ -662,6 +662,8 @@ export default function Club() {
     nearGames = useOpenGames(childish === true && (!room || room.game.phase === "lobby"), "/api/enfant").filter((one) => one.code !== room?.code);
   // Map that just came out of « Au hasard »: the reel shows it, and the game waits behind.
   const [drawn, setDrawn] = useState(null);
+  // The terrain is on screen: until then, the players are introduced and no computer plays.
+  const [staged, setStaged] = useState(false);
   // Part of the home menu: "solo", "multi", or null for the first choice.
   const [menu, setMenu] = useState(null);
   const current = useRef(null),
@@ -679,6 +681,8 @@ export default function Club() {
     comments = !off?.comments,
     crowd = !off?.crowd;
   const update = useUpdate(g?.phase);
+  // Those who join a room did not pick its terrain: it comes while they wait there.
+  useScenery(room && !live && !local ? g.map : null);
   // Connection of an online game, and the chat that goes through it.
   const line = useRef(null),
     reactions = useReactions();
@@ -1240,7 +1244,9 @@ export default function Club() {
       return;
     if (
       (res.game && res.version !== c.version) ||
-      String(res.away) !== String(c.away)
+      String(res.away) !== String(c.away) ||
+      // The time of the turn has moved: someone sees the terrain at last.
+      Math.abs(c.stamp + c.timeLeft - Date.now() - res.timeLeft) > 1500
     )
       commit({ ...c, ...res, stamp: Date.now() });
   }
@@ -1351,7 +1357,7 @@ export default function Club() {
   }, [room?.code, local]);
   const entered = useRef(null);
   useEffect(() => {
-    if (!local || !isLive(g) || !g.players[g.turn].bot || dialog || drawn) return;
+    if (!local || !isLive(g) || !g.players[g.turn].bot || dialog || drawn || !staged) return;
     // The first computer to play lets the entrance of the players finish.
     const entrance = entered.current === g.id ? 0 : entranceOf(g);
     const t = setTimeout(
@@ -1363,7 +1369,15 @@ export default function Club() {
       Math.max((room.called ? 0 : durationFor(g)) + Math.max(g.cent?.mirror && !g.last ? 3500 : 1250, room.called ? 0 : cheerOf(g)), entrance),
     );
     return () => clearTimeout(t);
-  }, [room, dialog, drawn]);
+  }, [room, dialog, drawn, staged]);
+  // Online, the server waits for everyone to see the terrain before it plays or counts the time of the turn.
+  function onStage(on) {
+    setStaged(on);
+    const prev = current.current;
+    if (!on || !prev || prev.local || prev.game.round > 1) return;
+    const { code, token, version } = prev;
+    request({ action: "here", code, token, version }).then((state) => updateNet(state, prev), () => {});
+  }
   function seePlayer(i) {
     setSeen({ i, name: g.players[i].name });
     visit("player");
@@ -1793,6 +1807,7 @@ export default function Club() {
           stats={collection.stats}
           friends={friends}
           see={seePlayer}
+          onStage={onStage}
           gain={<Gain gain={collection.gainOf(g)} open={() => open("collection")} rings={() => open("profile")} />}
         />
       )}

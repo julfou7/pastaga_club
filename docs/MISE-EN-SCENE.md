@@ -85,7 +85,7 @@ Le parc de Carmaux un jour de grand concours, l'après-midi, d'après des photos
 - Les scripts sont dans `art/candou`, avec leur mode d'emploi. Les fichiers du jeu sont dans `public/candou`. Le téléphone les garde un an : quand ils changent, il faut changer le numéro de `files` dans `lib/candou.js`. Le chargement et l'affichage sont dans `lib/scenery.js`, partagés avec le Vieux-Port.
 - Un téléphone reçoit des images plus petites qu'un ordinateur (2 048 points de côté au lieu de 3 072) et un tiers de bouquets de feuilles en moins : 4,6 Mo à télécharger une fois, contre 5,6 Mo.
 - Le feuillage bouge un peu avec le vent, sauf si l'appareil demande de réduire les animations. Il disparaît dans la vue du dessus, pour ne pas cacher le jeu.
-- Les fichiers se chargent dès que le terrain est choisi. S'ils arrivent après le début de la partie, le plan large les attend, 5 s au plus (`timing.patience`).
+- Les fichiers se chargent dès que le terrain est choisi. Ceux qui rejoignent un salon les reçoivent pendant qu'ils y attendent. S'ils arrivent après le début de la partie, un écran [présente les joueurs](GAMEPLAY.md#présentation-des-joueurs) en attendant. Derrière lui, `lib/court.js` ne dessine que lorsqu'un fichier arrive, puis deux images une fois tout reçu (`settled`), et le plan large commence quand l'écran s'ouvre.
 
 ### Le terrain vague
 

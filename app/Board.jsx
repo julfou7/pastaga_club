@@ -104,6 +104,7 @@ import { Balance, BotTag, isCut, Named, Presence } from "./Presence";
 import { Bursts, Talk, TalkBar, useKnock } from "./Reactions";
 import { LiveStats } from "./LiveStats";
 import { Fanny } from "./Fanny";
+import { Intro } from "./Intro";
 import { Recap } from "./Recap";
 import { fannyOf } from "../lib/fanny.mjs";
 import { useMedia } from "../hooks/use-media";
@@ -568,6 +569,7 @@ export default function Board({
   stats,
   friends,
   see,
+  onStage,
 }) {
   const { game: g, me, local } = room,
     // Solo precision shooting. See lib/tir.mjs.
@@ -604,6 +606,9 @@ export default function Board({
     [charging, setCharging] = useState("");
   const [played, setPlayed] = useState(room.skip || -1),
     [loaded, setLoaded] = useState(false),
+    // Until the terrain is ready, the players are introduced in front of it, and the game waits.
+    [raised, setRaised] = useState(false),
+    seen = loaded && raised,
     [secs, setSecs] = useState(60);
   const [hint, setHint] = useState(true),
     [rendererError, setError] = useState(false);
@@ -635,11 +640,11 @@ export default function Board({
   // Two people share the screen: it first says who takes it, each time that changes.
   const [handed, setHanded] = useState(""),
     hands = g.id + ":" + turn,
-    passing = kid && local && canPlay && loaded && !blocked && g.players.every((p) => !p.bot) && handed !== hands;
+    passing = kid && local && canPlay && seen && !blocked && g.players.every((p) => !p.bot) && handed !== hands;
   // The last of « Les 100 défis » run against the clock: it starts once the player has read the situation, not on a new try.
   const [begun, setBegun] = useState(""),
     reading = Boolean(cent && g.chrono && canPlay && !g.last && !cent.fails && begun !== g.id);
-  const may = canPlay && !busy && loaded && !blocked && !panel && !passing && !reading;
+  const may = canPlay && !busy && seen && !blocked && !panel && !passing && !reading;
   // The team that opens the game puts the ring down. Until then, only this screen knows where it is.
   const circling = canPlay && tracing(g),
     spot = circle?.game === g.id ? circle.spot : g.origin,
@@ -826,11 +831,18 @@ export default function Board({
         aim: aiming,
         zoom: zoom && !circling,
         canPlay,
-        animate: anim,
+        // A throw that came in the meantime is played once the terrain shows.
+        animate: anim && raised,
         // Someone else is throwing: the broadcast camera faces the thrower.
         rival: local ? g.players[actor].bot : actor !== me,
       });
-  }, [shown, aimChoice, zoom, canPlay, anim, loaded, foot, spots]);
+  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots]);
+  function raise() {
+    court.current?.reveal();
+    setRaised(true);
+    onStage(true);
+  }
+  useEffect(() => () => onStage(false), []);
   useEffect(() => {
     if (blocked || panel || !canPlay) releaseGate();
   }, [canPlay, blocked, panel]);
@@ -847,7 +859,7 @@ export default function Board({
   // Names a notable throw once the boules have stopped, even if the next one starts meanwhile.
   useEffect(() => {
     // A precision shot has its own banner, with its points.
-    if (!loaded || anim || !g.last || tir || announced.current === g.last.id) return;
+    if (!seen || anim || !g.last || tir || announced.current === g.last.id) return;
     const { id, call, actor, fault, standIn } = g.last,
       who = g.players[actor].name;
     const t = setTimeout(() => {
@@ -869,7 +881,7 @@ export default function Board({
       if (text) setShout({ id, text, team: actor % 2, lasts: shoutFor[fault ? "fault" : "call"] });
     }, 80);
     return () => clearTimeout(t);
-  }, [anim, g, loaded]);
+  }, [anim, g, seen]);
   useEffect(() => {
     if (!shout) return;
     const t = setTimeout(() => setShout(null), shout.lasts);
@@ -888,7 +900,7 @@ export default function Board({
       if (g.round === 1) pickLine.current = null;
       return;
     }
-    if (!loaded || commented.current === g.last.id) return;
+    if (!seen || commented.current === g.last.id) return;
     commented.current = g.last.id;
     const cues = commentator().live(g);
     if (!comments || document.hidden) return;
@@ -902,7 +914,7 @@ export default function Board({
       elapsed,
     );
     if (local) keepLines(cues.flatMap((cue) => cue.ids));
-  }, [anim, g, loaded, comments, charging]);
+  }, [anim, g, seen, comments, charging]);
   // A shot lands within a second: what he may say then is loaded while the player aims.
   useEffect(() => {
     if (comments && active && loaded && stage === "play") prepare(commentator().ready(g));
@@ -925,14 +937,14 @@ export default function Board({
   useEffect(() => quiet, []);
   // One beginner tip per turn, each once per game. Computers play too fast to leave time to read.
   useEffect(() => {
-    if (!helped || !loaded || !active || player.bot || tip?.seq === g.seq) return;
+    if (!helped || !seen || !active || player.bot || tip?.seq === g.seq) return;
     const t = setTimeout(() => {
       const next = tipFor(g, { playing: canPlay, seen: tipsSeen.current });
       if (next) tipsSeen.current.add(next.id);
       setTip({ seq: g.seq, ...next });
     }, 80);
     return () => clearTimeout(t);
-  }, [helped, loaded, active, player.bot, tip?.seq, g, canPlay]);
+  }, [helped, seen, active, player.bot, tip?.seq, g, canPlay]);
   function switchTips() {
     tipsSeen.current.clear();
     setTip(null);
@@ -946,8 +958,8 @@ export default function Board({
     scene(charging || anim || tense ? "throw" : between ? "pause" : "play");
   }, [charging, anim, between, tense]);
   useEffect(() => {
-    if (loaded && tense && canPlay && !matchMedia("(prefers-reduced-motion: reduce)").matches) fx("pulse");
-  }, [loaded, tense, canPlay, g.seq]);
+    if (seen && tense && canPlay && !matchMedia("(prefers-reduced-motion: reduce)").matches) fx("pulse");
+  }, [seen, tense, canPlay, g.seq]);
   useEffect(() => () => scene("play"), []);
   useEffect(() => {
     if (!stopped) return;
@@ -990,7 +1002,7 @@ export default function Board({
     };
     reset();
   }, [local, g.id, g.seq]);
-  const runs = local && timed && loaded && !blocked && panel !== "menu" && !reading;
+  const runs = local && timed && seen && !blocked && panel !== "menu" && !reading;
   useEffect(() => {
     if (!runs) return;
     const c = clock.current;
@@ -1216,6 +1228,8 @@ export default function Board({
         if (e.key === "Escape") e.target.blur();
         return;
       }
+      // Nothing to see yet: only the menu opens.
+      if (!raised && e.key !== "Escape") return;
       if (blocked || panel) {
         // A window of the game open over a panel closes first.
         if (e.key === "Escape" && !blocked) setPanel("");
@@ -1508,17 +1522,19 @@ export default function Board({
           )}
         </>
       )}
-      {!loaded && (
-        <div className="loader">
-          {rendererError ? (
-            <button onClick={() => location.reload()}>
-              Recharger le terrain
-            </button>
-          ) : (
-            "On ratisse la piste…"
-          )}
-        </div>
-      )}
+      <Intro
+        g={g}
+        court={court}
+        loaded={loaded}
+        failed={rendererError}
+        child={kid}
+        local={local}
+        me={local ? 0 : me}
+        own={stats}
+        rivals={room.rivals}
+        raise={raise}
+        exit={() => open("exit")}
+      />
       {tir && stage !== "won" && (
         <TirBar g={g} disabled={!!charging} open={() => setPanel("turn")} />
       )}
@@ -1599,7 +1615,7 @@ export default function Board({
         <TirNote g={g} />
       )}
       {defi && !g.last && canPlay && !charging && !zoom && <DefiNote g={g} />}
-      {cent && !g.last && !stopped && (canPlay || cent.mirror) && !charging && !zoom && <CentNote g={g} begin={reading && loaded ? () => setBegun(g.id) : null} />}
+      {cent && !g.last && !stopped && (canPlay || cent.mirror) && !charging && !zoom && <CentNote g={g} begin={reading && seen ? () => setBegun(g.id) : null} />}
       {helped && active && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
         <aside className={"tip" + (stage === "jack" ? " low" : "")} aria-live="polite">
           <Lightbulb size={20} />
@@ -1809,7 +1825,7 @@ export default function Board({
           exit={() => open("exit")}
         />
       )}
-      {feting && loaded && <Fanny key={g.id} g={g} mine={mine} close={() => setFeted(g.id)} />}
+      {feting && seen && <Fanny key={g.id} g={g} mine={mine} close={() => setFeted(g.id)} />}
       {passing && <KidPass player={player} team={turn % 2} done={() => setHanded(hands)} />}
       {stopped && kid && (
         <KidEnd

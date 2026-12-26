@@ -1,0 +1,404 @@
+/* In front of the terrain while it loads: app/Intro.jsx. Two halves in the colors of the teams, that open on it. */
+
+.intro {
+  position: absolute;
+  inset: 0;
+  /* Over everything of the game, under its windows. */
+  z-index: 14;
+  overflow: hidden;
+  color: var(--w);
+  text-align: center;
+  user-select: none;
+}
+.intro .half {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.65s cubic-bezier(0.7, 0, 0.3, 1);
+}
+/* Each one goes past the middle, along a slanted edge, with a line of ink between them. */
+.intro .f0.half {
+  background: radial-gradient(circle at 20% 45%, #1187e8, #0060b4 70%);
+}
+.intro .f1.half {
+  background: var(--ink);
+  clip-path: polygon(calc(50% + 5vh - 4px) 0, 100% 0, 100% 100%, calc(50% - 5vh - 4px) 100%);
+}
+.intro .f1.half::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 80% 45%, #ef6a37, #bd3c10 70%);
+  clip-path: polygon(calc(50% + 5vh + 4px) 0, 100% 0, 100% 100%, calc(50% - 5vh + 4px) 100%);
+}
+.intro.plain .half,
+.intro.plain .half::after {
+  background: var(--deep);
+}
+.intro .poster {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(8px, 2.4vh, 24px);
+  padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  transition: opacity 0.2s;
+}
+.intro h2 {
+  color: var(--sun);
+  font: 400 clamp(1.7rem, 5.4vmin, 3.2rem) / 1.05 var(--display);
+  text-shadow: 0 3px 0 var(--ink);
+}
+.intro header p {
+  margin-top: 4px;
+  font-weight: 850;
+  text-shadow: 0 1px 0 var(--ink);
+}
+
+/* The match */
+.bout {
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(10px, 2.4vh, 22px) clamp(6px, 2.4vw, 34px);
+  width: min(100%, 1120px);
+}
+.versus {
+  grid-area: 1 / 2;
+  display: grid;
+  place-items: center;
+  width: clamp(54px, 13vmin, 104px);
+  aspect-ratio: 1;
+  color: var(--ink);
+  background: var(--sun);
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 5px 0 var(--ink);
+  font: 400 clamp(1.6rem, 6vmin, 3rem) / 1 var(--display);
+  rotate: -7deg;
+  animation: versus 0.45s 0.25s cubic-bezier(0.2, 1.3, 0.5, 1) backwards;
+}
+@keyframes versus {
+  from {
+    opacity: 0;
+    scale: 1.9;
+  }
+}
+.fighters {
+  grid-row: 1;
+  grid-column: 1;
+  display: grid;
+  gap: clamp(10px, 2.2vh, 20px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: fighters 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+.fighters.f1 {
+  grid-column: 3;
+  --from: 40px;
+}
+@keyframes fighters {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, -40px));
+  }
+}
+.fighters li {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.fighters li > div {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+.fighters b {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font: 400 clamp(1.45rem, 5vmin, 2.7rem) / 1.02 var(--display);
+  text-shadow: 0 3px 0 var(--ink);
+}
+.fighters small {
+  font-size: clamp(0.85rem, 2vmin, 1.05rem);
+  font-weight: 850;
+  line-height: 1.25;
+}
+.fighters .met {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.glove .boule,
+.glove svg {
+  display: block;
+  width: clamp(74px, 21vmin, 190px);
+  height: auto;
+  margin: 0;
+}
+.lastfive {
+  display: flex;
+  gap: 4px;
+}
+.lastfive i {
+  display: grid;
+  place-items: center;
+  width: clamp(20px, 3.4vmin, 30px);
+  aspect-ratio: 1;
+  color: var(--w);
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  font: 400 clamp(0.72rem, 1.8vmin, 1rem) / 1 var(--display);
+}
+.lastfive .won {
+  color: var(--ink);
+  background: var(--sun);
+}
+/* Teams: one line per player, the boule beside the name. */
+.crews .fighters li {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  gap: 12px;
+  text-align: left;
+}
+.crews .fighters li > div {
+  justify-items: start;
+}
+.crews .fighters.f1 li {
+  direction: rtl;
+  text-align: right;
+}
+.crews .fighters.f1 li > * {
+  direction: ltr;
+  justify-items: end;
+}
+.crews .fighters b {
+  font-size: clamp(1.15rem, 3.6vmin, 1.9rem);
+  text-shadow: 0 2px 0 var(--ink);
+}
+.crews .glove .boule,
+.crews .glove svg {
+  width: clamp(38px, 10vmin, 92px);
+}
+
+/* The comparison, between two people */
+.tape {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(100%, 440px);
+  padding: 5px 14px;
+  color: var(--ink);
+  background: var(--w);
+  border: var(--line);
+  border-radius: 20px;
+  box-shadow: 0 5px 0 var(--ink);
+}
+.tape p {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+.tape p + p {
+  border-top: 2px solid #ead7b0;
+}
+.tape b {
+  justify-self: start;
+  padding: 1px 9px;
+  border-radius: 9px;
+  font: 400 clamp(1.1rem, 3vmin, 1.4rem) / 1.25 var(--display);
+}
+.tape b:last-child {
+  justify-self: end;
+}
+.tape .best {
+  background: var(--sun);
+}
+.tape span {
+  font-weight: 850;
+}
+.tape .record b {
+  font-size: clamp(1.7rem, 5vmin, 2.3rem);
+}
+.tape .record span:only-child {
+  grid-column: 1 / -1;
+}
+
+/* For a child */
+.intro.kid .poster {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.faces .fighters li {
+  gap: 0;
+}
+.faces .fighters svg {
+  display: block;
+  width: clamp(92px, 30vmin, 250px);
+  height: auto;
+}
+.faces .fighters li:not(:only-child) svg {
+  width: clamp(76px, 20vmin, 150px);
+}
+
+/* Only the terrain */
+.postcard {
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 92vh, 560px);
+  max-height: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--ink) center / cover;
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: 0 0 0 4px var(--sun);
+}
+
+/* The boule rolls up to the jack */
+.intro footer {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  min-height: 92px;
+}
+.intro footer p {
+  font: 400 1.15rem/1.2 var(--display);
+  text-shadow: 0 2px 0 var(--ink);
+}
+.approach {
+  position: relative;
+  width: min(74vw, 340px);
+  height: 34px;
+  border-bottom: 3px dashed #fff6dd99;
+}
+.approach::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 13px;
+  height: 13px;
+  /* Neither team's color. */
+  background: var(--sun);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.approach i {
+  position: absolute;
+  inset: 0 48px 0 0;
+  transform: translateX(calc(var(--share) * 100%));
+  transition: transform 0.5s ease-out;
+}
+.approach .boule {
+  display: block;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  /* One turn for every 100 points it covers. */
+  transform: rotate(calc(var(--share) * 900deg));
+  transition: transform 0.5s ease-out;
+}
+.intro .btn {
+  color: var(--ink);
+}
+.late {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* The curtain rises */
+.intro.open {
+  pointer-events: none;
+}
+.intro.open .poster {
+  opacity: 0;
+}
+.intro.open .f0.half {
+  transform: translateX(-60%);
+}
+.intro.open .f1.half {
+  transform: translateX(60%);
+}
+.intro .f0.half {
+  clip-path: polygon(0 0, calc(50% + 5vh) 0, calc(50% - 5vh) 100%, 0 100%);
+}
+
+/* Enough room: the comparison stands between the two players. */
+@media (min-width: 760px) {
+  .compared .fighters {
+    grid-row: 1 / 3;
+  }
+  .compared .versus {
+    justify-self: center;
+  }
+  .compared .tape {
+    grid-area: 2 / 2;
+    width: clamp(290px, 34vw, 400px);
+  }
+}
+@media (max-height: 530px) {
+  .intro .poster {
+    gap: 6px;
+    padding-block: 10px;
+  }
+  .intro footer {
+    min-height: 0;
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .compared .versus {
+    width: 46px;
+    font-size: 1.4rem;
+  }
+  .bout {
+    row-gap: 6px;
+  }
+  .tape p {
+    padding: 1px 0;
+  }
+  .crews .fighters {
+    gap: 6px;
+  }
+  .crews .fighters li > div {
+    gap: 2px;
+  }
+}
+@media (max-width: 480px) {
+  /* The name takes the whole width of its side. */
+  .crews .fighters li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+  .crews .glove {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .versus,
+  .fighters {
+    animation: none;
+  }
+  .intro .half,
+  .approach i,
+  .approach .boule {
+    transition: none;
+  }
+  .intro.open {
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .intro.open .half {
+    transform: none !important;
+  }
+}

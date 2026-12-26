@@ -83,7 +83,7 @@ export const KidFaces = ({ who }) => (
   </span>
 );
 // Who left after the game keeps their face on its result (`gone`).
-const faceOf = (p) => faces[p.gone] ?? (p.kid ? faces.kid : p.bot ? faces.bot : faces.adult);
+export const faceOf = (p) => faces[p.gone] ?? (p.kid ? faces.kid : p.bot ? faces.bot : faces.adult);
 const Jack = ({ x, y, r = 8 }) => (
   <>
     <circle cx={x} cy={y} r={r} fill="#e23a2c" strokeWidth="4" />

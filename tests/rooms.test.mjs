@@ -34,6 +34,8 @@ async function table(t, options = {}) {
   const start = async () => {
     const { version } = await poll(ana);
     await call(ana, { action: "start", fill: true, code, version });
+    // Both see the terrain at once.
+    for (const token of [ana, ben]) await call(token, { action: "here", code });
   };
   const turnOf = async (token) => {
     for (let i = 0; i < 400; i++) {

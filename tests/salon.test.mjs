@@ -74,7 +74,11 @@ async function table(t) {
   const point = (ws, spot) => salon.webSocketMessage(ws, JSON.stringify({ spot }));
   await call(ben, { action: "join", name: "Ben" });
   const a = await connect(ana), b = await connect(ben);
-  const start = () => call(ana, { action: "start", fill: true, version: a.state.version });
+  // `seen`: everyone sees the terrain at once.
+  const start = async (seen = true) => {
+    await call(ana, { action: "start", fill: true, version: a.state.version });
+    if (seen) for (const token of [ana, ben]) await call(token, { action: "here" });
+  };
   const aim = { x: 0, z: 8, style: 0, error: 0 };
   // Reach a turn that belongs to `ws`, everyone playing at once.
   const turnOf = async (ws) => {
@@ -323,4 +327,35 @@ test("Le chat reste ouvert à un joueur après un nouvel état du salon", async 
   await wait(30);
   await say(b, "Toujours là");
   assert.equal(a.got.filter((m) => m.say).length, 1);
+});
+
+test("Rien ne se joue devant un terrain qui charge encore", async (t) => {
+  const { a, b, call, start, wait, alarm } = await table(t);
+  await start(false);
+  const { game, version } = a.state,
+    bot = game.players[game.turn].bot,
+    now = Date.now();
+  await call(ana, { action: "here" });
+  await wait(10);
+  assert.equal(b.state.version, version, "On attend le deuxième joueur");
+  await call(ben, { action: "here" });
+  assert.equal(b.state.version, version, "La partie n’a pas changé : un lancer en route reste bon");
+  if (bot) {
+    assert.ok(alarm() - Date.now() <= 1600, "L’ordi joue dès que tout le monde voit le terrain");
+  } else {
+    // Told without a new version, to everyone. The time of a player starts when they see the terrain: Ana did 10 s ago.
+    for (const ws of [a, b]) assert.equal(ws.state.timeLeft, game.turn === a.state.me ? 50000 : 60000);
+  }
+  assert.ok(Date.now() - now < 20000);
+});
+
+test("Un joueur dont le terrain n’arrive jamais ne bloque pas les autres", async (t) => {
+  const { a, start, wait } = await table(t);
+  await start(false);
+  const { version } = a.state;
+  // Twenty seconds, then a whole turn.
+  await wait(19);
+  assert.equal(a.state.version, version);
+  await wait(63);
+  assert.ok(a.state.version > version);
 });

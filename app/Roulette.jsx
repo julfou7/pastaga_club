@@ -16,7 +16,7 @@ export function Roulette({ map, note, done }) {
       land = setTimeout(() => setLanded(true), turning);
     Promise.all([
       wait(turning + spin.rest),
-      Promise.race([Promise.all([import("../lib/court.js"), fetchScenery(map)]).catch(() => {}), wait(spin.longest)]),
+      Promise.race([fetchScenery(map), wait(spin.longest)]),
     ]).then(() => gone || done());
     return () => {
       gone = true;
