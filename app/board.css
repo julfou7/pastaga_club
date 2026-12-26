@@ -699,6 +699,12 @@
 .measure strong {
   margin-left: auto;
 }
+.measure .dead > * {
+  opacity: 0.62;
+}
+.measure .dead .chip {
+  opacity: 0.4;
+}
 .measure .point {
   color: #046d56;
   font-weight: 1000;
