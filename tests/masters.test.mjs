@@ -1,18 +1,22 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { grandView, lowView, playView, readable, resultView } from "../lib/cameras.mjs";
 import { anyMap, drawMap, entranceOf, maps, nightOf } from "../lib/maps.mjs";
-import { chances } from "../lib/odds.mjs";
+import { chances, handOf } from "../lib/odds.mjs";
 import { floorNews } from "../lib/show.js";
+import { era } from "../lib/stats.mjs";
 import { cheerOf, headline, retake } from "../lib/stakes.mjs";
 
 test("one against one, the floor shows the names of the players, not of the teams", () => {
-  const players = ["Julian", "Fanny", "Marius", "Nine"].map((name) => ({ name })),
+  const players = ["Julian", "Fanny", "Marius", "Nine"].map((name) => ({ name, kit: 1 })),
     end = { phase: "end", round: 2, result: { team: 0, n: 1 } };
   assert.deepEqual(floorNews(game([3, 1], { ...end, size: 1, players: players.slice(0, 2) })).names, ["JULIAN", "FANNY"]);
   assert.deepEqual(floorNews(game([3, 1], { ...end, players })).names, ["LES CIGALES", "LES FADAS"]);
 });
 
-const game = (score, more = {}) => ({ goal: 13, size: 2, score, history: [], ...more });
+const roles = { 1: [1], 2: [0, 2], 3: [0, 1, 2] },
+  people = (size) => Array.from({ length: 2 * size }, (_, i) => ({ name: `J${i}`, bot: false, kit: roles[size][i >> 1] }));
+const game = (score, more = {}) => ({ goal: 13, size: 2, score, history: [], players: people(more.size ?? 2), ...more });
 
 test("indoors, the light never changes: no night to choose or to draw", () => {
   assert.equal(maps.masters.indoor, true);
@@ -76,8 +80,78 @@ test("the mènes already won count too, and the boules on the ground never do", 
   assert.deepEqual(chances(game([6, 6], { boules: [{ team: 0 }], phase: "play" })), chances(game([6, 6])));
 });
 
+// Figures of a player: shots, those that hit, pointed boules, and the sum of their gaps in mm.
+const did = (shots, hits, points, gap) => ({ boules: shots + points, shots, hits, points, gap, calls: {} }),
+  online = (...figures) => ({ era, games: 5, ...did(...figures) }),
+  // One against one at 0-0, with what is known of the first player.
+  duel = (first = {}, more = {}) => {
+    const [a, b] = people(1);
+    return chances(game([0, 0], { size: 1, players: [{ ...a, ...first }, b], ...more }))[0];
+  };
+
+test("the chances to win follow the shots and the gaps of the players", () => {
+  assert.ok(Math.abs(duel() - 0.5) < 1e-9);
+  // From the online figures: a good shooter, a bad one, a good pointeur, a bad one.
+  const hits = [5, 15, 25].map((n) => duel({ stats: online(30, n, 0, 0) })),
+    gaps = [900, 500, 250].map((mm) => duel({ stats: online(0, 0, 30, 30 * mm) }));
+  for (const [low, mid, high] of [hits, gaps]) assert.ok(low < mid && mid < high && low < 0.5 && high > 0.5);
+  // From the game in progress.
+  assert.ok(duel({}, { deeds: [did(0, 0, 9, 9 * 200), did(0, 0, 9, 9 * 700)] }) > 0.6);
+  // Figures from before the reset count for nothing.
+  assert.ok(Math.abs(duel({ stats: { ...online(30, 25, 30, 6000), era: era - 1 } }) - 0.5) < 1e-9);
+});
+
+test("a stranger starts from the usual figures, and leaves them little by little", () => {
+  const after = (n) => duel({}, { deeds: [did(0, 0, n, n * 200), null] });
+  assert.ok(after(2) - 0.5 < 0.12, "two good boules are not a level");
+  assert.ok(after(2) < after(6) && after(6) < after(20));
+});
+
+test("nothing is certain before the last point", () => {
+  const players = people(1).map((p, i) => ({ ...p, stats: i ? online(30, 0, 30, 45000) : online(30, 29, 30, 3000) }));
+  assert.deepEqual(chances(game([12, 0], { size: 1, players })).map((v) => Math.round(100 * v)), [99, 1]);
+  assert.deepEqual(chances(game([13, 0], { size: 1, players })), [1, 0]);
+});
+
+test("many online games never silence the game in progress", () => {
+  const gapOf = (n) => handOf(game([0, 0], { size: 1, players: [{ ...people(1)[0], stats: online(0, 0, n, n * 300) }, people(1)[1]], deeds: [did(0, 0, 20, 20 * 900), null] }), 0).gap;
+  assert.ok(gapOf(5000) > 0.4);
+  assert.ok(Math.abs(gapOf(5000) - gapOf(60)) < 1e-9);
+});
+
+test("the level of the computers counts, and a computer in the place of a person has none of their figures", () => {
+  const against = (level) => duel({}, { level, players: [people(1)[0], { name: "Fanny", bot: true, kit: 1 }] });
+  assert.ok(against("apero") > against("club") && against("club") > against("national"));
+  assert.ok(Math.abs(against("club") - 0.5) < 1e-9);
+  assert.ok(Math.abs(duel({ bot: true, standIn: true, stats: online(30, 28, 30, 3000) }) - 0.5) < 1e-9);
+});
+
+test("a team counts its shooter for the shots and its pointeur for the pointed boules, even with a free seat", () => {
+  const team = (seat, stats) => chances(game([0, 0], { players: people(2).map((p, i) => (i === seat ? { ...p, stats } : p)) }))[0];
+  assert.ok(team(2, online(30, 28, 0, 0)) > team(0, online(30, 28, 0, 0)));
+  assert.ok(team(0, online(0, 0, 30, 3000)) > team(2, online(0, 0, 30, 3000)));
+  const [a, b] = chances(game([3, 2], { players: [...people(2).slice(0, 3), null] }));
+  assert.ok(a > 0 && a < 1 && Math.abs(a + b - 1) < 1e-9);
+});
+
 test("the boards announce the mène that can end the game", () => {
   assert.equal(headline(game([12, 3], { phase: "jack" })), "MÈNE DE MATCH");
   assert.equal(headline(game([11, 3], { phase: "jack" })), "");
   assert.equal(headline(game([12, 3], { phase: "jack", tir: {} })), "");
+});
+
+test("the words on the floor never show upside down, nor lying on their side", () => {
+  const spot = { x: 0.3, z: 8 },
+    b = { left: -2, right: 2, near: -0.6, far: 14 };
+  for (const narrow of [true, false]) {
+    assert.ok(readable(playView(spot, narrow).yaw));
+    assert.ok(readable(resultView(spot, narrow).yaw));
+    assert.ok(!readable(lowView(spot, b, narrow).yaw), "from behind the jack");
+    for (const turned of [false, true])
+      for (let id = 0; id < 40; id++) {
+        const { yaw } = grandView("masters", id, { x: 0, z: 0 }, spot, narrow, 0, turned),
+          across = Math.abs(yaw) > 1.2;
+        assert.equal(readable(yaw), !across);
+      }
+  }
 });

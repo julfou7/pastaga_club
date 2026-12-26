@@ -26,14 +26,14 @@ function scatter(set, style) {
   return mid(ends.map((p) => Math.hypot(p.x - x, p.z - z)));
 }
 
-test("Rouler : on vise où la boule tombe, un peu avant la moitié du chemin, et elle roule le reste, pour tous les rôles", () => {
+test("Rouler : on vise où la boule tombe, près de la moitié du chemin, et elle roule le reste, pour tous les rôles", () => {
   assert.ok(!isShot(low));
   for (const k of [0, 1, 2])
     for (const z of [6, 8, 10]) {
       const spot = landing(k, low, { x: 0, z }),
         { end, firstDrop } = roll({ k, z });
       assert.ok(Math.abs(firstDrop.z - spot.z) < 0.03, `${k} ${z} : ${firstDrop.z}`);
-      assert.ok(spot.z > 0.38 * z && spot.z < 0.46 * z, `${k} ${z} : ${spot.z}`);
+      assert.ok(spot.z > 0.43 * z && spot.z < 0.51 * z, `${k} ${z} : ${spot.z}`);
       assert.ok(Math.abs(end[0].z - z) < 0.03, `${k} ${z} : ${end[0].z}`);
     }
 });

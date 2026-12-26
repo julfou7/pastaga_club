@@ -6,7 +6,7 @@ import {
   levels, levelOf, levelName, startAim, scoreShown, ranking
 } from "../lib/game.mjs";
 import { missOf } from "../lib/plan.mjs";
-import { bounds, dist, gap, radius, simulate, sweetSpot, shotWindow, sideOf, pointWindow, landing, sweepOf, tuning, isShot, forceOf } from "../lib/physics.mjs";
+import { bounds, dist, gap, radius, simulate, sweetSpot, shotWindow, sideOf, pointWindow, landing, sweepOf, tuning, isShot, forceOf, swayOf } from "../lib/physics.mjs";
 
 function match(size = 2, goal) {
   const g = lobby(size, "port", goal);
@@ -217,18 +217,25 @@ test("Plus la cible est proche, plus le vert est large, pour tous les lancers et
     for (const gauge of ["line", "force"]) {
       const [a, b, c] = [near, middle, far].map((zones) => width(zones[gauge]));
       assert.ok(a > b && b > c, `${style} ${k} ${gauge} : ${a} ${b} ${c}`);
-      assert.ok(a > 1.8 * c, `${style} ${k} ${gauge} : ${a} à 6 m, ${c} à 9 m`);
+      // A shot up close keeps the gauge of 8 m: only the target gets easier.
+      assert.ok(a > (isShot(style) ? 1.4 : 1.8) * c, `${style} ${k} ${gauge} : ${a} à 6 m, ${c} à 9 m`);
     }
   }
 });
 
-test("De 6 à 8 m, un lancer se durcit autant que de 8 à 10 m, au point comme au tir", () => {
-  for (const k of [0, 1, 2]) for (const style of [0, 1, 2, 4]) {
-    const [near, middle, far] = [6.25, 8.25, 10.25].map((z) =>
-      forceOf(style, k, isShot(style) ? z : landing(k, style, { x: 0, z }).z));
+test("Au point, un lancer se durcit autant de 6 à 8 m que de 8 à 10 m", () => {
+  for (const k of [0, 1, 2]) for (const style of [0, 1, 4]) {
+    const [near, middle, far] = [6.25, 8.25, 10.25].map((z) => forceOf(style, k, landing(k, style, { x: 0, z }).z));
     const steps = [middle - near, far - middle].map((n) => n / middle);
     assert.ok(steps.every((n) => n > 0.3 && n < 0.6), `${style} ${k} : ${steps}`);
     assert.ok(steps[1] / steps[0] > 0.8 && steps[1] / steps[0] < 1.5, `${style} ${k} : ${steps}`);
+  }
+});
+
+test("Au tir, la jauge est aussi exigeante à 6 m qu’à 8 m, et se durcit au-delà", () => {
+  for (const k of [0, 1, 2]) for (const style of [2, 3]) for (const of of [forceOf, swayOf]) {
+    for (const len of [5, 6, 7]) assert.equal(of(style, k, len), of(style, k, 8));
+    assert.ok(of(style, k, 9) > 1.2 * of(style, k, 8) && of(style, k, 10) > 1.4 * of(style, k, 8));
   }
 });
 
@@ -258,12 +265,12 @@ test("Le meilleur endroit de la jauge ne sort jamais de l’écran, de près com
   }
 });
 
-test("Un tir à 6 m est beaucoup plus simple qu’à 9 m, avec la même main", () => {
+test("Un tir à 6 m est plus simple qu’à 9 m, avec la même main, sans être donné", () => {
   const step = (2 * 35) / tuning.shot.sweep;
   const hits = (len) => slices.flatMap((a) => slices.map((b) => clears(1, len, a * step, b * step, false)))
     .filter(Boolean).length / slices.length ** 2;
-  assert.ok(hits(6) > 0.8, `${hits(6)}`);
-  assert.ok(hits(9) < 0.5, `${hits(9)}`);
+  assert.ok(hits(6) > 0.5 && hits(6) < 0.7, `${hits(6)}`);
+  assert.ok(hits(9) < hits(6) - 0.2, `${hits(9)}`);
 });
 
 test("À 45 ms d'erreur sur chaque jauge, un tir à 8 m reste incertain", () => {
@@ -765,7 +772,7 @@ test("La portée est le geste dur, « Pointer » le geste tolérant, pour tous l
   }
 });
 
-test("Même une main très sûre manque parfois un tir de loin, presque jamais de près", () => {
+test("Même une main très sûre manque parfois un tir de près, souvent de loin", () => {
   // The Milieu, off by 20 ms (standard deviation) on each gauge.
   const share = (z) => {
     const step = (2 * 20) / sweepOf(2);
@@ -780,7 +787,7 @@ test("Même une main très sûre manque parfois un tir de loin, presque jamais d
     }
     return hits / slices.length ** 2;
   };
-  assert.ok(share(6.25) > 0.97, `${share(6.25)}`);
+  assert.ok(share(6.25) > 0.8 && share(6.25) < 0.95, `${share(6.25)}`);
   assert.ok(share(9.25) < 0.75, `${share(9.25)}`);
 });
 
