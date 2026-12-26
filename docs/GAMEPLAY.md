@@ -1463,7 +1463,8 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
   - **Le point** : du côté qui l'a, un « **+n** » en pointillés, juste à droite du score, à l'opposé des boules restantes, dit ce que la mène rapporterait si elle s'arrêtait là. Il n'est pas encore gagné. Le toucher ouvre [les mesures](#voir-qui-a-le-point). Il se cache pendant un lancer et ne dit pas la distance.
   - **En équipe**, une deuxième ligne montre le prénom de celui qui joue, et pour l'autre équipe ceux de ses joueurs. Toucher ce prénom affiche l'ordre de jeu, les rôles et le poids des boules. En ligne, toucher le nom de l'équipe montre qui est connecté. L'étiquette est « Toi ».
   - Sous les deux lignes : « Premier à 13 » ou « Premier à 7 », et la mène, seulement jusqu'à ce que le cochonnet soit posé. Cette ligne laisse ensuite la place au décor.
-  - Le tir de précision, le défi du jour et les 100 défis gardent leur affichage. L'ordinateur garde ses bandeaux, car il a la place.
+  - Le tir de précision, le défi du jour et les 100 défis gardent leur affichage.
+- **Sur ordinateur**, le même « **+n** » en pointillés est juste à côté du score de l'équipe qui a le point (Julian, 26 décembre 2026), avec les mêmes règles : caché pendant un lancer, et le toucher ouvre les mesures. Le bandeau du tour reste, et celui de gauche dit qui a le point et à quelle distance.
 
 ## Voir qui a le point
 
@@ -1784,3 +1785,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Les 100 défis, deuxième partie : 30 situations de plus, du n° 70 au n° 41. Défense, adversaire qui a encore des boules, terrains hostiles avec montée, descente, dévers et double cassure (#400). |
 | 2026-12-26 | Un enfant peut rejoindre une partie en ligne normale : lui seul a l'aide et les gros boutons, sans chat ni commentateur. La partie ne compte alors dans les stats de personne (#403). |
 | 2026-12-26 | Accueil : plus rien sous Solo et Multi. L'aide est une icône dans un coin, et le mode enfant un interrupteur, qu'un parent maintient 2 s pour l'éteindre. Allumé, Solo oppose l'enfant à l'ordi et Multi à un parent, sur un ou deux écrans (#402). |
+| 2026-12-26 | Sur ordinateur aussi, le « +n » de la mène en cours est à côté du score. Il quitte le bandeau « a le point », qui garde la distance (#408). |
