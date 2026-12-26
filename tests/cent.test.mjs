@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as cent from "../lib/cent.mjs";
-import { isLive, perform } from "../lib/game.mjs";
+import { isLive, perform, turnTime } from "../lib/game.mjs";
+import { decisive } from "../lib/stakes.mjs";
 import { sweetSpot, tuning } from "../lib/physics.mjs";
 import { soilOf, terrain } from "../lib/ground.mjs";
 import { earned, sum } from "../lib/collection.mjs";
@@ -25,10 +26,10 @@ function lose(g, aim = point(1.2, 2.6)) {
   return g;
 }
 
-test("Soixante défis prêts, du n° 100 au n° 41, chacun complet", () => {
-  assert.equal(open, 60);
+test("Cent défis prêts, du n° 100 au n° 1, chacun complet", () => {
+  assert.equal(open, 100);
   assert.equal(cent.tiers.length, 10);
-  assert.equal(challengeOf(first - open), null);
+  assert.equal(challengeOf(0), null);
   assert.equal(challengeOf(101), null);
   for (const n of ready) {
     const c = challengeOf(n);
@@ -64,7 +65,8 @@ test("Le bon choix a été mesuré : aucun autre premier lancer ne fait nettemen
     assert.ok(best >= 0.8 * cent.bestOdds(n), `${n} : ${best} contre ${cent.bestOdds(n)}`);
     // The raspaille is a risk, never the only answer.
     assert.ok(right.some((c) => !c.startsWith("raspe:")), String(n));
-    assert.ok(best >= 25, `${n} : ${best} %`);
+    // The last twenty are meant to be missed, down to a miracle at n° 1.
+    assert.ok(best >= (n > 20 ? 25 : n > 10 ? 15 : 5), `${n} : ${best} %`);
   }
 });
 
@@ -218,4 +220,38 @@ test("Le rang descend de 100 à 1, et les étoiles tiennent en 25 signes", () =>
   assert.equal(cent.countStars(stars), 5);
   assert.equal(cent.withStar(stars, 97), stars);
   assert.equal(cent.starsOf("nimporte quoi"), "0".repeat(25));
+});
+
+test("Les dix derniers se jouent en fin de partie, en 20 s par boule", () => {
+  for (const n of ready) assert.equal(challengeOf(n).chrono, n <= 10 ? 20 : undefined, String(n));
+  for (let n = 10; n >= 1; n--) {
+    const g = start(n),
+      { score, goal } = challengeOf(n);
+    assert.equal(turnTime(g), 20);
+    assert.deepEqual(g.score, score);
+    assert.equal(decisive(g), challengeOf(n).boules === 1, String(n));
+    // What is asked wins the game, but for one that only stays alive.
+    assert.ok(score[0] + goal.n >= 13 || n === 7, String(n));
+    const h = win(g);
+    assert.equal(h.phase, "end", String(n));
+    assert.equal(outcomeOf(h), true);
+    // A new try starts from the same score.
+    perform(h, { action: "again" }, 0);
+    assert.deepEqual(h.score, score);
+    assert.notEqual(h.score, score);
+  }
+  assert.equal(turnTime(start(100)), 60);
+});
+test("Au bout du temps, l’ordi joue, et l’essai est perdu", () => {
+  for (const n of [10, 8, 1])
+    for (let i = 0; i < 5; i++) {
+      const g = start(n);
+      cent.performCent(g, { action: "late" });
+      assert.equal(g.phase, "end");
+      assert.equal(g.last.standIn, "time");
+      assert.equal(outcomeOf(g), false);
+      assert.equal(cent.wise(g), false);
+      assert.deepEqual(g.cent.choices, [{ choice: "tard", good: false }]);
+      assert.equal(cent.triesOf(g).fails, 1);
+    }
 });

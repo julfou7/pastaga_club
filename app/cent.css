@@ -41,15 +41,6 @@
 .tier[aria-expanded="true"] svg {
   transform: rotate(180deg);
 }
-.tier:disabled {
-  background: #0000000d;
-  border-color: #071c4355;
-  opacity: 1;
-}
-.tier:disabled span {
-  grid-column: 3 / -1;
-  font: 800 0.85rem/1 var(--font);
-}
 .cent .rungs {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -176,4 +167,13 @@
   position: sticky;
   bottom: 0;
   z-index: 1;
+}
+/* The last challenges run against the clock: the player starts it. */
+.tip .btn {
+  width: 100%;
+  margin-top: 9px;
+  padding: 9px 12px;
+}
+.tip .btn::after {
+  content: none;
 }

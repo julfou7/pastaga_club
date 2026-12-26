@@ -636,7 +636,10 @@ export default function Board({
   const [handed, setHanded] = useState(""),
     hands = g.id + ":" + turn,
     passing = kid && local && canPlay && loaded && !blocked && g.players.every((p) => !p.bot) && handed !== hands;
-  const may = canPlay && !busy && loaded && !blocked && !panel && !passing;
+  // The last of « Les 100 défis » run against the clock: it starts once the player has read the situation, not on a new try.
+  const [begun, setBegun] = useState(""),
+    reading = Boolean(cent && g.chrono && canPlay && !g.last && !cent.fails && begun !== g.id);
+  const may = canPlay && !busy && loaded && !blocked && !panel && !passing && !reading;
   // The team that opens the game puts the ring down. Until then, only this screen knows where it is.
   const circling = canPlay && tracing(g),
     spot = circle?.game === g.id ? circle.spot : g.origin,
@@ -986,7 +989,7 @@ export default function Board({
     };
     reset();
   }, [local, g.id, g.seq]);
-  const runs = local && timed && loaded && !blocked && panel !== "menu";
+  const runs = local && timed && loaded && !blocked && panel !== "menu" && !reading;
   useEffect(() => {
     if (!runs) return;
     const c = clock.current;
@@ -1589,7 +1592,7 @@ export default function Board({
         <TirNote g={g} />
       )}
       {defi && !g.last && canPlay && !charging && !zoom && <DefiNote g={g} />}
-      {cent && !g.last && !stopped && (canPlay || cent.mirror) && !charging && !zoom && <CentNote g={g} />}
+      {cent && !g.last && !stopped && (canPlay || cent.mirror) && !charging && !zoom && <CentNote g={g} begin={reading && loaded ? () => setBegun(g.id) : null} />}
       {helped && active && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
         <aside className={"tip" + (stage === "jack" ? " low" : "")} aria-live="polite">
           <Lightbulb size={20} />

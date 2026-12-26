@@ -3,7 +3,7 @@
 import { ArrowRight, Check, ChevronDown, Crosshair, Eye, Lightbulb, Lock, RotateCcw, Star, Trophy, X } from "lucide-react";
 import { useState } from "react";
 import {
-  challengeOf, countStars, first, hasStar, hintOf, isLast, layout, nextOf, open, outcomeOf, patience, rankOf, rankText,
+  challengeOf, countStars, first, hasStar, hintOf, isLast, layout, nextOf, outcomeOf, patience, rankOf, rankText,
   tierOf, tiers, triesOf, wise,
 } from "../lib/cent.mjs";
 import { points } from "../lib/game.mjs";
@@ -50,8 +50,7 @@ function Stars({ goal, choice, words }) {
 }
 export function CentMap({ passed, stars, play, tir }) {
   const next = nextOf(passed),
-    ready = first - open + 1, // the last one that can be played for now
-    [picked, setPicked] = useState(Math.max(next, ready)),
+    [picked, setPicked] = useState(Math.max(next, 1)),
     [tier, setTier] = useState(tierOf(picked)),
     challenge = challengeOf(picked);
   return (
@@ -78,15 +77,13 @@ export function CentMap({ passed, stars, play, tir }) {
         {tiers.map(({ name, note }, t) => {
           const top = first - 10 * t,
             list = Array.from({ length: 10 }, (_, i) => top - i),
-            soon = top < ready,
-            unfolded = t === tier && !soon,
+            unfolded = t === tier,
             done = Math.min(Math.max(passed - 10 * t, 0), 10);
           return (
             <li key={name}>
               <button
                 type="button"
                 className="tier"
-                disabled={soon}
                 aria-expanded={unfolded}
                 onClick={() => setTier(unfolded ? -1 : t)}
               >
@@ -94,8 +91,8 @@ export function CentMap({ passed, stars, play, tir }) {
                   {top} à {top - 9}
                 </small>
                 <b>{name}</b>
-                <span>{soon ? "Bientôt" : `${done}/10`}</span>
-                {!soon && <ChevronDown aria-hidden />}
+                <span>{done}/10</span>
+                <ChevronDown aria-hidden />
               </button>
               {unfolded && (
                 <>
@@ -131,7 +128,6 @@ export function CentMap({ passed, stars, play, tir }) {
         <Trophy />
         {picked > next ? `Rejouer le défi n° ${picked}` : `Jouer le défi n° ${picked}`}
       </button>
-      {next > 0 && next < ready && <p className="note">Tu as passé tous les défis ouverts. La suite arrive bientôt.</p>}
       <button className="link callfriend" onClick={tir}>
         <Crosshair />
         Tir de précision, 24 niveaux
@@ -200,7 +196,7 @@ export function CentScore({ g, anim }) {
   );
 }
 // Presents the situation before the first boule.
-export function CentNote({ g }) {
+export function CentNote({ g, begin }) {
   const { name, text, chrono } = challengeOf(g.cent.n),
     { mirror } = g.cent;
   return (
@@ -210,6 +206,11 @@ export function CentNote({ g }) {
         <b>{mirror ? "Regarde bien Dédé" : name}</b>
         <p>{mirror ? "Mêmes boules, même terrain : voilà le coup à jouer." : text}</p>
         {chrono && !mirror && <p>{chrono} s par boule.</p>}
+        {begin && (
+          <button className="btn gold" onClick={begin}>
+            Je suis prêt
+          </button>
+        )}
       </div>
     </aside>
   );
@@ -281,11 +282,7 @@ export function CentEnd({ g, stars, again, watch, play, map, look, children }) {
           </button>
         ) : passed ? (
           <p>
-            <b>
-              {n === 1
-                ? "Les 100 défis sont passés. Ton trophée t’attend dans « Mon profil »."
-                : "Tu as passé tous les défis ouverts. La suite arrive bientôt."}
-            </b>
+            <b>Les 100 défis sont passés. Ton trophée t’attend dans « Mon profil ».</b>
           </p>
         ) : (
           <button className="btn gold" onClick={again}>
