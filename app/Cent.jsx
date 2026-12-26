@@ -3,7 +3,7 @@
 import { ArrowRight, Check, ChevronDown, Crosshair, Eye, Lightbulb, Lock, RotateCcw, Star, Trophy, X } from "lucide-react";
 import { useState } from "react";
 import {
-  chanceOf, challengeOf, countStars, first, hasStar, hintOf, isLast, layout, nextOf, open, outcomeOf, patience, rankOf, rankText,
+  challengeOf, countStars, first, hasStar, hintOf, isLast, layout, nextOf, open, outcomeOf, patience, rankOf, rankText,
   tierOf, tiers, triesOf, wise,
 } from "../lib/cent.mjs";
 import { points } from "../lib/game.mjs";
@@ -220,7 +220,6 @@ export function CentEnd({ g, stars, again, watch, play, map, look, children }) {
     passed = outcomeOf(g),
     right = wise(g),
     next = challengeOf(n - 1),
-    chance = chanceOf(g),
     { fails } = triesOf(g),
     hint = passed ? hints[0] : hintOf(g);
   return (
@@ -248,11 +247,6 @@ export function CentEnd({ g, stars, again, watch, play, map, look, children }) {
               {passed && "Il y a un meilleur coup. "}
               {hint}
             </span>
-          </p>
-        )}
-        {!mirror && chance !== null && (
-          <p className="note">
-            {choices.length > 1 ? "En commençant ainsi" : "Avec ce choix"}, un joueur moyen réussit {chance} fois sur 100.
           </p>
         )}
         {mirror ? (

@@ -168,9 +168,6 @@
   width: 21px;
   height: 21px;
 }
-.panel.small.centend .note {
-  margin: 0;
-}
 /* The button stays in sight on a short screen. */
 .centend > .btn.gold {
   position: sticky;

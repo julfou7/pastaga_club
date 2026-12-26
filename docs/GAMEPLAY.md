@@ -539,7 +539,7 @@ Demandés par Julian le 26 décembre 2026 : allonger la durée de vie du jeu, et
 - **Une étoile pour l'objectif**, qui ouvre le défi suivant. **Une étoile pour le bon choix.** Elles se gagnent séparément : un coup absurde qui réussit ouvre la suite sans la seconde, et un bon choix raté la donne quand même (« Bon choix, il manquait le geste »).
 - **Le choix se lit à la visée**, jamais au résultat : le lancer choisi et, au tir, la boule adverse ou le but le plus proche du repère, à moins de 35 cm. Le bon tir sur une autre boule affiche « mais pas cette boule ». L'étoile demande que toutes les boules lancées soient de bons choix.
 - **Un bon choix est celui de la situation.** Au premier lancer, un autre choix est bon aussi s'il réussit au moins 85 % aussi souvent que le meilleur. La raspaille sur la bonne boule est bonne quand rien ne la gêne, ou quand elle réussit au moins 85 % aussi souvent que le tir au fer.
-- **Le jeu ne dit jamais quel coup choisir avant le lancer.** Après l'essai seulement, il affiche les chances du choix joué : combien de fois sur 100 un joueur moyen, simulé, réussit en commençant ainsi. Un choix jamais mesuré n'affiche rien.
+- **Le jeu ne dit jamais quel coup choisir avant le lancer.** Il n'affiche jamais de chances de réussite, même après (Julian, 26 décembre 2026) : elles viennent de joueurs simulés et ne servent qu'à [régler la difficulté](#difficulté).
 
 ### Indices et coup miroir
 
