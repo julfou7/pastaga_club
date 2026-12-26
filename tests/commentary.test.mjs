@@ -209,6 +209,16 @@ test("Dédé chambre le joueur par son prénom, et félicite sur un beau coup", 
   assert.ok(zoe.every((id) => /^(belle|gang-bien)-/.test(id)));
 });
 
+test("« Le petit truc rouge » ne se dit pas au Vieux-Port, où le cochonnet est jaune", () => {
+  const players = people("Bastien", "Kévin", "Zoé", "Marius"),
+    heard = (map) => samples((g) => ({ ...play(null, { shot: true, call: "trou" }), players, ...g, map }));
+  assert.ok(heard("candou").includes("bastien-mal-2"));
+  for (const map of ["port", "nuit"]) {
+    assert.ok(heard(map).some((id) => id.startsWith("bastien-mal-")));
+    assert.ok(!heard(map).includes("bastien-mal-2"));
+  }
+});
+
 test("Une vanne à un prénom ne sert qu'une fois par partie", () => {
   const players = people("Victorien", "Ludo", "Théo", "William"), pick = createCommentator(), heard = [];
   for (let i = 0; i < 160; i++) heard.push(pick({ ...play(0.2, { id: 3 + 2 * i }), players }));
