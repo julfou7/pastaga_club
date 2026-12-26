@@ -539,7 +539,11 @@ test("Les boules nulles restent à l'écran jusqu'à la mène suivante, sans com
   assert.deepEqual(g.gone, []);
 });
 
-test("Une raspaille à fond, encore en l'air dehors au bout de 8 s, est nulle", () => {
+test("Une raspaille à fond, encore en l'air dehors au bout de 8 s, est nulle", (t) => {
+  // Its hop is limited in the game: without that, the throw outlasts the 8 s.
+  const { top } = tuning.raspaille;
+  t.after(() => (tuning.raspaille.top = top));
+  tuning.raspaille.top = Infinity;
   const origin = { x: 0, z: 1.05 },
     b = bounds(origin),
     past = (p) => Math.max(b.left - p.x, p.x - b.right, b.near - p.z, p.z - b.far);
