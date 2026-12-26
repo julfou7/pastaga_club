@@ -58,13 +58,13 @@ Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-
 
 | Geste | Traversée | Effet : ligne, force | Vert de la ligne à 6, 8 et 10 m | Vert de la force à 6, 8 et 10 m |
 | --- | --- | --- | --- | --- |
-| **Pointer** | 1,25 s | ±0,45 rad, ±38 % | 10,3, 4,9 et 3 % | 8,4, 5,3 et 4,1 % |
-| **Portée** | 0,9 s | ±0,37 rad, ±90 % | 7,5, 5,1 et 3,7 % | 2,2, 2 et 1,8 % |
+| **Pointer** | 1,25 s | ±0,45 rad, ±38 % | 12,5, 5,6 et 3 % | 9,8, 5,8 et 3,9 % |
+| **Portée** | 0,9 s | ±0,5 rad, ±130 % | 8,5, 3,8 et 2 % | 2,3, 1,4 et 0,9 % |
 | **Rouler** | 1,25 s | ±0,36 rad, ±32 % | 17,2, 7,7 et 4,1 % | 17,5, 10,3 et 6,9 % |
-| **Au fer** | 0,9 s | ±0,115 rad, ±30 % | 8,2, 6,2 et 3,2 % | 8, 5,9 et 3,3 % |
-| **Raspaille** | 1,3 s | ±0,145 rad, ±100 % | 6,8, 5,1 et 2,6 % | 18,8, 16,8 et 9,8 % |
+| **Au fer** | 0,9 s | ±0,138 rad, ±36 % | 8,2, 6,2 et 3,2 % | 8, 5,9 et 3,3 % |
+| **Raspaille** | 1,3 s | ±0,174 rad, ±120 % | 6,8, 5,1 et 2,6 % | 18,8, 16,8 et 9,8 % |
 
-À 8 m, l'aiguille reste donc environ 65 ms dans chaque vert avec « Pointer », 45 puis 18 ms avec « Portée », et 60 ms avec « Au fer ». À titre de repère, 20 ms de retard à chaque geste suffisent pour perdre 55 % des mènes contre un joueur d'adresse égale, et 40 ms pour en perdre 80 % (joueurs simulés, 25 ms d'écart type, 1 500 mènes au point). C'est pourquoi [le geste compte là où l'aiguille se voyait](#lancer). Le vert du point et celui du tir ne promettent pas la même chose : au point, il dit que la boule fait ce que le joueur a voulu, pas qu'il a bien choisi sa [donnée](#la-donnée-et-la-roulade). Au tir, il montre ce qui chasse une boule isolée, sur un sol plat. À la [raspaille](#raspaille), il ne compte ni le gravier ni les cailloux.
+À 8 m, l'aiguille reste donc environ 70 ms dans chaque vert avec « Pointer », 35 puis 13 ms avec « Portée », et 55 ms avec « Au fer ». À titre de repère, 20 ms de retard à chaque geste suffisent pour perdre 55 % des mènes contre un joueur d'adresse égale, et 40 ms pour en perdre 80 % (joueurs simulés, 25 ms d'écart type, 1 500 mènes au point, mesuré avant #392). C'est pourquoi [le geste compte là où l'aiguille se voyait](#lancer). Le vert du point et celui du tir ne promettent pas la même chose : au point, il dit que la boule fait ce que le joueur a voulu, pas qu'il a bien choisi sa [donnée](#la-donnée-et-la-roulade). Au tir, il montre ce qui chasse une boule isolée, sur un sol plat. À la [raspaille](#raspaille), il ne compte ni le gravier ni les cailloux.
 
 ## Terrain et cochonnet
 
