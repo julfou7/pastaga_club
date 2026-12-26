@@ -96,7 +96,7 @@ import { Boule, Collection, Gain, PlayerChip, useCollection } from "./Collection
 import { standingOf, startTir, total } from "../lib/tir.mjs";
 import { passedOf } from "../lib/campagne.mjs";
 import { Campaign, TirRules, TirSetup } from "./Tir";
-import { botAim, joinStars, outcomeOf, passedOf as centOf, rankOf, startCent, starsOf, triesOf, wise, withStar } from "../lib/cent.mjs";
+import { botAim, joinStars, outcomeOf, passedOf as centOf, performCent, rankOf, startCent, starsOf, triesOf, wise, withStar } from "../lib/cent.mjs";
 import { isLaidOut } from "../lib/solo.mjs";
 import { CentMap, CentRules } from "./Cent";
 import { attemptOf, isDone, numberOf, scoreOf, startDefi } from "../lib/defi.mjs";
@@ -1303,7 +1303,10 @@ export default function Club() {
     const prev = current.current;
     if (!prev?.local || !isLive(prev.game) || prev.game.players[prev.game.turn].bot) return;
     const game = structuredClone(prev.game);
-    autoplay(game);
+    if (game.cent) {
+      performCent(game, { action: "late" });
+      if (game.phase !== "play") closeCent(game);
+    } else autoplay(game);
     commit({ ...prev, game, version: prev.version + 1, called: false });
   }
   const slots = g?.players.filter((p) => !p).length;

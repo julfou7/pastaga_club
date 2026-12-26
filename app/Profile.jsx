@@ -109,8 +109,8 @@ export function Profile({ name, rename, collection, boules, rond, chooseRing, fr
         <p className="champion">
           <Trophy />
           <span>
-            <b>{rankText(rank)} sur 100</b>
-            <small>Ton rang aux 100 défis, en partant du n° 100.</small>
+            <b>{rank === 1 ? "N° 1 de la pétanque" : `${rankText(rank)} sur 100`}</b>
+            <small>{rank === 1 ? "Les 100 défis réussis, un par un." : "Ton rang aux 100 défis, en partant du n° 100."}</small>
           </span>
         </p>
       )}
