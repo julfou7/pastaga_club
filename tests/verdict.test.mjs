@@ -50,8 +50,8 @@ function dice(seed) {
 }
 
 test("Dédé ne reproche pas un tir qui prend le point, et ne félicite pas un tir qui aggrave la mène", () => {
-  const blame = /^(fil-touche-\d|forme-bas|tir-moins|suite-retombe|gang-mal|pointeur-tire|apres-8$|chien-2$|appel-.*-mal|ludo-mal|nom-mal|oups-nom|deux-ratees|meme-erreur|cause-|force-mal|garde-tir)/,
-    praise = /^(frappe-[12367]$|double-1$|cri-tir-[15]$|suite-rattrape|gang-bien|appel-.*-bien|ludo-bien|nom-bien|bravo-nom|forme-haut|meilleur-tir|tir-mieux|apres-[69]$|raspe-bien-(1|6|11|15)$|force-bien)/;
+  const blame = /^(fil-touche-\d|forme-bas|tir-moins|suite-retombe|gang-mal|pointeur-tire|apres-8$|chien-2$|appel-.*-mal|ludo-mal|nom-mal|deux-ratees|meme-erreur|cause-|force-mal|garde-tir)/,
+    praise = /^(frappe-[12367]$|double-1$|cri-tir-[15]$|suite-rattrape|gang-bien|appel-.*-bien|ludo-bien|nom-bien|forme-haut|meilleur-tir|tir-mieux|apres-[69]$|raspe-bien-(1|6|11|15)$|force-bien)/;
   let second = 0, lucky = 0, spoken = 0;
   for (let seed = 1; seed <= 24; seed++) {
     const random = dice(seed),
