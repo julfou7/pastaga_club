@@ -572,8 +572,9 @@ Un défi n'entre dans le jeu que si son bon choix gagne en simulation contre tou
 
 Demandé par Julian le 25 décembre 2026 : un enfant qui ne lit pas bien s'amuse, et a une vraie chance de battre un parent. Le reste du jeu ne change pas. Règles dans `lib/kid.mjs`, réglages dans `tuning.kid` (`lib/physics.mjs`), écrans dans `app/Kid.jsx`.
 
-- **Entrée** : le bouton vert « Mode enfant » de l'accueil. L'appareil reste dans ce mode, même après un rechargement, jusqu'à ce qu'un parent appuie 2 s sur « Parents ».
-- **Préparation**, sur un seul écran, en images : contre l'ordi, avec un parent sur le même appareil ou [sur deux appareils](#sur-deux-appareils), un terrain, et le gros bouton jaune « Jouer ». Un choix est déjà fait. Trois terrains, les plus réguliers d'abord : La Ciotat, le parc du Candou, le Vieux-Port de jour. Pas de terrain vague.
+- **Entrée** : l'interrupteur « Enfant » de l'[accueil](#accueil), avec le visage de la boule à casquette. Un appui l'allume. L'appareil reste dans ce mode, même après un rechargement, jusqu'à ce qu'un parent **maintienne l'interrupteur 2 s**. Un appui court ne l'éteint pas et le rappelle au parent.
+- **Solo ou Multi**, avec les visages de ceux qui jouent : Solo, en grand, pour l'enfant contre l'ordi, avec l'enfant seul dessiné ; Multi, plus petit (Julian, 26 décembre 2026), pour l'enfant avec un parent, sur un écran ou [sur deux](#sur-deux-appareils). Le profil, l'aide, les amis et les parties en ligne disparaissent de l'accueil.
+- **Préparation**, sur un seul écran, en images : en Multi, un ou deux écrans, puis un terrain, et le gros bouton jaune « Jouer ». Un choix est déjà fait. Trois terrains, les plus réguliers d'abord : La Ciotat, le parc du Candou, le Vieux-Port de jour. Pas de terrain vague.
 - **La partie** : un tête-à-tête en **5 points**, 3 boules chacun, avec les boules de plage à la couleur de chacun. L'enfant ouvre toujours la partie. Le rond ne se choisit pas : il part de sa place habituelle, puis suit la [règle normale](#place-du-rond). Le point, les tours et le compte des points sont ceux de la pétanque. Pas de chrono.
 
 ### Une boule de l'enfant
@@ -617,7 +618,7 @@ Parties gagnées par l'enfant, joueurs simulés, 200 parties par case. L'erreur 
 
 Demandé par Julian le 26 décembre 2026 : l'enfant joue sur un téléphone, le parent sur un ordinateur, seulement sur le même wifi. Règles du réseau dans `lib/home.mjs`, contrôle dans `lib/service.mjs`.
 
-- **Commencer** : les deux appareils ouvrent « Mode enfant », puis « Deux écrans ». Sur le premier, on touche qui joue là, l'enfant ou le parent, un terrain, puis « Jouer ». Un dessin s'affiche. **Sur l'autre, on touche le même dessin parmi neuf**, et la partie part aussitôt. L'autre appareil prend la place qui reste. Rien à lire ni à taper pour l'enfant : quand un appareil attend, « Deux écrans » bouge.
+- **Commencer** : les deux appareils allument « Enfant », puis ouvrent « Multi » et « Deux écrans ». Sur le premier, on touche qui joue là, l'enfant ou le parent, un terrain, puis « Jouer ». Un dessin s'affiche. **Sur l'autre, on touche le même dessin parmi neuf**, et la partie part aussitôt. L'autre appareil prend la place qui reste. Rien à lire ni à taper pour l'enfant : quand un appareil attend, « Multi » bouge sur l'autre et mène droit aux dessins.
 - **Le même réseau est obligatoire, et c'est le serveur qui vérifie.** Il compare l'adresse internet des deux appareils : toute l'adresse en IPv4, la première moitié (/64) en IPv6. Un appareil d'un autre réseau ne voit pas la partie, et il est refusé même avec le code et le bon dessin. Si l'adresse est inconnue, personne ne joue à deux appareils.
 - **Ce que ce contrôle ne garantit pas** : le serveur voit une adresse, pas le nom du wifi. Des inconnus sur un même wifi public, ou derrière la même adresse d'un opérateur, ont la même. D'où le dessin : à chaque erreur il change, et à la troisième (`mostMisses`) la partie se ferme.
 - **À l'inverse**, un téléphone en données mobiles, un VPN, ou un appareil en IPv4 et l'autre en IPv6 empêchent de se trouver, même à la maison. L'écran d'attente dit aux parents quoi vérifier.
@@ -1183,13 +1184,13 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 
 | Menu | Entrées |
 | --- | --- |
-| **Accueil** | Solo, Multi, puis Mode enfant en plus petit, avec le visage de la boule à casquette pour un enfant qui ne lit pas. |
+| **Accueil** | Solo et Multi, rien d'autre dessous. |
 | **Solo** | Contre les ordis (la partie [hors ligne](#hors-ligne-et-en-ligne)), [Défi du jour](#défi-du-jour), [Les 100 défis](#les-100-défis), d'où s'ouvre le [tir de précision](#tir-de-précision). |
 | **Multi** | Créer un salon, Rejoindre, [Amis](#amis-et-invitations). |
 
 - **« Rejoindre » n'apparaît que si une partie attend des joueurs**, avec leur nombre. Sinon, « J'ai un code » le remplace et ouvre le même écran. L'accueil reçoit déjà la [liste](#parties-en-attente) : cela ne demande rien de plus au serveur.
 - **Un chiffre sur « Multi »** compte les parties en attente. Sans partie, un point jaune y signale une demande d'ami.
-- « Comment jouer » est dans l'en-tête, ou sous les choix sur un téléphone droit.
+- **Dans les coins** (Julian, 26 décembre 2026) : à gauche, le profil et l'interrupteur « Enfant », qui ouvre le [mode enfant](#mode-enfant) ; à droite, « Comment jouer », réduit à un point d'interrogation, le son et le plein écran.
 - La carte d'une partie en attente et celle de l'installation se montrent seulement sur le premier menu. Une invitation d'ami et une nouvelle version se montrent sur les trois.
 - Après une partie, l'accueil revient au premier menu.
 
@@ -1740,3 +1741,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Les ordis jouent avec la distance : ils choisissent entre pointer, porter, rouler et tirer selon leurs chances, et lancent le cochonnet où cela arrange leur équipe. Un Apéro se trompe souvent, un National presque jamais, mais il vise un peu moins juste qu'avant. À la troisième boule ratée de suite, Dédé trouve toujours quelque chose à dire (#395). |
 | 2026-12-26 | Mode enfant sur deux appareils, seulement sur le même réseau : l'un attend avec un dessin, l'autre touche le même. Sans chat, sans temps limité, jamais dans la liste publique (#398). |
 | 2026-12-26 | Les 100 défis, première partie : 30 situations du n° 100 au n° 71, avec un bon lancer à trouver, deux étoiles, des indices et le coup miroir. Ils prennent la place du tir de précision dans « Solo », qui s'ouvre depuis leur écran (#400). |
+| 2026-12-26 | Accueil : plus rien sous Solo et Multi. L'aide est une icône dans un coin, et le mode enfant un interrupteur, qu'un parent maintient 2 s pour l'éteindre. Allumé, Solo oppose l'enfant à l'ordi et Multi à un parent, sur un ou deux écrans (#402). |

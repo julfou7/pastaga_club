@@ -2,7 +2,8 @@
 // Home menu: « Solo » and « Multi » first, then the games of each one, in the same place. Styles: menu.css.
 import { useEffect, useRef } from "react";
 import { ArrowLeft, CalendarDays, Gamepad2, KeyRound, Plus, Ticket, Trophy, UserRound, UserRoundPlus, UsersRound } from "lucide-react";
-import { KidFace } from "./Kid";
+import { KidFaces } from "./Kid";
+import { useBack } from "./useBack";
 
 const Count = ({ n }) =>
   n > 0 && (
@@ -11,23 +12,11 @@ const Count = ({ n }) =>
     </span>
   );
 function Choices({ title, back, children }) {
-  const box = useRef(null),
-    leave = useRef(back);
-  useEffect(() => {
-    leave.current = back;
-  });
+  const box = useRef(null);
+  useBack(back);
   useEffect(() => {
     // The button that was touched is gone: the keyboard and screen readers continue from here.
     box.current.focus({ preventScroll: true });
-    // The back button of the phone returns to the first menu instead of leaving the game.
-    const watcher = window.CloseWatcher && new window.CloseWatcher(),
-      key = (e) => e.key === "Escape" && leave.current();
-    if (watcher) watcher.onclose = () => leave.current();
-    else document.addEventListener("keydown", key);
-    return () => {
-      watcher?.destroy();
-      document.removeEventListener("keydown", key);
-    };
   }, []);
   return (
     <div className="menu choices" role="group" aria-label={title} tabIndex={-1} ref={box}>
@@ -42,7 +31,7 @@ function Choices({ title, back, children }) {
   );
 }
 // `at`: "solo", "multi" or null. `waiting`: online rooms with a free seat. `news`: a friend asks something.
-export function HomeMenu({ at, go, waiting, news, local, defi, cent, create, join, friends, child, rules }) {
+export function HomeMenu({ at, go, waiting, news, local, defi, cent, create, join, friends }) {
   if (at === "solo")
     return (
       <Choices key="solo" title="Solo" back={() => go(null)}>
@@ -101,12 +90,20 @@ export function HomeMenu({ at, go, waiting, news, local, defi, cent, create, joi
         Multi
         <Count n={waiting} />
       </button>
-      <button className="btn green kidentry" onClick={child}>
-        <KidFace />
-        Mode enfant
+    </div>
+  );
+}
+// The same two choices in the child mode, with who plays drawn on them, and Solo larger: a child plays it without help. `call`: another device waits for this one.
+export function KidMenu({ go, call }) {
+  return (
+    <div className="menu kidmenu">
+      <button className="btn gold" aria-label="Solo, contre l’ordi" onClick={() => go("solo")}>
+        <KidFaces who={["kid"]} />
+        <b>Solo</b>
       </button>
-      <button className="menulink howtolink" onClick={rules}>
-        Comment jouer ?
+      <button className={"btn blue less " + (call ? "call" : "")} aria-label="Multi, avec un parent" onClick={() => go("multi")}>
+        <KidFaces who={["kid", "adult"]} />
+        <b>Multi</b>
       </button>
     </div>
   );
