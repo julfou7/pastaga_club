@@ -55,6 +55,7 @@ import {
   foe,
   points,
   scoreShown,
+  standingShown,
   jack,
   ranking,
   durationFor,
@@ -658,8 +659,10 @@ export default function Board({
       ? aimChoice
       : startAim(g);
   const j = jack(g),
-    rank = ranking(g),
-    p = points(g);
+    // Until the boules stop, the points by the score stay those of before the throw: losing them would tell the end.
+    shownGame = standingShown(g, anim),
+    rank = ranking(shownGame),
+    p = points(shownGame);
   const ideal = sweetSpot(kit, aiming.style, dist(aiming));
   const target = stage === "play" && foe(g);
   const shooting = stage === "play" && isShot(aiming.style),
@@ -1355,7 +1358,7 @@ export default function Board({
                 : "Lancer"}
     </button>
   );
-  const held = { p: active ? p : null, busy: !active || !!charging, measure: () => setPanel("measure") };
+  const held = { p: active || anim ? p : null, busy: !active || !!charging, measure: () => setPanel("measure") };
   // A phone has one scoreboard and one bar of tools. The two solo modes have their own display.
   const compact = small && !tir && !laid,
     // Lines of the list on a phone. A tip opens under them.
@@ -1610,11 +1613,11 @@ export default function Board({
           )}
         </div>
       )}
-      {active && !compact && !kid && p.team >= 0 && (
+      {(active || anim) && !compact && !kid && p.team >= 0 && (
         <button
           className={"leading t" + p.team}
           aria-label={`${sideName(g, p.team)} ${duel ? "a" : "ont"} le point à ${fmtGap(rank[0].d)}. Voir les mesures`}
-          disabled={!!charging}
+          disabled={!active || !!charging}
           onClick={() => setPanel("measure")}
         >
           <span className="chip" />

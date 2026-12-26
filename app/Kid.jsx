@@ -3,7 +3,7 @@
 // right one. Rules: lib/kid.mjs. Styles: kid.css.
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, House, Lock, Repeat2, Trophy, Volume2, VolumeX, Wifi, WifiOff } from "lucide-react";
-import { boulesOf, goalOf, isDuel, jack, points, remaining, sideName } from "../lib/game.mjs";
+import { boulesOf, goalOf, isDuel, jack, points, remaining, sideName, standingShown } from "../lib/game.mjs";
 import { kidMaps } from "../lib/kid.mjs";
 import { maps } from "../lib/maps.mjs";
 import { signs } from "../lib/home.mjs";
@@ -442,7 +442,8 @@ export function KidWait({ g, sign, other, leave, sound, toggle }) {
 // `away`: by seat, who is cut off. `up`: the side that plays, or -1. `score`: waits for the boules.
 // `actor`: the seat that plays. `secs`: the time left, only when it is short.
 export function KidScore({ g, score, up, actor, secs, rolling, away, sound, toggle, exit }) {
-  const holder = !rolling && jack(g) ? points(g).team : -1;
+  const now = standingShown(g, rolling),
+    holder = jack(now) ? points(now).team : -1;
   return (
     <div className="kidscore">
       <div className={"kidboard" + (up < 0 ? "" : " live")}>
