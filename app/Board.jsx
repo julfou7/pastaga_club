@@ -113,7 +113,7 @@ import { CentEnd, CentNote, CentScore } from "./Cent";
 import { outcomeOf } from "../lib/cent.mjs";
 import { isLaidOut } from "../lib/solo.mjs";
 import { UpdateButton } from "./Update";
-import { isKid, kidPick, kidTarget, kidWindow } from "../lib/kid.mjs";
+import { isKid, isTooClose, kidAim, kidPick, kidTarget, kidWindow } from "../lib/kid.mjs";
 import { KidControls, KidEnd, KidPass, KidScore, KidStroke } from "./Kid";
 
 // A child presses long and often. In the child mode, a gauge that just started does not stop (ms), and lifting the
@@ -712,13 +712,14 @@ export default function Board({
   const score = scoreShown(g, anim);
   // The player got on with the next throw: nothing about the last one stays in the way.
   const moved = canPlay && (!!charging || aimChoice?.seq === g.seq);
+  const legal = (spot) => (little && stage === "play" ? kidAim : legalAim)(g, spot);
   function setAim(next) {
     setAimChoice({
       ...aiming,
       idle: false,
       sliding: false,
       ...next,
-      ...(launching ? headTo(g, { ...aiming, ...next }) : legalAim(g, { ...aiming, ...next })),
+      ...(launching ? headTo(g, { ...aiming, ...next }) : legal({ ...aiming, ...next })),
       seq: g.seq,
       turn,
     });
@@ -1110,6 +1111,8 @@ export default function Board({
     if (charge.current && time - charge.current.start > (little ? longPress : 235)) shoot(time);
   }
   function down(e) {
+    // Another finger, or the palm, on the screen: the first one keeps what it holds.
+    if (drag.current && drag.current.id !== e.pointerId) return;
     if (!may || charging) {
       const spot = guiding && !panel && !blocked && court.current?.show(e.clientX, e.clientY, 1 - (turn % 2));
       if (spot) point(spot);
@@ -1124,13 +1127,12 @@ export default function Board({
         drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, ring: spot, moved: false };
       return;
     }
-    // The first gesture puts the marker under the finger. The next ones move it from where it is. For a child,
-    // it is always under the finger.
-    const held = aiming.idle || (little && stage === "play"),
-      from = (held && court.current.pick(e.clientX, e.clientY)) || aiming;
+    // The first gesture puts the marker under the finger. The next ones move it from where it is. A child has a
+    // marker from the start: it never jumps to a finger put down lower, and goes as far as the finger does.
+    const from = (aiming.idle && court.current.pick(e.clientX, e.clientY)) || aiming;
     drag.current = {
       id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, speed: 0,
-      a: from, at: court.current.where(from), moved: false, first: !!held,
+      a: from, at: court.current.where(from), moved: false, first: !!aiming.idle || little,
     };
     if (!launching) return;
     Object.assign(drag.current, { pull: true, shot: null });
@@ -1171,7 +1173,7 @@ export default function Board({
       spot = court.current.pick(next.at.x, next.at.y);
     // Above the horizon or out of the terrain, the marker waits at the edge for the finger to come back.
     if (spot) {
-      const aim = legalAim(g, spot);
+      const aim = legal(spot);
       setAim({ ...aim, sliding: true, ...(little && { style: 0 }) });
       if (dist(aim, spot) > 0.001) next.at = court.current.where(aim);
     } else next.at = start.at;
@@ -1179,22 +1181,26 @@ export default function Board({
     setHint(false);
   }
   function up(e) {
-    if (!drag.current) return;
+    if (!drag.current || e.pointerId !== drag.current.id) return;
     if (drag.current.pull) {
-      if (e.pointerId === drag.current.id) letGo(e.timeStamp);
+      letGo(e.timeStamp);
       return;
     }
     if (drag.current.ring) {
       if (!drag.current.moved && may) moveCircle(court.current.ground(e.clientX, e.clientY));
     } else if (little && stage === "play" && may && !charging) {
-      // A finger on a boule chases it, and on the jack aims at it. Far away, the ground is seen flat: a finger
-      // covers less of the screen in height.
-      const spot = court.current.pick(e.clientX, e.clientY),
+      // A touch, or the marker brought there: on a boule it chases it, and on the jack aims at it. Far away, the
+      // ground is seen flat: a finger covers less of the screen in height.
+      const { moved, at: end } = drag.current,
+        { x, y } = moved ? end : { x: e.clientX, y: e.clientY },
+        spot = court.current.pick(x, y),
         away = (p) => {
           const at = court.current.where(p);
-          return Math.hypot(at.x - e.clientX, (at.y - e.clientY) * 2.5) / 25;
+          return Math.hypot(at.x - x, (at.y - y) * 2.5) / 25;
         };
-      if (spot) setAimChoice({ ...kidPick(g, spot, away), seq: g.seq, turn });
+      // A touch at the bottom of the screen is a hand that rests there, not a spot to aim at.
+      const meant = spot && kidPick(g, spot, away);
+      if (meant && (moved || meant.style === 2 || !isTooClose(g, spot))) setAimChoice({ ...meant, seq: g.seq, turn });
     } else if (!drag.current.moved && may && !charging) {
       const pick = court.current.pick(e.clientX, e.clientY);
       // Never onto a boule: hitting its middle is the skill.
@@ -1406,7 +1412,8 @@ export default function Board({
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
-        onPointerCancel={() => {
+        onPointerCancel={(e) => {
+          if (drag.current && drag.current.id !== e.pointerId) return;
           if (drag.current?.pull) releaseGate();
           settle();
         }}
