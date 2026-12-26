@@ -55,8 +55,8 @@
   flex-basis: 0;
 }
 .board.finale .score .pips i {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
 }
 .board.finale .score .crew b {
   font-size: 1.05rem;

@@ -175,7 +175,7 @@ const Held = ({ g, t, p, busy, measure }) =>
       +{p.n}
     </button>
   );
-// The boules a player has left, as they look on the ground, then the outline of the thrown ones.
+// The boules a player has left, as they look on the ground, then the thrown ones, faded.
 function Boules({ g, i }) {
   const p = g.players[i],
     left = g.left[i],
@@ -183,7 +183,9 @@ function Boules({ g, i }) {
   return (
     <span className="pips" role="img" aria-label={`${left} boule${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""}, ${series[set].name}`}>
       {Array.from({ length: boulesOf(g) / crewOf(g, i % 2) }, (_, n) => (
-        <i key={n}>{n < left && <Boule set={set} kit={p.kit} team={i % 2} />}</i>
+        <i key={n} className={n < left ? "" : "spent"}>
+          <Boule set={set} kit={p.kit} team={i % 2} />
+        </i>
       ))}
     </span>
   );

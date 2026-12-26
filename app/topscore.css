@@ -74,11 +74,8 @@
   font-size: 0.82rem;
 }
 .topscore .pips i {
-  width: 14px;
-  height: 14px;
-}
-.topscore .pips {
-  gap: 1px;
+  width: 15px;
+  height: 15px;
 }
 /* Whose turn it is. */
 .topscore .on b::before {

@@ -1593,7 +1593,7 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
 
 - Les Cigales sont en **bleu**, Les Fadas en **orange**. Le score, le bandeau du tour, le bouton de lancer et l'anneau des boules au sol prennent la couleur de l'équipe. Le jaune, le crème et le blanc n'appartiennent à personne.
 - **Le score montre les prénoms des joueurs, pas le nom de l'équipe** (Julian, 26 décembre 2026), sur téléphone et sur ordinateur. « Les Cigales » et « Les Fadas » restent dans les bandeaux, les annonces, le résultat et la bouche de Dédé.
-  - **Sous chaque prénom, ses boules restantes en miniature**, avec leur vrai aspect ([série](#niveaux-et-collection-de-boules) et rôle), pour les reconnaître au sol. Une boule jouée laisse un rond vide. Deux joueurs aux mêmes boules se distinguent par la place de leur prénom et la couleur de l'équipe.
+  - **Sous chaque prénom, ses boules restantes en miniature**, avec leur vrai aspect ([série](#niveaux-et-collection-de-boules) et rôle), pour les reconnaître au sol. Elles n'ont aucun contour (Julian, 26 décembre 2026). Une boule jouée reste à sa place, très estompée. Deux joueurs aux mêmes boules se distinguent par la place de leur prénom et la couleur de l'équipe.
   - À côté des boules : un robot pour un ordi.
   - **Le prénom du joueur de l'appareil est en vert clair**, les autres en blanc (Julian, 26 décembre 2026), aussi en tête-à-tête. Il n'y a pas d'étiquette « Toi ». Hors ligne, c'est la première personne de l'équipe, et personne si des gens jouent des deux côtés.
   - Le score est au milieu de sa case, avec la même place à gauche et à droite : le « +n » s'affiche à droite sans le décaler.
