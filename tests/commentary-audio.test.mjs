@@ -1,17 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { audioOn, cancelPendingLine, quiet, speak } from "../lib/sound.mjs";
+import { audioOn, cancelPendingLine, onLine, quiet, speak } from "../lib/sound.mjs";
 
 // A fake audio clock and a delayed response, without playing any sound.
 test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant", async (t) => {
-  const starts = [], froms = [], stops = [], waiting = new Map();
+  const sources = [], starts = [], froms = [], stops = [], waiting = new Map();
   let hide;
   const gain = () => ({ setTargetAtTime() {}, cancelScheduledValues() {} });
   const node = () => ({
     connect: (dest) => dest,
     gain: gain(),
     playbackRate: {},
-    start: (at, from) => { starts.push(at); froms.push(from); },
+    start(at, from) { starts.push(at); froms.push(from); sources.push(this); },
     stop: (at) => stops.push(at),
   });
   let clock = 10, output = 0;
@@ -105,4 +105,21 @@ test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant",
   output = 0.1;
   await speak([say("frappe", 1)], false, 0.2);
   assert.ok(Math.abs(starts[0] - 40.7) < 1e-9, `${starts}`);
+  quiet();
+  // Chaque phrase prévue finit d'une seule façon : dite, coupée ou jamais commencée.
+  const fates = [];
+  onLine((id, fate) => fates.push(`${id} ${fate}`));
+  t.after(() => onLine(() => {}));
+  sources.length = 0;
+  clock = 60;
+  output = 0;
+  await speak([say("reprise", 0), say("carreau", 0.4, { strong: true }), say(["victoire", "frappe"], 5)]);
+  assert.deepEqual(fates.splice(0), ["reprise cut"]);
+  // Le lancer suivant annule la suite, et sa phrase attendrait trop.
+  clock = 60.5;
+  await speak([say("frappe", 0, { patience: 0.1 })]);
+  assert.deepEqual(fates.splice(0), ["victoire dropped", "frappe dropped", "frappe dropped"]);
+  clock = 61.5;
+  for (const source of sources) source.onended();
+  assert.deepEqual(fates, ["carreau said"]);
 });

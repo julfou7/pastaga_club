@@ -38,11 +38,14 @@ npm run db:local             # crée ou met à jour la base locale
 npm run dev                  # http://localhost:5173
 npm run db:generate          # après une modification de db/schema.ts, crée la migration
 npm test
+node scripts/dede.mjs        # phrases de Dédé : lesquelles sortent trop ou jamais, sur des parties simulées
 npm run build
 npm run deploy -- --dry-run  # après le build, ne contacte pas Cloudflare
 ```
 
 `npm test`, `npm run build` et le `--dry-run` tournent sur chaque pull request. `npm run lint` n'en fait pas partie : il signale déjà 2 erreurs au 22 décembre 2026. N'en ajoute pas.
+
+Pour le même bilan sur les vraies parties, lance **Bilan des phrases de Dédé** dans l'onglet Actions ([`.github/workflows/dede.yml`](.github/workflows/dede.yml)). Il lit la base sans rien publier.
 
 ## Skill de design Impeccable
 
@@ -74,6 +77,7 @@ npm run deploy -- --dry-run  # après le build, ne contacte pas Cloudflare
 - Les pseudos, les amis et les invitations passent par `POST /api/amis` ([`lib/friends.mjs`](lib/friends.mjs)), une requête à l'ouverture du jeu puis une par action, jamais en boucle. Chaque appareil garde un secret dans `pc-friend`, le serveur seulement son empreinte (table `devices`). **N'envoie une notification qu'à un ami qui a accepté.**
 - Le joueur est une ligne de `players`. Quand il connecte Google, `players.google` garde le numéro du compte, et chaque appareil connecté mène à cette même ligne. La connexion ([`lib/google.mjs`](lib/google.mjs)) n'a **aucun secret** : Google signe, le serveur vérifie la signature. **Ne demande rien de plus que `openid`** : ni e-mail, ni nom. Son niveau vient de `players.xp` et ses chiffres de `players.stats`, un JSON relu par `statsOf` ([`lib/stats.mjs`](lib/stats.mjs)) : un appareil ne remplace que des chiffres comptant moins de boules que les siens, ou d'une autre époque (`era`, à augmenter pour remettre tout le monde à zéro). Dans un salon, ces chiffres viennent de l'appareil du joueur (`dressOf`) et tous les autres les voient, comme ses amis s'il a un compte. Toute nouvelle donnée gardée sur un joueur s'ajoute à `app/confidentialite/page.tsx` et disparaît avec `removal`.
 - Le bilan entre deux joueurs vient de la table `results`, une ligne par joueur à pseudo et par partie en ligne finie ([`lib/rivals.mjs`](lib/rivals.mjs)). Le jeu envoie le secret de `pc-friend` en créant ou en rejoignant un salon, et `room.people` n'en garde que l'empreinte. **`view` n'envoie à chacun que ses propres bilans** : ne mets ni `people` ni `rivals` dans l'état du jeu, que tout le salon reçoit.
+- **Les phrases de Dédé sont comptées** ([`lib/audit.mjs`](lib/audit.mjs)) : dites, coupées ou jamais commencées. `lib/sound.mjs` signale le sort de chaque phrase, et le jeu envoie des totaux à `POST /api/dede` à la fin d'une partie ou quand le joueur quitte l'écran, jamais en boucle. La table `dede` ne garde que le jour, le mode et les totaux, 90 jours environ, 1 000 envois par jour au plus. **N'y ajoute rien sur le joueur** : les phrases qui disent un prénom comptent toutes ensemble. Une phrase ajoutée dans `lib/commentary-lines.mjs` est comptée toute seule.
 - Les notifications partent du Worker vers Google, Mozilla, Apple ou Microsoft, sans service payant ([`lib/push.mjs`](lib/push.mjs)). La clé qui les signe est créée au premier usage et gardée dans la table `settings` : rien à configurer. **Ne la supprime pas** : chaque joueur devrait rouvrir le jeu pour recevoir à nouveau les invitations.
 - [`public/sw.js`](public/sw.js) ne fait que recevoir les notifications. N'y ajoute pas de cache : il cacherait les nouvelles versions du jeu.
 - Un salon est une ligne de la table `rooms` : l'état complet en JSON, plus une `version` qui empêche deux écritures simultanées de s'écraser.
