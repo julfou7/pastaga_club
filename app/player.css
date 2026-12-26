@@ -20,6 +20,12 @@
   border-radius: 5px;
   vertical-align: -3px;
 }
+/* In the banner at the bottom, on the middle of the capital letters around it. It is taller than the
+   line: the margins keep it from pushing the words up. */
+.watch .bottag {
+  margin-block: -3px;
+  vertical-align: -0.5px;
+}
 .standing {
   display: flex;
   align-items: center;
