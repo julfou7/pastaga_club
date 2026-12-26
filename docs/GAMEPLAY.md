@@ -1536,6 +1536,18 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
 - Quand on joue, l'étiquette « **Le point** », à la couleur de l'équipe, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni la visée : elle se décale autour de sa boule, reliée par un trait.
 - Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer pour la boule en cours. C'est au joueur de le deviner. Les [astuces](#astuces-pour-débutants) suivent la même règle. Deux exceptions, voulues : les indices de [Dédé la Mesure](#commentateur), et le [mode enfant](#mode-enfant).
 
+### Voir de plus près
+
+La molette, ou deux doigts qu'on écarte, rapprochent l'image là où l'on veut, jusqu'à 5 fois (Julian, 26 décembre 2026). Réglages : `lib/closer.mjs`.
+
+- **Le geste** : l'image grossit autour de la souris ou du point entre les doigts. Deux doigts qui glissent la déplacent. À la souris, c'est le bouton droit, ou n'importe quel bouton quand on ne vise pas ; un seul doigt suffit aussi quand on ne vise pas. Molette dans l'autre sens ou doigts resserrés : on revient.
+- **C'est un agrandissement de l'image normale** : la caméra ne bouge pas. On ne voit donc rien de plus que les autres joueurs, et on ne peut ni passer sous le sol ni se perdre dans le décor. Les règles, les jauges et la difficulté ne changent pas. Le repère se place plus finement, comme avec le bouton loupe.
+- **Où** : dans la vue de celui qui joue, celle du bouton loupe et la vue du dessus, dès que le cochonnet est en place, et sur les boules en fin de mène sur les terrains filmés façon télé (il n'y a alors pas de bouton sur ordinateur : la molette suffit). Pendant le tour d'un autre, une vue du lieu laisse d'abord la place à la vue du dessus, qui reste jusqu'à la fin du lancer. Le tir de précision et les défis l'ont aussi.
+- **Jamais** pendant un lancer, une jauge, le choix du rond ou le lancer du cochonnet, ni dans le [mode enfant](#mode-enfant), où les doigts se posent partout. Sans WebGL non plus.
+- **Deux doigts ne visent et ne lancent jamais** : ce que le premier venait de commencer est annulé. Un doigt qui déplace le repère depuis plus de 250 ms le garde, et un deuxième doigt est alors ignoré.
+- **Retour à la vue normale** : le bouton loupe devient « Retour » tant que l'image est rapprochée, et la touche Z fait pareil. Le retour est automatique dès qu'une boule est lancée ou que le tour change. Pendant la jauge, l'image reste comme on l'a mise.
+- Le cadre de la loupe se cache tant que l'image est rapprochée. La page elle-même ne zoome pas, et la molette fait défiler le chat et les listes comme avant.
+
 ### Image télé
 
 Au Vieux-Port, de jour comme de nuit, et au Pastaga Masters, un appareil puissant affiche une image plus travaillée. Les autres terrains gardent l'image habituelle. **Seule l'image change** : règles, sol, physique, jauges et difficulté sont les mêmes pour tous, et deux joueurs d'une même partie peuvent avoir une image différente.
@@ -1589,7 +1601,7 @@ Un joueur de pétanque en 3D se tient dans le rond et lance (#396). On le voit *
 
 En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa boule, on peut lui montrer un endroit du terrain. Aucun bouton : la phrase du bas dit « … vise. Touche le terrain pour lui montrer où ». Réglages : `lib/pings.mjs`.
 
-- **Le geste** : un premier appui sur le terrain amène la vue du dessus, le suivant pose le repère. La vue du dessus reste ensuite jusqu'à la fin du lancer. Celui qui vise ne peut rien montrer : ses appuis placent sa visée.
+- **Le geste** : un premier appui sur le terrain amène la vue du dessus, le suivant pose le repère. Le repère se pose quand le doigt se lève : glisser ou poser deux doigts [rapproche ou déplace l'image](#voir-de-plus-près), sans rien montrer. La vue du dessus reste ensuite jusqu'à la fin du lancer. Celui qui vise ne peut rien montrer : ses appuis placent sa visée.
 - **Deux intentions**, choisies par l'endroit touché : **« Tire là »** à moins de 24 points d'une boule adverse, avec quatre arcs autour d'elle, **« Donne ici »** partout ailleurs sur le terrain, avec une cible au sol.
 - **Qui le voit** : seulement les joueurs de la même équipe, jamais l'adversaire, à qui le serveur n'envoie rien. Le repère est à la couleur de l'équipe, avec le prénom de son auteur. Il s'affiche aussi dans la loupe de celui qui vise, avec le petit bruit du chat.
 - **Durée** : **6 s**. Chez celui qui joue, il se cache dès que sa jauge démarre, et il disparaît une fois la boule partie. Un nouveau repère remplace le précédent du même joueur, au plus un toutes les **1,5 s**.
@@ -1645,6 +1657,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
 | Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public et [boule décisive](#la-boule-décisive) dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
+| Voir de plus près : limite, gestes, molette | `lib/closer.mjs` |
 | Caméras de tous les terrains, ralenti du carreau, vue du dessus, loupe au point (`lensView`) et au tir (`zoomView`) | `lib/cameras.mjs` |
 | Public de tous les terrains, tenues de chaque lieu | Affichage dans `lib/gens.js`, gestes dans `lib/supporters.js`, places dans `lib/candou.js`, `lib/port.js`, `lib/vague.js`, `lib/ciotat.js` et `lib/masters.js`, scripts Blender dans `art/public` |
 | Décor de La Ciotat | `lib/ciotat.js`, scripts Blender dans `art/ciotat` |
@@ -1868,9 +1881,10 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Pastaga Masters : les panneaux LED bougent entre deux lancers. Les marques défilent et laissent la place à qui joue, au score et à une stat. Tout s'arrête quand on vise (#416). |
 | 2026-12-26 | Mode enfant : le cercle part de là où il est quand on le glisse, au lieu de sauter sous le doigt et de tomber à 2 m (#421). |
 | 2026-12-26 | Les joueurs sont présentés pendant que le terrain se charge, en ligne comme une affiche de boxe. Ni l'ordi ni le temps du tour ne partent avant que le terrain se voie (#424). |
+| 2026-12-26 | Le rôle se choisit en clair sous les équipes, au lieu d'être caché derrière le nom (#444). On peut en changer pendant la partie, pour la mène suivante, avec l'accord du coéquipier (#445). |
 | 2026-12-26 | Un lanceur en 3D dans le rond : on le voit lancer pendant le tour des autres, accroupi pour pointer, debout pour tirer, puis sur un carreau, à l'entrée du Pastaga Masters et à la victoire. Rien ne change quand on vise (#396). |
 | 2026-12-26 | Le mètre liste aussi les boules sorties, en pâle, avec « Morte » à la place de l'écart. Une raspaille lancée à fond, encore en l'air au-delà des lignes au bout de 8 s, est enfin nulle : elle restait en jeu et pouvait compter (#437). |
 | 2026-12-26 | Pendant un lancer, le « +n » à côté du score, le bandeau « a le point » et l'étoile du mode enfant restent ceux d'avant, et ne changent qu'à l'arrêt des boules (#436). |
-| 2026-12-26 | Le rôle se choisit en clair sous les équipes, au lieu d'être caché derrière le nom (#444). On peut en changer pendant la partie, pour la mène suivante, avec l'accord du coéquipier (#445). |
+| 2026-12-26 | La molette, ou deux doigts, rapprochent l'image là où l'on veut, jusqu'à 5 fois. Le bouton loupe reste et devient « Retour » quand l'image est rapprochée (#440). |
 | 2026-12-26 | Une raspaille trop forte ne saute plus qu'à 1,50 m de haut environ, au lieu de plusieurs dizaines de mètres : le lancer dure 3 s environ au lieu de 8 au pire. Elle passe toujours par-dessus la cible, et les autres raspailles ne changent pas (#442). |
 | 2026-12-26 | Sur ordinateur, on écrit plusieurs messages d'affilée dans le chat : le curseur reste dans le champ après l'envoi, et un message envoyé trop vite attend son tour au lieu d'être bloqué. Rien ne change sur téléphone (#435). |
