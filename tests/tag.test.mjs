@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { placeOnLine, placeTag, tag } from "../lib/tag.mjs";
+import { lensPlace, placeOnLine, placeTag, tag } from "../lib/tag.mjs";
 
 const area = { left: 6, right: 406, top: 130, bottom: 650 },
   boule = { x: 200, y: 400, r: 8 };
@@ -50,4 +50,20 @@ test("La distance d’une ligne s’écrit sur la ligne, le plus à droite possi
     beside = placeOnLine(line, 50, 26, screen, [tools]);
   assert.ok(line.includes(beside) && beside.x + 25 < 350 && beside.x > 300);
   assert.equal(placeOnLine(line, 50, 26, screen, [{ left: 0, right: 412, top: 100, bottom: 400 }]), null);
+});
+
+test("Sur téléphone, la petite vue remonte puis rétrécit pour laisser la place à ce qui s’écrit dessous", () => {
+  assert.deepEqual(lensPlace(165, 915, Infinity), { h: 165, y: 458 });
+  for (const [h, H, floor] of [[165, 915, 600], [128, 640, 392], [144, 740, 470]]) {
+    const { h: high, y } = lensPlace(h, H, floor);
+    assert.ok(y + high <= floor + 1 && y >= Math.round(H * 0.43) && high >= h * 0.75 - 1, JSON.stringify([h, H, floor, high, y]));
+  }
+});
+
+test("Une étiquette plus large, avec la distance, reste dans l’écran et n’en cache pas plus", () => {
+  const w = 120;
+  for (const [x, y] of [[8, 135], [404, 135], [200, 400]]) {
+    const p = placeTag({ x, y, r: 8 }, [{ x, y: y - 30, r: 9 }], area, -1, w);
+    assert.ok(p.x - w / 2 >= area.left && p.x + w / 2 <= area.right);
+  }
 });
