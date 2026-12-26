@@ -107,6 +107,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/ciotat.js](lib/ciotat.js) | Décor de La Ciotat, fait dans Blender : [art/ciotat](art/ciotat) |
 | [lib/masters.js](lib/masters.js) | Décor et écrans du Pastaga Masters, fait dans Blender : [art/masters](art/masters). Lumières et sol vidéo dans [lib/show.js](lib/show.js), chances de gagner dans [lib/odds.mjs](lib/odds.mjs) |
 | [lib/gens.js](lib/gens.js) | Public de tous les terrains, gestes dans [lib/supporters.js](lib/supporters.js), fabrication dans [art/public](art/public/README.md) |
+| [lib/lanceur.js](lib/lanceur.js) | Le lanceur dans le rond, fabriqué dans [art/lanceur](art/lanceur/README.md). Ses gestes, seconde par seconde, dans [lib/gesture.mjs](lib/gesture.mjs) |
 | [lib/cameras.mjs](lib/cameras.mjs) | Caméras, loupe et ralenti du carreau |
 | [lib/rematch.mjs](lib/rematch.mjs) | Réponses pour la revanche en ligne, écran dans [app/Rematch.jsx](app/Rematch.jsx) |
 | [lib/service.mjs](lib/service.mjs) | Validation et enregistrement des actions en ligne |

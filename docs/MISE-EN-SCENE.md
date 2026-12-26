@@ -157,29 +157,51 @@ Seule la vue de secours sans WebGL utilise ces personnages. Dans les tribunes, l
 - Les fichiers des décors (`lib/port.js`, `lib/candou.js`, `lib/vague.js`, `lib/ciotat.js`, `lib/masters.js`) indiquent les places en mètres, leur orientation en radians, la hauteur du banc et le rang. `lib/supporters.js` distribue les personnages et calcule les gestes. La vue de secours sans WebGL reprend les portraits et les gestes des premiers rangs sur le terrain simplifié.
 - `public/visages.webp` contient seize portraits vus sous cinq angles. Ils proviennent des deux planches du jeu (`public/finale/assis.webp` et `public/finale/ovation.webp`) rendues à partir de modèles [MakeHuman](https://static.makehumancommunity.org/oldsite/faq/what_changed_regarding_the_license_in_2020.html) sous licence CC0. Les visages sont orientés en fonction de la caméra et du regard. Ne pas ajouter de modèle sans vérifier sa licence.
 
+## Lanceur
+
+Un joueur de pétanque en 3D, dans le rond, que l'on voit lancer (#396). Quand il apparaît, et ce qu'il ne change pas : [GAMEPLAY.md](GAMEPLAY.md#le-lanceur). Fabrication : [art/lanceur](../art/lanceur/README.md). Un premier essai (#40) avait été rejeté parce qu'il touchait à la visée : **il n'est jamais à l'image quand on vise**.
+
+- **Réaliste, avec de l'humour** : une personne inventée, au corps neutre. Le corps vient de MakeHuman (CC0). Ne reproduis jamais le visage d'une vraie personne.
+- **Le corps et la tenue sont des pièces séparées** : peau, yeux, dents, cheveux, polo, bermuda, chaussures, chaussettes. Une autre tenue ne touche pas au corps, et les gestes servent à toutes les tenues.
+- **Les gestes viennent de vrais lancers**, mesurés sur des vidéos : accroupi ou debout, paume vers le sol, la boule part avec un effet arrière. Il garde **les deux yeux ouverts** quand il vise (Julian, 26 décembre 2026 : personne ne ferme un œil à la pétanque).
+- **Ses habits bougent** : les plis sont calculés à l'avance par simulation de tissu, puis résumés en 24 mouvements pour le polo et 18 pour le bermuda, que la carte graphique mélange.
+- **Il prend la lumière de chaque terrain**, avec sa vraie ombre, celle des arbres et le même flou au loin. Au Pastaga Masters, il est en silhouette tant que la salle est noire (`dark`, `lib/masters.js`).
+- **Ses mains tiennent les vraies boules du jeu**, avec leur aspect et leur ombre.
+- **Il n'arrête jamais l'image** : il se prépare derrière l'écran qui [présente les joueurs](GAMEPLAY.md#présentation-des-joueurs), une fois le terrain arrivé, sans retarder son ouverture. Ce qui reste est lu par petits morceaux (3 ms par image) entre les lancers, jamais pendant une jauge ni un lancer. Si l'image ralentit quand il est là, il ne revient plus de la partie, et le reste de l'image ne change pas.
+- **Son poids** : 1,9 Mo pour les deux équipes, 59 000 triangles. Sur un PC portable (RTX 4070), une image de 1440 × 3120 points passe de 2,2 à 2,6 ms. Pas encore mesuré sur un téléphone.
+- Quand les fichiers de `public/lanceur` changent, change le numéro de `files` dans `lib/lanceur.js`.
+
+### Les caméras autour de lui
+
+- Chaque geste a ses places (`around`, `lib/cameras.mjs`) : trois quand il pointe, trois quand il tire, plus un gros plan de face pendant qu'une vraie personne vise. Le numéro du lancer choisit, sans hasard. De face, la caméra est un peu à sa gauche : sa main droite cacherait son visage.
+- **Il est aussi grand que la place laissée par les bandeaux** (`framed`, et `stage` dans `lib/court.js`), sur téléphone droit, couché et sur ordinateur. Sur un téléphone couché, certaines places le coupent aux genoux, sinon il serait petit. `tests/gesture.test.mjs` le vérifie.
+- La caméra reste entre les planches, à 40 cm près. Quand le rond est contre un bord, elle le contourne par l'autre côté.
+- Une place dure tout le lancer d'un ordi. Pour une vraie personne, l'image change quand elle lance : personne ne sait quand, et la coupe cache que le geste saute à sa fin.
+
 ## Caméras
 
 Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe franche**, comme à la télé : quand on joue, rien ne glisse d'un bout à l'autre du terrain. Au parc du Candou, au terrain vague et à La Ciotat, la caméra glisse vers notre boule pendant le lancer, puis revient derrière le rond. Quand un autre joue, ce sont des coupes franches partout.
 
 | Moment | Plan |
 | --- | --- |
-| Début de partie, première mène | Plan large du lieu, 1,5 s, ou 4,8 s pour l'entrée dans le noir du Pastaga Masters : un des [plans larges](#caméras) au Vieux-Port et au Pastaga Masters, la vue à hauteur d'yeux derrière le rond (`parkView`) sur les autres terrains. Viser ou appuyer le termine tout de suite |
+| Début de partie, première mène | Plan large du lieu, 1,5 s, ou 4,8 s pour l'entrée dans le noir du Pastaga Masters : un des [plans larges](#caméras) au Vieux-Port et au Pastaga Masters, la vue à hauteur d'yeux derrière le rond (`parkView`) sur les autres terrains. Au Pastaga Masters, à 2,7 s, [le lanceur](#lanceur) en silhouette, sur qui la lumière revient. Viser ou appuyer le termine tout de suite |
 | Mènes suivantes | Vue de lancer du cochonnet, tout de suite. Julian (25 décembre 2026) : « trop d'angles avant de pouvoir le lancer » |
 | Premier tir de précision | [Rond de lancer](GAMEPLAY.md#rond-de-lancer) à nos pieds, 1,3 s. Viser ou appuyer le termine tout de suite |
 | Choix de la [place du rond](GAMEPLAY.md#place-du-rond), première mène | Vue fixe derrière et au-dessus du bout du terrain, à 6 m du sol sur téléphone droit, 5 m ailleurs. |
 | Lancer du cochonnet | Vue reculée, à 4,6 m du sol, le rond en bas et le terrain jusqu'à 12 m. Le décor situé au-delà des tribunes, derrière le lanceur, est effacé, sauf le sol. Les tribunes et leur public restent entiers |
 | On joue | À 3 m du sol derrière le rond, du rond au cochonnet, avec la loupe : les boules vues du dessus au point, un zoom sur le repère au tir. Le décor occupe le haut de l'écran, environ un tiers sur téléphone droit ([cadrage](GAMEPLAY.md#voir-qui-a-le-point)). C'est la seule vue où l'on vise |
 | On joue une [boule décisive](GAMEPLAY.md#la-boule-décisive) | La même vue, resserrée en 1,2 s : 48° au lieu de 58°, le rond et le cochonnet à la même hauteur |
-| Un autre joue | [Vues qui alternent](GAMEPLAY.md#quand-un-autre-joue) sur toutes les maps : plan large, ras du sol, depuis le rond, de côté, du dessus. Choix de Julian (24 décembre 2026) : « Varier les vues aussi pas que celle du haut » |
+| Un autre joue | [Vues qui alternent](GAMEPLAY.md#quand-un-autre-joue) sur toutes les maps : [le lanceur](#lanceur) en grand, plan large, ras du sol, de côté, du dessus. La vue depuis le rond ne sert que sans lui. Choix de Julian (24 décembre 2026) : « Varier les vues aussi pas que celle du haut » |
 | Notre boule pointée | Vue du rond, puis gros plan sur le cochonnet : quand la boule arrive à 2,20 m de lui en « Pointer », juste avant qu'elle touche le sol en portée. Une boule restée plus loin garde la vue du rond. Avec l'[image télé](GAMEPLAY.md#image-télé), une boule arrêtée à 90 cm du cochonnet au plus finit en plan bas, à 24 cm du sol (`groundView`) : la caméra choisit l'angle où aucune boule ne gêne et reste hors du chemin |
 | Boule qui finit à plus de 90 cm du cochonnet ou de la cible manquée | La caméra attend 3 m derrière sa chute, à 1,60 m du sol (1,45 m sur ordinateur), puis avance avec elle jusqu'à l'arrêt (`chaseView`). Julian (25 décembre 2026) : elle restait sur le cochonnet, « c'est dommage » |
 | Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact, qui se relève pour suivre la boule chassée |
+| Carreau, de n'importe qui | [Le lanceur](#lanceur) à la taille, qui serre le poing jusqu'à la fin du lancer (1,15 s au plus), une fois la boule en place et s'il reste au moins 0,8 s (`praiseAt`) |
+| Partie gagnée, avant le résultat | Le lanceur des gagnants, les poings levés, puis un plan plus serré à 1,75 s pour le baiser au public et le clin d'œil. 4,5 s en tout. Pas après une Fanny, qui a [sa scène](GAMEPLAY.md#la-fanny) |
 | Fin de mène | Vue plongeante sur les boules, au-dessus du bandeau, 3 s, puis plan large du lieu sur les terrains `televised`. Toucher le terrain ramène les boules. Ailleurs, le panneau du résultat couvre l'image |
 
 - **Le décor doit se voir pendant la partie, pas seulement au plan large** (Julian, 24 décembre 2026). Les vues qui suivent un lancer visent donc plus haut que les boules, avec un angle de 58° : gros plan à 1,80 m du sol (1,60 m sur ordinateur) sur les terrains filmés façon télé (`televised`, `lib/maps.mjs`), caméra à 1,45 m et 2,85 m derrière le cochonnet au parc du Candou, au terrain vague et à La Ciotat (`followView`). Les boules restent dans la moitié basse, au-dessus du message.
 - **Les plans larges** (Julian, 24 décembre 2026 : « comme sur un match de foot, variation rend le truc vivant ») sont dans `stands` (`lib/cameras.mjs`) : deux à quatre angles par terrain, choisis à l'œil pour éviter arbres et projecteurs. La caméra y avance lentement, sauf si l'appareil demande de réduire les animations. L'angle dépend du numéro du lancer ou de la mène, sans hasard. Un nouveau terrain ajoute les siens. Au Vieux-Port, quand le décor est retourné, la caméra change de côté pour rester au-dessus de la même tribune. Ils passent seulement quand le joueur n'a rien à jouer : ils ne retardent jamais un lancer.
-- Hors ligne, la vue du dessus sert pendant les lancers des ordis.
-- **Ras du sol et vue de côté** (`lowView`, `sideView`) : la caméra reste entre les planches, du côté où il y a le plus de place, donc rien ne la bouche. Le jeu est dans la moitié basse, le lieu au-dessus. Rien à régler pour un nouveau terrain, mais son autre bout doit être construit : le ras du sol regarde vers le lanceur.
+- **Ras du sol et vue de côté** (`lowView`, `sideView`) : la caméra reste entre les planches, du côté où il y a le plus de place, donc rien ne la bouche. Le jeu est dans la moitié basse, le lieu au-dessus. Rien à régler pour un nouveau terrain, mais son autre bout doit être construit : le ras du sol regarde vers le lanceur. Quand on le voit, la caméra recule derrière le cochonnet et le cadre debout au-dessus des boules (`acrossView`).
 - Quand un autre joue, seules deux vues glissent : celle du dessus, qui s'ouvre et se resserre avec la boule, et celle du lancer du cochonnet. Y entrer ou en sortir est une coupe franche.
 - Quand un autre ouvre la mène, un seul plan large reste jusqu'à son lancer. La caméra passe alors derrière le rond, à 4,6 m du sol, puis descend et avance avec le cochonnet (`jackFollow`), jusqu'à environ 3 m derrière lui et 1,80 m du sol (2,10 m sur téléphone droit). Pas de vue du dessus ici : sur ordinateur, elle ne laissait qu'une bande de terrain entourée de noir (Julian, 25 décembre 2026 : « c'est pas beau »).
 - Le cochonnet reste à l'image dans tous ces plans, sur ordinateur et sur téléphone. `tests/cameras.test.mjs` le vérifie : complète-le si tu ajoutes un plan.
@@ -235,5 +257,5 @@ Elles ont été coupées, mises à niveau et débarrassées des graves. Toute no
 
 ## À faire
 
-- Lanceur visible dans le rond, plan serré sur lui, arbitre et concertation des équipes : quand les joueurs seront dans le décor.
+- Les autres joueurs au bord du terrain (#124), l'arbitre et la concertation des équipes.
 - Écouter la référence et corriger la section [Son](#son).
