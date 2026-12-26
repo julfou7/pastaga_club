@@ -68,6 +68,7 @@ import {
   throwBall,
   isLive,
   durationFor,
+  pauseOf,
   fmtM,
 } from "../lib/game.mjs";
 import { tracing } from "../lib/circle.mjs";
@@ -1366,7 +1367,7 @@ export default function Club() {
         send(tracing(g) ? { action: "circle", spot: automaticCircle() } : { action: "throw", aim: g.cent ? botAim(g) : automatic(g) });
       },
       // A call follows no throw, so there is no animation to wait for.
-      Math.max((room.called ? 0 : durationFor(g)) + Math.max(g.cent?.mirror && !g.last ? 3500 : 1250, room.called ? 0 : cheerOf(g)), entrance),
+      Math.max((room.called ? 0 : durationFor(g)) + Math.max(pauseOf(g), room.called ? 0 : cheerOf(g)), entrance),
     );
     return () => clearTimeout(t);
   }, [room, dialog, drawn, staged]);

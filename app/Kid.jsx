@@ -288,7 +288,7 @@ const Sound = ({ on, toggle }) => (
 export function KidHome({ mode, back, rival, setRival, seat, setSeat, near, join, missed, busy, map, setMap, play, sound, toggle }) {
   useBack(back);
   useEffect(() => {
-    fetchScenery(map);
+    fetchScenery(map, true);
   }, [map]);
   const joining = rival === "far" && near;
   return (
