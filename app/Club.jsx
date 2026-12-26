@@ -1528,7 +1528,7 @@ export default function Club() {
               </span>
             </div>
           ) : (
-            <div className="who">
+            <div className="homewho">
               {!childish && <PlayerChip collection={collection} name={user.name} open={() => visit("profile")} />}
               <KidSwitch
                 on={childish}
@@ -1703,7 +1703,7 @@ export default function Club() {
                 <p className="note">
                   {slots
                     ? (slots === 1 ? "Il reste une place." : slots + " places libres.") +
-                      " Les joueurs à l’accueil voient ce salon. Tu peux aussi partager son lien ou son code."
+                      " Ce salon se voit aussi à l’accueil."
                     : "Au complet, les collègues !"}
                   <br />
                   {g.map === anyMap ? "Le terrain" : "Le sol"} : {groundNote(mapChoiceOf(g.map)).toLowerCase()}.
