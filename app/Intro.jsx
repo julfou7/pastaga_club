@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Swords, UsersRound } from "lucide-react";
 import { challengeOf } from "../lib/cent.mjs";
-import { seriesFor } from "../lib/collection.mjs";
+import { series, seriesFor } from "../lib/collection.mjs";
 import { chronoOf, formatName, goalOf } from "../lib/game.mjs";
 import { kindOf, longest, posterOf, rises, shortest, slowAfter } from "../lib/intro.mjs";
 import { mapName, mapOf } from "../lib/maps.mjs";
@@ -12,6 +12,7 @@ import { kits } from "../lib/physics.mjs";
 import { Boule } from "./Collection";
 import { faceOf } from "./Kid";
 import { BotTag } from "./Presence";
+import { Ring } from "./Rings";
 
 const opens = 650; // how long the two halves take to leave, in ms: see intro.css
 const results = { V: "gagnée", D: "perdue" };
@@ -33,11 +34,22 @@ function Fighter({ g, p, compared }) {
     sub = [p.role != null && kits[p.role].role, p.bot ? p.level : !compared && p.rank && "Niveau " + p.rank.n].filter(Boolean).join(" · ");
   return (
     <li>
-      <span className="glove">{p.kid ? faceOf(player) : <Boule set={seriesFor(g, p.i, player.kit)} kit={player.kit} team={p.i % 2} />}</span>
+      <span className={"glove" + (player.boulesNew ? " shiny" : "")}>{p.kid ? faceOf(player) : <Boule set={seriesFor(g, p.i, player.kit)} kit={player.kit} team={p.i % 2} />}</span>
       <div>
         <b>{p.name}</b>
         {p.bot && <BotTag />}
         {sub && <small>{sub}</small>}
+        {player.boulesNew && (
+          <small className="fresh">
+            Nouvelles boules <i>{series[player.boules].name}</i>
+          </small>
+        )}
+        {player.rondNew && (
+          <small className="fresh">
+            <Ring id={player.rond} />
+            Nouveau rond
+          </small>
+        )}
         {p.form && <Form form={p.form} />}
         {p.figure && !compared && (
           <small>
