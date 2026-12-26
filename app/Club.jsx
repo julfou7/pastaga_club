@@ -77,6 +77,7 @@ import { kits, tuning } from "../lib/physics.mjs";
 import { ringWith } from "../lib/rings.mjs";
 import { isQuit } from "../lib/stats.mjs";
 import { levelTag, series, seriesFor } from "../lib/collection.mjs";
+import { shownBy } from "../lib/news.mjs";
 import { ambience, audioOn, fx } from "../lib/sound.mjs";
 import { freshSession, isInstalled } from "../lib/install.mjs";
 import { follow } from "../lib/live.mjs";
@@ -964,6 +965,7 @@ export default function Club() {
     boules: collection.set,
     level: collection.level,
     rond,
+    ...collection.news({ boules: collection.set, rond }),
   });
   // Without a computer, the seat stays free: the game is then played without it.
   function localSeat(i, p) {
@@ -1033,6 +1035,9 @@ export default function Club() {
       level: collection.level,
       boules: collection.set,
       rond,
+      ...collection.news({ boules: collection.set, rond }),
+      // A ring already presented in this game stays so.
+      ...(local && live && p.rond === rond && { rondNew: p.rondNew }),
     };
     if (Object.keys(next).every((key) => next[key] === p[key])) return;
     if (local) commit({ ...room, game: { ...g, players: [next, ...g.players.slice(1)] } });
@@ -1256,9 +1261,17 @@ export default function Club() {
   async function send(op) {
     const prev = current.current;
     if (!prev || lock.current) return false;
-    const g = prev.game;
+    const g = prev.game,
+      again = op.action === "again" && !g.kid && !g.tir && !isLaidOut(g);
+    // A level may have been passed since the start: the return game is played with what the player has now.
+    if (again && !prev.local) op = { ...collection.dress(), ...op };
     if (prev.local) {
       const game = structuredClone(g);
+      if (again) {
+        const look = collection.dress();
+        delete look.stats;
+        game.looks = { 0: look };
+      }
       try {
         perform(
           game,
@@ -1329,6 +1342,11 @@ export default function Club() {
     if (over && !g.kid && !g.players[seat]?.kid && seat >= 0 && g.players[seat] && !g.players[seat].bot && collection.count(g, seat, local))
       friends.keepRecord();
   }, [over, g?.id, seat]);
+  // New boules or a new ring are only new once.
+  const shown = live && !g.kid && seat >= 0 ? shownBy(g, seat).join() : "";
+  useEffect(() => {
+    if (shown) collection.shown(shown.split(","));
+  }, [shown]);
   useEffect(() => {
     if (!room || local) return;
     const link = follow({
@@ -1418,6 +1436,7 @@ export default function Club() {
       boules: collection.set,
       level: collection.level,
       rond,
+      ...collection.news({ boules: collection.set, rond }),
     };
     if (local) {
       const game = structuredClone(g);
