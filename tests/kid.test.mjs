@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { automatic, begin, bot, goals, jack, kidGoal, lobby, perform, start, startAim, startKid, throwBall } from "../lib/game.mjs";
-import { isKid, kidMaps, kidMapOf, kidPick, kidTarget, kidWindow, offersShot, preys } from "../lib/kid.mjs";
+import { isKid, isTooClose, kidAim, kidMaps, kidMapOf, kidPick, kidTarget, kidWindow, offersShot, preys } from "../lib/kid.mjs";
 import { placing } from "../lib/jack.mjs";
 import { tracing } from "../lib/circle.mjs";
 import { dist, gap, legalAim, tuning } from "../lib/physics.mjs";
@@ -75,6 +75,15 @@ test("toucher une boule ou le cochonnet le vise, toucher ailleurs y met le cercl
   const out = kidPick(g, { x: 9, z: 40 });
   assert.deepEqual({ x: out.x, z: out.z }, legalAim(g, { x: 9, z: 40 }), "le cercle reste sur le terrain");
   assert.equal(kidPick(g, { x: 0, z: 4 }, (p) => (p.k === 3 ? 0.5 : 2)).x, j.x, "l'écran peut mesurer au doigt");
+});
+test("un appui tout près du rond ne déplace pas le cercle de l'enfant", () => {
+  const g = opened();
+  assert.ok(isTooClose(g, { x: 0, z: 2 }));
+  assert.ok(!isTooClose(g, { x: 0, z: 5 }));
+  assert.ok(!isTooClose(g, jack(g)));
+  // Pulled down to the bottom of the screen, the circle waits halfway to the jack.
+  for (const x of [0, -1.5]) assert.ok(Math.abs(dist(kidAim(g, { x, z: 0.5 })) - dist(jack(g)) / 2) < 0.001);
+  assert.deepEqual(kidAim(g, { x: 0.4, z: 9 }), { x: 0.4, z: 9 });
 });
 test("au milieu de la jauge, la boule s'arrête dans le cercle de l'enfant", () => {
   for (const map of kidMaps)
