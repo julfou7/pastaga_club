@@ -421,6 +421,7 @@ Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tenn
   - **Du score à la victoire** : le calcul joue toutes les suites possibles jusqu'au but à atteindre, avec la part des mènes à 1, 2, 3 points et plus, mesurée sur 589 parties en 13 entre ordis de même niveau. Le chiffre reste entre 1 et 99 % tant que la partie n'est pas finie. Savoir qui ouvre la mène ne change presque rien en simulation, donc le calcul n'en tient pas compte.
   - **Vérifié en simulation**, sur 2 473 parties en 7 ou en 13, de 1 à 3 par équipe, entre joueurs simulés de tous niveaux et ordis, avec les réglages du 26 décembre et ceux du rééquilibrage en cours (#412). Quand le jeu annonce 65, 75, 85 et 96 %, l'équipe gagne 65, 76, 85 et 96 fois sur 100. L'ancien calcul, sur le score et les mènes seuls, annonçait 66, 75, 85 et 96 % pour 60, 69, 80 et 93. Le favori gagne 78 fois sur 100, contre 71. D'une mène à l'autre, le chiffre bouge de 8 points au milieu des cas, contre 15. À confirmer avec de vrais joueurs.
 - **En tête-à-tête, c'est le pseudo du joueur qui s'affiche**, au lieu du nom de l'équipe (Julian, 25 décembre 2026).
+- **La musique et des airs courts suivent ces lumières** : l'entrée, la fin de mène, un tir qui reprend le point et la victoire ([détail](MISE-EN-SCENE.md#musique-et-airs-du-pastaga-masters)). Tout se tait dès qu'un joueur dose ou lance.
 - Ni sol vidéo, ni annonces, ni lumières de fin de mène au tir de précision, au défi du jour et aux 100 défis.
 - Si l'appareil demande de réduire les animations, il n'y a ni entrée dans le noir ni jeu de lumières. Le sol vidéo reste. Les panneaux gardent les marques et les moments forts, sans mouvement ni autre message. Sans WebGL, rien de tout cela ne s'affiche.
 - Sur téléphone droit, la loupe et les astuces cachent une partie du sol vidéo.
@@ -1209,7 +1210,7 @@ Les bruits du jeu et l'aspect des boules suivent de vrais modèles. Ils ne chang
 
 **Bruits**
 
-Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fabriqués. Boutons, points marqués et ambiance compris.
+Les bruits de boules partent de vrais enregistrements (`public/sons`), pas de sons fabriqués, comme les boutons et les points marqués. Seuls la planche et une partie des [fonds](MISE-EN-SCENE.md#fonds-des-terrains) sont générés.
 
 | Bruit | Quand | Prises |
 | --- | --- | --- |
@@ -1218,10 +1219,8 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 | Portée (`…-portee`) | Une boule tombe de haut, ou un tir tombe à terre | Chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle |
 | Pointage (`…-pointage`) | Une boule se pose bas, rebondit ou retombe après un choc | Chutes légères de Paris, puis la boule qui frotte le sol |
 | But, boutons, point marqué, [message ou réaction](#chat-et-réactions) d'un autre joueur (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
-| Fond du parc du Candou (`cigales`), en attendant ses propres sons | Les mêmes cigales, deux fois plus basses : 0,16, 0,12 pendant un lancer, 0,24 entre deux mènes | Cigales aux Docks de Marseille |
-| Fond de La Ciotat (`cigales`) | Les mêmes cigales, un peu plus basses que la prise d'origine : 0,26, 0,18 pendant un lancer, 0,36 entre deux mènes | Cigales aux Docks de Marseille |
-| Fond du terrain vague (`cigales`), en attendant ses propres sons | Les mêmes cigales, encore plus basses : 0,11, 0,08 pendant un lancer, 0,17 entre deux mènes | Cigales aux Docks de Marseille |
-| Fond du Vieux-Port, de jour (`cigales`) | Sous l'ambiance de grande finale ([détail](MISE-EN-SCENE.md#son)), en boucle de 36 s, à 0,22 du volume de la prise, 0,15 pendant un lancer, 0,26 entre deux mènes. La nuit, l'air du soir les remplace. Il s'efface quand une boule touche ou que le commentateur parle | Cigales aux Docks de Marseille |
+| Planche (`planche`, `planche-salle`) | Une boule sortie, ou le but, tape la planche autour du terrain à plus de 0,5 m/s. Plus fort et plus clair avec la vitesse. En salle, le coup résonne | Générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)) |
+| Fond de chaque terrain | Sous la partie, en boucle ([détail](MISE-EN-SCENE.md#fonds-des-terrains)) | Un public au loin et des cigales enregistrés, le reste généré avec ElevenLabs |
 
 **Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port et au terrain vague, stabilisé au parc du Candou et à La Ciotat. Le gravier vient de pas sur des graviers, le stabilisé de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
 
@@ -1914,3 +1913,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | En équipe en ligne, quand un coéquipier prépare sa boule, on voit le jeu du dessus tout de suite et jusqu'à son lancer, avec l'endroit où tombe une boule pointée. Un seul appui pose un repère, au lieu de deux (#452). |
 | 2026-12-26 | En équipe en ligne, vote « Tirer » ou « Pointer » avant chaque boule : on tire si la majorité le veut, on pointe à égalité ou sans réponse. Pas de question quand c'est évident. Le tireur peut toujours prendre la main ensuite (#453). |
 | 2026-12-26 | Dédé raconte le match : cris, ce que le coup change, situation, paris, fils de la partie, tir au bouchon, présentation des terrains et histoires dans les temps morts (#458). |
+| 2026-12-26 | Chaque terrain a son propre bruit de fond. Au Pastaga Masters, de la musique entre deux mènes et des airs courts calés sur les lumières. Une boule sortie tape la planche (#461). |
