@@ -104,9 +104,9 @@ import { faults, headTo, placing, runAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt, slide } from "../lib/gauge.mjs";
 import { gripOf, holdsFor, wheelTimes } from "../lib/closer.mjs";
 import { follow } from "../lib/drag.mjs";
-import { mapOf, maps } from "../lib/maps.mjs";
+import { entranceOf, mapOf, maps } from "../lib/maps.mjs";
 import { cancelPendingLine, fx, onLine, prepare, quiet, scene, setPlace, speak } from "../lib/sound.mjs";
-import { decisive, stakes } from "../lib/stakes.mjs";
+import { cheerOf, decisive, headline, stakes } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
 import { createTally, modeOf } from "../lib/audit.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
@@ -1114,8 +1114,18 @@ export default function Board({
     return () => setPlace("port");
   }, [g.map]);
   useEffect(() => {
-    scene(charging || anim || tense ? "throw" : between ? "pause" : "play");
-  }, [charging, anim, between, tense]);
+    const now = charging || anim || tense ? "throw" : between ? "pause" : "play";
+    // The music of a hall waits for its entrance, or for the air of the point.
+    if (now === "pause" && seen && !tir && !laid) scene(now, headline(g) ? "tense" : "dance", entranceOf(g) / 1000 || 2.6);
+    else scene(now);
+  }, [charging, anim, between, tense, seen, headline(g)]);
+  // The air of a shot that takes the point back starts with its lights.
+  const saluted = useRef(g.last?.id);
+  useEffect(() => {
+    if (!seen || anim || !g.last || saluted.current === g.last.id) return;
+    saluted.current = g.last.id;
+    if (cheerOf(g)) fx("triumph");
+  }, [anim, g, seen]);
   useEffect(() => {
     if (seen && tense && canPlay && !matchMedia("(prefers-reduced-motion: reduce)").matches) fx("pulse");
   }, [seen, tense, canPlay, g.seq]);
