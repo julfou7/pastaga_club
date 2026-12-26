@@ -186,7 +186,7 @@ C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lanc
 - Changer entre « on pointe » et « on tire » ne rend du temps que si un autre joueur prend la main, une fois par boule : au moins 30 s, ou 10 s avec le chrono.
 - **Hors ligne**, le menu, les fenêtres ouvertes par-dessus la partie et un téléphone mis en veille arrêtent le temps. Les mesures, les stats et l'ordre de jeu ne l'arrêtent pas.
 - Cette boule ne compte ni dans les stats ni dans l'expérience du joueur.
-- Le tir de précision, le défi du jour et les 100 défis n'ont pas de chrono.
+- Le tir de précision et le défi du jour n'ont pas de chrono. Les 100 défis non plus, sauf [les dix derniers](#légende--le-chrono-et-le-score).
 
 ## Sol
 
@@ -341,7 +341,7 @@ Une boule est **décisive** quand elle peut finir la partie. Le jeu fait alors m
 - **Le téléphone de celui qui joue vibre** une fois, deux petits battements (30 et 45 ms). Pas sur iPhone, qui ne le permet pas à un site, ni quand le son du jeu est coupé.
 - Si l'appareil demande de réduire les animations, seul le son change. Sans WebGL, la caméra ne bouge pas.
 - **Elle ne conseille rien** : elle s'en tient à ce que dit déjà le score. Une victoire que seul un tir donnerait ne la déclenche pas, car ce serait souffler le coup. Une partie déjà gagnée avant la dernière boule non plus.
-- Ni au tir de précision, ni au défi du jour, ni aux 100 défis.
+- Ni au tir de précision, ni au défi du jour. Aux 100 défis, seulement dans ceux qui ont un [score de fin de partie](#légende--le-chrono-et-le-score).
 
 ## Le spectacle du Pastaga Masters
 
@@ -537,10 +537,9 @@ Un genre de situation par jour, toujours dans le même ordre. La place des boule
 Demandés par Julian le 26 décembre 2026 : allonger la durée de vie du jeu, et faire travailler l'intelligence de jeu, pas seulement le geste. Chaque défi est une mène déjà commencée, avec **un bon lancer à trouver**, puis à réussir. On y joue seul, depuis l'accueil, dans « Solo », sans appel au serveur pendant le défi. Situations et règles dans `lib/cent.mjs`, écrans dans `app/Cent.jsx`.
 
 - **On part du n° 100, le plus facile, et on descend vers le n° 1.** Un défi s'ouvre quand le précédent est réussi. Les essais sont illimités, et un défi réussi se rejoue.
-- **60 défis sont prêts, du n° 100 au n° 41.** Les autres paliers affichent « Bientôt ».
 - **Même position, même terrain, même sol pour tous**, à chaque essai. Chaque défi a son terrain : le terrain choisi pour les parties ne compte pas.
 - Le joueur est aux Cigales, avec 1 à 3 boules et la jauge du **Milieu**, comme au défi du jour. Tous les lancers sont permis.
-- **L'adversaire n'a plus de boule, sauf du n° 60 au n° 51** : il lui en reste alors une ou deux, en orange à côté de celles du joueur. Il les joue comme un ordi du niveau [Club](#ordis), avec ses réussites et ses ratés : sa réponse change d'un essai à l'autre.
+- **L'adversaire n'a plus de boule, sauf du n° 60 au n° 51 et du n° 30 au n° 21** : il lui en reste alors une à trois, en orange à côté de celles du joueur. Il les joue comme un ordi du niveau [Club](#ordis), avec ses réussites et ses ratés : sa réponse change d'un essai à l'autre.
 - **L'objectif s'affiche en haut** avec le décompte : « Prends le point », « Marque 2 points », « Marque 3 points », « Marque 4 points », « Arrête une boule à moins de 50 cm du but », « Ne perds pas plus d'un point » ou « Ne perds aucun point ». Pour ces deux derniers, le décompte est celui des points de l'adversaire. Le défi s'arrête dès que la réponse est connue quand il faut arrêter une boule près du but, et à la dernière boule pour les autres.
 
 | Défis | Palier | Ce qu'il fait travailler |
@@ -551,6 +550,16 @@ Demandés par Julian le 26 décembre 2026 : allonger la durée de vie du jeu, et
 | **70 à 61** | Défense | Perdre un point plutôt que trois |
 | **60 à 51** | Jouer contre l'autre | Prendre le point pour le faire jouer, garder une réponse |
 | **50 à 41** | Terrains hostiles | Montée, descente, dévers, double cassure, sol dur, mou, cailloux |
+| **40 à 31** | Pièges géométriques | Passage bouché, but près d'une ligne, boule prise entre deux autres |
+| **30 à 21** | Moins de boules que l'autre | Le faire jouer, limiter la mène, garder une réponse |
+| **20 à 11** | Chirurgie du but | Sortir le but, l'emmener vers ses boules, ou au contraire ne pas y toucher |
+| **10 à 1** | Légende | Fin de partie, 20 s par boule |
+
+### Légende : le chrono et le score
+
+- **Du n° 10 au n° 1, la situation est une fin de partie**, avec son score affiché à côté du numéro : 12 à 12 le plus souvent, 11 à 12, 10 à 11 au n° 7 et 10 à 12 au n° 1. Réussir l'objectif gagne la partie, sauf au n° 7 où il égalise. Le n° 14 se joue à 8 à 12, sans chrono. Le public réagit à ce score comme dans une vraie partie.
+- **20 s par boule**, comme avec le [chrono](#temps-pour-jouer). Au premier essai, le temps attend « Je suis prêt », pour laisser lire la situation. Après un essai perdu, il part tout de suite.
+- **Hors délai, l'ordi joue la boule et l'essai est perdu**, même si elle réussit : « Trop tard ! ». Pas d'étoile du bon choix.
 
 ### Sols des terrains hostiles
 
@@ -586,7 +595,7 @@ Du n° 50 au n° 41, le défi change le sol de son terrain (`ground`, dans `lib/
 
 ### Progression
 
-- **Le rang** est celui du dernier défi réussi : 30 défis réussis, « 71e sur 100 ». Il s'affiche en haut de la liste et dans [« Mon profil »](#mon-profil).
+- **Le rang** est celui du dernier défi réussi : 30 défis réussis, « 71e sur 100 ». Au n° 1, il devient le trophée « N° 1 de la pétanque ». Il s'affiche en haut de la liste et dans [« Mon profil »](#mon-profil).
 - La progression et les étoiles du bon choix restent sur l'appareil et suivent le joueur s'il a connecté son compte Google. Elles ne baissent jamais, et les étoiles de deux appareils s'ajoutent.
 - La première réussite rapporte de l'[expérience](#niveaux-et-collection-de-boules). Ces défis n'entrent ni dans les stats, ni dans les scènes de fin de partie.
 - Quitter un défi en route perd seulement l'essai.
@@ -603,8 +612,12 @@ Un défi n'entre dans le jeu que si son bon choix est, en simulation, le meilleu
 | **Défense** | 68 % (56 à 83) | 51 % (39 à 70) | 38 % (21 à 59) |
 | **Jouer contre l'autre** | 55 % (37 à 82) | 47 % (33 à 74) | 36 % (18 à 62) |
 | **Terrains hostiles** | 65 % (56 à 77) | 50 % (40 à 68) | 41 % (21 à 60) |
+| **Pièges géométriques** | 61 % (40 à 76) | 41 % (26 à 61) | 29 % (18 à 48) |
+| **Moins de boules que l'autre** | 52 % (29 à 73) | 44 % (28 à 62) | 39 % (22 à 63) |
+| **Chirurgie du but** | 46 % (25 à 73) | 27 % (15 à 48) | 19 % (8 à 47) |
+| **Légende** | 31 % (10 à 52) | 20 % (8 à 30) | 15 % (5 à 27) |
 
-- **Après un changement de physique, de jauge ou de situation**, relancer `node scripts/defis.mjs` (environ 6 minutes, ou `node scripts/defis.mjs 90 81 --ecrire` pour quelques défis) : il mesure tout, retrouve un bon coup pour le miroir et réécrit `lib/cent-mesures.mjs`. `npm test` échoue si un défi n'est plus faisable avec son bon coup.
+- **Après un changement de physique, de jauge ou de situation**, relancer `node scripts/defis.mjs` (environ 10 minutes, ou `node scripts/defis.mjs 90 81 --ecrire` pour quelques défis) : il mesure tout, retrouve un bon coup pour le miroir et réécrit `lib/cent-mesures.mjs`. `npm test` échoue si un défi n'est plus faisable avec son bon coup.
 
 ## Mode enfant
 
@@ -1376,7 +1389,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 - **On y trouve** : pseudo, niveau et expérience, stats, boules, rond de lancer, et compte Google (connexion, déconnexion, suppression).
 - Le trophée « Champion de tir » s'y ajoute quand les 24 niveaux de la [campagne](#campagne-de-tir) sont passés.
-- Le rang aux [100 défis](#les-100-défis) s'y affiche dès le premier réussi : « 71e sur 100 ».
+- Le rang aux [100 défis](#les-100-défis) s'y affiche dès le premier réussi : « 71e sur 100 ». Il devient le trophée « N° 1 de la pétanque » quand les 100 sont passés.
 - **Avant une partie, il ne reste que ce qui change** : terrain, format, score et rôle. Un joueur qui n'a pas encore de nom peut le taper à la création du salon ou en le rejoignant.
 - **Dans un salon qui n'a pas commencé**, le pseudo, les boules et le rond changés dans le profil s'appliquent à sa fermeture. En tête-à-tête en ligne, toucher sa place ouvre directement le profil, car il n'y a pas de rôle à choisir.
 - **Sans compte ni pseudo réservé**, tout marche : le profil reste sur l'appareil. Le nom n'est alors pas unique.
@@ -1804,5 +1817,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Sur ordinateur, le chat est bien plus grand et suit la taille de la fenêtre : boîte, texte, réactions et champ. Les commandes se décalent un peu à droite sur un petit écran. Rien ne change sur téléphone (#407). |
 | 2026-12-26 | Tirer à 6 ou 7 m demande un geste aussi précis qu'à 8 m : la jauge ne pardonne plus davantage de près. La raspaille est plus déviée par le gravier, et passe un peu moins souvent. « Rouler » tombe à mi-chemin et roule 40 cm de moins à 8 m. Les 60 défis sont remesurés, sept situations refaites (#412). |
 | 2026-12-26 | Pastaga Masters : les chances de gagner tiennent compte de la réussite au tir, de l'écart moyen au point, des stats en ligne et du niveau des ordis, en plus du score (#414). |
+| 2026-12-26 | Les 100 défis, troisième et dernière partie : 40 situations de plus, du n° 40 au n° 1. Pièges géométriques, moins de boules que l'autre, tir au but, et dix fins de partie en 20 s par boule. Trophée « N° 1 de la pétanque ». Au Vieux-Port, sur un téléphone couché, le nom du joueur ne cache plus l'objectif du défi (#400). |
 | 2026-12-26 | Pastaga Masters : les panneaux LED bougent entre deux lancers. Les marques défilent et laissent la place à qui joue, au score et à une stat. Tout s'arrête quand on vise (#416). |
 | 2026-12-26 | Mode enfant : le cercle part de là où il est quand on le glisse, au lieu de sauter sous le doigt et de tomber à 2 m (#421). |

@@ -3,7 +3,7 @@
 import { ArrowRight, Check, ChevronDown, Crosshair, Eye, Lightbulb, Lock, RotateCcw, Star, Trophy, X } from "lucide-react";
 import { useState } from "react";
 import {
-  challengeOf, countStars, first, hasStar, hintOf, isLast, layout, nextOf, open, outcomeOf, patience, rankOf, rankText,
+  challengeOf, countStars, first, hasStar, hintOf, isLast, layout, nextOf, outcomeOf, patience, rankOf, rankText,
   tierOf, tiers, triesOf, wise,
 } from "../lib/cent.mjs";
 import { points } from "../lib/game.mjs";
@@ -11,7 +11,7 @@ import { mapName } from "../lib/maps.mjs";
 
 const names = {
   pointe: "Pointer", roule: "Rouler", porte: "Portée", tire: "Tirer", raspe: "Tirer à la raspaille", but: "Tirer le but",
-  vide: "Tirer dans le vide",
+  vide: "Tirer dans le vide", tard: "Trop tard",
 };
 const nameOf = (choice) => names[choice.split(":")[0]];
 const plural = (n) => `${n} boule${n > 1 ? "s" : ""}`;
@@ -50,15 +50,14 @@ function Stars({ goal, choice, words }) {
 }
 export function CentMap({ passed, stars, play, tir }) {
   const next = nextOf(passed),
-    ready = first - open + 1, // the last one that can be played for now
-    [picked, setPicked] = useState(Math.max(next, ready)),
+    [picked, setPicked] = useState(Math.max(next, 1)),
     [tier, setTier] = useState(tierOf(picked)),
     challenge = challengeOf(picked);
   return (
     <div className="tirsetup cent">
       <p>
         {passed
-          ? `Tu es ${rankText(rankOf(passed))} sur 100, avec ${passed + countStars(stars)} étoiles.`
+          ? next === 0 ? `N° 1 de la pétanque ! ${passed + countStars(stars)} étoiles sur 200.` : `Tu es ${rankText(rankOf(passed))} sur 100, avec ${passed + countStars(stars)} étoiles.`
           : "Trouve le bon coup, puis réussis-le. On part du n° 100, et on descend jusqu’au n° 1."}
       </p>
       <section className="levelcard" aria-live="polite">
@@ -78,15 +77,13 @@ export function CentMap({ passed, stars, play, tir }) {
         {tiers.map(({ name, note }, t) => {
           const top = first - 10 * t,
             list = Array.from({ length: 10 }, (_, i) => top - i),
-            soon = top < ready,
-            unfolded = t === tier && !soon,
+            unfolded = t === tier,
             done = Math.min(Math.max(passed - 10 * t, 0), 10);
           return (
             <li key={name}>
               <button
                 type="button"
                 className="tier"
-                disabled={soon}
                 aria-expanded={unfolded}
                 onClick={() => setTier(unfolded ? -1 : t)}
               >
@@ -94,8 +91,8 @@ export function CentMap({ passed, stars, play, tir }) {
                   {top} à {top - 9}
                 </small>
                 <b>{name}</b>
-                <span>{soon ? "Bientôt" : `${done}/10`}</span>
-                {!soon && <ChevronDown aria-hidden />}
+                <span>{done}/10</span>
+                <ChevronDown aria-hidden />
               </button>
               {unfolded && (
                 <>
@@ -131,7 +128,6 @@ export function CentMap({ passed, stars, play, tir }) {
         <Trophy />
         {picked > next ? `Rejouer le défi n° ${picked}` : `Jouer le défi n° ${picked}`}
       </button>
-      {next < ready && <p className="note">Tu as passé tous les défis ouverts. La suite arrive bientôt.</p>}
       <button className="link callfriend" onClick={tir}>
         <Crosshair />
         Tir de précision, 24 niveaux
@@ -158,7 +154,7 @@ export function CentRules({ close }) {
 }
 export function CentScore({ g, anim }) {
   const { n } = g.cent,
-    { goal, boules, theirs = 0 } = challengeOf(n),
+    { goal, boules, theirs = 0, score: score13 } = challengeOf(n), // `score13`: the score of the game, near its end
     hold = goal.kind === "hold", // the points of the other side are the ones to watch
     // The points of the throw in progress wait for the boules to stop.
     balls = anim ? g.last.before : g.balls,
@@ -177,7 +173,10 @@ export function CentScore({ g, anim }) {
       </strong>
       <div>
         <span className="centhead">
-          <small>Défi n° {n}</small>
+          <small>
+            Défi n° {n}
+            {score13 && ` · ${score13.join(" à ")}`}
+          </small>
           <span className="pips" aria-label={`${plural(left)} à jouer`}>
             {Array.from({ length: boules }, (_, i) => (
               <i key={i} className={left > i ? "ready" : ""} />
@@ -197,8 +196,8 @@ export function CentScore({ g, anim }) {
   );
 }
 // Presents the situation before the first boule.
-export function CentNote({ g }) {
-  const { name, text } = challengeOf(g.cent.n),
+export function CentNote({ g, begin }) {
+  const { name, text, chrono } = challengeOf(g.cent.n),
     { mirror } = g.cent;
   return (
     <aside className="tip" aria-live="polite">
@@ -206,6 +205,14 @@ export function CentNote({ g }) {
       <div>
         <b>{mirror ? "Regarde bien Dédé" : name}</b>
         <p>{mirror ? "Mêmes boules, même terrain : voilà le coup à jouer." : text}</p>
+        {begin && (
+          <>
+            <p>{chrono} s par boule.</p>
+            <button className="btn gold" onClick={begin}>
+              Je suis prêt
+            </button>
+          </>
+        )}
       </div>
     </aside>
   );
@@ -224,7 +231,7 @@ function Choices({ choices }) {
   );
 }
 export function CentEnd({ g, stars, again, watch, play, map, look, children }) {
-  const { n, choices, mirror, fresh } = g.cent,
+  const { n, choices, mirror, fresh, late } = g.cent,
     { name, why, hints } = challengeOf(n),
     passed = outcomeOf(g),
     right = wise(g),
@@ -241,9 +248,17 @@ export function CentEnd({ g, stars, again, watch, play, map, look, children }) {
         <h2>
           {mirror
             ? "Voilà le bon coup"
-            : passed
-              ? right ? "Bien vu, bien joué !" : "Réussi, avec de la chance !"
-              : right ? "Bon choix, il manquait le geste" : "Pas encore !"}
+            : late
+              ? "Trop tard !"
+              : passed
+                ? n === 1
+                  ? "N° 1 de la pétanque !"
+                  : right
+                    ? "Bien vu, bien joué !"
+                    : "Réussi, avec de la chance !"
+                : right
+                  ? "Bon choix, il manquait le geste"
+                  : "Pas encore !"}
         </h2>
         {!mirror && <Stars goal={passed} choice={right || hasStar(stars, n)} words />}
         <Choices choices={choices} />
@@ -269,7 +284,7 @@ export function CentEnd({ g, stars, again, watch, play, map, look, children }) {
           </button>
         ) : passed ? (
           <p>
-            <b>Tu as passé tous les défis ouverts. La suite arrive bientôt.</b>
+            <b>Les 100 défis sont passés. Ton trophée t’attend dans « Mon profil ».</b>
           </p>
         ) : (
           <button className="btn gold" onClick={again}>

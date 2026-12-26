@@ -1,5 +1,5 @@
 // Measures « Les 100 défis » (lib/cent.mjs) with simulated players, and finds boules that succeed.
-//   node scripts/defis.mjs                       every challenge, then writes lib/cent-mesures.mjs (about 6 minutes for 60)
+//   node scripts/defis.mjs                       every challenge, then writes lib/cent-mesures.mjs (about 10 minutes)
 //   node scripts/defis.mjs 90 81                 only these ones, nothing is written
 //   node scripts/defis.mjs 90 81 --ecrire        these ones, written with the others already measured
 //   node scripts/defis.mjs 90 81 --ms=50         another hand (standard error on each gauge, 35 ms by default)
