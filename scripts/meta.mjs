@@ -84,7 +84,7 @@ export function page(rows, dede, { demo = false } = {}) {
       }];
     })),
     // Dans un script, « < » pourrait fermer la balise.
-    data = JSON.stringify({ rows, talk, mapNames, demo, now: settingId }).replaceAll("<", "\\u003c");
+    data = JSON.stringify({ rows, talk, mapNames, demo, made: Date.now() }).replaceAll("<", "\\u003c");
   return view.replace("/*CALCUL*/", () => calcul).replace("/*DONNEES*/null", () => data);
 }
 
