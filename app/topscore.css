@@ -3,17 +3,15 @@
 .board.compact {
   /* The thin line under the score. */
   --goal: 18px;
-  --under: calc(max(92px, env(safe-area-inset-top) + 84px) + var(--goal));
-}
-.board.compact.squad {
-  --under: calc(max(118px, env(safe-area-inset-top) + 110px) + var(--goal));
+  --row: 36px;
+  --under: calc(max(28px, env(safe-area-inset-top) + 20px) + 2 * var(--row) + var(--goal));
 }
 .topscore {
   position: absolute;
   left: 0;
   top: 0;
   right: 146px;
-  max-width: 270px;
+  max-width: 306px;
   overflow: hidden;
   color: white;
   background: var(--ink);
@@ -27,12 +25,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
+  height: var(--row);
   padding-left: 8px;
   background: linear-gradient(90deg, var(--deep), var(--team));
-}
-.squad .topscore .line {
-  height: 45px;
 }
 .topscore .line + .line {
   margin-top: 2px;
@@ -47,42 +42,49 @@
 .topscore .line > * {
   position: relative;
 }
-.topscore .whose {
+.topscore .crew {
   flex: 1;
-  min-width: 0;
+  gap: 8px;
 }
-.topscore .name {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
+.topscore .one {
+  flex: 1 1 0;
+  gap: 1px;
+  /* Room for two boules and what goes beside them, then for the time. */
+  min-width: 52px;
+  height: 100%;
 }
-.topscore .up .name::before,
-.squad .topscore .up .thrower::before {
+.topscore .one.on {
+  min-width: 66px;
+}
+.topscore .crew b {
+  font: 400 0.88rem/1.15 var(--display);
+}
+/* Three names: each takes what it needs. */
+.topscore .crew:has(.one:nth-child(3)) {
+  gap: 6px;
+}
+.topscore .crew:has(.one:nth-child(3)) .one {
+  flex: 1 1 auto;
+  min-width: 48px;
+}
+.topscore .crew:has(.one:nth-child(3)) .on {
+  min-width: 66px;
+}
+.topscore .crew:has(.one:nth-child(3)) b {
+  font-size: 0.82rem;
+}
+.topscore .pips i {
+  width: 15px;
+  height: 15px;
+}
+/* Whose turn it is. */
+.topscore .on b::before {
   content: "";
-  flex: none;
+  display: inline-block;
+  margin-right: 4px;
   border: 5px solid transparent;
   border-left: 7px solid var(--sun);
   border-right: 0;
-}
-.squad .topscore .up .name::before {
-  display: none;
-}
-.topscore b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font: 400 1rem/1.2 var(--display);
-}
-.squad .topscore b {
-  font-size: 0.92rem;
-}
-.topscore .mine {
-  flex: none;
-  padding: 2px 5px;
-  font-size: 0.75rem;
-  border: 0;
-  border-radius: 6px;
 }
 .topscore time {
   flex: none;
@@ -106,82 +108,71 @@
 .topscore .presence span {
   display: none;
 }
+.topscore .presence.away {
+  padding: 0;
+  background: none;
+}
 .topscore .presence.away i {
   display: block;
   border-color: var(--ink);
   background: #c9c4b8;
 }
-/* In teams: who throws, or who waits. */
-.topscore .thrower {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  width: 100%;
-  min-width: 0;
-  height: 20px;
-  padding: 0;
-  color: white;
-  text-align: left;
-  font: 800 0.78rem/1.2 var(--font);
-}
-.topscore .thrower > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.topscore .crewname {
-  padding: 0;
-  color: white;
-}
-.topscore .crewname svg {
+/* Opens who is connected: the whole side does, except the player who throws. */
+.topscore .line .unfold {
+  position: static;
   flex: none;
+  padding: 0;
+  color: white;
 }
-.topscore .crewname[aria-expanded="true"] svg {
-  rotate: 180deg;
+/* The press moves other buttons. Here it would bring the target back to the arrow, and lose the press. */
+.topscore .line .unfold:not(:disabled) {
+  transform: none;
+  filter: none;
 }
-/* The line of a team is tall enough for two fingers: its name opens the players, above the thrower. */
-.topscore .crewname::after {
+.topscore .unfold::after {
   content: "";
   position: absolute;
-  inset: -4px 0 0;
+  inset: 0;
 }
-.topscore .thrower {
+.topscore .one.on {
   position: relative;
   z-index: 1;
 }
-.topscore .pips {
-  flex: none;
-  gap: 3px;
-  margin: 0;
+.topscore .unfold[aria-expanded="true"] svg {
+  rotate: 180deg;
 }
-.topscore .pips i {
-  width: 8px;
-  height: 8px;
-}
-.squad .topscore .pips {
-  display: grid;
-  grid-template-columns: repeat(3, 8px);
-}
-/* The score, then room for the provisional points: never beside the boules, where they would read as
-   more of them. */
+/* The score in the middle, with as much room on each side as the provisional points take on the right:
+   never beside the boules, where they would read as more of them. */
 .topscore .mark {
   flex: none;
   align-self: stretch;
   display: grid;
-  grid-template-columns: 34px 32px;
+  grid-template-columns: 1fr auto 1fr;
+  width: 84px;
   align-items: center;
   background: #071c43d9;
 }
+.topscore strong,
+.board.finale .scoreteam strong {
+  grid-column: 2;
+}
+.topscore .held {
+  min-width: 24px;
+  padding: 0 2px;
+  justify-self: center;
+}
 .topscore strong {
-  text-align: center;
   font: 400 1.35rem/1 var(--display);
 }
 .topscore .goal {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 1px 9px 2px;
-  font: 900 0.75rem/15px var(--font);
+  height: var(--goal);
+  /* The border under it is part of the same strip. */
+  padding: 2px 9px 0;
+  font: 900 0.75rem/1 var(--font);
   white-space: nowrap;
 }
 .topscore .goal span:last-child {
@@ -279,7 +270,7 @@
 }
 @media (max-width: 385px) {
   .topscore .mark {
-    grid-template-columns: 30px 30px;
+    width: 80px;
   }
   .topscore .line {
     gap: 5px;
@@ -292,17 +283,14 @@
     flex-direction: row;
   }
   .board.compact {
-    --under: calc(90px + var(--goal));
-  }
-  .board.compact.squad {
-    --under: calc(116px + var(--goal));
+    --under: calc(22px + 2 * var(--row) + var(--goal));
   }
   .topscore {
     right: auto;
-    width: 214px;
+    width: 246px;
   }
   .squad .topscore {
-    width: 250px;
+    width: 306px;
   }
   .board.compact .tip {
     top: calc(var(--under) + 2px);
