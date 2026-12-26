@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { grandView, lowView, playView, readable, resultView } from "../lib/cameras.mjs";
 import { anyMap, drawMap, entranceOf, maps, nightOf } from "../lib/maps.mjs";
 import { chances } from "../lib/odds.mjs";
 import { floorNews } from "../lib/show.js";
@@ -80,4 +81,20 @@ test("the boards announce the mène that can end the game", () => {
   assert.equal(headline(game([12, 3], { phase: "jack" })), "MÈNE DE MATCH");
   assert.equal(headline(game([11, 3], { phase: "jack" })), "");
   assert.equal(headline(game([12, 3], { phase: "jack", tir: {} })), "");
+});
+
+test("the words on the floor never show upside down, nor lying on their side", () => {
+  const spot = { x: 0.3, z: 8 },
+    b = { left: -2, right: 2, near: -0.6, far: 14 };
+  for (const narrow of [true, false]) {
+    assert.ok(readable(playView(spot, narrow).yaw));
+    assert.ok(readable(resultView(spot, narrow).yaw));
+    assert.ok(!readable(lowView(spot, b, narrow).yaw), "from behind the jack");
+    for (const turned of [false, true])
+      for (let id = 0; id < 40; id++) {
+        const { yaw } = grandView("masters", id, { x: 0, z: 0 }, spot, narrow, 0, turned),
+          across = Math.abs(yaw) > 1.2;
+        assert.equal(readable(yaw), !across);
+      }
+  }
 });
