@@ -302,12 +302,76 @@
   height: 20px;
   vertical-align: -4px;
 }
-.kidface.away > svg:first-child {
+.kidface > span {
+  position: relative;
+  display: block;
+}
+.kidface .away > svg:first-child,
+.kidcrew .away svg {
   filter: grayscale(1);
   opacity: 0.55;
 }
-.kidside.up .kidface.away > svg:first-child {
-  animation: none;
+/* Several players on a side: a face each, the one who plays in front. */
+.kidface.crew {
+  display: flex;
+  width: auto;
+}
+.kidface.crew > span {
+  width: 34px;
+}
+.kidface.crew > span + span {
+  margin-left: -8px;
+}
+.kidface.crew .plays {
+  z-index: 1;
+  width: 44px;
+}
+.kidbig.crew {
+  display: flex;
+}
+.kidend .kidbig.crew svg {
+  width: clamp(50px, 9dvh, 90px);
+}
+.kidface .kidsecs {
+  position: absolute;
+  left: -4px;
+  top: -2px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  color: var(--w);
+  background: #d3260f;
+  font: 400 1.05rem/1 var(--display);
+}
+.kidsides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  width: 100%;
+}
+.kidcrew {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 8px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--team) 25%, #fffdf5);
+}
+.kidcrew svg,
+.kidcrew > i {
+  display: block;
+  width: clamp(50px, 10dvh, 96px);
+  aspect-ratio: 1;
+}
+.kidcrew > i {
+  border: 4px dashed #071c4366;
+  border-radius: 50%;
 }
 .kidface .kidoff {
   position: absolute;
@@ -327,13 +391,12 @@
   height: 76px;
   font: 400 2.4rem/1 var(--display);
 }
-.kidasked > svg:first-child {
-  height: 100%;
-  animation: kidhop 0.9s ease-in-out infinite;
+.kidasked svg {
+  height: 70px;
 }
-.kidasked.away > svg:first-child {
-  filter: grayscale(1);
-  animation: none;
+.kidasked > span svg {
+  display: block;
+  animation: kidhop 0.9s ease-in-out infinite;
 }
 .kidgo > .lucide {
   height: 56%;
@@ -395,6 +458,7 @@
   background: #071c4366;
 }
 .kidside strong {
+  margin-left: auto;
   display: grid;
   place-items: center;
   align-self: stretch;
@@ -408,7 +472,7 @@
   width: 46px;
   margin: 3px 0;
 }
-.kidside.up .kidface > svg:first-child {
+.kidface .plays:not(.away) > svg:first-child {
   animation: kidhop 0.9s ease-in-out infinite;
 }
 @keyframes kidhop {
@@ -543,6 +607,7 @@
 }
 .kidwho {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 12px;
@@ -650,4 +715,25 @@
   .kidsay {
     display: none;
   }
+}
+/* In the screens of the grown-ups: handing the device to a child. */
+.childask {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.childask button,
+.childlink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.childask button svg {
+  width: 26px;
+  height: 26px;
+}
+.childlink svg {
+  width: 30px;
+  height: 30px;
 }

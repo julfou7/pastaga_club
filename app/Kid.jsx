@@ -3,11 +3,11 @@
 // right one. Rules: lib/kid.mjs. Styles: kid.css.
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, House, Lock, Repeat2, Trophy, Volume2, VolumeX, Wifi, WifiOff } from "lucide-react";
-import { boulesOf, goalOf, jack, points, remaining, sideName } from "../lib/game.mjs";
+import { boulesOf, goalOf, isDuel, jack, points, remaining, sideName } from "../lib/game.mjs";
 import { kidMaps } from "../lib/kid.mjs";
 import { maps } from "../lib/maps.mjs";
 import { signs } from "../lib/home.mjs";
-import { answerOf, isRefused } from "../lib/rematch.mjs";
+import { answerOf, isRefused, waitedFor } from "../lib/rematch.mjs";
 import { fetchScenery } from "../lib/fetch-scenery.js";
 import { useBack } from "./useBack";
 
@@ -74,6 +74,7 @@ const faces = {
     </Head>
   ),
 };
+export const KidFace = () => faces.kid;
 export const KidFaces = ({ who }) => (
   <span className="kidfaces">
     {who.map((id) => (
@@ -90,14 +91,15 @@ const Jack = ({ x, y, r = 8 }) => (
   </>
 );
 // The real boule of the child, or of the other side.
-const Ball = ({ x, y, r = 18, other = "" }) => (
+const Ball = ({ x, y, r = 18, other = false }) => (
   <>
-    <image href={`/boules/plage-1${other && "-1"}.webp`} x={x - r} y={y - r} width={2 * r} height={2 * r} />
+    <image href={`/boules/plage-1${other ? "-1" : ""}.webp`} x={x - r} y={y - r} width={2 * r} height={2 * r} />
     <circle cx={x} cy={y} r={r} fill="none" strokeWidth="4" />
   </>
 );
 // What the next throw does.
-const acts = {
+// `team`: the side of the child, for the color of the boules.
+const actsOf = (team) => ({
   jack: (
     <Drawing box="0 0 120 72">
       <path d="M26 52Q54 -8 84 36" fill="none" strokeDasharray="1 10" />
@@ -107,15 +109,15 @@ const acts = {
   point: (
     <Drawing box="0 0 120 72">
       <path d="M50 34Q66 14 82 40" fill="none" strokeDasharray="1 9" />
-      <Ball x={26} y={42} r={22} />
+      <Ball x={26} y={42} r={22} other={!!team} />
       <Jack x="99" y="53" r="11" />
     </Drawing>
   ),
   shoot: (
     <Drawing box="0 0 120 72">
-      <Ball x={24} y={44} r={20} />
+      <Ball x={24} y={44} r={20} other={!!team} />
       <path d="M51 44H57M65 17L59 7M82 12V2M99 17L105 7" />
-      <Ball x={83} y={44} r={20} other />
+      <Ball x={83} y={44} r={20} other={!team} />
       <path d="M110 44H116" />
     </Drawing>
   ),
@@ -125,7 +127,7 @@ const acts = {
       <path d="M53 20V34M65 18V34M77 27V36" />
     </Drawing>
   ),
-};
+});
 const Star = ({ on }) => (
   <Drawing className={"kidstar" + (on ? " on" : "")}>
     <path d="M50 8L62 37L94 39L69 59L78 91L50 73L22 91L31 59L6 39L38 37Z" fill={on ? "#ffca1c" : "#fff6dd4d"} />
@@ -356,6 +358,32 @@ export function KidHome({ mode, back, rival, setRival, seat, setSeat, near, join
     </main>
   );
 }
+// The room of a usual game, for a child who joined it: who is there, and nothing to do but wait.
+export function KidRoom({ g, away, leave, sound, toggle }) {
+  return (
+    <main className="kidhome">
+      <div className="kidtop">
+        <button type="button" className="round kidround" aria-label="Quitter le salon" onClick={leave}>
+          <House />
+        </button>
+        <Sound on={sound} toggle={toggle} />
+      </div>
+      <div className="kidcard kidwait">
+        <b className="kidsay">On attend le début</b>
+        <div className="kidsides">
+          {[0, 1].map((t) => (
+            <div key={t} className={"kidcrew t" + t}>
+              {g.players.map((p, i) => i % 2 === t && (p ? <span key={i} className={away?.[i] ? "away" : ""}>{faceOf(p)}</span> : <i key={i} />))}
+            </div>
+          ))}
+        </div>
+        <p className="kidhelp">
+          <b>Parents :</b> {g.players[g.host]?.name} lance la partie. Le jeu aide l’enfant, sans chat ni commentateur.
+        </p>
+      </div>
+    </main>
+  );
+}
 // The other device already waits: the same drawing opens the door.
 function KidSigns({ who, missed, busy, pick }) {
   return (
@@ -412,7 +440,8 @@ export function KidWait({ g, sign, other, leave, sound, toggle }) {
   );
 }
 // `away`: by seat, who is cut off. `up`: the side that plays, or -1. `score`: waits for the boules.
-export function KidScore({ g, score, up, rolling, away, sound, toggle, exit }) {
+// `actor`: the seat that plays. `secs`: the time left, only when it is short.
+export function KidScore({ g, score, up, actor, secs, rolling, away, sound, toggle, exit }) {
   const holder = !rolling && jack(g) ? points(g).team : -1;
   return (
     <div className="kidscore">
@@ -425,9 +454,17 @@ export function KidScore({ g, score, up, rolling, away, sound, toggle, exit }) {
             aria-current={up === t || undefined}
             aria-label={`${sideName(g, t)} : ${score[t]} sur ${goalOf(g.goal)}, ${remaining(g, t)} boules à jouer${holder === t ? ", a le point" : ""}${away?.[t] ? ", déconnecté" : ""}`}
           >
-            <span className={"kidface" + (away?.[t] ? " away" : "")}>
-              {faceOf(g.players[t])}
-              {away?.[t] && <WifiOff className="kidoff" />}
+            <span className={"kidface" + (isDuel(g) ? "" : " crew")}>
+              {g.players.map(
+                (p, i) =>
+                  p && i % 2 === t && (
+                    <span key={i} className={(actor === i || (isDuel(g) && up === t) ? "plays" : "") + (away?.[i] ? " away" : "")}>
+                      {faceOf(p)}
+                      {away?.[i] && <WifiOff className="kidoff" />}
+                    </span>
+                  ),
+              )}
+              {secs !== null && up === t && <em className="kidsecs">{secs}</em>}
               {holder === t && (
                 <Drawing className="kidheld">
                   <path d="M50 8L62 37L94 39L69 59L78 91L50 73L22 91L31 59L6 39L38 37Z" fill="#ffca1c" strokeWidth="7" />
@@ -436,11 +473,12 @@ export function KidScore({ g, score, up, rolling, away, sound, toggle, exit }) {
               )}
             </span>
             <span className="kidcount">
-              <span className="kidstars">
+              {/* Thirteen stars would not fit, nor stars beside a whole team: the number is enough. */}
+              {goalOf(g.goal) < 13 && isDuel(g) && <span className="kidstars">
                 {Array.from({ length: goalOf(g.goal) }, (_, i) => (
                   <Star key={i} on={i < score[t]} />
                 ))}
-              </span>
+              </span>}
               <span className="kidpips">
                 {Array.from({ length: boulesOf(g) }, (_, i) => (
                   <i key={i} className={remaining(g, t) > i ? "ready" : ""} />
@@ -489,8 +527,9 @@ export function KidStroke({ error, green }) {
 }
 // One big button in color, always the right one. `other`: changes the throw, when there is a choice.
 // `button`: what makes a gesture of it, from the board.
-export function KidControls({ step, shooting, running, green, pin, other, button }) {
-  const act = running ? "stop" : step === "jack" ? "jack" : shooting ? "shoot" : "point";
+export function KidControls({ team, step, shooting, running, green, pin, other, button }) {
+  const acts = actsOf(team),
+    act = running ? "stop" : step === "jack" ? "jack" : shooting ? "shoot" : "point";
   return (
     <div className="controls kidcontrols">
       <div className="console kidconsole">
@@ -530,12 +569,19 @@ export function KidEnd({ g, me = -1, away, busy, next, again, exit }) {
     alone = won && me >= 0 && isRefused(g),
     waits = won && me >= 0 && !alone && answerOf(g, me) === true,
     { team, n } = g.result,
-    seen = won ? g.lead : team;
+    seen = won ? g.lead : team,
+    // Whom this child waits for: several people in a usual game.
+    late = waits ? waitedFor(g, away).filter((i) => i !== me) : [],
+    // A nickname chosen by a stranger is not for a child.
+    name = (t) => (g.kid ? sideName(g, t) : isDuel(g) ? (t === me % 2 ? "Tu" : "L’autre") : t === me % 2 ? "Ton équipe" : "L’autre équipe"),
+    verb = (t, one, you) => name(t) + (name(t) === "Tu" ? you : one);
   return (
     <div className={"kidend" + (seen < 0 ? "" : " t" + seen) + (won ? " won" : "")} role="dialog" aria-label={won ? "Partie terminée" : "Fin de la mène"}>
       <div className="kidwho">
         {(seen < 0 ? [0, 1] : [seen]).map((t) => (
-          <span key={t} className="kidbig">{faceOf(g.players[t])}</span>
+          <span key={t} className={"kidbig" + (isDuel(g) ? "" : " crew")}>
+            {g.players.map((p, i) => p && i % 2 === t && <span key={i}>{faceOf(p)}</span>)}
+          </span>
         ))}
         {won ? <Trophy className="kidcup" /> : (
           <span className="kidstars">
@@ -544,7 +590,7 @@ export function KidEnd({ g, me = -1, away, busy, next, again, exit }) {
         )}
       </div>
       <b className="kidsay">
-        {won ? sideName(g, g.lead) + " gagne !" : team < 0 ? "Personne ne marque" : `${sideName(g, team)} marque ${n}`}
+        {won ? verb(g.lead, " gagne !", " gagnes !") : team < 0 ? "Personne ne marque" : verb(team, " marque ", " marques ") + n}
       </b>
       <div className="kidrow">
         {alone ? (
@@ -552,9 +598,9 @@ export function KidEnd({ g, me = -1, away, busy, next, again, exit }) {
             <House />
           </button>
         ) : waits ? (
-          <span className={"kidasked" + (away?.[1 - me] ? " away" : "")} role="status" aria-label="On attend l’autre joueur">
-            {faceOf(g.players[1 - me])}
-            {away?.[1 - me] ? <WifiOff /> : <i>…</i>}
+          <span className={"kidasked" + (late.length ? "" : " away")} role="status" aria-label="On attend les autres">
+            {late.length ? late.map((i) => <span key={i}>{faceOf(g.players[i])}</span>) : <WifiOff />}
+            {late.length > 0 && <i>…</i>}
           </span>
         ) : (
           <button type="button" className="kidgo" disabled={busy} aria-label={won ? "Rejouer" : "Continuer"} onClick={won ? again : next}>

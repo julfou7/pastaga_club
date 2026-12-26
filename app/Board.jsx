@@ -570,7 +570,8 @@ export default function Board({
     // The boules were laid out in advance: a mène on its own, not a game.
     laid = isLaidOut(g),
     // Child mode. See lib/kid.mjs.
-    kid = !!g.kid,
+    // A child among the others in a usual game has these screens too, on this device only.
+    kid = !!g.kid || (!local && !!g.players[me]?.kid),
     helped = tips && !tir && !laid && !kid,
     duel = isDuel(g),
     // The game is over: online, everyone says whether they play again.
@@ -685,11 +686,11 @@ export default function Board({
   const actor = flying ? g.last.actor : turn;
   // On the same screen, only a boule played with the short time has a limit.
   const limit = turnTime(g),
-    timed = active && !player.bot && !kid && (!local || limit < paces[0]);
+    timed = active && !player.bot && !g.kid && (!local || limit < paces[0]);
   const stopped = !isLive(g) && !anim;
   // A Fanny has its scene before the result, once per game. Not after a reload on the result.
   const [feted, setFeted] = useState(() => (g.phase === "won" && !anim ? g.id : "")),
-    fanny = useMemo(() => (g.kid ? null : fannyOf(g)), [g]),
+    fanny = useMemo(() => (kid ? null : fannyOf(g)), [g, kid]),
     feting = stopped && !!fanny && feted !== g.id;
   // Between two mènes, until the jack is thrown, or once it is all over. Alone, one shot follows another.
   // This boule can end the game: the place goes quiet, and the phone of its player beats.
@@ -1406,6 +1407,8 @@ export default function Board({
             up={stopped ? -1 : actor % 2}
             rolling={anim}
             away={room.away}
+            actor={stopped ? -1 : actor}
+            secs={timed && secs <= hurry(g) ? secs : null}
             sound={sound}
             toggle={toggle}
             exit={() => open("exit")}
@@ -1650,6 +1653,7 @@ export default function Board({
       </div>
       {little && !kept && (
         <KidControls
+          team={turn % 2}
           step={stage}
           shooting={shooting}
           running={!!charging}

@@ -173,6 +173,7 @@ C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lanc
 | --- | --- | --- |
 | **En ligne** | 60 s | 60 s chacun |
 | **En ligne, avec le chrono** | **20 s** | 60 s chacun |
+| **Un enfant [dans une partie en ligne](#un-enfant-dans-une-partie-normale)**, avec ou sans chrono | 60 s | 60 s |
 | **[Mode enfant](#mode-enfant)**, même sur deux appareils | Sans limite | Sans limite |
 | **Hors ligne** | Sans limite | Sans limite |
 | **Hors ligne, avec le chrono** | **20 s** | Sans limite |
@@ -651,6 +652,21 @@ Demandé par Julian le 26 décembre 2026 : l'enfant joue sur un téléphone, le 
 - **Pas de limite de temps, et l'ordi ne joue jamais à la place d'un joueur déconnecté** : la partie l'attend. Son visage devient gris au bout de 25 s. L'appareil retrouve sa partie après un rechargement ou une fermeture.
 - **Quitter avec la maison** pendant la partie laisse la place à l'ordi du mode enfant. À la fin, on rejoue si les deux touchent la flèche. Si l'un part, l'autre n'a plus que le bouton de l'accueil.
 - **Personne ne parle à l'enfant** : ni chat, ni réaction, ni repère, bloqués par le serveur. Ni pseudo, ni niveau, ni stats ne sont envoyés : les joueurs s'appellent « L'enfant » et « Le parent ».
+
+### Un enfant dans une partie normale
+
+Demandé par Julian le 26 décembre 2026 : dans une partie [en ligne](#hors-ligne-et-en-ligne) normale, un adulte dit que celui qui joue sur cet appareil est un enfant. **Lui seul a l'aide et les écrans du mode enfant.** Les autres gardent le jeu normal : terrain, format, score et règles ne changent pas. Joueur marqué `kid` dans `g.players` ; `g.kid` reste réservé aux parties entières du mode enfant.
+
+- **Où le dire** : « Moi » ou « Un enfant », en haut de « Rejoindre un salon », pour un code, un lien ou la liste. Déjà entré, un joueur touche « C'est un enfant qui joue ici » dans le salon, avant le lancement. Pas le capitaine, qui doit lancer la partie. On n'en revient qu'en quittant le salon. L'interrupteur « Enfant » de l'accueil doit être éteint : allumé, il ferme les parties normales et les invitations.
+- **Pas de limite au même wifi**, à la différence de [« Deux écrans »](#sur-deux-appareils) (Julian, 26 décembre 2026 : « Non, juste le chat et l'audio à la limite »). Les autres joueurs peuvent donc être des inconnus.
+- **Le chat est coupé pour lui, dans les deux sens**, par le serveur : ni message, ni réaction, ni repère. Les autres continuent à se parler. Il ne voit aucun pseudo, seulement des visages.
+- **Le commentateur se tait sur son appareil**, et la scène de la Fanny ne s'y joue pas. Les bruits de boules et le public restent. Chez les autres, Dédé parle, mais ne lui reproche jamais un [mauvais choix](#commentateur).
+- **Les autres voient « L'enfant »**, sans pseudo, niveau, stats ni choix de boules : ceux de l'adulte à qui est l'appareil ne sont pas envoyés.
+- **Ses lancers** sont ceux du mode enfant. En équipe, il a le rôle qui reste, avec l'effet et le vert de ce rôle. Quand c'est à lui, il pointe ou tire comme il veut, même si un coéquipier devrait passer avant. S'il ouvre la partie, il ne choisit pas la place du rond.
+- **Le temps** : 60 s par boule, même avec le chrono de 20 s. À zéro ou en cas d'absence, l'ordi joue comme pour les autres. Les 10 dernières secondes s'affichent sur le visage de son équipe.
+- **Une partie avec un enfant ne compte dans les stats de personne** (`helped`), ni dans les bilans entre joueurs, même s'il part en route, et la quitter n'est pas une défaite. Les autres gagnent leur expérience, l'enfant aucune.
+- Si le capitaine part avant le lancement, un adulte prend sa place. Un enfant resté seul dans un salon n'est plus montré dans la liste publique.
+- L'équilibre n'a été mesuré qu'en tête-à-tête, sur les trois terrains du mode enfant.
 
 ### Ce qui n'y est pas
 
@@ -1360,7 +1376,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 | **Fannys** | Données et reçues |
 | **V et D** | Les 10 dernières parties, la plus récente à droite |
 
-- **Seules les parties en ligne à plusieurs comptent** (Julian, 25 décembre 2026 : « Seul le multijoueur compte, pas les parties locales »). Il faut qu'au moins deux personnes aient lancé une boule, dans la même équipe ou l'une contre l'autre ; des ordis peuvent tenir les autres places. Une partie hors ligne, ou seul en ligne avec des ordis, ne change aucune stat. Elle rapporte quand même de l'[expérience](#niveaux-et-collection-de-boules).
+- **Seules les parties en ligne à plusieurs comptent** (Julian, 25 décembre 2026 : « Seul le multijoueur compte, pas les parties locales »). Il faut qu'au moins deux personnes aient lancé une boule, dans la même équipe ou l'une contre l'autre ; des ordis peuvent tenir les autres places. Une partie hors ligne, seul en ligne avec des ordis, ou [avec un enfant](#un-enfant-dans-une-partie-normale), ne change aucune stat. Elle rapporte quand même de l'[expérience](#niveaux-et-collection-de-boules).
 - **Quitter une partie en ligne à plusieurs où un point est marqué compte comme une défaite** (Julian, 25 décembre 2026), même en menant. Les boules jouées entrent dans les stats, sans Fanny reçue. Le jeu prévient avant de quitter.
   - **À 0-0, rien ne compte** : ni partie, ni défaite, ni boules.
   - **Une coupure n'est pas un abandon** : réseau perdu, téléphone en veille ou onglet fermé ne comptent rien, et la place attend le joueur. Seul le bouton pour quitter compte, y compris pour rejoindre un ami.
@@ -1402,7 +1418,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 - **Où le voir** : les trois sur le [profil d'un autre joueur](#profil-des-autres-joueurs) et d'un ami, sous « Toi et Théo ». Le tête-à-tête s'écrit aussi dans le salon et sur le résultat, « Face-à-face : toi 5 - 3 Théo », dès qu'une partie a compté.
 - **Il faut un [pseudo](#amis-et-invitations) chacun**, avec ou sans compte Google, choisi avant le lancement : c'est lui qui dit au serveur qui joue. Changer de pseudo garde les bilans. Pas besoin d'être amis.
-- **Quand une partie compte** : elle est finie, et chacun des deux a lancé lui-même au moins une boule. Les ordis n'empêchent rien dans les équipes, mais n'ont pas de bilan. La revanche compte comme une autre partie.
+- **Quand une partie compte** : aucun [enfant](#un-enfant-dans-une-partie-normale) n'y joue, elle est finie, et chacun des deux a lancé lui-même au moins une boule. Les ordis n'empêchent rien dans les équipes, mais n'ont pas de bilan. La revanche compte comme une autre partie.
 - **Quitter avec le bouton après un point marqué est une défaite** contre chaque adversaire qui a un pseudo et a déjà lancé, avec les règles des [stats](#mon-profil). Rien n'est compté avec les partenaires. Ceux qui restent finissent la partie, qui compte entre eux.
 - **Une coupure n'arrête pas la partie** : l'ordi joue pour l'absent, et le résultat final compte pour lui.
 - C'est le serveur qui compte, à partir du résultat qu'il a simulé. Personne ne voit le bilan entre deux autres joueurs.
@@ -1766,4 +1782,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Mode enfant sur deux appareils, seulement sur le même réseau : l'un attend avec un dessin, l'autre touche le même. Sans chat, sans temps limité, jamais dans la liste publique (#398). |
 | 2026-12-26 | Les 100 défis, première partie : 30 situations du n° 100 au n° 71, avec un bon lancer à trouver, deux étoiles, des indices et le coup miroir. Ils prennent la place du tir de précision dans « Solo », qui s'ouvre depuis leur écran (#400). |
 | 2026-12-26 | Les 100 défis, deuxième partie : 30 situations de plus, du n° 70 au n° 41. Défense, adversaire qui a encore des boules, terrains hostiles avec montée, descente, dévers et double cassure (#400). |
+| 2026-12-26 | Un enfant peut rejoindre une partie en ligne normale : lui seul a l'aide et les gros boutons, sans chat ni commentateur. La partie ne compte alors dans les stats de personne (#403). |
 | 2026-12-26 | Accueil : plus rien sous Solo et Multi. L'aide est une icône dans un coin, et le mode enfant un interrupteur, qu'un parent maintient 2 s pour l'éteindre. Allumé, Solo oppose l'enfant à l'ordi et Multi à un parent, sur un ou deux écrans (#402). |
