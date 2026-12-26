@@ -60,9 +60,9 @@ Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-
 | --- | --- | --- | --- | --- |
 | **Pointer** | 1,25 s | ±0,45 rad, ±38 % | 10,3, 4,9 et 3 % | 8,4, 5,3 et 4,1 % |
 | **Portée** | 0,9 s | ±0,37 rad, ±90 % | 7,5, 5,1 et 3,7 % | 2,2, 2 et 1,8 % |
-| **Rouler** | 1,25 s | ±0,36 rad, ±32 % | 12,9, 6,1 et 3,8 % | 13,6, 8,5 et 6,6 % |
-| **Au fer** | 0,9 s | ±0,115 rad, ±30 % | 13,9, 6,4 et 3,9 % | 13,2, 6,3 et 4,1 % |
-| **Raspaille** | 1,3 s | ±0,145 rad, ±100 % | 11,1, 5,4 et 3,4 % | 31,9, 18,2 et 12,2 % |
+| **Rouler** | 1,25 s | ±0,36 rad, ±32 % | 17,2, 7,7 et 4,1 % | 17,5, 10,3 et 6,9 % |
+| **Au fer** | 0,9 s | ±0,115 rad, ±30 % | 8,2, 6,2 et 3,2 % | 8, 5,9 et 3,3 % |
+| **Raspaille** | 1,3 s | ±0,145 rad, ±100 % | 6,8, 5,1 et 2,6 % | 18,8, 16,8 et 9,8 % |
 
 À 8 m, l'aiguille reste donc environ 65 ms dans chaque vert avec « Pointer », 45 puis 18 ms avec « Portée », et 60 ms avec « Au fer ». À titre de repère, 20 ms de retard à chaque geste suffisent pour perdre 55 % des mènes contre un joueur d'adresse égale, et 40 ms pour en perdre 80 % (joueurs simulés, 25 ms d'écart type, 1 500 mènes au point). C'est pourquoi [le geste compte là où l'aiguille se voyait](#lancer). Le vert du point et celui du tir ne promettent pas la même chose : au point, il dit que la boule fait ce que le joueur a voulu, pas qu'il a bien choisi sa [donnée](#la-donnée-et-la-roulade). Au tir, il montre ce qui chasse une boule isolée, sur un sol plat. À la [raspaille](#raspaille), il ne compte ni le gravier ni les cailloux.
 
@@ -243,7 +243,7 @@ Une boule ne glisse pas sur le sol : elle sautille (Julian, 25 décembre 2026). 
 | Lancer parfait du Milieu à 8 m, 300 sols | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat |
 | --- | --- | --- | --- | --- |
 | **Pointer** : plus haut saut, un lancer sur deux / sur dix | 0,9 / 2,3 cm | 0,2 / 0,6 cm | 0,9 / 4 cm | 0,3 / 0,3 cm |
-| **Rouler** : plus haut saut | 3,5 / 7 cm | 1 / 2,4 cm | 3,4 / 7 cm | 0,4 / 2 cm |
+| **Rouler** : plus haut saut | 3,1 / 6 cm | 0,9 / 1,9 cm | 3 / 5,7 cm | 0,5 / 1 cm |
 | Arrêt net à plus de 0,5 m/s, Pointer / Rouler (600 sols) | 1,7 / 1 % | 0 / 0,3 % | 3,5 / 2,8 % | 0 / 0,2 % |
 | Plus de 60 % de la vitesse perdue d'un coup, Pointer / Rouler | 1,5 / 3,7 % | 0,3 / 1,8 % | 3,7 / 7 % | 0,5 / 0,7 % |
 
@@ -285,8 +285,8 @@ Pour un geste **sans erreur** du Milieu, à 8 m (500 sols) : où la boule s'arr�
 | **Pointer** : écart, 4 cailloux ou plus (un sol sur 8 au Vieux-Port, dans l'axe) | **31 / 98 cm** | | | | |
 | **Portée** : arrêt habituel | Au même endroit | 2 cm plus loin | Au même endroit, 5 cm du côté qui descend | **26 cm plus loin** | |
 | **Portée** : écart, quels que soient les cailloux | 5 / 9 cm | 2 / 5 cm | **7 / 41 cm** | 2 / 4 cm | 3 / 6 cm |
-| **Rouler** : arrêt habituel | 17 cm plus court | **77 cm plus loin** | 27 cm plus court, et **20 cm du côté qui descend** | **80 cm plus loin** | 4 cm plus court |
-| **Rouler** : écart, quels que soient les cailloux | **45 cm / 1,34 m** | 36 / 93 cm | **74 cm / 2,86 m** | 26 / 68 cm | 31 / 79 cm |
+| **Rouler** : arrêt habituel | 12 cm plus court | **69 cm plus loin** | 31 cm plus court, et **du côté qui descend** | **79 cm plus loin** | 3 cm plus court |
+| **Rouler** : écart, quels que soient les cailloux | **35 cm / 1,20 m** | 30 / 72 cm | **80 cm / 2,68 m** | 24 / 56 cm | 28 / 72 cm |
 
 À La Ciotat, et un peu moins au parc du Candou, il faut donc viser plus court. À La Ciotat, même une portée finit trop loin si on vise comme ailleurs. Au Vieux-Port, il faut **regarder où sont les cailloux** : passer à côté, ou porter par-dessus. Avant, ils ne comptaient presque pas : 12 cm sans caillou, 14 cm avec deux ou trois (Julian, 24 décembre 2026). Au terrain vague, **la portée est le coup sûr** : pointer est un pari.
 
@@ -435,12 +435,12 @@ L'épreuve se joue seul, d'après le [règlement FIPJP 2025](https://www.fipjp.o
 - Écarts avec le règlement : pas de limite de temps, et les boules obstacles sont celles du Tireur, sombres comme demandé mais de 75 mm au lieu de 74.
 - Les schémas officiels n'ont pas pu être ouverts. La place des obstacles vient du texte du règlement et de [Pétanque Academy](https://petanqueacademy.fr/en/precision-shooting/), qui donne aussi la règle de l'impact devant l'obstacle.
 
-Score médian d'un joueur simulé, sur 60 séries. L'écart est l'erreur type sur chaque jauge. « Posée à la main » ajoute 1,2 cm d'erreur type de côté et 5 cm en longueur. Le réglage du tir a baissé les scores d'environ 3 à 6 points le 24 décembre 2026 : un record d'avant est un peu plus dur à battre. Le carreau moins automatique (#323) leur retire environ 1 point de plus, et le tir plus exigeant (#392) environ 5 à 8 (40 séries par case). Un record d'avant est donc plus dur à battre. À confirmer en jouant.
+Score médian d'un joueur simulé, sur 60 séries. L'écart est l'erreur type sur chaque jauge. « Posée à la main » ajoute 1,2 cm d'erreur type de côté et 5 cm en longueur. Le réglage du tir a baissé les scores d'environ 3 à 6 points le 24 décembre 2026 : un record d'avant est un peu plus dur à battre. Le carreau moins automatique (#323) leur retire environ 1 point de plus, le tir plus exigeant (#392) environ 5 à 8, et le tir de près plus exigeant (#412) jusqu'à 7 de plus pour une main très sûre (40 séries par case). Un record d'avant est donc plus dur à battre. À confirmer en jouant.
 
 | Erreur | 15 ms | 25 ms | 35 ms | 50 ms |
 | --- | --- | --- | --- | --- |
-| **Visée parfaite** | 53 | 34 | 24 | 14 |
-| **Visée posée à la main** | 46 | 35 | | |
+| **Visée parfaite** | 50 | 33 | 24 | 14 |
+| **Visée posée à la main** | 47 | 32 | | |
 
 ### Campagne de tir
 
@@ -452,40 +452,40 @@ Demandée par Julian le 25 décembre 2026 : des niveaux à passer un par un, com
 - « Marquer » veut dire au moins 1 point, « sortir » la cible au moins 3 points, selon le [barème](#tir-de-précision). Sur le but, 3 points suffisent, donc le toucher. Le vert des jauges garde son sens : il montre ce qui rapporte au moins 1 point, pas ce que demande l'objectif.
 - **Du quart à la finale**, un tireur de l'ordi tire la même cible après chaque tir du joueur. On voit ses points, pas ses boules. Ce ne sont pas des points tirés au sort : le jeu simule un vrai lancer, avec une erreur de 50 ms (Toine) ou 35 ms (Mireille, Féfé) sur chaque jauge. Le match s'arrête quand l'écart ne peut plus être rattrapé. **À égalité, on continue** un tir chacun à 7 m, un atelier après l'autre, jusqu'à l'écart. Le barrage officiel se joue aussi à 7 m, sur les cinq ateliers.
 
-Part des essais réussis par un joueur simulé, avec un repère posé à la main (1,2 cm de côté, 5 cm en longueur), 400 essais par case, avec les jauges de #392. À confirmer en jouant.
+Part des essais réussis par un joueur simulé, avec un repère posé à la main (1,2 cm de côté, 5 cm en longueur), 300 essais par case, avec le tir de près de #412. Les objectifs sont restés les mêmes : la campagne est plus dure qu'à sa sortie. À confirmer en jouant.
 
 | Niveau | Boules | Objectif | 35 ms | 50 ms | 70 ms |
 | --- | --- | --- | --- | --- | --- |
 | | | **Boule seule** | | | |
-| 1 | 3 à 6 m | Touche la boule | 99 % | 97 % | 86 % |
-| 2 | 4 à 6 et 7 m | Sors la boule 2 fois | 88 % | 69 % | 45 % |
-| 3 | 5 à 6 et 7 m | Réussis un tir à 5 points | 67 % | 51 % | 34 % |
-| 4 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 49 % | 25 % | 9 % |
+| 1 | 3 à 6 m | Touche la boule | 96 % | 89 % | 68 % |
+| 2 | 4 à 6 et 7 m | Sors la boule 2 fois | 81 % | 57 % | 30 % |
+| 3 | 5 à 6 et 7 m | Réussis un tir à 5 points | 57 % | 39 % | 20 % |
+| 4 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 40 % | 19 % | 8 % |
 | | | **Boule derrière le but** | | | |
-| 5 | 4 à 6 m | Sors la boule | 97 % | 90 % | 75 % |
-| 6 | 4 à 6 et 7 m | Marque 6 points | 72 % | 43 % | 21 % |
-| 7 | 5 à 7 m | Sors la boule 2 fois de suite | 42 % | 19 % | 9 % |
-| 8 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 30 % | 17 % | 4 % |
+| 5 | 4 à 6 m | Sors la boule | 89 % | 74 % | 48 % |
+| 6 | 4 à 6 et 7 m | Marque 6 points | 56 % | 27 % | 11 % |
+| 7 | 5 à 7 m | Sors la boule 2 fois de suite | 41 % | 15 % | 9 % |
+| 8 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 21 % | 10 % | 2 % |
 | | | **Boule entre deux boules** | | | |
-| 9 | 4 à 6 m | Marque 2 fois | 64 % | 42 % | 26 % |
-| 10 | 4 à 6 et 7 m | Sors la boule du milieu | 63 % | 50 % | 39 % |
-| 11 | 5 à 6 et 7 m | Marque 6 points | 35 % | 19 % | 9 % |
-| 12 | 4 à 6, 7, 8 et 9 m | Marque 4 points | 27 % | 21 % | 7 % |
+| 9 | 4 à 6 m | Marque 2 fois | 47 % | 25 % | 13 % |
+| 10 | 4 à 6 et 7 m | Sors la boule du milieu | 53 % | 38 % | 28 % |
+| 11 | 5 à 6 et 7 m | Marque 6 points | 25 % | 15 % | 8 % |
+| 12 | 4 à 6, 7, 8 et 9 m | Marque 4 points | 28 % | 11 % | 6 % |
 | | | **Boule derrière une boule** | | | |
-| 13 | 4 à 6 m | Sors la boule de derrière | 91 % | 76 % | 59 % |
-| 14 | 4 à 6 et 7 m | Marque 6 points | 52 % | 31 % | 11 % |
-| 15 | 5 à 6 et 7 m | Réussis un tir à 5 points | 62 % | 42 % | 32 % |
-| 16 | 4 à 6, 7, 8 et 9 m | Marque 6 points | 30 % | 13 % | 6 % |
+| 13 | 4 à 6 m | Sors la boule de derrière | 78 % | 63 % | 36 % |
+| 14 | 4 à 6 et 7 m | Marque 6 points | 37 % | 24 % | 8 % |
+| 15 | 5 à 6 et 7 m | Réussis un tir à 5 points | 47 % | 26 % | 18 % |
+| 16 | 4 à 6, 7, 8 et 9 m | Marque 6 points | 27 % | 10 % | 5 % |
 | | | **But seul** | | | |
-| 17 | 4 à 6 m | Touche le but | 93 % | 82 % | 61 % |
-| 18 | 4 à 6 et 7 m | Marque 8 points | 55 % | 28 % | 10 % |
-| 19 | 5 à 8 m | Touche le but à 8 m | 59 % | 38 % | 23 % |
-| 20 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 27 % | 12 % | 4 % |
+| 17 | 4 à 6 m | Touche le but | 78 % | 53 % | 34 % |
+| 18 | 4 à 6 et 7 m | Marque 8 points | 32 % | 13 % | 4 % |
+| 19 | 5 à 8 m | Touche le but à 8 m | 70 % | 43 % | 22 % |
+| 20 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 22 % | 7 % | 3 % |
 | | | **Le championnat** | | | |
-| 21 | 20 à 6, 7, 8 et 9 m | Qualification : marque 22 points | 69 % | 18 % | 3 % |
-| 22 | 5 à 7 m | Quart de finale : bats Toine | 68 % | 54 % | 35 % |
-| 23 | 5 à 8 m | Demi-finale : bats Mireille | 50 % | 30 % | 18 % |
-| 24 | 10 à 6 et 8 m | Finale : bats Féfé | 51 % | 24 % | 10 % |
+| 21 | 20 à 6, 7, 8 et 9 m | Qualification : marque 22 points | 46 % | 7 % | 1 % |
+| 22 | 5 à 7 m | Quart de finale : bats Toine | 72 % | 50 % | 33 % |
+| 23 | 5 à 8 m | Demi-finale : bats Mireille | 52 % | 29 % | 26 % |
+| 24 | 10 à 6 et 8 m | Finale : bats Féfé | 49 % | 29 % | 11 % |
 
 - **La progression** est un seul nombre, celui des niveaux réussis. Elle reste sur l'appareil, ne baisse jamais, et suit le joueur s'il a connecté son compte Google. Un niveau est gardé dès que l'objectif est atteint, même si le joueur quitte avant le résultat.
 - Quitter un niveau en route perd seulement l'essai. La campagne ne touche ni au record de l'épreuve, ni aux stats.
@@ -618,7 +618,7 @@ Demandé par Julian le 25 décembre 2026 : un enfant qui ne lit pas bien s'amuse
 | But à | 6,3 m | 8 m | 10 m |
 | --- | --- | --- | --- |
 | Vert au point, part de la jauge | 19 % | 12 % | 8 % |
-| Vert au tir | 28 % | 14 % | 8 % |
+| Vert au tir | 17 % | 14 % | 8 % |
 
 - **Les doigts d'enfant** : une jauge partie depuis moins de 0,35 s ne s'arrête pas, et lâcher le bouton ne compte qu'après 0,7 s (0,235 s pour les autres).
 - Après le lancer, la jauge reste avec l'aiguille arrêtée, et une étoile saute si elle est dans le vert.
@@ -629,7 +629,7 @@ Demandé par Julian le 25 décembre 2026 : un enfant qui ne lit pas bien s'amuse
 - **Avec un parent**, sur le même appareil : c'est la seule partie à deux personnes sur un écran. On peut aussi jouer [sur deux appareils](#sur-deux-appareils). Le parent a les cinq lancers, les deux jauges, la visée à poser et le lancer du cochonnet habituels, sans aucune aide. **L'écart entre les deux vient seulement des commandes.** Il est fixe. S'il rate le cochonnet, l'enfant le pose.
 - À chaque changement de joueur, un écran à sa couleur montre son visage. Il faut le toucher pour continuer : personne ne lance à la place de l'autre.
 
-Parties gagnées par l'enfant, joueurs simulés, 200 parties par case. L'erreur est l'écart type du geste. Au point, le parent juge la roulade à 12 % près. À confirmer avec de vrais enfants.
+Parties gagnées par l'enfant, joueurs simulés, 200 parties par case, mesurées avant #392 et #412. Le tir de près plus exigeant (#412) touche autant l'enfant que le parent : contre un parent, l'écart ne bouge pas (enfant à 250 ms contre parent à 45 ms, 84 % au lieu de 81, 90 parties). L'erreur est l'écart type du geste. Au point, le parent juge la roulade à 12 % près. À confirmer avec de vrais enfants.
 
 | Au Vieux-Port | Enfant précis, 250 ms | Enfant qui débute, 400 ms |
 | --- | --- | --- |
@@ -757,7 +757,7 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
 | --- | --- |
 | **Pointer** | Une demi-portée : la boule tombe un peu avant les trois quarts du chemin et roule le reste. |
 | **Portée** | La boule monte haut et tombe près du but. Bien dosée, l'effet rétro l'arrête à moins de 50 cm de sa chute. |
-| **Rouler** | La roulette : lancée bas, la boule tombe un peu avant la moitié du chemin et roule le reste, à la merci du terrain. [Détails](#rouler). |
+| **Rouler** | La roulette : lancée bas, la boule tombe à mi-chemin et roule le reste, à la merci du terrain. [Détails](#rouler). |
 | **Au fer** | Un tir : la boule vole jusqu'à la boule visée. |
 | **Raspaille** | Un tir : la boule se pose tôt et roule vite, au ras du sol, jusqu'à la boule visée. |
 
@@ -810,7 +810,7 @@ De la donnée au but, avec un geste parfait sur sol plat, distance du but mesur�
 | **Pointer**, Milieu | 1,7 m | 2 m | 2,3 m | 2,5 m | 2,8 m |
 | **Pointer**, Tireur | 1,8 m | 2 m | 2,3 m | 2,6 m | 2,9 m |
 | **Portée**, toutes les boules | 0,3 m | 0,3 à 0,4 m | 0,4 m | 0,4 à 0,5 m | 0,4 à 0,5 m |
-| **Rouler**, toutes les boules | 3,4 m | 4 m | 4,6 m | 5,1 m | 5,7 m |
+| **Rouler**, toutes les boules | 3,3 m | 3,8 m | 4,3 m | 4,9 m | 5,4 m |
 
 - **Ce tableau sert à régler le jeu.** Il ne doit apparaître ni dans l'aide, ni dans les astuces, ni à l'écran.
 - **Références** : une demi-portée se jette « jusqu'à plus ou moins la moitié de son chemin », une portée « sur 90 % de la distance » ([Decathlon](https://conseilsport.decathlon.fr/comment-pointer-a-la-petanque)). L'atelier de la [FFPJP](https://home.ffpjp.org:443/images/DTN/2022/referentiel_de_competences/Competence_C2/C2422_Maitriser_la_technique_du_point_en_demie_porte.pdf) place aussi la zone d'impact de la demi-portée à mi-distance. **Écart voulu** : ici, « Pointer » tombe vers 72 % du chemin. À mi-distance, la roulade était trop longue à juger (Julian, 24 décembre 2026). La finale de référence n'a pas donné de longueur de roulade : elle n'a été vue qu'une image toutes les 10 s.
@@ -838,15 +838,16 @@ Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est mo
 
 ### Plus c'est proche, plus c'est simple
 
-- **Plus la boule tombe loin du rond, plus le lancer est dur** (Julian, 25 décembre 2026), au tir comme au point, pour tous les rôles : un même écart de jauge coûte plus cher, sur la ligne comme sur la force, et le vert se resserre d'autant. Ce qui compte est l'endroit où la boule **touche le sol**, pas celui où elle s'arrête. Au tir, c'est la boule visée.
+- **Plus la boule tombe loin du rond, plus le lancer est dur** (Julian, 25 décembre 2026), au tir comme au point, pour tous les rôles : un même écart de jauge coûte plus cher, sur la ligne comme sur la force, et le vert se resserre d'autant. **Seule exception, le tir à moins de 8 m** (plus bas). Ce qui compte est l'endroit où la boule **touche le sol**, pas celui où elle s'arrête. Au tir, c'est la boule visée.
 - **Rouler** tombe près : le geste est facile, le terrain fait le reste. **La portée** tombe loin : c'est le geste dur. **Pointer** est entre les deux. [Prendre une boule sur le côté](#tirer-au-fer) s'ajoute par-dessus, au tir.
-- L'effet d'un écart est multiplié par **(chute / chute habituelle)^1,8** (`reach` dans `tuning`). La chute habituelle est celle d'un but à 8 m : 3,6 m en « Rouler », 5,8 m en « Pointer », 7,6 m en « Portée » (`point.even`) et 8 m pour un tir. Le rapport reste entre 0,5 et 1,35. Les effets donnés par rôle dans cette spec sont ceux de cette chute habituelle.
+- L'effet d'un écart est multiplié par **(chute / chute habituelle)^1,8** (`reach` dans `tuning`). La chute habituelle est celle d'un but à 8 m : 4 m en « Rouler », 5,8 m en « Pointer », 7,6 m en « Portée » (`point.even`) et 8 m pour un tir. Le rapport reste entre 0,5 et 1,35. Les effets donnés par rôle dans cette spec sont ceux de cette chute habituelle.
 
 | Tir à | 6 m | 7 m | 8 m | 9 m | 10 m |
 | --- | --- | --- | --- | --- | --- |
-| Effet d'un écart | × 0,60 | × 0,79 | × 1 | × 1,24 | × 1,49 |
+| Effet d'un écart | **× 1** | **× 1** | × 1 | × 1,24 | × 1,49 |
 
-- **De 6 à 8 m, le jeu change autant que de 8 à 10 m** (Julian, 25 décembre 2026) : une seule puissance pour toutes les distances, sans palier à 9 m. La distance change donc le bon choix, et l'endroit où l'on lance le cochonnet devient une décision. À 6 m, une main sûre peut porter à chaque fois ; à 10 m, porter est un pari.
+- **De près, tirer demande le même geste qu'à 8 m** (Julian, 26 décembre 2026 : « le tir à 6 m est beaucoup trop facile »). Sous 8 m, la jauge garde l'exigence d'un tir à 8 m (`reach.close`, 0), au fer comme à la raspaille. Avant, un écart coûtait 40 % de moins à 6 m. Un tir court reste plus simple, car la cible est plus grosse vue du rond et le vert s'élargit encore. À 8 m et plus, rien ne change.
+- **Au point, de 6 à 8 m, le jeu change autant que de 8 à 10 m** (Julian, 25 décembre 2026) : une seule puissance pour toutes les distances, sans palier à 9 m. La distance change donc le bon choix, et l'endroit où l'on lance le cochonnet devient une décision. À 6 m, une main sûre peut porter à chaque fois ; à 10 m, porter est un pari.
 - C'est la même règle pour les deux équipes, les ordis, le tir de précision, le défi du jour et les 100 défis. La vitesse de l'aiguille et le cercle de visée n'en dépendent pas. À la [raspaille](#raspaille), la distance compte deux fois : plus elle roule, plus le sol la dévie.
 
 Réussite du Milieu, moyenne du Vieux-Port, du parc du Candou, du terrain vague et de La Ciotat. Le joueur simulé se trompe de 20 ms sur chaque jauge (écart type), juge la roulade à 12 % près et pose sa visée à la main. Boule adverse à 31 cm du but, environ 1 600 lancers par case au point et 2 400 au tir. À confirmer en jouant.
@@ -857,20 +858,20 @@ Réussite du Milieu, moyenne du Vieux-Port, du parc du Candou, du terrain vague 
 | **Portée**, passage libre | **59 %** | 32 % | 12 % |
 | **Pointer**, une boule sur le passage | 13 % | 17 % | **16 %** |
 | **Portée**, une boule sur le passage | **59 %** | **31 %** | 11 % |
-| **Au fer** : boule chassée | 97 % | 72 % | 38 % |
+| **Au fer** : boule chassée | 88 % | 72 % | 38 % |
 
-Avant ce réglage, le même joueur reprenait le point en portée 59, 46 et 36 fois sur 100 : c'était le meilleur choix partout. Au fer, il chassait la boule 98, 80 et 53 fois.
+Avant ce réglage, le même joueur reprenait le point en portée 59, 46 et 36 fois sur 100 : c'était le meilleur choix partout. Au fer, il chassait la boule 98, 80 et 53 fois. Jusqu'à #412, il la chassait encore 97 fois à 6 m.
 
 Joueur simulé (35 ms d'écart type sur chaque jauge) qui juge parfaitement la roulade, sur sol plat (sol de référence pour la raspaille), distance mesurée depuis le bord du rond. À confirmer en jouant.
 
 | Geste | Rôle | 6 m | 7 m | 8 m | 9 m | 10 m |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Au fer** : boule chassée | Pointeur | 61 % | 42 % | 26 % | 19 % | 14 % |
-| | Milieu | 79 % | 57 % | 41 % | 26 % | 19 % |
-| | Tireur | 88 % | 72 % | 54 % | 40 % | 26 % |
-| **Raspaille** : boule chassée | Pointeur | 70 % | 51 % | 32 % | 25 % | 17 % |
-| | Milieu | 73 % | 55 % | 40 % | 29 % | 20 % |
-| | Tireur | 75 % | 58 % | 47 % | 34 % | 23 % |
+| **Au fer** : boule chassée | Pointeur | 43 % | 36 % | 28 % | 19 % | 13 % |
+| | Milieu | 59 % | 53 % | 42 % | 28 % | 19 % |
+| | Tireur | 72 % | 66 % | 57 % | 41 % | 28 % |
+| **Raspaille** : boule chassée | Pointeur | 49 % | 39 % | 32 % | 22 % | 15 % |
+| | Milieu | 56 % | 43 % | 37 % | 27 % | 19 % |
+| | Tireur | 59 % | 47 % | 41 % | 27 % | 21 % |
 | **Pointer** : écart médian à l'arrêt voulu | Pointeur | 10 cm | 15 cm | 22 cm | 31 cm | 42 cm |
 | | Milieu | 11 cm | 17 cm | 25 cm | 35 cm | 47 cm |
 | | Tireur | 13 cm | 20 cm | 29 cm | 41 cm | 56 cm |
@@ -878,7 +879,7 @@ Joueur simulé (35 ms d'écart type sur chaque jauge) qui juge parfaitement la r
 | | Milieu | 39 cm | 61 cm | 92 cm | 131 cm | 179 cm |
 | | Tireur | 46 cm | 73 cm | 107 cm | 153 cm | 209 cm |
 
-Au fer, avec une main très sûre (20 ms) et une visée parfaite, le Milieu chasse la boule 94, 83, 68, 53 et 39 fois sur 100 à 6, 7, 8, 9 et 10 m, s'il vise la force parfaite. Viser le milieu du vert, un peu plus faible, fait mieux (97 % à 6 m). Personne n'est à 100 % de loin (Julian, 24 décembre 2026).
+Au fer, avec une main très sûre (20 ms) et une visée parfaite, le Milieu chasse la boule 84, 78, 70, 54 et 39 fois sur 100 à 6, 7, 8, 9 et 10 m, s'il vise la force parfaite. Viser le milieu du vert, un peu plus faible, fait mieux (93 % à 6 m). Personne n'est à 100 % de loin (Julian, 24 décembre 2026).
 
 ### Pointer et portée
 
@@ -925,34 +926,34 @@ La roulette du boulodrome, demandée par Julian le 25 décembre 2026. Le jeu l'a
 
 - **La jauge est la plus sûre des trois, l'arrivée la moins certaine : c'est là qu'est le plaisir** (Julian, 25 décembre 2026). Rien n'est tiré au sort : le hasard vient du [gravier et des cailloux](#la-boule-qui-roule), les mêmes pour tous.
 - **Ce n'est pas un coup fort** (Julian, 25 décembre 2026) : les champions ne s'en servent guère, car il subit tous les défauts du terrain. Il ne doit être le meilleur choix d'aucune map prise dans son ensemble, seulement de quelques situations.
-- **On vise l'endroit où la boule tombe**, comme pour les autres coups. Elle tombe à 45 % du chemin (`roll.share`), quelle que soit la boule : à 3,40 m pour un but à 8 m. Il reste donc 4,60 m de roulade à juger.
-- **Viser est délicat** : 10 cm de plus à la chute font 21 cm de plus à l'arrivée. Le cercle flou est un quart plus petit que pour les autres coups (`roll.zone`).
+- **On vise l'endroit où la boule tombe**, comme pour les autres coups. Elle tombe vers la moitié du chemin (`roll.share`, 50 %, petits rebonds compris), quelle que soit la boule : à 3,70 m environ pour un but à 8 m. Il reste donc 4,30 m de roulade à juger. Jusqu'au 26 décembre 2026, elle tombait plus tôt et roulait 40 cm de plus : c'était un peu trop (Julian).
+- **Viser est délicat** : 10 cm de plus à la chute font environ 20 cm de plus à l'arrivée. Le cercle flou est un quart plus petit que pour les autres coups (`roll.zone`).
 - **Le geste** : la main lâche la boule à 40 cm du sol (`roll.height`), et elle ne monte pas à plus de 61 cm. Elle garde 60 % de sa vitesse à la chute, fait un petit rebond, puis roule. Tout dure moins de 3 s à 8 m.
 - **La jauge** : aiguille en 1,25 s, et un écart coûte moins cher qu'en « Pointer ». Le vert de la force, à ±3 % de vitesse, est une fois et demie plus large, celui de la ligne un quart plus large. À 8 m, il occupe 10,3 % de la jauge pour le Milieu, contre 5,8 % en « Pointer » et 1,4 % en « Portée ».
-- **Tout ce qui est au sol la gêne sur plus de 4 m** : une boule sur le passage l'arrête, le gravier l'écarte, chaque caillou la fait sauter ou l'arrête, et chaque pente l'emmène. La vitesse du sol aussi compte plus : au parc du Candou et à La Ciotat, elle finit environ 80 cm plus loin.
+- **Tout ce qui est au sol la gêne sur plus de 4 m** : une boule sur le passage l'arrête, le gravier l'écarte, chaque caillou la fait sauter ou l'arrête, et chaque pente l'emmène. La vitesse du sol aussi compte plus : au parc du Candou et à La Ciotat, elle finit 70 à 80 cm plus loin.
 
-Lancers du Milieu qui finissent à moins de 36 cm du but, passage libre, à 8 m, pour un joueur qui connaît la vitesse du terrain mais ne lit ni les cailloux ni les ondulations (400 lancers par case, donc à 5 points près). « Habitué » : il choisit sa chute aussi bien qu'en « Pointer », à 35 cm près environ sur l'arrivée. « Novice » : il juge la roulade à 15 % près, soit 69 cm. À confirmer en jouant.
+Lancers du Milieu qui finissent à moins de 36 cm du but, passage libre, à 8 m, pour un joueur qui connaît la vitesse du terrain mais ne lit ni les cailloux ni les ondulations (500 lancers par case, donc à 5 points près, mesuré avec #412). « Habitué » : il choisit sa chute aussi bien qu'en « Pointer », à 35 cm près environ sur l'arrivée. « Novice » : il juge la roulade à 15 % près, soit 69 cm. À confirmer en jouant.
 
 | Erreur sur chaque jauge : 20 / 35 ms | Rouler, novice | Rouler, habitué | Pointer | Portée |
 | --- | --- | --- | --- | --- |
-| Parc du Candou | 10 / 13 % | 46 / 40 % | **52 / 43** % | 35 / 19 % |
-| La Ciotat | 14 / 13 % | 41 / 43 % | **53 / 47** % | 38 / 19 % |
-| Référence | 14 / 13 % | 43 / 37 % | **50 / 44** % | 36 / 18 % |
-| Le Vieux-Port | 10 / 10 % | 35 / 31 % | **47 / 36** % | 36 / 16 % |
-| Le terrain vague | 8 / 6 % | 16 / 17 % | 30 / **27** % | 33 / 18 % |
+| Parc du Candou | 11 / 12 % | 43 / 37 % | 40 / 39 % | 38 / 16 % |
+| La Ciotat | 13 / 12 % | 45 / 40 % | 39 / 36 % | 38 / 17 % |
+| Référence | 13 / 13 % | 42 / 40 % | 46 / 42 % | 38 / 17 % |
+| Le Vieux-Port | 12 / 12 % | 32 / 31 % | 41 / 35 % | 38 / 16 % |
+| Le terrain vague | 9 / 8 % | 18 / 17 % | 28 / 25 % | 36 / 15 % |
 
-**À quoi il sert** : c'est un coup de situation (Julian, 25 décembre 2026 : sans intérêt nulle part, il ne servirait à rien). Il devient le bon choix quand **le sol est très propre, qu'aucun caillou n'est sur la ligne et que le but est proche**, et il aide une main qui rate souvent ses jauges. Mesuré le 25 décembre 2026, avant que la difficulté suive la chute (#392), pour un habitué et seulement sur des lignes sans caillou (800 lancers par case) :
+**À quoi il sert** : c'est un coup de situation (Julian, 25 décembre 2026 : sans intérêt nulle part, il ne servirait à rien). Il devient le bon choix quand **le sol est très propre, qu'aucun caillou n'est sur la ligne et que le but est proche**, et il aide une main qui rate souvent ses jauges. Mesuré avec #412, pour un habitué et seulement sur des lignes sans caillou (500 lancers par case) :
 
 | Erreur sur chaque jauge : 20 / 35 ms | Rouler | Pointer | Portée | Lignes sans caillou |
 | --- | --- | --- | --- | --- |
-| La Ciotat, but à 6 m | **69 / 66** % | 57 / 55 % | 68 / 43 % | 43 % |
-| La Ciotat, 7 m | 59 / **56** % | 50 / 49 % | **60** / 36 % | 36 % |
-| La Ciotat, 8 m | 47 / **43** % | 43 / 42 % | **52** / 29 % | 30 % |
-| Parc du Candou, 6 m | 65 / **62** % | 61 / 58 % | **70** / 45 % | 35 % |
-| Parc du Candou, 7 m | 52 / **53** % | 56 / 52 % | **62** / 37 % | 28 % |
-| Parc du Candou, 8 m | 45 / **42** % | 46 / 40 % | **53** / 30 % | 22 % |
+| La Ciotat, but à 6 m | 56 / 57 % | 51 / 51 % | 73 / 44 % | 43 % |
+| La Ciotat, 7 m | 54 / 48 % | 44 / 43 % | 54 / 31 % | 36 % |
+| La Ciotat, 8 m | 50 / 43 % | 40 / 35 % | 38 / 18 % | 30 % |
+| Parc du Candou, 6 m | 54 / 51 % | 58 / 56 % | 72 / 44 % | 35 % |
+| Parc du Candou, 7 m | 45 / 45 % | 49 / 48 % | 51 / 28 % | 28 % |
+| Parc du Candou, 8 m | 45 / 39 % | 42 / 38 % | 37 / 17 % | 22 % |
 
-Refait depuis avec un autre joueur simulé, qui vise un peu mieux en « Pointer » : « Rouler » n'a rien perdu au changement (61 % contre 60 à La Ciotat à 6 m, 51 contre 49 à 8 m, à 20 ms), mais il ne fait qu'égaler « Pointer » à 7 et 8 m et reste derrière à 6 m. La portée, elle, passe derrière les deux à 8 m (42 % à La Ciotat, 33 % au Candou).
+En roulant 40 cm de moins, « Rouler » a gagné environ 3 points partout. Pour un habitué, sur ligne propre, il passe donc devant « Pointer » à La Ciotat et fait jeu égal au Candou. Un novice, qui juge mal la roulade, y perd toujours, et la portée reste devant à 6 m pour une main sûre.
 
 Au Vieux-Port, une ligne sans caillou est rare (17 % à 6 m, 7 % à 8 m), et « Pointer » y reste devant. Au terrain vague, il n'y en a presque jamais.
 
@@ -982,7 +983,7 @@ Largeur du vert de la ligne au fer, en part de la jauge entière :
 
 À la raspaille, il rétrécit dans la même proportion. Le vert de la force change peu jusqu'à 4 cm, puis rétrécit aussi au fer : 5,9 % plein fer et 3,7 % à 6 cm pour le Milieu.
 
-Boules chassées, tableau plus haut : au fer, même joueur simulé que plus haut, 900 tirs par case. À la [raspaille](#raspaille), le sol compte plus que la prise : 45 % de boules chassées plein fer, 43 % à 4 cm, 39 % à 6 cm. « Chassée » compte aussi les boules parties dans une autre direction que prévu. À confirmer en jouant.
+Boules chassées, tableau plus haut : au fer, même joueur simulé que plus haut, 900 tirs par case. À la [raspaille](#raspaille), le sol compte plus que la prise : 45 % de boules chassées plein fer, 43 % à 4 cm, 39 % à 6 cm (mesuré avant #412). « Chassée » compte aussi les boules parties dans une autre direction que prévu. À confirmer en jouant.
 
 - **Un tir un peu court touche souvent au rebond**, mais pas toujours : voir [Tirer court](#tirer-court).
 - **Rater coûte cher** : un trou sort du terrain dans plus de neuf cas sur dix.
@@ -995,8 +996,8 @@ Boules chassées, tableau plus haut : au fer, même joueur simulé que plus haut
 | Boules chassées au fer : part de carreaux / de palets | Pointeur | Milieu | Tireur |
 | --- | --- | --- | --- |
 | Geste parfait, de 6 à 9,40 m | 61 / 36 % | 66 / 30 % | 74 / 21 % |
-| 15 ms d'erreur, à 6,25 m | 8 / 38 % | 14 / 43 % | 32 / 39 % |
-| 25 ms d'erreur, à 6,25 m | 4 / 25 % | 6 / 29 % | 16 / 34 % |
+| 15 ms d'erreur, à 6,25 m | 8 / 27 % | 10 / 31 % | 25 / 30 % |
+| 25 ms d'erreur, à 6,25 m | 3 / 19 % | 6 / 19 % | 10 / 25 % |
 | 15 ms d'erreur, à 8 m | 3 / 18 % | 4 / 21 % | 11 / 27 % |
 | 25 ms d'erreur, à 8 m | 2 / 10 % | 2 / 13 % | 6 / 17 % |
 
@@ -1021,7 +1022,7 @@ Boule chassée par un Milieu, ligne parfaite, force juste avant le vert (jusqu'�
 
 | Cible à | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat |
 | --- | --- | --- | --- | --- |
-| 6 m | 80 % | 82 % | 72 % | 47 % |
+| 6 m | 75 % | 73 % | 62 % | 40 % |
 | 8 m | 68 % | 71 % | 60 % | **38 %** |
 | 9 m | 64 % | 67 % | 55 % | **38 %** |
 
@@ -1044,7 +1045,7 @@ L'autre façon de tirer, « à la raspe ». **Ça passe ou ça casse** (Julian, 
 | | Au fer | Raspaille |
 | --- | --- | --- |
 | Aiguille | 0,9 s par traversée | **1,3 s** : plus lente, donc plus facile à arrêter. C'est son seul vrai atout |
-| Force | Référence | Le vert est 1,1 à 2,6 fois plus large |
+| Force | Référence | Le vert est nettement plus large : 2,3 à 3 fois pour le Milieu |
 | Ligne | Référence | Le vert est 15 à 25 % plus étroit |
 | Geste parfait à 8 m, passage libre | Chasse toujours la boule | La chasse environ quatre fois sur dix |
 | Une boule devant | Passe par-dessus | L'arrête, ou part avec elle, même si c'est la sienne |
@@ -1053,7 +1054,7 @@ L'autre façon de tirer, « à la raspe ». **Ça passe ou ça casse** (Julian, 
 | Après le choc | Freinée par son effet rétro : palets et carreaux | Continue de rouler derrière la cible : presque jamais de palet |
 
 - Elle part de bas, se pose à environ 3 m du rond sans rebondir et roule jusqu'à la cible. Bien dosée, elle y arrive à 5,5 m/s.
-- **Le gravier la dévie** : tous les 30 cm, il la tourne de 0,016 rad (0,9°) au plus, à gauche ou à droite, jusqu'à ce qu'elle touche une boule. Un centimètre plus loin, l'effet est différent. C'est vrai aussi sur un sol plat, comme les premiers défis du jour.
+- **Le gravier la dévie** : tous les 30 cm, il la tourne de 0,022 rad (1,3°) au plus (`rough`), à gauche ou à droite, jusqu'à ce qu'elle touche une boule. C'était 0,016 jusqu'au 26 décembre 2026 : pas assez imprévisible (Julian). Un centimètre plus loin, l'effet est différent. C'est vrai aussi sur un sol plat, comme les premiers défis du jour.
 - **Un caillou la fait sauter** : si elle passe à moins de 1 cm de son bord, elle décolle, d'autant plus haut que le caillou est gros et qu'elle va vite, et part de l'autre côté, de 0,12 rad (7°) au plus. Elle peut alors sauter par-dessus la cible. Les cailloux gris se voient : au joueur de regarder sa ligne.
 - **Rien n'est tiré au sort pendant le lancer** : même geste, même sol, même résultat, et tout le monde voit la même chose en ligne.
 - **Trop forte, elle rebondit** et saute par-dessus la cible. **Trop faible**, elle pousse la boule sans la chasser.
@@ -1061,43 +1062,43 @@ L'autre façon de tirer, « à la raspe ». **Ça passe ou ça casse** (Julian, 
 - Par demi-jauge d'écart (Pointeur, Milieu, Tireur) : ligne ±0,228, ±0,174 et ±0,138 rad, force ±132, ±120 et ±108 %.
 - **Intention d'équilibre** : à geste égal, le tir au fer est le meilleur choix dans la plupart des cas, même pour un joueur peu précis. La raspaille ne le rattrape que pour une main très peu sûre, ou pour un Pointeur qui doit tirer.
 
-**Le terrain change tout pour elle.** Milieu à 8 m, passage libre, 500 tirs par case. Le tir au fer change peu d'un terrain à l'autre, car il touche le plus souvent sans passer par le sol :
+**Le terrain change tout pour elle.** Milieu à 8 m, passage libre, 700 tirs par case à la raspaille. Le tir au fer change peu d'un terrain à l'autre, car il touche le plus souvent sans passer par le sol :
 
 | Erreur sur chaque jauge | Aucune | 20 ms | 35 ms | 50 ms | 70 ms |
 | --- | --- | --- | --- | --- | --- |
-| Raspaille, **Vieux-Port** | 29 % | 42 % | 32 % | 24 % | 16 % |
-| Raspaille, **Parc du Candou** | 56 % | 62 % | 47 % | 33 % | 24 % |
-| Raspaille, **Le terrain vague**, droit dessus | 11 % | 21 % | 20 % | 15 % | 13 % |
-| Raspaille, **La Ciotat** | 61 % | 66 % | 47 % | 34 % | 25 % |
+| Raspaille, **Vieux-Port** | 23 % | 25 % | 21 % | 21 % | 18 % |
+| Raspaille, **Parc du Candou** | 43 % | 37 % | 33 % | 29 % | 26 % |
+| Raspaille, **Le terrain vague**, droit dessus | 10 % | 7 % | 9 % | 11 % | 10 % |
+| Raspaille, **La Ciotat** | 43 % | 39 % | 36 % | 34 % | 29 % |
 | Au fer, Vieux-Port (800 tirs) | 100 % | 72 % | 42 % | 27 % | 17 % |
 | Au fer, La Ciotat (800 tirs) | 100 % | 69 % | 37 % | 21 % | 14 % |
 
-En tête-à-tête en 13, un joueur simulé qui tire toujours à la raspaille gagne contre le même qui tire toujours au fer : au Vieux-Port, 13 % des parties à 25 ms et 31 % à 35 ms ; au parc du Candou, 34 % et 49 % ; à La Ciotat, 36 % et 51 % (150 à 240 parties par case, donc à 8 points près, mesuré avant le regroupement des cailloux au Vieux-Port, #244, et avant #392). Elle reste un coup risqué partout. **Au terrain vague, elle est presque injouable** : un geste parfait rate quatre fois sur cinq. À La Ciotat, une main moyenne peut la tenter sans y perdre.
+En tête-à-tête en 13, un joueur simulé qui tire toujours à la raspaille gagne contre le même qui tire toujours au fer : au Vieux-Port, 13 % des parties à 25 ms et 31 % à 35 ms ; au parc du Candou, 34 % et 49 % ; à La Ciotat, 36 % et 51 % (150 à 240 parties par case, donc à 8 points près, mesuré avant le regroupement des cailloux au Vieux-Port, #244, et avant #392 et #412, qui l'affaiblissent encore). Elle reste un coup risqué partout. **Au terrain vague, elle est presque injouable** : un geste parfait rate neuf fois sur dix. À La Ciotat, une main moyenne peut la tenter sans y perdre.
 
 Les mesures suivantes sont faites sur le **sol de référence**.
 
-Boule adverse chassée à 8 m avec un **geste parfait**, sur 1 500 sols :
+Boule adverse chassée à 8 m avec un **geste parfait**, sur 1 200 sols :
 
 | Raspaille | Pointeur | Milieu | Tireur |
 | --- | --- | --- | --- |
-| Sans caillou sur la ligne (6 sols sur 10) | 66 % | 63 % | 60 % |
-| Avec un caillou sur la ligne | 35 % | 28 % | 28 % |
+| Sans caillou sur la ligne (6 sols sur 10) | 53 % | 50 % | 47 % |
+| Avec un caillou sur la ligne | 28 % | 23 % | 24 % |
 
-Boule adverse chassée à 8 m selon l'erreur type du joueur simulé sur chaque jauge, passage libre, 700 tirs par case, au fer / à la raspaille :
+Boule adverse chassée à 8 m selon l'erreur type du joueur simulé sur chaque jauge, passage libre, 1 000 tirs par case, au fer / à la raspaille :
 
 | Erreur | 20 ms | 35 ms | 50 ms | 70 ms |
 | --- | --- | --- | --- | --- |
-| **Pointeur** | 55 % / 55 % | 27 % / 36 % | 17 % / 27 % | 13 % / 20 % |
-| **Milieu** | 73 % / 57 % | 42 % / 43 % | 26 % / 33 % | 17 % / 24 % |
-| **Tireur** | 85 % / 57 % | 57 % / 46 % | 40 % / 43 % | 26 % / 27 % |
+| **Pointeur** | 63 % / 35 % | 33 % / 33 % | 19 % / 27 % | 13 % / 20 % |
+| **Milieu** | 82 % / 34 % | 49 % / 31 % | 30 % / 29 % | 18 % / 24 % |
+| **Tireur** | 94 % / 31 % | 67 % / 31 % | 46 % / 31 % | 29 % / 24 % |
 
 **Le danger pour ses propres boules**, mesuré avec une boule à soi 50 cm devant la cible, Milieu à 35 ms, 700 tirs par case :
 
 | Sa boule | Cible chassée, au fer / à la raspaille | Sa boule perdue, au fer / à la raspaille |
 | --- | --- | --- |
-| En plein passage | 41 % / 9 % | 3 % / 49 % |
-| 6 cm de côté | 42 % / 27 % | 2 % / 39 % |
-| 15 cm de côté | 42 % / 47 % | 0 % / 12 % |
+| En plein passage | 48 % / 6 % | 4 % / 37 % |
+| 6 cm de côté | 49 % / 20 % | 3 % / 32 % |
+| 15 cm de côté | 50 % / 36 % | 1 % / 18 % |
 
 Parties gagnées en doublette par une équipe qui tire à la raspaille quand le passage est libre, contre une équipe qui tire toujours au fer (200 parties par case, à 7 points près, mesuré avant le réglage #206) :
 
@@ -1789,3 +1790,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Sur ordinateur aussi, le « +n » de la mène en cours est à côté du score. Il quitte le bandeau « a le point », qui garde la distance (#408). |
 | 2026-12-26 | Pastaga Masters : le sol vidéo ne se voit plus à l'envers ni couché. Il disparaît dans les vues qui ne regardent pas dans le sens du lancer (#410). |
 | 2026-12-26 | Sur ordinateur, le chat est bien plus grand et suit la taille de la fenêtre : boîte, texte, réactions et champ. Les commandes se décalent un peu à droite sur un petit écran. Rien ne change sur téléphone (#407). |
+| 2026-12-26 | Tirer à 6 ou 7 m demande un geste aussi précis qu'à 8 m : la jauge ne pardonne plus davantage de près. La raspaille est plus déviée par le gravier, et passe un peu moins souvent. « Rouler » tombe à mi-chemin et roule 40 cm de moins à 8 m. Les 60 défis sont remesurés, sept situations refaites (#412). |
