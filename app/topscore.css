@@ -165,8 +165,8 @@
   display: grid;
   grid-template-columns: repeat(3, 8px);
 }
-/* The score, then room for the provisional points: never beside the boules, where they would read as
-   more of them. */
+/* The score, then the points that win the game, or the provisional ones: never beside the boules, where
+   they would read as more of them. */
 .topscore .mark {
   flex: none;
   align-self: stretch;
@@ -178,6 +178,10 @@
 .topscore strong {
   text-align: center;
   font: 400 1.35rem/1 var(--display);
+}
+.topscore .outof {
+  color: #ffffffc7;
+  font: 850 0.88rem/1 var(--font);
 }
 .topscore .goal {
   display: flex;
