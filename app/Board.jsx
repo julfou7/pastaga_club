@@ -137,6 +137,7 @@ import { KidControls, KidEnd, KidPass, KidScore, KidStroke } from "./Kid";
 // finger only counts once the needle nears the green.
 const jitter = 350,
   longPress = 700;
+const idleAfter = 9000; // ms without a throw before the commentator tells a story
 const warning = 5; // seconds left when the player is warned by a sound
 // Time on screen of what is said about a throw, in ms. The next one is played meanwhile.
 const shoutFor = { call: 1800, fault: 3000 };
@@ -986,6 +987,25 @@ export default function Board({
     );
     if (local) keepLines(cues.flatMap((cue) => cue.ids));
   }, [anim, g, seen, comments, charging]);
+  // He introduces the terrain as soon as the players see it, before the first jack.
+  useEffect(() => {
+    if (!comments || kid || !seen || g.last || g.round > 1 || stage !== "jack" || document.hidden) return;
+    const ids = commentator().welcome(g);
+    if (!ids) return;
+    speak([{ ids, at: 0.6, patience: 3, mood: "calm" }], true);
+    if (local) keepLines(ids);
+  }, [seen, comments, g.id]);
+  // Nothing moves for a while: he tells a story. Never once a gauge has started.
+  useEffect(() => {
+    if (!comments || kid || !seen || anim || charging || stage !== "play") return;
+    const t = setTimeout(() => {
+      const ids = !document.hidden && commentator().idle(g);
+      if (!ids) return;
+      speak([{ ids, at: 0, patience: 0.5, mood: "calm" }], true);
+      if (local) keepLines(ids);
+    }, idleAfter);
+    return () => clearTimeout(t);
+  }, [comments, seen, anim, charging, stage, g.last?.id]);
   // A shot lands within a second: what he may say then is loaded while the player aims.
   useEffect(() => {
     if (comments && active && loaded && stage === "play") prepare(commentator().ready(g));
