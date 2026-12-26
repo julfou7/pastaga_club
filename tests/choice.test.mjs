@@ -70,13 +70,14 @@ test("Dédé le dit après l'arrêt, une fois par partie, et parle de chance si 
     told = (g, to = createCommentator()) => to.live(g).flatMap(({ ids }) => ids),
     short = { x: 0.5, z: 6.6 },
     first = thrown(short),
-    cue = say.live(first).find(({ ids }) => ids.includes("profil-pointe-1"));
+    scolds = (ids) => ids.some((id) => /^(choix-tirer|profil-pointe)-/.test(id)),
+    cue = say.live(first).find(({ ids }) => scolds(ids));
   assert.ok(cue.at >= playOf(first).over);
-  assert.ok(!told(thrown(short, 19, 2), say).includes("profil-pointe-1"));
+  assert.ok(!told(thrown(short, 19, 2), say).includes(cue.ids[0]));
   // Un mauvais choix qui passe.
   const lucky = thrown({ x: 0, z: 7.5 });
   assert.equal(game.points(lucky).team, 0);
-  assert.match(told(lucky)[0], /^emoji-chatte-[13]$/);
+  assert.match(told(lucky)[0], /^choix-chance-\d$/);
   // Une boule jouée par l'ordi à la place du joueur n'est pas son choix.
-  assert.ok(!told(thrown(short, 9, 0)).includes("profil-pointe-1"));
+  assert.ok(!scolds(told(thrown(short, 9, 0))));
 });
