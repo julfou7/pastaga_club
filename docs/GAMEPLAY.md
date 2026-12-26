@@ -430,7 +430,7 @@ Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tenn
 | Après la 2e, la 5e, la 8e boule pointée d'un joueur, et ainsi de suite | Sa distance moyenne au cochonnet |
 | Fin de la partie | « VICTOIRE » et l'équipe |
 
-- **Les chances de gagner** (`chances`, `lib/odds.mjs`) mélangent le score et ce que chaque joueur a montré (Julian, 26 décembre 2026). Le chiffre ne change qu'entre deux mènes. **Les boules au sol ne comptent jamais** : il ne souffle aucun coup.
+- **Les chances de gagner** (`chances`, `lib/odds.mjs`) mélangent le score et ce que chaque joueur a montré (Julian, 26 décembre 2026). Le chiffre ne change qu'entre deux mènes. **Les boules au sol ne comptent jamais** : il ne souffle aucun coup. Le panneau montre seulement les noms, les chiffres et les barres.
   - **Ce que vaut un joueur** (`handOf`) : sa réussite au tir et son écart moyen au point, dans la partie en cours et dans ses [stats en ligne](#mon-profil). Les stats en ligne comptent pour 60 tirs et 60 boules pointées au plus, pour que la partie en cours pèse toujours. Hors ligne, seule la partie en cours compte.
   - **Un joueur sans stats** part des chiffres d'un ordi Club de son rôle, qui valent 10 tirs et 10 boules pointées. Les siens les remplacent peu à peu.
   - **Un ordi** part des chiffres de son niveau, qui valent 150 tirs et 150 boules. Un ordi qui remplace une personne vaut un Club, sans les stats de cette personne. Ces chiffres sont déduits des réglages du jeu (`usualHits`, `usualGap`, `lib/plan.mjs`) : ils suivent un rééquilibrage.
@@ -1994,6 +1994,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Le Tireur tire au fer un poil moins facilement et pointe un poil plus facilement, avec un cercle de visée plus serré au point. Le tir de précision et sa campagne, joués avec ce rôle, sont un peu plus durs. Les autres rôles et le tête-à-tête ne changent pas (#491). |
 | 2026-12-26 | Dix phrases de plus après un prénom, et Ludo, Julian, Johan et Clémence y ont droit aussi (#495). |
 | 2026-12-26 | Quand un autre joueur lance le cochonnet, la petite flèche au-dessus n'apparaît qu'à son arrêt, et jamais sur un jet raté (#499). |
+| 2026-12-26 | Au Pastaga Masters, les chances de gagner n'affichent plus « d'après le score » : le calcul compte aussi le tir, le pointage et le niveau (#518). |
 | 2026-12-26 | Le jeu compte les lancers et les parties des vrais joueurs, sans leur nom et jamais ceux des enfants, pour régler la difficulté. On peut refuser en bas de « Mon profil » (#497). |
 | 2026-12-26 | Au Pastaga Masters, une boule qui tombe de haut ou un tir qui touche le sol reprend son bruit d'avant : celui qui résonnait ne convenait pas (#302). |
 | 2026-12-26 | Au Vieux-Port, de jour et la nuit, le cochonnet est jaune. Il reste rouge ailleurs (#502). |
