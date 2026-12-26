@@ -1118,7 +1118,17 @@ Boules chassées, tableau plus haut : au fer, même joueur simulé que plus haut
 Distances mesurées depuis le centre du rond, boule isolée, sol plat, 600 tirs par case pour un geste parfait et 1 500 pour les autres. Mesuré avant #491 : avec une erreur, le Tireur fait depuis jusqu'à 3 carreaux de moins sur 100 boules chassées. Avant #323, un geste parfait donnait toujours un carreau, et avec 15 ms d'erreur, le Tireur en faisait 54 % à 6,25 m et 21 % à 8 m. À confirmer en jouant.
 
 - **Une boule nulle reste visible hors du terrain** jusqu'à la mène suivante (au tir de précision, jusqu'au tir suivant), sans anneau de couleur. Le cochonnet sorti aussi, sauf après un jet raté : il est ramassé.
-  - Elle ne repasse jamais la ligne. Les bordures, à 50 cm des lignes de côté, 40 cm derrière le rond et 43 cm au fond, lui rendent au plus 25 % de sa vitesse et 0,8 m/s. Sortie de justesse, elle roule jusqu'à être tout entière dehors. En l'air au-delà des bordures, elle retombe à leur pied.
+  - Elle ne repasse jamais la ligne. Les bordures lui rendent au plus 25 % de sa vitesse et 0,8 m/s. Sortie de justesse, elle roule jusqu'à être tout entière dehors. En l'air au-delà des bordures, elle retombe à leur pied.
+  - **La boule tape la bordure là où on la voit**, et le bruit part à cet instant (`boards` dans `lib/maps.mjs`, `boardsOf`). Une mène sur deux, les bordures tournent avec le décor. Distance entre la ligne et la face de la bordure :
+
+    | Terrain | Côtés | Derrière le premier rond | À l'autre bout |
+    | --- | --- | --- | --- |
+    | Vieux-Port, jour et nuit | 60 cm | 1,13 m | 1,05 m |
+    | Parc du Candou | 60 cm | 1,03 m | 1,04 m |
+    | Terrain vague | 56 à 66 cm selon la planche | 1,16 m | 1,08 m |
+    | La Ciotat | 55 cm | 1,11 m | 1,11 m |
+    | Pastaga Masters | 71 cm | 1,21 m | 1,21 m |
+
   - Elle ne touche ni les boules en jeu ni le cochonnet, et ne compte pas. Entre elles, les boules nulles se poussent pour ne pas se chevaucher.
   - Le lancer dure jusqu'à son arrêt, au plus 2 s après celui des autres boules. Dehors, elle freine 1,8 fois plus fort.
 - **Intention d'équilibre** : tirer doit payer pour un joueur précis qui choisit bien sa cible, et perdre pour qui tire sur tout. Cet équilibre n'a été mesuré qu'avec des joueurs simulés. Il reste à confirmer en jouant.
@@ -1265,7 +1275,7 @@ Tous les bruits sont dans `public/sons`. Les chocs, les chutes de haut sauf en s
 | Portée (`gravier-chute`, `stabilise-chute`, `salle-portee`) | Une boule tombe de haut, ou un tir tombe à terre | Sur gravier et sur terre : quatre prises par sol, générées avec ElevenLabs. En salle : chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle |
 | Pointage (`…-pointage`) | Une boule se pose bas, rebondit ou retombe après un choc | Chutes légères de Paris, puis la boule qui frotte le sol |
 | But, boutons, point marqué, [message ou réaction](#chat-et-réactions) d'un autre joueur (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
-| Planche (`planche`, `planche-salle`) | Une boule sortie, ou le but, tape la planche autour du terrain à plus de 0,5 m/s. Plus fort et plus clair avec la vitesse. En salle, le coup résonne | Générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)) |
+| Planche (`planche`, `planche-salle`) | Une boule sortie, ou le but, tape la planche autour du terrain à plus de 0,5 m/s. Le bruit part quand elle touche la planche à l'image. Plus fort et plus clair avec la vitesse. En salle, le coup résonne | Générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)) |
 | Fond de chaque terrain | Sous la partie, en boucle ([détail](MISE-EN-SCENE.md#fonds-des-terrains)) | Un public au loin et des cigales enregistrés, le reste généré avec ElevenLabs |
 
 **Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port et au terrain vague, stabilisé au parc du Candou et à La Ciotat, salle au Pastaga Masters. Le gravier du pointage vient de pas sur des graviers, le stabilisé et la salle de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
@@ -2020,5 +2030,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Dans la vue du dessus, seules les boules de notre équipe ont un anneau de couleur (#523). |
 | 2026-12-26 | Au tir, un drapeau planté derrière le joueur ne bouche plus la loupe. Cela arrivait au Vieux-Port, une mène sur deux, avec le rond près d'un bord (#510). |
 | 2026-12-26 | Nouvel écran de fin de mène, le même partout : prénoms, points marqués et score côte à côte, boules visibles au-dessus. Il reste au moins 3 s. En ligne, la mène suivante attend toutes les personnes présentes, avec une coche pour chacune, 30 s au plus après la première. « Dernière boule », les mesures et « Quitter » n'y sont plus (#506). |
+| 2026-12-26 | Une boule sortie, ou le but, tape la bordure là où on la voit, et le bruit tombe sur le choc. Avant, elle butait sur un mur invisible, jusqu'à 78 cm trop tôt. Elle roule donc un peu plus loin dehors, et celles qui sortent doucement s'arrêtent plus souvent avant la planche. Le résultat des lancers ne change pas (#530). |
 | 2026-12-26 | En fin de mène, le prénom du joueur de l'appareil est en vert clair, au lieu du mot « Toi » (#526). |
 | 2026-12-26 | Sur téléphone, le tableau de score est aussi étroit que ses joueurs le permettent, avec un « +n » plus petit : le terrain gagne la place (#539). |
