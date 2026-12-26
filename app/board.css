@@ -1375,7 +1375,7 @@
 }
 .reactions {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
 }
 .reactions button {
@@ -1413,10 +1413,10 @@
 }
 .reactions small {
   font: 900 0.68rem/1 var(--font);
-  white-space: nowrap;
+  text-align: center;
 }
 .reactions button:has(small) i {
-  font-size: 1.3rem;
+  font-size: 1.1rem;
 }
 /* Ready-made messages, on one row that slides. */
 .phrases {
@@ -1647,19 +1647,17 @@
     --rest: 208px;
   }
   .talk .reactions {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-columns: repeat(9, minmax(0, 1fr));
     gap: 0;
   }
   .talk .reactions i {
-    font-size: 1.95rem;
+    font-size: clamp(1.55rem, 1.8vw, 2.1rem);
   }
   .talk .reactions button:has(small) i {
     font-size: 1.35rem;
   }
   .talk .reactions small {
     font-size: 0.7rem;
-    white-space: normal;
-    text-align: center;
   }
   .talk .phrases {
     flex-wrap: wrap;
@@ -1905,7 +1903,7 @@
 /* Under the field, in one row: whatever a phone adds over its keyboard covers them first. */
 .talkbar .talk .reactions {
   order: 1;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 0;
 }
 .talkbar .talk .phrases button {
@@ -1916,10 +1914,6 @@
 }
 .talkbar .talk .reactions button {
   height: 56px;
-}
-.talkbar .talk .reactions small {
-  white-space: normal;
-  text-align: center;
 }
 .board .resultveil {
   padding-bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--foot));
