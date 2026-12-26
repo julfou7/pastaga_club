@@ -60,6 +60,9 @@
   display: inline-block;
   max-width: 100%;
 }
+.meneend .you {
+  color: var(--me);
+}
 .meneend .names i {
   font-style: normal;
   opacity: 0.65;

@@ -521,6 +521,14 @@ test("Au tir, la loupe est un zoom de la vue de jeu, centré sur le repère", ()
       }
 });
 
+test("Le cochonnet arrêté, le plan garde les lignes de 6 et 10 m avec lui", () => {
+  for (const screen of screens)
+    for (const { b, jack } of spots) {
+      const cam = planView(planBox(jack, [], null, b, false, false, true), screen[2], screen[0], screen[1]);
+      for (const z of [6, Math.min(10.25, b.far)]) assert.ok(inArea(cam, { x: jack.x, z }, screen), JSON.stringify([screen, jack, z]));
+    }
+});
+
 test("Au tir, un drapeau planté derrière le joueur ne bouche pas la loupe", () => {
   // Vieux-Port, one mène out of two: the ring near the right edge, the jack on the left (#510).
   const jack = { x: -2, z: 8.6 },
