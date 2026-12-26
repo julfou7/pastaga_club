@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   lobby, start, begin, bot, remaining, jack, throwBall,
   automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam,
-  levels, levelOf, levelName, startAim, scoreShown, ranking
+  levels, levelOf, levelName, startAim, scoreShown, ranking, nullBoules
 } from "../lib/game.mjs";
 import { missOf } from "../lib/plan.mjs";
 import { bounds, dist, gap, radius, simulate, sweetSpot, shotWindow, sideOf, pointWindow, landing, sweepOf, tuning, isShot, forceOf, swayOf } from "../lib/physics.mjs";
@@ -535,6 +535,43 @@ test("Les boules nulles restent à l'écran jusqu'à la mène suivante, sans com
   assert.equal(g.phase, "end");
   begin(g);
   assert.deepEqual(g.gone, []);
+});
+
+test("Une raspaille à fond, encore en l'air dehors au bout de 8 s, est nulle", () => {
+  const origin = { x: 0, z: 1.05 },
+    b = bounds(origin),
+    past = (p) => Math.max(b.left - p.x, p.x - b.right, b.near - p.z, p.z - b.far);
+  let late = 0;
+  for (let n = 0; n < 90; n++) {
+    const film = simulate({
+      k: n % 3, actor: 0, id: 9, origin, soil: { seed: 1 + n * 7919, side: 1 },
+      before: [{ id: 0, k: 3, player: 1, x: 0, z: 9.5 }],
+      aim: { x: 0.2, z: 9.7, style: 3, line: ((n % 5) - 2) * 0.4, error: 1 },
+    }, true);
+    if (film.duration >= 8 - 1 / 180) late++;
+    assert.ok(film.end.every((p) => past(p) <= 0));
+    for (const p of film.gone) {
+      assert.ok(past(p) >= radius(p.k));
+      assert.equal(p.y, radius(p.k));
+    }
+    assert.equal(film.out, film.gone.some((p) => p.id === 9));
+    assert.deepEqual(film.frames.at(-1).filter((p) => p.out), film.gone);
+  }
+  assert.ok(late > 3, late);
+});
+
+test("Les boules mortes se lisent au mètre à part, sans le cochonnet ni les points", () => {
+  const g = match();
+  throwBall(g, shot);
+  const wide = { x: 1.9, z: 8, style: 0, line: 1, error: 1 };
+  for (let n = 0; n < 20 && g.phase === "play"; n++) throwBall(g, wide);
+  const dead = nullBoules(g);
+  assert.ok(dead.length > 1);
+  assert.equal(dead.length + ranking(g).length, [...g.balls, ...g.gone].filter((p) => p.k !== 3).length);
+  assert.ok(dead.every((p, i) => p.team === p.player % 2 && (!i || p.id > dead[i - 1].id)));
+  assert.equal(nullBoules({ ...g, gone: [...g.gone, { id: 99, k: 3, player: 0 }] }).length, dead.length);
+  // A game started before the field existed.
+  assert.deepEqual(nullBoules({ ...g, gone: undefined }), []);
 });
 
 test("Une ligne de tir invalide est refusée", () => {
