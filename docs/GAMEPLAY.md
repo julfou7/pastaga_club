@@ -180,6 +180,8 @@ Le terrain ne se montre qu'une fois prêt. Tant qu'il charge, un écran présent
   - tout cela dure 20 s au plus après le lancement, roulette comprise, puis la partie continue sans les retardataires.
 - **Recharger la page en cours de partie ne rend pas de temps** : les autres attendent déjà.
 - L'[entrée dans le noir](#le-spectacle-du-pastaga-masters) du Pastaga Masters commence quand l'écran s'ouvre.
+- **Une musique joue derrière la présentation** (Julian, 26 décembre 2026), en boucle si le chargement dure, et s'efface en une seconde environ quand l'écran s'ouvre. Pour un enfant ou une épreuve, dont l'écran passe en une seconde, elle n'arrive qu'après 1,5 s d'attente. Elle est chargée dès le menu : si elle n'est pas encore là, le jeu ne l'attend pas. Elle suit le réglage du son et se coupe avec le public et l'ambiance.
+- **Les menus sont silencieux** (Julian, 26 décembre 2026) : le bruit de fond d'un terrain commence avec la partie et s'arrête quand on la quitte.
 
 ## Tours
 
@@ -1928,3 +1930,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Les boules et le rond gagnés avec un niveau se font remarquer la première fois : présentation, carte en partie, Dédé. À la revanche, on joue avec ce qu'on vient de gagner. Dédé vanne les boules de plage des joueurs de niveau 1 (#462). |
 | 2026-12-26 | 13 points par défaut en doublette et en triplette, 7 en tête-à-tête. L'appareil retient un score choisi pour chacun des deux (#471). |
 | 2026-12-26 | Dédé dit juste pour les boules sans sacoche : toutes dans une seule chaussette de foot, un nœud au fond (#467). |
+| 2026-12-26 | Les menus sont silencieux : on n'y entend plus le Vieux-Port. Une petite musique joue pendant que le terrain charge (#476). |
