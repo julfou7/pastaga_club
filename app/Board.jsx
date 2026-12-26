@@ -109,6 +109,7 @@ import { cancelPendingLine, fx, onLine, prepare, quiet, scene, setPlace, speak }
 import { cheerOf, decisive, headline, stakes } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
 import { createTally, modeOf } from "../lib/audit.mjs";
+import { createMeter, deviceOf, mayMeasure } from "../lib/meter.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import { calls } from "../lib/calls.mjs";
 import { levelTag } from "../lib/collection.mjs";
@@ -1041,18 +1042,26 @@ export default function Board({
   }, [local, g.phase, g.id]);
   // Before the count below: a line cut by leaving is part of it.
   useEffect(() => quiet, []);
-  // Counts what he says, for the team (lib/audit.mjs). The totals leave with the game, or when the player looks away.
-  const mode = modeOf(g, local);
+  // Counts what he says and what the players do, for the team (lib/audit.mjs, lib/meter.mjs). The totals leave with the
+  // game, or when the player looks away. Nothing waits for them, and a failure changes nothing to the game.
+  const mode = modeOf(g, local),
+    deeds = useRef(null),
+    heardNow = useRef([1, 1, 1]);
   useEffect(() => {
     if (kid) return;
     const tally = createTally();
     let first = true;
     onLine(tally.note);
+    deeds.current = createMeter({ me, local });
     const post = () => {
       const lines = tally.take();
-      if (!lines) return;
-      navigator.sendBeacon?.("/api/dede", JSON.stringify({ mode, first, lines }));
-      first = false;
+      let play = null;
+      try {
+        play = deeds.current.take({ version: __GAME_VERSION__, device: deviceOf(window), sound: heardNow.current });
+      } catch {}
+      if ((!lines && !play) || !mayMeasure()) return;
+      navigator.sendBeacon?.("/api/dede", JSON.stringify({ mode, first, lines, play }));
+      if (lines) first = false;
     };
     const away = () => document.hidden && post();
     document.addEventListener("visibilitychange", away);
@@ -1064,6 +1073,13 @@ export default function Board({
       post();
     };
   }, [g.id, mode, kid]);
+  useEffect(() => {
+    heardNow.current = [sound, comments, crowd].map(Number);
+    if (kid) return;
+    try {
+      deeds.current.note(g);
+    } catch {}
+  }, [g, kid, sound, comments, crowd]);
   // Says what the teammates decided about the roles: a new one, or a no.
   const roleSeat = local ? 0 : me,
     changes = mayChangeRole(g, roleSeat),

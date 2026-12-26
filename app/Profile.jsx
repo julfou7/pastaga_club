@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
-import { ChartNoAxesColumn, Check, ChevronRight, KeyRound, Trophy } from "lucide-react";
+import Link from "next/link";
+import { ChartNoAxesColumn, Check, ChevronRight, KeyRound, SlidersHorizontal, Trophy } from "lucide-react";
 import { isOpen, levelAt, series } from "../lib/collection.mjs";
 import { campaign, isChampion } from "../lib/campagne.mjs";
 import { rankText } from "../lib/cent.mjs";
+import { allowMeasure, mayMeasure } from "../lib/meter.mjs";
 import { Boule, Rank, SeriesPick } from "./Collection";
 import { Account } from "./Friends";
 import { Ring, RingChoice } from "./Rings";
@@ -98,6 +100,31 @@ function Name({ name, busy, rename }) {
     </form>
   );
 }
+// What the game counts to be balanced (lib/meter.mjs). On by default, and anyone can say no.
+function Measure() {
+  const [on, setOn] = useState(mayMeasure);
+  return (
+    <section className="prep-section">
+      <h3>
+        <SlidersHorizontal />Aider à régler le jeu
+      </h3>
+      <label className="botcheck">
+        <span>Compter mes lancers et mes parties, sans mon nom</span>
+        <input
+          type="checkbox"
+          checked={on}
+          onChange={(e) => {
+            allowMeasure(e.target.checked);
+            setOn(e.target.checked);
+          }}
+        />
+      </label>
+      <p className="note">
+        Distance, lancer choisi, réussite : de quoi rendre le jeu plus juste. <Link href="/confidentialite">Ce qui est compté</Link>
+      </p>
+    </section>
+  );
+}
 // What belongs to the player and does not change from one game to the next.
 export function Profile({ name, rename, collection, boules, rond, chooseRing, friends, wear, passed, rank }) {
   return (
@@ -142,6 +169,7 @@ export function Profile({ name, rename, collection, boules, rond, chooseRing, fr
         </h3>
         <Account friends={friends} />
       </section>
+      <Measure />
     </div>
   );
 }

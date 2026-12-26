@@ -1508,6 +1508,14 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - **Tout le monde est reparti de zéro le 25 décembre 2026** : `era`, dans `lib/stats.mjs`, passe à 2, et des chiffres d'une autre époque valent zéro, sur l'appareil, sur le compte et dans un salon. Un appareil resté fermé ne les ramène pas. Le niveau, l'expérience, les boules, les ronds et les records n'ont pas bougé. Les stats commencent à la première partie en ligne comptée ensuite, et sa date est affichée.
 - Elles restent sur l'appareil, et suivent le joueur s'il a connecté son compte Google. Deux appareils ne s'additionnent pas : ceux qui ont joué chacun de leur côté gardent les stats comptant le plus de boules. Rien n'est vérifié par le serveur.
 
+### Aider à régler le jeu
+
+- Le jeu compte ce que font les vraies personnes, en ligne et contre les ordis hors ligne, pour régler la difficulté sur des faits : lancer choisi, distance, rôle, précision du geste, résultat, vote et tir forcé, buts nuls, terrain choisi ou tiré au hasard, format, score, durée, son coupé (Julian, 26 décembre 2026).
+- **Rien ne dit qui joue** : ni nom, ni compte, ni message. Tout s'efface après 90 jours environ. Le détail est dans la page de confidentialité.
+- Ne sont jamais comptés : les coups des ordis, même à la place d'un joueur, les parties où joue un enfant, le tir de précision, le défi du jour et les 100 défis.
+- Une case en bas de « Mon profil », cochée au départ, permet de refuser, sur cet appareil. Elle coupe aussi le compte des phrases de Dédé.
+- Compter ne change rien à la partie, même sans réseau.
+
 ## Profil des autres joueurs
 
 **Toucher un joueur ouvre son profil** (Julian, 25 décembre 2026). Aucun effet sur le jeu.
@@ -1724,6 +1732,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, ce qu'un tir change dans la mène dans `lib/verdict.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, ce que Dédé remarque entre deux lancers dans `lib/commentary-story.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
 | Fréquence réelle de chaque phrase de Dédé, simulée ou en vraie partie | `lib/audit.mjs`, bilan par `scripts/dede.mjs` |
+| Ce que font les vrais joueurs : mesures, bilan | `lib/meter.mjs`, bilan par `scripts/meta.mjs` |
 | Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public et [boule décisive](#la-boule-décisive) dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
 | Voir de plus près : limite, gestes, molette | `lib/closer.mjs` |
 | Caméras de tous les terrains, ralenti du carreau, vue du dessus, loupe au point (`lensView`) et au tir (`zoomView`) | `lib/cameras.mjs` |
@@ -1982,3 +1991,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Au parc du Candou, à La Ciotat et au Pastaga Masters, nouveaux bruits de boule contre boule et de chute : plus secs sur la terre, qui résonnent dans la salle (#302). |
 | 2026-12-26 | Le Tireur tire au fer un poil moins facilement et pointe un poil plus facilement, avec un cercle de visée plus serré au point. Le tir de précision et sa campagne, joués avec ce rôle, sont un peu plus durs. Les autres rôles et le tête-à-tête ne changent pas (#491). |
 | 2026-12-26 | Dix phrases de plus après un prénom, et Ludo, Julian, Johan et Clémence y ont droit aussi (#495). |
+| 2026-12-26 | Le jeu compte les lancers et les parties des vrais joueurs, sans leur nom et jamais ceux des enfants, pour régler la difficulté. On peut refuser en bas de « Mon profil » (#497). |
