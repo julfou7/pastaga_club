@@ -73,6 +73,20 @@ test("Raspaille : trop forte, elle saute par-dessus la cible", () => {
   }
 });
 
+test("Raspaille : à fond, elle saute à 1,50 m au plus, toujours par-dessus la cible", () => {
+  for (const k of [0, 1, 2])
+    for (const far of [6.5, 8, 9.5]) {
+      const film = simulate({
+        k, actor: 0, id: 9, origin: { x: 0, z: 1.05 }, before: [],
+        aim: { x: 0, z: far, style: raspe, line: 0, error: 1 },
+      }, true);
+      const path = film.frames.map((f) => f.find((p) => p.id === 9)).filter(Boolean);
+      assert.ok(Math.max(...path.map((p) => p.y)) < 1.5 + 0.05);
+      assert.ok(film.duration < 5, film.duration);
+      assert.ok(film.out);
+    }
+});
+
 test("Raspaille : le sol la dévie, pas le tir au fer", () => {
   // Where the boule is, from side to side, just before it reaches its target.
   const spread = (style) => {
