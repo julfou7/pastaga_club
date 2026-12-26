@@ -779,7 +779,9 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
 - **Bouchon manqué.** Trop court, trop long, trop au fond ou dehors : une moquerie pour chacun, une fois par partie.
 - **Joueur.** Après un beau coup ou un raté, Dédé s'adresse à celui qui vient de jouer :
   - une vanne à son prénom, si `roasts` en contient (une fois sur deux, une fois sur quatre s'il y en a moins de cinq), chacune une seule fois par partie ;
-  - sinon son prénom devant la réplique (« Aïe, Kévin… »), une fois sur quatre, si le prénom est dans `callable`, et **une seule fois par partie, tous joueurs confondus** (Julian, 26 décembre 2026). Jérémie et Rémy se disent comme Jérémy et Rémi (`spellings`). Un pseudo de plusieurs mots est reconnu à son premier mot. Un prénom inconnu ne change rien ;
+  - **son prénom collé à une phrase commune à tous** (Julian, 26 décembre 2026 : « Oh, Ludo ! » et « Aïe, Ludo… » sortaient beaucoup trop) : 15 phrases après un beau coup, 15 après un raté, prénom devant (« Ludo… La boule, elle avait d'autres projets. ») ou à la fin (« Ça, c'est du grand Ludo ! »). Une fois sur deux, elles passent avant la vanne écrite pour lui ; sans vanne à son nom, une fois sur quatre. Chacune une fois par partie, jamais dans une fin serrée ;
+  - plus rarement, « Oh, Kévin ! » ou « Aïe, Kévin… » devant la réplique ordinaire : **une seule fois par partie, tous joueurs confondus** ;
+  - Dédé connaît les prénoms de `callable` et Yohann. Un pseudo de plusieurs mots est reconnu à son premier mot, sans tenir compte des accents ni des majuscules. Jérémie, Rémy et Johann se disent comme Jérémy, Rémi et Johan ; Yohan, Yoan et Yoann comme Yohann (`spellings`). Un prénom inconnu ne change rien ;
   - une remarque sur le pointeur qui rate son tir ou le tireur qui pointe mal, une fois sur deux, hors tête-à-tête ;
   - une phrase au nom du Pastaga Gang, une fois sur neuf ;
   - une moquerie propre au joueur qui rate deux tirs de suite.
@@ -1944,4 +1946,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | 13 points par défaut en doublette et en triplette, 7 en tête-à-tête. L'appareil retient un score choisi pour chacun des deux (#471). |
 | 2026-12-26 | Dédé dit juste pour les boules sans sacoche : toutes dans une seule chaussette de foot, un nœud au fond (#467). |
 | 2026-12-26 | Sur téléphone, le score à atteindre reste visible pendant la partie : « /13 » ou « /7 » à droite du score (#473). |
-| 2026-12-26 | « Oh, Ludo ! » et « Aïe, Ludo… » ne sortent plus qu'une fois par partie (#470). Dédé connaît Jordan, Guilhem, Jérémy et Rémi (#468). |
+| 2026-12-26 | Dédé dit les prénoms de 30 façons de plus, et « Oh, Ludo ! » ou « Aïe, Ludo… » une seule fois par partie (#470). Il connaît Jordan, Guilhem, Johan, Jérémy, Rémi, Damien et Yohann (#468). |
