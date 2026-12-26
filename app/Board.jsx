@@ -57,6 +57,7 @@ import {
   scoreShown,
   standingShown,
   jack,
+  nullBoules,
   ranking,
   durationFor,
   pauseOf,
@@ -471,6 +472,7 @@ function LineupPopup({ g, shoot, close, see }) {
 }
 function Measure({ g, close }) {
   const r = ranking(g),
+    dead = nullBoules(g),
     best = points(g);
   return (
     <div
@@ -491,10 +493,19 @@ function Measure({ g, close }) {
               <strong>{fmtGap(v.d)}</strong>
             </div>
           ))}
+          {dead.map((v) => (
+            <div className={"dead t" + v.team} key={v.id}>
+              <span className="chip" />
+              <b><Named p={g.players[v.player]} /></b>
+              <strong>Morte</strong>
+            </div>
+          ))}
         </div>
         <p>
           {!r.length
-            ? "Il n’y a pas encore de boule en jeu."
+            ? dead.length
+              ? "Aucune boule à mesurer."
+              : "Il n’y a pas encore de boule en jeu."
             : "Écart entre le bord de chaque boule et le cochonnet."}
         </p>
       </div>
