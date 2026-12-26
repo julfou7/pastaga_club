@@ -205,11 +205,13 @@ export function CentNote({ g, begin }) {
       <div>
         <b>{mirror ? "Regarde bien Dédé" : name}</b>
         <p>{mirror ? "Mêmes boules, même terrain : voilà le coup à jouer." : text}</p>
-        {chrono && !mirror && <p>{chrono} s par boule.</p>}
         {begin && (
-          <button className="btn gold" onClick={begin}>
-            Je suis prêt
-          </button>
+          <>
+            <p>{chrono} s par boule.</p>
+            <button className="btn gold" onClick={begin}>
+              Je suis prêt
+            </button>
+          </>
         )}
       </div>
     </aside>

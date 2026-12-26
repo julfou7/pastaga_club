@@ -1516,7 +1516,7 @@ export default function Board({
         <TirBar g={g} disabled={!!charging} open={() => setPanel("turn")} />
       )}
       {!stopped && !tir && !compact && !kid && (
-        <div className={"turnbar t" + (actor % 2)}>
+        <div className={"turnbar t" + (actor % 2) + (laid ? " laid" : "")}>
           <button
             className="player"
             aria-label="Voir l’ordre de jeu"

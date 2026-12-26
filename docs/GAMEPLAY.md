@@ -1389,8 +1389,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 - **On y trouve** : pseudo, niveau et expérience, stats, boules, rond de lancer, et compte Google (connexion, déconnexion, suppression).
 - Le trophée « Champion de tir » s'y ajoute quand les 24 niveaux de la [campagne](#campagne-de-tir) sont passés.
-- Le rang aux [100 défis](#les-100-défis) s'y affiche aussi, et devient le trophée « N° 1 de la pétanque » quand les 100 sont passés.
-- Le rang aux [100 défis](#les-100-défis) s'y affiche dès le premier réussi : « 71e sur 100 ».
+- Le rang aux [100 défis](#les-100-défis) s'y affiche dès le premier réussi : « 71e sur 100 ». Il devient le trophée « N° 1 de la pétanque » quand les 100 sont passés.
 - **Avant une partie, il ne reste que ce qui change** : terrain, format, score et rôle. Un joueur qui n'a pas encore de nom peut le taper à la création du salon ou en le rejoignant.
 - **Dans un salon qui n'a pas commencé**, le pseudo, les boules et le rond changés dans le profil s'appliquent à sa fermeture. En tête-à-tête en ligne, toucher sa place ouvre directement le profil, car il n'y a pas de rôle à choisir.
 - **Sans compte ni pseudo réservé**, tout marche : le profil reste sur l'appareil. Le nom n'est alors pas unique.
@@ -1818,5 +1817,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Sur ordinateur, le chat est bien plus grand et suit la taille de la fenêtre : boîte, texte, réactions et champ. Les commandes se décalent un peu à droite sur un petit écran. Rien ne change sur téléphone (#407). |
 | 2026-12-26 | Tirer à 6 ou 7 m demande un geste aussi précis qu'à 8 m : la jauge ne pardonne plus davantage de près. La raspaille est plus déviée par le gravier, et passe un peu moins souvent. « Rouler » tombe à mi-chemin et roule 40 cm de moins à 8 m. Les 60 défis sont remesurés, sept situations refaites (#412). |
 | 2026-12-26 | Pastaga Masters : les chances de gagner tiennent compte de la réussite au tir, de l'écart moyen au point, des stats en ligne et du niveau des ordis, en plus du score (#414). |
-| 2026-12-26 | Les 100 défis, troisième et dernière partie : 40 situations de plus, du n° 40 au n° 1. Pièges géométriques, moins de boules que l'autre, tir au but, et dix fins de partie en 20 s par boule. Trophée « N° 1 de la pétanque » (#400). |
+| 2026-12-26 | Les 100 défis, troisième et dernière partie : 40 situations de plus, du n° 40 au n° 1. Pièges géométriques, moins de boules que l'autre, tir au but, et dix fins de partie en 20 s par boule. Trophée « N° 1 de la pétanque ». Au Vieux-Port, sur un téléphone couché, le nom du joueur ne cache plus l'objectif du défi (#400). |
 | 2026-12-26 | Pastaga Masters : les panneaux LED bougent entre deux lancers. Les marques défilent et laissent la place à qui joue, au score et à une stat. Tout s'arrête quand on vise (#416). |
