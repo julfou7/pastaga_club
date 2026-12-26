@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   lobby, start, begin, bot, remaining, jack, throwBall,
   automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam,
-  levels, levelOf, levelName, startAim, scoreShown, standingShown, ranking, nullBoules, isAsked, isVoted, isVoting, votesOf
+  levels, levelOf, levelName, startAim, scoreShown, standingShown, ranking, nullBoules, isAsked, isVoted, isVoting, votesOf,
+  forcerOf, wasForced
 } from "../lib/game.mjs";
 import { missOf } from "../lib/plan.mjs";
 import { bounds, dist, gap, radius, simulate, sweetSpot, shotWindow, sideOf, pointWindow, landing, sweepOf, tuning, isShot, forceOf, swayOf } from "../lib/physics.mjs";
@@ -966,4 +967,30 @@ test("La prise se mesure à travers la ligne de tir, sur la boule la plus proche
   assert.ok(Math.abs(sideOf({ x: 1, z: 8 }, boules) - 0.04 * Math.cos(Math.atan2(1, 8))) < 1e-6);
   // Too short or too long on the same line: still full.
   assert.ok(sideOf({ x: 1.04 * 0.99, z: 8 * 0.99 }, boules) < 1e-9);
+});
+
+test("Tirer après le vote contre l’avis d’un coéquipier se remarque, le temps de la boule", () => {
+  // Nobody wanted to point, or the vote itself chose to shoot: nothing is forced.
+  const agreed = choice(0, 2);
+  call(agreed, 0, true);
+  call(agreed, 2, true);
+  assert.equal(forcerOf(agreed), -1);
+  const g = choice(0, 2);
+  call(g, 0, false);
+  call(g, 2, true);
+  assert.equal(forcerOf(g), -1);
+  call(g, 2, true);
+  assert.equal(forcerOf(g), 2);
+  call(g, 2, false);
+  assert.equal(forcerOf(g), -1, "il a changé d’avis");
+  call(g, 2, true);
+  perform(g, { action: "throw", aim: { ...point, style: 2 } }, 2);
+  assert.ok(wasForced(g));
+  assert.equal(forcerOf(g), -1);
+  // The pointeur who leaves the boule to the tireur forces nobody's shot.
+  const left = choice(0, 2);
+  call(left, 2, false);
+  call(left, 0, true);
+  call(left, 0, true);
+  assert.deepEqual([left.turn, forcerOf(left)], [2, -1]);
 });

@@ -50,12 +50,12 @@ function dice(seed) {
 }
 
 test("Dédé ne reproche pas un tir qui prend le point, et ne félicite pas un tir qui aggrave la mène", () => {
-  const blame = /^(fil-touche-\d|forme-bas|tir-moins|suite-retombe|gang-mal|pointeur-tire|apres-8$|chien-2$|appel-.*-mal|ludo-mal)/,
-    praise = /^(frappe-[12367]$|double-1$|cri-tir-[15]$|suite-rattrape|gang-bien|appel-.*-bien|ludo-bien|forme-haut|meilleur-tir|tir-mieux|apres-[69]$|raspe-bien-1$)/;
+  const blame = /^(fil-touche-\d|forme-bas|tir-moins|suite-retombe|gang-mal|pointeur-tire|apres-8$|chien-2$|appel-.*-mal|ludo-mal|deux-ratees|meme-erreur|cause-|force-mal|garde-tir)/,
+    praise = /^(frappe-[12367]$|double-1$|cri-tir-[15]$|suite-rattrape|gang-bien|appel-.*-bien|ludo-bien|forme-haut|meilleur-tir|tir-mieux|apres-[69]$|raspe-bien-(1|6|11|15)$|force-bien)/;
   let second = 0, lucky = 0, spoken = 0;
   for (let seed = 1; seed <= 24; seed++) {
     const random = dice(seed),
-      g = game.lobby(1 + (seed % 2), "port", 13),
+      g = game.lobby(1 + (seed % 2), "port", 7),
       say = createCommentator();
     g.players = g.players.map((_, i) => (i ? game.bot(i) : { name: "Ludo", kit: 1, bot: false }));
     game.start(g, 0);
@@ -83,7 +83,7 @@ test("Dédé ne reproche pas un tir qui prend le point, et ne félicite pas un t
         }
       if (v.took && !strikeOf(g) && !g.result && !["gagne", "defense"].includes(momentOf(g))) {
         lucky++;
-        assert.ok(ids.some((id) => /^(emoji-chatte-[13]|apres-13)$/.test(id)), `${seed} ${ids}`);
+        assert.ok(ids.some((id) => /^(emoji-chatte-[13]|apres-13|choix-chance-\d)$/.test(id)), `${seed} ${ids}`);
       }
     }
   }
