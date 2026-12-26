@@ -1,11 +1,13 @@
 // Measures « Les 100 défis » (lib/cent.mjs) with simulated players, and finds boules that succeed.
-//   node scripts/defis.mjs                       every challenge, then writes lib/cent-mesures.mjs (about 3 minutes)
+//   node scripts/defis.mjs                       every challenge, then writes lib/cent-mesures.mjs (about 6 minutes for 60)
 //   node scripts/defis.mjs 90 81                 only these ones, nothing is written
+//   node scripts/defis.mjs 90 81 --ecrire        these ones, written with the others already measured
 //   node scripts/defis.mjs 90 81 --ms=50         another hand (standard error on each gauge, 35 ms by default)
 // The simulated player places the marker by hand, judges the roll within 12 % and knows how fast the ground is.
 import { writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
+import { measures } from "../lib/cent-mesures.mjs";
 import { challengeOf, first, modelAim, open, outcomeOf, performCent, rightOf, startCent } from "../lib/cent.mjs";
 import { automatic, foe, jack } from "../lib/game.mjs";
 import { soilOf } from "../lib/ground.mjs";
@@ -69,6 +71,14 @@ function modelOf(n) {
     mm = (v) => Math.round(v * 1000) / 1000;
   let budget = 4000;
   function search(g, done) {
+    // The other side answers as usual. The mirror plays the same answer again.
+    while (g.turn && outcomeOf(g) === null) {
+      const { style, ...aim } = automatic(g, hand.random),
+        boule = [style, ...["x", "z", "line", "error"].map((key) => mm(aim[key]))];
+      done = [...done, boule];
+      performCent(g, { action: "throw", aim: modelAim(boule) }, () => 0.5);
+    }
+    if (outcomeOf(g) !== null) return outcomeOf(g) ? done : null;
     const kinds = rightOf(g).filter((c) => !c.startsWith("raspe"));
     for (const choice of kinds.slice(0, g.cent.choices.length ? 1 : 2))
       for (const off of isShot(styles[choice.split(":")[0]]) ? sides : spots) {
@@ -77,8 +87,8 @@ function modelOf(n) {
           { style, x, z } = hand.aim(g, choice, off),
           list = [...done, [style, mm(x), mm(z)]];
         performCent(h, { action: "throw", aim: modelAim(list.at(-1)) }, () => 0.5);
-        if (h.cent.choices.at(-1).good && outcomeOf(h)) return list;
-        if (outcomeOf(h) === null && h.cent.choices.at(-1).good && progress(h) > progress(g)) {
+        if (!h.cent.choices.at(-1).good || outcomeOf(h) === false) continue;
+        if (outcomeOf(h) || progress(h) > progress(g)) {
           const rest = search(h, list);
           if (rest) return rest;
         }
@@ -95,6 +105,8 @@ const progress = (g) => {
     gaps = (t) => g.balls.filter((p) => p.k !== 3 && p.player === t).map((p) => dist(p, j)).sort((a, b) => a - b),
     [mine, theirs] = [gaps(0), gaps(1)],
     limit = goal.kind === "near" ? goal.cm / 100 : (theirs[0] ?? 9);
+  // Points that count against us first, when that is the goal.
+  if (goal.kind === "hold") return -10 * (theirs.filter((d) => d < (mine[0] ?? 99)).length) + mine.filter((d) => d < 0.6).length;
   return 10 * mine.filter((d) => d < limit).length - 5 * theirs.filter((d) => d < 0.6).length;
 };
 function measure({ n, ms, tries, model }) {
@@ -111,7 +123,7 @@ else {
     option = (name, usual) => Number(process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1] ?? usual),
     [high = first, low = plain.length ? plain[0] : first - open + 1] = plain,
     ms = option("ms", 35),
-    all = !plain.length && ms === 35,
+    all = (!plain.length || process.argv.includes("--ecrire")) && ms === 35,
     jobs = Array.from({ length: high - low + 1 }, (_, i) => high - i),
     found = {};
   await Promise.all(
@@ -140,7 +152,7 @@ else {
     writeFileSync(
       new URL("../lib/cent-mesures.mjs", import.meta.url),
       "// Written by scripts/defis.mjs: do not edit by hand. Measure again after a change of physics or of lib/cent.mjs.\nexport const measures = {\n" +
-        Object.values(found).reverse().map(({ n, odds, model }) => `  ${n}: ${JSON.stringify({ odds, model })},\n`).join("") +
+        Object.entries({ ...measures, ...found }).filter(([n]) => challengeOf(n)).reverse().map(([n, { odds, model }]) => `  ${n}: ${JSON.stringify({ odds, model })},\n`).join("") +
         "};\n",
     );
 }

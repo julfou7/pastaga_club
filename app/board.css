@@ -149,7 +149,6 @@
 .watch,
 .leading,
 .activeinfo,
-.pluspt,
 .styles button,
 .results b,
 .pickseat,
@@ -160,6 +159,39 @@
   color: white;
   font-size: 2.55rem;
   min-width: 1em;
+}
+/* The score, then room for the provisional points, so that nothing moves when they show. */
+.scoreteam .mark {
+  display: grid;
+  grid-template-columns: auto 36px;
+  align-items: center;
+  gap: 8px;
+}
+.scoreteam.t1 .mark {
+  direction: rtl;
+}
+/* What the mène would bring if it stopped now: dashed, because it is not won yet. */
+.held {
+  position: relative;
+  justify-self: start;
+  direction: ltr;
+  min-width: 27px;
+  height: 22px;
+  padding: 0 4px;
+  color: white;
+  border: 1.5px dashed #fffc;
+  border-radius: 8px;
+  font: 400 0.92rem/1 var(--display);
+}
+.scoreteam .held {
+  height: 26px;
+  min-width: 32px;
+  font-size: 1.08rem;
+}
+.held::after {
+  content: "";
+  position: absolute;
+  inset: -6px -8px;
 }
 .pips {
   display: flex;
@@ -279,20 +311,13 @@
   background: #fff7ddf0;
   box-shadow: var(--shadow);
   gap: 10px;
-  padding: 7px 8px 7px 14px;
+  padding: 9px 14px;
   border: 2px solid var(--ink);
   border-radius: 26px;
   font-size: 1rem;
 }
 .leading i {
   font-style: normal;
-}
-.pluspt {
-  border-radius: 16px;
-  background: var(--team);
-  color: white;
-  padding: 4px 9px;
-  font-size: 0.95rem;
 }
 .controls,
 .watch,
@@ -903,10 +928,6 @@
   .tip p {
     font-size: 0.84rem;
     line-height: 1.25;
-  }
-  .pluspt {
-    font-size: 0.82rem;
-    padding: 3px 7px;
   }
   .controls,
   .watch,
