@@ -90,7 +90,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
   - **Cochonnet sorti** : on repart de l'endroit où il était avant le lancer qui l'a sorti. Le règlement parle du point où il était « à la mène précédente » sans décrire ce cas : c'est une lecture du jeu.
 - **En ligne**, celui qui choisit est seul à voir le rond bouger. Les autres le voient une fois posé. Il a 60 s, puis de nouveau 60 s pour le cochonnet, même avec le [chrono](#temps-pour-jouer). Hors délai ou absent, le rond reste où il était au départ et le cochonnet part aussitôt.
 - **Un ordi** pose le sien au hasard dans la zone, à 1,20 m de l'axe au plus, plus souvent près de la ligne.
-- Le tir de précision et le défi du jour gardent leur rond, dans l'axe à 1,05 m, pour que les scores se comparent.
+- Le tir de précision, le défi du jour et les 100 défis gardent leur rond, dans l'axe à 1,05 m, pour que les scores se comparent.
 - Écarts avec le règlement : reculer le rond y est un droit, ici le jeu recule toujours. Le cochonnet pourrait partir dans toutes les directions, ici on change de sens à chaque mène.
 
 ### Lancer du cochonnet
@@ -118,7 +118,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 
 - Sept ronds OBTUS (`lib/rings.mjs`), d'après les modèles du commerce : **pliants** à huit segments (tricolore, noir et jaune, rouge) et **rigides** (corail, jaune, rouge, vert). Tous font 50 cm à l'intérieur et 56,6 cm à l'extérieur : **le choix ne change rien aux lancers**. Tout le monde commence avec le corail ; les autres se débloquent avec les [niveaux](#niveaux-et-collection-de-boules).
 - Le rond se choisit dans [« Mon profil »](#mon-profil), ou avant une partie dans « Ma boule et mon rond ». Les ronds à débloquer y sont montrés avec leur niveau. L'appareil retient le dernier choisi. Sans choix, ou si le rond choisi n'est pas encore débloqué, on joue avec le corail, sur tous les terrains. Une partie où personne n'a de rond prend aussi le corail.
-- **Hors ligne**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision et au défi du jour.
+- **Hors ligne**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision, au défi du jour et aux 100 défis.
 - **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet en premier, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
 - Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
 - **À chaque mène, celui qui lance le cochonnet arrive droit à la vue de lancer** : aucun autre plan ne passe avant. À la première mène de la partie seulement, un plan large du lieu s'affiche 1,5 s, ou 4,8 s avec l'[entrée dans le noir](#le-spectacle-du-pastaga-masters) du Pastaga Masters. Viser ou lancer le termine tout de suite. Le rond n'a plus son propre plan, sauf au tir de précision : 1,3 s avant le premier tir. Celui qui attend a déjà [ses propres vues](#quand-un-autre-joue).
@@ -140,7 +140,7 @@ C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lanc
 
 - Les effets d'un caillou sont donnés pour un rayon de 1,8 cm : moins pour un plus petit, un peu plus pour les plus gros.
 - La masse et la taille viennent du règlement. Le freinage et les rebonds sont réglés à l'œil et par simulation, pas mesurés sur un vrai terrain. À confirmer en jouant.
-- **L'imprévu vient du sol, jamais d'un tirage pendant le lancer** : le même geste sur le même sol donne le même résultat, en ligne et au défi du jour. Sur un sol sans relief, comme au tir de précision, il n'y a pas d'imprévu.
+- **L'imprévu vient du sol, jamais d'un tirage pendant le lancer** : le même geste sur le même sol donne le même résultat, en ligne, au défi du jour et aux 100 défis. Sur un sol sans relief, comme au tir de précision, il n'y a pas d'imprévu.
 - **Au lancer**, il tombe aux deux tiers environ de la distance, rebondit de 20 à 30 cm, puis roule. Écart avec la distance donnée par la force, pour un lancer à 8 m (400 sols) :
 
 | | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat |
@@ -185,7 +185,7 @@ C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lanc
 - Changer entre « on pointe » et « on tire » ne rend du temps que si un autre joueur prend la main, une fois par boule : au moins 30 s, ou 10 s avec le chrono.
 - **Hors ligne**, le menu, les fenêtres ouvertes par-dessus la partie et un téléphone mis en veille arrêtent le temps. Les mesures, les stats et l'ordre de jeu ne l'arrêtent pas.
 - Cette boule ne compte ni dans les stats ni dans l'expérience du joueur.
-- Le tir de précision et le défi du jour n'ont pas de chrono.
+- Le tir de précision, le défi du jour et les 100 défis n'ont pas de chrono.
 
 ## Sol
 
@@ -252,7 +252,7 @@ Le cochonnet garde [sa propre physique](#physique-du-cochonnet), la raspaille [l
 - Les petites pierres claires, les ombres et la gravette peintes dans le sable font partie du décor et ne comptent pas. Seules les **taches grises** du Vieux-Port annoncent de vrais cailloux, et les plaques du terrain vague de vraies [zones](#zones-du-terrain-vague).
 - Le **cochonnet** sent le sol plus qu'une boule, au lancer comme une fois touché : voir [sa physique](#physique-du-cochonnet). Posé à la main, il reste où on le pose.
 - **En ligne**, tout le monde a le même sol et voit le même lancer, même après avoir rechargé la page.
-- Le **défi du jour** a le même sol pour tous, tiré de la date, à partir du défi n° 4. Le **tir de précision** se joue sur un sol plat, pour que les records se comparent. Les deux gardent les réglages de référence, quel que soit le terrain choisi.
+- Le **défi du jour** a le même sol pour tous, tiré de la date, à partir du défi n° 4. Le **tir de précision** se joue sur un sol plat, pour que les records se comparent. Les deux gardent les réglages de référence, quel que soit le terrain choisi. Chacun des [100 défis](#les-100-défis) a son terrain et son sol, toujours les mêmes : là, les réglages du terrain comptent.
 - La visée et le vert ne tiennent pas compte du sol : au joueur de le lire.
 - Une partie commencée avant l'arrivée du sol finit sa mène sur un sol plat.
 
@@ -340,7 +340,7 @@ Une boule est **décisive** quand elle peut finir la partie. Le jeu fait alors m
 - **Le téléphone de celui qui joue vibre** une fois, deux petits battements (30 et 45 ms). Pas sur iPhone, qui ne le permet pas à un site, ni quand le son du jeu est coupé.
 - Si l'appareil demande de réduire les animations, seul le son change. Sans WebGL, la caméra ne bouge pas.
 - **Elle ne conseille rien** : elle s'en tient à ce que dit déjà le score. Une victoire que seul un tir donnerait ne la déclenche pas, car ce serait souffler le coup. Une partie déjà gagnée avant la dernière boule non plus.
-- Ni au tir de précision, ni au défi du jour.
+- Ni au tir de précision, ni au défi du jour, ni aux 100 défis.
 
 ## Le spectacle du Pastaga Masters
 
@@ -374,7 +374,7 @@ Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tenn
 
 - **Les chances de gagner** (`chances`) viennent d'un calcul sur le score, le but à atteindre et le format. Il prend la part des mènes à 1, 2, 3 points et plus, mesurée sur 589 parties en 13 entre ordis de même niveau. Les mènes déjà gagnées comptent aussi : chaque équipe part comme si elle en avait gagné 4. **Les boules au sol ne comptent jamais** : le chiffre ne change qu'entre deux mènes et ne souffle aucun coup.
 - **En tête-à-tête, c'est le pseudo du joueur qui s'affiche**, au lieu du nom de l'équipe (Julian, 25 décembre 2026).
-- Ni sol vidéo, ni annonces, ni lumières de fin de mène au tir de précision et au défi du jour.
+- Ni sol vidéo, ni annonces, ni lumières de fin de mène au tir de précision, au défi du jour et aux 100 défis.
 - Si l'appareil demande de réduire les animations, il n'y a ni entrée dans le noir ni jeu de lumières. Le sol vidéo et les panneaux restent. Sans WebGL, rien de tout cela ne s'affiche.
 - Sur téléphone droit, la loupe et les astuces cachent une partie du sol vidéo.
 
@@ -401,7 +401,7 @@ Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène e
 
 ## Tir de précision
 
-« Tir de précision », depuis l'accueil, dans « Solo », ouvre la [campagne](#campagne-de-tir) : 24 niveaux à passer un par un. L'épreuve officielle de 20 tirs, décrite ici, reste ouverte à tous en bas de cet écran. La campagne en reprend les ateliers, le barème et les gestes.
+« Tir de précision », en bas de l'écran des [100 défis](#les-100-défis), ouvre la [campagne](#campagne-de-tir) : 24 niveaux à passer un par un. L'épreuve officielle de 20 tirs, décrite ici, reste ouverte à tous en bas de cet écran. La campagne en reprend les ateliers, le barème et les gestes.
 
 L'épreuve se joue seul, d'après le [règlement FIPJP 2025](https://www.fipjp.org/images/pdf/2025/tir-de-precision2025.pdf). Elle se joue sans appel au serveur, sur toutes les maps, avec les deux jauges habituelles, toujours au fer : une raspaille se pose bien avant le cercle, ce que le règlement compte 0. Le joueur tire toujours avec le rôle et les boules de **Tireur**, pour que tous les records se comparent.
 
@@ -518,6 +518,56 @@ Un genre de situation par jour, toujours dans le même ordre. La place des boule
 - Sur 400 jours, un geste sans erreur marque toujours au moins 2 points.
 - Modifier `situations` ou `layout` change aussi le défi du jour en cours. Deux joueurs dont le jeu n'a pas la même version n'auraient plus le même terrain ce jour-là.
 
+## Les 100 défis
+
+Demandés par Julian le 26 décembre 2026 : allonger la durée de vie du jeu, et faire travailler l'intelligence de jeu, pas seulement le geste. Chaque défi est une mène déjà commencée, avec **un bon lancer à trouver**, puis à réussir. On y joue seul, depuis l'accueil, dans « Solo », sans appel au serveur pendant le défi. Situations et règles dans `lib/cent.mjs`, écrans dans `app/Cent.jsx`.
+
+- **On part du n° 100, le plus facile, et on descend vers le n° 1.** Un défi s'ouvre quand le précédent est réussi. Les essais sont illimités, et un défi réussi se rejoue.
+- **30 défis sont prêts, du n° 100 au n° 71.** Les autres paliers affichent « Bientôt ».
+- **Même position, même terrain, même sol pour tous**, à chaque essai. Chaque défi a son terrain : le terrain choisi pour les parties ne compte pas.
+- Le joueur est aux Cigales, avec 1 à 3 boules et la jauge du **Milieu**, comme au défi du jour. L'adversaire n'a plus de boule dans ces 30 défis. Tous les lancers sont permis.
+- **L'objectif s'affiche en haut** avec le décompte : « Prends le point », « Marque 2 points », « Marque 3 points », ou « Arrête une boule à moins de 50 cm du but ». Le défi s'arrête dès que la réponse est connue pour cette dernière sorte d'objectif, et à la dernière boule pour les autres.
+
+| Défis | Palier | Ce qu'il fait travailler |
+| --- | --- | --- |
+| **100 à 91** | Lire la donnée | Où faire tomber la boule, avec Rouler, Pointer ou Portée |
+| **90 à 81** | Pointer ou tirer | Deux coups possibles, un seul qui vaut le coup |
+| **80 à 71** | Attaque placée | Ajouter des points, ou chasser la boule qui en cache plusieurs |
+
+### Deux étoiles
+
+- **Une étoile pour l'objectif**, qui ouvre le défi suivant. **Une étoile pour le bon choix.** Elles se gagnent séparément : un coup absurde qui réussit ouvre la suite sans la seconde, et un bon choix raté la donne quand même (« Bon choix, il manquait le geste »).
+- **Le choix se lit à la visée**, jamais au résultat : le lancer choisi et, au tir, la boule adverse ou le but le plus proche du repère, à moins de 35 cm. Le bon tir sur une autre boule affiche « mais pas cette boule ». L'étoile demande que toutes les boules lancées soient de bons choix.
+- **Un bon choix est celui de la situation.** Au premier lancer, un autre choix est bon aussi s'il réussit au moins 85 % aussi souvent que le meilleur. La raspaille sur la bonne boule est bonne quand rien ne la gêne, ou quand elle réussit au moins 85 % aussi souvent que le tir au fer.
+- **Le jeu ne dit jamais quel coup choisir avant le lancer.** Il n'affiche jamais de chances de réussite, même après (Julian, 26 décembre 2026) : elles viennent de joueurs simulés et ne servent qu'à [régler la difficulté](#difficulté).
+
+### Indices et coup miroir
+
+- **Un mauvais choix perdu donne un indice**, puis un second à la perte suivante. Il n'y en a pas après un bon choix : l'écran dit alors pourquoi c'était le bon.
+- Un défi réussi avec un mauvais choix donne le premier indice, pour chercher mieux.
+- Les astuces pour débutants n'apparaissent pas ici.
+- **Coup miroir** : « Voir le bon coup » montre Dédé jouer la situation avec les bons lancers, les deux jauges au milieu. Le bouton apparaît quand le défi est réussi, ou après 3 essais perdus. Regarder ne compte pas comme un essai et ne rapporte rien. « À moi ! » rend la main, sur la même situation.
+- Les essais perdus de chaque défi restent sur l'appareil seulement.
+
+### Progression
+
+- **Le rang** est celui du dernier défi réussi : 30 défis réussis, « 71e sur 100 ». Il s'affiche en haut de la liste et dans [« Mon profil »](#mon-profil).
+- La progression et les étoiles du bon choix restent sur l'appareil et suivent le joueur s'il a connecté son compte Google. Elles ne baissent jamais, et les étoiles de deux appareils s'ajoutent.
+- La première réussite rapporte de l'[expérience](#niveaux-et-collection-de-boules). Ces défis n'entrent ni dans les stats, ni dans les scènes de fin de partie.
+- Quitter un défi en route perd seulement l'essai.
+
+### Difficulté
+
+Un défi n'entre dans le jeu que si son bon choix gagne en simulation contre tous les autres premiers lancers. Chances de réussir un essai avec le bon choix, selon l'erreur type sur chaque jauge (300 essais simulés par choix à 35 ms, 200 pour les autres) : moyenne du palier, puis le plus dur et le plus facile. À confirmer en jouant.
+
+| Palier | 20 ms, main sûre | 35 ms, joueur moyen | 50 ms, débutant |
+| --- | --- | --- | --- |
+| **Lire la donnée** | 79 % (62 à 98) | 70 % (49 à 98) | 63 % (35 à 97) |
+| **Pointer ou tirer** | 78 % (65 à 89) | 59 % (46 à 77) | 45 % (28 à 75) |
+| **Attaque placée** | 74 % (55 à 86) | 56 % (39 à 82) | 44 % (27 à 74) |
+
+- **Après un changement de physique, de jauge ou de situation**, relancer `node scripts/defis.mjs` (environ 3 minutes) : il mesure tout, retrouve un bon coup pour le miroir et réécrit `lib/cent-mesures.mjs`. `npm test` échoue si un défi n'est plus faisable avec son bon coup.
+
 ## Mode enfant
 
 Demandé par Julian le 25 décembre 2026 : un enfant qui ne lit pas bien s'amuse, et a une vraie chance de battre un parent. Le reste du jeu ne change pas. Règles dans `lib/kid.mjs`, réglages dans `tuning.kid` (`lib/physics.mjs`), écrans dans `app/Kid.jsx`.
@@ -621,7 +671,7 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
   - une phrase au nom du Pastaga Gang, une fois sur neuf ;
   - une moquerie propre au joueur qui rate deux tirs de suite.
 - **Partie.** Le premier bouchon déclenche un mot d'accueil. Une mène sur deux peut attirer une moquerie sur l'équipe encore à zéro quand l'autre a 7 points (4 en partie courte), ou sur trois mènes gagnées d'affilée. À la fin, il relève une défaite contre une équipe d'ordis et une victoire après cinq points de retard ou plus. L'accueil peut dépendre de la partie : tête-à-tête, équipe d'ordis en face en doublette ou en triplette, ou des joueurs dans les deux camps. Une victoire contre une équipe d'ordis a aussi ses phrases.
-- **À un contre un.** Aucune phrase ne dit « ils » ni ne nomme une équipe : elles sont listées dans `several`, et la marque est donnée sans nom. Au tir de précision et dans le défi du jour, celles de `opponent` se taisent aussi, puisque personne ne joue en face.
+- **À un contre un.** Aucune phrase ne dit « ils » ni ne nomme une équipe : elles sont listées dans `several`, et la marque est donnée sans nom. Au tir de précision, dans le défi du jour et aux 100 défis, celles de `opponent` se taisent aussi, puisque personne ne joue en face.
 - **Blagues et sérieux.** Les phrases sans blague sont listées dans `serious`. Dédé alterne : après une blague, une phrase sérieuse, et inversement, tant que la situation le permet.
 - **Tension.** Quand une équipe a au moins 10 points et que l'écart est de 3 au plus (5 points et 2 d'écart en partie courte), les vannes s'arrêtent et les phrases sérieuses passent devant. Après la marque, il peut le dire : « Là, plus personne rigole. » Quand l'écart atteint 6 points, il plaisante plus souvent.
 - **Mémoire et gags.** Dédé se souvient de la partie. Ces blagues se taisent dans une fin serrée :
@@ -651,6 +701,7 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
 - **Ton.** On se moque du jeu, jamais de la famille, du physique ou de l'origine d'un joueur.
 - **Rythme.** Les remarques ordinaires laissent passer au moins un lancer. Un coup marquant peut suivre une première réaction. Après deux interventions consécutives, on laisse respirer le jeu, sauf pour le résultat. Cette cadence vaut jusqu'à la dernière boule, sans plafond par mène.
 - **Variété.** L'ordre des phrases est tiré à chaque partie, à partir du sol. Une phrase ne revient qu'après toutes les autres de la même situation. En local, l'appareil retient aussi les 400 dernières phrases entendues, et Dédé prend d'abord celles qu'il n'a jamais dites, puis les plus anciennes. En réseau, le tirage est le même sur tous les appareils : tout le monde entend la même chose, sauf la remarque sur le profil. Le volume et la vitesse de la voix changent un peu selon le moment. Quand une autre observation reste exacte, on peut la préférer au silence.
+- **Les 100 défis.** Dédé raconte chaque lancer, même le dernier. Il n'annonce ni la marque ni le résultat : c'est l'écran de fin qui le dit.
 - **Tir de précision.** Dédé commente les tirs à 3 ou 5 points et les tirs dans le vide, avec les vannes au prénom du joueur. Il distingue le score du tir, le carreau, le palet et la sortie du but. Le vingtième tir conclut la série : belle à partir de 50 points, ratée sous 20. Aucune annonce de mène, de marque ni de victoire en solo.
 - **Défi du jour.** Le résultat annoncé est celui du joueur, avec des phrases pour un zéro et pour le maximum. Les points de l'adversaire ne sont jamais annoncés, et Dédé ne propose pas de recommencer le même jour.
 - **Lecture.** Une phrase commencée se finit, même si le lancer suivant part. La suivante attend son tour, 0,3 s pour une phrase sur un geste et jusqu'à 4 s pour un résultat, puis elle est abandonnée. Un tir, touché ou raté, une gagne ou un point perdu en roulant coupent la phrase en cours. Doser ou lancer annule celles qui n'ont pas commencé, y compris la marque. Une phrase de tir chargée plus de 0,25 s après son instant est abandonnée. Masquer l'onglet, couper le son ou quitter la partie interrompt la voix.
@@ -674,7 +725,7 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
 - **Viser** : toucher un point du terrain, glisser, ou utiliser les flèches (Maj pour aller plus finement). **Le premier geste** pose le repère sous le doigt, qui l'emmène où il veut. **Les suivants** le déplacent depuis n'importe où sur l'écran : un geste vif l'emmène aussi loin que le doigt (dès 0,2 point par milliseconde), un geste lent trois fois moins (35 % sous 0,03), pour ajuster au centimètre. Même réglage au doigt et à la souris (`lib/drag.mjs`). Le repère ne se cale jamais tout seul sur une boule : la prendre plein fer, c'est au joueur de le faire. Les touches 1 à 5 choisissent le lancer, dans l'ordre des boutons (Rouler, Pointer, Portée, Au fer, Raspaille), la barre d'espace lance, Z rapproche la vue. On ne peut plus changer la visée ni le lancer quand la jauge tourne.
 - **Le vert est caché tant que le point n'est pas verrouillé** (Julian, 25 décembre 2026), au point comme au tir, dans tous les modes : il dirait d'avance si le lancer est facile. Pendant la visée, la jauge attend à sa place, pâlie, aiguille à gauche, toujours pareille : rien n'y indique la largeur du vert. Appuyer sur « Lancer » verrouille le repère, lance l'aiguille et fait apparaître le vert de la ligne. Celui de la force n'apparaît qu'une fois la ligne calée. « À sa main », « Se débrouille » ou « Pas son fort » reste affiché : c'est le rôle, pas le point visé.
 - **Ce qu'on vise** : au point, l'endroit où la boule **tombe**, jamais celui où elle s'arrête ([la donnée](#la-donnée-et-la-roulade)). C'est la règle pour tous les coups au point (Julian, 25 décembre 2026). Au tir, la boule à toucher.
-- **Rien n'est visé au départ** (Julian, 24 décembre 2026) : ni repère, ni vert, au point comme au tir, en partie, au tir de précision et dans le défi du jour. Placer le repère fait partie du geste. Tant qu'il n'est pas posé, on ne peut pas lancer. Au clavier, les flèches partent d'un point à 3 m devant le rond, le même pour tous, loin de tout but.
+- **Rien n'est visé au départ** (Julian, 24 décembre 2026) : ni repère, ni vert, au point comme au tir, en partie, au tir de précision, dans le défi du jour et aux 100 défis. Placer le repère fait partie du geste. Tant qu'il n'est pas posé, on ne peut pas lancer. Au clavier, les flèches partent d'un point à 3 m devant le rond, le même pour tous, loin de tout but.
 - **Le repère reste où le joueur l'a mis**, sauf [tir verrouillé](#annuler-un-lancer), quand il change de lancer, entre Pointer, Portée, Rouler, Au fer et Raspaille. Il ne disparaît qu'une fois la boule jouée.
 - **Le geste compte là où l'aiguille se voyait** à l'écran au moment où le doigt ou la touche a bougé, pas au moment où l'appareil le traite. L'aiguille est déplacée par le navigateur lui-même : elle glisse sans à-coups même quand la page est occupée, et le geste compte alors à une image près (1/60 s au plus) (`lib/gauge.mjs`).
 - **L'aiguille passe avant le décor.** Sur un appareil trop lent, le décor et le public se figent pendant les deux jauges, puis reprennent là où ils en étaient. Le terrain se dessine aussi avec moins de points jusqu'à la fin de la partie. Un appareil est trop lent quand les images de plus de 20 ms prennent plus de la moitié du temps, pendant 1 s hors jauge ou 0,25 s pendant une jauge (`lib/pace.mjs`). Les autres ne changent rien à l'image. Avec l'[image télé](#image-télé), le décor se fige aussi pendant les jauges, même sur un appareil rapide. La vitesse de l'aiguille et le vert sont les mêmes partout.
@@ -755,7 +806,7 @@ Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est mo
 | Effet d'un écart | × 0,60 | × 0,79 | × 1 | × 1,24 | × 1,49 |
 
 - **De 6 à 8 m, le jeu change autant que de 8 à 10 m** (Julian, 25 décembre 2026) : une seule puissance pour toutes les distances, sans palier à 9 m. La distance change donc le bon choix, et l'endroit où l'on lance le cochonnet devient une décision. À 6 m, une main sûre peut porter à chaque fois ; à 10 m, porter est un pari.
-- C'est la même règle pour les deux équipes, les ordis, le tir de précision et le défi du jour. La vitesse de l'aiguille et le cercle de visée n'en dépendent pas. À la [raspaille](#raspaille), la distance compte deux fois : plus elle roule, plus le sol la dévie.
+- C'est la même règle pour les deux équipes, les ordis, le tir de précision, le défi du jour et les 100 défis. La vitesse de l'aiguille et le cercle de visée n'en dépendent pas. À la [raspaille](#raspaille), la distance compte deux fois : plus elle roule, plus le sol la dévie.
 
 Réussite du Milieu, moyenne du Vieux-Port, du parc du Candou, du terrain vague et de La Ciotat. Le joueur simulé se trompe de 20 ms sur chaque jauge (écart type), juge la roulade à 12 % près et pose sa visée à la main. Boule adverse à 31 cm du but, environ 1 600 lancers par case au point et 2 400 au tir. À confirmer en jouant.
 
@@ -1134,7 +1185,7 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 | Menu | Entrées |
 | --- | --- |
 | **Accueil** | Solo et Multi, rien d'autre dessous. |
-| **Solo** | Contre les ordis (la partie [hors ligne](#hors-ligne-et-en-ligne)), [Défi du jour](#défi-du-jour), [Tir de précision](#tir-de-précision). |
+| **Solo** | Contre les ordis (la partie [hors ligne](#hors-ligne-et-en-ligne)), [Défi du jour](#défi-du-jour), [Les 100 défis](#les-100-défis), d'où s'ouvre le [tir de précision](#tir-de-précision). |
 | **Multi** | Créer un salon, Rejoindre, [Amis](#amis-et-invitations). |
 
 - **« Rejoindre » n'apparaît que si une partie attend des joueurs**, avec leur nombre. Sinon, « J'ai un code » le remplace et ouvre le même écran. L'accueil reçoit déjà la [liste](#parties-en-attente) : cela ne demande rien de plus au serveur.
@@ -1203,7 +1254,7 @@ En ligne, pendant la partie, un joueur écrit un message ou envoie une réaction
 - **Entendre** : deux petits coups de bois rapides quand un autre joueur parle, **au plus un son toutes les 1,5 s**. Rien pour soi-même, ni pendant qu'on dose son lancer. Le son suit le réglage du son du jeu et celui du chat.
 - **Couper** : le menu de la partie permet de couper le chat, messages et réactions ensemble. On ne voit et n'entend plus ceux des autres, et le panneau ou le champ disparaît. L'appareil retient ce choix. Les autres joueurs ne sont pas prévenus.
 - **Rien n'est enregistré** : le serveur transmet sans garder. Chaque appareil montre les 30 dernières lignes de la partie, jusqu'à ce qu'on la quitte ou qu'on recharge le jeu. Un joueur déconnecté ne verra pas ce qui s'est dit sans lui. Sans connexion directe au salon, on ne peut rien envoyer.
-- Les ordis ne parlent pas. Il n'y a pas de chat dans le salon avant la partie, hors ligne, au tir de précision ni dans le défi du jour.
+- Les ordis ne parlent pas. Il n'y a pas de chat dans le salon avant la partie, hors ligne, au tir de précision, dans le défi du jour ni aux 100 défis.
 
 ### Amis et invitations
 
@@ -1246,6 +1297,7 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 | Palet, carambolage, contre, bec | 2 |
 | Série de tir de précision finie | 2, plus 1 tous les 5 points |
 | Niveau de la [campagne de tir](#campagne-de-tir), la première fois | 5, ou 10 pour le dernier d'une étape |
+| Un des [100 défis](#les-100-défis), la première fois | 5, ou 10 pour le dernier d'un palier |
 | Défi du jour fini | 10, plus 3 par point |
 
 - **Chaque niveau est plus long que le précédent.** Une partie normale en 13 points rapporte environ 45, donc à peu près 5 parties pour le niveau 2, 13 pour le 3, 26 pour le 4, 43 pour le 5, 70 pour le 6, 110 pour le 7, 170 pour le 8 et 260 pour le 9. C'est une moyenne mesurée en faisant jouer l'ordi à toutes les places : une victoire ou de beaux coups font aller plus vite.
@@ -1270,6 +1322,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 - **On y trouve** : pseudo, niveau et expérience, stats, boules, rond de lancer, et compte Google (connexion, déconnexion, suppression).
 - Le trophée « Champion de tir » s'y ajoute quand les 24 niveaux de la [campagne](#campagne-de-tir) sont passés.
+- Le rang aux [100 défis](#les-100-défis) s'y affiche dès le premier réussi : « 71e sur 100 ».
 - **Avant une partie, il ne reste que ce qui change** : terrain, format, score et rôle. Un joueur qui n'a pas encore de nom peut le taper à la création du salon ou en le rejoignant.
 - **Dans un salon qui n'a pas commencé**, le pseudo, les boules et le rond changés dans le profil s'appliquent à sa fermeture. En tête-à-tête en ligne, toucher sa place ouvre directement le profil, car il n'y a pas de rôle à choisir.
 - **Sans compte ni pseudo réservé**, tout marche : le profil reste sur l'appareil. Le nom n'est alors pas unique.
@@ -1289,7 +1342,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
   - **Une coupure n'est pas un abandon** : réseau perdu, téléphone en veille ou onglet fermé ne comptent rien, et la place attend le joueur. Seul le bouton pour quitter compte, y compris pour rejoindre un ami.
   - **Rien non plus si l'adversaire est parti avant** : quand toutes les personnes d'en face ont quitté ou sont déconnectées, on peut partir sans défaite.
   - Un joueur qui n'a lancé aucune boule n'a rien à compter. Les parties quittées avant cette règle ne sont pas recalculées.
-- Pour le reste, les stats suivent les règles de l'[expérience](#niveaux-et-collection-de-boules) : partie finie, comptée une fois, seulement les boules jouées par la personne. Le tir de précision et le défi du jour n'y entrent pas.
+- Pour le reste, les stats suivent les règles de l'[expérience](#niveaux-et-collection-de-boules) : partie finie, comptée une fois, seulement les boules jouées par la personne. Le tir de précision, le défi du jour et les 100 défis n'y entrent pas.
 - **Tout le monde est reparti de zéro le 25 décembre 2026** : `era`, dans `lib/stats.mjs`, passe à 2, et des chiffres d'une autre époque valent zéro, sur l'appareil, sur le compte et dans un salon. Un appareil resté fermé ne les ramène pas. Le niveau, l'expérience, les boules, les ronds et les records n'ont pas bougé. Les stats commencent à la première partie en ligne comptée ensuite, et sa date est affichée.
 - Elles restent sur l'appareil, et suivent le joueur s'il a connecté son compte Google. Deux appareils ne s'additionnent pas : ceux qui ont joué chacun de leur côté gardent les stats comptant le plus de boules. Rien n'est vérifié par le serveur.
 
@@ -1338,7 +1391,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 ## La Fanny
 
-Une partie perdue sans un seul point, en 7 comme en 13, se termine par une courte scène dessinée, avant le résultat. **Aucun effet sur le jeu.** Elle se joue sur tous les terrains, hors ligne comme en ligne, dans tous les formats, ordis compris. Le tir de précision et le défi du jour n'en ont pas. Code : `lib/fanny.mjs`, `app/Fanny.jsx`.
+Une partie perdue sans un seul point, en 7 comme en 13, se termine par une courte scène dessinée, avant le résultat. **Aucun effet sur le jeu.** Elle se joue sur tous les terrains, hors ligne comme en ligne, dans tous les formats, ordis compris. Le tir de précision, le défi du jour et les 100 défis n'en ont pas. Code : `lib/fanny.mjs`, `app/Fanny.jsx`.
 
 - **La scène** : les volets de « Chez Fanny » s'ouvrent sur une ânesse de Provence, vue de dos. Les perdants sont des boules au foulard de leur équipe. Chacun saute lui donner un baiser, qui laisse une trace de rouge à lèvres, et la queue de l'ânesse renvoie le dernier. Les gagnants rient à côté, un verre à la main.
 - **Les phrases** se lisent, elles ne s'entendent pas. En équipe, chaque perdant est appelé par son prénom. En tête-à-tête, le jeu dit « tu » au perdant sur son appareil.
@@ -1358,19 +1411,19 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
 - **La phrase de Dédé** se lit, elle ne s'entend pas. À zéro, elle parle de la Fanny. Sinon, elle vient du score (remontée de 5 points en 13 ou de 4 en 7, défaite contre les ordis, un point d'écart, écart d'au moins 8 ou 5 points) ou de la pire boule, si c'est celle d'une personne. Tous les joueurs d'un salon ont la même.
 - **Partager** ouvre le partage du téléphone, ou de l'ordinateur s'il en a un. **Télécharger l'image** est toujours proposé. L'image est un JPEG de 1080 × 1350.
 - L'image est fabriquée sur l'appareil. Le jeu ne l'envoie pas au serveur et n'en garde pas de copie.
-- Le résumé se ferme quand la revanche part. Une partie commencée avant cette version n'a ni plus beau coup ni pire boule. Le tir de précision et le défi du jour n'ont pas ce résumé.
+- Le résumé se ferme quand la revanche part. Une partie commencée avant cette version n'a ni plus beau coup ni pire boule. Le tir de précision, le défi du jour et les 100 défis n'ont pas ce résumé.
 
 ## Reconnaître son équipe
 
 - Les Cigales sont en **bleu**, Les Fadas en **orange**. Le score, le bandeau du tour, le bouton de lancer et l'anneau des boules au sol prennent la couleur de l'équipe. Le jaune, le crème et le blanc n'appartiennent à personne.
 - L'étiquette « Ton équipe » marque dans le score l'équipe du joueur. En ligne, c'est celle de sa place. Hors ligne, c'est toujours Les Cigales.
-- **En tête-à-tête, pas de nom d'équipe** : les prénoms le remplacent partout (score, bandeaux, annonces, astuces, résultat) et l'étiquette disparaît. Si les deux joueurs ont le même prénom, une étiquette « Toi » reste. Dans le salon, les places s'appellent « En bleu » et « En orange ». Le tir de précision et le défi du jour gardent leur propre affichage.
+- **En tête-à-tête, pas de nom d'équipe** : les prénoms le remplacent partout (score, bandeaux, annonces, astuces, résultat) et l'étiquette disparaît. Si les deux joueurs ont le même prénom, une étiquette « Toi » reste. Dans le salon, les places s'appellent « En bleu » et « En orange ». Le tir de précision, le défi du jour et les 100 défis gardent leur propre affichage.
 - **Sur téléphone, tout est dans le tableau de score**, en haut à gauche, sur tous les terrains. Il n'y a ni bandeau du tour ni bandeau de qui a le point.
   - **Le tour** : une flèche jaune marque le côté qui joue, l'autre est assombri. En ligne, les secondes restantes sont à côté du nom, en rouge à la fin ([temps pour jouer](#temps-pour-jouer)).
   - **Le point** : du côté qui l'a, un « **+n** » en pointillés, juste à droite du score, à l'opposé des boules restantes, dit ce que la mène rapporterait si elle s'arrêtait là. Il n'est pas encore gagné. Le toucher ouvre [les mesures](#voir-qui-a-le-point). Il se cache pendant un lancer et ne dit pas la distance.
   - **En équipe**, une deuxième ligne montre le prénom de celui qui joue, et pour l'autre équipe ceux de ses joueurs. Toucher ce prénom affiche l'ordre de jeu, les rôles et le poids des boules. En ligne, toucher le nom de l'équipe montre qui est connecté. L'étiquette est « Toi ».
   - Sous les deux lignes : « Premier à 13 » ou « Premier à 7 », et la mène, seulement jusqu'à ce que le cochonnet soit posé. Cette ligne laisse ensuite la place au décor.
-  - Le tir de précision et le défi du jour gardent leur affichage. L'ordinateur garde ses bandeaux, car il a la place.
+  - Le tir de précision, le défi du jour et les 100 défis gardent leur affichage. L'ordinateur garde ses bandeaux, car il a la place.
 
 ## Voir qui a le point
 
@@ -1436,7 +1489,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 - **Stats en direct** compare les deux côtés depuis le début de la partie : boules jouées, écart moyen au point, tirs réussis (une boule adverse chassée), carreaux, biberons et meilleure mène. Le meilleur chiffre est entouré, sauf pour les boules jouées. En équipe, les joueurs d'un même côté sont additionnés. Les boules des ordis comptent, pas celles que l'ordi joue à la place d'un absent. Ces chiffres suivent les règles des [stats du profil](#mon-profil), sans rien y ajouter.
 - **Images par seconde** : un petit compteur sous ces boutons, sur tous les terrains et dans toutes les épreuves, mis à jour chaque seconde (Julian, 25 décembre 2026 : « j'adore »). Il est affiché au départ et se coupe dans le menu de la partie. L'appareil retient ce choix (`app/Pace.jsx`).
 - **Écrans 90 et 120 Hz** : le terrain suit la fréquence de l'écran. Chrome sur Android limite les pages à 60 images par seconde : sur les appareils qui annoncent au moins 8 Go de mémoire et 4 cœurs, le jeu contourne cette limite (`lib/screen.js`). Les autres téléphones Android restent à 60 dans Chrome. Seule l'image est plus fluide : lancers, jauges et difficulté sont les mêmes pour tous.
-- Il n'y a pas de stats en direct au tir de précision ni dans le défi du jour.
+- Il n'y a pas de stats en direct au tir de précision, dans le défi du jour ni aux 100 défis.
 
 ## Astuces pour débutants
 
@@ -1452,7 +1505,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 
 ## Comment jouer
 
-- L'aide du jeu s'appelle « Comment jouer ». On l'ouvre depuis l'accueil, le salon et le menu de la partie. Pendant le défi du jour et le tir de précision, le même bouton du menu montre les règles de l'épreuve.
+- L'aide du jeu s'appelle « Comment jouer ». On l'ouvre depuis l'accueil, le salon et le menu de la partie. Pendant le défi du jour, les 100 défis et le tir de précision, le même bouton du menu montre les règles de l'épreuve.
 - Elle a sept chapitres courts : le but, le rond, le lancer, les tours, les points, les modes et les mots. On les lit dans l'ordre avec le bouton du bas, ou on touche leur nom.
 - **Elle résume cette spec** pour quelqu'un qui n'a jamais joué. Elle explique les règles, les gestes et les commandes, sans pourcentage ni réglage de difficulté.
 - Un changement de règle, de geste ou de mode met aussi à jour `lib/howto.mjs`. Les nombres de boules, les scores, les niveaux, les terrains et les beaux coups y viennent du code du jeu.
@@ -1472,6 +1525,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Mode enfant sur deux appareils : réseau, dessins, erreurs permises | `lib/home.mjs`, liste du réseau dans `lib/hall.mjs` |
 | Mode enfant : visée, coup proposé, jauge, terrains | `lib/kid.mjs`, valeurs dans `tuning.kid` (`lib/physics.mjs`), partie dans `startKid` (`lib/game.mjs`), écrans dans `app/Kid.jsx` |
 | Tir de précision : ateliers, distances, barème | `lib/tir.mjs`, écrans dans `app/Tir.jsx` |
+| Les 100 défis : situations, objectifs, bons choix, indices, étoiles | `lib/cent.mjs`, chances et bons coups mesurés dans `lib/cent-mesures.mjs`, écrit par `scripts/defis.mjs`, écrans dans `app/Cent.jsx` |
 | Défi du jour : situations, tirage, texte à partager | `lib/defi.mjs`, écrans dans `app/Defi.jsx` |
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
@@ -1686,4 +1740,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Accueil allégé : deux choix, Solo et Multi, et le mode enfant avec son visage. « Rejoindre » n'apparaît que si une partie attend (#387). |
 | 2026-12-25 | Les ordis jouent avec la distance : ils choisissent entre pointer, porter, rouler et tirer selon leurs chances, et lancent le cochonnet où cela arrange leur équipe. Un Apéro se trompe souvent, un National presque jamais, mais il vise un peu moins juste qu'avant. À la troisième boule ratée de suite, Dédé trouve toujours quelque chose à dire (#395). |
 | 2026-12-26 | Mode enfant sur deux appareils, seulement sur le même réseau : l'un attend avec un dessin, l'autre touche le même. Sans chat, sans temps limité, jamais dans la liste publique (#398). |
+| 2026-12-26 | Les 100 défis, première partie : 30 situations du n° 100 au n° 71, avec un bon lancer à trouver, deux étoiles, des indices et le coup miroir. Ils prennent la place du tir de précision dans « Solo », qui s'ouvre depuis leur écran (#400). |
 | 2026-12-26 | Accueil : plus rien sous Solo et Multi. L'aide est une icône dans un coin, et le mode enfant un interrupteur, qu'un parent maintient 2 s pour l'éteindre. Allumé, Solo oppose l'enfant à l'ordi et Multi à un parent, sur un ou deux écrans (#402). |

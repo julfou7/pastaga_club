@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ChartNoAxesColumn, Check, ChevronRight, KeyRound, Trophy } from "lucide-react";
 import { isOpen, levelAt, series } from "../lib/collection.mjs";
 import { campaign, isChampion } from "../lib/campagne.mjs";
+import { rankText } from "../lib/cent.mjs";
 import { Boule, Rank, SeriesPick } from "./Collection";
 import { Account } from "./Friends";
 import { Ring, RingChoice } from "./Rings";
@@ -98,12 +99,21 @@ function Name({ name, busy, rename }) {
   );
 }
 // What belongs to the player and does not change from one game to the next.
-export function Profile({ name, rename, collection, boules, rond, chooseRing, friends, wear, passed }) {
+export function Profile({ name, rename, collection, boules, rond, chooseRing, friends, wear, passed, rank }) {
   return (
     <div className="profile">
       {/* A nickname that comes from the account, or a new one, starts the field again. */}
       <Name key={name} name={name} busy={friends.busy} rename={rename} />
       <Rank total={collection.total} />
+      {rank && (
+        <p className="champion">
+          <Trophy />
+          <span>
+            <b>{rankText(rank)} sur 100</b>
+            <small>Ton rang aux 100 défis, en partant du n° 100.</small>
+          </span>
+        </p>
+      )}
       {isChampion(passed) && (
         <p className="champion">
           <Trophy />

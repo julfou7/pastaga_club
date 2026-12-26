@@ -27,7 +27,8 @@ export default function Privacy() {
           <li>Avec un pseudo : le pseudo, tes amis, tes invitations, ta dernière visite, ton
             dernier défi du jour et le résultat de tes parties en ligne finies : avec qui, contre qui,
             qui a gagné et quand.</li>
-          <li>Avec un compte Google : son numéro, ton record et ta progression au tir de précision, ton
+          <li>Avec un compte Google : son numéro, ton record et ta progression au tir de précision, ta
+            progression et tes étoiles aux 100 défis, ton
             expérience, d’où vient ton niveau, et tes statistiques de jeu.</li>
           <li>
             Si tu actives les notifications : l’adresse que ton navigateur nous donne pour les
@@ -52,7 +53,7 @@ export default function Privacy() {
           l’un contre l’autre et ensemble. Les autres ne voient pas ce bilan.</p>
         <h2>Ce qui reste sur ton appareil</h2>
         <p>
-          Ton prénom, tes réglages, tes records, ta progression au tir de précision, ton expérience, tes statistiques, tes boules, ton rond, le défi du jour, ce que le commentateur retient de tes dernières parties et le code secret de ton pseudo
+          Ton prénom, tes réglages, tes records, ta progression au tir de précision, ta progression, tes étoiles et tes essais aux 100 défis, ton expérience, tes statistiques, tes boules, ton rond, le défi du jour, ce que le commentateur retient de tes dernières parties et le code secret de ton pseudo
           sont dans le stockage du navigateur. Le jeu ne pose pas de cookie publicitaire.
         </p>
         <h2>Qui traite ces données</h2>

@@ -57,6 +57,13 @@
       "when": 1798231101714,
       "tag": "0007_campagne",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798272901063,
+      "tag": "0008_cent",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Bell, BellOff, BellRing, Check, ChevronRight, Share2, UserRoundPlus, X } from "lucide-react";
+import { joinStars, starsOf } from "../lib/cent.mjs";
 import { answerOf, clientId, isInsideApp, signInURL } from "../lib/google.mjs";
 import { isInstalled, platform } from "../lib/install.mjs";
 import { isAhead } from "../lib/stats.mjs";
@@ -69,12 +70,14 @@ async function subscribe(key) {
     return pushManager.subscribe(options);
   }
 }
+// Challenges passed or stars that the other side does not have. A server from before them sends nothing.
+const isFurther = ({ cent, etoiles }, { passed, stars }) => (cent ?? 0) > (passed ?? 0) || joinStars(etoiles, stars) !== starsOf(stars);
 // `record`: best series of precision shooting on this device. `back(data)` runs when the player
 // comes back from Google, with the screen they left, `found(record)` when the account knows a better
-// one. `campaign` and `foundCampaign`: same thing for the levels passed. `daily()` gives the finished challenge of the day, { n, points }, or null. `book` and
+// one. `campaign` and `foundCampaign`: same thing for the levels passed, `hundred` and `foundHundred` for « Les 100 défis ». `daily()` gives the finished challenge of the day, { n, points }, or null. `book` and
 // `foundBook`: same as `record` and `found`, for the experience and the figures. `named(name)`
 // gives the nickname.
-export function useFriends({ pop, playing, record, campaign, foundCampaign, book, daily, back, found, foundBook, named }) {
+export function useFriends({ pop, playing, record, campaign, foundCampaign, hundred, foundHundred, book, daily, back, found, foundBook, named }) {
   const [me, setMe] = useState(null),
     [bell, setBell] = useState(""),
     [busy, setBusy] = useState(false),
@@ -83,6 +86,8 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, book
   const best = () => ({
     tir: record.current,
     campagne: campaign.current,
+    cent: hundred.current.passed,
+    etoiles: hundred.current.stars,
     xp: book.current.xp,
     stats: book.current.stats,
   });
@@ -97,6 +102,7 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, book
     setBell(bellState());
     if (data.google && data.tir > record.current) found(data.tir);
     if (data.google && data.campagne > campaign.current) foundCampaign(data.campagne);
+    if (data.google && isFurther(data, hundred.current)) foundHundred(data.cent, data.etoiles);
     if (data.google && (data.xp > book.current.xp || isAhead(data.stats, book.current.stats)))
       foundBook(data);
     return data;
@@ -125,7 +131,7 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, book
   // What was played without network, or before the nickname.
   async function sync(token, data) {
     const { xp, stats } = book.current;
-    if (data.google && (record.current > data.tir || campaign.current > data.campagne || xp > data.xp || isAhead(stats, data.stats)))
+    if (data.google && (record.current > data.tir || campaign.current > data.campagne || isFurther({ cent: hundred.current.passed, etoiles: hundred.current.stars }, { passed: data.cent, stars: data.etoiles }) || xp > data.xp || isAhead(stats, data.stats)))
       data = take(await ask(token, "record", best()));
     const today = daily();
     if (today && data.defi === null) data = take(await ask(token, "defi", today));

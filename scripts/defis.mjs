@@ -1,0 +1,146 @@
+// Measures « Les 100 défis » (lib/cent.mjs) with simulated players, and finds boules that succeed.
+//   node scripts/defis.mjs                       every challenge, then writes lib/cent-mesures.mjs (about 3 minutes)
+//   node scripts/defis.mjs 90 81                 only these ones, nothing is written
+//   node scripts/defis.mjs 90 81 --ms=50         another hand (standard error on each gauge, 35 ms by default)
+// The simulated player places the marker by hand, judges the roll within 12 % and knows how fast the ground is.
+import { writeFileSync } from "node:fs";
+import { cpus } from "node:os";
+import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
+import { challengeOf, first, modelAim, open, outcomeOf, performCent, rightOf, startCent } from "../lib/cent.mjs";
+import { automatic, foe, jack } from "../lib/game.mjs";
+import { soilOf } from "../lib/ground.mjs";
+import { dist, isShot, reread, sweepOf, sweetSpot } from "../lib/physics.mjs";
+
+const styles = { pointe: 0, porte: 1, roule: 4, tire: 2, raspe: 3, but: 2 },
+  kit = 1;
+function player(ms, seed) {
+  let s = seed;
+  const random = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296),
+    normal = () => (ms ? Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random()) : 0);
+  // `off`: where to stop from the jack (m), for the search of a model.
+  function aim(g, choice, off = [0, -0.05]) {
+    const [kind, id] = choice.split(":"),
+      style = styles[kind],
+      slip = () => (normal() * 2 * ms) / sweepOf(style),
+      j = jack(g);
+    let spot;
+    if (isShot(style)) {
+      const t = kind === "but" ? j : g.balls.find((p) => p.id === Number(id));
+      spot = { x: t.x + off[0] * !ms + normal() * 0.012, z: t.z + off[1] * !ms + normal() * 0.05 };
+    } else {
+      const goal = { x: j.x + off[0], z: j.z + off[1] },
+        drop = reread(soilOf(g), g.origin, kit, style, goal, 1),
+        roll = dist(goal) - dist(drop),
+        share = 1 - (normal() * 0.12 * roll * (style === 4 ? 0.5 : 1)) / dist(drop);
+      spot = { x: drop.x * share + normal() * 0.02, z: drop.z * share + normal() * 0.04 };
+    }
+    return { ...spot, style, line: slip(), error: sweetSpot(kit, style, dist(spot)) + slip() };
+  }
+  return { aim, random };
+}
+// A choice that is still possible: the boule may be gone.
+const still = (g, choice) => {
+  const [kind, id] = choice.split(":");
+  if (isShot(styles[kind]) && !foe(g, 0)) return rightOf(g)[0];
+  return id && !g.balls.some((p) => p.id === Number(id)) ? rightOf(g)[0] : choice;
+};
+// Out of 100 tries, how many succeed when the first boule is `choice`. `always`: the others too, otherwise the right one.
+function rate(n, choice, ms, tries, always = false) {
+  const hand = player(ms, 777 + n);
+  let won = 0;
+  for (let i = 0; i < tries; i++) {
+    const g = startCent("", n);
+    for (let turn = 0; outcomeOf(g) === null; turn++)
+      performCent(
+        g,
+        { action: "throw", aim: g.turn ? automatic(g, hand.random) : hand.aim(g, turn && !always ? rightOf(g)[0] : still(g, choice)) },
+        hand.random,
+      );
+    won += outcomeOf(g);
+  }
+  return Math.round((100 * won) / tries);
+}
+// Boules thrown with both gauges in the middle that reach the goal, following the right choices.
+const steps = [0, -0.1, 0.1, -0.2, 0.2, -0.3, 0.3, -0.4, 0.4],
+  spots = steps.flatMap((x) => steps.map((z) => [x, z - 0.05])).sort((a, b) => Math.hypot(...a) - Math.hypot(...b)),
+  sides = [0, -0.02, 0.02, -0.035, 0.035].flatMap((x) => [0, -0.05, 0.05].map((z) => [x, z]));
+function modelOf(n) {
+  const hand = player(0, 1),
+    mm = (v) => Math.round(v * 1000) / 1000;
+  let budget = 4000;
+  function search(g, done) {
+    const kinds = rightOf(g).filter((c) => !c.startsWith("raspe"));
+    for (const choice of kinds.slice(0, g.cent.choices.length ? 1 : 2))
+      for (const off of isShot(styles[choice.split(":")[0]]) ? sides : spots) {
+        if (!budget--) return null;
+        const h = structuredClone(g),
+          { style, x, z } = hand.aim(g, choice, off),
+          list = [...done, [style, mm(x), mm(z)]];
+        performCent(h, { action: "throw", aim: modelAim(list.at(-1)) }, () => 0.5);
+        if (h.cent.choices.at(-1).good && outcomeOf(h)) return list;
+        if (outcomeOf(h) === null && h.cent.choices.at(-1).good && progress(h) > progress(g)) {
+          const rest = search(h, list);
+          if (rest) return rest;
+        }
+      }
+    return null;
+  }
+  return search(startCent("", n), []);
+}
+// The last step of a search is judged by the goal. Before that, a boule must bring something.
+const progress = (g) => {
+  const j = jack(g);
+  if (!j) return -99;
+  const { goal } = challengeOf(g.cent.n),
+    gaps = (t) => g.balls.filter((p) => p.k !== 3 && p.player === t).map((p) => dist(p, j)).sort((a, b) => a - b),
+    [mine, theirs] = [gaps(0), gaps(1)],
+    limit = goal.kind === "near" ? goal.cm / 100 : (theirs[0] ?? 9);
+  return 10 * mine.filter((d) => d < limit).length - 5 * theirs.filter((d) => d < 0.6).length;
+};
+function measure({ n, ms, tries, model }) {
+  const g = startCent("", n),
+    foes = g.balls.filter((p) => p.player === 1).map((p) => p.id),
+    choices = ["pointe", "porte", "roule", ...foes.flatMap((id) => ["tire:" + id, "raspe:" + id]), ...(foes.length ? ["but"] : [])],
+    odds = Object.fromEntries(choices.map((c) => [c, rate(n, c, ms, tries)]).filter(([, v]) => v).sort((a, b) => b[1] - a[1])),
+    same = challengeOf(n).boules > 1 ? Object.fromEntries(["pointe", "porte", "roule"].map((c) => [c, rate(n, c, ms, tries, true)])) : null;
+  return { n, right: rightOf(g), odds, same, ...(model && { model: modelOf(n) }) };
+}
+if (!isMainThread) parentPort.on("message", (job) => parentPort.postMessage(measure({ ...workerData, n: job })));
+else {
+  const plain = process.argv.slice(2).filter((a) => !a.startsWith("--")).map(Number),
+    option = (name, usual) => Number(process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1] ?? usual),
+    [high = first, low = plain.length ? plain[0] : first - open + 1] = plain,
+    ms = option("ms", 35),
+    all = !plain.length && ms === 35,
+    jobs = Array.from({ length: high - low + 1 }, (_, i) => high - i),
+    found = {};
+  await Promise.all(
+    cpus().map(
+      () =>
+        new Promise((resolve, reject) => {
+          const worker = new Worker(new URL(import.meta.url), { workerData: { ms, tries: option("essais", 300), model: ms === 35 } }),
+            next = () => (jobs.length ? worker.postMessage(jobs.shift()) : worker.terminate().then(resolve));
+          worker.on("message", (m) => {
+            found[m.n] = m;
+            next();
+          });
+          worker.on("error", reject);
+          next();
+        }),
+    ),
+  );
+  for (const { n, right, odds, same, model } of Object.values(found).reverse())
+    console.log(
+      String(n).padStart(3),
+      Object.entries(odds).slice(0, 6).map(([c, v]) => (right.includes(c) ? "*" : "") + c + " " + v).join("  "),
+      same ? "// toujours pareil : " + Object.entries(same).map(([c, v]) => c + " " + v).join(" ") : "",
+      ms === 35 && !model ? "// SANS MODÈLE" : "",
+    );
+  if (all)
+    writeFileSync(
+      new URL("../lib/cent-mesures.mjs", import.meta.url),
+      "// Written by scripts/defis.mjs: do not edit by hand. Measure again after a change of physics or of lib/cent.mjs.\nexport const measures = {\n" +
+        Object.values(found).reverse().map(({ n, odds, model }) => `  ${n}: ${JSON.stringify({ odds, model })},\n`).join("") +
+        "};\n",
+    );
+}
