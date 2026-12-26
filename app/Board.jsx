@@ -122,6 +122,8 @@ import { LiveStats } from "./LiveStats";
 import { Fanny } from "./Fanny";
 import { Winner } from "./Winner";
 import { Intro } from "./Intro";
+import { News } from "./News";
+import { newsFor, newsIn } from "../lib/news.mjs";
 import { Recap } from "./Recap";
 import { fannyOf } from "../lib/fanny.mjs";
 import { useMedia } from "../hooks/use-media";
@@ -1082,6 +1084,16 @@ export default function Board({
     if (was.kit !== now.kit) isLive(g) && pop(`Tu es maintenant ${kits[now.kit].role.toLowerCase()}.`);
     else if (was.asked != null && now.asked == null) pop("Ton équipier préfère garder son rôle.");
   }, [g, changes]);
+  // The first time someone plays with what a level unlocked, everyone sees it for a moment.
+  const news = seen && !kid && !stopped ? newsIn(g) : null,
+    newsKey = news && [g.id, news.i, news.kind].join(),
+    [newsSeen, setNewsSeen] = useState([]),
+    fresh = newsKey && !newsSeen.includes(newsKey) && news;
+  useEffect(() => {
+    if (!fresh) return;
+    const t = setTimeout(() => setNewsSeen((keys) => [...keys, newsKey]), newsFor);
+    return () => clearTimeout(t);
+  }, [newsKey, !fresh]);
   // One beginner tip per turn, each once per game. Computers play too fast to leave time to read.
   useEffect(() => {
     if (!helped || !seen || !active || player.bot || tip?.seq === g.seq) return;
@@ -1862,7 +1874,8 @@ export default function Board({
           <RoleAnswer g={g} seat={roleSeat} asker={asker} busy={busy} pick={pickRole} />
         </aside>
       )}
-      {asker < 0 && helped && active && !(small && (chosen || forcer >= 0)) && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
+      {asker < 0 && fresh && !charging && !zoom && <News key={newsKey} g={g} {...fresh} mine={fresh.i === (local ? 0 : me)} low={stage === "jack"} />}
+      {asker < 0 && !fresh && helped && active && !(small && (chosen || forcer >= 0)) && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
         <aside className={"tip" + (stage === "jack" ? " low" : "")} aria-live="polite">
           <Lightbulb size={20} />
           <div>

@@ -15,6 +15,7 @@ import {
   xpOf,
 } from "../lib/collection.mjs";
 import { isAhead, isQuit, statsOf, withGame, withQuit } from "../lib/stats.mjs";
+import { newsOf, unlocked } from "../lib/news.mjs";
 import { ringWith, rings, ringsAt } from "../lib/rings.mjs";
 import { Ring } from "./Rings";
 import { logo, oldLogo } from "../lib/obtus.mjs";
@@ -32,19 +33,20 @@ function write(key, value) {
     localStorage.setItem("pc-" + key, JSON.stringify(value));
   } catch {}
 }
-// Kept on the device: the experience, the figures, the games already counted and what the last one
-// brought.
+// Kept on the device: the experience, the figures, the games already counted, what the last one
+// brought, and what the levels unlocked that was never played with (`fresh`).
 const ledger = () => {
-  const { xp, done, last, stats } = read("xp") ?? {};
+  const { xp, done, last, stats, fresh } = read("xp") ?? {};
   return {
     xp: xpOf(xp),
     stats: statsOf(stats),
     done: Array.isArray(done) ? done : [],
     last: last ?? null,
+    fresh: Array.isArray(fresh) ? fresh : [],
   };
 };
 export function useCollection() {
-  const [book, setBook] = useState({ xp: 0, stats: statsOf(), done: [], last: null }),
+  const [book, setBook] = useState({ xp: 0, stats: statsOf(), done: [], last: null, fresh: [] }),
     [choice, setChoice] = useState(null);
   const known = useRef({ xp: 0, stats: statsOf() });
   function keep(next) {
@@ -70,13 +72,15 @@ export function useCollection() {
     // What the other players see. Read from the device: an invitation is answered before `load`
     // shows on screen.
     dress() {
-      const { xp, stats } = ledger();
-      return {
-        stats,
-        level: levelAt(xp).n,
-        boules: seriesOf(read("boules"), xp),
-        rond: ringWith(read("rond"), xp),
-      };
+      const { xp, stats, fresh } = ledger(),
+        look = { boules: seriesOf(read("boules"), xp), rond: ringWith(read("rond"), xp) };
+      return { stats, level: levelAt(xp).n, ...look, ...newsOf(fresh, look) };
+    },
+    news: (look) => newsOf(book.fresh, look),
+    // Everyone has seen them.
+    shown(ids) {
+      const now = ledger();
+      if (now.fresh.some((id) => ids.includes(id))) keep({ ...now, fresh: now.fresh.filter((id) => !ids.includes(id)) });
     },
     choose(id) {
       setChoice(id);
@@ -104,6 +108,7 @@ export function useCollection() {
         stats: local ? now.stats : withGame(now.stats, g, i),
         done: [...now.done, g.id].slice(-30),
         last: { id: g.id, list, from: now.xp, to: next },
+        fresh: [...now.fresh, ...unlocked(now.xp, next)],
       });
       return next > now.xp;
     },
