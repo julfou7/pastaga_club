@@ -2,10 +2,12 @@
 // Screens of the child mode, for someone who cannot read: pictures and colors, and one button that moves, the
 // right one. Rules: lib/kid.mjs. Styles: kid.css.
 import { useEffect, useRef, useState } from "react";
-import { Check, House, Lock, Repeat2, Trophy, Volume2, VolumeX } from "lucide-react";
+import { Check, House, Lock, Repeat2, Trophy, Volume2, VolumeX, Wifi, WifiOff } from "lucide-react";
 import { boulesOf, goalOf, jack, points, remaining, sideName } from "../lib/game.mjs";
 import { kidMaps } from "../lib/kid.mjs";
 import { maps } from "../lib/maps.mjs";
+import { signs } from "../lib/home.mjs";
+import { answerOf, isRefused } from "../lib/rematch.mjs";
 import { fetchScenery } from "../lib/fetch-scenery.js";
 
 const Drawing = ({ children, box = "0 0 100 100", className }) => (
@@ -72,7 +74,8 @@ const faces = {
   ),
 };
 export const KidFace = () => faces.kid;
-const faceOf = (p) => (p.kid ? faces.kid : p.bot ? faces.bot : faces.adult);
+// Who left after the game keeps their face on its result (`gone`).
+const faceOf = (p) => faces[p.gone] ?? (p.kid ? faces.kid : p.bot ? faces.bot : faces.adult);
 const Jack = ({ x, y, r = 8 }) => (
   <>
     <circle cx={x} cy={y} r={r} fill="#e23a2c" strokeWidth="4" />
@@ -126,6 +129,89 @@ const Arrow = () => (
     <path d="M10 37H48V14L92 50L48 86V63H10Z" fill="#fff6dd" />
   </Drawing>
 );
+// Drawings that two devices compare (lib/home.mjs): each has its own shape and its own color.
+const signNames = {
+  sun: "Le soleil", boat: "Le bateau", star: "L’étoile", fish: "Le poisson", tree: "Le sapin",
+  house: "La maison", ice: "La glace", heart: "Le cœur", flower: "La fleur",
+};
+const petals = [0, 60, 120, 180, 240, 300];
+const pictures = {
+  sun: (
+    <Drawing>
+      <path d="M50 6V18M50 82V94M6 50H18M82 50H94M19 19L27 27M73 73L81 81M81 19L73 27M27 73L19 81" strokeWidth="8" />
+      <circle cx="50" cy="50" r="23" fill="#ff9a1c" />
+    </Drawing>
+  ),
+  boat: (
+    <Drawing>
+      <path d="M52 8V68" />
+      <path d="M46 14V58H14ZM58 22V58H84Z" fill="#fff" />
+      <path d="M8 68H92L78 90H22Z" fill="#0b6fc0" />
+    </Drawing>
+  ),
+  star: (
+    <Drawing>
+      <path d="M50 8L62 37L94 39L69 59L78 91L50 73L22 91L31 59L6 39L38 37Z" fill="#ffe14a" />
+    </Drawing>
+  ),
+  fish: (
+    <Drawing>
+      <path d="M68 50L94 28V72Z" fill="#e0562a" />
+      <path d="M6 50Q36 14 74 50Q36 86 6 50Z" fill="#ff8a4a" />
+      <circle cx="26" cy="46" r="4" fill="#071c43" stroke="none" />
+      <path d="M44 34Q54 50 44 66" fill="none" />
+    </Drawing>
+  ),
+  tree: (
+    <Drawing>
+      <path d="M43 78H57V94H43Z" fill="#9a5b2c" />
+      <path d="M50 6L72 36H62L82 62H70L88 80H12L30 62H18L38 36H28Z" fill="#3fae5a" />
+    </Drawing>
+  ),
+  house: (
+    <Drawing>
+      <path d="M20 46H80V92H20Z" fill="#fff6dd" />
+      <path d="M6 50L50 10L94 50Z" fill="#d23b2c" />
+      <path d="M42 92V66H58V92Z" fill="#0b6fc0" />
+    </Drawing>
+  ),
+  ice: (
+    <Drawing>
+      <path d="M28 50H72L50 94Z" fill="#e0a45a" />
+      <path d="M24 50A26 26 0 1 1 76 50Q63 60 50 50Q37 60 24 50Z" fill="#c9a2ff" />
+      <circle cx="50" cy="15" r="7" fill="#e23a2c" />
+    </Drawing>
+  ),
+  heart: (
+    <Drawing>
+      <path d="M50 90C8 58 4 40 10 26C18 8 42 10 50 30C58 10 82 8 90 26C96 40 92 58 50 90Z" fill="#ff5d8f" />
+    </Drawing>
+  ),
+  flower: (
+    <Drawing>
+      {petals.map((a) => <circle key={a} cx="50" cy="24" r="17" fill="#5cbcff" transform={`rotate(${a} 50 50)`} />)}
+      <circle cx="50" cy="50" r="15" fill="#fff" />
+    </Drawing>
+  ),
+};
+// What to choose in a first look: against whom, and on how many screens.
+const Device = ({ x, wide, children }) => (
+  <svg x={x} viewBox="0 0 100 100" width="100" height="100">
+    <rect x={wide ? 4 : 20} y={wide ? 14 : 4} width={wide ? 92 : 60} height={wide ? 66 : 92} rx="10" fill="#fff6dd" />
+    {wide && <path d="M30 93H70M50 80V93" />}
+    <svg x={wide ? 24 : 26} y={wide ? 20 : 26} width={wide ? 52 : 48} height={wide ? 52 : 48}>{children}</svg>
+  </svg>
+);
+const rivals = [
+  ["bot", "Tout seul", <>{faces.kid}{faces.bot}</>],
+  ["adult", "Avec un parent", <>{faces.kid}{faces.adult}</>],
+  ["far", "Deux écrans", (
+    <Drawing key="far" box="0 0 210 100" className="kidfar">
+      <Device x="0">{faces.kid}</Device>
+      <Device x="110" wide>{faces.adult}</Device>
+    </Drawing>
+  )],
+];
 // A parent holds it, a child who taps everywhere does not. `held`: ms.
 const held = 2000;
 function HoldButton({ done }) {
@@ -165,10 +251,13 @@ const Sound = ({ on, toggle }) => (
   </button>
 );
 // Everything to choose before a game, on one screen, by pictures. A choice is already made.
-export function KidHome({ adult, setAdult, map, setMap, play, leave, sound, toggle }) {
+// `rival`: "bot", "adult" or "far", on another device, where `seat` holds this one. `near`: a game that waits for
+// this device on the same network. `missed`: the last try to play with the other device failed.
+export function KidHome({ rival, setRival, seat, setSeat, near, join, missed, busy, map, setMap, play, leave, sound, toggle }) {
   useEffect(() => {
     fetchScenery(map);
   }, [map]);
+  const joining = rival === "far" && near;
   return (
     <main className="kidhome">
       <div className="kidtop">
@@ -179,17 +268,29 @@ export function KidHome({ adult, setAdult, map, setMap, play, leave, sound, togg
       <div className="kidcard">
         <h1>Mode enfant</h1>
         <div className="kidrivals" role="group" aria-label="Contre qui ?">
-          {[false, true].map((grown) => (
-            <button key={String(grown)} type="button" className="kidpick" aria-pressed={adult === grown} onClick={() => setAdult(grown)}>
-              <span>
-                {faces.kid}
-                {grown ? faces.adult : faces.bot}
-              </span>
-              <b>{grown ? "Avec un parent" : "Tout seul"}</b>
-              {adult === grown && <Check className="kidcheck" />}
+          {rivals.map(([id, name, picture]) => (
+            <button key={id} type="button" className={"kidpick" + (id === "far" && near && rival !== id ? " call" : "")} aria-pressed={rival === id} onClick={() => setRival(id)}>
+              <span>{picture}</span>
+              <b>{name}</b>
+              {rival === id && <Check className="kidcheck" />}
             </button>
           ))}
         </div>
+        {joining ? (
+          <KidSigns who={near.kid} missed={missed} busy={busy} pick={join} />
+        ) : (
+        <>
+        {rival === "far" && (
+          <div className="kidrivals kidhere" role="group" aria-label="Qui joue sur cet appareil ?">
+            {["kid", "adult"].map((id) => (
+              <button key={id} type="button" className="kidpick" aria-pressed={seat === id} onClick={() => setSeat(id)}>
+                <span>{faces[id]}</span>
+                <b>{id === "kid" ? "L’enfant" : "Le parent"}</b>
+                {seat === id && <Check className="kidcheck" />}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="kidplaces" role="group" aria-label="Le terrain">
           {kidMaps.map((id) => (
             <button key={id} type="button" className="kidpick place" aria-pressed={map === id} onClick={() => setMap(id)}>
@@ -199,16 +300,78 @@ export function KidHome({ adult, setAdult, map, setMap, play, leave, sound, togg
             </button>
           ))}
         </div>
-        <button type="button" className="kidgo" onClick={play}>
+        {rival === "far" && missed && (
+          <p className="kidhelp" role="alert">
+            <WifiOff /> Connexion impossible. Vérifiez le wifi, puis réessayez.
+          </p>
+        )}
+        <button type="button" className="kidgo" disabled={busy} onClick={play}>
           <Arrow />
           <b>Jouer</b>
         </button>
+        </>
+        )}
       </div>
     </main>
   );
 }
-// `up`: the side that plays, or -1. `score`: waits for the boules.
-export function KidScore({ g, score, up, rolling, sound, toggle, exit }) {
+// The other device already waits: the same drawing opens the door.
+function KidSigns({ who, missed, busy, pick }) {
+  return (
+    <div className={"kidjoin" + (missed ? " missed" : "")} key={String(missed)}>
+      <div className="kidsame">
+        <span className="kidbig">{faces[who]}</span>
+        <b>{missed ? "Regarde bien l’autre écran" : "Touche le même dessin que sur l’autre écran"}</b>
+      </div>
+      <div className="kidsigns" role="group" aria-label="Le dessin de l’autre écran">
+        {signs.map((id) => (
+          <button key={id} type="button" className="kidpick" disabled={busy} aria-label={signNames[id]} onClick={() => pick(id)}>
+            {pictures[id]}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+// Waiting for the other device. `other`: it waits as well, so one of the two goes back and joins.
+export function KidWait({ g, sign, other, leave, sound, toggle }) {
+  const here = g.players[0] ? "kid" : "adult",
+    there = g.players[0] ? "adult" : "kid";
+  return (
+    <main className="kidhome">
+      <div className="kidtop">
+        <button type="button" className="round kidround" aria-label="Retour à l’accueil" onClick={leave}>
+          <House />
+        </button>
+        <Sound on={sound} toggle={toggle} />
+      </div>
+      <div className="kidcard kidwait">
+        <div className="kidpair">
+          {faces[here]}
+          <Wifi />
+          <span>{faces[there]}</span>
+        </div>
+        <b className="kidsay">Sur l’autre appareil, touche ce dessin</b>
+        <span className="kidsign" role="img" aria-label={signNames[sign]}>
+          {pictures[sign]}
+        </span>
+        {other ? (
+          <button type="button" className="kidgo" aria-label="Rejoindre l’autre appareil, qui attend aussi" onClick={leave}>
+            <Arrow />
+            {faces[there]}
+          </button>
+        ) : (
+          <p className="kidhelp">
+            <b>Parents :</b> sur l’autre appareil, ouvrez « Mode enfant », puis « Deux écrans ». Le dessin n’y est pas ? Mettez
+            les deux appareils sur le même wifi, sans données mobiles ni VPN.
+          </p>
+        )}
+      </div>
+    </main>
+  );
+}
+// `away`: by seat, who is cut off. `up`: the side that plays, or -1. `score`: waits for the boules.
+export function KidScore({ g, score, up, rolling, away, sound, toggle, exit }) {
   const holder = !rolling && jack(g) ? points(g).team : -1;
   return (
     <div className="kidscore">
@@ -219,10 +382,11 @@ export function KidScore({ g, score, up, rolling, sound, toggle, exit }) {
             className={"kidside t" + t + (up === t ? " up" : "")}
             role="group"
             aria-current={up === t || undefined}
-            aria-label={`${sideName(g, t)} : ${score[t]} sur ${goalOf(g.goal)}, ${remaining(g, t)} boules à jouer${holder === t ? ", a le point" : ""}`}
+            aria-label={`${sideName(g, t)} : ${score[t]} sur ${goalOf(g.goal)}, ${remaining(g, t)} boules à jouer${holder === t ? ", a le point" : ""}${away?.[t] ? ", déconnecté" : ""}`}
           >
-            <span className="kidface">
+            <span className={"kidface" + (away?.[t] ? " away" : "")}>
               {faceOf(g.players[t])}
+              {away?.[t] && <WifiOff className="kidoff" />}
               {holder === t && (
                 <Drawing className="kidheld">
                   <path d="M50 8L62 37L94 39L69 59L78 91L50 73L22 91L31 59L6 39L38 37Z" fill="#ffca1c" strokeWidth="7" />
@@ -319,9 +483,11 @@ export function KidPass({ player, team, done }) {
     </button>
   );
 }
-// End of a mène, or of the game.
-export function KidEnd({ g, busy, next, again, exit }) {
+// End of a mène, or of the game. On two devices, `me` is the seat of this one, and both must want to play again.
+export function KidEnd({ g, me = -1, away, busy, next, again, exit }) {
   const won = g.phase === "won",
+    alone = won && me >= 0 && isRefused(g),
+    waits = won && me >= 0 && !alone && answerOf(g, me) === true,
     { team, n } = g.result,
     seen = won ? g.lead : team;
   return (
@@ -340,10 +506,21 @@ export function KidEnd({ g, busy, next, again, exit }) {
         {won ? sideName(g, g.lead) + " gagne !" : team < 0 ? "Personne ne marque" : `${sideName(g, team)} marque ${n}`}
       </b>
       <div className="kidrow">
-        <button type="button" className="kidgo" disabled={busy} aria-label={won ? "Rejouer" : "Continuer"} onClick={won ? again : next}>
-          <Arrow />
-        </button>
-        {won && (
+        {alone ? (
+          <button type="button" className="kidgo" aria-label="L’autre joueur est parti : retour à l’accueil" onClick={exit}>
+            <House />
+          </button>
+        ) : waits ? (
+          <span className={"kidasked" + (away?.[1 - me] ? " away" : "")} role="status" aria-label="On attend l’autre joueur">
+            {faceOf(g.players[1 - me])}
+            {away?.[1 - me] ? <WifiOff /> : <i>…</i>}
+          </span>
+        ) : (
+          <button type="button" className="kidgo" disabled={busy} aria-label={won ? "Rejouer" : "Continuer"} onClick={won ? again : next}>
+            <Arrow />
+          </button>
+        )}
+        {won && !alone && (
           <button type="button" className="kidother" aria-label="Retour à l’accueil" onClick={exit}>
             <House />
           </button>

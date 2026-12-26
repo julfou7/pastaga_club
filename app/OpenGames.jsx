@@ -5,11 +5,11 @@ import { mapName } from "../lib/maps.mjs";
 import { visit } from "../lib/visit.mjs";
 
 // Online rooms that wait for players, while `active`: nobody needs them during a game.
-export function useOpenGames(active) {
+export function useOpenGames(active, path) {
   const [games, setGames] = useState([]);
   useEffect(() => {
     if (!active) return;
-    const stop = visit(setGames);
+    const stop = visit(setGames, path);
     return () => {
       stop();
       setGames([]);

@@ -173,6 +173,7 @@ C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lanc
 | --- | --- | --- |
 | **En ligne** | 60 s | 60 s chacun |
 | **En ligne, avec le chrono** | **20 s** | 60 s chacun |
+| **[Mode enfant](#mode-enfant)**, même sur deux appareils | Sans limite | Sans limite |
 | **Hors ligne** | Sans limite | Sans limite |
 | **Hors ligne, avec le chrono** | **20 s** | Sans limite |
 
@@ -522,7 +523,7 @@ Un genre de situation par jour, toujours dans le même ordre. La place des boule
 Demandé par Julian le 25 décembre 2026 : un enfant qui ne lit pas bien s'amuse, et a une vraie chance de battre un parent. Le reste du jeu ne change pas. Règles dans `lib/kid.mjs`, réglages dans `tuning.kid` (`lib/physics.mjs`), écrans dans `app/Kid.jsx`.
 
 - **Entrée** : le bouton vert « Mode enfant » de l'accueil. L'appareil reste dans ce mode, même après un rechargement, jusqu'à ce qu'un parent appuie 2 s sur « Parents ».
-- **Préparation**, sur un seul écran, en images : contre l'ordi ou avec un parent, un terrain, et le gros bouton jaune « Jouer ». Un choix est déjà fait. Trois terrains, les plus réguliers d'abord : La Ciotat, le parc du Candou, le Vieux-Port de jour. Pas de terrain vague.
+- **Préparation**, sur un seul écran, en images : contre l'ordi, avec un parent sur le même appareil ou [sur deux appareils](#sur-deux-appareils), un terrain, et le gros bouton jaune « Jouer ». Un choix est déjà fait. Trois terrains, les plus réguliers d'abord : La Ciotat, le parc du Candou, le Vieux-Port de jour. Pas de terrain vague.
 - **La partie** : un tête-à-tête en **5 points**, 3 boules chacun, avec les boules de plage à la couleur de chacun. L'enfant ouvre toujours la partie. Le rond ne se choisit pas : il part de sa place habituelle, puis suit la [règle normale](#place-du-rond). Le point, les tours et le compte des points sont ceux de la pétanque. Pas de chrono.
 
 ### Une boule de l'enfant
@@ -548,7 +549,7 @@ Demandé par Julian le 25 décembre 2026 : un enfant qui ne lit pas bien s'amuse
 ### L'adversaire
 
 - **L'ordi** a son propre niveau, sous Apéro (`tuning.kid.bot`) : 15 % d'écart sur la jauge au point, 22 cm sur le point visé, et **il ne tire jamais**. Il porte seulement si une boule gêne le passage.
-- **Avec un parent**, sur le même appareil : c'est la seule partie locale à deux personnes. Le parent a les cinq lancers, les deux jauges, la visée à poser et le lancer du cochonnet habituels, sans aucune aide. **L'écart entre les deux vient seulement des commandes.** Il est fixe. S'il rate le cochonnet, l'enfant le pose.
+- **Avec un parent**, sur le même appareil : c'est la seule partie à deux personnes sur un écran. On peut aussi jouer [sur deux appareils](#sur-deux-appareils). Le parent a les cinq lancers, les deux jauges, la visée à poser et le lancer du cochonnet habituels, sans aucune aide. **L'écart entre les deux vient seulement des commandes.** Il est fixe. S'il rate le cochonnet, l'enfant le pose.
 - À chaque changement de joueur, un écran à sa couleur montre son visage. Il faut le toucher pour continuer : personne ne lance à la place de l'autre.
 
 Parties gagnées par l'enfant, joueurs simulés, 200 parties par case. L'erreur est l'écart type du geste. Au point, le parent juge la roulade à 12 % près. À confirmer avec de vrais enfants.
@@ -562,11 +563,25 @@ Parties gagnées par l'enfant, joueurs simulés, 200 parties par case. L'erreur 
 
 À La Ciotat, l'enfant à 250 ms gagne 96 % contre l'ordi et 92 % contre un parent moyen. Une partie dure de 23 à 34 lancers, 3 à 5 mènes. Un enfant qui appuie au hasard perd presque toujours. Ces chiffres valent pour la visée proposée : s'il déplace le cercle à chaque boule, à 40 cm près de côté et 60 cm en longueur, l'enfant à 250 ms gagne 37 % contre l'ordi et 31 % contre un parent moyen au Vieux-Port.
 
+### Sur deux appareils
+
+Demandé par Julian le 26 décembre 2026 : l'enfant joue sur un téléphone, le parent sur un ordinateur, seulement sur le même wifi. Règles du réseau dans `lib/home.mjs`, contrôle dans `lib/service.mjs`.
+
+- **Commencer** : les deux appareils ouvrent « Mode enfant », puis « Deux écrans ». Sur le premier, on touche qui joue là, l'enfant ou le parent, un terrain, puis « Jouer ». Un dessin s'affiche. **Sur l'autre, on touche le même dessin parmi neuf**, et la partie part aussitôt. L'autre appareil prend la place qui reste. Rien à lire ni à taper pour l'enfant : quand un appareil attend, « Deux écrans » bouge.
+- **Le même réseau est obligatoire, et c'est le serveur qui vérifie.** Il compare l'adresse internet des deux appareils : toute l'adresse en IPv4, la première moitié (/64) en IPv6. Un appareil d'un autre réseau ne voit pas la partie, et il est refusé même avec le code et le bon dessin. Si l'adresse est inconnue, personne ne joue à deux appareils.
+- **Ce que ce contrôle ne garantit pas** : le serveur voit une adresse, pas le nom du wifi. Des inconnus sur un même wifi public, ou derrière la même adresse d'un opérateur, ont la même. D'où le dessin : à chaque erreur il change, et à la troisième (`mostMisses`) la partie se ferme.
+- **À l'inverse**, un téléphone en données mobiles, un VPN, ou un appareil en IPv4 et l'autre en IPv6 empêchent de se trouver, même à la maison. L'écran d'attente dit aux parents quoi vérifier.
+- Le réseau n'est contrôlé qu'à l'arrivée du deuxième joueur. Ensuite, plus personne ne peut entrer, et un appareil qui perd le wifi garde sa place.
+- **La partie est la même que sur un seul écran** : l'enfant a son aide, le parent aucune. L'écran « à qui de jouer » disparaît.
+- **Pas de limite de temps, et l'ordi ne joue jamais à la place d'un joueur déconnecté** : la partie l'attend. Son visage devient gris au bout de 25 s. L'appareil retrouve sa partie après un rechargement ou une fermeture.
+- **Quitter avec la maison** pendant la partie laisse la place à l'ordi du mode enfant. À la fin, on rejoue si les deux touchent la flèche. Si l'un part, l'autre n'a plus que le bouton de l'accueil.
+- **Personne ne parle à l'enfant** : ni chat, ni réaction, ni repère, bloqués par le serveur. Ni pseudo, ni niveau, ni stats ne sont envoyés : les joueurs s'appellent « L'enfant » et « Le parent ».
+
 ### Ce qui n'y est pas
 
 - **En haut de l'écran**, le tableau du jeu avec une ligne par joueur : son visage, une étoile par point, ses boules à jouer et son score. Une étoile avec un cochonnet marque qui a le point. L'enfant est une boule bleue à casquette, le parent une boule orange à lunettes et moustache, l'ordi une boule en acier avec une antenne. Deux boutons : le son et la maison, qui ramène à l'accueil enfant.
 - Ni stats, ni mètre, ni astuces, ni menu, ni nom des beaux coups, ni résumé à partager. Les parties ne donnent pas d'expérience et ne comptent pas dans les stats.
-- **Aucun jeu en ligne** : ni salon, ni liste des parties, ni code, ni amis, ni invitation, ni chat, ni compte Google, ni achat. Un lien d'invitation ouvre l'accueil enfant. Une notification déjà autorisée sur l'appareil peut encore s'afficher, mais la toucher ne mène à aucune partie.
+- **Aucun jeu en ligne avec d'autres**, sauf [un parent sur le même réseau](#sur-deux-appareils) : ni salon, ni liste des parties, ni code, ni amis, ni invitation, ni chat, ni compte Google, ni achat. Un lien d'invitation ouvre l'accueil enfant. Une notification déjà autorisée sur l'appareil peut encore s'afficher, mais la toucher ne mène à aucune partie.
 - **Ni Dédé, ni scène de la Fanny** : il se moque et parle de pastis, et les gagnants de la scène ont un verre. Le public et les bruits restent.
 
 ## Commentateur
@@ -1071,7 +1086,7 @@ Tous les bruits partent de vrais enregistrements (`public/sons`), pas de sons fa
 - Un ordi suit les mêmes règles et la même physique qu'un joueur, avec une erreur aléatoire de visée et sur chaque jauge.
 - **Trois niveaux** : **Apéro** pour débuter, **Club** par défaut, **National** pour les bons joueurs. Tous les ordis d'une partie ont le même. Le niveau change leur précision et la qualité de leurs choix, jamais les règles, la physique ni leurs boules.
 - Le niveau se choisit avant la partie : hors ligne, dans les réglages repliés sous les équipes, ou en ligne par le capitaine quand il complète les places libres. Il tient jusqu'à la fin, revanche comprise. L'appareil retient le dernier choisi. Le menu de la partie le rappelle.
-- **L'ordi qui remplace une personne** (absente, partie ou hors temps) joue toujours au niveau Club, quel que soit le niveau choisi. Pour une personne absente ou hors temps, c'est une boule [moyenne](#temps-pour-jouer), sans coup d'éclat. Une partie commencée avant ce choix continue au niveau Club.
+- **L'ordi qui remplace une personne** (absente, partie ou hors temps) joue toujours au niveau Club, quel que soit le niveau choisi, sauf en [mode enfant](#ladversaire), qui a son propre ordi. Pour une personne absente ou hors temps, c'est une boule [moyenne](#temps-pour-jouer), sans coup d'éclat. Une partie commencée avant ce choix continue au niveau Club.
 - **L'ordi choisit son lancer selon la distance** (Julian, 25 décembre 2026 : « Ils doivent savoir jouer »). Il estime ses chances avec chaque lancer à partir de ses propres erreurs, de la distance et de ce qui est visible au sol (`lib/plan.mjs`). Il suit donc les mêmes règles de difficulté que les joueurs, sans information cachée.
   - **Pointer** : il prend le geste qui a le plus de chances de finir plus près que la boule adverse, ou à moins de 30 cm du but s'il a le point ou si personne n'a joué. Une boule sur le passage ou des cailloux font baisser « Pointer » et « Rouler ». Un National porte donc par-dessus une boule quand le but est à 6 m, et ne porte plus à 10 m.
   - **Rouler** : seulement sur un sol lisse (ondulations de 3 % au plus, sans pente ni zones : parc du Candou et La Ciotat) et sans boule sur le passage. Un National n'y pense jamais : ce n'est pas un coup de champion.
@@ -1137,7 +1152,7 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 - **En ligne** : un salon a un code de 6 caractères et un capitaine, qui lance la partie. La revanche se décide à tous. S'il reste des places au lancement, il choisit : **« Jouer sans ordis »**, avec un joueur d'écart au plus et au moins une personne par équipe, ou **« Compléter avec des ordis »**. Aucun nouveau joueur ne rejoint une partie commencée.
 - **Rejoindre** se fait par la [liste des parties en attente](#parties-en-attente), le lien, le code ou une invitation d'ami.
 - Chaque tour en ligne dure **60 s** après la fin de l'animation, ou **20 s** par boule avec le [chrono](#temps-pour-jouer). Ensuite, l'ordi joue le coup.
-- **Absence** : un joueur dont le jeu ne répond plus depuis 25 s (onglet fermé, téléphone en veille) est absent. Son tour ne dure plus que 6 s avant que l'ordi joue. Il garde sa place et reprend la main dès son retour.
+- **Absence** (sauf en [mode enfant](#sur-deux-appareils), où la partie attend) : un joueur dont le jeu ne répond plus depuis 25 s (onglet fermé, téléphone en veille) est absent. Son tour ne dure plus que 6 s avant que l'ordi joue. Il garde sa place et reprend la main dès son retour.
 - **Qui est vraiment là** : en ligne, chaque joueur peut voir l'état de tous les autres, adversaires en premier. **En ligne** (point vert) : son jeu est connecté. **Déco** : il est absent et l'ordi joue à sa place jusqu'à son retour. **Ordi** (étiquette avec un robot) : aucune personne ne tient cette place. L'état est à côté du prénom. Le salon l'affiche aussi avant la partie. Sur téléphone, les mots « En ligne » sont remplacés par le seul point vert.
 - **Pendant la partie, sur téléphone**, la liste est cachée. En équipe, toucher une équipe dans le score montre ses joueurs, un second appui les cache, une équipe à la fois. En tête-à-tête, un point à côté du prénom de l'adversaire suffit : vert en ligne, gris déconnecté. **Un joueur déconnecté s'affiche toujours**, avec « Déco, en attente de reco », jusqu'à son retour. **Sur un grand écran**, la liste reste visible.
 - L'état suit la connexion, pas l'attention : un joueur connecté qui ne joue pas reste « En ligne », même si l'ordi joue son coup à la fin de son temps. Le jeu donne un signe de vie toutes les 10 s et l'absence compte 25 s après le dernier : elle s'affiche donc 15 à 25 s après la coupure, même hors du tour de l'absent. Dans le salon et entre deux mènes, le serveur ne cherche un joueur silencieux qu'une fois par minute : un onglet fermé s'affiche dans le même délai, un téléphone endormi en 85 s au plus. Un retour s'affiche aussitôt.
@@ -1161,7 +1176,7 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 
 ### Parties en attente
 
-**Tout salon ouvert se voit à l'accueil du jeu**, chez toutes les personnes présentes sur le site, sans lien ni code. Il n'y a pas de salon caché.
+**Tout salon ouvert se voit à l'accueil du jeu**, chez toutes les personnes présentes sur le site, sans lien ni code. Une seule exception : une partie du [mode enfant](#sur-deux-appareils) n'y est jamais.
 
 - **Ce qu'on voit** : le pseudo du capitaine, le format, le terrain et le nombre de places libres. Le code du salon n'est pas affiché, mais le jeu le reçoit pour pouvoir rejoindre.
 - **À l'accueil**, une carte montre la partie ouverte le plus récemment, et un chiffre sur « Multi » compte les parties. La carte laisse sa place à une invitation d'ami ou à une nouvelle version du jeu. « Multi », puis « Rejoindre » ouvre la liste, de la plus récente à la plus ancienne, 30 au plus, puis le champ du code.
@@ -1453,6 +1468,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Place de l'étiquette « Le point » | `lib/tag.mjs` |
 | Astuces pour débutants : textes, ordre et conditions | `lib/tips.mjs` |
 | **Difficulté** : vitesse des jauges, écarts entre rôles, effet de la distance (`reach`), rattrapage de la ligne (`rescue`), erreurs de lancer, vol et roulade au point (`flight`, `keep`), effet rétro (`retro`) et poids de la distance (`steady`) de la portée, taille du cercle de visée (`zone`), effet d'un tir raté, niveaux des ordis (`bots`) | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
+| Mode enfant sur deux appareils : réseau, dessins, erreurs permises | `lib/home.mjs`, liste du réseau dans `lib/hall.mjs` |
 | Mode enfant : visée, coup proposé, jauge, terrains | `lib/kid.mjs`, valeurs dans `tuning.kid` (`lib/physics.mjs`), partie dans `startKid` (`lib/game.mjs`), écrans dans `app/Kid.jsx` |
 | Tir de précision : ateliers, distances, barème | `lib/tir.mjs`, écrans dans `app/Tir.jsx` |
 | Défi du jour : situations, tirage, texte à partager | `lib/defi.mjs`, écrans dans `app/Defi.jsx` |
@@ -1668,3 +1684,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-25 | Plus la boule tombe loin du rond, plus la jauge est serrée, au point comme au tir : passer de 6 à 8 m change le jeu autant que de 8 à 10 m. La portée reste abordable à 6 m et devient un pari à 10 m. Les tirs demandent une main un peu plus sûre. Le vert de « Rouler » est toujours au milieu (#392). |
 | 2026-12-25 | Accueil allégé : deux choix, Solo et Multi, et le mode enfant avec son visage. « Rejoindre » n'apparaît que si une partie attend (#387). |
 | 2026-12-25 | Les ordis jouent avec la distance : ils choisissent entre pointer, porter, rouler et tirer selon leurs chances, et lancent le cochonnet où cela arrange leur équipe. Un Apéro se trompe souvent, un National presque jamais, mais il vise un peu moins juste qu'avant. À la troisième boule ratée de suite, Dédé trouve toujours quelque chose à dire (#395). |
+| 2026-12-26 | Mode enfant sur deux appareils, seulement sur le même réseau : l'un attend avec un dessin, l'autre touche le même. Sans chat, sans temps limité, jamais dans la liste publique (#398). |

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Hall } from "../lib/hall.mjs";
+import { networkHeader } from "../lib/home.mjs";
 import { Salon } from "../lib/salon.mjs";
 import { serve } from "../lib/service.mjs";
 import { database } from "./helpers.mjs";
@@ -31,26 +32,32 @@ async function village(t) {
     objects.push(o);
     return o;
   }
-  const hall = host((ctx) => new Hall(ctx));
+  const hall = host((ctx) => new Hall(ctx)),
+    halls = { hall },
+    hallNamed = (name) => (halls[name] ??= host((ctx) => new Hall(ctx)));
   const net = { down: false };
   const env = {
     DB: db,
     HALL: {
       idFromName: (name) => name,
-      get: () => ({
+      get: (name) => ({
         fetch: (url, init) => {
           if (net.down) throw new Error("Panne");
-          return hall.self.fetch(new Request(url, init));
+          return hallNamed(name).self.fetch(new Request(url, init));
         },
       }),
     },
   };
-  const visitor = { lists: 0, games: [], send(text) { this.lists++; this.games = JSON.parse(text).games; } };
-  hall.sockets.add(visitor);
+  const enter = (name) => {
+    const visitor = { lists: 0, games: [], send(text) { this.lists++; this.games = JSON.parse(text).games; } };
+    hallNamed(name).sockets.add(visitor);
+    return visitor;
+  };
+  const visitor = enter("hall");
   const post = (token, op) =>
     new Request("http://localhost/api/club", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", [networkHeader]: "abc" },
       body: JSON.stringify({ token, ...op }),
     });
   async function open(token, op) {
@@ -90,7 +97,7 @@ async function village(t) {
       }
     }
   };
-  return { open, wait, visitor, hall, net };
+  return { open, wait, visitor, enter, hall, net };
 }
 
 test("Un salon s’affiche chez les visiteurs, sans rien dire de plus que le nécessaire", async (t) => {
@@ -199,4 +206,27 @@ test("Une panne ne laisse ni salon fantôme ni salon oublié", async (t) => {
   await wait(181);
   assert.deepEqual(visitor.games, []);
   assert.equal(hall.alarm, null);
+});
+
+test("Une partie du mode enfant ne s’affiche que sur son réseau, jusqu’à l’arrivée du deuxième", async (t) => {
+  const { open, visitor, enter } = await village(t),
+    same = enter("enfant abc"),
+    next = enter("enfant def");
+  const { code, connect, call } = await open(id("a"), { kid: "adult", map: "port" });
+  await connect(id("a"));
+  assert.deepEqual(same.games, [{ code, kid: "kid" }]);
+  const { sign } = await call(id("a"), { action: "poll" });
+  await call(id("b"), { action: "join", sign });
+  assert.deepEqual(same.games, []);
+  assert.equal(visitor.lists + next.lists, 0);
+});
+
+test("Trois mauvais dessins ferment la partie, et l’appareil qui attend le sait", async (t) => {
+  const { open, enter } = await village(t),
+    same = enter("enfant abc");
+  const { room, connect, call } = await open(id("a"), { kid: "kid" });
+  await connect(id("a"));
+  for (let i = 0; i < 3; i++) await call(id("b"), { action: "join", sign: "rien" });
+  assert.equal(room.sockets.size, 0);
+  assert.deepEqual(same.games, []);
 });

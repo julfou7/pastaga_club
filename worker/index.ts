@@ -1,15 +1,18 @@
 import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
-import { Hall, enterHall } from "../lib/hall.mjs";
+import { Hall, enterHall, enterHome } from "../lib/hall.mjs";
 import { Salon, route } from "../lib/salon.mjs";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
 const worker = {
-  fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
+  async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
     if (request.headers.get("Upgrade") === "websocket") {
       const url = new URL(request.url);
       if (url.pathname === "/api/salons")
         return enterHall(request, env) ?? new Response("Liste indisponible.", { status: 404 });
+      // Games of the child mode that wait on the network of this visitor, and no other.
+      if (url.pathname === "/api/enfant")
+        return (await enterHome(request, env)) ?? new Response("Liste indisponible.", { status: 404 });
       const code = url.pathname === "/api/club" && url.searchParams.get("salon");
       return route(request, env, code) ?? new Response("Salon introuvable.", { status: 404 });
     }
