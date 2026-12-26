@@ -1108,7 +1108,7 @@ export default function Board({
   }
   useEffect(() => {
     setPlace(mapOf(g.map));
-    return () => setPlace("port");
+    return () => setPlace(null);
   }, [g.map]);
   useEffect(() => {
     const now = charging || anim || tense ? "throw" : between ? "pause" : "play";
