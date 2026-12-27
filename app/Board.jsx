@@ -173,15 +173,17 @@ const Held = ({ g, t, p, busy, measure }) =>
     </button>
   );
 // The boules a player has left, as they look on the ground, then the thrown ones, faded.
-function Boules({ g, i }) {
+// `next`: the one about to be thrown stands out, and carries the seconds left (`secs`), if any.
+function Boules({ g, i, next, secs }) {
   const p = g.players[i],
     left = g.left[i],
     set = seriesFor(g, i, p.kit);
   return (
-    <span className="pips" role="img" aria-label={`${left} boule${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""}, ${series[set].name}`}>
+    <span className="pips" role="img" aria-label={`${left} boule${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""}, ${series[set].name}${secs == null ? "" : `, ${secs} s pour jouer`}`}>
       {Array.from({ length: boulesOf(g) / crewOf(g, i % 2) }, (_, n) => (
-        <i key={n} className={n < left ? "" : "spent"}>
+        <i key={n} className={n >= left ? "spent" : next && n === left - 1 ? "next" : ""}>
           <Boule set={set} kit={p.kit} team={i % 2} />
+          {next && n === left - 1 && secs != null && <time className={secs <= hurry(g) ? "low" : ""}>{secs}</time>}
         </i>
       ))}
     </span>
@@ -189,7 +191,7 @@ function Boules({ g, i }) {
 }
 // The players of a side, each over their own boules. `extra`: what goes beside the boules of the player `i`.
 // `tap`: what a press on them does, as [label, action], or nothing. The name of `you` has its own colour.
-const Side = ({ g, t, you, up, busy, tap, extra }) => (
+const Side = ({ g, t, you, up, secs, busy, tap, extra }) => (
   <div className="crew">
     {g.players.map((p, i) => {
       if (!p || i % 2 !== t) return null;
@@ -199,13 +201,14 @@ const Side = ({ g, t, you, up, busy, tap, extra }) => (
         <One
           key={i}
           className={"one" + (up === i ? " on" : "") + (you === i ? " you" : "")}
+          aria-current={up === i || undefined}
           {...(press
             ? { type: "button", disabled: busy, "aria-label": press[0] + (you === i ? " (toi)" : ""), onClick: press[1] }
             : you === i && { role: "group", "aria-label": p.name + " (toi)" })}
         >
           <b>{p.name}</b>
           <span className="rest">
-            <Boules g={g} i={i} />
+            <Boules g={g} i={i} next={up === i} secs={up === i ? secs : null} />
             {p.bot && <BotTag short />}
             {extra?.(i)}
           </span>
@@ -220,7 +223,7 @@ function TopScore({ g, score, mine, me, seated, away, actor, secs, p, busy, crew
   const duel = isDuel(g),
     up = actor < 0 ? -1 : actor % 2;
   return (
-    <div className={"topscore" + (up < 0 ? "" : " live")}>
+    <div className={"topscore" + (up < 0 ? "" : " live") + (busy ? " still" : "")}>
       {[0, 1].map((t) => (
         <div key={t} className={"line t" + t + (up === t ? " up" : "")} aria-current={up === t || undefined}>
           <Side
@@ -228,6 +231,7 @@ function TopScore({ g, score, mine, me, seated, away, actor, secs, p, busy, crew
             t={t}
             you={seatOf(g, me, mine)}
             up={actor}
+            secs={secs}
             busy={busy}
             tap={(i) =>
               duel
@@ -236,12 +240,7 @@ function TopScore({ g, score, mine, me, seated, away, actor, secs, p, busy, crew
             }
             extra={(i) => {
               const one = g.players[i];
-              return (
-                <>
-                  {seated && !one.bot && i !== me && (duel || isCut(one, away?.[i])) && <Presence p={one} away={away?.[i]} />}
-                  {i === actor && secs != null && <time className={secs <= hurry(g) ? "low" : ""}>{secs} s</time>}
-                </>
-              );
+              return seated && !one.bot && i !== me && (duel || isCut(one, away?.[i])) && <Presence p={one} away={away?.[i]} />;
             }}
           />
           {seated && !duel && (
