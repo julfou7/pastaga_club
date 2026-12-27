@@ -44,20 +44,12 @@ export function RolesTool({ g, seat, disabled, open }) {
     </button>
   );
 }
-// The same way in, between two mènes.
+// The same way in, between two mènes: an icon beside the names of the team.
 export function RolesDoor({ g, seat, open }) {
-  const state = stateOf(g, seat),
-    plan = planOf(g, seat);
+  const state = stateOf(g, seat);
   return (
-    <button type="button" className={"rolesdoor " + state} onClick={open}>
-      {state === "wait" ? <Hourglass aria-hidden /> : <Repeat2 aria-hidden />}
-      <span>
-        {state === "ask"
-          ? `${g.players[plan.by].name} propose un échange`
-          : state === "wait"
-            ? `On attend ${namesOf(g, awaitedFor(g, plan))}`
-            : "Changer les rôles"}
-      </span>
+    <button type="button" className={"rolesdoor " + state} onClick={open} aria-label={"Changer les rôles" + told[state]}>
+      <i aria-hidden>{state === "wait" ? <Hourglass /> : <Repeat2 />}</i>
     </button>
   );
 }

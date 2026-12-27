@@ -27,20 +27,35 @@ function noteOf(g) {
   if (reason === "But nul") return team < 0 ? "But nul, personne ne marque" : "But nul : 1 point par boule restante";
   return team < 0 ? "Égalité, personne ne marque" : `Premier à ${goalOf(g.goal)}`;
 }
-// `you`: seat of the person holding the device, whose name has its own colour.
-function Side({ g, t, you }) {
+// Who wants to go on: a ring before the name, ticked once they have pressed « Continuer ».
+function Ready({ g, i, away }) {
+  const yes = isKeen(g, i),
+    cut = !yes && isCut(g.players[i], away?.[i]);
+  return (
+    <i className={"ready" + (yes ? " yes" : cut ? " cut" : "")} role="img" aria-label={yes ? "Prêt à continuer" : cut ? "Déconnecté" : "Pas encore prêt"}>
+      {yes ? <Check /> : cut ? <WifiOff /> : null}
+    </i>
+  );
+}
+// `you`: seat of the person holding the device, whose name has its own colour. `roles`: opens the roles of the team.
+// `waits`: several people have to go on.
+function Side({ g, t, you, roles, waits, away }) {
   const { team, n } = g.result,
     crew = g.players.flatMap((p, i) => (p && i % 2 === t ? [i] : []));
   return (
     <div className={`side${crew.length} t${t}${team === t ? " scores" : ""}`}>
-      <b className="names">
+      <b className={"names" + (waits ? " awaited" : "")}>
         {crew.map((i, k) => (
           <Fragment key={i}>
-            {k > 0 && <i aria-hidden> / </i>}
-            <span className={i === you ? "you" : undefined}><Named p={g.players[i]} short /></span>
+            {k > 0 && !waits && <i aria-hidden> / </i>}
+            <span className={i === you ? "you" : undefined}>
+              {waits && !g.players[i].bot && <Ready g={g} i={i} away={away} />}
+              <Named p={g.players[i]} short />
+            </span>
           </Fragment>
         ))}
       </b>
+      {roles}
       {team === t && <em className="won" aria-label={`${n} point${n > 1 ? "s" : ""} dans cette mène`}>+{n}</em>}
       <strong aria-label={"Score " + g.score[t]}>{g.score[t]}</strong>
     </div>
@@ -49,8 +64,8 @@ function Side({ g, t, you }) {
 // `me`: seat of this player, online only. `secs`: time left to the others, once someone is ready.
 export function MeneEnd({ g, me, away, secs, busy, next, roles, tip }) {
   const { ready, go } = useGoOn({ keen: isKeen(g, me), online: me >= 0, next }),
-    // The people, this player's team first. Alone, there is nobody to wait for.
-    people = g.players.flatMap((p, i) => (p && !p.bot ? [i] : [])).sort((a, b) => (a + me) % 2 - (b + me) % 2 || a - b),
+    // Alone, there is nobody to wait for.
+    people = g.players.flatMap((p, i) => (p && !p.bot ? [i] : [])),
     // On one screen, the only person; nobody when people play on both sides of it.
     you = me >= 0 ? me : people.length === 1 ? people[0] : -1,
     waits = me >= 0 && people.length > 1,
@@ -63,30 +78,16 @@ export function MeneEnd({ g, me, away, secs, busy, next, roles, tip }) {
         <span>{noteOf(g)}</span>
       </div>
       <div className="sides">
-        <Side g={g} t={0} you={you} />
-        <Side g={g} t={1} you={you} />
+        {[0, 1].map((t) => (
+          <Side key={t} g={g} t={t} you={you} roles={you % 2 === t && roles} waits={waits} away={away} />
+        ))}
       </div>
       <div className="onward">
         <button className={"btn gold filling" + (ready && !late ? " off" : "")} disabled={busy || ready} onClick={go}>
           {!ready ? "Continuer" : late ? "On attend" : "C’est parti !"}
           {timed}
         </button>
-        {waits && (
-          <ul aria-label="Qui veut continuer">
-            {people.map((i) => {
-              const yes = isKeen(g, i),
-                cut = !yes && isCut(g.players[i], away?.[i]);
-              return (
-                <li key={i} className={`t${i % 2}${yes ? " yes" : cut ? " cut" : ""}`}>
-                  <i role="img" aria-label={yes ? "Prêt à continuer" : cut ? "Déconnecté" : "Pas encore"}>{yes ? <Check /> : cut ? <WifiOff /> : null}</i>
-                  <span className={i === you ? "you" : undefined}>{g.players[i].name}</span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
       </div>
-      {roles}
       {tip && <p className="tipline">{tip}</p>}
     </div>
   );

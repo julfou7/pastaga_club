@@ -1056,7 +1056,9 @@ export default function Board({
     const was = lastRole.current,
       plan = planOf(g, roleSeat);
     lastRole.current = { id: g.id, kit: g.players[roleSeat]?.kit, plan, agreed: !!plan && isPlanAgreed(g, plan) };
-    const words = changes && was.id === g.id && roleNews(g, roleSeat, was);
+    // Between two mènes, only an icon tells that a teammate asks: it is said too.
+    const words = changes && was.id === g.id &&
+      (roleNews(g, roleSeat, was) || (g.phase === "end" && asker && was.plan?.id !== asker.id && `${g.players[asker.by].name} te propose d’être ${kits[asker.kits[roleSeat]].role.toLowerCase()}.`));
     if (words) pop(words);
   }, [g, changes]);
   // The first time someone plays with what a level unlocked, everyone sees it for a moment.

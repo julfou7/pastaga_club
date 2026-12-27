@@ -130,46 +130,68 @@
 .rolesay.yes {
   background: var(--sun);
 }
-/* Way in between two mènes: a plain link, since it serves once a game at most (Julian, 2026-12-27). « Continuer » is
-   the only button. */
+/* Way in between two mènes: an icon beside the names, since it serves once a game at most (Julian, 2026-12-27).
+   « Continuer » is the only button. */
 .rolesdoor {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: fit-content;
-  max-width: calc(100% - 24px);
-  min-height: 26px;
-  margin: 0 auto 8px;
-  padding: 0 6px;
-  color: #cdd8ec;
-  font: 700 0.86rem/1.15 var(--font);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  margin-inline: -6px auto;
+  color: white;
+}
+.meneend .t1 .rolesdoor {
+  margin-inline: auto -6px;
 }
 /* Easy to press all the same. */
 .rolesdoor::after {
   content: "";
   position: absolute;
-  inset: -6px -14px -9px;
+  inset: -3px -6px;
+}
+.rolesdoor i {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
 }
 .rolesdoor svg {
-  flex: none;
-  width: 15px;
-  height: 15px;
-}
-/* Beside the names on a wide screen: the banner stays as low as in a tête-à-tête. */
-@media (min-width: 1000px) {
-  .rolesdoor {
-    position: absolute;
-    right: 12px;
-    bottom: 6px;
-    max-width: 210px;
-    margin: 0;
-  }
+  width: 18px;
+  height: 18px;
 }
 /* Someone waits for an answer. */
-.rolesdoor.ask {
-  color: var(--sun);
+.rolesdoor.ask i {
+  color: var(--ink);
+  background: var(--sun);
+  animation: calls 0.9s ease-in-out 4;
+}
+@keyframes calls {
+  50% {
+    transform: scale(1.25);
+  }
+}
+.meneend .names:has(+ .rolesdoor) {
+  flex: 0 1 auto;
+}
+@media (max-width: 705px) {
+  .side3 .rolesdoor {
+    width: 28px;
+    margin-left: 0;
+  }
+  .side3 .rolesdoor i {
+    width: 22px;
+    height: 22px;
+  }
+  .side3 .rolesdoor svg {
+    width: 16px;
+    height: 16px;
+  }
+  /* Both teams read from the left. */
+  .meneend .t1 .rolesdoor {
+    margin-inline: -6px auto;
+  }
 }
 /* The team organises itself. */
 .board .rolesplan {
@@ -317,7 +339,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .places b {
+  .places b,
+  .rolesdoor.ask i {
     animation: none;
   }
 }
