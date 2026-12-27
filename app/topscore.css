@@ -6,13 +6,16 @@
   --row: 44px;
   --under: calc(max(28px, env(safe-area-inset-top) + 20px) + 2 * var(--row) + var(--goal));
 }
+/* One against one: a line each (Julian, 2026-12-27), so the lines are lower. */
+.board.compact:not(.squad) {
+  --row: 30px;
+}
 .topscore {
   position: absolute;
   left: 0;
   top: 0;
   right: 146px;
-  /* As narrow as the players allow (Julian, 2026-12-26: no room lost on a phone): one, two, then three. */
-  max-width: 172px;
+  /* As narrow as the players allow (Julian, 2026-12-26: no room lost on a phone). */
   color: white;
   background: var(--ink);
   border: 2px solid var(--ink);
@@ -61,13 +64,42 @@
 }
 .topscore .one {
   flex: 1 1 0;
-  gap: 4px;
+  gap: 8px;
   /* Room for two boules and what goes beside them. */
   min-width: 52px;
   height: 100%;
 }
 .topscore .crew b {
   font: 400 0.88rem/1.15 var(--display);
+}
+/* The eye centers on the capitals and the figures, not on the box of the font (Julian, 2026-12-27: "centre tout
+   verticalement"). */
+.topscore :is(.who b, strong, .held, time, .goal span),
+.board.finale .score :is(.who b, strong) {
+  text-box: trim-both cap alphabetic;
+}
+/* As tall as its capitals, whatever stands beside the name. The padding keeps the legs of the letters. */
+.topscore .who {
+  height: 0.62rem;
+}
+.topscore .who b {
+  padding-block: 0.3em;
+}
+/* One against one: the boules at the right of the name, one player's above the other's. */
+.compact:not(.squad) .topscore {
+  right: auto;
+  width: max-content;
+  max-width: 236px;
+}
+.compact:not(.squad) .topscore .one {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.compact:not(.squad) .pips {
+  flex: none;
+  width: 56px;
 }
 /* Three names: each takes what it needs. */
 .topscore .crew:has(.one:nth-child(3)) {
@@ -86,10 +118,8 @@
 }
 /* Whose turn it is: their next boule is bigger, beats and carries the seconds left (Julian, 2026-12-26). It
    stays still while a gauge runs or a boule rolls, so that nothing moves beside the needle. */
-.topscore .rest {
-  height: 15px;
-}
 .topscore .pips {
+  height: 15px;
   align-items: center;
 }
 .topscore .pips .next {

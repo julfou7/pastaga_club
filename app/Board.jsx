@@ -189,7 +189,7 @@ function Boules({ g, i, next, secs }) {
     </span>
   );
 }
-// The players of a side, each over their own boules. `extra`: what goes beside the boules of the player `i`.
+// The players of a side, each over their own boules. `extra`: what goes beside the name of the player `i`.
 // `tap`: what a press on them does, as [label, action], or nothing. The name of `you` has its own colour.
 const Side = ({ g, t, you, up, secs, busy, tap, extra }) => (
   <div className="crew">
@@ -206,12 +206,12 @@ const Side = ({ g, t, you, up, secs, busy, tap, extra }) => (
             ? { type: "button", disabled: busy, "aria-label": press[0] + (you === i ? " (toi)" : ""), onClick: press[1] }
             : you === i && { role: "group", "aria-label": p.name + " (toi)" })}
         >
-          <b>{p.name}</b>
-          <span className="rest">
-            <Boules g={g} i={i} next={up === i} secs={up === i ? secs : null} />
+          <span className="who">
+            <b>{p.name}</b>
             {p.bot && <BotTag short />}
             {extra?.(i)}
           </span>
+          <Boules g={g} i={i} next={up === i} secs={up === i ? secs : null} />
         </One>
       );
     })}
