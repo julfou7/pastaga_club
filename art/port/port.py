@@ -331,14 +331,14 @@ def light(kind, at, to, power, color, **k):
     for a, v in k.items(): setattr(l, a, v)
     o = link(bpy.data.objects.new("light", l)); o.location = at; o.rotation_euler = (Vector(at) - Vector(to)).to_track_quat("Z", "Y").to_euler(); o.visible_camera = o.visible_glossy = False; return o
 if NIGHT:
-    # The last blue of the evening, still orange over the sea.
+    # The evening of a final: the court under the floodlights, the town almost out, lit windows, strings of bulbs on the boats.
     dusk = wm.mix(wm.ramp(wm.math("ADD", wm.math("MULTIPLY", x_, .5), .5), (.2, 0.), (.95, 1.)), wm.ramp(z_, (.0, "#4a6a9c"), (.12, "#2f528c"), (.6, "#12285a")), wm.ramp(z_, (.0, "#e08a55"), (.1, "#8a7a94"), (.35, "#2a4a86"), (.8, "#12285a")))
-    T.links.new(wm.mix(wm.math("MULTIPLY", cloud, .5), dusk, "#5a6488"), bg.inputs[0]); bg.inputs[1].default_value = .55
-    white_, warm = (1, .93, .8), (1, .62, .3)
-    for x, y, tx, ty, p in ((-3.05, 17.8, -.4, 9, 4600), (7, 17, .5, 10, 4600), (7.2, -5.8, 0, 6, 7600), (-6.8, -3.5, 0, 7, 5200)): light("SPOT", (x, y, 5.6), (tx, ty, 0), p, white_, spot_size=1.7, spot_blend=.7, shadow_soft_size=.12)
-    for x, y in ((-11.4, 14), (9.6, 20.6)): light("SPOT", (x, y, 10), (x * .2, 9, 0), 5200, white_, spot_size=1.3, spot_blend=.8, shadow_soft_size=.15)
-    light("AREA", (20, QUAY - 1, 1.5), (20, QUAY + 14, 17), 30000, warm, shape="RECTANGLE", size=290, size_y=2); light("AREA", (-15, 60, 1.5), (-26, 60, 12), 12500, warm, shape="RECTANGLE", size=110, size_y=2); light("AREA", (-17, 2, 3), (-25, 2, 10), 1900, warm, shape="RECTANGLE", size=44, size_y=1)
-    light("AREA", (14, 52, 15), (14, 60, 0), 5200, (1, .8, .58), shape="RECTANGLE", size=60, size_y=30)   # the masts of the harbour
+    T.links.new(wm.mix(wm.math("MULTIPLY", cloud, .5), dusk, "#5a6488"), bg.inputs[0]); bg.inputs[1].default_value = .3
+    white_, warm = (1, .95, .86), (1, .62, .3)
+    for x, y, tx, ty, p in ((-3.05, 17.8, -.4, 9, 4600), (7, 17, .5, 10, 4600), (7.2, -5.8, 0, 6, 7600), (-6.8, -3.5, 0, 7, 5200)): light("SPOT", (x, y, 5.6), (tx, ty, 0), p * 1.2, white_, spot_size=1.35, spot_blend=.8, shadow_soft_size=.12)
+    for x, y in ((-11.4, 14), (9.6, 20.6)): light("SPOT", (x, y, 10), (x * .2, 9, 0), 4200, white_, spot_size=.95, spot_blend=.9, shadow_soft_size=.15)
+    light("AREA", (20, QUAY - 1, 1.5), (20, QUAY + 14, 17), 1500, warm, shape="RECTANGLE", size=290, size_y=2); light("AREA", (-15, 60, 1.5), (-26, 60, 12), 650, warm, shape="RECTANGLE", size=110, size_y=2); light("AREA", (-17, 2, 3), (-25, 2, 10), 240, warm, shape="RECTANGLE", size=44, size_y=1)
+    light("AREA", (14, 52, 15), (14, 60, 0), 1500, (1, .8, .58), shape="RECTANGLE", size=60, size_y=30)   # the masts of the harbour
     hz = height(HX, HY)
     for dx, dy, p in ((-46, -46, 75000), (8, -58, 60000), (52, -40, 30000)): light("SPOT", (HX + dx, HY + dy, hz - 6), (HX + dx * .1 + 4, HY, hz + 26), p, (1, .74, .4), spot_size=1.5, spot_blend=.6, shadow_soft_size=2)
     for x in np.arange(-10, 200, 34): light("POINT", (x, 178, height(x, 178) + 16), (0, 0, 0), 9000, warm, shadow_soft_size=2)
@@ -347,6 +347,23 @@ if NIGHT:
     for y in np.arange(27, 112, 12): q.box(-15.2, y, 0, .12, .12, 5, town.iron); q.turned([(.0, 0), (.2, .1), (.25, .25), (.16, .42), (.0, .46)], -15.2, y, 5, lampb, 8)
     for _ in range(46): x, y = -14 + 130 * rnd.random(), 60 + 50 * rnd.random(); q.turned([(.0, 0), (.09, .07), (.0, .14)], x, y, 1.2 + 3 * rnd.random(), lampb, 6)
     q.done(col=far, name="lamps")
+    # What the floodlights and the strings of bulbs throw on the covers and on those behind them. The game shows the bulbs.
+    light("AREA", (0, 15.1, 3.6), (0, 17.1, .4), 230, (1, .86, .62), shape="RECTANGLE", size=6.5, size_y=.3); light("AREA", (0, -.4, 3.6), (0, -2.1, .4), 230, (1, .86, .62), shape="RECTANGLE", size=6.5, size_y=.3)
+    for y in (14.3, 16, 19): light("AREA", (0, y, 4.5), (0, y, 0), 60, (1, .7, .36), shape="RECTANGLE", size=11, size_y=.3)
+    # On the boats: bulbs from the top of the mast to both ends, and light in the cabin. Apart from the hulls, which the game also shows close by.
+    party = []; chance = random.Random(5); small_ = glow("party", "#ffcf86", 26); cabin = glow("cabin", "#ffb35c", 5)
+    for ob in fleet:
+        lo = Vector([min(v.co[k] for v in ob.data.vertices) for k in range(3)]); hi = Vector([max(v.co[k] for v in ob.data.vertices) for k in range(3)]); top = max(ob.data.vertices, key=lambda v: v.co.z).co; b = Build(); long_b = hi.x - lo.x
+        if hi.z > 4:
+            for end in (Vector((hi.x * .96, 0, 1.5)), Vector((lo.x * .96, 0, 1.4))):
+                k = max(6, int((top - end).length / .85))
+                for i in range(k + 1): p = top.lerp(end, i / k) - Vector((0, 0, .5 * math.sin(math.pi * i / k))); b.box(p.x, p.y, p.z - .06, .13, .13, .13, small_)
+        else: b.box(0, 0, 1.0 + long_b * .125, long_b * .2, .06, .22, cabin)
+        for s_ in (-1, 1): b.box(-.02 * long_b, s_ * (hi.y - lo.y) * .262, long_b * .103, long_b * .22, .03, long_b * .012, cabin)
+        party.append(b.done((0, 0, -500), col=far, name="party"))
+    for ob in [o for o in far.objects if o.name.startswith("boat")]:
+        i = next((i for i, f in enumerate(fleet) if f.data == ob.data), None)
+        if i is not None and ob.location.z > -100 and chance.random() < (.9 if ob.location.y < 80 else .4): o = copy_of(party[i], ob.location, 0, 1, far); o.rotation_euler, o.scale = ob.rotation_euler, ob.scale
 else:
     o = bpy.data.lights.new("sun", "SUN"); o.energy, o.angle, o.color = 9.5, .009, (1, .76, .48); link(bpy.data.objects.new("sun", o)).rotation_euler = SUN.to_track_quat("Z", "Y").to_euler()
     sky = T.nodes.new("ShaderNodeTexSky"); sky.sky_type = "MULTIPLE_SCATTERING"; sky.sun_disc = False; sky.sun_elevation = math.asin(SUN.z); sky.sun_rotation = math.atan2(SUN.x, SUN.y); sky.air_density, sky.aerosol_density = 1.3, .3
