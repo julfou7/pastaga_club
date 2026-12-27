@@ -905,6 +905,8 @@ Après une vanne de Dédé, seules une ou quelques personnes rient, partout. Cin
 
 **Un rire reste un peu moins fort que les applaudissements d'un beau coup**, sur tous les terrains (Julian, 27 décembre 2026) : 80 % de leur volume, soit de 0,06 à 0-0 à 0,4 quand l'enjeu est au plus haut. Au Pastaga Masters, applaudissements et rires sont plus nourris : de 0,28 à 0,7 pour les uns, de 0,22 à 0,56 pour les autres. Une moquerie va de 0,4 à 0,8.
 
+**Hors des grandes finales, on applaudit comme à la campagne** (Julian, 27 décembre 2026) : à La Ciotat, au parc du Candou et au terrain vague, une poignée de personnes en plein air, au même volume que ci-dessus. Elles applaudissent un beau coup, une fin de mène, une victoire, et une boule qui prend le point dès 0,2 d'enjeu. Après un beau coup, une fois sur deux, et après chaque victoire, un « Bravo ! » arrive de loin, 0,8 à 1,8 s plus tard. Le détail est dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#son).
+
 **Pas encore entendus.** Le « Oh ! » de la foule et le « Chuuut ! » ont leur code, mais aucune prise : leur nombre est à 0 dans `voices` (`lib/public.mjs`) et le jeu s'en passe.
 
 ## Lancer
@@ -2151,4 +2153,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Dédé dit « Ju-li-an », avec la fin de « grand », et plus « Julien » (#570). |
 | 2026-12-27 | Dédé suit les chances de gagner d'une mène à l'autre, se souvient de ses pronostics et se moque de la « live win probability » au Pastaga Masters (#517). |
 | 2026-12-27 | Le public rigole, après une moquerie, un gros raté ou une vanne de Dédé, et chante au Pastaga Masters. Ses voix ont moins d'écho dehors (#515). |
+| 2026-12-27 | Au parc du Candou, à La Ciotat et au terrain vague, quelques personnes applaudissent, et un « Bravo ! » vient parfois de loin (#580). |
 | 2026-12-27 | En ligne, pendant qu'un adversaire prépare sa boule, une stat s'affiche comme à la télé et Dédé la commente : tir, distance du but, « live win probability », habitudes, dernières parties, face-à-face. Pas au Pastaga Masters (#573). |
