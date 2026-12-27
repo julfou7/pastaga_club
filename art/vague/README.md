@@ -18,4 +18,5 @@ python ../candou/pack.py trunks props works --to ../../public/vague/terrain.bin 
 - `zones.py` dit où le sol est dur ou mou. Autour du terrain, c'est définitif. Sur le terrain, ses zones ne servent qu'aux images fixes : dans le jeu, elles sont tirées à chaque partie (`lib/ground.mjs`). `bake.py` fait donc trois images du terrain : ordinaire, tout dur, tout mou.
 - Après un changement, augmenter le numéro de `files` dans `lib/vague.js`.
 - `still.py` rend une image fixe, pour juger le décor : voir l'exemple en tête du fichier.
-- Tout est modélisé ici, sans modèle, texture ni photo d'ailleurs. Les marques sont inventées.
+- Le grain du terrain (`terre.webp`) vient d'une photo de Poly Haven : [Brown Mud Dry](https://polyhaven.com/a/brown_mud_dry), licence CC0. Pour le refaire : `cd art/port && python gravel.py vague`.
+- Tout le reste est modélisé ici, sans modèle, texture ni photo d'ailleurs. Les marques sont inventées.

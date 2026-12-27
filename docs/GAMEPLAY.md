@@ -291,7 +291,7 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 | **Pente** des ondulations | Presque rien, comme en vrai : elle se lit en regardant rouler les boules | Une boule qui roule dérive doucement |
 | **Cailloux** | Des cailloux gris à moitié enterrés. Au Vieux-Port, les zones abîmées sont des **taches grises de gravier**, visibles depuis le rond | Une boule pointée qui roule dessus **saute** de quelques centimètres, ralentit et part un peu de l'autre côté. Sur un gros, elle peut **[s'arrêter net](#la-boule-qui-roule)**. Une portée n'en touche presque jamais |
 | **Trous** des boules de la mène | L'[empreinte](#trous-des-boules) | Une boule qui tombe au bord est ramenée vers le fond, de 5 cm au plus environ |
-| **Gravier** | Le grain du sol. Au Vieux-Port, une photo de sable et de gravier fin : ses petits grains sont un dessin, seuls les cailloux gris en relief comptent comme cailloux | À chaque rebond, le sol renvoie un peu de travers, jamais pareil d'un centimètre à l'autre. Une boule qui roule vite [sautille et s'écarte](#la-boule-qui-roule) |
+| **Gravier** | Le grain du sol. Sable et gravier fin au Vieux-Port, mottes sèches au terrain vague, terre ocre tassée à La Ciotat, gravillon gris au Pastaga Masters : ces grains sont un dessin, seuls les cailloux gris en relief comptent comme cailloux | À chaque rebond, le sol renvoie un peu de travers, jamais pareil d'un centimètre à l'autre. Une boule qui roule vite [sautille et s'écarte](#la-boule-qui-roule) |
 
 #### La boule qui roule
 
@@ -2087,3 +2087,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Au Vieux-Port, de jour et de nuit, le grain du sol vient d'une photo de sable et de gravier fin. Seule l'image change : la physique, les cailloux et les zones sont les mêmes (#564). |
 | 2026-12-27 | Lancer du cochonnet : les traits de 6 et 10 m s'effacent après 3 s (#562). |
 | 2026-12-27 | Dédé réagit quand un coéquipier répond « Je sais pas », et quand personne ne sait (#567). |
+| 2026-12-27 | Nouveau sol à l'image au terrain vague (mottes sèches), à La Ciotat (terre ocre tassée) et au Pastaga Masters (gravillon gris). La physique, les cailloux et les zones sont les mêmes (#569). |
