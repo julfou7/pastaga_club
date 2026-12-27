@@ -3,6 +3,7 @@ import { anyMap, drawMap, entranceOf, mapChoiceOf, mapName, mapOf, maps, nightOf
 import { fetchScenery } from "../lib/fetch-scenery.js";
 import { useEffect, useRef, useState } from "react";
 import { pingFor, pingPause } from "../lib/pings.mjs";
+import { isReplayed, waitOf } from "../lib/replay.mjs";
 import { cheerOf } from "../lib/stakes.mjs";
 import {
   Volume2,
@@ -673,7 +674,9 @@ export default function Club() {
   // Map that just came out of « Au hasard »: the reel shows it, and the game waits behind.
   const [drawn, setDrawn] = useState(null);
   // The terrain is on screen: until then, the players are introduced and no computer plays.
-  const [staged, setStaged] = useState(false);
+  const [staged, setStaged] = useState(false),
+    // A shot is being seen again: see lib/replay.mjs.
+    [reviewing, setReviewing] = useState(false);
   // Part of the home menu: "solo", "multi", or null for the first choice.
   const [menu, setMenu] = useState(null);
   const current = useRef(null),
@@ -1307,7 +1310,7 @@ export default function Club() {
           game,
           op,
           // The player of this device has the first seat.
-          op.action === "role" ? 0 : ["start", "again"].includes(op.action) ? g.host : g.turn,
+          ["role", "replay"].includes(op.action) ? 0 : ["start", "again"].includes(op.action) ? g.host : g.turn,
         );
         if (game.tir?.level) {
           // Kept as soon as the goal is reached, even if the player leaves before the result.
@@ -1331,7 +1334,7 @@ export default function Club() {
           ...prev,
           game,
           version: prev.version + 1,
-          called: op.action === "role" ? prev.called : op.action === "call",
+          called: ["role", "replay"].includes(op.action) ? prev.called : op.action === "call",
         });
         return true;
       } catch (e) {
@@ -1439,19 +1442,21 @@ export default function Club() {
   }, [room?.code, local]);
   const entered = useRef(null);
   useEffect(() => {
-    if (!local || !isLive(g) || !g.players[g.turn].bot || dialog || drawn || !staged) return;
+    if (!local || !isLive(g) || !g.players[g.turn].bot || dialog || drawn || !staged || reviewing) return;
     // The first computer to play lets the entrance of the players finish.
-    const entrance = entered.current === g.id ? 0 : entranceOf(g);
+    const entrance = entered.current === g.id ? 0 : entranceOf(g),
+      // Whether the throw has yet to be shown. After its slow motion, everyone has seen it twice.
+      after = !room.called && !isReplayed(g);
     const t = setTimeout(
       () => {
         entered.current = g.id;
         send(tracing(g) ? { action: "circle", spot: automaticCircle() } : { action: "throw", aim: g.cent ? botAim(g) : automatic(g) });
       },
       // A call follows no throw, so there is no animation to wait for.
-      Math.max((room.called ? 0 : durationFor(g)) + Math.max(pauseOf(g), room.called ? 0 : cheerOf(g)), entrance),
+      Math.max((after ? durationFor(g) : 0) + Math.max(pauseOf(g), after ? Math.max(cheerOf(g), waitOf(g)) : 0), entrance),
     );
     return () => clearTimeout(t);
-  }, [room, dialog, drawn, staged]);
+  }, [room, dialog, drawn, staged, reviewing]);
   // Online, the server waits for everyone to see the terrain before it plays or counts the time of the turn.
   function onStage(on) {
     setStaged(on);
@@ -1898,6 +1903,7 @@ export default function Club() {
           friends={friends}
           see={seePlayer}
           onStage={onStage}
+          onReview={setReviewing}
           gain={<Gain gain={collection.gainOf(g)} open={() => open("collection")} rings={() => open("profile")} />}
         />
       )}
