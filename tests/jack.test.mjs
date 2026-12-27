@@ -221,3 +221,18 @@ test("Un but frappé en plein est freiné par le gravier, un but poussé douceme
   }
   assert.ok(touched.length && Math.max(...touched) < 0.03);
 });
+
+test("On sait toute la mène qui a lancé le cochonnet, même quand l’adversaire le pose", () => {
+  const g = match();
+  const first = g.turn;
+  throwBall(g, at(8));
+  assert.equal(g.tosser, first);
+  begin(g);
+  assert.equal(g.tosser, undefined);
+  throwBall(g, at(12));
+  assert.equal(g.tosser, undefined);
+  const other = g.turn;
+  throwBall(g, at(8));
+  assert.equal(g.tosser, other);
+  assert.notEqual(g.tosser % 2, g.turn % 2);
+});
