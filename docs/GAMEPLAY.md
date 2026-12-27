@@ -1567,7 +1567,9 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 - Seules comptent les boules que la personne a jouées elle-même, jamais celles de l'ordi qui l'a remplacée. Une partie contre des ordis rapporte autant.
 - **Hors ligne**, l'expérience va au joueur de l'appareil.
 - [La fin de partie](#fin-de-partie-et-revanche) montre l'expérience gagnée, le nouveau niveau, les boules et le rond débloqués.
-- **« Mes boules »** s'ouvre depuis [« Mon profil »](#mon-profil). On y voit son niveau et toutes les séries, à faire tourner du doigt, même celles qui restent à débloquer. Sans choix du joueur, le jeu prend la plus belle série débloquée. « Mon profil » permet aussi de changer d'un geste entre les séries débloquées.
+- **« Mes boules »** s'ouvre depuis [« Mon profil »](#mon-profil) (`app/Skins.jsx`). Deux onglets : les boules et le rond. En haut, ce qu'on touche, avec un bouton « Mettre » : une boule tourne sous le doigt, et un rond se voit d'en haut. En dessous, une grille avec tout ce qui existe, et combien on en a. **Un objet fermé se touche aussi** : il dit ce qu'il demande et où l'on en est, avec une barre (Julian, 27 décembre 2026). Sans choix du joueur, le jeu prend la plus belle série débloquée. « Mon profil » permet aussi de changer d'un geste entre les séries débloquées.
+- **Boules et ronds viennent d'un même catalogue** (`lib/skins.mjs`), avec leur condition. Aujourd'hui, seuls les niveaux en ouvrent. Rien n'est à vendre et rien ne change un lancer.
+- **Ce qui est gagné le reste**, même si les stats repartent de zéro ou si une condition change ensuite. La liste est sur l'appareil, et suit le compte Google : celles de deux appareils se réunissent.
 - Les trois séries OBTUS les plus rares sont **gravées au pseudo** du joueur.
 - **Le numéro du niveau accompagne toujours son nom** à côté d'un joueur, « Niv. 1 · Fanny », dans le salon et dans l'ordre de jeu : le nom seul ressemble à un pseudo (Julian, 25 décembre 2026).
 - **En ligne**, les autres voient les boules et le niveau de chacun, et le rond de celui qui lance le cochonnet. Un rond ou des boules au-dessus du niveau annoncé sont ignorés. Ils sont fixés au départ de chaque partie : à la revanche, chacun joue avec ce qu'il a à ce moment-là, donc avec les boules qu'il vient de gagner. L'ordi qui remplace un joueur garde ses boules.
@@ -1916,7 +1918,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Décor du parc du Candou | `lib/candou.js`, scripts Blender dans `art/candou` |
 | Décor du terrain vague, dessin des zones | `lib/vague.js`, scripts Blender dans `art/vague` |
 | Aspect des boules et du cochonnet | `metals`, `plastics`, `skin` et `jackSkin` dans `lib/boules.js`, logos dans `lib/obtus.mjs`, couleur du cochonnet d'un terrain dans `jack` (`lib/maps.mjs`) |
-| Niveaux, expérience, séries de boules | `lib/collection.mjs`, écrans dans `app/Collection.jsx`. Première fois avec des boules ou un rond gagnés : `lib/news.mjs` |
+| Niveaux, expérience, séries de boules | `lib/collection.mjs`, écran dans `app/Collection.jsx`. Catalogue et conditions : `lib/skins.mjs`, menu dans `app/Skins.jsx`. Première fois avec des boules ou un rond gagnés : `lib/news.mjs` |
 | Stats du joueur : calcul et lecture | `lib/stats.mjs`, écran dans `app/Profile.jsx` |
 | Profil d'un autre joueur, étiquette des ordis | `app/PlayerCard.jsx`, `BotTag` dans `app/Presence.jsx`, stats envoyées au salon dans `dressOf` (`lib/service.mjs`) |
 | Bilan entre deux joueurs | `lib/rivals.mjs`, appelé par `lib/service.mjs`, écran dans `app/Rivals.jsx` |
@@ -2212,3 +2214,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Au tir, plus rien ne désigne la boule à tirer, et la petite fenêtre attend que le joueur ait posé son repère près d'une boule. Plus d'anneau de couleur autour des boules, sauf sur les nôtres quand le joueur rapproche lui-même l'image (#594). |
 | 2026-12-27 | En jeu, les aides affichées sur le terrain s'effacent au bout de 3 s. Rapprocher l'image les rappelle. Un ordi n'a jamais des boules du même ton que celles d'une personne, ni que celles des ordis d'en face (#597). |
 | 2026-12-27 | Ralenti, comme le challenge au tennis : 3 fois par joueur et par partie, revoir un tir. Un ordi attend 4,4 s après un tir (#40). |
+| 2026-12-27 | « Mes boules » réunit les boules et le rond, avec la condition et la progression de chaque objet fermé. Ce qui est gagné est retenu et suit le compte (#21). |

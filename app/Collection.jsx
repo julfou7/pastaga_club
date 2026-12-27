@@ -1,10 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Check, Lock, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import {
   earned,
-  gains,
-  isOpen,
   levelAt,
   levels,
   progress,
@@ -16,9 +14,11 @@ import {
 } from "../lib/collection.mjs";
 import { isAhead, isQuit, statsOf, withGame, withQuit } from "../lib/stats.mjs";
 import { newsOf, unlocked } from "../lib/news.mjs";
-import { ringWith, rings, ringsAt } from "../lib/rings.mjs";
+import { rings, ringsAt } from "../lib/rings.mjs";
+import { isOwned, isRicher, joinKept, keptOf, keptWith, numbersOf, skins, wornIn } from "../lib/skins.mjs";
+import { countStars, passedOf as centOf, starsOf } from "../lib/cent.mjs";
+import { passedOf } from "../lib/campagne.mjs";
 import { Ring } from "./Rings";
-import { logo, oldLogo } from "../lib/obtus.mjs";
 
 const figure = (n) => n.toLocaleString("fr-FR");
 const read = (key) => {
@@ -45,18 +45,45 @@ const ledger = () => {
     fresh: Array.isArray(fresh) ? fresh : [],
   };
 };
+// Read from the device, where the campaigns write too. What was earned once is written down.
+function merits() {
+  const { xp, stats } = ledger(),
+    numbers = numbersOf({
+      xp,
+      stats,
+      campagne: passedOf(read("campagne")),
+      cent: centOf(read("cent")),
+      stars: countStars(starsOf(read("cent-etoiles"))),
+    }),
+    old = keptOf(read("kept")),
+    kept = keptWith(old, numbers);
+  if (kept.length > old.length) write("kept", kept);
+  return { numbers, kept };
+}
+const seriesWith = (id, facts, xp) => wornIn("boules", id, facts, seriesOf(null, xp));
 export function useCollection() {
   const [book, setBook] = useState({ xp: 0, stats: statsOf(), done: [], last: null, fresh: [] }),
-    [choice, setChoice] = useState(null);
-  const known = useRef({ xp: 0, stats: statsOf() });
-  function keep(next) {
-    known.current = next;
+    [choice, setChoice] = useState(null),
+    [facts, setFacts] = useState({ numbers: numbersOf(), kept: [] });
+  const known = useRef({ xp: 0, stats: statsOf(), kept: [] });
+  function show(next) {
+    const now = merits();
+    known.current = { ...next, kept: now.kept };
     setBook(next);
+    setFacts(now);
+  }
+  function keep(next) {
     write("xp", next);
+    show(next);
   }
   const level = levelAt(book.xp).n,
-    set = seriesOf(choice, book.xp);
+    set = seriesWith(choice, facts, book.xp);
   return {
+    // What the player did, and the ids earned for good.
+    earned: merits,
+    has: (id) => isOwned(skins[id], facts.numbers, facts.kept),
+    ring: (id) => wornIn("rond", id, facts, "corail"),
+    refresh: () => setFacts(merits()),
     known, // for the account, which reads it later
     total: book.xp,
     stats: book.stats,
@@ -64,16 +91,15 @@ export function useCollection() {
     set,
     // Called once the page is in the browser.
     load() {
-      const saved = ledger();
-      known.current = saved;
-      setBook(saved);
+      show(ledger());
       setChoice(read("boules"));
     },
     // What the other players see. Read from the device: an invitation is answered before `load`
     // shows on screen.
     dress() {
       const { xp, stats, fresh } = ledger(),
-        look = { boules: seriesOf(read("boules"), xp), rond: ringWith(read("rond"), xp) };
+        now = merits(),
+        look = { boules: seriesWith(read("boules"), now, xp), rond: wornIn("rond", read("rond"), now, "corail") };
       return { stats, level: levelAt(xp).n, ...look, ...newsOf(fresh, look) };
     },
     news: (look) => newsOf(book.fresh, look),
@@ -83,6 +109,7 @@ export function useCollection() {
       if (now.fresh.some((id) => ids.includes(id))) keep({ ...now, fresh: now.fresh.filter((id) => !ids.includes(id)) });
     },
     choose(id) {
+      setFacts(merits());
       setChoice(id);
       write("boules", id);
     },
@@ -90,6 +117,7 @@ export function useCollection() {
     found(account) {
       const mine = ledger(),
         stats = statsOf(account.stats);
+      if (isRicher(account.kept, read("kept"))) write("kept", joinKept(read("kept"), account.kept));
       keep({
         ...mine,
         xp: Math.max(mine.xp, xpOf(account.xp)),
@@ -134,28 +162,6 @@ export function Boule({ set, kit = 1, team = 0 }) {
     />
   );
 }
-function Maker({ maker }) {
-  if (!maker) return null;
-  if (maker === "now")
-    return (
-      <svg className="maker" viewBox={`0 0 ${logo.width} ${logo.height}`} role="img" aria-label="OBTUS">
-        <path d={logo.path} fillRule="evenodd" />
-      </svg>
-    );
-  const [w, h] = oldLogo.edge;
-  return (
-    <svg className="maker old" viewBox={`${-w} ${-h} ${2 * w} ${2 * h}`} role="img" aria-label="OBTUS, ancien logo">
-      <ellipse rx={w} ry={h} fill={oldLogo.ink} />
-      <ellipse rx={oldLogo.oval[0]} ry={oldLogo.oval[1]} fill={oldLogo.paper} />
-      <path
-        d={oldLogo.path}
-        fill={oldLogo.ink}
-        fillRule="evenodd"
-        transform={`translate(${-oldLogo.width / 2} ${-oldLogo.height / 2})`}
-      />
-    </svg>
-  );
-}
 function Bar({ share, from = share }) {
   return (
     <span className="xpbar">
@@ -181,8 +187,8 @@ export function PlayerChip({ collection, name, open }) {
   );
 }
 // Boules already unlocked, to pick in one tap.
-export function SeriesPick({ xp, value, kit, team, onChange }) {
-  const mine = Object.keys(series).filter((id) => isOpen(id, xp));
+export function SeriesPick({ has, value, kit, team, onChange }) {
+  const mine = Object.keys(series).filter((id) => !series[id].soon && has(id));
   if (mine.length < 2) return null;
   return (
     <div className="seriespick" role="group" aria-label="Tes boules">
@@ -202,7 +208,7 @@ export function SeriesPick({ xp, value, kit, team, onChange }) {
     </div>
   );
 }
-function Showcase({ set, name }) {
+export function Showcase({ set, name }) {
   const canvas = useRef(null),
     shelf = useRef(null),
     [flat, setFlat] = useState(false),
@@ -246,88 +252,6 @@ export function Rank({ total }) {
           ? `${figure(total)} points d’expérience, encore ${figure(next.from - total)} pour devenir ${next.name}`
           : `${figure(total)} points d’expérience. Plus haut, il n’y a que la Bonne Mère.`}
       </small>
-    </div>
-  );
-}
-export function Collection({ collection, name, apply, later }) {
-  const { total } = collection,
-    { level } = progress(total);
-  const [seen, setSeen] = useState(collection.set);
-  const { name: title, finish, note, maker, level: needed } = series[seen],
-    open = isOpen(seen, total),
-    worn = collection.set === seen;
-  return (
-    <div className="collection">
-      <Rank total={total} />
-      <div className="stand">
-        <Showcase set={seen} name={name} />
-        <div className="card" aria-live="polite">
-          <Maker maker={maker} />
-          <h3>{title}</h3>
-          <p>{finish}</p>
-          <p className="joke">{note}</p>
-          {open ? (
-            <button
-              className="btn gold"
-              disabled={worn}
-              onClick={() => {
-                collection.choose(seen);
-                apply(seen);
-              }}
-            >
-              {worn && <Check />}
-              {worn ? "Ce sont tes boules" : "Jouer avec"}
-            </button>
-          ) : (
-            <p className="locked">
-              <Lock size={17} />
-              Niveau {needed} : {levels[needed - 1].name}
-            </p>
-          )}
-          {later && <small>En ligne, tu les auras à la prochaine partie.</small>}
-        </div>
-      </div>
-      <div className="shelf" role="group" aria-label="Toutes les boules">
-        {Object.entries(series).map(([id, s]) => {
-          const mine = isOpen(id, total);
-          return (
-            <button
-              key={id}
-              className={(seen === id ? "on " : "") + (mine ? "" : "shut")}
-              aria-pressed={seen === id}
-              onClick={() => setSeen(id)}
-              aria-label={mine ? s.name : `${s.name}, à débloquer au niveau ${s.level}`}
-            >
-              <Boule set={id} />
-              {collection.set === id && <Check className="worn" />}
-              {!mine && (
-                <small>
-                  <Lock size={11} />
-                  Niv. {s.level}
-                </small>
-              )}
-            </button>
-          );
-        })}
-      </div>
-      <details>
-        <summary>Comment progresser ?</summary>
-        <p>
-          Chaque boule que tu joues rapporte {gains.boule} point d’expérience, une victoire {gains.win[13]}{" "}
-          ({gains.win[7]} en partie courte), un carreau {gains.calls.carreau}, un biberon{" "}
-          {gains.calls.biberon}, les autres beaux coups {gains.calls.palet}. Le défi du jour et le tir de
-          précision comptent aussi. Il faut finir la partie.
-        </p>
-        <ol>
-          {levels.map((l) => (
-            <li key={l.n} className={l.n === level.n ? "here" : ""}>
-              <span>{l.name}</span>
-              <small>{figure(l.from)}</small>
-            </li>
-          ))}
-        </ol>
-        <p>Les niveaux débloquent aussi des ronds de lancer, dans « Mon profil ». Tout change seulement d’aspect : rien ne fait mieux jouer.</p>
-      </details>
     </div>
   );
 }

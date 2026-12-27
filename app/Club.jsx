@@ -76,7 +76,6 @@ import {
 import { tracing } from "../lib/circle.mjs";
 import { feelOf } from "../lib/ground.mjs";
 import { kits, tuning } from "../lib/physics.mjs";
-import { ringWith } from "../lib/rings.mjs";
 import { isQuit } from "../lib/stats.mjs";
 import { levelTag, series, seriesFor } from "../lib/collection.mjs";
 import { shownBy } from "../lib/news.mjs";
@@ -87,6 +86,7 @@ import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
 import { FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
 import { Gear, Profile, ProfileRow } from "./Profile";
+import { BouleSkins } from "./Skins";
 import Board from "./Board";
 import { Roulette } from "./Roulette";
 import { useReactions } from "./Reactions";
@@ -97,7 +97,7 @@ import { FaceOff } from "./Rivals";
 import { RolePick } from "./Roles";
 import { HomeMenu, KidMenu } from "./HomeMenu";
 import HowTo from "./HowTo";
-import { Boule, Collection, Gain, PlayerChip, useCollection } from "./Collection";
+import { Boule, Gain, PlayerChip, useCollection } from "./Collection";
 import { standingOf, startTir, total } from "../lib/tir.mjs";
 import { passedOf } from "../lib/campagne.mjs";
 import { Campaign, TirRules, TirSetup } from "./Tir";
@@ -643,7 +643,7 @@ export default function Club() {
     [cent, setCent] = useState({ passed: 0, stars: starsOf() }),
     // Attempt at the daily challenge kept on this device, maybe from another day.
     [defi, setDefi] = useState(null);
-  const rond = ringWith(ring, collection.total);
+  const rond = collection.ring(ring);
   const [room, setRoom] = useState(null),
     [busy, setBusy] = useState(false),
     [notice, noticeSet] = useState(""),
@@ -960,6 +960,7 @@ export default function Club() {
     if (local) commit({ ...room, game: { ...g, chrono: n } });
   }
   function chooseRing(id) {
+    collection.refresh();
     setRing(id);
     save("rond", id);
   }
@@ -2033,9 +2034,11 @@ export default function Club() {
         </Panel>
       )}
       {dialog === "collection" && (
-        <Panel title="Mes boules" close={leave} wide>
-          <Collection
+        <Panel title="Mes boules" close={leave} wide className="fitting">
+          <BouleSkins
             collection={collection}
+            rond={rond}
+            chooseRing={chooseRing}
             name={user.name || g?.players[seat]?.name}
             apply={worn}
             later={live && !local}
