@@ -20,9 +20,6 @@
   font-size: 1.7rem;
   text-wrap: balance;
 }
-.board .menuplay .rolepick {
-  margin-block: 0;
-}
 .menudoors {
   display: grid;
   grid-auto-flow: column;
@@ -133,7 +130,7 @@
     text-decoration: underline;
   }
 }
-/* A small phone: with the choice of the role, everything still fits. */
+/* A small phone: everything still fits. */
 @media (max-height: 700px) and (max-aspect-ratio: 1/1) {
   .board .panel.menuplay {
     gap: 10px;

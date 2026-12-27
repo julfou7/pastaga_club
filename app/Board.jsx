@@ -32,7 +32,7 @@ import {
 } from "lucide-react";
 import { Final } from "./Final";
 import { MeneEnd } from "./Mene";
-import { RoleAnswer, RolePick } from "./Roles";
+import { RoleCall, roleNews, RolesDoor, RolesPanel, RolesTool } from "./Roles";
 import { Countdown, Forced, Vote, waitText } from "./Vote";
 import {
   teams,
@@ -42,8 +42,9 @@ import {
   formatName,
   hasRole,
   mayChangeRole,
-  roleAsked,
-  askerOf,
+  planFor,
+  planOf,
+  isPlanAgreed,
   goalOf,
   hurry,
   turnTime,
@@ -391,7 +392,7 @@ function Switch({ icon: Icon, on, flip, label, disabled, children }) {
     </button>
   );
 }
-function LineupPopup({ g, shoot, close, see, roles }) {
+function LineupPopup({ g, shoot, close, see }) {
   const t = g.turn % 2,
     order = lineup(g, t);
   if (shoot) order.reverse();
@@ -443,7 +444,6 @@ function LineupPopup({ g, shoot, close, see, roles }) {
               ? "Pour pointer, c’est l’ordre inverse."
               : "Pour tirer, c’est l’ordre inverse."}
         </p>
-        {roles}
       </div>
     </div>
   );
@@ -895,9 +895,9 @@ export default function Board({
   }, [canPlay, blocked, panel]);
   useEffect(() => {
     const prev = lastGame.current,
-      // The menu stays while the others play: a computer would close it before a role is picked.
+      // The menu and the roles stay while the others play: a computer would close them before a choice is made.
       stays = isLive(g) && g.turn !== (local ? 0 : me),
-      closePanel = () => setPanel((open) => (open === "menu" && stays ? open : ""));
+      closePanel = () => setPanel((open) => (["menu", "roles"].includes(open) && stays ? open : ""));
     if (g.seq !== prev.seq) {
       setZoom(false);
       closePanel();
@@ -1051,24 +1051,25 @@ export default function Board({
       deeds.current.note(g);
     } catch {}
   }, [g, kid, sound, comments, crowd]);
-  // Says what the teammates decided about the roles: a new one, or a no.
+  // Says what the teammates decided about the roles.
   const roleSeat = local ? 0 : me,
     changes = mayChangeRole(g, roleSeat),
-    asker = askerOf(g, roleSeat),
-    lastRole = useRef({});
-  const pickRole = (kit) => {
-    // Taking back one's own request is not a refusal.
-    if (kit === g.players[roleSeat].kit) lastRole.current.asked = null;
-    send({ action: "role", kit });
+    asker = planFor(g, roleSeat),
+    lastRole = useRef({}),
+    openRoles = () => setPanel("roles");
+  const answerRoles = (plan, yes) => send({ action: "role", plan: plan.id, yes });
+  const proposeRoles = (kits, plan, names) => {
+    if (names) pop(`On demande à ${names}.`);
+    send({ action: "role", kits, over: plan?.id });
   };
   useEffect(() => {
     const was = lastRole.current,
-      now = { id: g.id, kit: g.players[roleSeat]?.kit, asked: roleAsked(g, roleSeat) };
-    lastRole.current = now;
-    if (!changes || was.id !== g.id) return;
-    // Between two mènes, the choice on screen already shows it.
-    if (was.kit !== now.kit) isLive(g) && pop(`Tu es maintenant ${kits[now.kit].role.toLowerCase()}.`);
-    else if (was.asked != null && now.asked == null) pop("Ton équipier préfère garder son rôle.");
+      plan = planOf(g, roleSeat);
+    lastRole.current = { id: g.id, kit: g.players[roleSeat]?.kit, plan, agreed: !!plan && isPlanAgreed(g, plan) };
+    // Between two mènes, only an icon tells that a teammate asks: it is said too.
+    const words = changes && was.id === g.id &&
+      (roleNews(g, roleSeat, was) || (g.phase === "end" && asker && was.plan?.id !== asker.id && `${g.players[asker.by].name} te propose d’être ${kits[asker.kits[roleSeat]].role.toLowerCase()}.`));
+    if (words) pop(words);
   }, [g, changes]);
   // The first time someone plays with what a level unlocked, everyone sees it for a moment.
   const news = seen && !kid && !stopped ? newsIn(g) : null,
@@ -1765,6 +1766,7 @@ export default function Board({
             <Menu />
             {compact && <span aria-hidden>Menu</span>}
           </button>
+          {changes && !stopped && <RolesTool g={g} seat={roleSeat} disabled={!!charging} open={openRoles} />}
           {paced && <Pace />}
         </div>}
       </div>
@@ -1872,13 +1874,14 @@ export default function Board({
       )}
       {defi && !g.last && canPlay && !charging && !zoom && <DefiNote g={g} />}
       {cent && !g.last && !stopped && (canPlay || cent.mirror) && !charging && !zoom && <CentNote g={g} begin={reading && seen ? () => setBegun(g.id) : null} />}
-      {asker >= 0 && active && !charging && !zoom && (
+      {/* Never while this player throws: the mark on « Rôles » is enough. */}
+      {asker && active && !canPlay && !zoom && (
         <aside className={"tip rolecall" + (stage === "jack" ? " low" : "")} aria-live="polite">
-          <RoleAnswer g={g} seat={roleSeat} asker={asker} busy={busy} pick={pickRole} />
+          <RoleCall g={g} seat={roleSeat} plan={asker} busy={busy} answer={answerRoles} open={openRoles} />
         </aside>
       )}
-      {asker < 0 && fresh && !charging && !zoom && <News key={newsKey} g={g} {...fresh} mine={fresh.i === (local ? 0 : me)} low={stage === "jack"} />}
-      {asker < 0 && !fresh && helped && active && !(small && (waiting || forcer >= 0)) && !asking && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
+      {!asker && fresh && !charging && !zoom && <News key={newsKey} g={g} {...fresh} mine={fresh.i === (local ? 0 : me)} low={stage === "jack"} />}
+      {!asker && !fresh && helped && active && !(small && (waiting || forcer >= 0)) && !asking && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
         <aside className={"tip" + (stage === "jack" ? " low" : "")} aria-live="polite">
           <Lightbulb size={20} />
           <div>
@@ -2114,7 +2117,7 @@ export default function Board({
           secs={secs}
           busy={busy}
           next={() => send({ action: "next" })}
-          roles={changes && <RolePick g={g} seat={roleSeat} busy={busy} pick={pickRole} />}
+          roles={changes && <RolesDoor g={g} seat={roleSeat} open={openRoles} />}
           tip={tips && resultTip(g)}
         />
       )}
@@ -2147,8 +2150,10 @@ export default function Board({
           g={g}
           shoot={isShot(aiming.style)}
           see={see}
-          roles={changes && turn % 2 === roleSeat % 2 && <RolePick g={g} seat={roleSeat} busy={busy} pick={pickRole} />}
           close={() => setPanel("")} />
+      )}
+      {panel === "roles" && changes && (
+        <RolesPanel g={g} seat={roleSeat} busy={busy} propose={proposeRoles} answer={answerRoles} close={() => setPanel("")} />
       )}
       {panel === "menu" && (
         <div className="veil">
@@ -2171,7 +2176,6 @@ export default function Board({
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre
             </button>
-            {changes && <RolePick g={g} seat={roleSeat} busy={busy} pick={pickRole} />}
             {update && <UpdateButton playing />}
             <div className="menudoors">
               <button
