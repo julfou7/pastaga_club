@@ -85,6 +85,8 @@ import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
 import { FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
+import { ready as isPersoReady, lookOf, shortLook } from "../lib/perso.mjs";
+import { Perso } from "./Perso";
 import { Gear, Profile, ProfileRow } from "./Profile";
 import { BouleSkins } from "./Skins";
 import Board from "./Board";
@@ -635,6 +637,7 @@ export default function Club() {
     [firstName, setFirstName] = useState(""),
     // Throwing ring this player picked, maybe not unlocked: `rond` is the one they play with.
     [ring, setRing] = useState(null),
+    [perso, setPerso] = useState(null),
     [code, setCode] = useState(""),
     [record, setRecord] = useState(0),
     // Levels of precision shooting passed so far.
@@ -815,6 +818,7 @@ export default function Club() {
     setLevel(levelOf(prefs("level")));
     setChrono(chronoOf(prefs("chrono")));
     setRing(prefs("rond", null));
+    setPerso(prefs("perso", null));
     best.current = Number(prefs("tir", 0)) || 0;
     setRecord(best.current);
     climbed.current = passedOf(prefs("campagne", 0));
@@ -973,6 +977,7 @@ export default function Club() {
     boules: collection.set,
     level: collection.level,
     rond,
+    perso: shortLook(lookOf(perso, collection.earned())),
     ...collection.news({ boules: collection.set, rond }),
   });
   // Without a computer, the seat stays free: the game is then played without it.
@@ -1043,11 +1048,12 @@ export default function Club() {
       level: collection.level,
       boules: collection.set,
       rond,
+      perso: shortLook(lookOf(perso, collection.earned())),
       ...collection.news({ boules: collection.set, rond }),
       // A ring already presented in this game stays so.
       ...(local && live && p.rond === rond && { rondNew: p.rondNew }),
     };
-    if (Object.keys(next).every((key) => next[key] === p[key])) return;
+    if (Object.keys(next).every((key) => JSON.stringify(next[key]) === JSON.stringify(p[key]))) return;
     if (local) commit({ ...room, game: { ...g, players: [next, ...g.players.slice(1)] } });
     else send({ ...next, action: "kit" });
   }
@@ -2057,6 +2063,7 @@ export default function Club() {
             rename={rename}
             collection={collection}
             boules={() => visit("collection")}
+            perso={isPersoReady || prefs("bientot", false) ? () => visit("perso") : null}
             wear={(id) => {
               collection.choose(id);
               worn(id);
@@ -2068,6 +2075,18 @@ export default function Club() {
             rank={rankOf(cent.passed)}
           />
         </Panel>
+      )}
+      {dialog === "perso" && (
+        <Perso
+          look={perso}
+          facts={collection.earned()}
+          close={leave}
+          keep={(look) => {
+            setPerso(look);
+            save("perso", look);
+            leave();
+          }}
+        />
       )}
       {dialog === "friends" && (
         <Panel title="Mes amis" kicker="Pétanque en ligne" close={() => open(null)}>

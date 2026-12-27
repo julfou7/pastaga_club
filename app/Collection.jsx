@@ -16,6 +16,7 @@ import { isAhead, isQuit, statsOf, withGame, withQuit } from "../lib/stats.mjs";
 import { newsOf, unlocked } from "../lib/news.mjs";
 import { rings, ringsAt } from "../lib/rings.mjs";
 import { isOwned, isRicher, joinKept, keptOf, keptWith, numbersOf, skins, wornIn } from "../lib/skins.mjs";
+import { lookOf, shortLook, wardrobe } from "../lib/perso.mjs";
 import { countStars, passedOf as centOf, starsOf } from "../lib/cent.mjs";
 import { passedOf } from "../lib/campagne.mjs";
 import { Ring } from "./Rings";
@@ -56,7 +57,7 @@ function merits() {
       stars: countStars(starsOf(read("cent-etoiles"))),
     }),
     old = keptOf(read("kept")),
-    kept = keptWith(old, numbers);
+    kept = keptWith(old, numbers, [...Object.values(skins), ...Object.values(wardrobe)]);
   if (kept.length > old.length) write("kept", kept);
   return { numbers, kept };
 }
@@ -100,7 +101,7 @@ export function useCollection() {
       const { xp, stats, fresh } = ledger(),
         now = merits(),
         look = { boules: seriesWith(read("boules"), now, xp), rond: wornIn("rond", read("rond"), now, "corail") };
-      return { stats, level: levelAt(xp).n, ...look, ...newsOf(fresh, look) };
+      return { stats, level: levelAt(xp).n, ...look, perso: shortLook(lookOf(read("perso"), now)), ...newsOf(fresh, look) };
     },
     news: (look) => newsOf(book.fresh, look),
     // Everyone has seen them.

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ChartNoAxesColumn, Check, ChevronRight, KeyRound, SlidersHorizontal, Trophy } from "lucide-react";
+import { ChartNoAxesColumn, Check, ChevronRight, KeyRound, PersonStanding, SlidersHorizontal, Trophy } from "lucide-react";
 import { levelAt, series } from "../lib/collection.mjs";
 import { campaign, isChampion } from "../lib/campagne.mjs";
 import { rankText } from "../lib/cent.mjs";
@@ -127,7 +127,7 @@ function Measure() {
   );
 }
 // What belongs to the player and does not change from one game to the next.
-export function Profile({ name, rename, collection, boules, rond, chooseRing, friends, wear, passed, rank }) {
+export function Profile({ name, rename, collection, boules, perso, rond, chooseRing, friends, wear, passed, rank }) {
   return (
     <div className="profile">
       {/* A nickname that comes from the account, or a new one, starts the field again. */}
@@ -150,6 +150,12 @@ export function Profile({ name, rename, collection, boules, rond, chooseRing, fr
             <small>Les {campaign.length} niveaux du tir de précision sont passés.</small>
           </span>
         </p>
+      )}
+      {perso && (
+        <button type="button" className="btn gold" onClick={perso}>
+          <PersonStanding />
+          Mon perso
+        </button>
       )}
       <Stats stats={collection.stats} />
       <section className="prep-section">
