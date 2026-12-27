@@ -19,6 +19,7 @@ import {
   jackView,
   lensView,
   zoomView,
+  zoomReach,
   zoomTall,
   inLens,
   planBox,
@@ -519,6 +520,11 @@ test("Au tir, la loupe est un zoom de la vue de jeu, centré sur le repère", ()
         assert.ok(Math.abs(side.x - p.x - 0.1 * points) < 0.5, JSON.stringify([side, p]));
         assert.ok(inLens(lens, { x: at.x, z: at.z + 0.2 }).y < p.y);
       }
+});
+
+test("Au tir, la loupe ne zoome que si une boule est dans l'image", () => {
+  // As wide as on screen: 1.45 times its height. A boule is 37 mm in radius.
+  assert.ok(zoomReach - 0.037 <= (zoomTall * 1.45) / 2 + 0.002);
 });
 
 test("Le cochonnet arrêté, le plan garde les lignes de 6 et 10 m avec lui", () => {
