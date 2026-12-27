@@ -160,16 +160,16 @@ C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lanc
 - **L'imprévu vient du sol, jamais d'un tirage pendant le lancer** : le même geste sur le même sol donne le même résultat, en ligne, au défi du jour et aux 100 défis. Sur un sol sans relief, comme au tir de précision, il n'y a pas d'imprévu.
 - **Au lancer**, il tombe aux deux tiers environ de la distance, rebondit de 20 à 30 cm, puis roule. Écart avec la distance donnée par la force, pour un lancer à 8 m (400 sols) :
 
-| | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat |
-| --- | --- | --- | --- | --- |
-| Longueur, au milieu | +11 cm | **+34 cm** | -4 cm | **+27 cm** |
-| Longueur, neuf fois sur dix | de -49 à +95 cm | de -6 à +84 cm | **de -158 à +93 cm** | de -3 à +66 cm |
-| Côté, un lancer sur deux / neuf sur dix | 19 / 46 cm | 10 / 25 cm | 26 / 69 cm | 6 / 17 cm |
-| Jets ratés, force à 6,5 m / 8 m / 9,5 m | 10 / 0 / 18 % | 1 / 0 / 26 % | 28 / 3 / 15 % | 0 / 0 / 19 % |
+| | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat | Pastaga Masters |
+| --- | --- | --- | --- | --- | --- |
+| Longueur, au milieu | +11 cm | **+45 cm** | -4 cm | +11 cm | **-13 cm** |
+| Longueur, neuf fois sur dix | de -49 à +95 cm | de +1 à +98 cm | **de -158 à +93 cm** | de -19 à +50 cm | de -67 à +47 cm |
+| Côté, un lancer sur deux / neuf sur dix | 19 / 46 cm | 11 / 25 cm | 26 / 69 cm | 6 / 15 cm | 16 / 39 cm |
+| Jets ratés, force à 6,5 m / 8 m / 9,5 m | 10 / 0 / 18 % | 1 / 0 / **43 %** | 28 / 3 / 15 % | 0 / 0 / 6 % | **24** / 0 / 7 % |
 
   **Viser le milieu de la zone est donc le choix sûr.** Un cochonnet très court ou très long est un risque.
 - **Touché, il ne garde pas une grande vitesse** (Julian, 26 décembre 2026) : petit et léger, il est freiné par le gravier d'autant plus fort qu'il va vite. Sous 1 m/s, rien ne change : un but poussé doucement roule longtemps.
-  - Par une boule pointée au Vieux-Port, il part de 61 cm si la boule devait finir 60 cm derrière lui, de 1,16 m si elle devait finir 1,50 m derrière. Au parc du Candou, 94 cm et 1,48 m.
+  - Par une boule pointée au Vieux-Port, il part de 61 cm si la boule devait finir 60 cm derrière lui, de 1,16 m si elle devait finir 1,50 m derrière. Au parc du Candou, 1,09 m et 1,56 m.
   - Tiré en plein à 7,50 m, il s'arrête 4 m plus loin environ, et sort 25 à 40 fois sur 100 selon le terrain. Tirer le but pour annuler la mène reste possible, surtout près d'une ligne.
 - **Mènes finies en [but nul](#points)**, en 13, sur les six terrains (250 à 900 mènes simulées par case, donc à 2 à 5 points près). Presque toujours sur un tir :
 
@@ -257,24 +257,24 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 
 - **Rien n'est tiré au sort pendant un lancer.** Le sol est tiré une fois, au début de la partie, et tout en découle. Le même geste au même endroit donne le même résultat.
 - Le sol reste le même toute la partie. Les équipes changent de côté à chaque mène, le sol ne bouge pas. La revanche en a un nouveau.
-- **Chaque terrain a son sol** (`ground` dans `lib/maps.mjs`) : vitesse de roule, pente de tout le terrain, sur le côté ou dans la longueur, ondulations, cailloux, gravier et [zones](#zones-du-terrain-vague). **Le Vieux-Port est terroir, La Ciotat est un beau terrain** (Julian, 24 décembre 2026). Le Vieux-Port se joue de jour ou **la nuit** : c'est le même sol, avec les mêmes réglages. Le parc du Candou est un sable fin, tassé : il roule encore plus vite, avec quelques ondulations. **Le terrain vague est pourri** : penché, plein de gros cailloux, dur par endroits et mou à d'autres. Le sol de référence sert au défi du jour **et au Pastaga Masters**, qui n'a pas encore de réglage à lui.
+- **Chaque terrain a son sol** (`ground` dans `lib/maps.mjs`) : vitesse de roule, pente de tout le terrain, sur le côté ou dans la longueur, ondulations, cailloux, gravier et [zones](#zones-du-terrain-vague). **Le Vieux-Port est terroir, La Ciotat est un beau terrain** (Julian, 24 décembre 2026). Le Vieux-Port se joue de jour ou **la nuit** : c'est le même sol, avec les mêmes réglages. Le parc du Candou est un sable fin, tassé : **c'est le terrain le plus rapide**, avec quelques ondulations. **La Ciotat est dure** : la boule rebondit, puis roule comme ailleurs. **Le Pastaga Masters est un lit de gravillon épais**, posé pour l'événement : la boule tombe, rebondit à peine et s'arrête vite. **Le terrain vague est pourri** : penché, plein de gros cailloux, dur par endroits et mou à d'autres. Chaque terrain se joue autrement (Julian, 27 décembre 2026 : « chaque terrain doit être différent visuellement et au niveau du gameplay »). Le sol de référence ne sert plus à aucun terrain : seulement au défi du jour et au tir de précision.
 
-| | Le Vieux-Port, de jour et la nuit | Parc du Candou | Le terrain vague | La Ciotat | Référence |
-| --- | --- | --- | --- | --- | --- |
-| Description avant la partie | « Bosselé, plein de cailloux » | « Rapide, peu de cailloux » | « Penché sur le côté, dur par endroits, mou à d'autres, plein de cailloux » | « Rapide, dur, bien plat, peu de cailloux » | « Ni lent ni rapide, quelques cailloux », au Pastaga Masters |
-| Vitesse | 100 | **120** | 100, et **de 40 à 160 dans les zones** | 115 | 100 |
-| Rebond d'une boule qui tombe (`bounce`) | 100 | 100 | 100, et **jusqu'à 220 sur une plaque dure** | **160** | 100 |
-| Pente de tout le terrain | Aucune | Aucune | **4 % sur le côté** | Aucune | Aucune |
-| Pente des ondulations, au plus | 6 % | 3 % | 4,5 % | 1,5 % | 4,5 % |
-| Cailloux | 220, de 1,4 à 4,2 cm, dont 8 sur 10 dans **7 zones abîmées** de 50 cm de rayon | 100, de 1,4 à 3,6 cm, partout | **400, de 2 à 5 cm**, partout, et plus pointus : une boule y monte 1,7 fois plus haut | 80, de 1,4 à 3,6 cm, partout | 140, de 1,4 à 3,6 cm, partout |
-| Gravier, pente ajoutée à un rebond, au plus | 3 % | 1,5 % | 3 % | 1 % | 2 % |
+| | Le Vieux-Port, de jour et la nuit | Parc du Candou | Le terrain vague | La Ciotat | Pastaga Masters | Référence |
+| --- | --- | --- | --- | --- | --- | --- |
+| Description avant la partie | « Bosselé, plein de cailloux » | « Rapide, peu de cailloux » | « Penché sur le côté, dur par endroits, mou à d'autres, plein de cailloux » | « Dur, bien plat, peu de cailloux » | « Lent, souple, bien plat, peu de cailloux » | « Ni lent ni rapide, quelques cailloux » |
+| Vitesse | 100 | **130** | 100, et **de 40 à 160 dans les zones** | 100 | **75** | 100 |
+| Rebond d'une boule qui tombe (`bounce`) | 100 | 100 | 100, et **jusqu'à 220 sur une plaque dure** | **175** | **70** | 100 |
+| Pente de tout le terrain | Aucune | Aucune | **4 % sur le côté** | Aucune | Aucune | Aucune |
+| Pente des ondulations, au plus | 6 % | 3 % | 4,5 % | 1,5 % | 1,5 % | 4,5 % |
+| Cailloux | 220, de 1,4 à 4,2 cm, dont 8 sur 10 dans **7 zones abîmées** de 50 cm de rayon | 100, de 1,4 à 3,6 cm, partout | **400, de 2 à 5 cm**, partout, et plus pointus : une boule y monte 1,7 fois plus haut | 80, de 1,4 à 3,6 cm, partout | 40, de 1,4 à 3,6 cm, partout | 140, de 1,4 à 3,6 cm, partout |
+| Gravier, pente ajoutée à un rebond, au plus | 3 % | 1,5 % | 3 % | 1 % | 3 % | 2 % |
 
 - Seul le terrain vague penche d'un côté.
-- **Sur un sol dur, une boule rebondit plus haut et finit plus loin** (Julian, 25 décembre 2026). À 8 m, un « Pointer » du Milieu rebondit d'environ 10 cm à La Ciotat et 20 cm sur une plaque dure, au lieu de 4. Une « Portée » : 15 et 26 cm, au lieu de 6. Il faut donc donner plus court.
-  - Un rebond de 160 rend 1,6 fois plus de vitesse de chute, donc un saut environ 2,5 fois plus haut. Une boule qui a tapé sur du dur continue par petits sauts, et les plus petits la freinent à peine.
-  - **Rien ne le compte à la place du joueur** : ni la jauge, ni le vert, ni la visée. Les ordis en tiennent compte à La Ciotat selon leur niveau, comme pour la vitesse, jamais sur les plaques dures.
+- **Sur un sol dur, une boule rebondit plus haut et finit plus loin** (Julian, 25 décembre 2026). À 8 m, un « Pointer » du Milieu rebondit d'environ 12 cm à La Ciotat et 20 cm sur une plaque dure, au lieu de 4. Une « Portée » : 18 et 26 cm, au lieu de 6. Il faut donc donner plus court. **Sur le gravillon du Pastaga Masters, c'est l'inverse** : 2 cm en « Pointer », 3 cm en « Portée », et il faut donner plus long.
+  - Un rebond de 175 rend 1,75 fois plus de vitesse de chute, donc un saut environ 3 fois plus haut. Une boule qui a tapé sur du dur continue par petits sauts, et les plus petits la freinent à peine.
+  - **Rien ne le compte à la place du joueur** : ni la jauge, ni le vert, ni la visée. Les ordis en tiennent compte à La Ciotat et au Pastaga Masters selon leur niveau, comme pour la vitesse, jamais sur les plaques dures.
   - Au tir, une boule trop courte saute bien plus souvent par-dessus la cible. Le cochonnet et la raspaille gardent leurs propres rebonds partout.
-- Vitesse 120 : une boule roule 20 % plus loin une fois au sol. **La jauge, le vert et la visée n'en tiennent pas compte** : au joueur de le sentir.
+- Vitesse 130, au parc du Candou : une boule roule 30 % plus loin une fois au sol. Vitesse 75, au Pastaga Masters : 25 % moins loin. **La jauge, le vert et la visée n'en tiennent pas compte** : au joueur de le sentir.
 - Un terrain qui penche s'inverse pour les équipes quand elles changent de côté. **Le décor se retourne aussi**, sur tous les terrains (`turns`) : on voit chaque bout une mène sur deux, comme si on avait traversé le terrain. Le soleil, les ombres et le public tournent avec lui. Le tir de précision reste toujours du côté des mènes impaires.
 
 | | Mènes impaires, face à | Mènes paires, face à |
@@ -303,12 +303,14 @@ Une boule ne glisse pas sur le sol : elle sautille (Julian, 25 décembre 2026). 
 - **Arrêt net** : si l'élan qui reste après le choc ne suffit pas pour monter sur le caillou, la boule s'arrête dessus. Un caillou de 3 cm arrête une boule prise en plein jusqu'à 1,2 m/s environ, un de 3,6 cm jusqu'à 1,8 m/s. Pris sur le bord, il l'arrête moins facilement.
 - En l'air pendant un saut, la boule ne freine pas : le sol reprend à la retombée ce qu'il n'a pas pu prendre.
 
-| Lancer parfait du Milieu à 8 m, 300 sols | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat |
-| --- | --- | --- | --- | --- |
-| **Pointer** : plus haut saut, un lancer sur deux / sur dix | 0,9 / 2,3 cm | 0,2 / 0,6 cm | 0,9 / 4 cm | 0,3 / 0,3 cm |
-| **Rouler** : plus haut saut | 3,1 / 6 cm | 0,9 / 1,9 cm | 3 / 5,7 cm | 0,5 / 1 cm |
-| Arrêt net à plus de 0,5 m/s, Pointer / Rouler (600 sols) | 1,7 / 1 % | 0 / 0,3 % | 3,5 / 2,8 % | 0 / 0,2 % |
-| Plus de 60 % de la vitesse perdue d'un coup, Pointer / Rouler | 1,5 / 3,7 % | 0,3 / 1,8 % | 3,7 / 7 % | 0,5 / 0,7 % |
+| Lancer parfait du Milieu à 8 m, 300 sols | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat | Pastaga Masters |
+| --- | --- | --- | --- | --- | --- |
+| **Pointer** : plus haut saut, un lancer sur deux / sur dix | 0,6 / 1,7 cm | 0,2 / 0,5 cm | 0,6 / 1,7 cm | 0,1 / 0,2 cm | 0,3 / 1 cm |
+| **Rouler** : plus haut saut | 2,3 / 4,8 cm | 0,8 / 1,7 cm | 2,3 / 5 cm | 0,3 / 1,2 cm | 1,6 / 3,2 cm |
+| Arrêt net à plus de 0,5 m/s, Pointer / Rouler (600 sols) | 1,5 / 2,3 % | 0,2 / 0,5 % | 3,3 / 3,3 % | 0,3 / 0,2 % | 0 / 0 % |
+| Plus de 60 % de la vitesse perdue d'un coup, Pointer / Rouler | 2,5 / 6,7 % | 0,7 / 1,2 % | 4,7 / 7,7 % | 0,7 / 1,3 % | 0 / 0,3 % |
+
+Ces sauts sont mesurés 0,45 s après la chute, une fois les rebonds finis.
 
 Le cochonnet garde [sa propre physique](#physique-du-cochonnet), la raspaille [la sienne](#raspaille).
 
@@ -316,7 +318,7 @@ Le cochonnet garde [sa propre physique](#physique-du-cochonnet), la raspaille [l
 - Les petites pierres claires, les ombres et la gravette peintes dans le sable font partie du décor et ne comptent pas. Seules les **taches grises** du Vieux-Port annoncent de vrais cailloux, et les plaques du terrain vague de vraies [zones](#zones-du-terrain-vague).
 - Le **cochonnet** sent le sol plus qu'une boule, au lancer comme une fois touché : voir [sa physique](#physique-du-cochonnet). Posé à la main, il reste où on le pose.
 - **En ligne**, tout le monde a le même sol et voit le même lancer, même après avoir rechargé la page.
-- Le **défi du jour** a le même sol pour tous, tiré de la date, à partir du défi n° 4. Le **tir de précision** se joue sur un sol plat, pour que les records se comparent. Les deux gardent les réglages de référence, quel que soit le terrain choisi. Chacun des [100 défis](#les-100-défis) a son terrain et son sol, toujours les mêmes : là, les réglages du terrain comptent.
+- Le **défi du jour** a le même sol pour tous, tiré de la date, à partir du défi n° 4. Le **tir de précision** se joue sur un sol plat, pour que les records se comparent. Les deux gardent les réglages de référence, quel que soit le terrain choisi. Chacun des [100 défis](#les-100-défis) a son terrain et son sol, toujours les mêmes : là, les réglages du terrain comptent. **Ils gardent les sols du 26 décembre 2026**, sur lesquels ils ont été réglés (`first`, dans `lib/maps.mjs`) : Candou à 120 de vitesse, La Ciotat à 115 de vitesse et 160 de rebond, Pastaga Masters sur le sol de référence.
 - La visée et le vert ne tiennent pas compte du sol : au joueur de le lire.
 - Une partie commencée avant l'arrivée du sol finit sa mène sur un sol plat.
 
@@ -340,20 +342,29 @@ Trois sortes de zones changent la vitesse de roule (`zones`, dans `lib/maps.mjs`
 
 Pour un geste **sans erreur** du Milieu, à 8 m (500 sols) : où la boule s'arrête par rapport au sol de référence, puis à combien de cet arrêt habituel elle finit, un lancer sur deux / neuf sur dix :
 
-| | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat | Référence |
-| --- | --- | --- | --- | --- | --- |
-| **Pointer** : arrêt habituel | Au même endroit | **30 cm plus loin** | 8 cm plus court, et **14 cm du côté qui descend** | **67 cm plus loin** | |
-| **Pointer** : écart, 0 ou 1 caillou sur le passage | 13 / 28 cm | 10 / 21 cm, quels que soient les cailloux | **42 / 129 cm**, tout compris | 6 / 12 cm | 10 / 19 cm |
-| **Pointer** : écart, 2 ou 3 cailloux | 18 / 63 cm | | | | 16 / 34 cm |
-| **Pointer** : écart, 4 cailloux ou plus (un sol sur 8 au Vieux-Port, dans l'axe) | **31 / 98 cm** | | | | |
-| **Portée** : arrêt habituel | Au même endroit | 2 cm plus loin | Au même endroit, 5 cm du côté qui descend | **26 cm plus loin** | |
-| **Portée** : écart, quels que soient les cailloux | 5 / 9 cm | 2 / 5 cm | **7 / 41 cm** | 2 / 4 cm | 3 / 6 cm |
-| **Rouler** : arrêt habituel | 12 cm plus court | **69 cm plus loin** | 31 cm plus court, et **du côté qui descend** | **79 cm plus loin** | 3 cm plus court |
-| **Rouler** : écart, quels que soient les cailloux | **35 cm / 1,20 m** | 30 / 72 cm | **80 cm / 2,68 m** | 24 / 56 cm | 28 / 72 cm |
+| | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat | Pastaga Masters | Référence |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Pointer** : arrêt habituel | Au même endroit | **47 cm plus loin** | 8 cm plus court, et **14 cm du côté qui descend** | **48 cm plus loin** | **57 cm plus court** | |
+| **Pointer** : écart, 0 ou 1 caillou sur le passage | 13 / 28 cm | 11 / 26 cm, quels que soient les cailloux | **42 / 129 cm**, tout compris | 5 / 10 cm, tout compris | 7 / 13 cm, tout compris | 10 / 19 cm |
+| **Pointer** : écart, 2 ou 3 cailloux | 18 / 63 cm | | | | | 16 / 34 cm |
+| **Pointer** : écart, 4 cailloux ou plus (un sol sur 8 au Vieux-Port, dans l'axe) | **31 / 98 cm** | | | | | |
+| **Portée** : arrêt habituel | Au même endroit | 4 cm plus loin | Au même endroit, 5 cm du côté qui descend | **30 cm plus loin** | 12 cm plus court | |
+| **Portée** : écart, quels que soient les cailloux | 5 / 9 cm | 3 / 5 cm | **7 / 41 cm** | 2 / 4 cm | 3 / 5 cm | 3 / 6 cm |
+| **Rouler** : arrêt habituel | 12 cm plus court | **1,10 m plus loin** | 31 cm plus court, et **du côté qui descend** | **34 cm plus loin** | **95 cm plus court** | 3 cm plus court |
+| **Rouler** : écart, quels que soient les cailloux | **35 cm / 1,20 m** | 36 / 85 cm | **80 cm / 2,68 m** | 18 / 49 cm | 17 / 36 cm | 28 / 72 cm |
 
-À La Ciotat, et un peu moins au parc du Candou, il faut donc viser plus court. À La Ciotat, même une portée finit trop loin si on vise comme ailleurs. Au Vieux-Port, il faut **regarder où sont les cailloux** : passer à côté, ou porter par-dessus. Avant, ils ne comptaient presque pas : 12 cm sans caillou, 14 cm avec deux ou trois (Julian, 24 décembre 2026). Au terrain vague, **la portée est le coup sûr** : pointer est un pari.
+**Au parc du Candou, tout se joue à la roulade** : il faut viser plus court, surtout en « Rouler ». **À La Ciotat, c'est le rebond qui compte** : même une portée finit trop loin si on vise comme ailleurs. **Au Pastaga Masters, il faut oser donner long.** C'est le terrain le plus régulier avec La Ciotat, une fois qu'on a compris qu'il freine. Au Vieux-Port, il faut **regarder où sont les cailloux** : passer à côté, ou porter par-dessus. Avant, ils ne comptaient presque pas : 12 cm sans caillou, 14 cm avec deux ou trois (Julian, 24 décembre 2026). Au terrain vague, **la portée est le coup sûr** : pointer est un pari.
 
 « Pointer » roule 1,5 à 3 m : le sol agit donc plus qu'avec « Portée ». L'erreur du joueur pèse plus : en « Pointer », 22 à 29 cm d'écart médian au but à 35 ms.
+
+**Équilibre de ces trois sols** (#569), 60 parties de doublette en 13, deux joueurs simulés à 27 ms contre deux ordis Club, avant puis avec ces réglages (donc à 13 points près au plus). « S'adapte » : le joueur corrige 80 % de l'effet du sol. À confirmer en jouant.
+
+| Parties gagnées | Parc du Candou | La Ciotat | Pastaga Masters |
+| --- | --- | --- | --- |
+| Il s'adapte | 85 puis 90 % | 98 puis 92 % | 92 puis 92 % |
+| Il joue comme ailleurs, toute la partie | 75 puis 80 % | 18 puis 33 % | 92 puis **35 %** |
+
+Entre ordis du même niveau, les mènes finies en but nul restent entre 0 et 9 % sur ces trois terrains, comme avant (20 à 60 parties par niveau). À l'Apéro, le cochonnet est un peu plus souvent raté au parc du Candou (14 % au lieu de 10).
 
 ## Trous des boules
 
@@ -728,7 +739,7 @@ Parties gagnées par l'enfant, joueurs simulés, 200 parties par case, mesurées
 | **Parent moyen**, 45 ms | 80 % | 52 % |
 | **Parent qui débute**, 60 ms | 86 % | 71 % |
 
-À La Ciotat, l'enfant à 250 ms gagne 96 % contre l'ordi et 92 % contre un parent moyen. Une partie dure de 23 à 34 lancers, 3 à 5 mènes. Un enfant qui appuie au hasard perd presque toujours. Ces chiffres valent pour la visée proposée : s'il déplace le cercle à chaque boule, à 40 cm près de côté et 60 cm en longueur, l'enfant à 250 ms gagne 37 % contre l'ordi et 31 % contre un parent moyen au Vieux-Port.
+À La Ciotat, l'enfant à 250 ms gagne 96 % contre l'ordi et 92 % contre un parent moyen. Une partie dure de 23 à 34 lancers, 3 à 5 mènes. Un enfant qui appuie au hasard perd presque toujours. Avec les sols de #569, contre l'ordi, 150 parties par case, visée proposée : l'enfant à 250 / 400 ms gagne 85 / 63 % à La Ciotat (79 / 55 % juste avant) et 76 / 57 % au parc du Candou (82 / 57 %). Les chiffres du tableau valent pour la visée proposée : s'il déplace le cercle à chaque boule, à 40 cm près de côté et 60 cm en longueur, l'enfant à 250 ms gagne 37 % contre l'ordi et 31 % contre un parent moyen au Vieux-Port.
 
 ### Sur deux appareils
 
@@ -1081,7 +1092,7 @@ La roulette du boulodrome, demandée par Julian le 25 décembre 2026. Le jeu l'a
 - **Viser est délicat** : 10 cm de plus à la chute font environ 20 cm de plus à l'arrivée. Le cercle flou est un quart plus petit que pour les autres coups (`roll.zone`).
 - **Le geste** : la main lâche la boule à 40 cm du sol (`roll.height`), et elle ne monte pas à plus de 61 cm. Elle garde 60 % de sa vitesse à la chute, fait un petit rebond, puis roule. Tout dure moins de 3 s à 8 m.
 - **La jauge** : aiguille en 1,25 s, et un écart coûte moins cher qu'en « Pointer ». Le vert de la force, à ±3 % de vitesse, est une fois et demie plus large, celui de la ligne un quart plus large. À 8 m, il occupe 10,3 % de la jauge pour le Milieu, contre 5,8 % en « Pointer » et 1,4 % en « Portée ».
-- **Tout ce qui est au sol la gêne sur plus de 4 m** : une boule sur le passage l'arrête, le gravier l'écarte, chaque caillou la fait sauter ou l'arrête, et chaque pente l'emmène. La vitesse du sol aussi compte plus : au parc du Candou et à La Ciotat, elle finit 70 à 80 cm plus loin.
+- **Tout ce qui est au sol la gêne sur plus de 4 m** : une boule sur le passage l'arrête, le gravier l'écarte, chaque caillou la fait sauter ou l'arrête, et chaque pente l'emmène. La vitesse du sol aussi compte plus : elle finit 1,10 m plus loin au parc du Candou, 34 cm plus loin à La Ciotat et 95 cm plus court au Pastaga Masters.
 
 Lancers du Milieu qui finissent à moins de 36 cm du but, passage libre, à 8 m, pour un joueur qui connaît la vitesse du terrain mais ne lit ni les cailloux ni les ondulations (500 lancers par case, donc à 5 points près, mesuré avec #412). « Habitué » : il choisit sa chute aussi bien qu'en « Pointer », à 35 cm près environ sur l'arrivée. « Novice » : il juge la roulade à 15 % près, soit 69 cm. À confirmer en jouant.
 
@@ -1092,6 +1103,8 @@ Lancers du Milieu qui finissent à moins de 36 cm du but, passage libre, à 8 m,
 | Référence | 13 / 13 % | 42 / 40 % | 46 / 42 % | 38 / 17 % |
 | Le Vieux-Port | 12 / 12 % | 32 / 31 % | 41 / 35 % | 38 / 16 % |
 | Le terrain vague | 9 / 8 % | 18 / 17 % | 28 / 25 % | 36 / 15 % |
+
+Ces deux tableaux datent d'avant les sols de #569. Depuis, à même geste, 500 lancers par case, visée faite pour l'effet moyen du sol, avant puis maintenant, à 20 ms et à 8 m : au parc du Candou, Rouler 26 puis 27 %, Pointer 51 puis 48 % ; à La Ciotat, Rouler 32 puis 33 %, Pointer 47 puis 54 % ; la Portée ne bouge pas (37 à 39 %). Le Pastaga Masters est le meilleur terrain pour pointer : Pointer 69 %, Rouler 43 %, Portée 38 %, contre 55, 32 et 37 % sur le sol de référence. Pas mesuré de nouveau sur les seules lignes sans caillou.
 
 **À quoi il sert** : c'est un coup de situation (Julian, 25 décembre 2026 : sans intérêt nulle part, il ne servirait à rien). Il devient le bon choix quand **le sol est très propre, qu'aucun caillou n'est sur la ligne et que le but est proche**, et il aide une main qui rate souvent ses jauges. Mesuré avec #412, pour un habitué et seulement sur des lignes sans caillou (500 lancers par case) :
 
@@ -1181,23 +1194,23 @@ Arrêter la force avant le vert, c'est **assurer** : la boule tombe devant la ci
 
 Boule chassée par un Milieu, ligne parfaite, force juste avant le vert (jusqu'à 10 % de la jauge), 600 tirs par case :
 
-| Cible à | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat |
-| --- | --- | --- | --- | --- |
-| 6 m | 75 % | 73 % | 62 % | 40 % |
-| 8 m | 68 % | 71 % | 60 % | **38 %** |
-| 9 m | 64 % | 67 % | 55 % | **38 %** |
+| Cible à | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat | Pastaga Masters |
+| --- | --- | --- | --- | --- | --- |
+| 6 m | 75 % | 77 % | 62 % | 38 % | **96 %** |
+| 8 m | 68 % | 72 % | 60 % | **32 %** | **90 %** |
+| 9 m | 64 % | 69 % | 55 % | **31 %** | **89 %** |
 
 Avec une erreur sur chaque jauge, en visant le milieu du vert (« au fer ») ou 2,5 % de jauge avant le vert (« court »), au fer / court :
 
-| Erreur, cible à | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat |
-| --- | --- | --- | --- | --- |
-| 15 ms, 8 m | **93** / 65 % | **94** / 69 % | **91** / 58 % | **88** / 39 % |
-| 25 ms, 8 m | **69** / 54 % | **70** / 57 % | **67** / 50 % | **62** / 36 % |
-| 35 ms, 8 m | 48 / 44 % | 49 / 45 % | **46** / 40 % | **41** / 28 % |
-| 50 ms, 8 m | 29 / 28 % | 28 / 29 % | 27 / 27 % | **24** / 18 % |
+| Erreur, cible à | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat | Pastaga Masters |
+| --- | --- | --- | --- | --- | --- |
+| 15 ms, 8 m | **93** / 65 % | **94** / 69 % | **91** / 58 % | **89** / 36 % | **96** / 87 % |
+| 25 ms, 8 m | **69** / 54 % | **70** / 57 % | **67** / 50 % | **62** / 28 % | **72** / 67 % |
+| 35 ms, 8 m | 48 / 44 % | 49 / 45 % | **46** / 40 % | **42** / 22 % | 52 / 51 % |
+| 50 ms, 8 m | 29 / 28 % | 28 / 29 % | 27 / 27 % | **25** / 17 % | 34 / 34 % |
 | 35 ms, 9 m | 29 / 31 % | 30 / 32 % | 28 / 28 % | 23 / 20 % |
 
-Tirer court ne coûte donc presque rien à une main peu sûre, de loin, sur un sol tendre, mais ne bat plus nettement le double vert. À La Ciotat, le sol dur en fait un mauvais calcul. Avec une autre boule 60 cm derrière la cible, un tir assez court (29 % de demi-jauge sous la force parfaite) chasse la cible 57 fois sur 100 au Vieux-Port, passe par-dessus 27 fois, prend l'autre boule 10 fois et fait casquette 4 fois. À confirmer en jouant.
+Tirer court ne coûte donc presque rien à une main peu sûre, de loin, sur un sol tendre, mais ne bat plus nettement le double vert. À La Ciotat, le sol dur en fait un mauvais calcul. **Au Pastaga Masters, le gravillon retient la boule** : tirer court n'y coûte presque rien. Avec une autre boule 60 cm derrière la cible, un tir assez court (29 % de demi-jauge sous la force parfaite) chasse la cible 57 fois sur 100 au Vieux-Port, passe par-dessus 27 fois, prend l'autre boule 10 fois et fait casquette 4 fois. À confirmer en jouant.
 
 ### Raspaille
 
@@ -1228,13 +1241,15 @@ L'autre façon de tirer, « à la raspe ». **Ça passe ou ça casse** (Julian, 
 | Erreur sur chaque jauge | Aucune | 20 ms | 35 ms | 50 ms | 70 ms |
 | --- | --- | --- | --- | --- | --- |
 | Raspaille, **Vieux-Port** | 23 % | 25 % | 21 % | 21 % | 18 % |
-| Raspaille, **Parc du Candou** | 43 % | 37 % | 33 % | 29 % | 26 % |
+| Raspaille, **Parc du Candou** | 38 % | 35 % | 35 % | 33 % | 22 % |
 | Raspaille, **Le terrain vague**, droit dessus | 10 % | 7 % | 9 % | 11 % | 10 % |
-| Raspaille, **La Ciotat** | 43 % | 39 % | 36 % | 34 % | 29 % |
+| Raspaille, **La Ciotat** | 42 % | 36 % | 34 % | 30 % | 24 % |
+| Raspaille, **Pastaga Masters** | 48 % | 41 % | 35 % | 28 % | 19 % |
 | Au fer, Vieux-Port (800 tirs) | 100 % | 72 % | 42 % | 27 % | 17 % |
-| Au fer, La Ciotat (800 tirs) | 100 % | 69 % | 37 % | 21 % | 14 % |
+| Au fer, La Ciotat (800 tirs) | 100 % | 69 % | 37 % | 22 % | 11 % |
+| Au fer, Pastaga Masters (800 tirs) | 100 % | 80 % | 47 % | 31 % | 19 % |
 
-En tête-à-tête en 13, un joueur simulé qui tire toujours à la raspaille gagne contre le même qui tire toujours au fer : au Vieux-Port, 13 % des parties à 25 ms et 31 % à 35 ms ; au parc du Candou, 34 % et 49 % ; à La Ciotat, 36 % et 51 % (150 à 240 parties par case, donc à 8 points près, mesuré avant le regroupement des cailloux au Vieux-Port, #244, et avant #392 et #412, qui l'affaiblissent encore). Elle reste un coup risqué partout. **Au terrain vague, elle est presque injouable** : un geste parfait rate neuf fois sur dix. À La Ciotat, une main moyenne peut la tenter sans y perdre.
+En tête-à-tête en 13, un joueur simulé qui tire toujours à la raspaille gagne contre le même qui tire toujours au fer : au Vieux-Port, 13 % des parties à 25 ms et 31 % à 35 ms ; au parc du Candou, 34 % et 49 % ; à La Ciotat, 36 % et 51 % (150 à 240 parties par case, donc à 8 points près, mesuré avant les sols de #569, avant le regroupement des cailloux au Vieux-Port, #244, et avant #392 et #412, qui l'affaiblissent encore). Elle reste un coup risqué partout. **Au terrain vague, elle est presque injouable** : un geste parfait rate neuf fois sur dix. À La Ciotat, une main moyenne peut la tenter sans y perdre.
 
 Les mesures suivantes sont faites sur le **sol de référence**.
 
@@ -1344,7 +1359,7 @@ Tous les bruits sont dans `public/sons`. Les chocs, les chutes de haut sauf en s
 - **L'ordi qui remplace une personne** (absente, partie ou hors temps) joue toujours au niveau Club, quel que soit le niveau choisi, sauf en [mode enfant](#ladversaire), qui a son propre ordi. Pour une personne absente ou hors temps, c'est une boule [moyenne](#temps-pour-jouer), sans coup d'éclat. Une partie commencée avant ce choix continue au niveau Club.
 - **L'ordi choisit son lancer selon la distance** (Julian, 25 décembre 2026 : « Ils doivent savoir jouer »). Il estime ses chances avec chaque lancer à partir de ses propres erreurs, de la distance et de ce qui est visible au sol (`lib/plan.mjs`). Il suit donc les mêmes règles de difficulté que les joueurs, sans information cachée.
   - **Pointer** : il prend le geste qui a le plus de chances de finir plus près que la boule adverse, ou à moins de 30 cm du but s'il a le point ou si personne n'a joué. Une boule sur le passage ou des cailloux font baisser « Pointer » et « Rouler ». Un National porte donc par-dessus une boule quand le but est à 6 m, et ne porte plus à 10 m.
-  - **Rouler** : seulement sur un sol lisse (ondulations de 3 % au plus, sans pente ni zones : parc du Candou et La Ciotat) et sans boule sur le passage. Un National n'y pense jamais : ce n'est pas un coup de champion.
+  - **Rouler** : seulement sur un sol lisse (ondulations de 3 % au plus, sans pente ni zones : parc du Candou, La Ciotat et Pastaga Masters) et sans boule sur le passage. Un National n'y pense jamais : ce n'est pas un coup de champion.
   - **Tirer** : quand la meilleure boule est adverse, il compare ses chances de la chasser, multipliées par ce qui suit, à celles de reprendre le point en pointant. Ce qui suit vaut 1 si une boule à lui prend alors le point, sinon ses chances de le prendre avec la boule d'après, et 0 s'il n'en a plus. L'équipe annonce alors « on tire ». Le Pointeur ne tire jamais, et les autres se retiennent parfois, selon le tableau. Si une personne a choisi pour lui, l'ordi suit ce choix.
   - **Raspaille** : seulement si le passage est libre et si elle touche plus souvent que le fer, donc de loin et pour une main peu sûre. Même alors, il la choisit rarement, jamais au niveau National.
   - **Il se trompe parfois** (`misread`) : il prend le deuxième meilleur geste, tire ou se retient à tort, ou ne voit pas ce qui bloque une raspaille.
@@ -1360,11 +1375,11 @@ Tous les bruits sont dans `public/sons`. Les chocs, les chutes de haut sauf en s
 | Il pense à Rouler sur un sol lisse (`low`) | 60 % | 40 % | Jamais |
 | Il choisit la raspaille quand elle touche plus souvent que le fer (`roll`) | 20 % | 10 % | Jamais |
 | Distance où il veut le cochonnet (`long`) | Au hasard | 8,1 m | 8,5 m |
-| Part de la vitesse et de la pente du terrain qu'il corrige au point (à La Ciotat et au parc du Candou, la vitesse ; au terrain vague, la pente, jamais les zones ; rien à corriger au Vieux-Port) | 40 % | 70 % | 90 % |
+| Part de la vitesse et de la pente du terrain qu'il corrige au point (au parc du Candou, à La Ciotat et au Pastaga Masters, la vitesse et le rebond ; au terrain vague, la pente, jamais les zones ; rien à corriger au Vieux-Port) | 40 % | 70 % | 90 % |
 
 L'écart de jauge est une part de la demi-jauge. L'écart du point visé vaut à 8 m et suit l'[effet de la distance](#plus-cest-proche-plus-cest-simple) : un ordi aussi est plus précis de près.
 
-**Repère d'équilibre**, en 13, en tête-à-tête : parties gagnées par un joueur simulé contre les ordis, selon son erreur type sur chaque jauge. Il juge la roulade à 12 % près, connaît la vitesse du terrain, pose sa visée à la main et choisit ses lancers comme un ordi Club (80 parties par case, donc à 11 points près). « Avant » : ordis d'avant #395, mêmes jauges. À confirmer en jouant.
+**Repère d'équilibre**, en 13, en tête-à-tête : parties gagnées par un joueur simulé contre les ordis, selon son erreur type sur chaque jauge. Il juge la roulade à 12 % près, connaît la vitesse du terrain, pose sa visée à la main et choisit ses lancers comme un ordi Club (80 parties par case, donc à 11 points près, mesuré avant le nouveau sol de La Ciotat, #569). « Avant » : ordis d'avant #395, mêmes jauges. À confirmer en jouant.
 
 | Avant / maintenant | Apéro, à 60 ms | Club, à 35 ms | National, à 25 ms | Club, à 20 ms | National, à 20 ms |
 | --- | --- | --- | --- | --- | --- |
@@ -2145,3 +2160,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Dédé dit « Ju-li-an », avec la fin de « grand », et plus « Julien » (#570). |
 | 2026-12-27 | Dédé suit les chances de gagner d'une mène à l'autre, se souvient de ses pronostics et se moque de la « live win probability » au Pastaga Masters (#517). |
 | 2026-12-27 | En ligne, pendant qu'un adversaire prépare sa boule, une stat s'affiche comme à la télé et Dédé la commente : tir, distance du but, « live win probability », habitudes, dernières parties, face-à-face. Pas au Pastaga Masters (#573). |
+| 2026-12-27 | Chaque terrain se joue autrement : le parc du Candou file plus loin, La Ciotat rebondit davantage et roule désormais comme ailleurs, le Pastaga Masters a enfin son sol, un gravillon épais qui arrête la boule. Les 100 défis gardent les anciens sols (#569). |

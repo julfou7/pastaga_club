@@ -13,7 +13,7 @@ function rolling(style, soil) {
     aim: { ...landing(1, style, { x: 0, z: 8 }), style, line: 0, error: 0 },
   }, true);
   const path = frames.map((f) => f.find((p) => p.id === 0 && !p.out)).filter(Boolean);
-  return { path: path.slice(Math.round((firstDrop.t + 0.35) * 120)), end: end[0] };
+  return { path: path.slice(Math.round((firstDrop.t + 0.45) * 120)), end: end[0] };
 }
 const highest = (path) => Math.max(...path.map((p) => p.y)) - 0.037,
   middle = (list) => list.sort((a, b) => a - b)[list.length >> 1],

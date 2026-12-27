@@ -25,5 +25,5 @@ test("Une partie commencée à « La finale » continue à La Ciotat, au calme e
   assert.equal(mapOf("finale"), "finale");
   assert.equal(maps.finale.name, "La Ciotat");
   assert.ok(!maps.finale.televised && ciotat.turns);
-  assert.deepEqual(maps.finale.ground, { speed: 1.15, bounce: 1.6, slope: 0.015, stones: 80, gravel: 0.01 });
+  assert.deepEqual(maps.finale.ground, { speed: 1, bounce: 1.75, slope: 0.015, stones: 80, gravel: 0.01 });
 });

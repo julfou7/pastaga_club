@@ -155,7 +155,9 @@ test("Le sol se décrit en quelques mots, sans conseiller un coup", () => {
   assert.equal(feelOf(ground), "Ni lent ni rapide, quelques cailloux");
   assert.equal(feelOf({ ...ground, speed: 1.5, stones: 0 }), "Très rapide, presque sans cailloux");
   assert.equal(feelOf({ ...ground, ...maps.port.ground }), "Bosselé, plein de cailloux");
-  assert.equal(feelOf({ ...ground, ...maps.finale.ground }), "Rapide, dur, bien plat, peu de cailloux");
+  assert.equal(feelOf({ ...ground, ...maps.finale.ground }), "Dur, bien plat, peu de cailloux");
+  assert.equal(feelOf({ ...ground, ...maps.candou.ground }), "Rapide, peu de cailloux");
+  assert.equal(feelOf({ ...ground, ...maps.masters.ground }), "Lent, souple, bien plat, peu de cailloux");
   assert.equal(feelOf({ ...ground, speed: 0.85, lean: [-0.04, 0], stones: 400 }), "Lent, penché sur le côté, plein de cailloux");
 });
 
