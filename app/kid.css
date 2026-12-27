@@ -394,6 +394,11 @@
 .kidasked svg {
   height: 70px;
 }
+.kidasked > .lucide-check {
+  width: 70px;
+  color: #1f9d55;
+  stroke-width: 4;
+}
 .kidasked > span svg {
   display: block;
   animation: kidhop 0.9s ease-in-out infinite;
