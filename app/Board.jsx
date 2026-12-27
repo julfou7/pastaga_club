@@ -107,6 +107,7 @@ import { cancelPendingLine, fx, hushPublic, onLine, prepare, quiet, scene, setPl
 import { createPublic } from "../lib/public.mjs";
 import { cheerOf, decisive, headline, stakes } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
+import { dropsWaiting } from "../lib/commentary-live.mjs";
 import { createTally, modeOf } from "../lib/audit.mjs";
 import { createMeter, deviceOf, mayMeasure } from "../lib/meter.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
@@ -949,7 +950,7 @@ export default function Board({
     // Nobody comments on a child.
     if (kid) return;
     if (!comments) quiet();
-    else if (charging || !g.last) cancelPendingLine();
+    else if (dropsWaiting(g, charging)) cancelPendingLine();
     if (!g.last) {
       if (g.round === 1) pickLine.current = null;
       return;

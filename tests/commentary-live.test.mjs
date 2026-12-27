@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { screenTime, throwTime } from "../lib/cameras.mjs";
 import { createCommentator, lines, strikeOf } from "../lib/commentary.mjs";
-import { lasting, playOf, reveal } from "../lib/commentary-live.mjs";
+import { dropsWaiting, lasting, playOf, reveal } from "../lib/commentary-live.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import * as game from "../lib/game.mjs";
 import { dist, sweetSpot } from "../lib/physics.mjs";
@@ -297,4 +297,16 @@ test("Un prénom ne revient pas avant vingt lancers", () => {
     }, { goal: 13 });
   }
   assert.ok(heard > 5, `${heard} prénoms`);
+});
+
+test("La marque survit au passage à la mène suivante, pas au dosage", () => {
+  const g = game.lobby(1, "port", 7);
+  g.players = [zoe, game.bot(1)];
+  game.start(g, 0);
+  assert.ok(dropsWaiting(g, ""), "une nouvelle partie repart de zéro");
+  Object.assign(g, { phase: "end", result: { team: 0, n: 1 } });
+  game.begin(g);
+  assert.equal(g.last, null);
+  assert.equal(dropsWaiting(g, ""), false);
+  assert.ok(dropsWaiting(g, "force"));
 });
