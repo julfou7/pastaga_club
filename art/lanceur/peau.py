@@ -7,6 +7,7 @@ import perso
 import corps
 import sculpte
 import visage
+from crane import Crane
 from geste import piste
 from sculpte import Reperes, Sculpture, bruit, courbe, lisse
 from squelette import NUM, OS, Squelette, unit
@@ -256,6 +257,18 @@ class Peintre:
         doux = cueillir(flou(photo, 34), uv0)
         detail = np.clip(brut / np.maximum(doux, 0.05), 0.55, 1.35)
         tete, cou_ = self.dans("tete"), self.dans("cou")
+        # Sous les cheveux et sous la barbe qu'il porte : la photo n'y compte plus, la peau y prend leur teinte
+        dessous = []
+        if "crane" in GRAIN or "sous_barbe" in GRAIN:
+            c, flou_ = Crane(sq), 0.0016 * bruit(P, 420, 81, 2) + 0.0012 * bruit(P, 1500, 82, 1)
+            if "crane" in GRAIN:
+                k = GRAIN["crane"]
+                dessous.append((lisse(-0.001, 0.006, c.dedans(P, k["genre"], k.get("couronne", False)) + flou_) * (tete | cou_), k))
+                detail = 1 + (detail - 1) * (1 - lisse(-0.012, 0.002, c.dedans(P, k["genre"])) * (tete | cou_))[:, None]
+            if "sous_barbe" in GRAIN:
+                k = GRAIN["sous_barbe"]
+                m = np.maximum(c.barbe(P) * k.get("barbe", 1), c.moustache(P, k["moustache"]))
+                dessous.append((np.clip(m * 1.3 - 0.25 + 60 * flou_, 0, 1) * (1 - c.levres(P, 0.0006)) * (tete | cou_), k))
         x, y, z = P.T
         e = (r.oeil["l"] + r.oeil["r"]) / 2
         # Le hâle : le visage et les avant-bras vivent dehors, le reste sous le polo et le bermuda
@@ -359,6 +372,12 @@ class Peintre:
         self.cheveux = cheveux
         base = base * (1 - cheveux[:, None] * [0.25, 0.2, 0.12]) + cheveux[:, None] * [0.05, 0.055, 0.06]
         c2, a2 = (base * 0, np.zeros(len(P))) if not GRAIN["cheveux"] else self.poils(cheveux, 26000, lambda p, n: np.repeat([[0, 0.55, -1.0]], len(p), 0), (1.6, 3.4), gris + gris[:2], 52, 0.9)
+        for m, k in dessous:
+            # points : des poils coupés ras, qui laissent voir la peau entre eux
+            grain = 1 - k.get("points", 0) * lisse(-0.4, 0.9, bruit_blanc(N, 83, 0.8, 2.2).ravel()[T.ou])
+            m = (m * k["force"] * grain)[:, None]
+            base = base * (1 - m) + np.array(k["teinte"]) * (1 + 0.12 * nuance[:, :1] / 0.02 * 0.3) * m
+            self.cheveux = np.maximum(self.cheveux, m[:, 0])
         # Les poils des bras et des jambes, blondis par le soleil
         dos_bras = lisse(-0.35, 0.5, self.N @ unit(-sq.main["r"][1] + np.array([0, 0.5, 0])))
         axe = unit(J["hand_r"] - J["lowerarm_r"])

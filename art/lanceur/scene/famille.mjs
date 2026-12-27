@@ -10,6 +10,7 @@ const gens = get('gens', ',marius,fanny,jo,zezette,tonton,nine').split(',').map(
 // Hauteur visée, distance, ouverture, hauteur de la caméra, tour de chacun
 const vues = { pied: [0.92, 7, 0, 1.25, 0], trois: [0.92, 7, 0, 1.25, 0.65], profil: [0.92, 7, 0, 1.25, 1.571], dos: [0.92, 7, 0, 1.5, 3.1416], buste: [1.42, 7, 0.62, 1.5, 0], busted: [1.42, 7, 0.62, 1.5, 0.75], buste3: [1.42, 7, 0.62, 1.5, -0.75], bustep: [1.42, 7, 0.62, 1.5, 1.571], tete: [1.56, 7, 0.34, 1.62, 0], tete3: [1.56, 7, 0.34, 1.62, 0.7], tetep: [1.56, 7, 0.34, 1.62, 1.571], teted: [1.56, 7, 0.34, 1.75, 2.6], bas: [0.55, 7, 1.15, 0.9, 0.5], basd: [0.55, 7, 1.15, 0.9, 2.6] }
 const rangees = get('vues', 'pied').split(',')
+const tailles = { '': 1.75, marius: 1.69, fanny: 1.68, jo: 1.81, zezette: 1.58, tonton: 1.85, nine: 1.72 } // les vues serrées visent chacun à sa hauteur
 const canvas = document.createElement('canvas'), planche = document.createElement('canvas')
 planche.width = W; planche.height = H * rangees.length
 document.body.append(planche)
@@ -31,14 +32,16 @@ const boules = gens.map((g) => [p.boule(look(g)), p.boule(look(g))])
 const place = (i) => (seul ? 0 : (i - (gens.length - 1) / 2) * ecart)
 rangees.forEach((nom, j) => {
   const [vise, loin, haut, oeil, tour] = vues[nom], recul = +get('recul', loin)
-  const montre = haut || +get('montre', 2.1)
+  const montre = haut ? haut / +get('zoom', 1) : +get('montre', 2.1), monte = haut ? +get('monte', 0) : 0
   cam.fov = (2 * Math.atan(montre / 2 / recul) * 180) / Math.PI
-  cam.position.set(0, oeil, -recul); cam.lookAt(0, vise, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld()
+  const viser = (plus) => { cam.position.set(0, oeil + plus, -recul); cam.lookAt(0, vise + monte + plus, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld() }
+  viser(0)
   const poser = (g, i) => {
     thrower.dress(g.equipe, g.nom)
     return thrower.pose(g.geste, g.t, g.tour + tour)
   }
   for (const groupe of seul ? gens.map((g, i) => [i]) : [gens.map((g, i) => i)]) {
+    if (seul && haut) viser((tailles[gens[groupe[0]].nom] ?? 1.75) - 1.75)
     boules.forEach((b, i) => {
       const ici = groupe.includes(i), mains = ici && poser(gens[i])
       for (const [k, main] of ['right', 'left'].entries()) {

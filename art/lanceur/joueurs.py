@@ -218,6 +218,21 @@ class Tailleur:
         Q, d = moyen(q), moyen(d)
         for _ in range(12):
             d = 0.4 * d + 0.6 * V.moyenne(d)
+        # Le col est plié et sa patte est doublée : deux épaisseurs qui se touchent bougent ensemble, sinon l'une traverse l'autre
+        ensemble = lambda d: d
+        if nom == "polo":
+            pli = lisse(1.21, 1.25, Q[:, 2]) * lisse(0.19, 0.16, np.linalg.norm(Q[:, :2] - J["neck_01"][:2], axis=1))
+            ici = np.flatnonzero(pli > 0)
+            e = np.stack([((Q[ici] - a) ** 2).sum(1) for a in Q[ici]])
+            pres = np.argpartition(e, 40, 1)[:, :40]
+            poids = np.exp(-np.take_along_axis(e, pres, 1) / (2 * 0.007 ** 2))
+            poids = (poids / poids.sum(1, keepdims=True))[..., None]
+
+            def ensemble(d):
+                out = d.copy()
+                out[ici] += ((d[ici][pres] * poids).sum(1) - d[ici]) * pli[ici][:, None]
+                return out
+        d = ensemble(d)
         # Il reste au moins aussi loin de cette peau-ci que de l'autre, tant qu'il en est près
         avant, _ = self.hauteur(Q, self.B[self.dessous], self.nB)
         marge = np.clip(avant, 0.002, 0.014 if nom == "polo" else 0.02)
@@ -227,7 +242,7 @@ class Tailleur:
             for _ in range(2):
                 doux = V.moyenne(pousse)
                 pousse = np.where(np.linalg.norm(doux, axis=1, keepdims=True) > np.linalg.norm(pousse, axis=1, keepdims=True), doux, pousse)
-            d = d + pousse
+            d = d + ensemble(pousse)
         h, _ = self.hauteur(Q + d, self.P[self.dessous], self.nP)
         print("%-12s à %.1f mm de la peau au plus près (%.1f sur la base), %d points sous la marge" % (nom, 1000 * h.min(), 1000 * avant.min(), (h < marge - 0.002).sum()))
         neuf = q + d[s]

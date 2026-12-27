@@ -51,7 +51,10 @@ GENS = {
     # Les six ordis du jeu, dans l'ordre de leurs places. `haut` : leur taille, en mètres ; `main` : la finesse de leurs mains.
     # Marius, le papé : trapu, le ventre rond, de gros avant-bras et des mollets secs.
     "marius": {
-        "haut": 1.69, "epaule": 0.012, "tenue": {"couleurs": {"sourcils": "#d2ccc2", "bermuda": "#9a8c72", "chaussures": "#a8835c"}, "sans": ["cheveux", "meches"]},
+        "haut": 1.69, "epaule": 0.012, "tenue": {"couleurs": {"sourcils": "#d2ccc2", "bermuda": "#9a8c72", "chaussures": "#a8835c"}, "sans": ["cheveux", "meches"], "imprime": "carreaux",
+            "pieces": {"coupe": {"matiere": "meches", "image": "meches", "couleur": "#e9e5dc"}, "barbe": {"matiere": "meches", "image": "meches", "couleur": "#e9e5dc"},
+                       "chapeau": {"matiere": "tissu", "image": "chapeau_couleur", "relief": "chapeau_relief", "couleur": "#26262a", "duvet": 0.6, "pas": 24, "force": 0.25}},
+            "images": {"chapeau_couleur": (256, 78), "chapeau_relief": (256, 74), "bermuda_couleur": (640, 76)}},
         "homme": 1, "age": 61, "muscle": 0.62, "poids": 0.8, "taille": 0.42, "proportions": 0.35,
         "traits": {
             # la silhouette
@@ -74,11 +77,13 @@ GENS = {
             "asym/asym-nose-2-l": 0.35, "asym/asym-mouth-1-r": 0.3, "asym/asym-brown-1-l": 0.45, "asym/asym-eye-4-r": 0.3, "asym/asym-cheek-1-l": 0.3, "asym/asym-ear-2-r": 0.4,
         },
         "peau": {"photo": "old_caucasian_male/old_lightskinned_male_diffuse", "pale": (0.850, 0.680, 0.580), "dore": (0.760, 0.555, 0.435), "marque": 0.8,
-                 "rides": 0.62, "mains": 0.9, "cou": 0.7, "taches": 0.8, "vaisseaux": 1, "rouge": 1, "barbe": 1, "cheveux": 1, "poils": 1, "detail": 0.75},
+                 "rides": 0.62, "mains": 0.9, "cou": 0.7, "taches": 0.8, "vaisseaux": 1, "rouge": 1, "barbe": 1, "cheveux": 1, "poils": 1, "detail": 0.75, "crane": {"genre": "homme", "couronne": True, "teinte": (0.62, 0.585, 0.55), "force": 0.75}, "sous_barbe": {"barbe": 0, "moustache": 0.031, "teinte": (0.60, 0.565, 0.53), "force": 0.8}},
     },
     # Fanny : la trentaine, sportive, le visage ovale.
     "fanny": {
-        "haut": 1.68, "main": 0.86, "tenue": {"couleurs": {"sourcils": "#4a2c1c", "bermuda": "#f0ece2"}, "sans": ["cheveux", "meches"]},
+        "haut": 1.68, "main": 0.86, "tenue": {"couleurs": {"sourcils": "#4a2c1c", "bermuda": "#f0ece2"}, "sans": ["cheveux", "meches"],
+            "pieces": {"coupe": {"matiere": "meches", "image": "coupe", "couleur": "#74513a"}, "chapeau": {"matiere": "tissu", "image": "chapeau_couleur", "relief": "chapeau_relief", "couleur": "#efe6cf"}},
+            "images": {"coupe": (512, 80), "chapeau_couleur": (512, 80), "chapeau_relief": (512, 74)}},
         "homme": 0, "age": 33, "muscle": 0.62, "poids": 0.47, "taille": 0.52, "proportions": 0.8,
         "traits": {
             "neck/neck-scale-vert-incr": 0.1, "legs/@lowerleg-muscle-incr": 0.2, "torso/torso-scale-depth-decr": 0.1,
@@ -89,11 +94,12 @@ GENS = {
             "asym/asym-nose-2-r": 0.1, "asym/asym-mouth-1-l": 0.15, "asym/asym-brown-1-r": 0.2,
         },
         "peau": {"photo": "young_caucasian_female/young_lightskinned_female_diffuse", "pale": (0.890, 0.730, 0.640), "dore": (0.845, 0.655, 0.545), "marque": 0.35, "yeux": "vert", "levres": (0.72, 0.36, 0.34, 0.45),
-                 "rides": 0.03, "mains": 0.05, "cou": 0.03, "taches": 0.5, "vaisseaux": 0, "rouge": 0.55, "barbe": 0, "cheveux": 0, "poils": 0, "detail": 0.7},
+                 "rides": 0.03, "mains": 0.05, "cou": 0.03, "taches": 0.5, "vaisseaux": 0, "rouge": 0.55, "barbe": 0, "cheveux": 0, "poils": 0, "detail": 0.7, "crane": {"genre": "femme", "teinte": (0.20, 0.135, 0.095), "force": 0.92}},
     },
     # Jo le Bar : une armoire. Le crâne rasé, une grosse barbe noire, le nez cassé.
     "jo": {
-        "haut": 1.81, "epaule": 0.026, "tenue": {"couleurs": {"sourcils": "#17110d", "bermuda": "#2b2d31", "chaussures": "#3b3a3c"}, "sans": ["cheveux", "meches"]},
+        "haut": 1.81, "epaule": 0.026, "tenue": {"couleurs": {"sourcils": "#17110d", "bermuda": "#2b2d31", "chaussures": "#3b3a3c"}, "sans": ["cheveux", "meches"],
+            "pieces": {"barbe": {"matiere": "meches", "image": "meches", "couleur": "#332a25"}}},
         "homme": 1, "age": 44, "muscle": 0.8, "poids": 0.74, "taille": 0.55, "proportions": 0.45,
         "traits": {
             "stomach/stomach-pregnant-incr": 0.2, "stomach/stomach-tone-decr": 0.2, "torso/torso-muscle-pectoral-incr": 0.3, "arms/@upperarm-muscle-incr": 0.35, "arms/@lowerarm-muscle-incr": 0.5, "arms/@lowerarm-scale-horiz-incr": 0.12, "arms/@lowerarm-scale-depth-incr": 0.12,
@@ -105,11 +111,14 @@ GENS = {
             "asym/asym-nose-1-r": 0.7, "asym/asym-nose-3-r": 0.4, "asym/asym-brown-1-r": 0.3, "asym/asym-ear-2-l": 0.3,
         },
         "peau": {"photo": "middleage_caucasian_male/middleage_lightskinned_male_diffuse", "pale": (0.800, 0.625, 0.510), "dore": (0.710, 0.515, 0.395), "marque": 0.4, "yeux": "brun",
-                 "rides": 0.24, "mains": 0.4, "cou": 0.3, "taches": 0.25, "vaisseaux": 0.15, "rouge": 0.55, "barbe": 0.5, "cheveux": 0, "poils": 1.6, "detail": 0.75},
+                 "rides": 0.24, "mains": 0.4, "cou": 0.3, "taches": 0.25, "vaisseaux": 0.15, "rouge": 0.55, "barbe": 0.5, "cheveux": 0, "poils": 1.6, "detail": 0.75,
+                 "crane": {"genre": "homme", "teinte": (0.215, 0.165, 0.14), "force": 0.62, "points": 0.45}, "sous_barbe": {"moustache": 0.035, "teinte": (0.115, 0.088, 0.075), "force": 0.9}},
     },
     # Zézette : la soixantaine, ronde, les joues pleines.
     "zezette": {
-        "haut": 1.58, "main": 0.92, "tenue": {"couleurs": {"sourcils": "#5a2a1c", "bermuda": "#27405f", "chaussures": "#d9566a"}, "sans": ["cheveux", "meches"]},
+        "haut": 1.58, "main": 0.92, "tenue": {"couleurs": {"sourcils": "#5a2a1c", "bermuda": "#27405f", "chaussures": "#d9566a"}, "sans": ["cheveux", "meches"], "imprime": "fleurs",
+            "pieces": {"coupe": {"matiere": "meches", "image": "coupe", "couleur": "#b3511f"}, "lunettes": {"matiere": "dur", "couleur": "#5db58d"}, "verres": {"matiere": "verre", "couleur": "#e4efe9", "force": 0.16}},
+            "images": {"coupe": (512, 80), "bermuda_couleur": (640, 76)}},
         "homme": 0, "age": 62, "muscle": 0.42, "poids": 0.86, "taille": 0.4, "proportions": 0.3,
         "traits": {
             "stomach/stomach-pregnant-incr": 0.3, "stomach/stomach-tone-decr": 0.3, "neck/neck-double-incr": 0.6, "neck/neck-scale-vert-decr": 0.3, "neck/neck-scale-horiz-incr": 0.2,
@@ -120,11 +129,14 @@ GENS = {
             "asym/asym-nose-2-l": 0.2, "asym/asym-mouth-1-r": 0.25, "asym/asym-brown-1-l": 0.3, "asym/asym-cheek-1-l": 0.25,
         },
         "peau": {"photo": "old_caucasian_female/old_lightskinned_female_diffuse", "pale": (0.890, 0.720, 0.635), "dore": (0.855, 0.660, 0.560), "marque": 0.45, "yeux": "bleu", "levres": (0.74, 0.13, 0.17, 0.85),
-                 "rides": 0.42, "mains": 0.6, "cou": 0.5, "taches": 0.6, "vaisseaux": 0.5, "rouge": 1.0, "barbe": 0, "cheveux": 0, "poils": 0, "detail": 0.7},
+                 "rides": 0.42, "mains": 0.6, "cou": 0.5, "taches": 0.6, "vaisseaux": 0.5, "rouge": 1.0, "barbe": 0, "cheveux": 0, "poils": 0, "detail": 0.7, "crane": {"genre": "femme", "teinte": (0.26, 0.115, 0.06), "force": 0.92}},
     },
     # Tonton Jo : grand, sec, tanné par le soleil, un long nez et de grandes oreilles.
     "tonton": {
-        "haut": 1.85, "epaule": 0.008, "tenue": {"couleurs": {"sourcils": "#6d5f54", "bermuda": "#5b7c9e", "chaussures": "#39496b"}, "sans": ["cheveux", "meches"]},
+        "haut": 1.85, "epaule": 0.008, "tenue": {"couleurs": {"sourcils": "#6d5f54", "bermuda": "#5b7c9e", "chaussures": "#39496b"}, "sans": ["cheveux", "meches"],
+            "pieces": {"coupe": {"matiere": "meches", "image": "meches", "couleur": "#a8a4a1"}, "barbe": {"matiere": "meches", "image": "meches", "couleur": "#a8a4a1"},
+                       "chapeau": {"matiere": "tissu", "image": "chapeau_couleur", "relief": "chapeau_relief", "couleur": "#e9c93a"}},
+            "images": {"chapeau_couleur": (512, 80), "chapeau_relief": (512, 74)}},
         "homme": 1, "age": 57, "muscle": 0.44, "poids": 0.24, "taille": 0.62, "proportions": 0.4,
         "traits": {
             "stomach/stomach-pregnant-incr": 0.1, "neck/neck-scale-vert-incr": 0.25, "neck/neck-scale-horiz-decr": 0.15, "arms/@lowerarm-muscle-incr": 0.25,
@@ -135,11 +147,13 @@ GENS = {
             "asym/asym-nose-2-r": 0.35, "asym/asym-mouth-1-l": 0.3, "asym/asym-brown-1-r": 0.4, "asym/asym-ear-2-l": 0.4,
         },
         "peau": {"photo": "old_caucasian_male/old_lightskinned_male_diffuse", "pale": (0.830, 0.650, 0.535), "dore": (0.705, 0.490, 0.360), "marque": 0.9, "yeux": "noisette",
-                 "rides": 0.60, "mains": 0.8, "cou": 0.75, "taches": 0.9, "vaisseaux": 0.3, "rouge": 0.6, "barbe": 0.55, "cheveux": 0, "poils": 0.8, "detail": 0.75},
+                 "rides": 0.60, "mains": 0.8, "cou": 0.75, "taches": 0.9, "vaisseaux": 0.3, "rouge": 0.6, "barbe": 0.55, "cheveux": 0, "poils": 0.8, "detail": 0.75, "crane": {"genre": "homme", "couronne": True, "teinte": (0.40, 0.36, 0.325), "force": 0.8}, "sous_barbe": {"barbe": 0, "moustache": 0.027, "teinte": (0.36, 0.325, 0.295), "force": 0.85}},
     },
     # Nine : la benjamine, fine et vive, la peau brune.
     "nine": {
-        "haut": 1.72, "main": 0.85, "tenue": {"couleurs": {"sourcils": "#120c09", "bermuda": "#1d1d22", "chaussures": "#ffffff"}, "sans": ["cheveux", "meches"]},
+        "haut": 1.72, "main": 0.85, "tenue": {"couleurs": {"sourcils": "#120c09", "bermuda": "#1d1d22", "chaussures": "#ffffff"}, "sans": ["cheveux", "meches"],
+            "pieces": {"coupe": {"matiere": "meches", "image": "coupe", "couleur": "#4d423c"}, "bandeau": {"matiere": "tissu", "image": "bandeau_couleur", "relief": "bandeau_relief", "couleur": "#9a86c0"}},
+            "images": {"coupe": (512, 80), "bandeau_couleur": (512, 80), "bandeau_relief": (512, 74)}},
         "homme": 0, "age": 23, "muscle": 0.64, "poids": 0.42, "taille": 0.6, "proportions": 0.85, "origine": {"african": 1},
         "traits": {
             "legs/@lowerleg-muscle-incr": 0.2, "neck/neck-scale-vert-incr": 0.15, "head/head-oval": 0.35, "cheek/@cheek-bones-incr": 0.35, "chin/chin-width-decr": 0.15, "chin/chin-prominent-incr": 0.1,
@@ -147,17 +161,18 @@ GENS = {
             "mouth/mouth-angles-up": 0.3, "mouth/mouth-scale-horiz-incr": 0.1, "oreille:mindfront_ear_details": 0.8, "ears/@ear-shape-round": 0.35, "ears/@ear-scale-decr": 0.2,
             "asym/asym-nose-2-l": 0.1, "asym/asym-mouth-1-r": 0.15, "asym/asym-brown-1-l": 0.2,
         },
-        "peau": {"photo": "young_african_female/young_darkskinned_female_diffuse", "pale": (0.500, 0.335, 0.250), "dore": (0.455, 0.298, 0.218), "marque": 0.3, "yeux": "brun", "levres": (0.52, 0.27, 0.25, 0.5),
-                 "rides": 0.0, "mains": 0.03, "cou": 0.0, "taches": 0, "vaisseaux": 0, "rouge": 0.35, "barbe": 0, "cheveux": 0, "poils": 0, "detail": 0.6},
+        "peau": {"photo": "young_african_female/young_darkskinned_female_diffuse", "pale": (0.575, 0.400, 0.300), "dore": (0.530, 0.360, 0.268), "marque": 0.3, "yeux": "brun", "levres": (0.56, 0.29, 0.26, 0.5),
+                 "rides": 0.0, "mains": 0.03, "cou": 0.0, "taches": 0, "vaisseaux": 0, "rouge": 0.35, "barbe": 0, "cheveux": 0, "poils": 0, "detail": 0.6, "crane": {"genre": "femme", "teinte": (0.075, 0.058, 0.050), "force": 0.94}},
     },
 }
 LANCEUR = GENS[os.environ.get("LANCEUR_FORME", "base")]
 
 
-def oreille(c):
-    """Les points de l'oreille `c` (l ou r) : ceux que le réglage « oreille plus haute » déplace vraiment."""
+def oreille(c, force=0.5):
+    """Les points de l'oreille `c` (l ou r) : ceux que le réglage « oreille plus haute » déplace vraiment. `force` : 0,99 pour l'oreille
+    seule, sans la joue autour."""
     d = np.linalg.norm(reglage(f"ears/{c}-ear-trans-up"), axis=1)
-    return d > 0.5 * d.max()
+    return d > force * d.max()
 
 
 def arrondir(v, tours=14):
