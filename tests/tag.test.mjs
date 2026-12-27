@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { lensPlace, placeOnLine, placeTag, tag } from "../lib/tag.mjs";
+import { jackFollow, screenAt } from "../lib/cameras.mjs";
+import { keepOnLine, lensPlace, placeTag, slideIn, tag } from "../lib/tag.mjs";
 
 const area = { left: 6, right: 406, top: 130, bottom: 650 },
   boule = { x: 200, y: 400, r: 8 };
@@ -44,12 +45,41 @@ test("l'étiquette garde sa place tant qu'elle ne gêne pas", () => {
 test("La distance d’une ligne s’écrit sur la ligne, le plus à droite possible, jamais sous un panneau", () => {
   const line = Array.from({ length: 81 }, (_, i) => ({ x: -100 + i * 8, y: 200 + Math.abs(i - 40) })),
     screen = { w: 412, h: 915 },
+    placeOnLine = (...a) => line[keepOnLine(...a)] ?? null,
     alone = placeOnLine(line, 50, 26, screen, []);
   assert.ok(line.includes(alone) && alone.x <= 412 - 31 && alone.x > 412 - 40);
   const tools = { left: 350, right: 402, top: 16, bottom: 210 },
     beside = placeOnLine(line, 50, 26, screen, [tools]);
   assert.ok(line.includes(beside) && beside.x + 25 < 350 && beside.x > 300);
   assert.equal(placeOnLine(line, 50, 26, screen, [{ left: 0, right: 412, top: 100, bottom: 400 }]), null);
+  // Once written, it stays there, even if a better place comes free.
+  assert.equal(line[keepOnLine(line, 50, 26, screen, [], line.indexOf(beside))], beside);
+  assert.notEqual(line[keepOnLine(line, 50, 26, screen, [tools], line.indexOf(alone))], alone);
+});
+
+test("Pendant que la caméra suit le cochonnet, les distances de 6 et 10 m glissent sans jamais sauter", () => {
+  for (const [W, H] of [[412, 880], [360, 740], [915, 412], [1887, 994]])
+    for (const side of [-1.5, 0, 1.5])
+      for (const d of [6, 10]) {
+        const spot = (a) => ({ x: (d + 0.25) * Math.sin(a), z: (d + 0.25) * Math.cos(a) }),
+          steps = 240;
+        let last, before;
+        for (let i = 0; i <= steps; i++) {
+          const view = jackFollow({ x: 0, z: 8.25 }, { x: (side * i) / steps, z: (9 * i) / steps }, W / H < 0.83),
+            seen = (a) => screenAt(view, spot(a), W, H),
+            a = slideIn((a) => seen(a).x, 0.15, 31, W - 31, [-0.3, 0.3]),
+            p = seen(a);
+          // What the ground itself does there between two pictures: the figure goes with it, or slides less than it.
+          if (last && p.y < H) {
+            const ground = Math.hypot(seen(before).x - last.x, seen(before).y - last.y),
+              moved = Math.hypot(p.x - last.x, p.y - last.y);
+            assert.ok(moved <= ground + 1, JSON.stringify({ W, H, d, side, i, moved, ground }));
+            if (seen(a).x < W - 32 && seen(a).x > 32) assert.equal(a, 0.15);
+          }
+          last = p;
+          before = a;
+        }
+      }
 });
 
 test("Sur téléphone, la petite vue remonte puis rétrécit pour laisser la place à ce qui s’écrit dessous", () => {
