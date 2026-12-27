@@ -330,6 +330,33 @@ def cils_courts(c, sq, P, bas=0.55):
     return c
 
 
+def cils_longs(c, sq, P, plus):
+    """Les cils du haut, allongés : chaque point s'éloigne de sa racine."""
+    for s in "lr":
+        h, b = paupieres(P, s)
+        k = np.sign(c["v"][:, 0]) == np.sign(sq.J["eye_" + s][0])
+        dh, db = loin(c["v"], h), loin(c["v"], b)
+        dessus = np.flatnonzero(k & (dh <= db))
+        racine = dessus[dh[dessus] < np.percentile(dh[dessus], 35)]
+        r = racine[np.linalg.norm(c["v"][dessus][:, None] - c["v"][racine][None], axis=-1).argmin(1)]
+        for q in ["v"] + [m for m in c if m.startswith("mine_")]:
+            c[q] = c[q].copy()
+            c[q][dessus] += (c[q][dessus] - c[q][r]) * plus
+    return c
+
+
+def affiner(c, epais, arc):
+    """Des sourcils plus fins, chacun resserré autour de sa ligne, et arqués aux deux tiers."""
+    v = c["v"] = c["v"].copy()
+    for s in (-1, 1):
+        k = np.flatnonzero(np.sign(v[:, 0]) == s)
+        x = np.abs(v[k, 0])
+        t = (x - x.min()) / np.ptp(x)
+        ligne = np.polyval(np.polyfit(t, v[k, 2], 3), t)
+        v[k, 2] = ligne + (v[k, 2] - ligne) * epais + arc * np.sin(np.pi * t ** 1.4)
+    return c
+
+
 def image_libre(nom, sortie, taille=512, boite=None):
     """Son image : on n'en garde que l'opacité et les clairs-obscurs, la teinte vient du jeu."""
     im = Image.open(corps.PACKS + "textures/" + nom + ".png").convert("RGBA")
@@ -356,6 +383,10 @@ if __name__ == "__main__":
     image_libre(traits.get("cils", "eyelashes_eyelashes01"), dossier + "/cils.png")
     pieces["sourcils"] = libre(traits.get("sourcils", "eyebrows_eyebrow012"), sq, 0.0009, ("sourcils_haut", "sourcils_bas", "plisse"))
     image_libre(traits.get("sourcils", "eyebrows_eyebrow012"), dossier + "/sourcils.png")
+    if "cils" in perso.LANCEUR:
+        cils_longs(pieces["cils"], sq, P, perso.LANCEUR["cils"])
+    if "sourcils" in perso.LANCEUR:
+        affiner(pieces["sourcils"], *perso.LANCEUR["sourcils"])
     for nom, d in pieces.items():
         np.savez(f"{dossier}/{nom}.npz", **d)
         print("%-12s %5d points %5d triangles" % (nom, len(d["v"]), len(d["f"])))

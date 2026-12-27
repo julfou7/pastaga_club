@@ -1,6 +1,7 @@
 """Les chapeaux, le bandeau et les lunettes : calculés sur le crâne de celui qui les porte. Chaque fonction rend la pièce, et le plan où
 elle se pose, pour que le coiffeur ne plante rien dessous. Les noms sont ceux de lib/perso.mjs."""
 import numpy as np
+import perso
 from pieces import Feuille, coller, devant, encre, hexa, logo, nappe, piqure, souder, tube
 from sculpte import bruit, courbe, lisse
 from squelette import unit
@@ -223,6 +224,19 @@ def bandeau(c, dossier, epais=0.004, large=0.040, colonnes=60):
     F.bande(0, 0, 512, 128, (tour, large), pagne)
     F.ecrire(dossier, "bandeau")
     return nappe(P, 0.5 + a[None] / (2 * np.pi), hs, T.o), T
+
+
+def creoles(c, rayon=0.0130, gros=0.0012):
+    """Deux anneaux d'or qui pendent aux oreilles, tournés pour se voir de face."""
+    g, out = np.linspace(0, 2 * np.pi, 22, endpoint=False), []
+    for s, cote in ((1, "l"), (-1, "r")):
+        o = c.v[perso.oreille(cote, 0.99)[:perso.BODY]]
+        lobe = o[o[:, 2] < o[:, 2].min() + 0.005].mean(0)
+        travers = np.array([s * 0.80, -0.60, 0])
+        q = lobe + [0, 0, 0.0015 - rayon] + rayon * (np.cos(g)[:, None] * travers + np.sin(g)[:, None] * [0, 0, 1.0])
+        q[:, 0] += s * max(0.0020 - c.hors(q[np.sin(g) < 0.5]).min(), 0)  # à côté de la mâchoire, jamais dedans
+        out.append(tube(q, gros, 6, True, vers=np.cross(travers, [0, 0, 1.0])))
+    return coller(*out)
 
 
 def rondes(c, P, rayon=0.0268, gros=0.0021):

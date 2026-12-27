@@ -5,7 +5,7 @@ lib/perso.mjs. Ce qui se voit d'une pièce (matière, couleur, image) est dans l
 import os, sys
 import numpy as np
 from PIL import Image, ImageDraw
-from chapeaux import bandeau, beret, bob, rondes, visiere
+from chapeaux import bandeau, beret, bob, creoles, rondes, visiere
 from crane import Crane
 from pieces import Rubans, cercle, coller, nappe, souder, tube
 from sculpte import bruit, lisse
@@ -167,11 +167,12 @@ def tires(c, vers, epais, colonnes=72, rangs=9, attache=0.013, quartiers=6, boss
     return souder(coller(*morceaux)), c.poser(A, epais + monte), A
 
 
-def queue(P0, A, rng, long=0.20, M=78, segments=11):
-    """Une queue de cheval : un faisceau de mèches qui sort de l'attache, monte un peu et retombe. Son bout suit à moitié le dos."""
+def queue(P0, A, rng, long=0.20, M=78, segments=11, cote=0.0, recul=0.10):
+    """Une queue de cheval : un faisceau de mèches qui sort de l'attache, monte un peu et retombe. Son bout suit à moitié le dos. `cote` :
+    comme elle penche vers une épaule ; `recul` : comme elle s'écarte de la tête."""
     S, fin = segments + 1, np.linspace(0, 1, 200)
     k = lisse(0, 0.42, fin)[:, None]
-    sens = unit(A * (1 - k) + np.array([0, 0.10, -1.0]) * k - np.array([0, 0.10, 0]) * lisse(0.5, 1, fin)[:, None])
+    sens = unit(A * (1 - k) + np.array([cote, recul, -1.0]) * k - np.array([0, recul, 0]) * lisse(0.5, 1, fin)[:, None])
     guide = P0 - A * 0.006 + np.concatenate([np.zeros((1, 3)), np.cumsum((sens[1:] + sens[:-1]) / 2, 0)]) * long / 199
     large = np.array([1.0, 0, 0])
     creux = unit(np.cross(sens, large))
@@ -186,6 +187,19 @@ def queue(P0, A, rng, long=0.20, M=78, segments=11):
     poids[..., NUM["head"]], poids[..., NUM["spine_03"]] = 1 - dos, dos
     R = Rubans(**ICI)
     R.ajoute(lire(guide) + dehors * r[..., None], (0.0050 + 0.0125 * np.sin(np.pi * T ** 0.6)) * rng.uniform(0.85, 1.15, M)[:, None] * (1 - 0.35 * T), dehors, rng.uniform(0.80, 1.12, M) * (0.66 + 0.42 * q), bandes(M, rng), w=poids, places=places)
+    return R.finir()
+
+
+def devant(c, rng, combien=6, bas=-48, segments=10):
+    """Une mèche libre devant chaque oreille : elle sort de la lisière, suit la joue et finit en pointe à la mâchoire."""
+    S, t = segments + 1, np.linspace(0, 1, segments + 1)
+    R = Rubans(**ICI)
+    for s in (-1, 1):
+        a = s * np.radians(69 + (np.linspace(-6, 6, combien)[:, None] + rng.normal(0, 0.8, (combien, 1))) * (1 - 0.72 * t) - 5 * np.sin(np.pi * t ** 0.8))
+        e = np.radians(9 + (bas + rng.uniform(-6, 5, (combien, 1)) - 9) * t)
+        d = c.direction(a, e)
+        lignes = c.poser(d, 0.0025 + 0.0060 * np.sin(np.pi * t ** 0.7) + 0.0045 * t ** 2 + rng.uniform(0, 0.0025, (combien, 1)))
+        R.ajoute(lignes, 0.0135 * (1 - 0.45 * t ** 1.4)[None] * rng.uniform(0.8, 1.15, (combien, 1)), d, rng.uniform(1.0, 1.3, combien), bandes(combien, rng))
     return R.finir()
 
 
@@ -263,11 +277,11 @@ def marius(c, dossier, P, f, rng):
 def fanny(c, dossier, P, f, rng):
     image_coupe(dossier + "/coupe.png")
     x, _ = visiere(c, dossier)
-    nappe_, ou, A = tires(c, (0, 0.80, 0.60), 0.0050)
+    nappe_, ou, A = tires(c, (0, 0.62, 0.78), 0.0050)
     b1, b2 = cercle(A)
     q = np.linspace(0, 2 * np.pi, 18, endpoint=False)
     elastique = tube(ou - A * 0.004 + 0.0095 * (np.cos(q)[:, None] * b1 + np.sin(q)[:, None] * b2), 0.0032, 6, True, vers=A, u=0.5, v=0.8, a_ton=np.full((1, 1), 0.2), a_fil=A[None, None])
-    return {"coupe": coller(nappe_, elastique, queue(ou, A, rng)), "chapeau": x}
+    return {"coupe": coller(nappe_, elastique, queue(ou, A, rng, 0.27, cote=0.34, recul=0.42), devant(c, rng)), "chapeau": x}
 
 
 def jo(c, dossier, P, f, rng):
@@ -294,7 +308,7 @@ def nine(c, dossier, P, f, rng):
     R = 0.058
     boule = coeur(ou + A * R * 0.80, A, R * 0.92)
     frise = boucles(c, boule, rng, 340, 6, (0.0028, 0.0042), (0.010, 0.017), (1.1, 1.7), 0.0062, (0.70, 1.2), 0.0)
-    return {"coupe": coller(nappe_, boule, frise), "bandeau": bandeau(c, dossier)[0]}
+    return {"coupe": coller(nappe_, boule, frise), "bandeau": bandeau(c, dossier)[0], "creoles": creoles(c)}
 
 
 if __name__ == "__main__":

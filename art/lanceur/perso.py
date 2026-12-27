@@ -49,6 +49,7 @@ GENS = {
                  "rides": 0.13, "mains": 0.26, "cou": 0.14, "taches": 0.22, "vaisseaux": 0.12, "rouge": 0.62, "barbe": 0.30, "cheveux": 0, "poils": 0.8, "detail": 0.7},
     },
     # Les six ordis du jeu, dans l'ordre de leurs places. `haut` : leur taille, en mètres ; `main` : la finesse de leurs mains.
+    # `sourcils` : leur épaisseur, 1 pour ceux de la base, et de combien ils s'arquent, en mètres. `cils` : de combien ils sont plus longs.
     # Marius, le papé : trapu, le ventre rond, de gros avant-bras et des mollets secs.
     "marius": {
         "haut": 1.69, "epaule": 0.012, "tenue": {"couleurs": {"sourcils": "#d2ccc2", "bermuda": "#9a8c72", "chaussures": "#a8835c"}, "sans": ["cheveux", "meches"], "imprime": "carreaux",
@@ -84,16 +85,18 @@ GENS = {
         "haut": 1.68, "main": 0.86, "tenue": {"couleurs": {"sourcils": "#4a2c1c", "bermuda": "#f0ece2"}, "sans": ["cheveux", "meches"],
             "pieces": {"coupe": {"matiere": "meches", "image": "coupe", "couleur": "#74513a"}, "chapeau": {"matiere": "tissu", "image": "chapeau_couleur", "relief": "chapeau_relief", "couleur": "#efe6cf"}},
             "images": {"coupe": (512, 80), "chapeau_couleur": (512, 80), "chapeau_relief": (256, 72)}},
+        "sourcils": (0.62, 0.0016), "cils": 0.45,
         "homme": 0, "age": 33, "muscle": 0.62, "poids": 0.47, "taille": 0.52, "proportions": 0.8,
         "traits": {
             "neck/neck-scale-vert-incr": 0.1, "legs/@lowerleg-muscle-incr": 0.2, "torso/torso-scale-depth-decr": 0.1,
-            "head/head-oval": 0.45, "head/head-scale-vert-incr": 0.1, "cheek/@cheek-bones-incr": 0.4, "cheek/@cheek-volume-incr": 0.1, "chin/chin-width-decr": 0.15, "chin/chin-prominent-incr": 0.15,
-            "nose/nose-scale-vert-decr": 0.1, "nose/nose-point-up": 0.3, "nose/nose-volume-decr": 0.25, "nose/nose-width2-decr": 0.15, "nez:mindfront_nose_alar_crease": 0.4,
-            "eyes/@eye-scale-incr": 0.3, "eyes/@eye-corner2-up": 0.2, "eyebrows/eyebrows-angle-up": 0.15,
-            "mouth/mouth-scale-horiz-incr": 0.2, "mouth/mouth-upperlip-volume-incr": 0.25, "mouth/mouth-lowerlip-volume-incr": 0.3, "mouth/mouth-angles-up": 0.35, "oreille:mindfront_ear_details": 0.8, "ears/@ear-shape-round": 0.35,
+            "neck/neck-scale-horiz-decr": 0.35, "neck/neck-scale-depth-decr": 0.15,
+            "head/head-oval": 0.6, "head/head-scale-vert-incr": 0.1, "cheek/@cheek-bones-incr": 0.45, "cheek/@cheek-volume-incr": 0.2, "chin/chin-width-decr": 0.65, "chin/chin-bones-decr": 0.5, "chin/chin-jaw-drop-decr": 0.3, "chin/chin-height-decr": 0.15,
+            "nose/nose-scale-vert-decr": 0.15, "nose/nose-scale-horiz-decr": 0.3, "nose/nose-point-up": 0.3, "nose/nose-volume-decr": 0.35, "nose/nose-width2-decr": 0.25, "nose/nose-point-width-decr": 0.3, "nez:mindfront_nose_alar_crease": 0.4,
+            "eyes/@eye-scale-incr": 0.6, "eyes/@eye-height2-incr": 0.3, "eyes/@eye-corner2-up": 0.3, "eyebrows/eyebrows-trans-up": 0.35, "eyebrows/eyebrows-trans-backward": 0.35, "eyebrows/eyebrows-angle-up": 0.25,
+            "mouth/mouth-scale-horiz-incr": 0.1, "mouth/mouth-upperlip-volume-incr": 0.5, "mouth/mouth-lowerlip-volume-incr": 0.55, "mouth/mouth-cupidsbow-incr": 0.3, "mouth/mouth-angles-up": 0.45, "oreille:mindfront_ear_details": 0.8, "ears/@ear-shape-round": 0.35,
             "asym/asym-nose-2-r": 0.1, "asym/asym-mouth-1-l": 0.15, "asym/asym-brown-1-r": 0.2,
         },
-        "peau": {"photo": "young_caucasian_female/young_lightskinned_female_diffuse", "pale": (0.890, 0.730, 0.640), "dore": (0.845, 0.655, 0.545), "marque": 0.35, "yeux": "vert", "levres": (0.72, 0.36, 0.34, 0.45),
+        "peau": {"photo": "young_caucasian_female/young_lightskinned_female_diffuse", "pale": (0.890, 0.730, 0.640), "dore": (0.845, 0.655, 0.545), "marque": 0.35, "yeux": "vert", "levres": (0.76, 0.30, 0.32, 0.65),
                  "rides": 0.03, "mains": 0.05, "cou": 0.03, "taches": 0.5, "vaisseaux": 0, "rouge": 0.55, "barbe": 0, "cheveux": 0, "poils": 0, "detail": 0.7, "crane": {"genre": "femme", "teinte": (0.20, 0.135, 0.095), "force": 0.92}},
     },
     # Jo le Bar : une armoire. Le crâne rasé, une grosse barbe noire, le nez cassé.
@@ -152,16 +155,19 @@ GENS = {
     # Nine : la benjamine, fine et vive, la peau brune.
     "nine": {
         "haut": 1.72, "main": 0.85, "tenue": {"couleurs": {"sourcils": "#120c09", "bermuda": "#1d1d22", "chaussures": "#ffffff"}, "sans": ["cheveux", "meches"],
-            "pieces": {"coupe": {"matiere": "meches", "image": "coupe", "couleur": "#4d423c"}, "bandeau": {"matiere": "tissu", "image": "bandeau_couleur", "relief": "bandeau_relief", "couleur": "#9a86c0"}},
+            "pieces": {"coupe": {"matiere": "meches", "image": "coupe", "couleur": "#4d423c"}, "bandeau": {"matiere": "tissu", "image": "bandeau_couleur", "relief": "bandeau_relief", "couleur": "#9a86c0"}, "creoles": {"matiere": "dur", "couleur": "#d8a23a", "rugueux": 0.3}},
             "images": {"coupe": (512, 80), "bandeau_couleur": (512, 80), "bandeau_relief": (256, 72)}},
+        "sourcils": (0.65, 0.0016), "cils": 0.45,
         "homme": 0, "age": 23, "muscle": 0.64, "poids": 0.42, "taille": 0.6, "proportions": 0.85, "origine": {"african": 1},
         "traits": {
-            "legs/@lowerleg-muscle-incr": 0.2, "neck/neck-scale-vert-incr": 0.15, "head/head-oval": 0.35, "cheek/@cheek-bones-incr": 0.35, "chin/chin-width-decr": 0.15, "chin/chin-prominent-incr": 0.1,
-            "nose/nose-scale-horiz-decr": 0.15, "nose/nose-point-up": 0.1, "nez:mindfront_nose_alar_crease": 0.5, "eyes/@eye-scale-incr": 0.3, "eyes/@eye-corner2-up": 0.25, "eyebrows/eyebrows-angle-up": 0.15,
-            "mouth/mouth-angles-up": 0.3, "mouth/mouth-scale-horiz-incr": 0.1, "oreille:mindfront_ear_details": 0.8, "ears/@ear-shape-round": 0.35, "ears/@ear-scale-decr": 0.2,
+            "legs/@lowerleg-muscle-incr": 0.2, "neck/neck-scale-vert-incr": 0.15, "neck/neck-scale-horiz-decr": 0.3, "neck/neck-scale-depth-decr": 0.15,
+            "head/head-oval": 0.5, "cheek/@cheek-bones-incr": 0.45, "cheek/@cheek-volume-incr": 0.2, "chin/chin-width-decr": 0.6, "chin/chin-bones-decr": 0.5, "chin/chin-jaw-drop-decr": 0.3, "chin/chin-height-decr": 0.1,
+            "nose/nose-scale-horiz-decr": 0.4, "nose/nose-volume-decr": 0.25, "nose/nose-point-width-decr": 0.25, "nose/nose-point-up": 0.15, "nez:mindfront_nose_alar_crease": 0.5,
+            "eyes/@eye-scale-incr": 0.6, "eyes/@eye-height2-incr": 0.25, "eyes/@eye-corner2-up": 0.35, "eyebrows/eyebrows-trans-up": 0.35, "eyebrows/eyebrows-trans-backward": 0.4, "eyebrows/eyebrows-angle-up": 0.25,
+            "mouth/mouth-angles-up": 0.4, "mouth/mouth-scale-horiz-incr": 0.05, "mouth/mouth-upperlip-volume-incr": 0.15, "mouth/mouth-lowerlip-volume-incr": 0.2, "mouth/mouth-cupidsbow-incr": 0.25, "oreille:mindfront_ear_details": 0.8, "ears/@ear-shape-round": 0.35, "ears/@ear-scale-decr": 0.2,
             "asym/asym-nose-2-l": 0.1, "asym/asym-mouth-1-r": 0.15, "asym/asym-brown-1-l": 0.2,
         },
-        "peau": {"photo": "young_african_female/young_darkskinned_female_diffuse", "pale": (0.575, 0.400, 0.300), "dore": (0.530, 0.360, 0.268), "marque": 0.3, "yeux": "brun", "levres": (0.56, 0.29, 0.26, 0.5),
+        "peau": {"photo": "young_african_female/young_darkskinned_female_diffuse", "pale": (0.575, 0.400, 0.300), "dore": (0.530, 0.360, 0.268), "marque": 0.3, "yeux": "brun", "levres": (0.60, 0.24, 0.25, 0.65),
                  "rides": 0.0, "mains": 0.03, "cou": 0.0, "taches": 0, "vaisseaux": 0, "rouge": 0.35, "barbe": 0, "cheveux": 0, "poils": 0, "detail": 0.6, "crane": {"genre": "femme", "teinte": (0.075, 0.058, 0.050), "force": 0.94}},
     },
 }
