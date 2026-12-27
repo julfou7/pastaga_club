@@ -2107,7 +2107,7 @@ export default function Board({
           you={seatOf(g, me, mine)}
           gain={gain}
           rivals={duel && !local && <FaceOff g={g} me={me} rivals={room.rivals} />}
-          vote={voting && <Rematch g={g} me={me} away={room.away} busy={busy} send={send} leave={leave} held={!!panel || blocked} see={see} />}
+          vote={voting && <Rematch g={g} me={me} away={room.away} busy={busy} send={send} leave={leave} held={!!panel || blocked} see={see} share={() => setPanel("recap")} />}
           again={host && (() => send({ action: "again" }))}
           busy={busy}
           fanny={fanny && (() => setFeted(""))}

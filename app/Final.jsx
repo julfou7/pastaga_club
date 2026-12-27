@@ -8,6 +8,7 @@ import { faces, glass } from "../lib/fanny.mjs";
 import { finalOf } from "../lib/final.mjs";
 import { Boule } from "./Collection";
 import { Named } from "./Presence";
+import { Second } from "./Second";
 
 const html = (__html) => ({ dangerouslySetInnerHTML: { __html } });
 // Each face is drawn off centre, for a head turned aside: the frame brings it back to the middle.
@@ -46,7 +47,6 @@ const Kiss = () => (
     <path d="M-15 0C-10 -9 -5 -11 0 -6C5 -11 10 -9 15 0C8 -2 -8 -2 -15 0ZM-14 3C-7 5 7 5 14 3C8 13 -8 13 -14 3Z" fill="#e8174b" />
   </svg>
 );
-const Door = ({ icon, go, children }) => go && <button type="button" onClick={go}>{icon}{children}</button>;
 
 // `you`: seat of the person holding the device, whose name has its own colour. `vote`: who plays again, online.
 // `again`, `fanny`, `measure`: absent when they do not apply.
@@ -59,6 +59,11 @@ export function Final({ g, mine, you, gain, rivals, vote, again, busy, fanny, me
         <div className="scene">
           <div className="sky" aria-hidden />
           {mood !== "lost" && <Confetti />}
+          {measure && (
+            <button type="button" className="round spot tape" aria-label="Voir les mesures" title="Mesures" onClick={measure}>
+              <Ruler />
+            </button>
+          )}
           <h2>{title}</h2>
           <p className="quip">{quip}</p>
           <div className={"podium of" + Math.max(crews[0].length, crews[1].length)}>
@@ -78,6 +83,11 @@ export function Final({ g, mine, you, gain, rivals, vote, again, busy, fanny, me
                       ))}
                     </b>
                     <strong aria-label={"Score " + g.score[t]}>{g.score[t]}</strong>
+                    {!won && fanny && (
+                      <button type="button" className="round spot kiss" aria-label="Revoir la Fanny" title="La Fanny" onClick={fanny}>
+                        <Kiss />
+                      </button>
+                    )}
                   </div>
                 </div>
               );
@@ -86,21 +96,22 @@ export function Final({ g, mine, you, gain, rivals, vote, again, busy, fanny, me
         </div>
         <div className="after">
           {rivals}
-          {vote ||
-            (again ? (
-              <button className="btn gold" disabled={busy} onClick={again}>
-                <RotateCcw />
-                {mood === "won" ? "On remet ça !" : "La revanche !"}
-              </button>
-            ) : (
-              <p>Le capitaine peut lancer la revanche.</p>
-            ))}
-          <div className="doors">
-            <Door icon={<Share2 />} go={share}>Partager</Door>
-            <Door icon={<Ruler />} go={measure}>Mesures</Door>
-            <Door icon={<Kiss />} go={fanny}>La Fanny</Door>
-            {!vote && <Door icon={<LogOut />} go={exit}>Quitter</Door>}
-          </div>
+          {vote || (
+            <>
+              {again ? (
+                <button className="btn gold" disabled={busy} onClick={again}>
+                  <RotateCcw />
+                  {mood === "won" ? "On remet ça !" : "La revanche !"}
+                </button>
+              ) : (
+                <p>Le capitaine peut lancer la revanche.</p>
+              )}
+              <div className="seconds">
+                <Second icon={Share2} go={share}>Partager</Second>
+                <Second icon={LogOut} go={exit}>Quitter</Second>
+              </div>
+            </>
+          )}
           {children}
           {gain && cloneElement(gain, { brief: true })}
         </div>

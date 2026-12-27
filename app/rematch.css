@@ -90,18 +90,6 @@
   border-color: transparent;
   background: none;
 }
-.rematch .reply {
-  display: grid;
-  grid-template-columns: 2fr 3fr;
-  gap: 9px;
-}
-.rematch .reply:not(:has(.gold)) {
-  grid-template-columns: 1fr;
-}
-.rematch .btn {
-  padding-inline: 0.5rem;
-  font-size: 1.13rem;
-}
 @media (prefers-reduced-motion: reduce) {
   .rematch li s {
     animation: none;

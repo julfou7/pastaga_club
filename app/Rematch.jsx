@@ -1,13 +1,14 @@
 "use client";
-import { Check, RotateCcw, WifiOff, X } from "lucide-react";
+import { Check, LogOut, RotateCcw, Share2, WifiOff, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { answerOf, asked, isRefused, refusalFor, waitedFor } from "../lib/rematch.mjs";
 import { fx } from "../lib/sound.mjs";
+import { Second } from "./Second";
 
 const listed = (names) => new Intl.ListFormat("fr", { type: "conjunction" }).format(names);
 // At the end of an online game: who wants to play again, live. `held`: a window is open over the result,
 // the menu waits for it to close.
-export function Rematch({ g, me, away, busy, send, leave, held, see }) {
+export function Rematch({ g, me, away, busy, send, leave, held, see, share }) {
   const seats = asked(g),
     refused = isRefused(g),
     mine = answerOf(g, me),
@@ -62,22 +63,21 @@ export function Rematch({ g, me, away, busy, send, leave, held, see }) {
         })}
       </ul>
       {refused ? (
-          <button className="btn gold" onClick={leave}>
-            Retour au menu
-          </button>
+        <button className="btn gold" onClick={leave}>
+          Retour au menu
+        </button>
       ) : (
-        <div className="reply">
-          <button className="btn cream" onClick={leave}>
-            {mine ? "Finalement, non" : "Non merci"}
+        !mine && (
+          <button className="btn gold" disabled={busy} onClick={() => send({ action: "again" })}>
+            <RotateCcw />
+            On rejoue !
           </button>
-          {!mine && (
-            <button className="btn gold" disabled={busy} onClick={() => send({ action: "again" })}>
-              <RotateCcw />
-              On rejoue !
-            </button>
-          )}
-        </div>
+        )
       )}
+      <div className="seconds">
+        <Second icon={Share2} go={share}>Partager</Second>
+        {!refused && <Second icon={LogOut} go={leave}>{mine ? "En fait, non" : "Non merci"}</Second>}
+      </div>
     </div>
   );
 }
