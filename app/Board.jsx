@@ -627,7 +627,8 @@ export default function Board({
     lastGame = useRef(g),
     announced = useRef(room.skip || -1),
     pickLine = useRef(null),
-    commented = useRef(room.skip || -1);
+    commented = useRef(room.skip || -1),
+    spoken = useRef([]); // his lines about the last throw, for the public
   const small = useMedia(phone),
     lying = useMedia(sideways),
     fold = useMedia(folded);
@@ -954,6 +955,7 @@ export default function Board({
     if (!seen || commented.current === g.last.id) return;
     commented.current = g.last.id;
     const cues = commentator().live(g);
+    spoken.current = comments ? cues.flatMap((cue) => cue.ids) : [];
     if (!comments || document.hidden) return;
     // A throw already over, after a reload: straight to the point.
     // The boule is already on its way: working out its throw took a moment, more on a phone.
@@ -991,7 +993,7 @@ export default function Board({
     answered = useRef(),
     cheered = useRef();
   useEffect(() => {
-    if (!crowd || !seen || anim || charging) {
+    if (!crowd || !seen || anim || charging || kid) {
       hushPublic();
       return;
     }
@@ -999,10 +1001,18 @@ export default function Board({
     let wait = 0.7;
     if (g.last && answered.current !== g.last.id) {
       answered.current = g.last.id;
-      const cue = people.current.after(g);
+      const cue = people.current.after(g, spoken.current);
       if (cue) {
-        shoutOut(cue);
+        const heard = shoutOut(cue);
         wait = 3.2;
+        // Someone made fun of the player: nobody encourages the next one, but the commentator may answer.
+        if (cue.answer) {
+          cheered.current = g.seq;
+          heard.then((whole) => {
+            const ids = whole && comments && !document.hidden && commentator().supporter(g, cue.answer);
+            if (ids) speak([{ ids, at: 0.2, patience: 1 }], true);
+          });
+        }
       }
     }
     if (cheered.current === g.seq) return;
@@ -1012,7 +1022,7 @@ export default function Board({
       if (cue) shoutOut(cue);
     }, wait * 1000);
     return () => clearTimeout(t);
-  }, [crowd, seen, anim, charging, g.id, g.seq, g.last?.id]);
+  }, [crowd, seen, anim, charging, kid, g.id, g.seq, g.last?.id]);
   useEffect(() => hushPublic, []);
 
   // He follows the vote of a team, and who shoots all the same. Never over a gauge.

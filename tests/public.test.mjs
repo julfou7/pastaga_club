@@ -29,17 +29,61 @@ test("Avant la boule qui peut finir la partie, on fait seulement chut", () => {
   for (let i = 0; i < 50; i++) assert.equal(kindOf(createPublic().before(last)), "chut");
 });
 test("Un raté n'est jamais fêté, et les meneurs n'ont pas de mot gentil", () => {
-  const missed = (score) => game(score, { last: { id: 9, k: 1, actor: 0, call: "trou" } });
+  const missed = (score) => game(score, { last: { id: 9, k: 1, actor: 0, call: "casquette", aim: { style: 2 }, hit: "hit", before: [] } });
   for (let i = 0; i < 300; i++) {
     assert.ok([undefined, "foule-oh", "dommage"].includes(kindOf(createPublic().after(missed([5, 9])))));
     assert.ok([undefined, "foule-oh"].includes(kindOf(createPublic().after(missed([9, 5])))));
   }
 });
+const last = (id, call, more) => ({ id, k: 1, actor: 0, call, aim: { style: 2 }, hit: call === "trou" ? null : "hit", before: [], ...more });
+test("Un gros raté fait rire, une fois par joueur avec une moquerie, et un beau coup la rattrape", () => {
+  let teased = 0;
+  for (let i = 0; i < 200; i++) {
+    const p = createPublic(),
+      cues = [9, 15, 21, 27].map((id) => p.after(game([5, 5], { last: last(id, "trou") }))),
+      jokes = cues.filter((cue) => cue?.answer === "pique");
+    assert.ok(jokes.length <= 1);
+    for (const cue of jokes) assert.equal(kindOf(cue.then), "rire-salle");
+    const sorry = p.after(game([5, 5], { last: last(33, "carreau") }));
+    assert.equal(sorry?.answer === "pardon", jokes.length === 1);
+    teased += jokes.length;
+  }
+  assert.ok(teased > 180, `${teased}`);
+});
+test("Un petit raté ne fait rire qu'à la deuxième fois de suite", () => {
+  for (let i = 0; i < 100; i++) {
+    const p = createPublic();
+    assert.notEqual(p.after(game([5, 5], { last: last(9, "casquette") }))?.answer, "pique");
+    p.after(game([5, 5], { last: last(10, "carreau") }));
+    assert.notEqual(p.after(game([5, 5], { last: last(11, "casquette") }))?.answer, "pique");
+  }
+  assert.ok(often((p) => {
+    p.after(game([5, 5], { last: last(9, "casquette") }));
+    return p.after(game([5, 5], { last: last(11, "casquette") }))?.answer;
+  }) > 800);
+});
+test("On ne rit jamais d'un enfant, ni juste avant la boule qui peut finir la partie", () => {
+  const laughs = (more) => often((p) => /^(pique|rire)/.test(p.after(game([5, 5], { last: last(9, "trou"), ...more }), ["gag-trou-1"])?.id));
+  assert.ok(laughs() > 800);
+  assert.equal(laughs({ players: [{ kid: true }, {}] }), 0);
+  assert.equal(laughs({ score: [11, 12], left: [1, 0] }), 0);
+});
+test("Les voix du Vieux-Port ont l'accent, celles des autres terrains non", () => {
+  const tease = (map) => {
+    for (;;) {
+      const cue = createPublic().after(game([5, 5], { map, last: last(9, "trou") }));
+      if (cue?.answer) return cue;
+    }
+  };
+  assert.equal(kindOf(tease("port")), "pique-port");
+  assert.equal(kindOf(tease("nuit").then), "rire-tribune");
+  for (const map of ["masters", "candou", "vague", "finale"]) assert.equal(kindOf(tease(map)), "pique");
+});
 test("La foule crie d'une seule voix dans les tribunes, jamais sur un petit terrain", () => {
   for (const map of ["candou", "vague", "finale"])
     for (let i = 0; i < 300; i++) {
       const p = createPublic(),
-        carreau = { id: 9, k: 1, actor: 0, call: "carreau" };
+        carreau = last(9, "carreau");
       for (const cue of [p.before(game([10, 12], { map })), p.after(game([10, 12], { map, last: carreau }))])
         assert.ok(!cue || !/^(foule|chant)/.test(cue.id), cue?.id);
     }
