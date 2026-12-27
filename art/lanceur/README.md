@@ -69,10 +69,12 @@ node scene/serveur.mjs 'cout.html' images 1440 3120           # ce qu'il coûte 
 Deux outils montrent le jeu lui-même. Leur en-tête liste les réglages.
 
 ```sh
-# Le vrai terrain du jeu, à la seconde voulue : chaque caméra, chaque écran, chaque moment fort
-node scene/serveur.mjs 'jeu.html?terrain=port&prises=tire:0:-0.7,pointe:1:0.1,victoire:0.7&ecrans=390x844x2,844x390x2&nom=x.jpg' images 390 844
+# Le vrai terrain du jeu, à la seconde voulue : chaque caméra, chaque écran, chaque moment fort, son propre lancer (moi)
+node scene/serveur.mjs 'jeu.html?terrain=port&prises=tire:0:-0.7,pointe:1:0.1,victoire:0.7,moi:0:-0.2&ecrans=390x844x2,844x390x2&nom=x.jpg' images 390 844
 # Une vraie partie entre ordis, pendant que `npm run dev -- --port 5190` tourne
 node scene/partie.mjs images essai terrain=masters ecran=390x844x2 duree=16 pas=0.5
+# La même, où une personne vise et arrête ses deux jauges au bon moment
+node scene/partie.mjs images essai terrain=port moi=pointer duree=4 pas=0.1 attente=8 rendu=haute
 ```
 
 ## Ce qu'il pèse

@@ -43,7 +43,11 @@ import {
   chaseView,
   gameView,
   holds,
+  ownFollow,
+  ownStay,
+  ownView,
 } from "../lib/cameras.mjs";
+import { gestureFor } from "../lib/gesture.mjs";
 
 // Where a point falls on the screen, from -1 to 1 on both axes, or null behind the camera.
 function seen(cam, { x, y = 0, z }, aspect) {
@@ -571,4 +575,77 @@ test("La vue de jeu et la loupe se dessinent toutes les deux par `drawFrom`", ()
   assert.doesNotMatch(code, /engine\.render\(scene,/);
   assert.match(code, /drawFrom\(engine, scene, cam, back\)/);
   assert.match(code, /drawFrom\(engine, scene, lensCam, back\)/);
+});
+
+// ---- One's own throw, seen from behind: what the banners and the stopped gauges leave free, as in lib/court.js.
+const behind = [
+  [390, 844, { left: 8, right: 382, top: 128, bottom: 648 }],
+  // With the line of the chat, then a small phone.
+  [390, 844, { left: 8, right: 382, top: 128, bottom: 596 }],
+  [360, 640, { left: 8, right: 352, top: 128, bottom: 444 }],
+  [844, 390, { left: 290, right: 674, top: 12, bottom: 278 }],
+  [1440, 900, { left: 8, right: 1432, top: 76, bottom: 702 }],
+  [1024, 768, { left: 8, right: 1016, top: 166, bottom: 570 }],
+];
+
+test("Dans le dos de son joueur, on le voit en entier à gauche, et rien ne cache le jeu à sa droite", () => {
+  const origin = { x: 0, z: 1 },
+    soil = { seed: 7, side: 1 };
+  for (const style of [0, 1, 2, 3, 4])
+    for (const x of [-1.6, -0.6, 0, 0.6, 1.6])
+      for (const z of [6.2, 8, 10])
+        for (const line of [-0.4, 0, 0.4]) {
+          const spot = { id: 1, k: 3, player: 0, x, z },
+            foe = { id: 2, k: 1, player: 1, x: x - 0.3, z: z + 0.4 },
+            goal = style === 2 || style === 3 ? foe : spot,
+            k = [0.72, 0.95, 1, 1, 0.53][style],
+            aim = { x: goal.x * k, z: goal.z * k, style, error: 0, line },
+            { frames, firstDrop, duration } = simulate({ before: [spot, foe], actor: 0, k: 1, aim, origin, id: 9, soil }, true),
+            way = [0.15, 0.3, 0.45, 0.6, 0.8, 1].map((part) => between(frames, (part * firstDrop.t) / duration).find((p) => p.id === 9)),
+            gesture = gestureFor({ aim }),
+            far = Math.hypot(goal.x, goal.z),
+            // Across the way he throws, `m` metres on his right.
+            beside = (m, y) => ({ x: (m * goal.z) / far, y, z: (-m * goal.x) / far });
+          for (const [W, H, area] of behind) {
+            const cam = ownView(gesture, goal, way, area, W, H),
+              where = JSON.stringify([style, x, z, line, W]),
+              on = (p) => {
+                const at = seen(cam, p, W / H);
+                assert.ok(at, where);
+                return { x: ((at.x + 1) / 2) * W, y: ((1 - at.y) / 2) * H };
+              },
+              feet = on(beside(0, 0)),
+              head = on(beside(0, gesture === "tire" ? 1.9 : 1.65)),
+              shoulder = on(beside(0.22, 1));
+            assert.ok(feet.y < area.bottom && head.y > area.top, `${where} ${feet.y} ${head.y}`);
+            assert.ok(on(beside(-0.42, 1)).x > area.left, where);
+            // The jack or the boule to hit is beside him. So is the thrown one once it is past his arm, or above his head.
+            [goal, ...way].forEach((p, i) => {
+              const at = on(p);
+              assert.ok(at.x < area.right && at.y > area.top - 1 && at.y < area.bottom, `${where} ${i} ${JSON.stringify(at)}`);
+              if (i === 0 || i > 2) assert.ok(at.x > shoulder.x || (i && at.y < head.y), `${where} ${i} ${JSON.stringify([at, shoulder, head])}`);
+            });
+            // He is large. The highest « Portée » on a small phone opens the picture the most.
+            assert.ok(feet.y - head.y > 0.35 * (area.bottom - area.top), `${where} tall ${feet.y - head.y}`);
+            assert.ok(cam.fov > 15 && cam.fov < 90, `${where} fov ${cam.fov}`);
+          }
+        }
+});
+
+test("On quitte le dos de son joueur avec le plan suivant, ou plus tôt si ce plan est loin", () => {
+  assert.deepEqual([0.3, 1.2, 1.4].map(ownStay), [0.3, 1.2, 1.4]);
+  assert.deepEqual([1.41, 2.5, 4].map(ownStay), [1, 1, 1]);
+});
+
+test("Ailleurs, la caméra le laisse finir son geste, puis rejoint sans à-coup celle qui suit la boule", () => {
+  const { hold, join } = timing.own;
+  let last = 0;
+  for (let time = 0; time <= 2; time += 1 / 120) {
+    const follow = Math.min(1, time / 1.2),
+      own = ownFollow(follow, time);
+    if (time <= hold) assert.equal(own, 0);
+    if (time >= join) assert.equal(own, follow);
+    assert.ok(own <= follow && own >= last && own - last < 0.04, `${time} ${own} ${last}`);
+    last = own;
+  }
 });
