@@ -1,9 +1,13 @@
 name: Site
 
+# Le compte GitHub inclut 2 000 minutes par mois. Une fusion ne fait donc que publier (une minute environ), et les tests
+# tournent chaque nuit ou à la demande. Avant de fusionner, lance `npm test` et `npm run build` sur ta machine.
 on:
-  pull_request:
   push:
     branches: [main]
+    paths-ignore: ["docs/**", "art/**", "**/*.md"]
+  schedule:
+    - cron: "17 3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -12,6 +16,7 @@ permissions:
 jobs:
   verifier:
     name: Tests et compilation
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -28,7 +33,10 @@ jobs:
   publier:
     name: Mise en ligne
     needs: verifier
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # Une fusion publie tout de suite. Lancée à la main sur main, la publication attend les tests. La nuit, rien n'est publié.
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && needs.verifier.result == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Une seule mise en ligne à la fois, sans interrompre une migration.

@@ -14,7 +14,7 @@ git pull --ff-only
 git switch -c gameplay/dosage-tir
 ```
 
-Vérifie les tests et la compilation avant l’envoi.
+Vérifie les tests et la compilation avant l’envoi : GitHub ne le fait pas sur les pull requests.
 
 ```sh
 npm test
@@ -29,7 +29,7 @@ Ajoute les nouveaux fichiers séparément avec `git add`. Ouvre ensuite une pull
 
 ## Mettre en ligne
 
-Fusionne ta pull request sur `main`. GitHub lance les tests, compile, applique les nouvelles migrations D1, puis publie le site sur Cloudflare. L’adresse du site s’affiche à la fin de l’étape **Mise en ligne**, dans l’onglet Actions. Pour revenir en arrière, annule la pull request avec **Revert** et fusionne l’annulation. Les migrations déjà appliquées restent en place.
+Fusionne ta pull request sur `main`. GitHub compile, applique les nouvelles migrations D1, puis publie le site sur Cloudflare. L’adresse du site s’affiche à la fin de l’étape **Mise en ligne**, dans l’onglet Actions. Pour revenir en arrière, annule la pull request avec **Revert** et fusionne l’annulation. Les migrations déjà appliquées restent en place.
 
 ### Configuration initiale, une seule fois
 
