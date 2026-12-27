@@ -736,6 +736,8 @@ export default function Board({
   const score = scoreShown(g, anim);
   // The player got on with the next throw: nothing about the last one stays in the way.
   const moved = canPlay && (!!charging || aimChoice?.seq === g.seq);
+  // What is said about the last throw stays until the player begins his own.
+  const calling = !!shout && !moved;
   const legal = (spot) => (little && stage === "play" ? kidAim : legalAim)(g, spot);
   function setAim(next) {
     setAimChoice({
@@ -867,6 +869,8 @@ export default function Board({
         aim: aiming,
         zoom: zoom && !circling,
         canPlay,
+        // The player sees the ground and can throw, with no call written over it: the marks of the jack start to count.
+        ready: canPlay && seen && !blocked && !passing && !calling,
         // A throw that came in the meantime is played once the terrain shows.
         animate: anim && raised,
         // Someone else is throwing: the broadcast camera faces the thrower.
@@ -879,7 +883,7 @@ export default function Board({
         pause: local ? pauseOf(g) : 600,
         hail: hailing,
       });
-  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots, hailing, helps]);
+  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots, hailing, helps, seen, blocked, passing, calling]);
   function raise() {
     court.current?.reveal();
     setRaised(true);
