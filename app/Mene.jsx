@@ -61,8 +61,8 @@ function Side({ g, t, you, roles, waits, away }) {
     </div>
   );
 }
-// `me`: seat of this player, online only. `secs`: time left to the others, once someone is ready.
-export function MeneEnd({ g, me, away, secs, busy, next, roles, tip }) {
+// `replay`: the button of the slow motion, for a few seconds after a shot. `me`: seat of this player, online only. `secs`: time left to the others, once someone is ready.
+export function MeneEnd({ g, me, away, secs, busy, next, roles, tip, replay }) {
   const { ready, go } = useGoOn({ keen: isKeen(g, me), online: me >= 0, next }),
     // Alone, there is nobody to wait for.
     people = g.players.flatMap((p, i) => (p && !p.bot ? [i] : [])),
@@ -83,6 +83,7 @@ export function MeneEnd({ g, me, away, secs, busy, next, roles, tip }) {
         ))}
       </div>
       <div className="onward">
+        {replay}
         <button className={"btn gold filling" + (ready && !late ? " off" : "")} disabled={busy || ready} onClick={go}>
           {!ready ? "Continuer" : late ? "On attend" : "C’est parti !"}
           {timed}
