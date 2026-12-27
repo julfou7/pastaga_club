@@ -49,14 +49,6 @@
   width: 23px;
   height: 23px;
 }
-/* Three doors: the icon goes above the word, all on one line so that they stay level and centred. */
-.menudoors:has(> :nth-child(3)) button {
-  flex-direction: column;
-  gap: 5px;
-  min-height: 66px;
-  padding: 6px;
-  font-size: 0.9rem;
-}
 .menuswitches {
   display: flex;
   flex-wrap: wrap;
@@ -162,6 +154,16 @@
     min-height: 70px;
   }
 }
+@media (max-width: 380px) {
+  .menudoors button {
+    gap: 6px;
+    padding-inline: 5px;
+    font-size: 0.9rem;
+  }
+  .menudoors svg {
+    width: 20px;
+  }
+}
 /* A phone held sideways: wide and low, all the settings in one row. */
 @media (max-height: 550px) and (min-aspect-ratio: 1/1) {
   .board .panel.menuplay {
@@ -176,7 +178,6 @@
     min-height: 44px;
   }
   .board .menudoors button {
-    flex-direction: row;
     min-height: 44px;
     padding: 6px 8px;
   }
