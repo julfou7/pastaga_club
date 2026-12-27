@@ -165,13 +165,13 @@ Seule la vue de secours sans WebGL utilise ces personnages. Dans les tribunes, l
 
 Un joueur de pétanque en 3D, dans le rond, que l'on voit viser et lancer (#396). Quand il apparaît, et ce qu'il ne change pas : [GAMEPLAY.md](GAMEPLAY.md#le-lanceur). Fabrication : [art/lanceur](../art/lanceur/README.md). Un premier essai (#40) avait été rejeté parce qu'il changeait la vue de celui qui vise : **la caméra, les commandes et les jauges restent les mêmes avec et sans lui**.
 
-- **Devant celui qui vise, il ne gêne jamais** (Julian, 27 décembre 2026 : le rond vide est « trop bizarre », mais « sans que ça gène pour jouer ») (#593). S'il cache ce qui compte, on voit à travers lui comme à travers un verre : son contour reste, et rien de l'intérieur ne se voit. S'il gêne encore quelque part, change ce qui le rend transparent (`veil`, `lib/court.js`, et `sheer`, `lib/gesture.mjs`), jamais la caméra.
+- **Devant celui qui vise, il ne gêne jamais** (Julian, 27 décembre 2026 : le rond vide est « trop bizarre », mais « sans que ça gène pour jouer ») (#39). S'il cache ce qui compte, on voit à travers lui comme à travers un verre : son contour reste, et rien de l'intérieur ne se voit. S'il gêne encore quelque part, change ce qui le rend transparent (`veil`, `lib/court.js`, et `sheer`, `lib/gesture.mjs`), jamais la caméra.
 - **Rien ne bouge d'un coup** : il se tourne, s'accroupit et se relève en douceur, et reprend sa pose là où elle était. Il n'arrive en une image que sur une coupe de caméra.
 
 - **Réaliste, avec de l'humour** : une personne inventée, au corps neutre. Le corps vient de MakeHuman (CC0). Ne reproduis jamais le visage d'une vraie personne.
 - **Le corps et la tenue sont des pièces séparées** : peau, yeux, dents, cheveux, polo, bermuda, chaussures, chaussettes. Une autre tenue ne touche pas au corps, et les gestes servent à toutes les tenues.
 - **Les gestes viennent de vrais lancers**, mesurés sur des vidéos : accroupi ou debout, paume vers le sol, la boule part avec un effet arrière. Il garde **les deux yeux ouverts** quand il vise (Julian, 26 décembre 2026 : personne ne ferme un œil à la pétanque).
-- **La boule quitte sa main à la vitesse de son bras, puis tombe sans être freinée ni portée** (#598). Entre la main et le premier contact, ne rattrape jamais un écart en quelques images : l'œil le voit tout de suite, la boule a l'air de flotter. Un petit décalage qui diminue régulièrement ne se voit pas, car la chute garde sa vraie gravité ([réglages](GAMEPLAY.md#le-lanceur)).
+- **La boule quitte sa main à la vitesse de son bras, puis tombe sans être freinée ni portée** (#41). Entre la main et le premier contact, ne rattrape jamais un écart en quelques images : l'œil le voit tout de suite, la boule a l'air de flotter. Un petit décalage qui diminue régulièrement ne se voit pas, car la chute garde sa vraie gravité ([réglages](GAMEPLAY.md#le-lanceur)).
 - **Ses habits bougent** : les plis sont calculés à l'avance par simulation de tissu, puis résumés en 24 mouvements pour le polo et 18 pour le bermuda, que la carte graphique mélange.
 - **Il prend la lumière de chaque terrain**, avec sa vraie ombre, celle des arbres et le même flou au loin. Au Pastaga Masters, il est en silhouette tant que la salle est noire (`dark`, `lib/masters.js`).
 - **Ses mains tiennent les vraies boules du jeu**, avec leur aspect et leur ombre.
@@ -220,6 +220,7 @@ Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe fr
 - Le cochonnet reste à l'image dans tous ces plans, sur ordinateur et sur téléphone. `tests/cameras.test.mjs` le vérifie : complète-le si tu ajoutes un plan.
 - **Carreau (choix du jeu)** : l'image passe à 35 % de sa vitesse de 0,12 s avant l'impact à 0,36 s après. Le tour suivant attend, en ligne aussi.
 - Si l'appareil demande de réduire les animations, le gros plan n'avance pas vers les boules.
+- **[Ralenti](GAMEPLAY.md#ralenti) demandé après un tir**, sur tous les terrains : d'abord à 34 cm du sol, de côté, entre 1,20 et 1,80 m du choc, du côté où aucune boule ne le cache et sans sortir du terrain. Puis du dessus, cadré sur le choc, le cochonnet et les deux boules en cause s'ils sont à moins de 2,20 m.
 
 ## Affichage
 

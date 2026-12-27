@@ -10,6 +10,7 @@
 //     Le film commence juste avant l'arrêt de la seconde)  ecart=0,0 (ce qu'elle rate, de -1 à 1, sur la ligne puis sur la force)  humains=2 (personnes sur cet appareil)
 //   visee=fer (avec « moi » : le film commence dès la visée. Elle choisit d'abord ce lancer-là, puis le sien, et fait glisser son repère ; le même que « moi » : elle n'hésite pas)
 //   cochonnet=8 (avec « moi » : elle lance d'abord le cochonnet au doigt, à cette distance en mètres, et le film commence là)
+//   revoir=1 (avec « moi » qui tire : elle demande ensuite le ralenti de son tir)
 //   profil=1 (écrit les plus longs travaux de la page pendant le film, et ce qui les occupe)
 //   film=1 (écrit toutes les images et le son dans <nom>.film, que monter_jeu.py assemble ; avec « moi », dès la visée)  qualite=88 (celle des images)
 //   mesure=1 (sans rien filmer, ce qui ralentirait : l'heure de chaque image du terrain, et les plus longues attentes, avant et après l'arrêt de la seconde jauge)
@@ -24,7 +25,7 @@ import { playView } from '../../../lib/cameras.mjs'
 import { sweepOf, sweetSpot } from '../../../lib/physics.mjs'
 
 const [out, nom, ...reste] = process.argv.slice(2),
-  o = { terrain: 'port', taille: 2, coups: 2, mene: 1, ecran: '390x844x2', duree: 12, pas: 0.4, colonnes: 8, attente: 6, rendu: 'haute', garde: 0, adresse: 'http://127.0.0.1:5190', ralenti: 1, journal: 0, chaud: 0, defi: 0, coup: '', score: '', touche: 0, moi: '', visee: '', cochonnet: 0, ecart: '0,0', humains: 1, profil: 0, film: 0, qualite: 88, mesure: 0, sons: 0, sobre: 0, habitue: '', ...Object.fromEntries(reste.map((r) => [r.slice(0, r.indexOf('=')), r.slice(r.indexOf('=') + 1)])) },
+  o = { terrain: 'port', taille: 2, coups: 2, mene: 1, ecran: '390x844x2', duree: 12, pas: 0.4, colonnes: 8, attente: 6, rendu: 'haute', garde: 0, adresse: 'http://127.0.0.1:5190', ralenti: 1, journal: 0, chaud: 0, defi: 0, coup: '', score: '', touche: 0, moi: '', visee: '', cochonnet: 0, ecart: '0,0', humains: 1, profil: 0, film: 0, qualite: 88, mesure: 0, sons: 0, sobre: 0, habitue: '', revoir: 0, ...Object.fromEntries(reste.map((r) => [r.slice(0, r.indexOf('=')), r.slice(r.indexOf('=') + 1)])) },
   [W, H, D = 1] = o.ecran.split('x').map(Number)
 
 // Les lancers dans l'ordre de lib/physics.mjs, la touche de chacun, et la part du chemin où la boule doit tomber.
@@ -309,6 +310,12 @@ try {
   }
   if (+o.cochonnet) await filme()
   const lancee = o.moi ? (await lance(b, +o.cochonnet ? await lanceCochonnet(b, +o.cochonnet) : g, filme)) - 0.4 : 0
+  // Le bouton « Ralenti » arrive quand les boules s'arrêtent.
+  if (+o.revoir)
+    await b.run(`{
+      const attend = () => { const bouton = document.querySelector('.rewatch'); if (bouton && !bouton.disabled) setTimeout(() => bouton.click(), 600); else setTimeout(attend, 50) }
+      attend()
+    }`)
   if (+o.touche) {
     await pause(+o.touche * 1000)
     for (const type of ['mousePressed', 'mouseReleased']) await b.page('Input.dispatchMouseEvent', { type, x: W / 2, y: H * 0.45, button: 'left', clickCount: 1 })

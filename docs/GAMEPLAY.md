@@ -134,6 +134,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 ### Rond de lancer
 
 - Sept ronds OBTUS (`lib/rings.mjs`), d'après les modèles du commerce : **pliants** à huit segments (tricolore, noir et jaune, rouge) et **rigides** (corail, jaune, rouge, vert). Tous font 50 cm à l'intérieur et 56,6 cm à l'extérieur : **le choix ne change rien aux lancers**. Tout le monde commence avec le corail ; les autres se débloquent avec les [niveaux](#niveaux-et-collection-de-boules).
+- S'y ajoutent cinq ronds [offerts](#cadeaux-exclusifs), de même taille : deux rigides (menthe, lavande) et trois pliants (cadran solaire, cible, laurier).
 - Le rond se choisit dans [« Mon profil »](#mon-profil), ou avant une partie dans « Ma boule et mon rond ». Les ronds à débloquer y sont montrés avec leur niveau. L'appareil retient le dernier choisi. Sans choix, ou si le rond choisi n'est pas encore débloqué, on joue avec le corail, sur tous les terrains. Une partie où personne n'a de rond prend aussi le corail.
 - **Hors ligne**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision, au défi du jour et aux 100 défis.
 - **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet en premier, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
@@ -490,6 +491,22 @@ Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène e
 - **Sur un carreau, le nôtre compris**, la caméra finit sur [le lanceur](#le-lanceur), qui serre le poing, s'il reste le temps de le voir. Le tour ne dure pas plus longtemps.
 - Les noms viennent des lexiques d'[Obut](https://www.obut.com/en/blog/petanque/le-lexique-de-la-petanque) et de [Decathlon](https://conseilsport.decathlon.fr/petanque-notre-lexique-ensoleille). Les seuils sont des choix du jeu.
 
+## Ralenti
+
+Comme le challenge au tennis (Julian, 27 décembre 2026), un joueur peut demander à revoir un tir au ralenti. **Le ralenti montre, il ne juge pas** : ni le score, ni la place des boules, ni le tour ne changent.
+
+- **3 ralentis par joueur et par partie** (`perPlayer`) : chacun a les siens, même en équipe. Chaque demande en coûte un à celui qui la fait. Ils ne reviennent pas à la mène suivante, seulement à la revanche.
+- **Après chaque tir**, au fer ou à la raspaille, réussi ou raté, le sien, celui d'un coéquipier ou d'un adversaire. Pas après une boule pointée ni le cochonnet. Un tir ne se revoit qu'une fois : le premier qui demande l'emporte.
+- **Le bouton « Ralenti » reste 4 s** (`askTime`) à partir de l'arrêt des boules, et sa jauge se vide comme celle de « Continuer » entre deux mènes. Trois points montrent ce qu'il reste au joueur. Il disparaît plus tôt si le joueur commence sa jauge ou si la boule suivante part. Un tir qui finit la mène se revoit aussi : le bouton est alors au-dessus de « Continuer ». Un tir qui finit la partie, pendant que [le lanceur](#le-lanceur) fête la victoire ; pas après une [Fanny](#la-fanny), ni si le résultat s'affiche directement parce que l'appareil ne montre pas le lanceur.
+- **Le ralenti dure 9 s** (`replayTime`), le même temps pour tous les tirs :
+  1. 4,4 s à hauteur de boule, de côté, de 0,45 s avant le choc à 0,5 s après. La vitesse descend à 9 % autour du choc. Sans étiquette « Le point » ;
+  2. 4,6 s vu du dessus, d'abord à un tiers de la vitesse environ, puis jusqu'à l'arrêt des boules, avec le trajet de la boule tirée.
+- **Une phrase dit ce qui s'est passé**, à partir de 3 s : « En plein fer, à 0,9 cm du milieu » (« Sur le côté » à partir de 4 cm), « Elle tombe 17 cm avant, puis touche la boule », « Elle touche une autre boule que celle visée » ou « Raté de 3,7 cm ». Les distances viennent de la simulation du tir. La boule visée est la plus proche du repère.
+- **Un ordi ne demande jamais de ralenti**, mais il attend 4,4 s avant de jouer après un tir, le temps que quelqu'un demande. Quand plus personne ne peut demander, il joue à son rythme habituel.
+- **Hors ligne**, « Passer » ou un appui sur le terrain arrête le ralenti. Le chrono attend.
+- **En ligne, tout le monde voit le même ralenti** et la partie s'arrête 9 s, sans pouvoir le passer. Celui qui joue a ensuite un tour entier. Un vote garde le temps qu'il lui restait, et l'attente entre deux mènes est allongée d'autant. C'est le serveur qui compte les ralentis et refuse une demande trop tardive, avec 1,5 s de marge pour le réseau.
+- Pas de ralenti en [mode enfant](#mode-enfant), pour un enfant dans une partie normale, ni dans les épreuves en solo.
+
 ## Tir de précision
 
 « Tir de précision », en bas de l'écran des [100 défis](#les-100-défis), ouvre la [campagne](#campagne-de-tir) : 24 niveaux à passer un par un. L'épreuve officielle de 20 tirs, décrite ici, reste ouverte à tous en bas de cet écran. La campagne en reprend les ateliers, le barème et les gestes.
@@ -593,6 +610,7 @@ Chaque jour, une situation déjà en place, la même pour tout le monde, à joue
 - **Les amis.** Avant de jouer et à la fin, le joueur voit quels amis ont fait le défi du jour. Leurs points restent cachés tant que son propre essai n'est pas terminé. Il faut un pseudo et des amis qui ont accepté ; sans pseudo, le défi se joue de la même façon.
   - Le premier résultat envoyé dans la journée reste, même si le joueur recommence sur un autre appareil. Un défi fini sans réseau est envoyé à la prochaine ouverture du jeu, le même jour.
 - Les astuces pour débutants n'apparaissent pas dans le défi.
+- **Le jeu compte les défis joués**, et ceux où le joueur a marqué (`daysOf` dans `lib/defi.mjs`). Les jours n'ont pas à se suivre. Le compte reste sur l'appareil et suit le compte Google : deux appareils s'ajoutent. Les défis d'avant ce compte sont retrouvés dans les 30 dernières parties gardées sur l'appareil, comme joués sans point, sauf le dernier. Il donne des [cadeaux](#cadeaux-exclusifs).
 
 Un genre de situation par jour, toujours dans le même ordre. La place des boules change à chaque fois. Points marqués par un joueur simulé, selon son erreur type sur chaque jauge (28 jours, 96 essais par case, mesuré avant #392 : une main moins sûre marque un peu moins depuis). À confirmer en jouant.
 
@@ -609,51 +627,71 @@ Un genre de situation par jour, toujours dans le même ordre. La place des boule
 - Sur 400 jours, un geste sans erreur marque toujours au moins 2 points.
 - Modifier `situations` ou `layout` change aussi le défi du jour en cours. Deux joueurs dont le jeu n'a pas la même version n'auraient plus le même terrain ce jour-là.
 
+## Cadeaux exclusifs
+
+Demandés par Julian le 27 décembre 2026. Des boules et des ronds qui ne se gagnent qu'au défi du jour, au tir de précision ou aux 100 défis. **Ils ne se vendent pas et ne changent aucun lancer.** Dans le catalogue `lib/skins.mjs`, ils portent `exclusive`. Règles dans `lib/gifts.mjs`, écrans dans `app/Gift.jsx`.
+
+| Où | À faire | Cadeau |
+| --- | --- | --- |
+| Défi du jour | 3 défis joués, même sans marquer | Rond « Menthe à l'eau » |
+| Défi du jour | Marquer au moins un point dans chacune des 7 situations | Rond « Cadran solaire » |
+| Tir de précision | Niveau 8 réussi | Rond « La cible » |
+| Les 100 défis | 20 réussis | Rond « Lavande » |
+| Les 100 défis | Les 200 étoiles | Rond « Couronne de laurier » |
+
+- **Aucun cadeau n'expire**, et les jours de défi n'ont pas à se suivre.
+- **Le menu de chaque mode montre le prochain cadeau** : le plus avancé, sa barre et ce qu'il reste à faire. Il ne dit pas lequel c'est. Une fois tous les cadeaux gagnés, il n'y a plus rien.
+- **Un cadeau arrive dans un paquet.** Il s'affiche 1,5 s après l'écran de fin de l'épreuve. Le joueur l'ouvre, puis joue avec ou le garde pour plus tard. S'il ferme le jeu avant, le paquet attend dans le menu du mode.
+- **Les niveaux et défis déjà passés comptent** : leurs paquets attendent dans le menu.
+- Un paquet ouvert est noté sur l'appareil (`pc-cadeaux`). Sur un autre appareil du même compte, il se rouvre une fois. Le cadeau, lui, suit le compte.
+- Dédé ne dit rien du premier lancer avec un rond offert, et aucune carte ne l'annonce aux autres.
+- Six séries de boules sont prévues, à 7 et 30 défis du jour, aux niveaux 16 et 24 du tir, à 50 et 100 défis réussis. Tant que leur rendu manque (`soon`), le jeu les cache, sans paquet ni barre. Celui qui a déjà fait ce qu'il faut les recevra ce jour-là.
+
 ## Les 100 défis
 
 Demandés par Julian le 26 décembre 2026 : allonger la durée de vie du jeu, et faire travailler l'intelligence de jeu, pas seulement le geste. Chaque défi est une mène déjà commencée, avec **un bon lancer à trouver**, puis à réussir. On y joue seul, depuis l'accueil, dans « Solo », sans appel au serveur pendant le défi. Situations et règles dans `lib/cent.mjs`, écrans dans `app/Cent.jsx`.
 
-- **On part du n° 100, le plus facile, et on descend vers le n° 1.** Un défi s'ouvre quand le précédent est réussi. Les essais sont illimités, et un défi réussi se rejoue.
+- **On part du n° 1, le plus facile, et on monte jusqu'au n° 100** (Julian, 27 décembre 2026 : l'inverse surprenait). Un défi s'ouvre quand le précédent est réussi. Les essais sont illimités, et un défi réussi se rejoue.
 - **Même position, même terrain, même sol pour tous**, à chaque essai. Chaque défi a son terrain : le terrain choisi pour les parties ne compte pas.
 - Le joueur est aux Cigales, avec 1 à 3 boules et la jauge du **Milieu**, comme au défi du jour. Tous les lancers sont permis.
-- **L'adversaire n'a plus de boule, sauf du n° 60 au n° 51 et du n° 30 au n° 21** : il lui en reste alors une à trois, en orange à côté de celles du joueur. Il les joue comme un ordi du niveau [Club](#ordis), avec ses réussites et ses ratés : sa réponse change d'un essai à l'autre.
+- **L'adversaire n'a plus de boule, sauf du n° 41 au n° 50 et du n° 71 au n° 80** : il lui en reste alors une à trois, en orange à côté de celles du joueur. Il les joue comme un ordi du niveau [Club](#ordis), avec ses réussites et ses ratés : sa réponse change d'un essai à l'autre.
 - **L'objectif s'affiche en haut** avec le décompte : « Prends le point », « Marque 2 points », « Marque 3 points », « Marque 4 points », « Arrête une boule à moins de 50 cm du but », « Ne perds pas plus d'un point » ou « Ne perds aucun point ». Pour ces deux derniers, le décompte est celui des points de l'adversaire. Le défi s'arrête dès que la réponse est connue quand il faut arrêter une boule près du but, et à la dernière boule pour les autres.
 
 | Défis | Palier | Ce qu'il fait travailler |
 | --- | --- | --- |
-| **100 à 91** | Lire la donnée | Où faire tomber la boule, avec Rouler, Pointer ou Portée |
-| **90 à 81** | Pointer ou tirer | Deux coups possibles, un seul qui vaut le coup |
-| **80 à 71** | Attaque placée | Ajouter des points, ou chasser la boule qui en cache plusieurs |
-| **70 à 61** | Défense | Perdre un point plutôt que trois |
-| **60 à 51** | Jouer contre l'autre | Prendre le point pour le faire jouer, garder une réponse |
-| **50 à 41** | Terrains hostiles | Montée, descente, dévers, double cassure, sol dur, mou, cailloux |
-| **40 à 31** | Pièges géométriques | Passage bouché, but près d'une ligne, boule prise entre deux autres |
-| **30 à 21** | Moins de boules que l'autre | Le faire jouer, limiter la mène, garder une réponse |
-| **20 à 11** | Chirurgie du but | Sortir le but, l'emmener vers ses boules, ou au contraire ne pas y toucher |
-| **10 à 1** | Légende | Fin de partie, 20 s par boule |
+| **1 à 10** | Lire la donnée | Où faire tomber la boule, avec Rouler, Pointer ou Portée |
+| **11 à 20** | Pointer ou tirer | Deux coups possibles, un seul qui vaut le coup |
+| **21 à 30** | Attaque placée | Ajouter des points, ou chasser la boule qui en cache plusieurs |
+| **31 à 40** | Défense | Perdre un point plutôt que trois |
+| **41 à 50** | Jouer contre l'autre | Prendre le point pour le faire jouer, garder une réponse |
+| **51 à 60** | Terrains hostiles | Montée, descente, dévers, double cassure, sol dur, mou, cailloux |
+| **61 à 70** | Pièges géométriques | Passage bouché, but près d'une ligne, boule prise entre deux autres |
+| **71 à 80** | Moins de boules que l'autre | Le faire jouer, limiter la mène, garder une réponse |
+| **81 à 90** | Chirurgie du but | Sortir le but, l'emmener vers ses boules, ou au contraire ne pas y toucher |
+| **91 à 100** | Légende | Fin de partie, 20 s par boule |
 
 ### Légende : le chrono et le score
 
-- **Du n° 10 au n° 1, la situation est une fin de partie**, avec son score affiché à côté du numéro : 12 à 12 le plus souvent, 11 à 12, 10 à 11 au n° 7 et 10 à 12 au n° 1. Réussir l'objectif gagne la partie, sauf au n° 7 où il égalise. Le n° 14 se joue à 8 à 12, sans chrono. Le public réagit à ce score comme dans une vraie partie.
+- **Du n° 91 au n° 100, la situation est une fin de partie**, avec son score affiché à côté du numéro : 12 à 12 le plus souvent, 11 à 12, 10 à 11 au n° 94 et 10 à 12 au n° 100. Réussir l'objectif gagne la partie, sauf au n° 94 où il égalise. Le n° 87 se joue à 8 à 12, sans chrono. Le public réagit à ce score comme dans une vraie partie.
 - **20 s par boule**, comme avec le [chrono](#temps-pour-jouer). Au premier essai, le temps attend « Je suis prêt », pour laisser lire la situation. Après un essai perdu, il part tout de suite.
 - **Hors délai, l'ordi joue la boule et l'essai est perdu**, même si elle réussit : « Trop tard ! ». Pas d'étoile du bon choix.
 
 ### Sols des terrains hostiles
 
-Du n° 50 au n° 41, le défi change le sol de son terrain (`ground`, dans `lib/cent.mjs`). Le décor reste le même. La pente se voit à peine : **le texte du défi la décrit**, sans dire quoi jouer.
+Du n° 51 au n° 60, le défi change le sol de son terrain (`ground`, dans `lib/cent.mjs`). Le décor reste le même. La pente se voit à peine : **le texte du défi la décrit**, sans dire quoi jouer.
 
 | Défi | Terrain | Ce qui change |
 | --- | --- | --- |
-| **50**, La montée | Parc du Candou | Monte de 6 % vers le but |
-| **49**, La dévissée | Parc du Candou | Descend de 6 % vers la gauche |
-| **48**, Le carrelage | La Ciotat | Vitesse 150, rebond 220 |
-| **47**, La double cassure | Parc du Candou | Descend de 6 % vers la gauche, puis de 6 % vers la droite à partir de 4 m environ du rond (`fold`), sur 1 m de transition |
-| **46**, Le jardin de personne | Terrain vague | Rien |
-| **45**, La terre molle | Vieux-Port | Vitesse 65 |
-| **44**, La dégringolade | Parc du Candou | Descend de 12 % vers le but |
-| **43**, La pente et les cailloux | Terrain vague | Descend de 6 % vers la gauche, au lieu de 4 |
-| **42**, La carrière | Vieux-Port | 700 cailloux au lieu de 220, plus gros (de 2,4 à 5,2 cm) et plus pointus, dont 8 sur 10 dans les zones abîmées |
-| **41**, La mène de la honte | Terrain vague | Rien |
+| **51**, La montée | Parc du Candou | Monte de 6 % vers le but |
+| **52**, La dévissée | Parc du Candou | Descend de 6 % vers la gauche |
+| **53**, Le carrelage | La Ciotat | Vitesse 150, rebond 220 |
+| **54**, La double cassure | Parc du Candou | Descend de 6 % vers la gauche, puis de 6 % vers la droite à partir de 4 m environ du rond (`fold`), sur 1 m de transition |
+| **55**, Le jardin de personne | Terrain vague | Rien |
+| **56**, La terre molle | Vieux-Port | Vitesse 65 |
+| **57**, La dégringolade | Parc du Candou | Descend de 12 % vers le but |
+| **58**, La pente et les cailloux | Terrain vague | Descend de 6 % vers la gauche, au lieu de 4 |
+| **59**, La carrière | Vieux-Port | 700 cailloux au lieu de 220, plus gros (de 2,4 à 5,2 cm) et plus pointus, dont 8 sur 10 dans les zones abîmées |
+| **60**, La mène de la honte | Terrain vague | Rien |
 
 ### Deux étoiles
 
@@ -672,7 +710,8 @@ Du n° 50 au n° 41, le défi change le sol de son terrain (`ground`, dans `lib/
 
 ### Progression
 
-- **Le rang** est celui du dernier défi réussi : 30 défis réussis, « 71e sur 100 ». Au n° 1, il devient le trophée « N° 1 de la pétanque ». Il s'affiche en haut de la liste et dans [« Mon profil »](#mon-profil).
+- **Le compte** des défis réussis s'affiche en haut de la liste, avec les étoiles, et dans [« Mon profil »](#mon-profil) : « 30 sur 100 ». Le trophée est « **100 sur 100** ».
+- Jusqu'au 27 décembre 2026, on descendait du n° 100 au n° 1. Le nouveau numéro vaut 101 moins l'ancien. La progression, les étoiles, les essais perdus et un essai laissé en route restent aux mêmes défis (`reopen`, `lossesOf`).
 - La progression et les étoiles du bon choix restent sur l'appareil et suivent le joueur s'il a connecté son compte Google. Elles ne baissent jamais, et les étoiles de deux appareils s'ajoutent.
 - La première réussite rapporte de l'[expérience](#niveaux-et-collection-de-boules). Ces défis n'entrent ni dans les stats, ni dans les scènes de fin de partie.
 - Quitter un défi en route perd seulement l'essai.
@@ -694,7 +733,7 @@ Un défi n'entre dans le jeu que si son bon choix est, en simulation, le meilleu
 | **Chirurgie du but** | 49 % (28 à 73) | 30 % (16 à 48) | 21 % (10 à 47) |
 | **Légende** | 34 % (16 à 56) | 22 % (14 à 41) | 16 % (5 à 33) |
 
-- **Après un changement de physique, de jauge ou de situation**, relancer `node scripts/defis.mjs` (environ 10 minutes, ou `node scripts/defis.mjs 90 81 --ecrire` pour quelques défis) : il mesure tout, retrouve un bon coup pour le miroir et réécrit `lib/cent-mesures.mjs`. `npm test` échoue si un défi n'est plus faisable avec son bon coup.
+- **Après un changement de physique, de jauge ou de situation**, relancer `node scripts/defis.mjs` (environ 10 minutes, ou `node scripts/defis.mjs 11 20 --ecrire` pour quelques défis) : il mesure tout, retrouve un bon coup pour le miroir et réécrit `lib/cent-mesures.mjs`. `npm test` échoue si un défi n'est plus faisable avec son bon coup.
 
 ## Mode enfant
 
@@ -1551,7 +1590,9 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 - Seules comptent les boules que la personne a jouées elle-même, jamais celles de l'ordi qui l'a remplacée. Une partie contre des ordis rapporte autant.
 - **Hors ligne**, l'expérience va au joueur de l'appareil.
 - [La fin de partie](#fin-de-partie-et-revanche) montre l'expérience gagnée, le nouveau niveau, les boules et le rond débloqués.
-- **« Mes boules »** s'ouvre depuis [« Mon profil »](#mon-profil). On y voit son niveau et toutes les séries, à faire tourner du doigt, même celles qui restent à débloquer. Sans choix du joueur, le jeu prend la plus belle série débloquée. « Mon profil » permet aussi de changer d'un geste entre les séries débloquées.
+- **« Mes boules »** s'ouvre depuis [« Mon profil »](#mon-profil) (`app/Skins.jsx`). Deux onglets : les boules et le rond. En haut, ce qu'on touche, avec un bouton « Mettre » : une boule tourne sous le doigt, et un rond se voit d'en haut. En dessous, une grille avec tout ce qui existe, et combien on en a. **Un objet fermé se touche aussi** : il dit ce qu'il demande et où l'on en est, avec une barre (Julian, 27 décembre 2026). Sans choix du joueur, le jeu prend la plus belle série débloquée. « Mon profil » permet aussi de changer d'un geste entre les séries débloquées.
+- **Boules et ronds viennent d'un même catalogue** (`lib/skins.mjs`), avec leur condition. Aujourd'hui, seuls les niveaux en ouvrent. Rien n'est à vendre et rien ne change un lancer.
+- **Ce qui est gagné le reste**, même si les stats repartent de zéro ou si une condition change ensuite. La liste est sur l'appareil, et suit le compte Google : celles de deux appareils se réunissent.
 - Les trois séries OBTUS les plus rares sont **gravées au pseudo** du joueur.
 - **Le numéro du niveau accompagne toujours son nom** à côté d'un joueur, « Niv. 1 · Fanny », dans le salon et dans l'ordre de jeu : le nom seul ressemble à un pseudo (Julian, 25 décembre 2026).
 - **En ligne**, les autres voient les boules et le niveau de chacun, et le rond de celui qui lance le cochonnet. Un rond ou des boules au-dessus du niveau annoncé sont ignorés. Ils sont fixés au départ de chaque partie : à la revanche, chacun joue avec ce qu'il a à ce moment-là, donc avec les boules qu'il vient de gagner. L'ordi qui remplace un joueur garde ses boules.
@@ -1574,8 +1615,9 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 **Avant une partie, seulement la boule et le rond** (Julian, 25 décembre 2026 : « Pas tout mélanger »). La ligne à son nom, quand on crée ou rejoint un salon et au vestiaire, ouvre « Ma boule et mon rond » : toutes les séries et tous les ronds, ceux à débloquer en pâle avec leur niveau. En tête-à-tête, dans un salon comme hors ligne, toucher sa propre place ouvre la même fenêtre. Le choix est gardé sur l'appareil, comme depuis le profil. Ni pseudo, ni stats, ni compte ici. Fermer ramène à l'écran d'où l'on vient.
 
 - **On y trouve** : pseudo, niveau et expérience, stats, boules, rond de lancer, et compte Google (connexion, déconnexion, suppression).
+- **« Mon perso » est prêt mais caché aux joueurs**, tant que son personnage en 3D n'est pas fait (`ready`, `lib/perso.mjs`). Voir [Mon perso](#mon-perso).
 - Le trophée « Champion de tir » s'y ajoute quand les 24 niveaux de la [campagne](#campagne-de-tir) sont passés.
-- Le rang aux [100 défis](#les-100-défis) s'y affiche dès le premier réussi : « 71e sur 100 ». Il devient le trophée « N° 1 de la pétanque » quand les 100 sont passés.
+- Le compte des [100 défis](#les-100-défis) réussis s'y affiche dès le premier : « 30 sur 100 ».
 - **Avant une partie, il ne reste que ce qui change** : terrain, format, score et rôle. Un joueur qui n'a pas encore de nom peut le taper à la création du salon ou en le rejoignant.
 - **Dans un salon qui n'a pas commencé**, le pseudo, les boules et le rond changés dans le profil s'appliquent à sa fermeture.
 - **Sans compte ni pseudo réservé**, tout marche : le profil reste sur l'appareil. Le nom n'est alors pas unique.
@@ -1598,6 +1640,18 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - Pour le reste, les stats suivent les règles de l'[expérience](#niveaux-et-collection-de-boules) : partie finie, comptée une fois, seulement les boules jouées par la personne. Le tir de précision, le défi du jour et les 100 défis n'y entrent pas.
 - **Tout le monde est reparti de zéro le 25 décembre 2026** : `era`, dans `lib/stats.mjs`, passe à 2, et des chiffres d'une autre époque valent zéro, sur l'appareil, sur le compte et dans un salon. Un appareil resté fermé ne les ramène pas. Le niveau, l'expérience, les boules, les ronds et les records n'ont pas bougé. Les stats commencent à la première partie en ligne comptée ensuite, et sa date est affichée.
 - Elles restent sur l'appareil, et suivent le joueur s'il a connecté son compte Google. Deux appareils ne s'additionnent pas : ceux qui ont joué chacun de leur côté gardent les stats comptant le plus de boules. Rien n'est vérifié par le serveur.
+
+### Mon perso
+
+L'écran où le joueur compose son personnage (Julian, 27 décembre 2026). **Caché aux joueurs** jusqu'à l'arrivée de la 3D : l'adresse du jeu suivie de `?essai=perso` l'ouvre et montre son bouton dans « Mon profil », sur cet appareil seulement, et `?essai=non` l'enlève. Une silhouette en pointillés tient la place du personnage. En partie, tout le monde garde [le même corps](#le-lanceur).
+
+- **150 variantes et 86 couleurs, en six onglets** : corps, visage, cheveux, tenue, accessoires, attitude. Une seule ligne de choix à la fois. La liste complète est dans [PERSO-3D.md](PERSO-3D.md).
+- **Le corps, le visage, les cheveux, la barbe et les couleurs sont libres** pour tout le monde. 48 vêtements, accessoires et gestes de victoire se gagnent, par les niveaux, les victoires en multi, la campagne de tir, les 100 défis ou le défi du jour, avec les mêmes conditions que les [boules](#niveaux-et-collection-de-boules). Trois sont marqués « Bientôt » : personne ne peut les avoir.
+- **Une pièce fermée s'essaie** : le jeu dit ce qu'elle demande et où l'on en est. « Garder le reste » garde le perso sans elle.
+- **Le haut est toujours à la couleur de l'équipe.** Aucune autre pièce n'en a le bleu ni l'orange.
+- Le dé tire un perso au hasard, parmi ce que le joueur a. La croix ferme sans rien garder.
+- Le choix reste sur l'appareil. En ligne, il part avec les boules et le rond, et change aux mêmes moments. Il n'est pas encore montré aux autres.
+- Aucun effet sur le jeu.
 
 ### Aider à régler le jeu
 
@@ -1799,7 +1853,7 @@ En ligne, pendant qu'un adversaire prépare sa boule, une stat s'affiche comme �
 Un joueur de pétanque en 3D se tient dans le rond et lance (#396). On le voit **quand on vise, quand on lance, quand un autre joue et à trois moments forts**. La vue de celui qui vise, ses jauges et la durée des tours sont les mêmes avec et sans lui. Aucun effet sur les règles, la physique ou la difficulté. Code : `lib/lanceur.js` (le personnage), `lib/gesture.mjs` (ses gestes), `ownView`, `watchShot`, `portrait` et `playerView` (`lib/cameras.mjs`).
 
 - **Son geste dit le lancer** : accroupi pour « Pointer », « Portée » et « Rouler », debout pour « Tirer au fer » et « Raspaille ». Il porte le polo de son équipe et tourne le corps vers le cochonnet, ou vers la boule adverse la mieux placée quand son équipe a annoncé un tir. Sa prochaine boule attend dans sa main gauche, s'il lui en reste.
-- **Pendant qu'on vise, il est dans le rond, de dos** (Julian, 27 décembre 2026 : « il doit être ici aussi ! C'est trop bizarre ce rond vide ») (#593). La caméra ne bouge pas pour lui : il est devant elle, sa boule dans la main droite. Il respire et se tourne vers l'endroit visé. Quand on change de lancer, il s'accroupit ou se relève en 0,52 s. Il ne donne aucun conseil : sa pose ne dit que le lancer choisi.
+- **Pendant qu'on vise, il est dans le rond, de dos** (Julian, 27 décembre 2026 : « il doit être ici aussi ! C'est trop bizarre ce rond vide ») (#39). La caméra ne bouge pas pour lui : il est devant elle, sa boule dans la main droite. Il respire et se tourne vers l'endroit visé. Quand on change de lancer, il s'accroupit ou se relève en 0,52 s. Il ne donne aucun conseil : sa pose ne dit que le lancer choisi.
   - **Il ne cache rien de ce qui compte** (`veil`, `sheer`). Dès que le cochonnet, une boule en jeu, le repère posé ou un endroit montré par un coéquipier passe derrière lui, on voit à travers : il n'en reste que 40 % en moins de 0,1 s, puis il redevient plein en 0,16 s. Accroupi, il est toujours plus bas à l'écran que le cochonnet. Debout, sur un téléphone droit, sa tête atteint un cochonnet placé juste en face à moins de 7 à 8 m, ou même plus loin sur un petit écran. La loupe passe devant lui, et l'étiquette « Le point » évite sa tête.
   - **Pendant les deux jauges, il ne bouge plus du tout** : rien ne se redessine, l'aiguille garde toute la place.
   - **Au lancer du cochonnet, il est debout et son bras suit le doigt** : plus on tire, plus sa main monte derrière lui, jusqu'à 1,30 m du sol. Quand on lâche, son bras revient vers l'avant et le cochonnet part de sa main, 0,22 s plus tard pour un geste court, 0,47 s pour un long (`armAt`, `swingOf`). Ce temps est pris sur la pause de fin de lancer. On garde la vue de derrière le rond. Le cochonnet d'un ordi ou d'un autre joueur part de la même façon, en 0,47 s.
@@ -1812,7 +1866,7 @@ Un joueur de pétanque en 3D se tient dans le rond et lance (#396). On le voit *
   - Un appareil met parfois du temps à redessiner le terrain après une jauge : le geste l'attend, 0,2 s au plus, pour être vu en entier. Ce temps est pris, lui aussi, sur la pause de fin de lancer.
 - **Un ordi joue** : son geste est calé sur le moment où il lance. Après une [fête de la salle](#le-spectacle-du-pastaga-masters), la caméra revient sur lui 0,9 s avant. Dans un [coup miroir](#indices-et-coup-miroir), Dédé prend tout de suite la pose du bon coup.
 - **Une personne joue en ligne** : il vise aussi longtemps qu'elle. **Il ne dévoile rien** : ni sa visée, ni le moment où elle va lancer. Quand elle lance, l'image passe sur une autre caméra.
-- **La boule part vraiment de sa main, puis tombe comme une vraie boule** (Julian, 27 décembre 2026 : « la boule flotte et n'a pas une trajectoire réaliste ») (#598). Son bras part de l'arrière et la lâche 0,46 s après le début du lancer. Ce temps est pris sur la pause de fin de lancer : le tour garde sa durée.
+- **La boule part vraiment de sa main, puis tombe comme une vraie boule** (Julian, 27 décembre 2026 : « la boule flotte et n'a pas une trajectoire réaliste ») (#41). Son bras part de l'arrière et la lâche 0,46 s après le début du lancer. Ce temps est pris sur la pause de fin de lancer : le tour garde sa durée.
   - **Elle quitte la main à la vitesse du bras** : le geste accélère ou ralentit, de 0,7 à 1,8 fois, pour donner à la boule celle qu'il lui faut. Une « Raspaille » part 0,045 s plus tôt dans le geste, un « Rouler » 0,035 s : la main est plus basse et va plus vers l'avant.
   - **Rien ne la freine ni ne la porte en l'air.** Le jeu calcule tous les lancers depuis le centre du rond, à 87 cm du sol (40 cm pour « Rouler »), alors que la main est plus en avant, et plus basse quand il est accroupi. Cet écart s'efface régulièrement jusqu'au premier contact, au sol ou contre une boule. Le point de chute, son instant et toute la suite sont exactement ceux du jeu.
   - C'est pareil dans toutes les vues, au ralenti d'un carreau et pour le trait qui suit la boule vue du dessus. Si on touche le terrain pendant que son bras avance, la boule n'apparaît qu'au moment du lâcher. Code : `releaseOf`, `throwingAt`, `inHand` et `fromHand` (`lib/gesture.mjs`).
@@ -1880,6 +1934,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Place du rond : zone permise (`room`), mène suivante (`nextCircle`) | `lib/circle.mjs`, choix d'un ordi dans `automaticCircle` (`lib/game.mjs`), vue dans `traceView` (`lib/cameras.mjs`) |
 | Lancer du cochonnet : zone valable, jet raté, geste en arrière, course au clavier | `lib/jack.mjs`, direction du geste dans `opposite` (`lib/cameras.mjs`), longueur du geste, vitesse, rebonds et effet du sol dans `tuning.jack`, rebond et masse dans `kits`, et erreur des ordis dans `tuning.bots` (`lib/physics.mjs`) |
 | Beaux coups : noms et seuils | `lib/calls.mjs` |
+| Ralenti d'un tir : nombre, durées, vitesse, phrase | `lib/replay.mjs`, vues dans `slowView` et `reviewBox` (`lib/cameras.mjs`), lecture dans `reviewed` (`lib/court.js`), écran dans `app/Replay.jsx` |
 | Place de l'étiquette « Le point » | `lib/tag.mjs` |
 | Astuces pour débutants : textes, ordre et conditions | `lib/tips.mjs` |
 | **Difficulté** : vitesse des jauges, écarts entre rôles, effet de la distance (`reach`), rattrapage de la ligne (`rescue`), erreurs de lancer, vol et roulade au point (`flight`, `keep`), effet rétro (`retro`) et poids de la distance (`steady`) de la portée, taille du cercle de visée (`zone`), effet d'un tir raté, niveaux des ordis (`bots`) | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
@@ -1888,6 +1943,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Tir de précision : ateliers, distances, barème | `lib/tir.mjs`, écrans dans `app/Tir.jsx` |
 | Les 100 défis : situations, objectifs, bons choix, indices, étoiles | `lib/cent.mjs`, chances et bons coups mesurés dans `lib/cent-mesures.mjs`, écrit par `scripts/defis.mjs`, écrans dans `app/Cent.jsx` |
 | Défi du jour : situations, tirage, texte à partager | `lib/defi.mjs`, écrans dans `app/Defi.jsx` |
+| Cadeaux exclusifs : prochain cadeau, paquets | `lib/gifts.mjs`, écrans dans `app/Gift.jsx`, conditions dans `lib/skins.mjs` et `lib/rings.mjs` |
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, ce qu'un tir change dans la mène dans `lib/verdict.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, ce que Dédé remarque entre deux lancers dans `lib/commentary-story.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
 | Fréquence réelle de chaque phrase de Dédé, simulée ou en vraie partie | `lib/audit.mjs`, bilan par `scripts/dede.mjs` |
@@ -1907,7 +1963,8 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Décor du parc du Candou | `lib/candou.js`, scripts Blender dans `art/candou` |
 | Décor du terrain vague, dessin des zones | `lib/vague.js`, scripts Blender dans `art/vague` |
 | Aspect des boules et du cochonnet | `metals`, `plastics`, `skin` et `jackSkin` dans `lib/boules.js`, logos dans `lib/obtus.mjs`, couleur du cochonnet d'un terrain dans `jack` (`lib/maps.mjs`) |
-| Niveaux, expérience, séries de boules | `lib/collection.mjs`, écrans dans `app/Collection.jsx`. Première fois avec des boules ou un rond gagnés : `lib/news.mjs` |
+| Personnage du joueur | `lib/perso.mjs`, écran dans `app/Perso.jsx`, dessins dans `app/PersoIcons.jsx`, demande à la 3D dans `docs/PERSO-3D.md` |
+| Niveaux, expérience, séries de boules | `lib/collection.mjs`, écran dans `app/Collection.jsx`. Catalogue et conditions : `lib/skins.mjs`, menu dans `app/Skins.jsx`. Première fois avec des boules ou un rond gagnés : `lib/news.mjs` |
 | Stats du joueur : calcul et lecture | `lib/stats.mjs`, écran dans `app/Profile.jsx` |
 | Profil d'un autre joueur, étiquette des ordis | `app/PlayerCard.jsx`, `BotTag` dans `app/Presence.jsx`, stats envoyées au salon dans `dressOf` (`lib/service.mjs`) |
 | Bilan entre deux joueurs | `lib/rivals.mjs`, appelé par `lib/service.mjs`, écran dans `app/Rivals.jsx` |
@@ -2202,5 +2259,11 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Lancer du cochonnet : les lignes de 6 et 10 m et leurs distances ne sautent plus quand la caméra avance (#600). |
 | 2026-12-27 | Au tir, plus rien ne désigne la boule à tirer, et la petite fenêtre attend que le joueur ait posé son repère près d'une boule. Plus d'anneau de couleur autour des boules, sauf sur les nôtres quand le joueur rapproche lui-même l'image (#594). |
 | 2026-12-27 | En jeu, les aides affichées sur le terrain s'effacent au bout de 3 s. Rapprocher l'image les rappelle. Un ordi n'a jamais des boules du même ton que celles d'une personne, ni que celles des ordis d'en face (#597). |
-| 2026-12-27 | La boule ne flotte plus en quittant la main du joueur : elle part à la vitesse de son bras et tombe comme une vraie boule, jusqu'au même point de chute. Sur une raspaille qui manque, la caméra attend maintenant le geste au lieu de partir avant (#598). |
-| 2026-12-27 | Pendant qu'on vise, son joueur est dans le rond, de dos, au lieu d'un rond vide. On voit à travers lui dès qu'il cache le cochonnet, une boule ou le repère, et il ne bouge pas pendant les jauges. Au cochonnet, son bras suit le doigt. La vue, les jauges et la durée des tours ne changent pas. Après un lancer, une autre vue ne passe plus en un éclair avant celle du joueur suivant (#593). |
+| 2026-12-27 | Ralenti, comme le challenge au tennis : 3 fois par joueur et par partie, revoir un tir. Un ordi attend 4,4 s après un tir (#40). |
+| 2026-12-27 | « Mes boules » réunit les boules et le rond, avec la condition et la progression de chaque objet fermé. Ce qui est gagné est retenu et suit le compte (#21). |
+| 2026-12-27 | « Mon perso » : le menu pour composer son personnage, caché aux joueurs tant que la 3D manque (#44). |
+| 2026-12-27 | Cadeaux exclusifs au défi du jour, au tir de précision et aux 100 défis : cinq ronds, dans un paquet à ouvrir. Le jeu compte les défis du jour joués (#45). |
+| 2026-12-27 | « Mon perso » s'essaie avec une adresse, sur un téléphone aussi. Il reste caché aux autres joueurs (#49). |
+| 2026-12-27 | Les 100 défis se jouent du n° 1, le plus facile, au n° 100, au lieu de l'inverse. Mêmes défis, même ordre, progression gardée. Le trophée devient « 100 sur 100 ». Dans les lignes plus anciennes de ce journal, les numéros sont ceux d'avant : 101 moins le nouveau (#51). |
+| 2026-12-27 | La boule ne flotte plus en quittant la main du joueur : elle part à la vitesse de son bras et tombe comme une vraie boule, jusqu'au même point de chute. Sur une raspaille qui manque, la caméra attend maintenant le geste au lieu de partir avant (#41). |
+| 2026-12-27 | Pendant qu'on vise, son joueur est dans le rond, de dos, au lieu d'un rond vide. On voit à travers lui dès qu'il cache le cochonnet, une boule ou le repère, et il ne bouge pas pendant les jauges. Au cochonnet, son bras suit le doigt. La vue, les jauges et la durée des tours ne changent pas. Après un lancer, une autre vue ne passe plus en un éclair avant celle du joueur suivant (#39). |

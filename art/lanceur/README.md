@@ -1,6 +1,6 @@
 # Le lanceur
 
-Un joueur de pétanque en 3D : un corps neutre, une tenue faite de pièces séparées et des gestes calculés. Ce dossier le fabrique et range dans `public/lanceur` les seuls fichiers que le jeu lit. Dans le jeu, il est dessiné par [`lib/lanceur.js`](../../lib/lanceur.js). Quand on le voit : [GAMEPLAY.md](../../docs/GAMEPLAY.md#le-lanceur) et [MISE-EN-SCENE.md](../../docs/MISE-EN-SCENE.md#lanceur). Le suivi est dans l'issue [#396](https://github.com/Devo-Gangz/pastaga-club/issues/396), les idées pour plus tard dans l'issue [#124](https://github.com/Devo-Gangz/pastaga-club/issues/124).
+Un joueur de pétanque en 3D : un corps neutre, une tenue faite de pièces séparées et des gestes calculés. Ce dossier le fabrique et range dans `public/lanceur` les seuls fichiers que le jeu lit. Dans le jeu, il est dessiné par [`lib/lanceur.js`](../../lib/lanceur.js). Quand on le voit : [GAMEPLAY.md](../../docs/GAMEPLAY.md#le-lanceur) et [MISE-EN-SCENE.md](../../docs/MISE-EN-SCENE.md#lanceur). Le suivi est dans l'issue #396 de l'ancien dépôt, les idées pour plus tard dans l'issue [#22](https://github.com/julfou7/pastaga_club/issues/22). **Les pièces à faire pour « Mon perso »** : [PERSO-3D.md](../../docs/PERSO-3D.md).
 
 ## Ce qui est pensé pour la suite
 

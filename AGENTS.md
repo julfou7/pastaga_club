@@ -8,6 +8,7 @@ Jeu de pétanque 3D en ligne et hors ligne contre des ordis. Ce fichier s'adress
 | --- | --- |
 | Règles, tir, boules, ordis, tours, temps de jeu | [docs/GAMEPLAY.md](docs/GAMEPLAY.md), **avant** de modifier le code |
 | Décor, caméras, foule, affichage du score | [docs/MISE-EN-SCENE.md](docs/MISE-EN-SCENE.md) |
+| Personnage du joueur en 3D, menu « Mon perso » | [docs/PERSO-3D.md](docs/PERSO-3D.md) et l'issue [#49](https://github.com/julfou7/pastaga_club/issues/49) |
 | Fabrication d'un décor ou du public dans Blender | Le `README.md` de son dossier dans [art](art) |
 | Installation et carte des fichiers | [README.md](README.md) |
 | Branches, pull requests, configuration de Cloudflare | [CONTRIBUTING.md](CONTRIBUTING.md) |
@@ -77,6 +78,7 @@ Pour savoir ce que font les vrais joueurs avant de changer un réglage, lance **
 - Un endroit montré à ses coéquipiers ([`lib/pings.mjs`](lib/pings.mjs)) prend le même chemin. **Le salon ne l'envoie qu'à la même équipe** : ne laisse jamais ce tri à l'interface, l'adversaire pourrait le lire.
 - Le vote « Tirer ou pointer » (`isAsked`, `vote` dans `lib/game.mjs`) est une action `call` envoyée à `POST /api/club`, une requête par réponse. Elle porte le numéro de la boule (`seq`) et ne gêne ni une réponse ni un lancer envoyés au même moment (`room.calm`). **`view` retire les réponses de l'état envoyé à l'autre équipe.** Un tir forcé (`g.forced`) est public. Les phrases de Dédé sur le vote ne doivent rien changer à celles que les deux équipes entendent.
 - Un échange de rôles (`planRoles`, `applyPlans` dans `lib/game.mjs`) est une action `role` : `kits` propose, `yes` répond à la proposition `plan`. Une seule proposition par équipe, gardée dans `g.plans` jusqu'à la mène suivante. Elle ne gêne pas un lancer envoyé au même moment (`room.calm`), et **`view` la retire de l'état envoyé à l'autre équipe.**
+- Un ralenti demandé ([`lib/replay.mjs`](lib/replay.mjs)) est une action `replay` avec le numéro du tir (`shot`) : une requête, puis chaque appareil le refait à partir de `g.last`. Le serveur décale `room.ready`. **Toute durée du ralenti doit rester la même pour tous** (`replayTime`), sinon un joueur attendrait devant un jeu arrêté.
 - **La mène suivante attend tout le monde** ([`lib/pause.mjs`](lib/pause.mjs)) : chaque joueur envoie `next` une fois par mène, `g.keen` garde les places prêtes, et l'alarme du salon lance la mène quand les 3 s d'affichage ou les 30 s d'attente sont passées.
 - Si le WebSocket est impossible, le jeu interroge le serveur toutes les 2 s en attendant de se reconnecter.
 - Un jeu ouvert compare sa version à `/version.json`, écrit à la compilation ([`scripts/version.mjs`](scripts/version.mjs)). Il regarde au démarrage, au retour sur le jeu et à un changement d'écran, au plus une fois par minute, jamais en boucle. Ce fichier statique est servi par Cloudflare sans réveiller le Worker, donc sans entamer l'offre gratuite.
