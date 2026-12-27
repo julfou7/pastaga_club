@@ -55,7 +55,7 @@ function termsOf({ shots: list }) {
 }
 const stationOf = (level) => placeOf(level.shots[0]).station;
 // The campaign: every level, the one to pass in full. A level already passed can be played again.
-export function Campaign({ passed, record, play, official }) {
+export function Campaign({ passed, record, play, official, gift }) {
   const next = Math.min(passed + 1, campaign.length),
     [picked, setPicked] = useState(next),
     level = levelOf(picked),
@@ -93,6 +93,7 @@ export function Campaign({ passed, record, play, official }) {
           );
         })}
       </ol>
+      {gift}
       <section className="levelcard" aria-live="polite">
         {mixed ? <Trophy className="plan" /> : <Plan station={stationOf(level)} />}
         <div>

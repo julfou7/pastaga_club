@@ -20,6 +20,7 @@ import { ringWith, rings, ringsAt } from "../lib/rings.mjs";
 import { keptWith, numbersOf } from "../lib/skins.mjs";
 import { countStars, passedOf as centOf, starsOf } from "../lib/cent.mjs";
 import { passedOf } from "../lib/campagne.mjs";
+import { playedOf, situationsOf } from "../lib/defi.mjs";
 import { Ring } from "./Rings";
 import { logo, oldLogo } from "../lib/obtus.mjs";
 
@@ -67,7 +68,10 @@ export function useCollection() {
           xp, stats,
           campagne: passedOf(read("campagne")),
           cent: centOf(read("cent")),
-          stars: countStars(starsOf(read("cent-etoiles"))),
+          // Out of 200: one for each goal reached, one for each right choice.
+          stars: centOf(read("cent")) + countStars(starsOf(read("cent-etoiles"))),
+          defi: playedOf(read("defis")),
+          situations: situationsOf(read("defis")),
         }),
         old = read("kept"),
         kept = keptWith(Array.isArray(old) ? old : [], numbers);

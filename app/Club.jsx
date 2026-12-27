@@ -87,6 +87,8 @@ import { UpdateButton, useUpdate } from "./Update";
 import { FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
 import { Gear, Profile, ProfileRow } from "./Profile";
 import { BouleSkins } from "./Skins";
+import { GiftBox, GiftCard } from "./Gift";
+import { modeOf, parcelsOf } from "../lib/gifts.mjs";
 import Board from "./Board";
 import { Roulette } from "./Roulette";
 import { useReactions } from "./Reactions";
@@ -643,6 +645,9 @@ export default function Club() {
     [cent, setCent] = useState({ passed: 0, stars: starsOf() }),
     // Attempt at the daily challenge kept on this device, maybe from another day.
     [defi, setDefi] = useState(null);
+  // Gifts already unwrapped on this device, and the mode whose parcels are on screen.
+  const [unwrapped, setUnwrapped] = useState([]),
+    [parcel, setParcel] = useState(null);
   const rond = ringWith(ring, collection.total);
   const [room, setRoom] = useState(null),
     [busy, setBusy] = useState(false),
@@ -824,6 +829,7 @@ export default function Club() {
     descended.current = { passed: centOf(prefs("cent", 0)), stars: starsOf(prefs("cent-etoiles", "")) };
     setCent(descended.current);
     setDefi(prefs("defi", null));
+    setUnwrapped([prefs("cadeaux", [])].flat());
     // The first time, what this device still knows of the days before the count.
     days.current = daysOf(prefs("defis", ""));
     if (!days.current) keepDays(daysBefore(prefs("xp", null)?.done, prefs("defi", null)));
@@ -1365,6 +1371,32 @@ export default function Club() {
     // Said before leaving, when it would count.
     cost = g && !local && isQuit(g, seat, room.away) ? " Elle comptera comme une défaite." : "",
     over = g && (g.phase === "won" || (isLaidOut(g) && isDone(g)));
+  // A gift just earned: its parcel comes once the player has seen how the try ended.
+  const reward = over ? modeOf(g) : null;
+  useEffect(() => {
+    if (!reward || !parcelsOf(reward, collection.earned(), unwrapped).length) return;
+    const wait = setTimeout(() => showParcel(reward), 1500);
+    return () => clearTimeout(wait);
+  }, [reward, g?.id]);
+  // The gift stays on screen once opened, although it no longer waits.
+  function showParcel(mode) {
+    const [gift] = parcelsOf(mode, collection.earned(), unwrapped);
+    setParcel(gift ? { mode, gift } : null);
+  }
+  function unwrap(id) {
+    const next = [...new Set([...[prefs("cadeaux", [])].flat(), id])];
+    setUnwrapped(next);
+    save("cadeaux", next);
+  }
+  function wearGift({ id, slot }) {
+    if (slot === "rond") chooseRing(id);
+    else collection.choose(id);
+    showParcel(parcel.mode);
+  }
+  const giftCard = (mode) => {
+    const state = collection.earned();
+    return <GiftCard mode={mode} state={state} waiting={parcelsOf(mode, state, unwrapped).length} open={() => showParcel(mode)} />;
+  };
   useEffect(() => {
     if (over && !g.kid && !g.players[seat]?.kid && seat >= 0 && g.players[seat] && !g.players[seat].bot && collection.count(g, seat, local))
       friends.keepRecord();
@@ -2127,14 +2159,17 @@ export default function Club() {
           </button>
         </Panel>
       )}
+      {parcel && (
+        <GiftBox key={parcel.gift.id} {...parcel} opened={unwrap} wear={wearGift} close={() => showParcel(parcel.mode)} />
+      )}
       {dialog === "cent" && (
         <Panel title="Les 100 défis" kicker="Du n° 100 au n° 1" close={() => open(null)}>
-          <CentMap passed={cent.passed} stars={cent.stars} play={playCent} tir={() => visit("tir")} />
+          <CentMap passed={cent.passed} stars={cent.stars} play={playCent} tir={() => visit("tir")} gift={giftCard("cent")} />
         </Panel>
       )}
       {dialog === "tir" && (
         <Panel title="Tir de précision" kicker="La campagne" close={leave}>
-          <Campaign passed={passed} record={record} play={playLevel} official={() => visit("epreuve")} />
+          <Campaign passed={passed} record={record} play={playLevel} official={() => visit("epreuve")} gift={giftCard("tir")} />
         </Panel>
       )}
       {dialog === "epreuve" && (
@@ -2146,7 +2181,7 @@ export default function Club() {
       )}
       {dialog === "defi" && (
         <Panel title="Défi du jour" kicker={"N° " + numberOf()} close={() => open(null)} small>
-          <DefiSetup n={numberOf()} saved={attemptOf(defi)} play={playDefi} pop={pop} friends={friends} open={() => open("friends")} />
+          <DefiSetup n={numberOf()} saved={attemptOf(defi)} play={playDefi} pop={pop} friends={friends} open={() => open("friends")} gift={giftCard("defi")} />
         </Panel>
       )}
       {dialog === "rules" && g?.defi && (
