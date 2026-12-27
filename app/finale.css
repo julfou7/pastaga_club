@@ -49,7 +49,7 @@
 }
 .board.finale .score .one {
   flex: 1 1 auto;
-  gap: 1px;
+  gap: 4px;
 }
 .board.finale .score .crew:not(:has(.one:nth-child(3))) .one {
   flex-basis: 0;
@@ -58,8 +58,15 @@
   width: 17px;
   height: 17px;
 }
+.board.finale .score .who {
+  height: 0.74rem;
+}
 .board.finale .score .crew b {
+  padding-block: 0.3em;
   font-size: 1.05rem;
+}
+.board.finale .score .crew:has(.one:nth-child(3)) b {
+  font-size: 0.95rem;
 }
 .board.finale .score .held {
   justify-self: center;
