@@ -177,8 +177,9 @@ test("Défendre, c’est limiter les points de l’autre", () => {
 test("Un défi peut changer le sol de son terrain, et lui seul", () => {
   const { set } = soilOf(start(47));
   assert.deepEqual(set.lean, [0.06, 0]);
-  assert.equal(set.speed, maps.candou.ground.speed);
-  assert.deepEqual(soilOf(start(94)).set, maps[start(94).map].ground);
+  // The challenges keep the grounds they were tuned on.
+  assert.equal(set.speed, maps.candou.first.speed);
+  assert.deepEqual(soilOf(start(94)).set, maps[start(94).map].first ?? maps[start(94).map].ground);
   // A double break: down to the left first, then to the right.
   const land = terrain(soilOf(start(47)), { x: 0, z: 1.05 }, [], tuning.ground),
     mean = (z) => Array.from({ length: 40 }, (_, i) => land.slope((i - 20) * 0.05, z)[0]).reduce((a, b) => a + b) / 40;
