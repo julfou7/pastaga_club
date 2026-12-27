@@ -1,0 +1,159 @@
+/* The challenge after a shot (app/Challenge.jsx): its button, and what is written over the slow motion. */
+.contest {
+  position: absolute;
+  z-index: 11;
+  left: 50%;
+  top: max(150px, calc(env(safe-area-inset-top) + 132px));
+  transform: translateX(-50%);
+}
+.board .btn.challenge {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: auto;
+  min-height: 48px;
+  margin: 0;
+  padding: 4px 18px;
+  color: var(--ink);
+  background: var(--w);
+  font-size: 1.15rem;
+  white-space: nowrap;
+  animation: contest 0.25s ease-out;
+}
+@keyframes contest {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+/* The time left to ask, the same movement as « Continuer » between two mènes. */
+.challenge .drain {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--sun);
+  transform-origin: left;
+  animation: filling linear both;
+}
+.marks {
+  display: inline-flex;
+  gap: 4px;
+}
+.marks span {
+  width: 10px;
+  height: 10px;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+  background: currentcolor;
+}
+.marks span[data-used] {
+  background: none;
+  opacity: 0.6;
+}
+.meneend .onward .btn.challenge {
+  width: min(100%, 420px);
+}
+.replay {
+  position: absolute;
+  z-index: 11;
+  inset: 0;
+  pointer-events: none;
+}
+.replay .asked {
+  position: absolute;
+  left: 50%;
+  top: max(150px, calc(env(safe-area-inset-top) + 132px));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 0 0;
+  overflow: hidden;
+  transform: translateX(-50%);
+  color: white;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--team);
+  font: 400 1.05rem/1.1 var(--display);
+  white-space: nowrap;
+}
+.replay .asked b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  color: var(--ink);
+  background: var(--sun);
+  font-weight: 400;
+}
+.replay svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+.replay .finding {
+  position: absolute;
+  left: 50%;
+  bottom: calc(max(4.4vh, env(safe-area-inset-bottom)) + 66px + var(--foot));
+  width: max-content;
+  max-width: 94%;
+  padding: 10px 20px 12px;
+  transform: translateX(-50%);
+  color: white;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: #071c43f2;
+  text-align: center;
+  text-wrap: balance;
+  /* Once the blow has been seen. */
+  animation: finding 0.3s 3s ease-out both;
+}
+.replay .finding small {
+  display: block;
+  font: 800 0.85rem/1.2 var(--font);
+  opacity: 0.8;
+}
+.replay .finding b {
+  font: 400 1.3rem/1.15 var(--display);
+}
+@keyframes finding {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px);
+  }
+}
+.replay .btn.pass {
+  position: absolute;
+  left: 50%;
+  bottom: calc(max(4.4vh, env(safe-area-inset-bottom)) + var(--foot));
+  width: auto;
+  min-height: 46px;
+  padding: 4px 20px;
+  transform: translateX(-50%);
+  color: var(--ink);
+  font-size: 1.1rem;
+  pointer-events: auto;
+}
+@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .contest,
+  .replay .asked {
+    top: 70px;
+  }
+  /* The words and the button leave the middle to the boules. */
+  .replay .finding {
+    left: max(20px, env(safe-area-inset-left));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    max-width: 42%;
+    transform: none;
+    animation-name: finding-side;
+  }
+  .replay .btn.pass {
+    left: auto;
+    right: max(20px, env(safe-area-inset-right));
+    transform: none;
+  }
+}
+@keyframes finding-side {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}

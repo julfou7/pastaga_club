@@ -215,6 +215,7 @@ Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe fr
 - Le cochonnet reste à l'image dans tous ces plans, sur ordinateur et sur téléphone. `tests/cameras.test.mjs` le vérifie : complète-le si tu ajoutes un plan.
 - **Carreau (choix du jeu)** : l'image passe à 35 % de sa vitesse de 0,12 s avant l'impact à 0,36 s après. Le tour suivant attend, en ligne aussi.
 - Si l'appareil demande de réduire les animations, le gros plan n'avance pas vers les boules.
+- **Ralenti d'un [challenge](GAMEPLAY.md#challenge)**, sur tous les terrains : d'abord à 34 cm du sol, de côté, entre 1,20 et 1,80 m du choc, du côté où aucune boule ne le cache et sans sortir du terrain. Puis du dessus, cadré sur le choc, le cochonnet et les deux boules en cause s'ils sont à moins de 2,20 m.
 
 ## Affichage
 

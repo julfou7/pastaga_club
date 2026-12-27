@@ -489,6 +489,22 @@ Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène e
 - **Sur un carreau, le nôtre compris**, la caméra finit sur [le lanceur](#le-lanceur), qui serre le poing, s'il reste le temps de le voir. Le tour ne dure pas plus longtemps.
 - Les noms viennent des lexiques d'[Obut](https://www.obut.com/en/blog/petanque/le-lexique-de-la-petanque) et de [Decathlon](https://conseilsport.decathlon.fr/petanque-notre-lexique-ensoleille). Les seuils sont des choix du jeu.
 
+## Challenge
+
+Comme au tennis (Julian, 27 décembre 2026), une équipe peut demander à revoir un tir au ralenti. **Le ralenti montre, il ne juge pas** : ni le score, ni la place des boules, ni le tour ne changent.
+
+- **3 challenges par équipe et par partie** (`perTeam`), partagés entre coéquipiers. Chaque demande en coûte un. Ils ne reviennent pas à la mène suivante, seulement à la revanche.
+- **Après chaque tir**, au fer ou à la raspaille, réussi ou raté, le sien, celui d'un coéquipier ou d'un adversaire. Pas après une boule pointée ni le cochonnet. Un tir ne se revoit qu'une fois : la première équipe qui demande l'emporte.
+- **Le bouton « Challenge » reste 4 s** (`askTime`) à partir de l'arrêt des boules, et sa jauge se vide comme celle de « Continuer » entre deux mènes. Trois points montrent ce qu'il reste. Il disparaît plus tôt si le joueur commence sa jauge ou si la boule suivante part. Un tir qui finit la mène se revoit aussi : le bouton est alors au-dessus de « Continuer ». Un tir qui finit la partie, pendant que [le lanceur](#le-lanceur) fête la victoire ; pas après une [Fanny](#la-fanny), ni si le résultat s'affiche directement parce que l'appareil ne montre pas le lanceur.
+- **Le ralenti dure 9 s** (`replayTime`), le même temps pour tous les tirs :
+  1. 4,4 s à hauteur de boule, de côté, de 0,45 s avant le choc à 0,5 s après. La vitesse descend à 9 % autour du choc. Sans cercles de couleur ni étiquette « Le point » ;
+  2. 4,6 s vu du dessus, d'abord à un tiers de la vitesse environ, puis jusqu'à l'arrêt des boules, avec le trajet de la boule tirée.
+- **Une phrase dit ce qui s'est passé**, à partir de 3 s : « En plein fer, à 0,9 cm du milieu » (« Sur le côté » à partir de 4 cm), « Elle tombe 17 cm avant, puis touche la boule », « Elle touche une autre boule que celle visée » ou « Raté de 3,7 cm ». Les distances viennent de la simulation du tir. La boule visée est la plus proche du repère.
+- **Un ordi ne demande jamais de challenge**, mais il attend 4,4 s avant de jouer après un tir, le temps que quelqu'un demande. Quand plus personne ne peut demander, il joue à son rythme habituel.
+- **Hors ligne**, « Passer » ou un appui sur le terrain arrête le ralenti. Le chrono attend.
+- **En ligne, tout le monde voit le même ralenti** et la partie s'arrête 9 s, sans pouvoir le passer. Celui qui joue a ensuite un tour entier. Un vote garde le temps qu'il lui restait, et l'attente entre deux mènes est allongée d'autant. C'est le serveur qui compte les challenges et refuse une demande trop tardive, avec 1,5 s de marge pour le réseau.
+- Pas de challenge en [mode enfant](#mode-enfant), pour un enfant dans une partie normale, ni dans les épreuves en solo.
+
 ## Tir de précision
 
 « Tir de précision », en bas de l'écran des [100 défis](#les-100-défis), ouvre la [campagne](#campagne-de-tir) : 24 niveaux à passer un par un. L'épreuve officielle de 20 tirs, décrite ici, reste ouverte à tous en bas de cet écran. La campagne en reprend les ateliers, le barème et les gestes.
@@ -1866,6 +1882,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Place du rond : zone permise (`room`), mène suivante (`nextCircle`) | `lib/circle.mjs`, choix d'un ordi dans `automaticCircle` (`lib/game.mjs`), vue dans `traceView` (`lib/cameras.mjs`) |
 | Lancer du cochonnet : zone valable, jet raté, geste en arrière, course au clavier | `lib/jack.mjs`, direction du geste dans `opposite` (`lib/cameras.mjs`), longueur du geste, vitesse, rebonds et effet du sol dans `tuning.jack`, rebond et masse dans `kits`, et erreur des ordis dans `tuning.bots` (`lib/physics.mjs`) |
 | Beaux coups : noms et seuils | `lib/calls.mjs` |
+| Challenge : nombre, durées, vitesse du ralenti, phrase | `lib/challenge.mjs`, vues dans `slowView` et `reviewBox` (`lib/cameras.mjs`), lecture dans `reviewed` (`lib/court.js`), écran dans `app/Challenge.jsx` |
 | Place de l'étiquette « Le point » | `lib/tag.mjs` |
 | Astuces pour débutants : textes, ordre et conditions | `lib/tips.mjs` |
 | **Difficulté** : vitesse des jauges, écarts entre rôles, effet de la distance (`reach`), rattrapage de la ligne (`rescue`), erreurs de lancer, vol et roulade au point (`flight`, `keep`), effet rétro (`retro`) et poids de la distance (`steady`) de la portée, taille du cercle de visée (`zone`), effet d'un tir raté, niveaux des ordis (`bots`) | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
@@ -2185,3 +2202,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | La nuit au Vieux-Port devient une soirée de finale : ville presque éteinte, piste sous les projecteurs, mâts illuminés, guirlandes et lampions. Seule l'image change : règles, sol et difficulté sont les mêmes (#565). |
 | 2026-12-27 | Dédé ne félicite plus un tir qui touche sans reprendre le point : une réaction mitigée à la place (« Dommage ! »). Carreau et palet gardent leurs compliments (#587). |
 | 2026-12-27 | On voit son propre joueur lancer, dans son dos, dès que la seconde jauge est arrêtée, puis la vue revient sur la boule. Rien ne change pendant la visée ni pendant les jauges, et les tours gardent leur durée (#586). |
+| 2026-12-27 | Challenge, comme au tennis : 3 fois par équipe et par partie, revoir un tir au ralenti. Un ordi attend 4,4 s après un tir (#596). |
