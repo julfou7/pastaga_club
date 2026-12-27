@@ -124,7 +124,7 @@ function Faces({ g }) {
 }
 const titleOf = (g) =>
   g.defi ? "Défi du jour"
-  : g.cent ? `Défi ${g.cent.n} · ${challengeOf(g.cent.n).name}`
+  : g.cent ? `Défi ${g.cent.no} · ${challengeOf(g.cent.no).name}`
   : g.tir?.level ? "Niveau " + g.tir.level
   : g.tir ? "Tir de précision"
   : "On reprend la partie";

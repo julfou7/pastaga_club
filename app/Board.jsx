@@ -2290,7 +2290,7 @@ export default function Board({
               {chronoOf(g.chrono) && <span>{g.chrono} s par boule</span>}
             </div>
             <h2>
-              {tir ? (tir.level ? `Niveau ${tir.level} · ${levelIn(g).name}` : "Tir de précision") : defi ? "Défi du jour" : cent ? `Défi n° ${cent.n}` : `${formatName(g)}, premier à\u00a0${goalOf(g.goal)}`}
+              {tir ? (tir.level ? `Niveau ${tir.level} · ${levelIn(g).name}` : "Tir de précision") : defi ? "Défi du jour" : cent ? `Défi n° ${cent.no}` : `${formatName(g)}, premier à\u00a0${goalOf(g.goal)}`}
             </h2>
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre

@@ -105,7 +105,7 @@ import { Boule, Gain, PlayerChip, useCollection } from "./Collection";
 import { standingOf, startTir, total } from "../lib/tir.mjs";
 import { passedOf } from "../lib/campagne.mjs";
 import { Campaign, TirRules, TirSetup } from "./Tir";
-import { botAim, joinStars, outcomeOf, passedOf as centOf, performCent, rankOf, startCent, starsOf, triesOf, wise, withStar } from "../lib/cent.mjs";
+import { botAim, joinStars, outcomeOf, passedOf as centOf, performCent, lossesOf, reopen, startCent, starsOf, triesOf, wise, withStar } from "../lib/cent.mjs";
 import { isLaidOut } from "../lib/solo.mjs";
 import { CentMap, CentRules } from "./Cent";
 import { attemptOf, daysBefore, daysOf, isDone, joinDays, numberOf, scoreOf, startDefi, withDay } from "../lib/defi.mjs";
@@ -573,7 +573,8 @@ function putSession(value) {
 }
 function getSession() {
   try {
-    return freshSession(JSON.parse(store().getItem("pastaga")));
+    const kept = freshSession(JSON.parse(store().getItem("pastaga")));
+    return kept?.local ? { ...kept, game: reopen(kept.game) } : kept;
   } catch {
     return null;
   }
@@ -1092,20 +1093,21 @@ export default function Club() {
   function playCent(n) {
     // Another tab may have gone further.
     keepCent(centOf(prefs("cent", 0)), prefs("cent-etoiles", ""));
-    const { passed } = descended.current,
-      rank = 101 - n; // how far down the list: 1 for number 100
-    if (rank > passed + 1) return;
-    const game = startCent(user.name.trim() || names[0], n, 0, { fresh: rank > passed, ...prefs("cent-essais", {})[n] });
+    const { passed } = descended.current;
+    if (n > passed + 1) return;
+    const game = startCent(user.name.trim() || names[0], n, 0, { fresh: n > passed, ...losses()[n] });
     commit({ local: true, game: { ...dressed(game), rond }, me: -1, version: 1 });
     setDialog(null);
   }
+  // Tries lost on each challenge. `cent-essais`: by the numbers used until 27 December 2026.
+  const losses = () => lossesOf(prefs("cent-pertes", null), prefs("cent-essais", null));
   // The end of a try: what it brings, and how many were lost on this one, for the clues.
   function closeCent(game) {
-    const { n, mirror } = game.cent;
+    const { no: n, mirror } = game.cent;
     if (mirror) return;
-    save("cent-essais", { ...prefs("cent-essais", {}), [n]: triesOf(game) });
+    save("cent-pertes", { ...losses(), [n]: triesOf(game) });
     const { stars } = descended.current;
-    if (keepCent(outcomeOf(game) ? 101 - n : 0, wise(game) ? withStar(stars, n) : stars)) friends.keepRecord();
+    if (keepCent(outcomeOf(game) ? n : 0, wise(game) ? withStar(stars, n) : stars)) friends.keepRecord();
   }
   // The attempt is kept from the first look at the ground: leaving the game does not give another one.
   function keepDefi(game) {
@@ -2122,7 +2124,7 @@ export default function Club() {
             chooseRing={chooseRing}
             friends={friends}
             passed={passed}
-            rank={rankOf(cent.passed)}
+            hundred={cent.passed}
           />
         </Panel>
       )}
@@ -2191,7 +2193,7 @@ export default function Club() {
         <GiftBox key={parcel.gift.id} {...parcel} opened={unwrap} wear={wearGift} close={() => showParcel(parcel.mode)} />
       )}
       {dialog === "cent" && (
-        <Panel title="Les 100 défis" kicker="Du n° 100 au n° 1" close={() => open(null)}>
+        <Panel title="Les 100 défis" kicker="Du n° 1 au n° 100" close={() => open(null)}>
           <CentMap passed={cent.passed} stars={cent.stars} play={playCent} tir={() => visit("tir")} gift={giftCard("cent")} />
         </Panel>
       )}
