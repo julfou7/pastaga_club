@@ -85,7 +85,7 @@ import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
 import { FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
-import { ready as isPersoReady, lookOf, shortLook } from "../lib/perso.mjs";
+import { ready as isPersoReady, lookOf, onTrial, shortLook } from "../lib/perso.mjs";
 import { Perso } from "./Perso";
 import { Gear, Profile, ProfileRow } from "./Profile";
 import { BouleSkins } from "./Skins";
@@ -640,6 +640,7 @@ export default function Club() {
     // Throwing ring this player picked, maybe not unlocked: `rond` is the one they play with.
     [ring, setRing] = useState(null),
     [perso, setPerso] = useState(null),
+    [persoTrial, setPersoTrial] = useState(false),
     [code, setCode] = useState(""),
     [record, setRecord] = useState(0),
     // Levels of precision shooting passed so far.
@@ -828,6 +829,7 @@ export default function Club() {
     setChrono(chronoOf(prefs("chrono")));
     setRing(prefs("rond", null));
     setPerso(prefs("perso", null));
+    setPersoTrial(onTrial(location.search, localStorage));
     best.current = Number(prefs("tir", 0)) || 0;
     setRecord(best.current);
     climbed.current = passedOf(prefs("campagne", 0));
@@ -909,6 +911,7 @@ export default function Club() {
       else setDialog("join");
     } else if (new URL(location.href).searchParams.has("defi")) setDialog("defi");
     else if (new URL(location.href).searchParams.has("ami")) setDialog("friends");
+    else if (new URL(location.href).searchParams.get("essai") === "perso") setDialog("perso");
     return close;
   }, []);
   useEffect(() => {
@@ -2110,7 +2113,7 @@ export default function Club() {
             rename={rename}
             collection={collection}
             boules={() => visit("collection")}
-            perso={isPersoReady || prefs("bientot", false) ? () => visit("perso") : null}
+            perso={isPersoReady || persoTrial ? () => visit("perso") : null}
             wear={(id) => {
               collection.choose(id);
               worn(id);

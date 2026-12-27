@@ -1642,7 +1642,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 ### Mon perso
 
-L'écran où le joueur compose son personnage (Julian, 27 décembre 2026). **Caché aux joueurs** jusqu'à l'arrivée de la 3D : `localStorage` `pc-bientot` à `true` montre son bouton dans « Mon profil ». Une silhouette en pointillés tient la place du personnage. En partie, tout le monde garde [le même corps](#le-lanceur).
+L'écran où le joueur compose son personnage (Julian, 27 décembre 2026). **Caché aux joueurs** jusqu'à l'arrivée de la 3D : l'adresse du jeu suivie de `?essai=perso` l'ouvre et montre son bouton dans « Mon profil », sur cet appareil seulement, et `?essai=non` l'enlève. Une silhouette en pointillés tient la place du personnage. En partie, tout le monde garde [le même corps](#le-lanceur).
 
 - **150 variantes et 86 couleurs, en six onglets** : corps, visage, cheveux, tenue, accessoires, attitude. Une seule ligne de choix à la fois. La liste complète est dans [PERSO-3D.md](PERSO-3D.md).
 - **Le corps, le visage, les cheveux, la barbe et les couleurs sont libres** pour tout le monde. 48 vêtements, accessoires et gestes de victoire se gagnent, par les niveaux, les victoires en multi, la campagne de tir, les 100 défis ou le défi du jour, avec les mêmes conditions que les [boules](#niveaux-et-collection-de-boules). Trois sont marqués « Bientôt » : personne ne peut les avoir.
@@ -2254,3 +2254,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | « Mes boules » réunit les boules et le rond, avec la condition et la progression de chaque objet fermé. Ce qui est gagné est retenu et suit le compte (#21). |
 | 2026-12-27 | « Mon perso » : le menu pour composer son personnage, caché aux joueurs tant que la 3D manque (#44). |
 | 2026-12-27 | Cadeaux exclusifs au défi du jour, au tir de précision et aux 100 défis : cinq ronds, dans un paquet à ouvrir. Le jeu compte les défis du jour joués (#45). |
+| 2026-12-27 | « Mon perso » s'essaie avec une adresse, sur un téléphone aussi. Il reste caché aux autres joueurs (#49). |

@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { Check, Dices, Glasses, Lock, PartyPopper, PersonStanding, Scissors, Shirt, Smile, X } from "lucide-react";
-import { anyLook, goalFor, groups, has, lookOf, shortLook, tabs } from "../lib/perso.mjs";
+import { anyLook, goalFor, groups, groupsIn, has, lookOf, optionsIn, shortLook, tabs } from "../lib/perso.mjs";
 import { Head, OptionIcon } from "./PersoIcons";
 
 const icons = { corps: PersonStanding, visage: Smile, poil: Scissors, tenue: Shirt, plus: Glasses, attitude: PartyPopper },
@@ -31,7 +31,7 @@ function Stage() {
 
 const Dots = ({ to, value, pick }) => (
   <div className="persodots" role="group" aria-label="Couleur">
-    {Object.entries(groups[to].options).map(([id, o]) => (
+    {optionsIn(to).map(([id, o]) => (
       <button key={id} type="button" aria-label={o.name} title={o.name} aria-pressed={value === id} style={{ "--dot": o.color }} onClick={() => pick(id)}>
         <i />
       </button>
@@ -39,12 +39,14 @@ const Dots = ({ to, value, pick }) => (
   </div>
 );
 
+const shownTabs = () => Object.keys(tabs).filter((id) => groupsIn(id).length);
+
 // « Mon perso »: a tab, one line of choices at a time, and everything else out of sight. Something still to win can be
 // tried on, never kept. `look`: as kept on the device. `facts`: what the player did and won, see `has` in lib/perso.mjs.
 export function Perso({ look: kept, facts, keep, close }) {
   const [look, setLook] = useState(() => lookOf(kept, facts)),
-    [tab, setTab] = useState("corps"),
-    [group, setGroup] = useState("base"),
+    [tab, setTab] = useState(() => shownTabs()[0]),
+    [group, setGroup] = useState(() => groupsIn(shownTabs()[0])[0]),
     // The option tried on and not won yet: { group, id }.
     [tried, setTried] = useState(null);
   const list = useRef(null);
@@ -85,17 +87,18 @@ export function Perso({ look: kept, facts, keep, close }) {
       <Stage look={tried ? { ...look, [tried.group]: tried.id } : look} group={group} />
       <section className={tint ? "tinted" : ""}>
         <nav aria-label="Catégories">
-          {Object.entries(tabs).map(([id, t]) => {
-            const Icon = icons[id];
+          {shownTabs().map((id) => {
+            const Icon = icons[id],
+              { name: title } = tabs[id];
             return (
-              <button key={id} type="button" aria-label={t.name} title={t.name} aria-pressed={tab === id} onClick={() => go(t.groups[0], id)}>
+              <button key={id} type="button" aria-label={title} title={title} aria-pressed={tab === id} onClick={() => go(groupsIn(id)[0], id)}>
                 <Icon />
               </button>
             );
           })}
         </nav>
         <div className="persochips" role="group" aria-label={tabs[tab].name}>
-          {tabs[tab].groups.map((id) => (
+          {groupsIn(tab).map((id) => (
             <button key={id} type="button" aria-pressed={group === id} onClick={(e) => {
                 go(id);
                 e.currentTarget.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
@@ -112,7 +115,7 @@ export function Perso({ look: kept, facts, keep, close }) {
         <div className="persolist" ref={list}>
           {colours ? (
             <div className="persoskins" role="group" aria-label={groups[group].name}>
-              {Object.entries(options).map(([id, o]) => (
+              {optionsIn(group).map(([id, o]) => (
                 <button key={id} type="button" aria-label={o.name} aria-pressed={look[group] === id} onClick={() => pick(id)}>
                   <Head look={{ ...look, [group]: id }} bare />
                 </button>
@@ -120,7 +123,7 @@ export function Perso({ look: kept, facts, keep, close }) {
             </div>
           ) : (
             <div className="persogrid" role="group" aria-label={groups[group].name}>
-              {Object.entries(options).map(([id, o]) => {
+              {optionsIn(group).map(([id, o]) => {
                 const left = has(group, id, facts) ? null : goalFor(group, id, facts),
                   mine = !left;
                 return (
