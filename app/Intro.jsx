@@ -18,7 +18,7 @@ import { Ring } from "./Rings";
 const opens = 650; // how long the two halves take to leave, in ms: see intro.css
 const results = { V: "gagnée", D: "perdue" };
 
-function Form({ form }) {
+export function Form({ form }) {
   if (!form.length) return <small className="newcomer">Aucune partie en ligne finie</small>;
   return (
     <span className="lastfive" role="img" aria-label={"Dernières parties : " + form.map((x) => results[x]).join(", ")}>

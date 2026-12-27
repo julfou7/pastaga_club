@@ -800,6 +800,7 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
   - **Tir au bouchon.** Dédé reconnaît un tir au fer ou une raspaille dont la cible est à moins de 12 cm du bouchon, sans boule adverse plus proche de la cible. Il a ses phrases au choc ou au raté : bouchon dehors, à peine touché, déplacé, raté. Elles remplacent la réplique ordinaire, moquerie de raspaille comprise, et le résultat de la mène suit. « La mène est sauvée » suppose que l'autre équipe avait le point et n'en marque pas.
   - **Présentation du terrain.** Quand le terrain apparaît, avant le premier bouchon de la partie, une phrase sur le lieu : le Vieux-Port de jour et de nuit, Carmaux, La Ciotat, le terrain vague, le Pastaga Masters.
   - **Temps morts.** Si personne n'a joué ni touché une jauge depuis 9 s, il raconte une histoire ou une règle de la pétanque. Six numéros de lancer au moins entre deux, jamais dans une fin serrée. Chaque appareil le déclenche de son côté.
+  - **Stats de l'attente.** En ligne, au tour d'un adversaire, il commente la [stat affichée](#stats-pendant-lattente). Seuls ceux qui attendent l'entendent, et une phrase dite là ne revient pas après un lancer.
 - **Marque.** Après chaque mène, il donne le score : « Sept à quatre ! » ou « Sept à quatre, pour les Fadas. », une fois sur deux. Tous les scores jusqu'à 13 existent dans les deux versions. Une équipe qui ne s'appelle ni Les Cigales ni Les Fadas n'a que la version sans nom. La marque n'est pas répétée quand la réplique la donne déjà (fanny, douze partout), ni annoncée à 0 partout.
 - **Résultat.** Le nombre de points, l'égalité, le sixième point en partie courte, le douzième en partie longue, 12 partout et la victoire ont leurs phrases. Le carreau de la gagne doit retourner le point sur le dernier tir et donner la victoire à la mesure : « Carreau ! » part au choc, « Et c'est la gagne ! » avec le score. Seul un 13 à 0 déclenche la fanny. Un but nul est annoncé comme tel, avec ou sans points pour les boules restantes.
 - **Pointage.** La première boule à moins de 18 cm du but peut donner le ton. Une reprise exige un changement de camp, un rajout exige un point supplémentaire pour l'équipe qui tenait déjà le point. Un écart inférieur à 2 cm ne se commente que si la nouvelle boule fait partie des meilleures boules de chaque camp. Une boule courte ou longue est jugée par rapport au rond et au bouchon. Une boule à plus de 1,50 m du bouchon et une boule sortie du terrain ont leurs moqueries.
@@ -834,7 +835,7 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
   - une équipe passée à 15 % ou moins remonte à 35 % : il ravale son pronostic ;
   - le favori, à 70 % ou plus auparavant, passe sous 50 % ; une mène fait bouger le chiffre de 25 points ; en fin de partie, le chiffre est entre 45 et 55 % ;
   - à la victoire, il reconnaît son erreur si l'équipe gagnante était donnée perdue ou à 10 % ou moins. S'il avait raison, il s'en vante, une fois sur deux avant un gag ou une revanche, toujours s'il n'a rien d'autre à dire ;
-  - **au Pastaga Masters seulement**, où le chiffre est écrit par terre, il se moque de la « live win probability » : une fois par partie, plus une phrase propre au 1 % et une au favori renversé.
+  - **là où le chiffre est écrit**, il se moque de la « live win probability ». Au Pastaga Masters, sur le sol : une fois par partie, plus une phrase propre au 1 % et une au favori renversé. Ailleurs, seulement quand la [stat de l'attente](#stats-pendant-lattente) l'affiche.
   - Trois phrases au plus par partie, plus celle de la fin, avec une mène d'écart au moins, et jamais deux fois la même. Elles prennent la place des gags et des remarques sur l'écart. Dans une fin serrée, la blague générale se tait. Il ne dit jamais d'autre pourcentage, ni rien sur les boules au sol. Rien au tir de précision, au défi du jour et aux 100 défis.
 - **Statistiques en direct.** Sur celui qui vient de jouer, avec au moins quatre numéros de lancer entre deux :
   - sa réussite au tir, de 2 à 7 tirs (« Deux sur trois au tir. »), parfois suivie d'un avis à partir de 3 tirs : en forme dès 75 %, en panne à 25 % ou moins. L'avis suit le dernier tir : jamais « en panne » après un tir touché ou qui prend le point, jamais « en forme » après un raté ;
@@ -1737,6 +1738,31 @@ Pendant le tour d'un autre joueur, **les vues alternent**, comme à la télé. C
 - Si l'appareil demande de réduire les animations, le plan ne glisse pas : large pendant le lancer, serré ensuite.
 - Exception : sans WebGL, la vue reste celle du rond.
 
+### Stats pendant l'attente
+
+En ligne, pendant qu'un adversaire prépare sa boule, une stat s'affiche comme à la télé et Dédé la commente (Julian, 27 décembre 2026). Elle prend la place de « … prépare son coup », sous le terrain : elle ne couvre ni les boules, ni le score, ni les boutons. Choix et réglages : `lib/onair.mjs`, écran dans `app/OnAir.jsx`.
+
+- **Seulement au tour d'une vraie personne d'en face.** Pas pour un ordi, un absent, un enfant ou un coéquipier, ni pendant le lancer du cochonnet, ni au [Pastaga Masters](#le-spectacle-du-pastaga-masters), qui a ses panneaux. Celui qui joue ne voit et n'entend rien.
+- **Elle arrive après 4 s d'attente, reste 9 s au plus et disparaît dès que l'adversaire lance** (`airTiming`). Une astuce, un message, une demande de rôle ou une fenêtre ouverte passe avant elle.
+- **Une seule par tour, avec au moins trois numéros de lancer entre deux**, et jamais deux fois la même pour un joueur dans une partie. Les chances de gagner peuvent revenir une fois, quand une équipe atteint 60 % des points à marquer. Deux stats qui se ressemblent ne se suivent pas s'il en reste d'autres. Chaque appareil choisit les siennes.
+- Tous les chiffres sont ceux de celui qui prépare sa boule, sauf les chances de gagner, le face-à-face et la meilleure mène :
+
+| Stat | Quand elle peut s'afficher | Ce qu'on voit |
+| --- | --- | --- |
+| **Réussite au tir** de la partie | Dès 3 tirs | Le pourcentage, et ses boules : pleines si le tir a touché, pâles sinon (jusqu'à 7 tirs) |
+| **Distance moyenne du but** dans la partie | Dès 3 boules pointées | Les centimètres, et une boule éloignée d'autant du cochonnet |
+| **« Live win probability »** | Dès 2 mènes gagnées par un camp ou l'autre | Les [chances de gagner](#le-spectacle-du-pastaga-masters) des deux camps, et leur courbe depuis le début, au-dessus pour nous, en dessous pour eux |
+| **Réussite au tir d'habitude** | Dès 15 tirs dans ses [stats en ligne](#mon-profil) | Le pourcentage et un cadran |
+| **Distance du but d'habitude** | Dès 15 boules pointées dans ses stats en ligne | Comme dans la partie |
+| **Dernières parties en ligne** | Dès 3 parties | Les 5 dernières, V ou D, la plus récente à droite |
+| **Face-à-face** | En tête-à-tête, dès une partie comptée entre les deux | Le [bilan](#bilan-entre-deux-joueurs) en tête-à-tête |
+| **Carreaux** de la partie | Dès le premier | Leur nombre |
+| **Meilleure mène** de son équipe | Dès 3 points | « +n » |
+
+- La courbe recalcule chaque mène avec ce que les joueurs ont montré jusqu'ici. Elle peut donc différer un peu de ce qui valait à ce moment-là. Comme au Masters, les boules au sol ne comptent pas.
+- **La phrase de Dédé colle au chiffre** (`say.figure`, `lib/commentary.mjs`) : « Trois sur quatre au tir. », « À peu près trente centimètres de moyenne, au point. », une phrase sur ses habitudes au tir au-dessus de 60 % ou sous 25 %, sur trois victoires ou défaites de suite, ou une blague sur la « live win probability ». Sans phrase qui convienne, il annonce ses comptes (« Petit point statistique. ») ou se tait. Chaque phrase une fois par partie. Il se tait dans une fin serrée, et la stat s'affiche quand même. Il ne raconte pas en plus une histoire de temps mort pendant ce tour.
+- Si l'appareil demande de réduire les animations, elle apparaît sans glisser.
+
 ### Le lanceur
 
 Un joueur de pétanque en 3D se tient dans le rond et lance (#396). On le voit **quand un autre joue et à trois moments forts, jamais quand on vise** : la vue de celui qui joue, ses jauges et la durée des tours ne changent pas. Aucun effet sur les règles, la physique ou la difficulté. Code : `lib/lanceur.js` (le personnage), `lib/gesture.mjs` (ses gestes), `watchShot`, `portrait` et `playerView` (`lib/cameras.mjs`).
@@ -1841,6 +1867,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Profil d'un autre joueur, étiquette des ordis | `app/PlayerCard.jsx`, `BotTag` dans `app/Presence.jsx`, stats envoyées au salon dans `dressOf` (`lib/service.mjs`) |
 | Bilan entre deux joueurs | `lib/rivals.mjs`, appelé par `lib/service.mjs`, écran dans `app/Rivals.jsx` |
 | Stats en direct de la partie | `liveOf` et `liveOfPlayer` dans `lib/stats.mjs`, écran dans `app/LiveStats.jsx` |
+| Stats pendant qu'un adversaire se prépare en ligne | `lib/onair.mjs`, écran dans `app/OnAir.jsx`, phrases dans `say.figure` (`lib/commentary.mjs`) |
 | Résumé à partager : choix des coups, phrases de Dédé | `lib/recap.mjs`, dessin dans `lib/postcard.js`, écran dans `app/Recap.jsx` |
 | Position de l'aiguille retenue pour un geste | `lib/gauge.mjs` |
 | Vent et poussière, par terrain | `lib/wind.mjs`, dessin dans `lib/dust.js` |
@@ -2117,3 +2144,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Dédé réagit quand un coéquipier répond « Je sais pas », et quand personne ne sait (#567). |
 | 2026-12-27 | Dédé dit « Ju-li-an », avec la fin de « grand », et plus « Julien » (#570). |
 | 2026-12-27 | Dédé suit les chances de gagner d'une mène à l'autre, se souvient de ses pronostics et se moque de la « live win probability » au Pastaga Masters (#517). |
+| 2026-12-27 | En ligne, pendant qu'un adversaire prépare sa boule, une stat s'affiche comme à la télé et Dédé la commente : tir, distance du but, « live win probability », habitudes, dernières parties, face-à-face. Pas au Pastaga Masters (#573). |
