@@ -1,5 +1,5 @@
 "use client";
-import { Check, RotateCcw, X } from "lucide-react";
+import { Check, RotateCcw, WifiOff, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { answerOf, asked, isRefused, refusalFor, waitedFor } from "../lib/rematch.mjs";
 import { fx } from "../lib/sound.mjs";
@@ -47,19 +47,16 @@ export function Rematch({ g, me, away, busy, send, leave, held, see }) {
         {seats.map((i) => {
           const said = answerOf(g, i),
             cut = said !== false && away?.[i],
-            state = cut ? "cut" : said ? "yes" : said === false ? "no" : "wait";
+            state = cut ? "cut" : said ? "yes" : said === false ? "no" : "wait",
+            words = { yes: "Oui", no: "Non", cut: "Déconnecté", wait: refused ? "" : "Réfléchit" }[state];
           return (
-            <li key={i} className={`t${i % 2} ${state}`}>
-              <button aria-label={"Voir le profil de " + name(i)} onClick={() => see(i)}>
-                <b>
-                  {name(i)}
-                  {i === me && " (toi)"}
-                </b>
+            <li key={i} className={`t${i % 2} ${state}${i === me ? " you" : ""}`}>
+              <button aria-label={`${name(i)}${words && ", " + words}. Voir le profil`} onClick={() => see(i)}>
+                <i aria-hidden>
+                  {{ yes: <Check />, no: <X />, cut: <WifiOff />, wait: refused ? null : <><s /><s /><s /></> }[state]}
+                </i>
+                <span>{name(i)}</span>
               </button>
-              <span>
-                {state === "yes" ? <Check /> : state === "no" ? <X /> : null}
-                {{ yes: "Oui", no: "Non", cut: "Déco", wait: refused ? "" : "Réfléchit…" }[state]}
-              </span>
             </li>
           );
         })}

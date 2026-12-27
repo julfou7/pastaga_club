@@ -57,7 +57,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - En équipe en ligne, pendant que ton coéquipier vise, tu vois le jeu du dessus. Touche un endroit : il voit « Donne ici », ou « Tire là » sur une boule adverse. L'équipe d'en face ne voit rien.
 - Jouer fait monter ton niveau et débloque des boules, des boules de plage aux OBTUS en or, et des ronds de lancer. Ils changent seulement d’aspect.
 - **Mon profil**, en haut à gauche de l’accueil, garde ton pseudo, ton niveau, tes stats, tes boules, ton rond et ton compte Google : tu n’as plus à les redonner avant chaque partie. En préparant une partie, touche la ligne à ton nom pour changer seulement de boule ou de rond.
-- À la fin d’une partie, **Partager le résumé** crée une image à envoyer aux copains : score, joueurs, plus beau coup, pire boule et une phrase de Dédé.
+- À la fin d’une partie, **Partager** crée une image à envoyer aux copains : score, joueurs, plus beau coup, pire boule et une phrase de Dédé.
 - Une partie perdue à zéro, c’est une **Fanny** : les perdants vont l’embrasser, dans une petite scène qu’on peut passer.
 - Le mètre affiche les distances qui déterminent les points.
 - Au Vieux-Port, un appareil puissant affiche une image plus travaillée. Le vent et la poussière sont là pour les yeux : ils ne dévient pas les boules. Le menu permet de cacher le compteur d’images par seconde.
@@ -111,6 +111,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/gens.js](lib/gens.js) | Public de tous les terrains, gestes dans [lib/supporters.js](lib/supporters.js), fabrication dans [art/public](art/public/README.md) |
 | [lib/lanceur.js](lib/lanceur.js) | Le lanceur dans le rond, fabriqué dans [art/lanceur](art/lanceur/README.md). Ses gestes, seconde par seconde, dans [lib/gesture.mjs](lib/gesture.mjs) |
 | [lib/cameras.mjs](lib/cameras.mjs) | Caméras, loupe et ralenti du carreau |
+| [lib/final.mjs](lib/final.mjs) | Écran de fin de partie : gagné ou perdu, et ses phrases, écran dans [app/Final.jsx](app/Final.jsx) |
 | [lib/rematch.mjs](lib/rematch.mjs) | Réponses pour la revanche en ligne, écran dans [app/Rematch.jsx](app/Rematch.jsx) |
 | [lib/service.mjs](lib/service.mjs) | Validation et enregistrement des actions en ligne |
 | [lib/salon.mjs](lib/salon.mjs) | Salon en ligne : prévient les joueurs quand le jeu change (Durable Object) |

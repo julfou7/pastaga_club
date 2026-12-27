@@ -138,7 +138,6 @@
 .leading,
 .activeinfo,
 .styles button,
-.results b,
 .pickseat {
   font: 400 1.15rem/1.1 var(--display);
 }
@@ -731,33 +730,6 @@
 }
 .board .menuplay .link {
   gap: 10px;
-}
-/* Both sides share the same rows: a tag or a long name never pushes one score below the other. */
-.results {
-  display: grid;
-  grid-template: auto auto auto / repeat(2, minmax(0, max-content));
-  column-gap: 42px;
-}
-.results > span {
-  display: grid;
-  grid-row: span 3;
-  grid-template-rows: subgrid;
-  row-gap: 4px;
-  justify-items: center;
-  font-weight: 900;
-}
-.results .scorename {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 4px 8px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.results b {
-  font-size: 3rem;
-  color: var(--team);
 }
 .cup {
   margin: auto;

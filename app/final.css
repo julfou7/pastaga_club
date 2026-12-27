@@ -1,0 +1,496 @@
+/* The end of a game (app/Final.jsx): the sky and the podium say who won, then what to do next. */
+.board .panel.final {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 440px);
+  padding: 0;
+}
+.final .scene {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  display: grid;
+  justify-items: center;
+  overflow: hidden;
+  padding: 16px 14px 0;
+  border-bottom: 4px solid var(--ink);
+  text-align: center;
+}
+.final .sky {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background: #ffc629;
+}
+/* Beams of light turning behind the winners. */
+.final .sky::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: 1000px;
+  height: 1000px;
+  margin: -500px;
+  background: repeating-conic-gradient(#ffdf6b 0 12deg, transparent 12deg 24deg);
+  animation: beams 40s linear infinite;
+}
+@keyframes beams {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.final.lost .sky {
+  background: linear-gradient(#33496f, #6f8db3);
+}
+.final.lost .sky::before {
+  display: none;
+}
+.board .final h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 2.7rem;
+  line-height: 1;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  animation: finalstamp 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes finalstamp {
+  from {
+    opacity: 0;
+    transform: scale(2) rotate(-6deg);
+  }
+}
+.board .final.lost h2 {
+  color: #fff;
+  animation: finaldrop 0.7s ease-out both;
+}
+@keyframes finaldrop {
+  from {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+.board .final .quip {
+  max-width: 330px;
+  margin-top: 6px;
+  color: var(--ink);
+  font: 850 1.02rem/1.25 var(--font);
+  text-wrap: balance;
+}
+.board .final.lost .quip {
+  color: #fff;
+}
+.final .podium {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  width: min(100%, 350px);
+  margin-top: 14px;
+}
+.final .podium > div {
+  min-width: 0;
+}
+.final .heads {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-bottom: -5px;
+}
+.final .head {
+  position: relative;
+  width: 76px;
+  height: 76px;
+}
+.final .of2 .head {
+  width: 66px;
+  height: 66px;
+}
+.final .of3 .head {
+  width: 54px;
+  height: 54px;
+}
+.final .head .boule {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: brightness(1.15) drop-shadow(0 2px 2px #071c4366);
+}
+.final .head svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.final .edge * {
+  stroke: #fff6dd;
+  stroke-width: 11;
+}
+/* The winners laugh, the losers sway. */
+.final .first .head {
+  animation: finallaugh 0.36s calc(var(--n) * -0.13s) ease-in-out infinite alternate;
+}
+@keyframes finallaugh {
+  to {
+    transform: translateY(-6px) rotate(4deg);
+  }
+}
+.final .podium > :not(.first) .head {
+  transform-origin: 50% 90%;
+  animation: finalsway 1.6s calc(var(--n) * -0.5s) ease-in-out infinite alternate;
+}
+@keyframes finalsway {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+.final .dizzy {
+  position: absolute;
+  left: 50%;
+  top: 2%;
+}
+.final .dizzy i {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  margin: -6px;
+  background: #fff3a8;
+  clip-path: polygon(50% 0, 63% 35%, 100% 38%, 71% 61%, 81% 98%, 50% 77%, 19% 98%, 29% 61%, 0 38%, 37% 35%);
+  animation: finalstars 1.8s calc(var(--k) * -0.6s) linear infinite;
+}
+@keyframes finalstars {
+  0% {
+    transform: translate(26px, 0);
+  }
+  25% {
+    transform: translate(0, 6px) scale(1.15);
+  }
+  50% {
+    transform: translate(-26px, 0);
+  }
+  75% {
+    transform: translate(0, -6px) scale(0.7);
+  }
+  100% {
+    transform: translate(26px, 0);
+  }
+}
+.final.lost .dizzy {
+  display: none;
+}
+.final .cloud {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 20px);
+  width: 104px;
+  margin-left: -52px;
+  animation: finalcloud 3s ease-in-out infinite alternate;
+}
+@keyframes finalcloud {
+  from {
+    transform: translateX(-7px);
+  }
+  to {
+    transform: translateX(7px);
+  }
+}
+.final .drop {
+  animation: finaldrops 0.7s calc(var(--k) * -0.26s) linear infinite;
+}
+@keyframes finaldrops {
+  from {
+    opacity: 1;
+    transform: translate(3px, -8px);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-5px, 14px);
+  }
+}
+/* Each side on its step, the winners higher. */
+.final .step {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  padding: 12px 8px;
+  border: 4px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(var(--team), var(--deep));
+  color: #fff;
+}
+.final .first .step {
+  padding-block: 28px;
+}
+.final .podium > :not(.first):first-child .step {
+  border-right: 0;
+  border-top-right-radius: 0;
+}
+.final .podium > :not(.first):last-child .step {
+  border-left: 0;
+  border-top-left-radius: 0;
+}
+.final .step b {
+  display: grid;
+  align-content: center;
+  max-width: 100%;
+  min-height: 1.15em;
+  font: 400 1.4rem/1.15 var(--display);
+  overflow-wrap: anywhere;
+}
+.final .of2 .step b {
+  min-height: 2.3em;
+  font-size: 1.2rem;
+}
+.final .of3 .step b {
+  min-height: 3.45em;
+  font-size: 1.05rem;
+}
+.final .step .you {
+  color: var(--me);
+}
+.final .step strong {
+  font: 400 3.1rem/0.9 var(--display);
+}
+.final .first .step strong {
+  font-size: 4rem;
+}
+.confetti {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+.confetti i {
+  position: absolute;
+  left: var(--x);
+  top: -16px;
+  width: 8px;
+  height: 13px;
+  border-radius: 2px;
+  background: var(--deep);
+  opacity: 0;
+  animation: confetti 2.6s var(--late) linear 2;
+}
+.confetti i:nth-child(4n) {
+  background: #e8174b;
+}
+.confetti i:nth-child(4n + 1) {
+  background: #087ec6;
+}
+.confetti i:nth-child(4n + 2) {
+  background: #fff;
+}
+.confetti i:nth-child(4n + 3) {
+  background: #f05e27;
+}
+@keyframes confetti {
+  from {
+    opacity: 1;
+    transform: rotate3d(1, 1, 0, 0);
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(18px, 400px) rotate3d(1, 0.6, 0.3, 900deg);
+  }
+}
+.final .after {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 19px;
+}
+.board .final .after p {
+  margin: 0;
+  text-align: center;
+  font-size: 1rem;
+}
+.final .btn {
+  min-height: 54px;
+}
+.final .btn svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+.final .btn.gold {
+  gap: 0.45em;
+}
+.final .doors {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+}
+.final .doors button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 62px;
+  padding: 5px 2px;
+  border: 2.5px solid var(--ink);
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 3px var(--ink);
+  font: 900 0.9rem/1.1 var(--font);
+  white-space: nowrap;
+}
+.final .doors svg {
+  width: 23px;
+  height: 23px;
+}
+/* Two doors, online: the word beside its icon takes less height. */
+.final .doors:not(:has(> :nth-child(3))) button {
+  flex-direction: row;
+  gap: 8px;
+  min-height: 46px;
+  font-size: 0.97rem;
+}
+@media (hover: hover) {
+  .final .doors button:hover {
+    background: #ffedac;
+  }
+}
+.final .gain {
+  padding: 0;
+  background: none;
+}
+.final .gain.up {
+  padding: 9px 12px 7px;
+  background: #ffe88a;
+}
+/* What a new level brings, side by side. */
+.final .gain.up {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+.final .gain.up > :is(.newlevel, .gainbrief) {
+  grid-column: 1 / -1;
+}
+.board .final .gain .newlevel {
+  font: 1.15rem/1.2 var(--display);
+}
+.final .unlocked {
+  gap: 8px;
+  padding: 5px 8px 5px 5px;
+  font-size: 0.92rem;
+  line-height: 1.15;
+}
+.final .unlocked small {
+  font-size: 0.78rem;
+}
+.final .unlocked b {
+  font-size: 1.02rem;
+}
+.final .unlocked :is(.boule, svg) {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.gainbrief {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px 10px;
+  width: 100%;
+  min-height: 30px;
+  padding: 0;
+  font: 900 0.95rem/1.2 var(--font);
+}
+.gainbrief em {
+  font-style: normal;
+}
+.gainbrief b {
+  font: 400 1.15rem/1 var(--display);
+}
+.gainbrief small {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  .final .scene {
+    padding-top: 9px;
+  }
+  .board .final h2 {
+    font-size: 2rem;
+  }
+  .final .podium {
+    margin-top: 8px;
+  }
+  .final .step {
+    padding-block: 5px;
+  }
+  .final .first .step {
+    padding-block: 18px;
+  }
+  .final .of3 .head {
+    width: 48px;
+    height: 48px;
+  }
+  .final .first .step strong {
+    font-size: 3.2rem;
+  }
+  .final .step strong {
+    font-size: 2.5rem;
+  }
+  .final .after {
+    gap: 8px;
+    padding: 8px 14px 12px;
+  }
+  .final .btn {
+    min-height: 46px;
+  }
+  .final .rematch {
+    gap: 4px;
+  }
+  .final .rematch li button {
+    min-height: 31px;
+  }
+  .final .rematch h3 {
+    font-size: 1.2rem;
+  }
+  .final .doors:has(> :nth-child(3)) button {
+    min-height: 54px;
+    font-size: 0.83rem;
+  }
+}
+/* A phone held sideways: the scene, and beside it what to do. */
+@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .board .panel.final {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(100%, 720px);
+  }
+  .final .scene {
+    align-content: space-between;
+    border-right: 4px solid var(--ink);
+    border-bottom: 0;
+  }
+  .board .final h2 {
+    font-size: 2.1rem;
+  }
+  .final .after {
+    justify-content: center;
+  }
+  /* The field of the chat keeps the top of the screen. */
+  .board:has(.talkbar) .resultveil:has(.final) {
+    align-items: flex-end;
+    padding-top: 56px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .final :is(h2, .head, .cloud, .drop, .dizzy i),
+  .final .sky::before {
+    animation: none !important;
+  }
+  .confetti {
+    display: none;
+  }
+}

@@ -1,79 +1,109 @@
-/* End of an online game: who plays again. */
+/* End of an online game: who plays again, one tick per person. */
 .rematch {
   display: grid;
   gap: 10px;
 }
 .rematch h3 {
-  font: 400 1.35rem/1.15 var(--display);
+  font: 400 1.3rem/1.15 var(--display);
+  text-align: center;
 }
 .rematch ul {
-  display: grid;
-  gap: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .rematch li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 42px;
-  padding: 4px 12px;
-  border: 2px solid var(--team);
-  border-radius: 13px;
-  background: var(--pale);
-  text-align: left;
+  min-width: 0;
 }
 .rematch li button {
-  flex: 1;
-  display: grid;
-  align-items: center;
-  align-self: stretch;
-  min-width: 0;
-  text-align: left;
-}
-.rematch li b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 1000;
-}
-.rematch li span {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 5px;
-  color: #455369;
-  font: 850 0.92rem/1.2 var(--font);
+  max-width: 100%;
+  min-height: 34px;
+  padding: 0;
+  font: 900 1rem/1.15 var(--font);
+}
+.rematch li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rematch .you span {
+  color: #14703c;
+}
+.rematch li i {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 25px;
+  height: 25px;
+  border: 2.5px solid var(--team);
+  border-radius: 50%;
+  background: #fff;
 }
 .rematch li svg {
-  width: 18px;
-  height: 18px;
-  stroke-width: 4;
+  width: 15px;
+  height: 15px;
+  stroke-width: 4.5;
 }
-.rematch :is(.yes, .no) span {
-  padding: 4px 10px;
-  border-radius: 9px;
+/* Still thinking: three dots that wait. */
+.rematch li s {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: var(--team);
+  animation: thinks 1.2s infinite;
+}
+.rematch li s:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.rematch li s:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes thinks {
+  50% {
+    opacity: 0.2;
+  }
+}
+.rematch :is(.yes, .no) i {
+  border-color: transparent;
   color: #fff;
-  font-weight: 1000;
+  background: #14703c;
   animation: entrance 0.3s ease-out;
 }
-.rematch .yes span {
-  background: #14703c;
+.rematch .no i {
+  background: var(--ink);
 }
 .rematch .no span {
-  background: var(--ink);
+  text-decoration: line-through;
+}
+.rematch :is(.no, .cut) span {
+  opacity: 0.65;
+}
+.rematch .cut i {
+  border-color: transparent;
+  background: none;
 }
 .rematch .reply {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: 2fr 3fr;
   gap: 9px;
+}
+.rematch .reply:not(:has(.gold)) {
+  grid-template-columns: 1fr;
 }
 .rematch .btn {
   padding-inline: 0.5rem;
   font-size: 1.13rem;
 }
-.rematch .btn svg {
-  width: 1.05em;
-  height: 1.05em;
+@media (prefers-reduced-motion: reduce) {
+  .rematch li s {
+    animation: none;
+  }
 }
