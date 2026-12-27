@@ -41,7 +41,7 @@ Le Vieux-Port, de jour comme de nuit, se regarde comme une finale filmée pour l
 ## Les maps
 
 - « Au hasard » est présélectionné à chaque nouvelle partie. « Le Vieux-Port », « Parc du Candou », « Le terrain vague », « La Ciotat » et « Pastaga Masters » se choisissent avant la partie, hors ligne comme en ligne. Le Vieux-Port a deux moments, jour et nuit, choisis sous les terrains : dans le code, la nuit reste une map à part, `nuit`, rattachée à `port` par `day` (`lib/maps.mjs`). Le bouton « Nuit » est grisé sur les autres terrains, et le choix disparaît au Pastaga Masters, qui est en salle (`indoor`). En ligne, celui qui crée le salon choisit pour tous.
-- Les règles, la visée et la jauge sont identiques partout. Chaque map a son propre [sol](GAMEPLAY.md#sol), et il se voit : terre usée, taches et gravette au Vieux-Port, de jour comme de nuit, sable fin sous les taches de soleil au parc du Candou, terre battue, plaques craquelées et terre retournée au terrain vague, gravette pâle, lissée et presque nue à La Ciotat, gravier clair et régulier au Pastaga Masters.
+- Les règles, la visée et la jauge sont identiques partout. Chaque map a son propre [sol](GAMEPLAY.md#sol), et il se voit : terre usée, taches et gravette au Vieux-Port, de jour comme de nuit, sable fin sous les taches de soleil au parc du Candou, terre sèche en mottes, plaques craquelées et terre retournée au terrain vague, terre ocre tassée à La Ciotat, gravillon gris concassé au Pastaga Masters. Hors du parc du Candou, le grain de chaque terrain vient d'une photo de Poly Haven, licence CC0 (`art/port/gravel.py`).
 - La liste est dans `lib/maps.mjs`. Le décor du Vieux-Port est dans `lib/port.js`, celui du parc du Candou dans `lib/candou.js`, celui du terrain vague dans `lib/vague.js`, celui de La Ciotat dans `lib/ciotat.js`, celui du Pastaga Masters dans `lib/masters.js`. La Ciotat garde dans le code la clé `finale`, son ancien nom : les parties et les choix déjà enregistrés continuent. Une partie sans map enregistrée se joue au Vieux-Port.
 
 ## Décor
@@ -65,7 +65,10 @@ Un terrain de terre posé sur le quai pour la grande finale d'un concours, d'apr
 - **Deux côtés**, et le décor se retourne à chaque mène, comme sur les autres terrains (Julian, 24 décembre 2026) : le bassin et la Bonne Mère, puis la ville. De ce côté, l'Hôtel de Ville au milieu, les longs immeubles de pierre à loggias du quai, l'ancien hôpital, un clocher et les maisons du Panier. Le terrain est supposé sur le quai devant l'Hôtel de Ville. C'est déduit des photos de Julian et de descriptions, pas vérifié sur place.
 - **De jour, la ville a son propre soleil** : le vrai est derrière elle, ses façades seraient à l'ombre. Son image est calculée avec un soleil qui les frôle (`morning`, dans `art/port/cityhall.py`). Le quai et le terrain gardent le vrai.
 - **Ce qui fait reconnaître le lieu** : le bassin et ses mâts, les longues façades claires du quai, la navette, la colline et la Bonne Mère.
-- **Deux moments** (Julian, 24 décembre 2026 : « prévoir la night session aussi ») : la fin d'après-midi, soleil bas à droite derrière le joueur, et la nuit, sous les projecteurs, façades et basilique éclairées, dernier bleu dans le ciel. C'est le même décor : seules les images de lumière changent (`port` et `nuit`, dans `lib/port.js`).
+- **Deux moments** (Julian, 24 décembre 2026 : « prévoir la night session aussi ») : la fin d'après-midi, soleil bas à droite derrière le joueur, et la nuit, une soirée de finale. C'est le même décor : seules les images de lumière changent (`port` et `nuit`, dans `lib/port.js`).
+- **La nuit, la piste est l'endroit le plus clair** (Julian, 27 décembre 2026, sur image) : façades presque éteintes, une fenêtre sur trois allumée, basilique éclairée, ampoules le long des mâts, bâches éclairées. Le milieu de la piste est un peu plus clair que ses bords, comme sur une scène (`art/port/web.py`).
+- **Guirlandes et lampions** (`lib/lanterns.js`) tendus au-dessus des deux bouts, à plus de 4 m du sol. Ils disparaissent quand la caméra regarde vers le bas : vue du dessus et loupe restent dégagées. Tout tient en deux dessins par vue, et rien ne bouge.
+- **Pas de panneau lumineux ici** : Julian a refusé celui du Masters, « qui fait pas raccord ». Tout ce qui brille doit avoir sa place sur un port.
 - **Les marques sont inventées** : SAVON LA GLISSADE, LE GRAND CAGNARD, NAVETTES PEUT-ÊTRE, SARDINE TRANSPORTS, ANIS MÉDISANT et le BAR DES MAUVAIS PERDANTS.
 - **La bordure reste blanche et nue**, pour ne pas distraire des boules.
 - **C'est le seul terrain avec l'[image télé](GAMEPLAY.md#image-télé)**, sur les appareils puissants. Un terrain y a droit s'il est marqué `high` dans son fichier de décor.
@@ -98,7 +101,7 @@ Un terrain derrière un lotissement, à la fin d'un après-midi d'été. Le lieu
 - **Le sol se lit à la couleur** : clair et craquelé, il est dur ; brun et retourné, il est mou. Ces zones changent à chaque partie, donc le terrain a trois images : ordinaire, tout dur et tout mou. Le jeu les mélange selon les [zones tirées](GAMEPLAY.md#zones-du-terrain-vague) (`patched`, `lib/scenery.js`). L'herbe du terrain est posée au même moment.
 - Les herbes hautes sont des images droites qui se tournent vers la caméra et bougent un peu avec le vent (`meadow`, `lib/scenery.js`). Elles disparaissent dans la vue du dessus.
 - Les scripts sont dans `art/vague`, avec leur mode d'emploi, les fichiers du jeu dans `public/vague`. Quand ils changent, il faut changer le numéro de `files` dans `lib/vague.js`. Un téléphone télécharge 5 Mo une fois, un ordinateur 6,8 Mo, sans compter le public.
-- Le grain du sol vient du Vieux-Port, le public est celui du parc du Candou.
+- Autour du terrain, le grain du sol vient du Vieux-Port, le public est celui du parc du Candou.
 
 ### La Ciotat
 
@@ -114,7 +117,7 @@ Le boulodrome Jules Le Noir, où la pétanque est née en 1910, d'après des pho
 
 Une salle inventée, inspirée des grands tournois de tennis en salle (Julian, 25 décembre 2026 : « Cette salle doit faire premium »). Elle ne reprend ni nom, ni logo, ni musique d'un vrai tournoi.
 
-- **Le terrain est la seule zone très éclairée** : gravier clair au milieu d'un sol dur bleu-vert, avec le nom du tournoi peint aux deux bouts et ton sur ton sur les côtés. Le public est dans la pénombre.
+- **Le terrain est la seule zone très éclairée** : gravillon gris clair au milieu d'un sol dur bleu-vert, avec le nom du tournoi peint aux deux bouts et ton sur ton sur les côtés. Le public est dans la pénombre.
 - **Premium et sobre** : bois sombre, canapés crème, fins traits dorés, panneaux LED à fond foncé.
 - **Les marques sont celles du jeu** : OBTUS, avec son logo jaune (`lib/obtus.mjs`), et L'ÉPIQUE, parodie du quotidien sportif, en lettres rouges penchées sur une plaque claire (`lib/epique.mjs`, Julian, 26 décembre 2026). Ses lettres sont dessinées pour le jeu : ne recopie pas le logo du vrai journal.
 - **Les panneaux au bord du terrain bougent entre deux lancers**, lentement et sans clignoter. Les deux pages, marques et message, sont deux images : c'est la carte graphique qui les fait défiler et rouler (`paged`, `lib/masters.js`), et un message n'est redessiné que quand ses mots changent. Tout y est centré en hauteur sur les lettres visibles (`middleOf`, `centred`).

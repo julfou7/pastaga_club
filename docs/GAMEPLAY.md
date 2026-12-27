@@ -291,7 +291,7 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 | **Pente** des ondulations | Presque rien, comme en vrai : elle se lit en regardant rouler les boules | Une boule qui roule dérive doucement |
 | **Cailloux** | Des cailloux gris à moitié enterrés. Au Vieux-Port, les zones abîmées sont des **taches grises de gravier**, visibles depuis le rond | Une boule pointée qui roule dessus **saute** de quelques centimètres, ralentit et part un peu de l'autre côté. Sur un gros, elle peut **[s'arrêter net](#la-boule-qui-roule)**. Une portée n'en touche presque jamais |
 | **Trous** des boules de la mène | L'[empreinte](#trous-des-boules) | Une boule qui tombe au bord est ramenée vers le fond, de 5 cm au plus environ |
-| **Gravier** | Le grain du sol. Au Vieux-Port, une photo de sable et de gravier fin : ses petits grains sont un dessin, seuls les cailloux gris en relief comptent comme cailloux | À chaque rebond, le sol renvoie un peu de travers, jamais pareil d'un centimètre à l'autre. Une boule qui roule vite [sautille et s'écarte](#la-boule-qui-roule) |
+| **Gravier** | Le grain du sol. Sable et gravier fin au Vieux-Port, mottes sèches au terrain vague, terre ocre tassée à La Ciotat, gravillon gris au Pastaga Masters : ces grains sont un dessin, seuls les cailloux gris en relief comptent comme cailloux | À chaque rebond, le sol renvoie un peu de travers, jamais pareil d'un centimètre à l'autre. Une boule qui roule vite [sautille et s'écarte](#la-boule-qui-roule) |
 
 #### La boule qui roule
 
@@ -2151,6 +2151,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Lancer du cochonnet : les traits de 6 et 10 m s'effacent après 3 s (#562). |
 | 2026-12-27 | Le public parle : il encourage surtout les perdants et se moque des gros ratés. Dédé lui répond (#460, #515). |
 | 2026-12-27 | Dédé réagit quand un coéquipier répond « Je sais pas », et quand personne ne sait (#567). |
+| 2026-12-27 | Nouveau sol à l'image au terrain vague (mottes sèches), à La Ciotat (terre ocre tassée) et au Pastaga Masters (gravillon gris). La physique, les cailloux et les zones sont les mêmes (#569). |
 | 2026-12-27 | Dédé dit « Ju-li-an », avec la fin de « grand », et plus « Julien » (#570). |
 | 2026-12-27 | Dédé suit les chances de gagner d'une mène à l'autre, se souvient de ses pronostics et se moque de la « live win probability » au Pastaga Masters (#517). |
 | 2026-12-27 | Le public rigole, après une moquerie, un gros raté ou une vanne de Dédé, et chante au Pastaga Masters. Ses voix ont moins d'écho dehors (#515). |
@@ -2158,3 +2159,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Dédé finit d'annoncer le score quand on passe vite à la mène suivante. Il ne se tait que si quelqu'un dose ou lance (#576). |
 | 2026-12-27 | En ligne, pendant qu'un adversaire prépare sa boule, une stat s'affiche comme à la télé et Dédé la commente : tir, distance du but, « live win probability », habitudes, dernières parties, face-à-face. Pas au Pastaga Masters (#573). |
 | 2026-12-27 | Dédé dit le nombre de points marqués à chaque fin de mène, puis le score. Avant, il l'oubliait une fois sur trois environ (#582). |
+| 2026-12-27 | La nuit au Vieux-Port devient une soirée de finale : ville presque éteinte, piste sous les projecteurs, mâts illuminés, guirlandes et lampions. Seule l'image change : règles, sol et difficulté sont les mêmes (#565). |
