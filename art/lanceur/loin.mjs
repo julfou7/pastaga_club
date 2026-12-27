@@ -1,16 +1,17 @@
 // Le lanceur vu de loin : pour chaque pièce, une seconde liste de triangles, bien plus courte, sur les mêmes points.
-// node loin.mjs [../../public/lanceur]   en tout dernier, après « alleger.py jeu » : complète les paquets sur place
+// node loin.mjs [../../public/lanceur] [marius,fanny]   en tout dernier, après « alleger.py jeu » : complète les paquets sur place.
+// Avec des noms : seulement ces paquets.
 // Vus d'en bas du terrain, ses 59 000 triangles sont plus petits qu'un point de l'écran : la carte graphique peine pour rien.
 // Chaque point retiré rejoint un voisin, là où la forme, le reflet et les os qui le portent changent le moins (Garland et
 // Heckbert, 1997, et la façon de faire de meshoptimizer : https://github.com/zeux/meshoptimizer, MIT).
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { unpack } from '../../lib/pack.mjs'
 import { tablesOf } from '../../lib/tables.mjs'
 
-const ici = dirname(fileURLToPath(import.meta.url)), dossier = process.argv[2] || join(ici, '../../public/lanceur')
+const ici = dirname(fileURLToPath(import.meta.url)), dossier = process.argv[2] || join(ici, '../../public/lanceur'), noms = process.argv[3]?.split(',')
 // L'écart permis, et le plus long côté d'un triangle, en mètres. Le tissu garde de quoi faire ses plis.
 const pieces = {
   corps: { peau: [0.0024, 0.09] },
@@ -18,6 +19,13 @@ const pieces = {
   pieds: { chaussures: [0.0032, 0.08], chaussettes: [0.002, 0.06] },
   polo: { polo: [0.0032, 0.045] },
   bermuda: { bermuda: [0.0032, 0.05] },
+}
+// Ce que chacun est seul à porter, selon sa matière. Un ruban de cheveux perd des rangs, jamais de largeur : c'est un bord partout.
+const siens = { meches: [0.002, 0.12], tissu: [0.0022, 0.06], dur: [0.0016, 0.05] }
+const lire = (nom) => { const brut = gunzipSync(readFileSync(join(dossier, nom + '.bin'))); return { brut, taille: brut.readUInt32LE(0) } }
+for (const f of readdirSync(dossier).filter((f) => f.endsWith('.bin') && !pieces[f.slice(0, -4)])) {
+  const nom = f.slice(0, -4), { brut, taille } = lire(nom), a_lui = JSON.parse(brut.subarray(4, 4 + taille).toString()).pieces
+  if (a_lui) pieces[nom] = Object.fromEntries(Object.entries(a_lui).filter(([, m]) => siens[m.matiere]).map(([x, m]) => [x, siens[m.matiere]]))
 }
 
 // `p`, `n` : la place et la normale de chaque point. `w` : ce que chaque os en porte, { os: part }. `f` : les triangles.
@@ -164,7 +172,8 @@ function ecrit(l) {
 
 let avant = 0, apres = 0
 for (const [nom, liste] of Object.entries(pieces)) {
-  const chemin = join(dossier, nom + '.bin'), brut = gunzipSync(readFileSync(chemin)), taille = brut.readUInt32LE(0)
+  if (noms && !noms.includes(nom)) continue
+  const chemin = join(dossier, nom + '.bin'), { brut, taille } = lire(nom)
   const pack = tablesOf(unpack(brut.buffer.slice(brut.byteOffset, brut.byteOffset + brut.length)), async () => {})
   const tete = JSON.parse(brut.subarray(4, 4 + taille).toString()), corps = [brut.subarray(4 + taille)]
   // Refait à neuf s'il y était déjà : il est toujours à la fin.
@@ -175,7 +184,10 @@ for (const [nom, liste] of Object.entries(pieces)) {
   for (const [piece, [ecart, long]] of Object.entries(liste)) {
     const p = await pack.real(piece + '.points'), n = Array.from(await pack.whole(piece + '.normales'), (x) => x / 127), os = await pack.whole(piece + '.os'), poids = await pack.whole(piece + '.poids'), f = Array.from(await pack.whole(piece + '.faces'))
     const w = Array.from({ length: p.length / 3 }, (_, i) => { const m = {}; for (let k = 0; k < 4; k++) if (poids[i * 4 + k]) m[os[i * 4 + k]] = (m[os[i * 4 + k]] ?? 0) + poids[i * 4 + k] / 255; return m })
-    const l = range(simplifie({ p, n, w, f }, ecart, long)), b = ecrit(l)
+    let l = range(simplifie({ p, n, w, f }, ecart, long))
+    // Une coiffure bouclée demande plus de tolérance pour devenir légère.
+    if (siens.meches.includes(ecart)) for (let e = ecart; l.length > 2200 && e < 0.006; ) l = range(simplifie({ p, n, w, f }, (e *= 1.25), long))
+    const b = ecrit(l)
     tete.tables[piece + '.loin'] = { ou, forme: [l.length, 3], genre: 'u2' }
     corps.push(b)
     ou += b.length

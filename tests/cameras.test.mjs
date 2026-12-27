@@ -606,16 +606,17 @@ test("Dans le dos de son joueur, on le voit en entier à gauche, et rien ne cach
             far = Math.hypot(goal.x, goal.z),
             // Across the way he throws, `m` metres on his right.
             beside = (m, y) => ({ x: (m * goal.z) / far, y, z: (-m * goal.x) / far });
-          for (const [W, H, area] of behind) {
-            const cam = ownView(gesture, goal, way, area, W, H),
-              where = JSON.stringify([style, x, z, line, W]),
+          // The usual man, then the tallest of lib/people.mjs.
+          for (const [[W, H, area], tall] of behind.flatMap((screen) => [[screen, 1], [screen, 1.07]])) {
+            const cam = ownView(gesture, goal, way, area, W, H, tall),
+              where = JSON.stringify([style, x, z, line, W, tall]),
               on = (p) => {
                 const at = seen(cam, p, W / H);
                 assert.ok(at, where);
                 return { x: ((at.x + 1) / 2) * W, y: ((1 - at.y) / 2) * H };
               },
               feet = on(beside(0, 0)),
-              head = on(beside(0, gesture === "tire" ? 1.9 : 1.65)),
+              head = on(beside(0, (gesture === "tire" ? 1.9 : 1.65) * tall)),
               shoulder = on(beside(0.22, 1));
             assert.ok(feet.y < area.bottom && head.y > area.top, `${where} ${feet.y} ${head.y}`);
             assert.ok(on(beside(-0.42, 1)).x > area.left, where);

@@ -300,18 +300,21 @@ const screens = [
     victory: [[0.8, 2.3], [1.2, 1.8]],
   };
 
-test("Sur chaque écran et partout où poser le rond, il tient dans la place laissée par les bandeaux", () => {
+// From the smallest to the tallest of lib/people.mjs.
+const sizes = [0.9, 1, 1.07];
+test("Sur chaque écran et partout où poser le rond, petit ou grand, il tient dans la place laissée par les bandeaux", () => {
   for (const [W, H, area] of screens)
     for (const origin of places)
       for (const yaw of [-0.25, 0, 0.25])
         for (const [name, list] of Object.entries(cameras))
-          list.forEach(([low, high], n) => {
-            for (const push of [0, 1]) {
-              const b = bounds(origin),
-                cam = playerView(name, n, yaw, b, area, W, H, push),
+          list.forEach((heights, n) => {
+            for (const [push, tall] of [0, 1].flatMap((push) => sizes.map((tall) => [push, tall]))) {
+              const [low, high] = heights.map((y) => y * tall),
+                b = bounds(origin),
+                cam = playerView(name, n, yaw, b, area, W, H, push, tall),
                 // On a phone held sideways, some cameras cut his legs so that he stays large.
                 cut = H <= 550 && !low && high > 1.5,
-                where = JSON.stringify([name, n, W, yaw, origin, push]);
+                where = JSON.stringify([name, n, W, yaw, origin, push, tall]);
               for (const y of [cut ? 0.5 : low, high]) {
                 const at = seen(cam, { x: 0, y, z: 0 }, W / H);
                 assert.ok(at, where);

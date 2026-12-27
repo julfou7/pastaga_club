@@ -298,6 +298,34 @@ def ecart(P, nom, lu, avant, apres, n):
     return np.linalg.norm(d, axis=1).max()
 
 
+def grosseur(base, sq, lots, tete):
+    """Combien il est plus large que l'homme de la base autour de chaque os, vu de dos et tout habillé : le jeu s'en sert pour
+    savoir ce qu'il cache (`outline` dans lib/lanceur.js). `lots` : (points de la base, les siens, poids des os). `tete` : les
+    points de ses cheveux et de son chapeau."""
+    A, B, W = (np.concatenate([l[k] for l in lots]) for k in range(3))
+    bras = sum(W[:, OS.index(f"{o}_{s}")] for o in ("upperarm", "lowerarm", "hand") for s in "lr")
+    dit = {}
+    for o in ("neck_01", "spine_02", "pelvis"):
+        # Ce que l'on voit de dos : sa demi-largeur à la hauteur de l'os.
+        k = (np.abs(A[:, 2] - base.J[o][2]) < 0.035) & (bras < 0.2)
+        dit[o] = np.percentile(np.abs(B[k, 0]), 95) / np.percentile(np.abs(A[k, 0]), 95)
+    for o, suite in (("upperarm", "lowerarm"), ("lowerarm", "hand"), ("thigh", "calf"), ("calf", "foot")):
+        r = []
+        for s in "lr":
+            k = W[:, OS.index(f"{o}_{s}")] > 0.6
+            for S, X in ((base, A), (sq, B)):
+                a, b = S.J[f"{o}_{s}"], S.J[f"{suite}_{s}"]
+                u = unit((b - a)[None])[0]
+                d = X[k] - a
+                r.append(np.percentile(np.linalg.norm(d - (d @ u)[:, None] * u, axis=1), 80))
+        dit[o + "_l"] = dit[o + "_r"] = (r[1] + r[3]) / (r[0] + r[2])
+    if len(tete):
+        # Le crâne du jeu : une boule de 12 cm autour d'un point au-dessus de l'os de la tête. Ses cheveux la dépassent ou non.
+        c = sq.J["head"] + [0, -0.02, 0.1]
+        dit["head"] = max(1, np.percentile(np.linalg.norm((tete - c)[:, [0, 2]], axis=1), 90) / 0.12)
+    return {o: round(float(x), 3) for o, x in dit.items() if abs(x - 1) > 0.03}
+
+
 def paquet(peau, leger, dossier, sortie, nom):
     os.makedirs(sortie, exist_ok=True)
     p = perso.GENS[nom]
@@ -307,13 +335,14 @@ def paquet(peau, leger, dossier, sortie, nom):
     P.tete["taille"] = round(p.get("haut", sq.haut) / sq.haut, 4)
     P.tete["couleurs"], P.tete["sans"] = tenue.get("couleurs", {}), tenue.get("sans", [])
     P.reels("repos", np.array([base.J[o] if o == "ventre" else sq.J[o] for o in OS]) @ C.T, "u2")
-    T = Tailleur(base, sq)
+    T, lots = Tailleur(base, sq), []
     for x in ("polo", "bermuda"):
         h = Lu(f"{leger}/{x}.bin")
         avant, f = h.reels(x + ".points"), h.entiers(x + ".faces")
         q, w = avant @ C, np.zeros((len(avant), len(OS)))
         np.put_along_axis(w, h.entiers(x + ".os"), h.entiers(x + ".poids") / 255, 1)
         apres, tourne = T.tailler(x, q, w, f)
+        lots.append((q, apres, w))
         n = h.entiers(x + ".normales") / 127 @ C + tourne
         print("%-12s jusqu'à %5.1f mm de la base" % (x, 1000 * ecart(P, x, h, avant, apres @ C.T, n @ C.T)))
     lu = Lu(leger + "/corps.bin")
@@ -327,6 +356,7 @@ def paquet(peau, leger, dossier, sortie, nom):
         if x == "peau":
             fin = sous_les_habits(va, base.J)[:, None]
             va, vb = va - a["n"] * fin, T.cacher(va, vb, a["n"]) - b["n"] * fin
+            lots.append((va, vb, a["w"]))
         o = morton(np.concatenate([va, 0.0 * va[:, :1]], 1)[:, :3])
         avant = lu.reels(x + ".points")
         faux = np.abs((va @ C.T)[o] - avant).max()
@@ -336,6 +366,8 @@ def paquet(peau, leger, dossier, sortie, nom):
     P.tete["pieces"] = {x: m for x, m in tenue.get("pieces", {}).items() if os.path.exists(f"{dossier}/{x}.npz")}
     for x in P.tete["pieces"]:
         simple(P, [dossier], x)
+    P.tete["gros"] = grosseur(base, sq, lots, np.concatenate([np.zeros((0, 3))] + [np.load(f"{dossier}/{x}.npz")["v"] for x in P.tete["pieces"] if x in ("coupe", "chapeau")]))
+    print("plus gros que la base :", P.tete["gros"])
     P.tete["images"] = {}
     for x, (cote, q) in {"peau_couleur": (1024, 82), "peau_relief": (1024, 74), "peau_matiere": (512, 72), **tenue.get("images", {})}.items():
         if os.path.exists(f"{dossier}/{x}.png"):

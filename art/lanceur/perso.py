@@ -83,7 +83,7 @@ GENS = {
     "fanny": {
         "haut": 1.68, "main": 0.86, "tenue": {"couleurs": {"sourcils": "#4a2c1c", "bermuda": "#f0ece2"}, "sans": ["cheveux", "meches"],
             "pieces": {"coupe": {"matiere": "meches", "image": "coupe", "couleur": "#74513a"}, "chapeau": {"matiere": "tissu", "image": "chapeau_couleur", "relief": "chapeau_relief", "couleur": "#efe6cf"}},
-            "images": {"coupe": (512, 80), "chapeau_couleur": (512, 80), "chapeau_relief": (512, 74)}},
+            "images": {"coupe": (512, 80), "chapeau_couleur": (512, 80), "chapeau_relief": (256, 72)}},
         "homme": 0, "age": 33, "muscle": 0.62, "poids": 0.47, "taille": 0.52, "proportions": 0.8,
         "traits": {
             "neck/neck-scale-vert-incr": 0.1, "legs/@lowerleg-muscle-incr": 0.2, "torso/torso-scale-depth-decr": 0.1,
@@ -136,7 +136,7 @@ GENS = {
         "haut": 1.85, "epaule": 0.008, "tenue": {"couleurs": {"sourcils": "#6d5f54", "bermuda": "#5b7c9e", "chaussures": "#39496b"}, "sans": ["cheveux", "meches"],
             "pieces": {"coupe": {"matiere": "meches", "image": "meches", "couleur": "#a8a4a1"}, "barbe": {"matiere": "meches", "image": "meches", "couleur": "#a8a4a1"},
                        "chapeau": {"matiere": "tissu", "image": "chapeau_couleur", "relief": "chapeau_relief", "couleur": "#e9c93a"}},
-            "images": {"chapeau_couleur": (512, 80), "chapeau_relief": (512, 74)}},
+            "images": {"chapeau_couleur": (512, 80), "chapeau_relief": (256, 72)}},
         "homme": 1, "age": 57, "muscle": 0.44, "poids": 0.24, "taille": 0.62, "proportions": 0.4,
         "traits": {
             "stomach/stomach-pregnant-incr": 0.1, "neck/neck-scale-vert-incr": 0.25, "neck/neck-scale-horiz-decr": 0.15, "arms/@lowerarm-muscle-incr": 0.25,
@@ -153,7 +153,7 @@ GENS = {
     "nine": {
         "haut": 1.72, "main": 0.85, "tenue": {"couleurs": {"sourcils": "#120c09", "bermuda": "#1d1d22", "chaussures": "#ffffff"}, "sans": ["cheveux", "meches"],
             "pieces": {"coupe": {"matiere": "meches", "image": "coupe", "couleur": "#4d423c"}, "bandeau": {"matiere": "tissu", "image": "bandeau_couleur", "relief": "bandeau_relief", "couleur": "#9a86c0"}},
-            "images": {"coupe": (512, 80), "bandeau_couleur": (512, 80), "bandeau_relief": (512, 74)}},
+            "images": {"coupe": (512, 80), "bandeau_couleur": (512, 80), "bandeau_relief": (256, 72)}},
         "homme": 0, "age": 23, "muscle": 0.64, "poids": 0.42, "taille": 0.6, "proportions": 0.85, "origine": {"african": 1},
         "traits": {
             "legs/@lowerleg-muscle-incr": 0.2, "neck/neck-scale-vert-incr": 0.15, "head/head-oval": 0.35, "cheek/@cheek-bones-incr": 0.35, "chin/chin-width-decr": 0.15, "chin/chin-prominent-incr": 0.1,
