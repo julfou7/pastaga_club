@@ -1614,6 +1614,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 **Avant une partie, seulement la boule et le rond** (Julian, 25 décembre 2026 : « Pas tout mélanger »). La ligne à son nom, quand on crée ou rejoint un salon et au vestiaire, ouvre « Ma boule et mon rond » : toutes les séries et tous les ronds, ceux à débloquer en pâle avec leur niveau. En tête-à-tête, dans un salon comme hors ligne, toucher sa propre place ouvre la même fenêtre. Le choix est gardé sur l'appareil, comme depuis le profil. Ni pseudo, ni stats, ni compte ici. Fermer ramène à l'écran d'où l'on vient.
 
 - **On y trouve** : pseudo, niveau et expérience, stats, boules, rond de lancer, et compte Google (connexion, déconnexion, suppression).
+- **« Mon perso » est prêt mais caché aux joueurs**, tant que son personnage en 3D n'est pas fait (`ready`, `lib/perso.mjs`). Voir [Mon perso](#mon-perso).
 - Le trophée « Champion de tir » s'y ajoute quand les 24 niveaux de la [campagne](#campagne-de-tir) sont passés.
 - Le rang aux [100 défis](#les-100-défis) s'y affiche dès le premier réussi : « 71e sur 100 ». Il devient le trophée « N° 1 de la pétanque » quand les 100 sont passés.
 - **Avant une partie, il ne reste que ce qui change** : terrain, format, score et rôle. Un joueur qui n'a pas encore de nom peut le taper à la création du salon ou en le rejoignant.
@@ -1638,6 +1639,18 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - Pour le reste, les stats suivent les règles de l'[expérience](#niveaux-et-collection-de-boules) : partie finie, comptée une fois, seulement les boules jouées par la personne. Le tir de précision, le défi du jour et les 100 défis n'y entrent pas.
 - **Tout le monde est reparti de zéro le 25 décembre 2026** : `era`, dans `lib/stats.mjs`, passe à 2, et des chiffres d'une autre époque valent zéro, sur l'appareil, sur le compte et dans un salon. Un appareil resté fermé ne les ramène pas. Le niveau, l'expérience, les boules, les ronds et les records n'ont pas bougé. Les stats commencent à la première partie en ligne comptée ensuite, et sa date est affichée.
 - Elles restent sur l'appareil, et suivent le joueur s'il a connecté son compte Google. Deux appareils ne s'additionnent pas : ceux qui ont joué chacun de leur côté gardent les stats comptant le plus de boules. Rien n'est vérifié par le serveur.
+
+### Mon perso
+
+L'écran où le joueur compose son personnage (Julian, 27 décembre 2026). **Caché aux joueurs** jusqu'à l'arrivée de la 3D : `localStorage` `pc-bientot` à `true` montre son bouton dans « Mon profil ». Une silhouette en pointillés tient la place du personnage. En partie, tout le monde garde [le même corps](#le-lanceur).
+
+- **150 variantes et 86 couleurs, en six onglets** : corps, visage, cheveux, tenue, accessoires, attitude. Une seule ligne de choix à la fois. La liste complète est dans [PERSO-3D.md](PERSO-3D.md).
+- **Le corps, le visage, les cheveux, la barbe et les couleurs sont libres** pour tout le monde. 48 vêtements, accessoires et gestes de victoire se gagnent, par les niveaux, les victoires en multi, la campagne de tir, les 100 défis ou le défi du jour, avec les mêmes conditions que les [boules](#niveaux-et-collection-de-boules). Trois sont marqués « Bientôt » : personne ne peut les avoir.
+- **Une pièce fermée s'essaie** : le jeu dit ce qu'elle demande et où l'on en est. « Garder le reste » garde le perso sans elle.
+- **Le haut est toujours à la couleur de l'équipe.** Aucune autre pièce n'en a le bleu ni l'orange.
+- Le dé tire un perso au hasard, parmi ce que le joueur a. La croix ferme sans rien garder.
+- Le choix reste sur l'appareil. En ligne, il part avec les boules et le rond, et change aux mêmes moments. Il n'est pas encore montré aux autres.
+- Aucun effet sur le jeu.
 
 ### Aider à régler le jeu
 
@@ -1941,6 +1954,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Décor du parc du Candou | `lib/candou.js`, scripts Blender dans `art/candou` |
 | Décor du terrain vague, dessin des zones | `lib/vague.js`, scripts Blender dans `art/vague` |
 | Aspect des boules et du cochonnet | `metals`, `plastics`, `skin` et `jackSkin` dans `lib/boules.js`, logos dans `lib/obtus.mjs`, couleur du cochonnet d'un terrain dans `jack` (`lib/maps.mjs`) |
+| Personnage du joueur | `lib/perso.mjs`, écran dans `app/Perso.jsx`, dessins dans `app/PersoIcons.jsx`, demande à la 3D dans `docs/PERSO-3D.md` |
 | Niveaux, expérience, séries de boules | `lib/collection.mjs`, écran dans `app/Collection.jsx`. Catalogue et conditions : `lib/skins.mjs`, menu dans `app/Skins.jsx`. Première fois avec des boules ou un rond gagnés : `lib/news.mjs` |
 | Stats du joueur : calcul et lecture | `lib/stats.mjs`, écran dans `app/Profile.jsx` |
 | Profil d'un autre joueur, étiquette des ordis | `app/PlayerCard.jsx`, `BotTag` dans `app/Presence.jsx`, stats envoyées au salon dans `dressOf` (`lib/service.mjs`) |
@@ -2238,4 +2252,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | En jeu, les aides affichées sur le terrain s'effacent au bout de 3 s. Rapprocher l'image les rappelle. Un ordi n'a jamais des boules du même ton que celles d'une personne, ni que celles des ordis d'en face (#597). |
 | 2026-12-27 | Ralenti, comme le challenge au tennis : 3 fois par joueur et par partie, revoir un tir. Un ordi attend 4,4 s après un tir (#40). |
 | 2026-12-27 | « Mes boules » réunit les boules et le rond, avec la condition et la progression de chaque objet fermé. Ce qui est gagné est retenu et suit le compte (#21). |
+| 2026-12-27 | « Mon perso » : le menu pour composer son personnage, caché aux joueurs tant que la 3D manque (#44). |
 | 2026-12-27 | Cadeaux exclusifs au défi du jour, au tir de précision et aux 100 défis : cinq ronds, dans un paquet à ouvrir. Le jeu compte les défis du jour joués (#45). |
