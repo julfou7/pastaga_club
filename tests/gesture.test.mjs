@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { unpack } from "../lib/pack.mjs";
-import { bounds } from "../lib/physics.mjs";
+import { bounds, simulate } from "../lib/physics.mjs";
+import { between } from "../lib/film.mjs";
 import { durationFor, pauseOf, perform } from "../lib/game.mjs";
 import { acrossView, playerView, portrait, praiseAt, timing, watchShot } from "../lib/cameras.mjs";
 import {
@@ -13,11 +14,14 @@ import {
   gestures,
   gladAt,
   idleAt,
+  inHand,
   lead,
   momentAt,
   moments,
   nextGesture,
+  releaseOf,
   shownAim,
+  throwingAt,
   waitingAt,
 } from "../lib/gesture.mjs";
 import { botAim, startCent, total } from "../lib/cent.mjs";
@@ -97,11 +101,72 @@ test("Les gestes se suivent sans retour en arrière jusqu’à leur fin", () => 
   for (let age = 0; age < 20000; age += 100) assert.ok(idleAt(age) >= gestures.tire.from && idleAt(age) < gestures.tire.from + 1.81);
 });
 
-test("La boule quitte la main puis suit exactement sa vraie trajectoire", () => {
-  const spot = { x: 0.2, y: 1.1, z: 0.9, id: 4 },
-    gap = { x: 0.1, y: -0.3, z: 0.2 };
-  assert.deepEqual(fromHand(spot, gap, 0), { x: 0.30000000000000004, y: 0.8, z: 1.1, id: 4 });
-  for (const t of [0.3, 0.5, 3]) assert.deepEqual(fromHand(spot, gap, t), spot);
+test("Son bras part de l’arrière et accélère jusqu’au lâcher, sans jamais revenir", () => {
+  for (const at of [0, -0.045])
+    for (const pace of [0.7, 1, 1.8]) {
+      const how = { at, pace },
+        speed = (t) => (throwingAt(how, t + 1e-6) - throwingAt(how, t - 1e-6)) / 2e-6;
+      assert.ok(Math.abs(throwingAt(how, -lead / 1000) + lead / 1000) < 1e-9);
+      assert.ok(Math.abs(throwingAt(how, 0) - at) < 1e-9 && Math.abs(speed(0) - pace) < 1e-3);
+      for (let t = -lead / 1000; t < 1; t += 0.005) assert.ok(speed(t) > 0.5 && speed(t) < 1.85, `${at} ${pace} ${t} ${speed(t)}`);
+      // Then the gesture goes on as it was filmed.
+      assert.ok(Math.abs(speed(1) - 1) < 1e-3);
+    }
+});
+
+test("La boule quitte la main à la vitesse du bras, puis tombe comme dans le jeu jusqu’au même point", () => {
+  // His hand, around his shoulder.
+  const hand = (t) => {
+      const a = 0.6 + 9 * t + 5 * t * t;
+      return { x: 0.25, y: 1 - 0.75 * Math.cos(a), z: 0.3 + 0.75 * Math.sin(a), id: 7 };
+    },
+    axes = ["x", "y", "z"],
+    apart = (p, q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z),
+    styles = new Set();
+  for (let n = 1; n <= total; n++) {
+    const g = startCent("Marcel", n, 0, { mirror: true });
+    while (g.phase === "play") {
+      perform(g, { action: "throw", aim: botAim(g) }, () => 0.5);
+      const move = g.last,
+        film = simulate(move, true),
+        { frames, duration } = film,
+        flight = { ...film, move, shown: 900 * duration, lands: Math.min(film.firstDrop?.t ?? duration, film.sounds[0]?.t ?? duration) },
+        how = releaseOf(flight, hand),
+        // `t` in seconds on screen, where the throw goes a little faster.
+        held = (t) => inHand(hand(throwingAt(how, t)), how, t),
+        game = (time) => between(frames, time / duration).find((p) => p.id === move.id),
+        flies = (time) => fromHand(game(time), how, 1 - time / flight.lands),
+        step = duration / (frames.length - 1),
+        where = `défi ${n}, style ${move.aim.style}`;
+      styles.add(move.aim.style);
+      // Neither a jump nor a jolt as it leaves.
+      assert.ok(apart(held(-1e-6), flies(0)) < 1e-4, where);
+      const before = axes.map((k) => (held(-1e-5)[k] - held(-3e-5)[k]) / 2e-5),
+        after = axes.map((k) => (flies(step)[k] - flies(0)[k]) / (step * 0.9));
+      assert.ok(Math.hypot(...before.map((v, i) => v - after[i])) < 0.1, `${where} ${before} ${after}`);
+      // The boule of the game, moved by a little less at each picture, always as much: nothing holds it up.
+      for (let i = 1; (i + 1) * step < flight.lands; i++)
+        for (const k of axes) {
+          const bend = (at) => at((i + 1) * step)[k] - 2 * at(i * step)[k] + at((i - 1) * step)[k];
+          assert.ok(Math.abs(bend(flies) - bend(game)) < 1e-9, where);
+        }
+      for (const time of [flight.lands, flight.lands + 0.2, duration]) assert.ok(apart(flies(time), game(time)) < 1e-9, where);
+    }
+  }
+  assert.ok(styles.size > 2, String([...styles]));
+});
+
+test("Un lancer bien trop fort ne sort pas la boule de sa main avant l’heure", () => {
+  const hand = (t) => ({ x: 0.25, y: 0.4 + 3 * t, z: 0.6 + 6 * t }),
+    move = { id: 7, aim: { style: 3 } },
+    frames = Array.from({ length: 61 }, (_, i) => [{ id: 7, x: 0, y: 0.87, z: i / 5 }]),
+    how = releaseOf({ move, frames, duration: 0.5, shown: 500, lands: 0.4 }, hand);
+  assert.ok(how.pace <= 1.8);
+  for (let t = -lead / 1000; t < 0; t += 0.002) {
+    const p = hand(throwingAt(how, t)),
+      q = inHand(p, how, t);
+    assert.ok(Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) < 0.051);
+  }
 });
 
 test("Les fichiers du lanceur contiennent tout ce que le jeu lui demande", async () => {
