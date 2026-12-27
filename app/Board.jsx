@@ -124,6 +124,8 @@ import { Fanny } from "./Fanny";
 import { Winner } from "./Winner";
 import { Intro } from "./Intro";
 import { News } from "./News";
+import { OnAir } from "./OnAir";
+import { airTiming, createAir, isAwaited } from "../lib/onair.mjs";
 import { newsFor, newsIn } from "../lib/news.mjs";
 import { Recap } from "./Recap";
 import { fannyOf } from "../lib/fanny.mjs";
@@ -976,10 +978,13 @@ export default function Board({
     speak([{ ids, at: 0.6, patience: 3, mood: "calm" }], true);
     if (local) keepLines(ids);
   }, [seen, comments, g.id]);
+  const commentedStat = useRef(-1);
   // Nothing moves for a while: he tells a story. Never once a gauge has started.
   useEffect(() => {
     if (!comments || kid || !seen || anim || charging || stage !== "play") return;
     const t = setTimeout(() => {
+      // One thing at a time: he has just talked about a stat.
+      if (commentedStat.current === g.last?.id) return;
       const ids = !document.hidden && commentator().idle(g);
       if (!ids) return;
       speak([{ ids, at: 0, patience: 0.5, mood: "calm" }], true);
@@ -1122,6 +1127,32 @@ export default function Board({
     const t = setTimeout(() => setNewsSeen((keys) => [...keys, newsKey]), newsFor);
     return () => clearTimeout(t);
   }, [newsKey, !fresh]);
+  // An opponent takes their time: a stat takes the place of the line under the ground, and he comments on it.
+  // It waits until nothing else has to be read.
+  const quietly = seated && active && seen && !kid && isAwaited(g, me, room.away) && !blocked && !panel && !shout && !asker && !fresh &&
+      !(helped && tip?.id && tip.seq === g.seq),
+    [stat, setStat] = useState(null),
+    air = useRef({});
+  useEffect(() => {
+    if (!quietly) return;
+    if (air.current.id !== g.id) air.current = { id: g.id, pick: createAir() };
+    let end;
+    const start = setTimeout(() => {
+      const next = !document.hidden && air.current.pick(g, { me, rivals: room.rivals });
+      if (!next) return;
+      setStat(next);
+      end = setTimeout(() => setStat(null), airTiming.lasts);
+      const ids = comments && commentator().figure(g, next);
+      if (!ids) return;
+      commentedStat.current = g.last.id;
+      speak([{ ids, at: 0.4, patience: 1.5, mood: "calm" }], true);
+    }, airTiming.after);
+    return () => {
+      clearTimeout(start);
+      clearTimeout(end);
+      setStat(null);
+    };
+  }, [quietly, g.id, g.last?.id, g.turn]);
   // One beginner tip per turn, each once per game. Computers play too fast to leave time to read.
   useEffect(() => {
     if (!helped || !seen || !active || player.bot || tip?.seq === g.seq) return;
@@ -1944,7 +1975,7 @@ export default function Board({
             <Vote g={g} me={me} room={room} busy={busy} cast={cast} />
           ) : waiting ? (
             <span role="status">{waitText(g, me, room.away)}</span>
-          ) : notice || <span>
+          ) : notice || (quietly && stat && <OnAir g={g} stat={stat} />) || <span>
             <Named p={player} />{" "}
             {room.away?.[turn]
               ? "n’est plus en ligne, l’ordi va jouer"

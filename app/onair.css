@@ -1,0 +1,225 @@
+/* A stat while an opponent gets ready online (app/OnAir.jsx). It takes the place of the line under the ground. */
+.watch:has(.onair) {
+  display: block;
+  width: min(94%, 440px);
+  padding: 0;
+  text-align: left;
+  white-space: nowrap;
+}
+.onair {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 67px;
+  padding: 9px 18px;
+  border-radius: inherit;
+  animation: onair 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.onair .cap {
+  flex: 1;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.onair b,
+.onair dt {
+  overflow: hidden;
+  font: 400 1.2rem/1.15 var(--display);
+  text-overflow: ellipsis;
+}
+.onair .cap b {
+  color: var(--shine);
+}
+.onair .cap span,
+.onair .faced span {
+  font: 800 0.88rem/1.1 var(--font);
+}
+.onair strong {
+  font: 400 1.9rem/1 var(--display);
+  color: var(--sun);
+}
+/* On the capitals and the digits: the box of the font looks off. */
+.onair :is(strong, dd, dt, .cap b, .cap span, .faced b, .faced span) {
+  text-box: trim-both cap alphabetic;
+}
+.onair .cap b,
+.onair dt {
+  /* The accents and the tails stay visible. */
+  overflow: clip;
+  overflow-clip-margin: 6px;
+}
+.onair .boule,
+.onair .reach img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+.onair .tries {
+  display: flex;
+  gap: 3px;
+}
+.onair .tries i {
+  width: 19px;
+}
+.onair .missed {
+  opacity: 0.28;
+}
+.onair > .boule {
+  width: 34px;
+}
+.onair .reach {
+  position: relative;
+  flex-shrink: 0;
+  width: calc(var(--gap) * 82px + 22px);
+  height: 22px;
+}
+.onair .reach::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 5px;
+  width: calc(var(--gap) * 82px);
+  border-top: 2px dashed var(--w);
+  opacity: 0.6;
+}
+.onair .reach > img {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 11px;
+  transform: translateY(-50%);
+}
+.onair .reach i {
+  position: absolute;
+  top: 0;
+  left: calc(var(--gap) * 82px);
+  width: 22px;
+}
+.onair .dial {
+  width: 38px;
+  aspect-ratio: 1;
+  background: conic-gradient(var(--sun) calc(var(--rate) * 1turn), #ffffff38 0);
+  border-radius: 50%;
+  mask: radial-gradient(#0000 47%, #000 50%);
+}
+.onair .lastfive i {
+  width: 25px;
+  border: 0;
+  background: #ffffff30;
+  font-size: 0.92rem;
+}
+.onair .lastfive .won {
+  background: var(--sun);
+}
+.onair.chances .cap b {
+  color: var(--w);
+  font-size: 0.98rem;
+}
+.onair svg {
+  display: block;
+  width: 100%;
+  height: 30px;
+  background: var(--ours);
+  border-radius: 6px;
+}
+/* The opponents are on the other side of whoever looks. */
+.onair.t0 {
+  --us: #ffa078;
+  --theirs: #1784e0;
+  --ours: #e35322;
+}
+.onair.t1 {
+  --us: #6cbcff;
+  --theirs: #e35322;
+  --ours: #1784e0;
+}
+.onair .theirs {
+  fill: var(--theirs);
+}
+.onair .half {
+  fill: none;
+  stroke: var(--w);
+  stroke-dasharray: 3 4;
+  opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+.onair .line {
+  fill: none;
+  stroke: var(--w);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.onair .odds {
+  display: grid;
+  gap: 13px;
+  max-width: 55%;
+  margin: 0;
+}
+.onair .odds div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+.onair .odds dt {
+  color: var(--shine);
+  font-size: 1.05rem;
+}
+.onair dd {
+  margin: 0;
+  font: 400 1.35rem/1 var(--display);
+  color: var(--sun);
+}
+.onair .faced {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 9px 16px;
+  width: 100%;
+  text-align: center;
+}
+.onair .faced span {
+  grid-column: 1 / -1;
+}
+.onair .faced b:first-of-type {
+  color: var(--us);
+  text-align: right;
+}
+.onair .faced b:last-of-type {
+  color: var(--shine);
+  text-align: left;
+}
+@keyframes onair {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (max-width: 425px) {
+  .watch:has(.onair) {
+    width: 92%;
+  }
+  .onair {
+    gap: 11px;
+    padding: 8px 15px;
+  }
+}
+@media (max-width: 385px) {
+  .onair.chances {
+    gap: 14px;
+  }
+  .onair.chances .cap b {
+    font-size: 0.84rem;
+  }
+  .onair .odds dt {
+    font-size: 0.98rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .onair {
+    animation: none;
+  }
+}
