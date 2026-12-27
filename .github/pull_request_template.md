@@ -9,6 +9,6 @@ Closes #
 - [ ] Tests automatisés avec `npm test`
 - [ ] Compilation avec `npm run build`
 - [ ] Test manuel du parcours concerné
-- [ ] [Spec de gameplay](https://github.com/Devo-Gangz/pastaga-club/blob/main/docs/GAMEPLAY.md) à jour, si le comportement du jeu change
+- [ ] [Spec de gameplay](https://github.com/julfou7/pastaga_club/blob/main/docs/GAMEPLAY.md) à jour, si le comportement du jeu change
 
 Décris les étapes de reproduction. Pour un changement graphique, ajoute une capture.
