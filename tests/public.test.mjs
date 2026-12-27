@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
-import { castOf, createPublic, underdog, voices } from "../lib/public.mjs";
+import * as lib from "../lib/public.mjs";
+
+const { castOf, underdog, voices } = lib;
+// Toutes les sortes de voix, même celles dont les prises n'existent pas encore.
+const all = Object.fromEntries(Object.entries(voices).map(([kind, n]) => [kind, n || 3]));
+const createPublic = (takes = all) => lib.createPublic(Math.random, takes);
 
 const jack = { id: 0, k: 3, x: 0, z: 8 },
   boule = (id, player, cm) => ({ id, k: 1, player, x: 0.05 + cm / 100, z: 8 });
@@ -102,8 +107,23 @@ test("Toutes les prises passent avant qu'une seule revienne, jamais deux fois de
   const p = createPublic(),
     last = game([11, 12], { left: [1, 0] }),
     said = Array.from({ length: 30 }, () => p.before(last).id);
-  assert.equal(new Set(said.slice(0, voices.chut)).size, voices.chut);
+  assert.equal(new Set(said.slice(0, all.chut)).size, all.chut);
   said.forEach((id, i) => assert.notEqual(id, said[i - 1]));
+});
+test("Une sorte sans prise ne fait rien dire, et la moquerie se passe de rires", () => {
+  const none = { ...all, chut: 0, chant: 0, "foule-oh": 0, "foule-joli": 0, "rire-salle": 0, "rire-seul": 0, "rire-petit": 0 };
+  assert.equal(createPublic(none).before(game([11, 12], { left: [1, 0] })), null);
+  let teased = 0;
+  for (let i = 0; i < 500; i++) {
+    const p = createPublic(none);
+    for (const [id, call] of [[9, "trou"], [15, "trou"], [21, "casquette"], [27, "carreau"]]) {
+      const cue = p.after(game([5, 9], { last: last(id, call) }), ["gag-trou-1"]);
+      if (!cue) continue;
+      assert.ok(cue.id && !/^(foule|rire)/.test(cue.id), cue.id);
+      if (cue.answer === "pique") teased += cue.then === null;
+    }
+  }
+  assert.ok(teased > 400);
 });
 test("Chaque prise annoncée a son fichier, et rien ne traîne", () => {
   const files = readdirSync(new URL("../public/sons/public", import.meta.url)).sort(),
