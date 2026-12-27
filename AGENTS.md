@@ -102,7 +102,7 @@ Ce qui est en place :
 
 - **Hébergement** : Cloudflare Workers pour le site et l'API, base D1 `pastaga-club` pour les salons, sur le compte Cloudflare de Julian.
 - **Publication automatique** : [`.github/workflows/site.yml`](.github/workflows/site.yml). Il ne se lance pas sur une pull request. À chaque fusion sur `main` qui change autre chose que la documentation ou `art`, il compile et publie sans refaire les tests, avec [`scripts/deploy.mjs`](scripts/deploy.mjs), qui crée la base si elle manque, applique les migrations, puis publie.
-- **Accès** : secrets GitHub Actions `CLOUDFLARE_ACCOUNT_ID` et `CLOUDFLARE_API_TOKEN`. Le jeton en service n'a que les droits **Workers Scripts · Edit** et **D1 · Edit**. Un domaine personnalisé demanderait des droits supplémentaires.
+- **Accès** : secret GitHub Actions `CLOUDFLARE_API_TOKEN`. L'identifiant du compte Cloudflare n'est pas un secret : il est écrit dans les fichiers de `.github/workflows`. Le jeton en service n'a que les droits **Workers Scripts · Edit** et **D1 · Edit**. Un domaine personnalisé demanderait des droits supplémentaires.
 
 Pour publier, fusionne la pull request et vérifie que l'étape **Mise en ligne** est verte dans l'onglet Actions. Ne publie pas depuis un poste local. Pour relancer une publication, utilise **Run workflow** sur `main`. Pour revenir en arrière, utilise **Revert** sur la pull request, puis fusionne l'annulation.
 
