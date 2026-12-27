@@ -105,7 +105,7 @@ async function evening(seed, wait) {
     onLine(tally.note);
     for (let i = 0; i < 2000 && g.phase !== "won"; i++) {
       if (g.phase === "end") {
-        wait(5 + 4 * random());
+        wait(1 + 5 * random());
         G.begin(g);
       }
       if (tracing(g)) G.perform(g, { action: "circle", spot: G.automaticCircle(random) }, g.turn);
