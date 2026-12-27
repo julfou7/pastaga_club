@@ -48,8 +48,14 @@ Le Vieux-Port, de jour comme de nuit, se regarde comme une finale filmée pour l
 
 - Le terrain est la zone la plus claire : les boules, les anneaux et la visée doivent s'y lire aussi bien de nuit que de jour. Sa bordure reste sobre (Julian, 24 décembre 2026 : « Attention à pas trop faire sapin de Noël »).
 - Le panneau à chiffres, visible des deux côtés, affiche le **vrai score**, aux couleurs des équipes, une fois les boules arrêtées.
-- Une serviette vert foncé OBTUS est posée sur la bordure de gauche de chaque terrain (`towel`, `lib/gear.js`). C'est la dernière marque parodique : le logo est dans `lib/obtus.mjs`, le même que sur les boules.
-- **Dans les décors, les marques sont inventées**, drôles et locales, et loin des vraies. Vérifie sur le web qu'aucune entreprise ne porte déjà le nom.
+- Une serviette vert foncé OBTUS est posée sur la bordure de gauche de chaque terrain (`towel`, `lib/gear.js`). Le logo est dans `lib/obtus.mjs`, le même que sur les boules.
+- **Dans les décors, presque toutes les marques sont inventées**, drôles et locales, et loin des vraies. Vérifie sur le web qu'aucune entreprise ne porte déjà le nom.
+- **Quelques parodies de vraies marques s'y ajoutent**, dessinées dans `lib/brands.mjs` et posées par `sponsor` (`lib/scenery.js`) sur un panneau déjà peint. Julian, 27 décembre 2026 : « Pas partout, intelligemment ». Une seule par bout de terrain, là où la marque serait vraiment, jamais sur la bordure, et avec la lumière du lieu (`tint`) :
+  - Vieux-Port, de jour et de nuit : RICARREAU côté port, DÉCATHLONG côté mairie ;
+  - La Ciotat : ORANGINETTE, sur le mur du fond ;
+  - parc du Candou : COCHONNOU, sur la barrière du milieu, devant le pavillon ;
+  - Pastaga Masters : PASTAG TV, qui diffuse le tournoi, sur les panneaux LED ;
+  - terrain vague : aucune, personne ne paierait pour y être.
 
 ### Le vent
 
@@ -69,7 +75,7 @@ Un terrain de terre posé sur le quai pour la grande finale d'un concours, d'apr
 - **La nuit, la piste est l'endroit le plus clair** (Julian, 27 décembre 2026, sur image) : façades presque éteintes, une fenêtre sur trois allumée, basilique éclairée, ampoules le long des mâts, bâches éclairées. Le milieu de la piste est un peu plus clair que ses bords, comme sur une scène (`art/port/web.py`).
 - **Guirlandes et lampions** (`lib/lanterns.js`) tendus au-dessus des deux bouts, à plus de 4 m du sol. Ils disparaissent quand la caméra regarde vers le bas : vue du dessus et loupe restent dégagées. Tout tient en deux dessins par vue, et rien ne bouge.
 - **Pas de panneau lumineux ici** : Julian a refusé celui du Masters, « qui fait pas raccord ». Tout ce qui brille doit avoir sa place sur un port.
-- **Les marques sont inventées** : SAVON LA GLISSADE, LE GRAND CAGNARD, NAVETTES PEUT-ÊTRE, SARDINE TRANSPORTS, ANIS MÉDISANT et le BAR DES MAUVAIS PERDANTS.
+- **Les marques sont inventées** : SAVON LA GLISSADE, LE GRAND CAGNARD, NAVETTES PEUT-ÊTRE, SARDINE TRANSPORTS, ANIS MÉDISANT et le BAR DES MAUVAIS PERDANTS. RICARREAU couvre NAVETTES PEUT-ÊTRE, et DÉCATHLONG couvre la bâche ANIS MÉDISANT, qui reste sur ses drapeaux.
 - **La bordure reste blanche et nue**, pour ne pas distraire des boules.
 - **C'est le seul terrain avec l'[image télé](GAMEPLAY.md#image-télé)**, sur les appareils puissants. Un terrain y a droit s'il est marqué `high` dans son fichier de décor.
 - **Le gravier de la piste vient d'une photo** : « Gravelly Sand », de [Poly Haven](https://polyhaven.com/a/gravelly_sand), licence CC0. Elle couvre 1,70 m et se répète. Sur les appareils puissants, deux endroits de la photo sont mélangés pour que la répétition ne se voie pas. La lumière, les ombres et les grandes taches viennent toujours de l'image du terrain. Brindilles et gros cailloux sont effacés de la photo : seuls les cailloux dessinés par le jeu dévient une boule (`art/port/gravel.py`).
@@ -84,7 +90,7 @@ Le parc de Carmaux un jour de grand concours, l'après-midi, d'après des photos
 
 - **Les platanes géants sont la signature du lieu.** Pelouse, massifs de fleurs et public debout sur les côtés, barrières et banderoles aux deux bouts, une seule petite tribune.
 - **Deux côtés** : le mur d'arcades avec ses marches et l'immeuble blanc et orange d'un côté, le pavillon courbe à colonnes de l'autre. Le décor se retourne à chaque mène (`turns`, `lib/candou.js`). La partie s'ouvre sur un plan large (`parkView`, `lib/cameras.mjs`).
-- **Les marques sont inventées et locales** : COUP D'GRISOU, VERRES KASSÉ, CHAUFFAGE LE MINEUR, GARAGE DU TERRIL et BOULANGERIE LA GALERIE. Le concours s'appelle « Les Maîtres du Bouchon ».
+- **Les marques sont inventées et locales** : COUP D'GRISOU, VERRES KASSÉ, CHAUFFAGE LE MINEUR et BOULANGERIE LA GALERIE. COCHONNOU couvre GARAGE DU TERRIL. Le concours s'appelle « Les Maîtres du Bouchon ».
 - **Tout est modélisé dans Blender, et la lumière est calculée une fois pour toutes** : ombres, reflets de la pelouse sous les arbres, soleil entre les feuilles. Elle est peinte sur les images. Le téléphone ne fait que les afficher, sans aucune lumière à calculer sur le décor.
 - Les scripts sont dans `art/candou`, avec leur mode d'emploi. Les fichiers du jeu sont dans `public/candou`. Le téléphone les garde un an : quand ils changent, il faut changer le numéro de `files` dans `lib/candou.js`. Le chargement et l'affichage sont dans `lib/scenery.js`, partagés avec le Vieux-Port.
 - Un téléphone reçoit des images plus petites qu'un ordinateur (2 048 points de côté au lieu de 3 072) et un tiers de bouquets de feuilles en moins : 4,6 Mo à télécharger une fois, contre 5,6 Mo.
@@ -112,7 +118,7 @@ Le boulodrome Jules Le Noir, où la pétanque est née en 1910, d'après des pho
 - **Quatre scooters garés, tous différents** (`art/ciotat/scooter.py`) : un modèle italien à l'ancienne, sans vraie marque, sur sa béquille, guidon tourné. L'un a un casque posé sur la selle, un autre un coffre, un autre un panier. Leurs plaques, comme OB-130-TU, ne peuvent pas exister : la France n'attribue ni O ni U. Ils ont leur propre image, où sont peints aussi les reflets de la peinture et des chromes.
 - **Ce que les habitués ont laissé traîner** : une table pliante en bois avec ses deux chaises et un gros poste radio au pied du mur, une chaise de jardin en plastique blanc à chaque bout, et quatre autres empilées du côté du bar. Rien ne touche la piste. Le long des planches, entre 2 et 3,4 m du milieu, la place reste libre pour les sacoches et les joueurs qui attendent.
 - **Ces objets sont des modèles tout faits** de [Poly Haven](https://polyhaven.com/models), licence CC0 : [chaise en plastique](https://polyhaven.com/a/plastic_monobloc_chair_01), [table et chaises](https://polyhaven.com/a/outdoor_table_chair_set_01), [poste radio](https://polyhaven.com/a/boombox), sans son logo ni ses autocollants. Allégés, posés et éclairés par `art/ciotat/bord.py`, ils sont dans `bord.bin` et `bord.webp`.
-- **Les marques sont inventées** : CHANTIER TANQUÉ, MUTUELLE DU BUT NUL, CINÉ L'ARRIVÉE DU BUS et BOULANGERIE LA CROÛTE.
+- **Les marques sont inventées** : CHANTIER TANQUÉ, CINÉ L'ARRIVÉE DU BUS et BOULANGERIE LA CROÛTE. ORANGINETTE couvre MUTUELLE DU BUT NUL.
 - Tout le reste est modélisé dans Blender, comme les autres terrains. Les scripts sont dans `art/ciotat`, avec leur mode d'emploi, les fichiers du jeu dans `public/ciotat`. Quand ils changent, il faut changer le numéro de `files` dans `lib/ciotat.js`.
 
 ### Le Pastaga Masters
@@ -121,7 +127,7 @@ Une salle inventée, inspirée des grands tournois de tennis en salle (Julian, 2
 
 - **Le terrain est la seule zone très éclairée** : gravillon gris clair au milieu d'un sol dur bleu-vert, avec le nom du tournoi peint aux deux bouts et ton sur ton sur les côtés. Le public est dans la pénombre.
 - **Premium et sobre** : bois sombre, canapés crème, fins traits dorés, panneaux LED à fond foncé.
-- **Les marques sont celles du jeu** : OBTUS, avec son logo jaune (`lib/obtus.mjs`), et L'ÉPIQUE, parodie du quotidien sportif, en lettres rouges penchées sur une plaque claire (`lib/epique.mjs`, Julian, 26 décembre 2026). Ses lettres sont dessinées pour le jeu : ne recopie pas le logo du vrai journal.
+- **Les marques sont celles du jeu** : OBTUS, avec son logo jaune (`lib/obtus.mjs`), PASTAG TV (`lib/brands.mjs`) et L'ÉPIQUE, parodie du quotidien sportif, en lettres rouges penchées sur une plaque claire (`lib/epique.mjs`, Julian, 26 décembre 2026). Ses lettres sont dessinées pour le jeu : ne recopie pas le logo du vrai journal.
 - **Les panneaux au bord du terrain bougent entre deux lancers**, lentement et sans clignoter. Les deux pages, marques et message, sont deux images : c'est la carte graphique qui les fait défiler et rouler (`paged`, `lib/masters.js`), et un message n'est redessiné que quand ses mots changent. Tout y est centré en hauteur sur les lettres visibles (`middleOf`, `centred`).
 - **Un écran géant à chaque bout, un écran rond suspendu au-dessus du terrain.** Ce qu'ils disent est décrit dans [GAMEPLAY.md](GAMEPLAY.md#le-spectacle-du-pastaga-masters).
 - **Les lumières** (`lib/show.js`) : un voile assombrit la salle sans toucher aux écrans, huit faisceaux bougent lentement, sans clignoter. Pendant une jauge, tout revient aussitôt à la pleine lumière et rien ne bouge. Quand un tir reprend le point, ils partent tous des tribunes et entourent le cochonnet, à la couleur de l'équipe.
