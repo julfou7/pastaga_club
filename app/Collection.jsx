@@ -17,6 +17,9 @@ import {
 import { isAhead, isQuit, statsOf, withGame, withQuit } from "../lib/stats.mjs";
 import { newsOf, unlocked } from "../lib/news.mjs";
 import { ringWith, rings, ringsAt } from "../lib/rings.mjs";
+import { keptWith, numbersOf } from "../lib/skins.mjs";
+import { countStars, passedOf as centOf, starsOf } from "../lib/cent.mjs";
+import { passedOf } from "../lib/campagne.mjs";
 import { Ring } from "./Rings";
 import { logo, oldLogo } from "../lib/obtus.mjs";
 
@@ -57,6 +60,20 @@ export function useCollection() {
   const level = levelAt(book.xp).n,
     set = seriesOf(choice, book.xp);
   return {
+    // What the player did, and the ids earned for good. Read from the device, where the campaigns write too.
+    earned() {
+      const { xp, stats } = ledger(),
+        numbers = numbersOf({
+          xp, stats,
+          campagne: passedOf(read("campagne")),
+          cent: centOf(read("cent")),
+          stars: countStars(starsOf(read("cent-etoiles"))),
+        }),
+        old = read("kept"),
+        kept = keptWith(Array.isArray(old) ? old : [], numbers);
+      if (kept.length !== old?.length) write("kept", kept);
+      return { numbers, kept };
+    },
     known, // for the account, which reads it later
     total: book.xp,
     stats: book.stats,
@@ -202,7 +219,7 @@ export function SeriesPick({ xp, value, kit, team, onChange }) {
     </div>
   );
 }
-function Showcase({ set, name }) {
+export function Showcase({ set, name }) {
   const canvas = useRef(null),
     shelf = useRef(null),
     [flat, setFlat] = useState(false),

@@ -86,6 +86,7 @@ import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
 import { FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
 import { Gear, Profile, ProfileRow } from "./Profile";
+import { BouleSkins } from "./Skins";
 import Board from "./Board";
 import { Roulette } from "./Roulette";
 import { useReactions } from "./Reactions";
@@ -96,7 +97,7 @@ import { FaceOff } from "./Rivals";
 import { RolePick } from "./Roles";
 import { HomeMenu, KidMenu } from "./HomeMenu";
 import HowTo from "./HowTo";
-import { Boule, Collection, Gain, PlayerChip, useCollection } from "./Collection";
+import { Boule, Gain, PlayerChip, useCollection } from "./Collection";
 import { standingOf, startTir, total } from "../lib/tir.mjs";
 import { passedOf } from "../lib/campagne.mjs";
 import { Campaign, TirRules, TirSetup } from "./Tir";
@@ -2028,8 +2029,10 @@ export default function Club() {
       )}
       {dialog === "collection" && (
         <Panel title="Mes boules" close={leave} wide>
-          <Collection
+          <BouleSkins
             collection={collection}
+            rond={rond}
+            chooseRing={chooseRing}
             name={user.name || g?.players[seat]?.name}
             apply={worn}
             later={live && !local}
