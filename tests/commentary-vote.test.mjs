@@ -28,8 +28,8 @@ test("Chaque vote a la phrase qui lui convient, et beaucoup passent en silence",
     [{ 0: false, 2: false }, {}, "vote-accord-point"],
     [{ 0: false }, {}, null],
     // « Je sais pas » n'est pas un désaccord, ni un accord.
-    [{ 0: null }, {}, null],
-    [{ 0: null, 2: null }, {}, null],
+    [{ 0: null }, {}, "vote-sais-pas"],
+    [{ 0: null, 2: null }, {}, "vote-personne"],
     [{ 0: false, 2: null }, {}, null],
     [{ 0: null, 2: true }, { call: true, turn: 2 }, null],
     // L'autre n'a pas répondu à temps : ce n'est pas un accord.
@@ -42,6 +42,16 @@ test("Chaque vote a la phrase qui lui convient, et beaucoup passent en silence",
     assert.deepEqual([...new Set(heard)], key ? [key] : []);
     assert.ok(heard.length < 40);
   }
+});
+
+test("À trois, « l’autre va devoir réfléchir pour deux » ne se dit pas", () => {
+  const heard = new Set(), six = [...names, { ...names[2] }, { ...names[3] }];
+  for (let seed = 1; seed <= 30; seed++) {
+    const say = createCommentator();
+    for (let seq = 5; seq < 65; seq++)
+      for (const id of say.vote(table(seq, { 0: null }, { size: 3, players: six, left: [2, 2, 2, 2, 2, 2], soil: { seed } })) ?? []) heard.add(id);
+  }
+  assert.deepEqual([...heard], ["vote-sais-pas-1"]);
 });
 
 test("Un tir forcé se commente à chaque fois, pareil chez l’adversaire, et toutes les phrases passent", () => {
