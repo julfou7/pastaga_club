@@ -7,14 +7,19 @@ import { goalOf } from "../lib/game.mjs";
 import { isKeen, lateFor, leastPause } from "../lib/pause.mjs";
 import { isCut, Named } from "./Presence";
 
-// True until the result has been on screen long enough.
-export function usePause() {
-  const [held, setHeld] = useState(true);
+// « Continuer » answers at once, but the next mène waits until the result has been on screen long enough. Online, the
+// server keeps the answer and holds the mène back. Offline, both happen here. `keen`: this player has answered online.
+export function useGoOn({ keen, online, next }) {
+  const [held, setHeld] = useState(true),
+    [early, setEarly] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setHeld(false), leastPause);
     return () => clearTimeout(t);
   }, []);
-  return held;
+  useEffect(() => {
+    if (early && !held) next();
+  }, [early, held]);
+  return { ready: keen || early, go: () => (online ? next() : setEarly(true)) };
 }
 // What the points alone do not tell.
 function noteOf(g) {
@@ -43,14 +48,14 @@ function Side({ g, t, you }) {
 }
 // `me`: seat of this player, online only. `secs`: time left to the others, once someone is ready.
 export function MeneEnd({ g, me, away, secs, busy, next, roles, tip }) {
-  const held = usePause(),
-    ready = isKeen(g, me),
+  const { ready, go } = useGoOn({ keen: isKeen(g, me), online: me >= 0, next }),
     // The people, this player's team first. Alone, there is nobody to wait for.
     people = g.players.flatMap((p, i) => (p && !p.bot ? [i] : [])).sort((a, b) => (a + me) % 2 - (b + me) % 2 || a - b),
     // On one screen, the only person; nobody when people play on both sides of it.
     you = me >= 0 ? me : people.length === 1 ? people[0] : -1,
     waits = me >= 0 && people.length > 1,
-    timed = waits && g.keen?.length > 0 && lateFor(g, away).length > 0 && <span className="left">{secs} s</span>;
+    late = waits && lateFor(g, away).length > 0,
+    timed = late && g.keen?.length > 0 && <span className="left">{secs} s</span>;
   return (
     <div className="meneend" role="dialog" aria-label={"Fin de la mène " + g.round}>
       <div className="headline">
@@ -63,8 +68,8 @@ export function MeneEnd({ g, me, away, secs, busy, next, roles, tip }) {
       </div>
       {roles}
       <div className="onward">
-        <button className={"btn gold" + (held ? " filling" : "")} disabled={busy || held || ready} onClick={next}>
-          {ready ? "On attend" : "Continuer"}
+        <button className={"btn gold filling" + (ready && !late ? " off" : "")} disabled={busy || ready} onClick={go}>
+          {!ready ? "Continuer" : late ? "On attend" : "C’est parti !"}
           {timed}
         </button>
         {waits && (
