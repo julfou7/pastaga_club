@@ -35,10 +35,15 @@ test("Un ordi prend le cochonnet d’un coéquipier, sinon celui d’un autre jo
 test("Les cochonnets se gagnent en multi, et chacun a sa vignette", () => {
   const wear = (stats) => ["but-fluo", "but-rose"].map((id) => wornIn("but", id, { numbers: numbersOf({ stats }), kept: [] }, "but-terrain"));
   assert.deepEqual(wear({}), ["but-terrain", "but-terrain"]);
-  assert.deepEqual(wear({ games: 10 }), ["but-fluo", "but-terrain"]);
-  assert.deepEqual(wear({ biberons: 15 }), ["but-terrain", "but-rose"]);
+  assert.deepEqual(wear({ games: 59, biberons: 19 }), ["but-terrain", "but-terrain"]);
+  assert.deepEqual(wear({ games: 60 }), ["but-fluo", "but-terrain"]);
+  assert.deepEqual(wear({ biberons: 20 }), ["but-terrain", "but-rose"]);
   for (const { key } of Object.keys(jackets).flatMap(facesOf))
     assert.ok(existsSync(new URL(`../public/boules/${key}.webp`, import.meta.url)), key);
+});
+test("Un cochonnet gagné avant une condition plus dure reste gagné", () => {
+  const numbers = numbersOf({ stats: { games: 10 } });
+  assert.equal(wornIn("but", "but-fluo", { numbers, kept: ["but-fluo"] }, "but-terrain"), "but-fluo");
 });
 test("Là où sa couleur se perd dans le sol, un cochonnet prend celle du terrain", () => {
   assert.equal(faceOf({ map: "port", but: "but-tricolore" }).own, true);

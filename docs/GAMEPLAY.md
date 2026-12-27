@@ -149,18 +149,22 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 | Cochonnet | À quoi il ressemble | Condition |
 | --- | --- | --- |
 | **Le tout pourri** | Couleur du terrain, peinture partie par plaques, marques de dents, « Dédé » écrit sur un bout de ruban | Aucune |
-| **DÉCATHLONG premier prix** | Vert citron, logo bleu, étiquette à 0.99 | Niveau 2 |
-| **OBTUS réglementaire** | Couleur du terrain, bague et logo OBTUS | 3 parties finies en multi |
-| **COCHONNOU** | Couleur du terrain, saucisson, sur un ruban de nappe à carreaux quand il est rouge | 5 parties finies en multi |
-| **ORANGINETTE** | Couleur du terrain, logo | Niveau 4 |
-| **La Fanny** | Violet, « Fanny 13-0 » | 1 Fanny reçue en multi |
-| **Vert fluo** | Vert, logo OBTUS noir | 10 parties finies en multi |
-| **L'ÉPIQUE** | Couleur du terrain, logo du journal | Niveau 6 |
-| **RICARREAU** | Couleur du terrain, soleil et plaque bleue | 10 carreaux en multi |
-| **Rose fluo** | Rose, logo OBTUS crème | 15 biberons en multi |
-| **Tricolore** | Bleu, blanc, rouge. Au Candou, à La Ciotat et au Pastaga Masters, une écharpe tricolore sur la couleur du terrain | 15 victoires en multi |
-| **Le marbré** | Volutes rose vif et violettes | 50 tirs réussis en multi |
-| **Le coq** | Vert émeraude, coq crème | 30 victoires en multi |
+| **DÉCATHLONG premier prix** | Vert citron, logo bleu, étiquette à 0.99 | Niveau 3 |
+| **OBTUS réglementaire** | Couleur du terrain, bague et logo OBTUS | 15 parties finies en multi |
+| **COCHONNOU** | Couleur du terrain, saucisson, sur un ruban de nappe à carreaux quand il est rouge | 30 parties finies en multi |
+| **ORANGINETTE** | Couleur du terrain, logo | Niveau 5 |
+| **La Fanny** | Violet, « Fanny 13-0 » | 3 Fannys reçues en multi |
+| **Vert fluo** | Vert, logo OBTUS noir | 60 parties finies en multi |
+| **L'ÉPIQUE** | Couleur du terrain, logo du journal | Niveau 7 |
+| **RICARREAU** | Couleur du terrain, soleil et plaque bleue | 15 carreaux en multi |
+| **Rose fluo** | Rose, logo OBTUS crème | 20 biberons en multi |
+| **Tricolore** | Bleu, blanc, rouge. Au Candou, à La Ciotat et au Pastaga Masters, une écharpe tricolore sur la couleur du terrain | 50 victoires en multi |
+| **Le marbré** | Volutes rose vif et violettes | 300 tirs réussis en multi |
+| **Le coq** | Vert émeraude, coq crème | 100 victoires en multi |
+
+- **Ils se méritent** (Julian, 27 décembre 2026 : « Rend plus compliqué ça »). Le premier demande environ 13 parties, les plus durs autour de 200 pour un joueur moyen. « En multi » veut dire une partie en ligne finie, jouée par au moins deux personnes ; les niveaux montent aussi contre les ordis.
+- **Repères**, mesurés en faisant jouer l'ordi Club à toutes les places, en tête-à-tête et en doublette (724 parties) : un carreau toutes les 6 à 23 parties par joueur, un biberon toutes les 6 à 23, 1,4 à 4,5 tirs réussis par partie. Une Fanny tombe surtout en 7 points. Un bon joueur va plus vite.
+- **Un cochonnet déjà gagné le reste**, même gagné avec les conditions d'avant.
 
 - **Seul le dessin change** : ni la taille, ni la masse, ni la roule.
 - **Il doit se voir du rond, sur tous les terrains** (Julian, 27 décembre 2026). La couleur du terrain est rouge, ou jaune citron au Vieux-Port, de jour et de nuit (`jack`, `lib/maps.mjs`). Un cochonnet n'a sa propre couleur que là où elle se voit aussi bien. Ailleurs (`dull`), il prend celle du terrain et garde son dessin. Tous ont été comparés au sol sur des images du jeu, sur les six terrains.
@@ -2335,3 +2339,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | La boule ne flotte plus en quittant la main du joueur : elle part à la vitesse de son bras et tombe comme une vraie boule, jusqu'au même point de chute. Sur une raspaille qui manque, la caméra attend maintenant le geste au lieu de partir avant (#41). |
 | 2026-12-27 | Le tirage au sort se voit : une pièce tourne sur l'affiche des joueurs, à la revanche aussi. L'affiche reste un peu plus longtemps. Le règlement officiel et ses écarts sont dans `REGLEMENT.md` (#57). |
 | 2026-12-27 | Pendant qu'on vise, son joueur est dans le rond, de dos, au lieu d'un rond vide. On voit à travers lui dès qu'il cache le cochonnet, une boule ou le repère, et il ne bouge pas pendant les jauges. Au cochonnet, son bras suit le doigt. La vue, les jauges et la durée des tours ne changent pas. Après un lancer, une autre vue ne passe plus en un éclair avant celle du joueur suivant (#39). |
+| 2026-12-27 | Les douze cochonnets sont bien plus longs à gagner : de 3 à 15 parties pour OBTUS, de 30 à 100 victoires pour le coq, de 50 à 300 tirs réussis pour le marbré. Ceux déjà gagnés restent (#68). |
