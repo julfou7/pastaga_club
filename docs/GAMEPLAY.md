@@ -1388,14 +1388,22 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 ### Fin de partie et revanche
 
 - **La victoire se fête dans le rond, avant le résultat** : [le lanceur](#le-lanceur) de l'équipe gagnante lève les poings, puis envoie un baiser au public. 4,5 s, que l'on passe d'un appui.
-- **Hors ligne, ou seul en ligne avec des ordis** : le résultat propose « La revanche », qui part aussitôt, et « Quitter la partie ».
+- **L'écran de fin se comprend d'un coup d'œil**, le même sur tous les terrains (Julian, 26 décembre 2026 : « Écran largement améliorable ») :
+  - **Gagné ou perdu, vu du joueur de l'appareil** : « Gagné ! » sur un grand soleil jaune avec des confettis, « Perdu… » sous un ciel gris, avec un nuage qui pleut sur les perdants. Si personne n'est attitré à l'appareil, l'écran dit qui gagne, sur fond jaune.
+  - **Un podium** : une marche par équipe à sa couleur, celle des gagnants plus haute, avec les prénoms et le score. Le prénom du joueur de l'appareil est en vert clair (`--me`). Pas de nom d'équipe. Sur chaque marche, la vraie boule de chaque joueur : elle rit chez les gagnants, la première un verre à la main, et elle est sonnée chez les perdants.
+  - **Une phrase** selon la partie, différente pour le gagnant et le perdant : Fanny, remontée, un point d'écart, large, ordinaire, et défaite contre des ordis. Elle se lit, elle ne s'entend pas (`lib/final.mjs`).
+  - **Trois boutons de la même forme** (Julian, 27 décembre 2026) : rejouer, plus grand et seul en jaune, puis « Partager » et « Quitter » côte à côte. En ligne, « Non merci » prend la place de « Quitter ».
+  - **Deux petits ronds dans le décor** : une règle dans le coin ouvre les mesures, et après une Fanny, une bouche qui gigote sur la marche des perdants la rejoue.
+  - **L'expérience** tient sur une ligne : le niveau, la barre et le total gagné. Un appui montre le détail. Un nouveau niveau, ses boules et son rond ressortent sur fond jaune.
+  - Un appareil qui réduit les animations n'a ni confettis ni mouvement.
+- **Hors ligne, ou seul en ligne avec des ordis** : « On remet ça ! » après une victoire, « La revanche ! » après une défaite. Elle part aussitôt.
 - **En ligne, dès qu'il y a au moins deux personnes, chacun répond** : « On rejoue ! » ou « Non merci ». Le capitaine n'a pas de rôle particulier.
-- **Tout le monde voit les réponses en direct**, à côté de chaque prénom : « Réfléchit… », « Oui », « Non » ou « Déco ». Les ordis ne sont pas dans la liste. Au-dessus, une phrase dit où on en est : « Ludo veut rejouer ! », « On attend Ludo », « Ludo a dit non ». Un oui d'un autre joueur s'entend aussi.
+- **Tout le monde voit les réponses en direct**, dans un rond devant chaque prénom : trois points tant qu'il réfléchit, une coche verte pour oui, une croix pour non et un signal barré s'il est déconnecté. Les ordis ne sont pas dans la liste. Au-dessus, une phrase dit où on en est : « Ludo veut rejouer ! », « On attend Ludo », « Ludo a dit non ». Un oui d'un autre joueur s'entend aussi.
 - **La revanche part toute seule** dès que toutes les personnes présentes ont dit oui, à deux au moins. Mêmes équipes, mêmes rôles, même score à atteindre. Le terrain est le même s'il a été choisi à la main, un autre après [« Au hasard »](#partie).
-- **Dire non, c'est partir** : le joueur revient tout de suite à l'accueil. Quitter ou fermer sa partie avec le bouton après la fin compte aussi comme un non. On peut encore dire non après un oui (« Finalement, non »), tant que la revanche n'est pas partie.
+- **Dire non, c'est partir** : le joueur revient tout de suite à l'accueil. Quitter ou fermer sa partie avec le bouton après la fin compte aussi comme un non. On peut encore dire non après un oui (« En fait, non »), tant que la revanche n'est pas partie.
 - **S'il ne reste personne contre qui jouer**, comme en tête-à-tête, le refus s'affiche 5 s, puis le jeu revient à l'accueil. « Retour au menu » y va sans attendre. Tant que le résumé, les mesures ou une autre fenêtre est ouverte, le jeu attend : les 5 s repartent à sa fermeture. La partie ne repart jamais contre un ordi à la place de celui qui a refusé.
 - **S'il reste au moins deux personnes**, elles peuvent rejouer : un ordi de niveau Club prend la place de celui qui a dit non. S'il était le dernier attendu, la revanche part aussitôt.
-- **Un joueur déconnecté** (« Déco », après 25 s sans signe de vie) n'est pas attendu si deux autres personnes au moins ont dit oui : l'ordi joue pour lui jusqu'à son retour. En tête-à-tête, son adversaire peut l'attendre ou partir.
+- **Un joueur déconnecté** (signal barré, après 25 s sans signe de vie) n'est pas attendu si deux autres personnes au moins ont dit oui : l'ordi joue pour lui jusqu'à son retour. En tête-à-tête, son adversaire peut l'attendre ou partir.
 - Il n'y a pas de limite de temps pour répondre. Le prénom de celui qui est parti reste sur le résultat.
 
 ### Parties en attente
@@ -1479,7 +1487,7 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 - **Il faut finir la partie.** Une partie quittée ne rapporte pas d'expérience. Chaque partie compte une seule fois, même après avoir rechargé la page ; la revanche en est une autre.
 - Seules comptent les boules que la personne a jouées elle-même, jamais celles de l'ordi qui l'a remplacée. Une partie contre des ordis rapporte autant.
 - **Hors ligne**, l'expérience va au joueur de l'appareil.
-- La fin de partie montre l'expérience gagnée, le nouveau niveau, les boules et le rond débloqués.
+- [La fin de partie](#fin-de-partie-et-revanche) montre l'expérience gagnée, le nouveau niveau, les boules et le rond débloqués.
 - **« Mes boules »** s'ouvre depuis [« Mon profil »](#mon-profil). On y voit son niveau et toutes les séries, à faire tourner du doigt, même celles qui restent à débloquer. Sans choix du joueur, le jeu prend la plus belle série débloquée. « Mon profil » permet aussi de changer d'un geste entre les séries débloquées.
 - Les trois séries OBTUS les plus rares sont **gravées au pseudo** du joueur.
 - **Le numéro du niveau accompagne toujours son nom** à côté d'un joueur, « Niv. 1 · Fanny », dans le salon et dans l'ordre de jeu : le nom seul ressemble à un pseudo (Julian, 25 décembre 2026).
@@ -1586,13 +1594,13 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
 - **Les phrases** se lisent, elles ne s'entendent pas. En équipe, chaque perdant est appelé par son prénom. En tête-à-tête, le jeu dit « tu » au perdant sur son appareil.
 - **Durée** : elle commence quand les boules sont arrêtées. 8,4 s à un perdant, 1,15 s de plus par perdant suivant, puis le résultat s'affiche seul. « Passer », Échap, Espace ou Entrée la coupent.
 - **En ligne**, chaque appareil la joue de son côté : elle ne bloque ni les autres ni la revanche, et le chat reste ouvert.
-- **« Revoir la Fanny »**, sous le résultat, la rejoue. Recharger la page sur un résultat ne la relance pas.
+- **La bouche** posée sur la marche des perdants, à la fin de partie, la rejoue. Recharger la page sur un résultat ne la relance pas.
 - **Bruits** : les volets, les sauts et le coup de queue reprennent des sons du jeu. Le téléphone vibre au coup de queue.
 - Un appareil qui réduit les animations montre une image fixe du baiser, jusqu'à ce que le joueur la ferme.
 
 ## Partager le résumé d'une partie
 
-À la fin d'une partie, hors ligne comme en ligne, **« Partager le résumé »** ouvre une image à envoyer aux copains. **Aucun effet sur le jeu.**
+À la fin d'une partie, hors ligne comme en ligne, **« Partager »** ouvre une image à envoyer aux copains. **Aucun effet sur le jeu.**
 
 - **Sur l'image** : le terrain, le format, le score visé, la date, les vainqueurs, le score, les joueurs, le plus beau coup, la pire boule, une phrase de Dédé la Mesure et l'adresse du jeu. Une Fanny a son étiquette, en 13 comme en 7, et [sa scène](#la-fanny) remplace le plus beau coup et la pire boule.
 - **Le plus beau coup**, du plus fort au moins fort : carreau, carambolage, biberon, palet, puis la boule pointée la plus près du cochonnet quand elle s'arrête. **La pire boule** : on a tué le chien, nari, boule nulle, trou, casquette, puis la boule pointée la plus loin, à plus de 50 cm. Ce sont les [beaux coups](#beaux-coups) du jeu. À égalité, la plus près (ou la plus loin) l'emporte, sinon la dernière. Sans coup à citer, la case disparaît.
@@ -1800,6 +1808,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Vert du tir : marges de ligne et de force | `lineMargin`, `shotWindow` et prise sur le côté (`sideOf`, `graze`) dans `lib/physics.mjs` |
 | Vitesse du repère sous le doigt | `lib/drag.mjs` |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
+| Écran de fin de partie : victoire, défaite et phrases | `lib/final.mjs`, écran dans `app/Final.jsx` |
 | Réponses pour la revanche : qui est attendu, accord, refus et sa durée (`refusalFor`) | `lib/rematch.mjs`, écran dans `app/Rematch.jsx` |
 | Temps par boule (`paces`, `turnTime`, `handOver`, `hurry`), boule moyenne de l'ordi (`average` dans `automatic`) | `lib/game.mjs`, compte à rebours hors ligne et avertissement (`warning`) dans `app/Board.jsx`, sons dans `lib/sound.mjs` |
 | Temps de tour, salons, délais d'absence (`awayAfter`, `awayTurn`, `restCheck`) | `lib/service.mjs` |
@@ -2055,3 +2064,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Le choix du rôle montre le prénom du joueur, en vert foncé, au lieu de « Toi » (#544). |
 | 2026-12-27 | Dans le tableau de score, le robot et le point de présence sont à côté du prénom. En tête-à-tête sur téléphone, les boules sont à droite du prénom, et tout est centré en hauteur (#551). |
 | 2026-12-27 | En fin de mène, « Continuer » répond dès l'affichage. La mène suivante s'enchaîne à 3 s si tout le monde a déjà appuyé (#549). |
+| 2026-12-27 | Écran de fin de partie refait : « Gagné ! » ou « Perdu… », podium avec les prénoms et les vraies boules, phrase selon la partie, trois boutons de la même forme à la place des liens. En ligne, un rond par joueur montre sa réponse (#548). |

@@ -17,7 +17,6 @@ import {
   Target,
   Timer,
   MousePointer2,
-  Trophy,
   Hand,
   Repeat2,
   ChevronDown,
@@ -30,8 +29,8 @@ import {
   MessageCircle,
   ChartNoAxesColumn,
   Gauge,
-  Share2,
 } from "lucide-react";
+import { Final } from "./Final";
 import { MeneEnd } from "./Mene";
 import { RoleAnswer, RolePick } from "./Roles";
 import { Countdown, Forced, Vote, waitText } from "./Vote";
@@ -151,11 +150,6 @@ const sideways = "(max-height: 550px) and (min-aspect-ratio: 1/1)",
   folded = "(max-width: 999px), (max-height: 550px)",
   // Height taken by the field of the chat at the bottom of the screen, in points.
   chatHeight = 58;
-// The team of the player. One against one, their own name is enough, unless both have the same.
-const Mine = ({ g, t, mine }) =>
-  t === mine && (!isDuel(g) || sideName(g, 0) === sideName(g, 1)) && (
-    <em className="mine">{isDuel(g) ? "Toi" : "Ton équipe"}</em>
-  );
 // The seat of the person holding the device: on one screen, the first person of the team, if any.
 const seatOf = (g, me, mine) => (me >= 0 ? me : g.players.findIndex((p, i) => p && !p.bot && i % 2 === mine));
 // Colours behind the scenery, which only show without WebGL: those of the port otherwise.
@@ -2107,66 +2101,22 @@ export default function Board({
         />
       )}
       {stopped && !feting && !hailing && !tir && !laid && !kid && stage === "won" && (
-        <div className="veil resultveil">
-          <div className="panel small">
-            <div className="eyebrow">Partie terminée</div>
-            <Trophy className="cup" />
-            <h2>{sideName(g, g.lead) + (duel ? " gagne !" : " gagnent !")}</h2>
-            <div className="results">
-              {[0, 1].map((t) => (
-                <span key={t} className={"t" + t}>
-                  <span className="scorename">
-                    {sideName(g, t)}
-                    {duel && g.players[t].bot && <BotTag />}
-                  </span>
-                  <b>{g.score[t]}</b>
-                  <Mine g={g} t={t} mine={mine} />
-                </span>
-              ))}
-            </div>
-            {duel && !local && <FaceOff g={g} me={me} rivals={room.rivals} />}
-            {voting ? (
-              <Rematch g={g} me={me} away={room.away} busy={busy} send={send} leave={leave} held={!!panel || blocked} see={see} />
-            ) : (
-              <p>
-                {g.score.includes(0)
-                  ? `Oh fan ! Une Fanny ! ${sideName(g, 1 - g.lead)} ${duel ? "n’a" : "n’ont"} pas marqué un point.`
-                  : "La Bonne Mère en a vu des parties, mais celle-là !"}
-              </p>
-            )}
-            {gain}
-            {fanny && (
-              <button className="link" onClick={() => setFeted("")}>
-                Revoir la Fanny
-              </button>
-            )}
-            {rank.length > 0 && (
-              <button className="link" onClick={() => setPanel("measure")}>
-                Voir les mesures
-              </button>
-            )}
-            {!voting && (host ? (
-              <button
-                className="btn gold"
-                disabled={busy}
-                onClick={() => send({ action: "again" })}
-              >
-                La revanche
-              </button>
-            ) : (
-              <p>Le capitaine peut lancer la revanche.</p>
-            ))}
-            <button className="btn compact" onClick={() => setPanel("recap")}>
-              <Share2 /> Partager le résumé
-            </button>
-            {update && <UpdateButton playing />}
-            {!voting && (
-              <button className="link" onClick={() => open("exit")}>
-                Quitter la partie
-              </button>
-            )}
-          </div>
-        </div>
+        <Final
+          g={g}
+          mine={mine}
+          you={seatOf(g, me, mine)}
+          gain={gain}
+          rivals={duel && !local && <FaceOff g={g} me={me} rivals={room.rivals} />}
+          vote={voting && <Rematch g={g} me={me} away={room.away} busy={busy} send={send} leave={leave} held={!!panel || blocked} see={see} share={() => setPanel("recap")} />}
+          again={host && (() => send({ action: "again" }))}
+          busy={busy}
+          fanny={fanny && (() => setFeted(""))}
+          measure={rank.length > 0 && (() => setPanel("measure"))}
+          share={() => setPanel("recap")}
+          exit={() => open("exit")}
+        >
+          {update && <UpdateButton playing />}
+        </Final>
       )}
       {panel === "stats" && (
         <LiveStats g={g} score={score} close={() => setPanel("")} measure={() => setPanel("measure")} see={see} own={{ seat: local ? 0 : me, stats }} />
