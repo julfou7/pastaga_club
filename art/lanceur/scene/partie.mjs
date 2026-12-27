@@ -8,7 +8,7 @@
 //   lire=fichier.js (du code à lire dans la page à la fin, dont la réponse est écrite ici)  touche=8.5 (un appui au milieu de l'écran, à cette seconde du film)
 //   moi=pointer|portee|fer|raspaille|rouler (la première place est à une personne, qui fait ce lancer comme au doigt : le repère, puis ses deux jauges.
 //     Le film commence juste avant l'arrêt de la seconde)  ecart=0,0 (ce qu'elle rate, de -1 à 1, sur la ligne puis sur la force)  humains=2 (personnes sur cet appareil)
-//   visee=fer (avec « moi » : le film commence dès la visée. Elle choisit d'abord ce lancer-là, puis le sien, et fait glisser son repère)
+//   visee=fer (avec « moi » : le film commence dès la visée. Elle choisit d'abord ce lancer-là, puis le sien, et fait glisser son repère ; le même que « moi » : elle n'hésite pas)
 //   cochonnet=8 (avec « moi » : elle lance d'abord le cochonnet au doigt, à cette distance en mètres, et le film commence là)
 //   profil=1 (écrit les plus longs travaux de la page pendant le film, et ce qui les occupe)
 //   film=1 (écrit toutes les images et le son dans <nom>.film, que monter_jeu.py assemble ; avec « moi », dès la visée)  qualite=88 (celle des images)
@@ -130,10 +130,12 @@ async function lance(b, g, filme) {
   if (o.visee) {
     await filme()
     await pause(1100)
-    await choisit(lancers.indexOf(o.visee))
-    await pause(1300)
-    await choisit(style)
-    await pause(900)
+    if (o.visee !== o.moi) {
+      await choisit(lancers.indexOf(o.visee))
+      await pause(1300)
+      await choisit(style)
+      await pause(900)
+    }
     await glisse(b, [{ x: x - W * 0.2, y: y + H * 0.1 }, { x: x + W * 0.05, y: y - H * 0.012, ms: 800 }, { x, y, ms: 500 }, { x, y, ms: 250 }])
     await pause(700)
   } else {
