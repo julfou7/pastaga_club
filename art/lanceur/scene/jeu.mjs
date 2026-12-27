@@ -4,11 +4,17 @@
 //     Un « p » après le numéro : une personne se prépare, au lieu d'un ordi.
 //     Ou un de ses moments : entree:<seconde de l'ouverture>, carreau:<seconde>, victoire:<seconde>, avec « p » si c'est à toi.
 //     Ou ton propre lancer : moi:<lancer, de 0 à 4, ou « carreau »>:<seconde du geste, ou « vise »>.
+//     Pendant que tu vises : vise:<lancer, de 0 à 4>:<ce que tu fais>, avec « x/z » pour l'endroit visé, « rien » avant de viser, « >n@ms » pour
+//     un autre lancer choisi il y a tant de ms.
+//     Le cochonnet : cochonnet:<force, de 0 à 1, ou rien>:<direction x> tant que tu le tires, puis jet:<force, ou « ordi »>:<seconde, 0 au lâcher>.
+//   but=x,z : la place du cochonnet pendant que tu vises, et des boules autour de lui avec lui. court=1 : une boule courte dans l'axe.
 //   mene : 1 ou 2, un bout ou l'autre. rond=x,z : la place du rond. cadres=1 : la place des bandeaux.
+//   cout=1 : ce que coûte une image tant que l'on vise, au lieu d'une planche. sans=1 : le jeu sans le lanceur.
 import * as jeu from '/lib/game.mjs'
 import { portrait, watchShot } from '/lib/cameras.mjs'
-import { gestures, lead } from '/lib/gesture.mjs'
-import { sweetSpot } from '/lib/physics.mjs'
+import { gestures, lead, swingOf } from '/lib/gesture.mjs'
+import { sweetSpot, tuning } from '/lib/physics.mjs'
+import { headTo } from '/lib/jack.mjs'
 import { createCourt } from '/lib/court.js'
 
 const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) ?? d
@@ -16,7 +22,8 @@ const $ = (id) => document.getElementById(id), ecran = $('ecran')
 
 // ---- L'horloge et le hasard
 let heure = 1000, suivant = 0, graine = +get('graine', 7)
-const file = new Map()
+const file = new Map(), vraie = performance.now.bind(performance), sans = get('sans', '') === '1'
+if (sans) { const cherche = window.fetch; window.fetch = (u, ...a) => (String(u).includes('/lanceur/') ? Promise.reject(new Error('sans lui')) : cherche(u, ...a)) }
 performance.now = () => heure
 window.requestAnimationFrame = (f) => (file.set(++suivant, f), suivant)
 window.cancelAnimationFrame = (n) => file.delete(n)
@@ -53,10 +60,12 @@ const ecrans = get('ecrans', '390x844x2').split(',').map((e) => e.split('x').map
 await pose_ecran(ecrans[0])
 montre(base)
 // Le décor, puis le lanceur : ses fichiers, leur lecture, ses programmes.
-for (const fin = Date.now() + 40000; !court.present(); ) {
+for (const fin = Date.now() + (sans ? 5000 : 40000); !court.present(); ) {
   avance(8)
   await souffle(2)
-  if (Date.now() > fin) throw new Error('le lanceur ne vient pas')
+  if (Date.now() < fin) continue
+  if (sans) break
+  throw new Error('le lanceur ne vient pas')
 }
 // Dans le jeu, l'écran qui présente les joueurs s'ouvre ici (app/Intro.jsx).
 court.reveal()
@@ -144,7 +153,59 @@ function mien(style, t) {
   avance(8)
   passe((+t + lead / 1000) * 1000 - 8)
 }
-async function prise([quoi, n, t]) {
+// Pendant que l'on vise. `quoi` : l'endroit visé, un autre lancer choisi à l'instant, ou rien.
+function pendant(style, quoi) {
+  passe(9700)
+  rang += 40
+  const depart = structuredClone(base), but = get('but', '')
+  if (but) {
+    const [x, z] = but.split(',').map(Number), j = jeu.jack(depart), dx = x - j.x, dz = z - j.z
+    for (const b of depart.balls) { b.x += dx; b.z += dz }
+  }
+  if (get('court', '') === '1') { const j = jeu.jack(depart), b = depart.balls.find((b) => b.k !== 3 && !b.out); b.x = j.x * 0.4 + 0.02; b.z = j.z * 0.4 }
+  const { g, aim } = lancer(depart, +style), vue = (plus) => montre(g, { canPlay: true, rival: false, ...plus })
+  if (quoi === 'rien') { vue({ aim: { ...aim, idle: true } }); passe(1600); return }
+  if (quoi?.startsWith('>')) {
+    const [autre, ms] = quoi.slice(1).split('@').map(Number)
+    vue({ aim: { ...aim, idle: false } }); passe(1600)
+    vue({ aim: { ...aim, style: autre, idle: false } }); passe(ms)
+    return
+  }
+  const [x, z] = quoi ? quoi.split('/').map(Number) : [aim.x, aim.z]
+  vue({ aim: { ...aim, idle: false } }); passe(900)
+  vue({ aim: { ...aim, x, z, idle: false } }); passe(1600)
+}
+// Le cochonnet dans la main, tiré en arrière ou non. Puis il part.
+function cochonnet(force, x, ordi) {
+  passe(9700)
+  rang += 40
+  const g = partie(0)
+  while (g.tracing) jeu.perform(g, { action: 'circle', spot: jeu.automaticCircle() }, g.turn)
+  if (!ordi) g.players[g.turn] = { ...g.players[g.turn], bot: false }
+  g.round = 3
+  g.seq = 200 + rang
+  const aim = { ...jeu.startAim(g), ...headTo(g, { x: +x || 0, z: 8.25 }) }
+  montre(g, { canPlay: !ordi, rival: !!ordi, aim })
+  passe(1600)
+  if (force === undefined || force === '') return g
+  // Le même calcul que `pullAt` (lib/jack.mjs), à l'envers.
+  const { rest, full } = tuning.jack.pull, H = ecran.clientHeight, long = (rest + (full - rest) * +force) * H
+  court.pull(-(+x || 0) * 8, long)
+  passe(900)
+  return g
+}
+function jet(force, t) {
+  const ordi = force === 'ordi', g = cochonnet(ordi ? undefined : force, 0, ordi), lance = structuredClone(g)
+  const but = ordi ? jeu.automatic(g) : { ...court.letGo(heure), style: 0, error: 0 }
+  if (!ordi) court.run(null)
+  jeu.perform(lance, { action: 'throw', aim: but }, lance.turn)
+  montre(lance, { canPlay: false, rival: ordi, animate: true })
+  avance(8)
+  passe((+t + (ordi ? swingOf(1) : swingOf(+force)).long) * 1000 - 8)
+}async function prise([quoi, n, t]) {
+  if (quoi === 'vise') { pendant(n, t); return (['Pointer', 'Portée', 'Au fer', 'Raspaille', 'Rouler'][n] ?? n) + ' ' + (t ?? '') }
+  if (quoi === 'cochonnet') { cochonnet(n, t); return 'Cochonnet ' + (n ?? '') }
+  if (quoi === 'jet') { jet(n, t); return `Jet ${n} ${t}` }
   if (quoi === 'moi') {
     mien(n, t)
     return (['Pointer', 'Portée', 'Au fer', 'Raspaille', 'Rouler'][n] ?? n) + ' ' + t
@@ -215,5 +276,34 @@ window.prises = async () => {
   const blob = await new Promise((ok) => S.toBlob(ok, 'image/jpeg', 0.92))
   await fetch('/' + nom, { method: 'POST', body: blob })
   return `${nom} ${S.width}x${S.height}, ${((Date.now() - debut) / 1000).toFixed(1)} s`
+}
+// Ce que coûte une image, pour la carte graphique et pour le processeur, en ms : la moitié des images fait moins, une sur vingt fait plus.
+async function mesure(n, change) {
+  const gl = $('terrain').getContext('webgl2'), ext = gl.getExtension('EXT_disjoint_timer_query_webgl2'), gpu = [], cpu = []
+  for (let i = 0; i < n; i++) {
+    const r = gl.createQuery()
+    change?.(i)
+    gl.beginQuery(ext.TIME_ELAPSED_EXT, r)
+    const a = vraie()
+    avance(8.33)
+    cpu.push(vraie() - a)
+    gl.endQuery(ext.TIME_ELAPSED_EXT)
+    gl.flush()
+    while (!gl.getQueryParameter(r, gl.QUERY_RESULT_AVAILABLE)) await souffle()
+    if (!gl.getParameter(ext.GPU_DISJOINT_EXT)) gpu.push(gl.getQueryParameter(r, gl.QUERY_RESULT) / 1e6)
+    gl.deleteQuery(r)
+  }
+  const dit = (l) => { l = l.slice(n >> 3).sort((x, y) => x - y); return `${l[l.length >> 1]?.toFixed(2)} (${l[Math.floor(l.length * 0.95)]?.toFixed(2)})` }
+  return `carte ${dit(gpu)}, processeur ${dit(cpu)}`
+}
+if (get('cout', '') === '1') window.prises = async () => {
+  const gl = $('terrain').getContext('webgl2'), carte = gl.getExtension('WEBGL_debug_renderer_info'), lignes = [`${gl.getParameter(carte.UNMASKED_RENDERER_WEBGL)} ${gl.drawingBufferWidth}x${gl.drawingBufferHeight} ${terrain}${sans ? ' sans lui' : ''}`]
+  for (const p of prises) {
+    const titre = await prise([...p])
+    // Les bonds de la flèche redessinent tout : on attend qu'ils soient finis.
+    passe(3000)
+    lignes.push(`  ${titre} : ${await mesure(160)}`)
+  }
+  return '\n' + lignes.join('\n')
 }
 window.pret = true
