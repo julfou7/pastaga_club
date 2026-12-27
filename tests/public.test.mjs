@@ -87,7 +87,6 @@ test("Les voix du Vieux-Port ont l'accent, pas toutes celles des petits terrains
     assert.match(tease("port").id, /-[mf]\d$/);
     for (const map of ["candou", "vague"]) assert.match(tease(map).id, /-[fh]\d$/);
   }
-  assert.equal(kindOf(tease("nuit").then), "rire-tribune");
 });
 test("La foule crie d'une seule voix dans les tribunes, jamais sur un petit terrain", () => {
   for (const map of ["candou", "vague", "finale"])
@@ -109,6 +108,20 @@ test("Toutes les prises passent avant qu'une seule revienne, jamais deux fois de
     said = Array.from({ length: 30 }, () => p.before(last).id);
   assert.equal(new Set(said.slice(0, all.chut)).size, all.chut);
   said.forEach((id, i) => assert.notEqual(id, said[i - 1]));
+});
+test("Un rire n'est pas plus fort que les applaudissements d'un beau coup, et la salle du Pastaga Masters donne plus de voix", () => {
+  const then = (map, score) => {
+    for (;;) {
+      const cue = createPublic().after(game(score, { map, last: last(9, "trou") }));
+      if (cue?.answer) return cue.then;
+    }
+  };
+  const early = then("port", [0, 0]),
+    late = then("port", [10, 10]);
+  assert.ok(early.gain < 0.08 && /^rire-(petit|moqueur)/.test(early.id));
+  assert.ok(late.gain > 4 * early.gain && late.gain <= 0.5 && kindOf(late) === "rire-tribune");
+  const hall = then("masters", [0, 0]).gain;
+  assert.ok(hall > 2 * early.gain && hall < 0.28);
 });
 test("Une sorte sans prise ne fait rien dire, et la moquerie se passe de rires", () => {
   const none = { ...all, chut: 0, chant: 0, "foule-oh": 0, "foule-joli": 0, "rire-salle": 0, "rire-seul": 0, "rire-petit": 0 };
