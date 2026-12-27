@@ -860,6 +860,7 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
 - **D'une partie à l'autre.** Au premier bouchon, il salue une revanche, ou rappelle la victoire, la défaite ou la Fanny de la partie d'avant. À la fin, il note la revanche prise ou ratée, et les séries contre les ordis. En local, l'appareil retient les 10 dernières parties, sans compte (`lib/diary.mjs`). En ligne, seules comptent les parties jouées à la suite dans le même salon, pour que tout le monde entende la même chose.
 - **Profil.** Une fois par partie, une remarque tirée des stats du joueur de l'appareil : trois victoires ou trois défaites de suite au moins, un joueur qui tire moins de 12 % ou plus de la moitié de ses boules (dès 40 boules), une réussite au tir sous 25 % ou au-dessus de 60 % (dès 15 tirs). Seul son appareil le dit. Les autres joueurs peuvent en revanche ouvrir [son profil](#profil-des-autres-joueurs).
 - **Chat et réactions.** Boules arrêtées, Dédé peut répondre à une réaction, une fois sur deux, et pas plus d'une fois tous les trois numéros de lancer. La réponse dépend du coup : « La chatte ? Moi, je trouve ça beau. » suit un beau coup, « Applaudir ça ? C'est cruel. » suit un raté. Pour un message écrit, il reconnaît quelques mots (chance, rire, apéro, bravo) et sinon remarque que ça chambre, sauf pour une [phrase toute faite](#chat-et-réactions). Couper les réactions coupe aussi ses réponses.
+- **Public.** Quand quelqu'un du public se moque d'un joueur, ou s'en excuse, Dédé lui répond une fois sur deux, après les rires : « Venez jouer à sa place, on va rigoler. » Six réponses à une moquerie, une aux excuses, chacune une fois par partie. Voir [Le public](#le-public).
 - **Indices.** Avant le lancer d'un joueur, jamais d'un ordi, Dédé peut faire remarquer ce que l'écran n'explique pas : deux boules adverses serrées à moins de 10 cm (« Y a un tir à deux, là, non ? »), un bouchon qui vaudrait des points s'il sortait, un passage bouché, une boule d'appui derrière le bouchon, un adversaire sans boule. Il propose aussi le tir au bouchon quand il peut annuler la mène : l'autre équipe a au moins 2 points par terre avec la dernière boule du joueur et plus rien en face, ou au moins 3 points, bouchon à 9,50 m au plus. Jamais si la dernière boule de l'équipe laisserait en face des boules qui vaudraient alors un point chacune. L'indice est toujours vrai, dit une seule fois par mène, et chaque phrase une fois par partie. Il passe avant le simple constat d'un point repris ou ajouté. En réseau, tout le monde l'entend. Aucun indice dans le défi du jour ni au tir de précision.
 - **Ton.** On se moque du jeu, jamais de la famille, du physique ou de l'origine d'un joueur.
 - **Rythme.** Les remarques ordinaires laissent passer au moins un lancer. Un coup marquant peut suivre une première réaction. Après deux interventions consécutives, on laisse respirer le jeu, sauf pour le résultat. Cette cadence vaut jusqu'à la dernière boule, sans plafond par mène.
@@ -869,9 +870,30 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
 - **Défi du jour.** Le résultat annoncé est celui du joueur, avec des phrases pour un zéro et pour le maximum. Les points de l'adversaire ne sont jamais annoncés, et Dédé ne propose pas de recommencer le même jour.
 - **Lecture.** Une phrase commencée se finit, même si le lancer suivant part. La suivante attend son tour, 0,3 s pour une phrase sur un geste et jusqu'à 4 s pour un résultat, puis elle est abandonnée. Un tir, touché ou raté, une gagne ou un point perdu en roulant coupent la phrase en cours. Doser ou lancer annule celles qui n'ont pas commencé, y compris la marque. Une phrase de tir chargée plus de 0,25 s après son instant est abandonnée. Masquer l'onglet, couper le son ou quitter la partie interrompt la voix.
 - **Dédé** dans le menu coupe la voix et garde les autres sons. Réactiver la voix ne rejoue pas le coup précédent.
-- **Couper le public et l'ambiance**, juste au-dessus, coupe le fond et la foule. Les boules et la voix restent. Les deux réglages sont indépendants. **Chaque nouvelle partie recommence avec les deux** : le choix vaut pour la partie en cours, même après un rechargement.
+- **Couper le public et l'ambiance**, juste au-dessus, coupe le fond, la foule et [ses voix](#le-public). Les boules et la voix restent. Les deux réglages sont indépendants. **Chaque nouvelle partie recommence avec les deux** : le choix vaut pour la partie en cours, même après un rechargement.
 - Les répliques de `lib/commentary-lines.mjs`, les scores et les prénoms ont chacun un MP3 dans `public/sons/voix`, chargé à la demande. Celles de `live-`, `tir-`, `moyenne-`, `profil-` et `emoji-` servent aux règles ci-dessus. Elles ont été générées avec la voix « Gronk - The Cave-Dwelling Elf » d'ElevenLabs, découpées, relues par reconnaissance vocale et équilibrées pour le jeu. Celles du récit du match (décembre 2026) ont été découpées en comparant l'enregistrement au texte, sans cette relecture. Les conditions sont dans `lib/commentary.mjs`.
 - Les transcriptions de [Martigues](https://www.dailymotion.com/video/x8rw0dl) (2 min 44 et 5 min 20), [Nyons](https://www.dailymotion.com/video/x8oc6wl) (3 min 46) et [Rumilly](https://www.dailymotion.com/video/x8lnxe7) (15 min 15) ont servi à vérifier le vocabulaire et les situations. Aucun extrait sonore de ces retransmissions n'est intégré.
+
+### Le public
+
+Des spectateurs prennent la parole selon le score et [l'enjeu](MISE-EN-SCENE.md#son) (`lib/public.mjs`). Rien de tout cela ne change le jeu. Au tir de précision, dans les défis et sur l'écran d'un enfant, personne n'encourage ni ne se moque.
+
+- **Il soutient les perdants.** Une équipe menée de 2 points ou plus est encouragée quatre fois plus que celle qui mène (1,6 contre 0,4 ; 1 pour chacune si le score est serré). Les encouragements deviennent plus fréquents avec l'enjeu, et deux fois plus rares pour une équipe qui tient déjà le point. Deux numéros de lancer au moins entre deux, un seul au-dessus de 0,75 d'enjeu.
+- **Il réagit aux coups**, boules arrêtées : un mot pour un beau coup, un mot gentil pour un raté de l'équipe qu'il soutient. Au Vieux-Port et au Pastaga Masters, la foule fait « Oh ! » d'une seule voix.
+- **Il chante au Pastaga Masters**, une fois sur deux à la première boule d'une mène, dès 0,35 d'enjeu.
+- **Avant une [boule décisive](#la-boule-décisive)**, on entend seulement « Chuuut ! ».
+- **Il se moque**, après un gros raté (trou, nari, boule nulle) ou deux ratés de suite du même joueur : quelqu'un lance une vanne, et les autres rient. Un joueur est visé une fois par partie au plus. S'il réussit ensuite un beau coup, le public s'excuse (« Bon… j'ai rien dit. »). Personne n'encourage le joueur suivant, et [Dédé peut répondre](#commentateur).
+- **Il rit sans rien dire** après un autre gros raté, ou une vanne de Dédé, avec plus de 3 numéros de lancer entre deux rires.
+- **Jamais de moquerie ni de rire** dans une partie où joue un enfant, ni quand la boule suivante peut finir la partie.
+
+| Terrain | Moquerie après un raté | Au plus, par partie | Rire seul | Qui rit |
+| --- | --- | --- | --- | --- |
+| Vieux-Port, jour et nuit | 90 % | 4 | 45 % | La tribune |
+| Pastaga Masters | 90 % | 4 | 45 % | La salle entière |
+| La Ciotat, parc du Candou | 50 % | 2 | 25 % | Quelques habitués |
+| Terrain vague | 25 % | 1 | 12,5 % | Une seule personne |
+
+Après une vanne de Dédé, seules une ou quelques personnes rient, partout.
 
 ## Lancer
 
@@ -2085,3 +2107,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Le cochonnet s'affiche dans le tableau de score chez celui qui le lance, et y reste toute la mène. Aucune boule ne bat pendant ce lancer. En ligne sur téléphone, chacun a son point vert après son prénom. Un « ! », « ? », « : » ou « ; » ne passe plus seul à la ligne (#555). |
 | 2026-12-27 | Écran de fin de partie refait : « Gagné ! » ou « Perdu… », podium avec les prénoms et les vraies boules, phrase selon la partie, trois boutons de la même forme à la place des liens. En ligne, un rond par joueur montre sa réponse (#548). |
 | 2026-12-27 | Lancer du cochonnet : les traits de 6 et 10 m s'effacent après 3 s (#562). |
+| 2026-12-27 | Le public parle : il encourage surtout les perdants, chante au Pastaga Masters, se moque des gros ratés et rigole. Dédé lui répond (#460, #515). |

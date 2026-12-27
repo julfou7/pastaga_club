@@ -46,6 +46,9 @@ test("Un gros raté fait rire, une fois par joueur avec une moquerie, et un beau
     for (const cue of jokes) assert.equal(kindOf(cue.then), "rire-salle");
     const sorry = p.after(game([5, 5], { last: last(33, "carreau") }));
     assert.equal(sorry?.answer === "pardon", jokes.length === 1);
+    // A single take can come back for another player.
+    const other = (id, call) => p.after(game([5, 5], { last: { ...last(id, call), actor: 1 } }));
+    if (other(39, "trou")?.answer) assert.match(other(45, "carreau").id, /^pardon-\d$/);
     teased += jokes.length;
   }
   assert.ok(teased > 180, `${teased}`);

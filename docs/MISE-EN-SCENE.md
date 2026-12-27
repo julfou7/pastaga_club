@@ -233,10 +233,20 @@ Le commentateur et les boules passent avant tout (Julian, 24 décembre 2026). Le
 | Le commentateur parle | Le fond et le public descendent à 35 % |
 | Boule qui prend le point | Rien tant que l'enjeu est sous 0,2, puis des applaudissements de plus en plus forts |
 | Beau coup (carreau, palet, biberon, bec…) | Quelques mains à 0-0. Au-dessus de 0,4 d'enjeu les bravos s'ajoutent, au-dessus de 0,75 ils durent |
-| Coup manqué (trou, nari, boule nulle…) | Silence, seuls les gestes répondent |
+| Coup manqué (trou, nari, boule nulle…) | Pas d'applaudissements. [Le public peut parler ou rire](#les-voix-du-public) |
 | Carreau | Un claquement à part, au moment du ralenti ([détail](GAMEPLAY.md#bruits-et-aspect-des-boules)) |
 | Fin de mène | Applaudissements selon l'enjeu |
 | Victoire | Ovation |
+
+### Les voix du public
+
+Des spectateurs parlent, chantent et rient, en plus des applaudissements (Julian, 26 et 27 décembre 2026 : « le public a tendance à encourager les perdants », « rire public surtout »). Les règles sont dans [GAMEPLAY.md](GAMEPLAY.md#le-public).
+
+- **Une seule voix à la fois**, placée à gauche ou à droite. La foule, elle, vient de partout. Plus le public est loin, plus la voix est sourde et prend d'écho : 0,8 au Pastaga Masters, 0,5 au Vieux-Port, 0,3 au Candou, 0,2 à La Ciotat et au terrain vague.
+- **Dédé passe avant.** Une voix avec des mots attend la fin de sa phrase, 2,5 s au plus, 4 s pour une moquerie ou un rire, sinon elle est abandonnée. Seul le « Oh ! » de la foule passe sous lui, à 35 %.
+- **Silence dès qu'une jauge démarre ou qu'une boule part** : la voix en cours s'efface.
+- Chaque prise d'une sorte passe avant qu'une seule revienne.
+- **Accent marseillais au Vieux-Port seulement**, de jour comme de nuit.
 
 **L'enjeu** va de 0 à 1 (`stakes`, dans `lib/stakes.mjs`). Il suit le score de l'équipe en tête, et compte environ deux fois plus quand les deux équipes sont à égalité : 0 à 0-0, 0,5 à 6-6 en 13, 0,45 à 12-3, 1 à 12-12. Le tir de précision, le défi du jour et les 100 défis restent à 0,3, sauf les défis qui se jouent en fin de partie : leur score compte comme en partie. Les gestes le suivent aussi : à 0-0 environ une personne sur huit réagit, tout le public à partir de 0,88.
 
