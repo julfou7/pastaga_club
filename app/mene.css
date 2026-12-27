@@ -193,43 +193,13 @@
   text-align: center;
   font-size: 0.88rem;
 }
-/* The role takes one line: its name, then the choice. */
-.meneend .rolepick {
-  width: min(100% - 24px, 460px);
-  margin-top: 8px;
-}
-.meneend .rolepick:not(:has(.roleanswer)) {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 4px 10px;
-}
-.meneend .rolepick h3 {
-  margin: 0;
-  font-size: 0.95rem;
-}
-.meneend .rolepick .match-options button {
-  min-height: 40px;
-  padding: 2px 4px;
-  font-size: 0.95rem;
-  line-height: 1.1;
-}
-.meneend .rolepick .match-options small {
-  margin: 0;
-  font-size: 0.75rem;
-}
-.meneend .rolepick .note {
-  grid-column: 1 / -1;
-  margin: 0 auto;
-  font-size: 0.88rem;
-}
 @media (min-width: 706px) {
-  .meneend:has(.rolepick) {
+  .meneend:has(.rolesdoor) {
     display: grid;
     grid-template-columns: 2fr 3fr;
     align-items: center;
   }
-  .meneend:has(.rolepick) > :is(.headline, .sides, .tipline) {
+  .meneend:has(.rolesdoor) > :is(.headline, .sides, .tipline) {
     grid-column: 1 / -1;
   }
 }
@@ -240,13 +210,6 @@
   }
   .meneend .sides > div {
     min-height: 38px;
-  }
-  /* Three roles need the whole width, and say enough. */
-  .meneend .rolepick:has(.match-options button:nth-child(3)) {
-    display: block;
-  }
-  .meneend .rolepick:has(.match-options button:nth-child(3)) h3 {
-    display: none;
   }
 }
 @media (max-width: 705px) and (max-height: 700px) {
