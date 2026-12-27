@@ -80,6 +80,8 @@ node scene/partie.mjs images essai terrain=port moi=pointer duree=4 pas=0.1 atte
 # La même en vidéo, avec le son du jeu
 node scene/partie.mjs images essai terrain=port moi=pointer duree=4 attente=8 rendu=haute ecran=400x864x1.5 film=1
 blender -b --factory-startup -P scene/monter_jeu.py -- essai.mp4 6000 images/essai.film:0.1:5
+# Tout son tour : elle lance le cochonnet au doigt, hésite entre deux lancers, déplace son repère, puis joue
+node scene/partie.mjs images essai terrain=port mene=2 moi=pointer cochonnet=8 visee=fer duree=4 attente=8 rendu=haute ecran=400x864x1.5 film=1
 # Sa fluidité, sans filmer, dans un Chrome qui a déjà ouvert le jeu : lancer deux fois la même commande
 node scene/partie.mjs images essai terrain=port moi=pointer duree=3 attente=8 rendu=haute mesure=1 habitue=images/chrome
 ```
