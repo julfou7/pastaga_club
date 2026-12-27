@@ -1,0 +1,284 @@
+/* « Mon perso »: the character above, one line of choices below. On a computer, side by side. */
+.perso {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 38%, #fff3c9 0, #fff3c900 70%),
+    linear-gradient(#58b7e8, #bfe6f2 46%, #e9d3a0 46.300%, #d9bd84);
+}
+.perso header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(12px, env(safe-area-inset-top)) 14px 0;
+}
+.perso h2 {
+  font: 1.75rem/1 var(--display);
+}
+.perso header .round {
+  width: 46px;
+  height: 46px;
+}
+.persostage {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+.persostage svg {
+  height: 100%;
+  width: 100%;
+  position: absolute;
+  inset: 0;
+  padding: 6px 0;
+}
+.persostage .ring {
+  fill: none;
+  stroke: #ff5630;
+  stroke-width: 6;
+}
+.persostage .shape {
+  fill: #fff8;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-dasharray: 8 7;
+  stroke-linecap: round;
+}
+/* Goes away with the 3D. */
+.persostage text {
+  text-anchor: middle;
+  font: 20px var(--display);
+  fill: var(--ink);
+}
+.perso section {
+  display: grid;
+  grid-template: auto auto auto 262px auto / minmax(0, 1fr);
+  padding: 12px 0 max(14px, env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse at top, #fffbee 12%, #fff3d4);
+  border-top: 4px solid var(--ink);
+  border-radius: 30px 30px 0 0;
+}
+/* The colours take their place on the tiles: the panel never changes height. */
+.perso .tinted {
+  grid-template-rows: auto auto auto 212px auto;
+}
+.perso nav {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+  padding: 0 14px;
+}
+.perso nav button {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  border-radius: 15px;
+}
+.perso nav svg {
+  width: 26px;
+  height: 26px;
+}
+.perso nav [aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.persochips {
+  display: flex;
+  gap: 4px;
+  padding: 8px 14px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+/* Centered while they fit, scrolled when they do not. */
+.persochips::before,
+.persochips::after {
+  content: "";
+  margin: auto;
+}
+.persochips button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  font: 1.02rem/1 var(--display);
+  color: #46597a;
+}
+.persochips [aria-pressed="true"] {
+  color: var(--ink);
+  box-shadow: inset 0 -4px var(--sun);
+}
+.personame {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  height: 52px;
+  padding: 0 14px;
+  text-align: center;
+}
+.personame b {
+  font: 1.2rem/1.1 var(--display);
+  font-weight: 400;
+}
+.personame small {
+  font: 800 0.86rem/1.15 var(--font);
+}
+.persolist {
+  overflow-y: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  padding: 2px 14px 10px;
+}
+.persogrid,
+.persoskins {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.persoskins {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.persolist button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 92px;
+  background: #fff;
+  border: 3px solid #0000;
+  border-radius: 18px;
+}
+.persolist button > svg {
+  width: 70px;
+  height: 70px;
+}
+.persolist .near {
+  border-radius: 50%;
+}
+.persolist [aria-pressed="true"] {
+  background: #ffe27a;
+  border-color: var(--ink);
+}
+.persolist .shut {
+  background: #efe6cf;
+}
+.persolist .shut > svg {
+  height: 48px;
+  margin-bottom: 20px;
+  opacity: 0.62;
+}
+.persolist .tried {
+  border: 3px dashed var(--ink);
+}
+.persolist .tried > svg {
+  opacity: 1;
+}
+.persolist small {
+  position: absolute;
+  inset: auto 0 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font: 900 0.78rem/1 var(--font);
+}
+.persolist small svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+.persoage {
+  display: grid;
+  justify-items: center;
+  font: 1.9rem/0.9 var(--display);
+}
+.persoage i {
+  font: 900 0.85rem/1 var(--font);
+}
+.perso footer {
+  display: grid;
+  gap: 10px;
+  padding: 8px 14px 0;
+}
+.persodots {
+  display: flex;
+  justify-content: space-between;
+  max-width: 440px;
+  width: 100%;
+  margin: auto;
+}
+.persodots button {
+  display: grid;
+  place-items: center;
+  flex: 0 1 40px;
+  height: 40px;
+}
+.persodots i {
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: inset 0 0 0 1.5px #071c4355;
+}
+.persodots [aria-pressed="true"] i {
+  box-shadow:
+    0 0 0 3px #fff6dd,
+    0 0 0 6px var(--ink);
+}
+.perso footer .btn {
+  width: 100%;
+  max-width: 440px;
+  margin: auto;
+}
+/* A short phone keeps two lines and a half of tiles. */
+@media (max-height: 740px) {
+  .perso section {
+    grid-template-rows: auto auto auto 200px auto;
+  }
+  .perso .tinted {
+    grid-template-rows: auto auto auto 150px auto;
+  }
+}
+/* A computer, or a phone held sideways. */
+@media (min-aspect-ratio: 1/1) {
+  .perso {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) min(54vw, 560px);
+  }
+  .perso section,
+  .perso .tinted {
+    grid-area: 1 / 2 / 3 / 3;
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    padding: 16px 6px max(16px, env(safe-area-inset-bottom));
+    border-top: 0;
+    border-left: 4px solid var(--ink);
+    border-radius: 30px 0 0 30px;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  .perso nav button {
+    height: 40px;
+  }
+  .persochips {
+    padding-top: 0;
+  }
+  .personame {
+    height: 40px;
+  }
+  .perso footer {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .perso footer .btn {
+    grid-column: 2;
+    width: auto;
+  }
+  .persodots i {
+    width: 20px;
+    height: 20px;
+  }
+}

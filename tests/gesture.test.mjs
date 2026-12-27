@@ -24,7 +24,7 @@ import {
   throwingAt,
   waitingAt,
 } from "../lib/gesture.mjs";
-import { botAim, first, open, startCent } from "../lib/cent.mjs";
+import { botAim, startCent, total } from "../lib/cent.mjs";
 
 const folder = new URL("../public/lanceur/", import.meta.url),
   read = async (name) => {
@@ -39,7 +39,7 @@ test("Accroupi pour pointer, debout pour tirer, quel que soit le style", () => {
 
 test("Dans les 100 défis, Dédé prend déjà la pose du coup qu’il va montrer", () => {
   let shots = 0;
-  for (let n = first; n > first - open; n--) {
+  for (let n = 1; n <= total; n++) {
     const g = startCent("Marcel", n, 0, { mirror: true });
     while (g.phase === "play") {
       const gesture = nextGesture(g),
@@ -123,7 +123,7 @@ test("La boule quitte la main à la vitesse du bras, puis tombe comme dans le je
     axes = ["x", "y", "z"],
     apart = (p, q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z),
     styles = new Set();
-  for (let n = first; n > first - open; n--) {
+  for (let n = 1; n <= total; n++) {
     const g = startCent("Marcel", n, 0, { mirror: true });
     while (g.phase === "play") {
       perform(g, { action: "throw", aim: botAim(g) }, () => 0.5);
