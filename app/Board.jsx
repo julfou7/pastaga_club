@@ -909,8 +909,9 @@ export default function Board({
         rival: local ? g.players[actor].bot : actor !== me,
         // The one who gets ready is a teammate, who may want advice.
         helps,
-        // The team of whoever looks at this screen, or a negative number.
+        // The team of whoever looks at this screen, or a negative number, and their seat: « Ralenti » may be offered to them.
         mine,
+        viewer,
         // How long a computer takes before it throws. Online, the server decides and the news takes a moment to come.
         pause: Math.max(local ? pauseOf(g) : 600, waitOf(g)),
         hail: hailing,

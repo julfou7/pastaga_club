@@ -36,7 +36,7 @@ rangees.forEach((nom, j) => {
   cam.fov = (2 * Math.atan(montre / 2 / recul) * 180) / Math.PI
   const cote = +get('cote', 0), viser = (plus) => { cam.position.set(cote, oeil + plus, -recul); cam.lookAt(cote, vise + monte + plus, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld() }
   viser(0)
-  const poser = (g, i) => {
+  const poser = (g) => {
     thrower.dress(g.equipe, g.nom)
     return thrower.pose(g.geste, g.t, g.tour + tour)
   }

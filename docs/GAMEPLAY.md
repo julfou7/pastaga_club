@@ -181,9 +181,9 @@ Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un
 
 | Marque | Clin d'œil | Où on la voit |
 | --- | --- | --- |
-| **OBTUS** | Le fabricant de boules | Boules, ronds et serviette partout, panneaux du Pastaga Masters, cochonnets réglementaire, vert et rose |
+| **OBTUS** | Le fabricant de boules | Boules, ronds et serviette partout, panneaux du Pastaga Masters, cochonnets réglementaire, vert et rose, bob de [Tonton Jo](#chacun-sa-tête) |
 | **L'ÉPIQUE** | Le quotidien sportif | Panneaux du Pastaga Masters, cochonnet |
-| **DÉCATHLONG** | Le magasin de sport, pour le matériel premier prix | Le Vieux-Port, côté mairie. Cochonnet |
+| **DÉCATHLONG** | Le magasin de sport, pour le matériel premier prix | Le Vieux-Port, côté mairie. Cochonnet, visière de [Fanny](#chacun-sa-tête) |
 | **COCHONNOU** | Le saucisson, dont la ficelle finit sur un cochonnet | Parc du Candou, barrière du milieu. Cochonnet |
 | **ORANGINETTE** | La boisson à l'orange | La Ciotat, mur du fond. Cochonnet |
 | **RICARREAU** | Le pastis, son soleil est strié comme une boule | Le Vieux-Port, côté port. Cochonnet |
@@ -567,7 +567,7 @@ Comme le challenge au tennis (Julian, 27 décembre 2026), un joueur peut demande
 
 - **3 ralentis par joueur et par partie** (`perPlayer`) : chacun a les siens, même en équipe. Chaque demande en coûte un à celui qui la fait. Ils ne reviennent pas à la mène suivante, seulement à la revanche.
 - **Après chaque tir**, au fer ou à la raspaille, réussi ou raté, le sien, celui d'un coéquipier ou d'un adversaire. Pas après une boule pointée ni le cochonnet. Un tir ne se revoit qu'une fois : le premier qui demande l'emporte.
-- **Le bouton « Ralenti » reste 4 s** (`askTime`) à partir de l'arrêt des boules, et sa jauge se vide comme celle de « Continuer » entre deux mènes. Trois points montrent ce qu'il reste au joueur. Il disparaît plus tôt si le joueur commence sa jauge ou si la boule suivante part. Un tir qui finit la mène se revoit aussi : le bouton est alors au-dessus de « Continuer ». Un tir qui finit la partie, pendant que [le lanceur](#le-lanceur) fête la victoire ; pas après une [Fanny](#la-fanny), ni si le résultat s'affiche directement parce que l'appareil ne montre pas le lanceur.
+- **Le bouton « Ralenti » reste 4 s** (`askTime`) à partir de l'arrêt des boules, et sa jauge se vide comme celle de « Continuer » entre deux mènes. Trois points montrent ce qu'il reste au joueur. Il disparaît plus tôt si le joueur commence sa jauge ou si la boule suivante part. Un tir qui finit la mène se revoit aussi : le bouton est alors au-dessus de « Continuer ». Un tir qui finit la partie, pendant que [le lanceur](#le-lanceur) fête la victoire ; pas après une [Fanny](#la-fanny), ni si le résultat s'affiche directement parce que l'appareil ne montre pas le lanceur. Quand le joueur suivant se prépare en grand à l'écran, la caméra laisse la place du bouton : il se tient dessous sur un téléphone droit, à sa droite ailleurs, et garde cette place tout son tour.
 - **Le ralenti dure 9 s** (`replayTime`), le même temps pour tous les tirs :
   1. 4,4 s à hauteur de boule, de côté, de 0,45 s avant le choc à 0,5 s après. La vitesse descend à 9 % autour du choc. Sans étiquette « Le point » ;
   2. 4,6 s vu du dessus, d'abord à un tiers de la vitesse environ, puis jusqu'à l'arrêt des boules, avec le trajet de la boule tirée.
@@ -1474,6 +1474,7 @@ Tous les bruits sont dans `public/sons`. Les chocs, les chutes de haut sauf en s
 ## Ordis
 
 - Un ordi suit les mêmes règles et la même physique qu'un joueur, avec une erreur aléatoire de visée et sur chaque jauge.
+- Chacun a [sa tête](#chacun-sa-tête), toujours la même. Elle ne change rien à son jeu.
 - **Trois niveaux** : **Apéro** pour débuter, **Club** par défaut, **National** pour les bons joueurs. Tous les ordis d'une partie ont le même. Le niveau change leur précision et la qualité de leurs choix, jamais les règles, la physique ni leurs boules.
 - Le niveau se choisit avant la partie : hors ligne, dans les réglages repliés sous les équipes, ou en ligne par le capitaine quand il complète les places libres. Il tient jusqu'à la fin, revanche comprise. L'appareil retient le dernier choisi. Le menu de la partie le rappelle.
 - **L'ordi qui remplace une personne** (absente, partie ou hors temps) joue toujours au niveau Club, quel que soit le niveau choisi, sauf en [mode enfant](#ladversaire), qui a son propre ordi. Pour une personne absente ou hors temps, c'est une boule [moyenne](#temps-pour-jouer), sans coup d'éclat. Une partie commencée avant ce choix continue au niveau Club.
@@ -1713,7 +1714,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 ### Mon perso
 
-L'écran où le joueur compose son personnage (Julian, 27 décembre 2026). **Caché aux joueurs** jusqu'à l'arrivée de la 3D : l'adresse du jeu suivie de `?essai=perso` l'ouvre et montre son bouton dans « Mon profil », sur cet appareil seulement, et `?essai=non` l'enlève. Une silhouette en pointillés tient la place du personnage. En partie, tout le monde garde [le même corps](#le-lanceur).
+L'écran où le joueur compose son personnage (Julian, 27 décembre 2026). **Caché aux joueurs** jusqu'à l'arrivée de la 3D : l'adresse du jeu suivie de `?essai=perso` l'ouvre et montre son bouton dans « Mon profil », sur cet appareil seulement, et `?essai=non` l'enlève. Une silhouette en pointillés tient la place du personnage. En partie, une personne a [le corps de base, ou celui de l'ordi dont elle a la place](#chacun-sa-tête).
 
 - **150 variantes et 86 couleurs, en six onglets** : corps, visage, cheveux, tenue, accessoires, attitude. Une seule ligne de choix à la fois. La liste complète est dans [PERSO-3D.md](PERSO-3D.md).
 - **Le corps, le visage, les cheveux, la barbe et les couleurs sont libres** pour tout le monde. 48 vêtements, accessoires et gestes de victoire se gagnent, par les niveaux, les victoires en multi, la campagne de tir, les 100 défis ou le défi du jour, avec les mêmes conditions que les [boules](#niveaux-et-collection-de-boules). Trois sont marqués « Bientôt » : personne ne peut les avoir.
@@ -1771,7 +1772,7 @@ L'écran où le joueur compose son personnage (Julian, 27 décembre 2026). **Cac
 
 ### Reconnaître un ordi
 
-- Les ordis portent des prénoms : Marius, Fanny, Jo le Bar, Zézette, Tonton Jo et Nine. Une personne peut choisir le même.
+- Les ordis portent des prénoms : Marius, Fanny, Jo le Bar, Zézette, Tonton Jo et Nine, et ont chacun [leur tête](#chacun-sa-tête). Une personne peut choisir le même prénom.
 - **Une étiquette crème avec un robot suit donc leur prénom** : dans le salon, le score, la liste des joueurs, le bandeau du tour, l'ordre de jeu, les mesures et la fin de mène. Elle dit « Ordi », ou montre le robot seul là où la place manque. Hors ligne comme en ligne, sur téléphone comme sur ordinateur.
 
 ## La Fanny
@@ -1920,11 +1921,11 @@ En ligne, pendant qu'un adversaire prépare sa boule, une stat s'affiche comme �
 
 ### Le lanceur
 
-Un joueur de pétanque en 3D se tient dans le rond et lance (#396). On le voit **quand on vise, quand on lance, quand un autre joue et à trois moments forts**. La vue de celui qui vise, ses jauges et la durée des tours sont les mêmes avec et sans lui. Aucun effet sur les règles, la physique ou la difficulté. Code : `lib/lanceur.js` (le personnage), `lib/gesture.mjs` (ses gestes), `ownView`, `watchShot`, `portrait` et `playerView` (`lib/cameras.mjs`).
+Un joueur de pétanque en 3D se tient dans le rond et lance (#396). On le voit **quand on vise, quand on lance, quand un autre joue et à trois moments forts**. La vue de celui qui vise, ses jauges et la durée des tours sont les mêmes avec et sans lui. Aucun effet sur les règles, la physique ou la difficulté. Code : `lib/lanceur.js` (le personnage), `lib/people.mjs` (qui a [quelle tête](#chacun-sa-tête)), `lib/gesture.mjs` (ses gestes), `ownView`, `watchShot`, `portrait` et `playerView` (`lib/cameras.mjs`).
 
 - **Son geste dit le lancer** : accroupi pour « Pointer », « Portée » et « Rouler », debout pour « Tirer au fer » et « Raspaille ». Il porte le polo de son équipe et tourne le corps vers le cochonnet, ou vers la boule adverse la mieux placée quand son équipe a annoncé un tir. Sa prochaine boule attend dans sa main gauche, s'il lui en reste.
 - **Pendant qu'on vise, il est dans le rond, de dos** (Julian, 27 décembre 2026 : « il doit être ici aussi ! C'est trop bizarre ce rond vide ») (#39). La caméra ne bouge pas pour lui : il est devant elle, sa boule dans la main droite. Il respire et se tourne vers l'endroit visé. Quand on change de lancer, il s'accroupit ou se relève en 0,52 s. Il ne donne aucun conseil : sa pose ne dit que le lancer choisi.
-  - **Il ne cache rien de ce qui compte** (`veil`, `sheer`). Dès que le cochonnet, une boule en jeu, le repère posé ou un endroit montré par un coéquipier passe derrière lui, on voit à travers : il n'en reste que 40 % en moins de 0,1 s, puis il redevient plein en 0,16 s. Accroupi, il est toujours plus bas à l'écran que le cochonnet. Debout, sur un téléphone droit, sa tête atteint un cochonnet placé juste en face à moins de 7 à 8 m, ou même plus loin sur un petit écran. La loupe passe devant lui, et l'étiquette « Le point » évite sa tête.
+  - **Il ne cache rien de ce qui compte** (`veil`, `sheer`). Dès que le cochonnet, une boule en jeu, le repère posé ou un endroit montré par un coéquipier passe derrière lui, on voit à travers : il n'en reste que 40 % en moins de 0,1 s, puis il redevient plein en 0,16 s. Accroupi, il est toujours plus bas à l'écran que le cochonnet. Debout, sur un téléphone droit, sa tête atteint un cochonnet placé juste en face à moins de 7 à 8 m, ou même plus loin sur un petit écran, ou avec un joueur plus [grand](#chacun-sa-tête) que le corps de base. La loupe passe devant lui, et l'étiquette « Le point » évite sa tête.
   - **Pendant les deux jauges, il ne bouge plus du tout** : rien ne se redessine, l'aiguille garde toute la place.
   - **Au lancer du cochonnet, il est debout et son bras suit le doigt** : plus on tire, plus sa main monte derrière lui, jusqu'à 1,30 m du sol. Quand on lâche, son bras revient vers l'avant et le cochonnet part de sa main, 0,22 s plus tard pour un geste court, 0,47 s pour un long (`armAt`, `swingOf`). Ce temps est pris sur la pause de fin de lancer. On garde la vue de derrière le rond. Le cochonnet d'un ordi ou d'un autre joueur part de la même façon, en 0,47 s.
   - **Il n'est pas là** quand on choisit la place du rond, ni quand on rapproche l'image avec le bouton loupe. Si l'appareil ralentit à cause de lui pendant la visée, il quitte le rond jusqu'à la fin de la partie : on ne le voit plus que lancer sa boule.
@@ -1946,8 +1947,30 @@ Un joueur de pétanque en 3D se tient dans le rond et lance (#396). On le voit *
   - **la victoire** : celui qui a lancé la dernière boule, ou le premier joueur des gagnants. « Les Cigales gagnent ! » s'affiche, avec le prénom en tête-à-tête. « Voir le résultat », un appui n'importe où, Échap, Espace ou Entrée passent la scène. En ligne, chaque appareil la joue de son côté : elle ne bloque ni les autres ni la revanche. Recharger la page sur un résultat ne la relance pas.
 - **Toucher le terrain** pendant le tour d'un autre le fait partir jusqu'à la fin du lancer, au profit de la vue du dessus.
 - **Il n'apparaît pas** au tir de précision, dans une partie du [mode enfant](#mode-enfant), si l'appareil demande de réduire les animations, sans WebGL, ni sur un appareil trop lent. Le jeu montre alors les vues habituelles, avec un rond vide. Quand plusieurs personnes se passent le même appareil, il est là à chaque tour, au polo de celle qui joue.
-- **On ne l'attend jamais** : ses fichiers (1,9 Mo) arrivent après ceux du terrain, et il se prépare derrière l'écran qui [présente les joueurs](#présentation-des-joueurs), sans le retarder. S'il n'est pas prêt quand le terrain se montre, il entre dans le rond dès qu'il l'est, même au milieu d'un tour s'il reste au moins 0,9 s avant le lancer.
-- Pour le moment, tout le monde a le même corps d'homme, Fanny, Zézette et Nine comprises.
+- **On ne l'attend jamais** : ses fichiers (1,9 Mo pour le corps de base, les gestes et les habits) arrivent après ceux du terrain, et il se prépare derrière l'écran qui [présente les joueurs](#présentation-des-joueurs), sans le retarder. S'il n'est pas prêt quand le terrain se montre, il entre dans le rond dès qu'il l'est, même au milieu d'un tour s'il reste au moins 0,9 s avant le lancer.
+
+#### Chacun sa tête
+
+Chaque ordi est une personne que l'on reconnaît au premier coup d'œil, toujours la même (Julian, 27 décembre 2026 : « c'est vraiment pas mal ce qu'on a, hormis le fait qu'ils se ressemblent tous ») (#38). Elles sont toutes inventées.
+
+| Ordi | Taille | À quoi on le reconnaît |
+| --- | --- | --- |
+| **Marius** | 1,69 m | La soixantaine, le ventre rond. Moustache et couronne de cheveux blancs, béret noir, bermuda à carreaux |
+| **Fanny** | 1,68 m | La trentaine, sportive. Queue de cheval châtain, visière crème DÉCATHLONG, bermuda blanc |
+| **Jo le Bar** | 1,81 m | Une armoire. Crâne rasé, grosse barbe noire, nez cassé, bermuda noir |
+| **Zézette** | 1,58 m | La soixantaine, ronde. Boucles rousses, lunettes rondes vertes, bermuda à fleurs |
+| **Tonton Jo** | 1,85 m | Grand et sec, tanné. Moustache et cheveux gris, grandes oreilles, bob jaune OBTUS, bermuda bleu délavé |
+| **Nine** | 1,72 m | La benjamine, élancée, la peau brune. Tresses en chignon, bandeau lavande, bermuda noir |
+
+- **Dans une partie, deux joueurs n'ont jamais la même tête, et tous les appareils voient la même chose.** La tête dépend de la place dans la partie (`personOf`, `lib/people.mjs`), rien ne passe par le réseau :
+  - une personne à la première place a **le corps de base** : un homme d'une quarantaine d'années, tête nue ;
+  - à une autre place, une personne a la tête de l'ordi qu'elle remplace, qui n'est donc pas dans la partie. En attendant [Mon perso](#mon-perso) ;
+  - l'ordi qui prend la place d'une personne partie a sa tête à lui. Au résultat, celle de la personne revient, avec son prénom.
+- **Marius est l'ordi de la première place** : on ne le voit donc qu'en ligne, quand une personne l'a laissée libre ou a quitté la partie.
+- **Dédé, dans un [coup miroir](#indices-et-coup-miroir), a le corps de base.**
+- Tous portent le polo de leur équipe. Rien d'autre sur eux n'en a le bleu ni l'orange.
+- **Aucun effet sur le jeu** : mêmes gestes, même durée, même trajectoire. Seule la caméra qui les filme se règle sur leur taille. Celle de la visée ne bouge pas.
+- **Seuls les joueurs de la partie se téléchargent**, 276 à 428 Ko chacun, l'un après l'autre après le corps de base, celui qui joue d'abord. Dans un défi, l'adversaire qui n'a plus de boule n'est pas téléchargé. Tant que l'un d'eux n'est pas prêt, son tour garde les vues habituelles, avec un rond vide.
 
 ### Montrer un endroit à ses coéquipiers
 
@@ -2034,6 +2057,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Décor du terrain vague, dessin des zones | `lib/vague.js`, scripts Blender dans `art/vague` |
 | Aspect des boules et du cochonnet | `metals`, `plastics` et `skin` dans `lib/boules.js`, `lib/jack-skin.js` pour le cochonnet, cochonnets à gagner et couleurs dans `lib/jacks.mjs`, couleur d'un terrain dans `jack` (`lib/maps.mjs`), logos dans [MARQUES.md](MARQUES.md) |
 | Personnage du joueur | `lib/perso.mjs`, écran dans `app/Perso.jsx`, dessins dans `app/PersoIcons.jsx`, demande à la 3D dans `docs/PERSO-3D.md` |
+| Tête de chaque joueur dans le rond | `lib/people.mjs`. Corps, cheveux, chapeaux et couleurs décrits dans `art/lanceur/perso.py`, fabriqués dans [art/lanceur](../art/lanceur/README.md) |
 | Niveaux, expérience, séries de boules | `lib/collection.mjs`, écran dans `app/Collection.jsx`. Catalogue et conditions : `lib/skins.mjs`, menu dans `app/Skins.jsx`. Première fois avec des boules ou un rond gagnés : `lib/news.mjs` |
 | Stats du joueur : calcul et lecture | `lib/stats.mjs`, écran dans `app/Profile.jsx` |
 | Profil d'un autre joueur, étiquette des ordis | `app/PlayerCard.jsx`, `BotTag` dans `app/Presence.jsx`, stats envoyées au salon dans `dressOf` (`lib/service.mjs`) |
@@ -2340,3 +2364,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Le tirage au sort se voit : une pièce tourne sur l'affiche des joueurs, à la revanche aussi. L'affiche reste un peu plus longtemps. Le règlement officiel et ses écarts sont dans `REGLEMENT.md` (#57). |
 | 2026-12-27 | Pendant qu'on vise, son joueur est dans le rond, de dos, au lieu d'un rond vide. On voit à travers lui dès qu'il cache le cochonnet, une boule ou le repère, et il ne bouge pas pendant les jauges. Au cochonnet, son bras suit le doigt. La vue, les jauges et la durée des tours ne changent pas. Après un lancer, une autre vue ne passe plus en un éclair avant celle du joueur suivant (#39). |
 | 2026-12-27 | Les douze cochonnets sont bien plus longs à gagner : de 3 à 15 parties pour OBTUS, de 30 à 100 victoires pour le coq, de 50 à 300 tirs réussis pour le marbré. Ceux déjà gagnés restent (#68). |
+| 2026-12-27 | Les six ordis ne se ressemblent plus : Marius, Fanny, Jo le Bar, Zézette, Tonton Jo et Nine ont chacun leur corps, leur visage, leurs cheveux et leur chapeau, toujours les mêmes. Une personne à une autre place que la première a la tête de l'ordi qu'elle remplace. Genoux plus propres quand un joueur est accroupi. La caméra laisse la place du bouton « Ralenti », qui cachait le haut des têtes (#38). |

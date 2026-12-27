@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { bot, bots } from "../lib/game.mjs";
+import { startCent } from "../lib/cent.mjs";
+import { startDefi } from "../lib/defi.mjs";
 import { people, personOf, personsOf } from "../lib/people.mjs";
 import { unpack } from "../lib/pack.mjs";
 import { tablesOf } from "../lib/tables.mjs";
@@ -46,6 +48,20 @@ test("L’ordi qui remplace un joueur parti a sa tête à lui, et le résultat g
   const left = { ...bot(0), standIn: true };
   assert.equal(personOf(game(left, bot(1)), 0), "marius");
   assert.equal(personOf(game({ ...left, name: "Ana", gone: "adult" }, bot(1)), 0), "");
+});
+
+test("Dans un défi, Dédé a le corps de tout le monde, et un adversaire sans boule n’est pas téléchargé", () => {
+  let busy = 0;
+  for (let n = 1; n <= 100; n++)
+    for (const mirror of [false, true]) {
+      const g = startCent("Ana", n, 0, { mirror });
+      assert.equal(personOf(g, 0), "");
+      assert.deepEqual(personsOf(g), g.left[1] ? ["", "fanny"] : [""], `défi ${n}`);
+      busy += g.left[1] > 0;
+    }
+  // In some of them, the other side still has boules.
+  assert.ok(busy > 0 && busy < 200, `${busy}`);
+  assert.deepEqual(personsOf(startDefi("Ana", "port", 5)), [""]);
 });
 
 test("Les fichiers de chacun vont sur le corps de la base, et ses images sont là", async () => {
