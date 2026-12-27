@@ -179,19 +179,20 @@ Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un
 | --- | --- | --- |
 | **OBTUS** | Le fabricant de boules | Boules, ronds et serviette partout, panneaux du Pastaga Masters, cochonnets réglementaire, vert et rose |
 | **L'ÉPIQUE** | Le quotidien sportif | Panneaux du Pastaga Masters, cochonnet |
-| **DÉCATHLONG** | Le magasin de sport, pour le matériel premier prix | Cochonnet |
-| **COCHONNOU** | Le saucisson, dont la ficelle finit sur un cochonnet | Cochonnet |
-| **ORANGINETTE** | La boisson à l'orange | Cochonnet |
-| **RICARREAU** | Le pastis, son soleil est strié comme une boule | Cochonnet |
+| **DÉCATHLONG** | Le magasin de sport, pour le matériel premier prix | Le Vieux-Port, côté mairie. Cochonnet |
+| **COCHONNOU** | Le saucisson, dont la ficelle finit sur un cochonnet | Parc du Candou, barrière du milieu. Cochonnet |
+| **ORANGINETTE** | La boisson à l'orange | La Ciotat, mur du fond. Cochonnet |
+| **RICARREAU** | Le pastis, son soleil est strié comme une boule | Le Vieux-Port, côté port. Cochonnet |
+| **PASTAG TV** | La chaîne du club | Panneaux du Pastaga Masters |
 
 **Des enseignes, sans logo**, dans les décors :
 
 | Terrain | Marques |
 | --- | --- |
-| Le Vieux-Port, jour et nuit | SARDINE TRANSPORTS (« On bloque le port, pas votre colis »), ANIS MÉDISANT (« Il délie les langues »), LE GRAND CAGNARD, SAVON LA GLISSADE (« Lave tout, sauf une Fanny »), NAVETTES PEUT-ÊTRE (« Des biscuits, quand on arrive »), BAR DES MAUVAIS PERDANTS |
-| Parc du Candou | COUP D'GRISOU (« le biscuit qui pète sous la dent »), VERRES KASSÉ (« fragile depuis toujours »), CHAUFFAGE LE MINEUR (« on va le chercher au fond »), GARAGE DU TERRIL (« on remonte toujours la pente »), BOULANGERIE LA GALERIE (« des miches qui viennent du fond ») |
+| Le Vieux-Port, jour et nuit | SARDINE TRANSPORTS (« On bloque le port, pas votre colis »), ANIS MÉDISANT (« Il délie les langues »), LE GRAND CAGNARD, SAVON LA GLISSADE (« Lave tout, sauf une Fanny »), BAR DES MAUVAIS PERDANTS |
+| Parc du Candou | COUP D'GRISOU (« le biscuit qui pète sous la dent »), VERRES KASSÉ (« fragile depuis toujours »), CHAUFFAGE LE MINEUR (« on va le chercher au fond »), BOULANGERIE LA GALERIE (« des miches qui viennent du fond ») |
 | Le terrain vague | PROMO-LOT (« Bientôt 40 pavillons », livraison été 2009), GARAGE ÇATOUSSE (« On répare, on sait pas quoi ») |
-| La Ciotat | CHANTIER TANQUÉ (« Des bateaux qui bougent pas »), MUTUELLE DU BUT NUL (« On rembourse les boules perdues »), CINÉ L'ARRIVÉE DU BUS (« Il a toujours du retard »), BOULANGERIE LA CROÛTE (« Du pain sur la planche ») |
+| La Ciotat | CHANTIER TANQUÉ (« Des bateaux qui bougent pas »), CINÉ L'ARRIVÉE DU BUS (« Il a toujours du retard »), BOULANGERIE LA CROÛTE (« Du pain sur la planche ») |
 
 SARDINE TRANSPORTS est aussi le sponsor des maillots du public au Vieux-Port et à La Ciotat.
 
@@ -478,7 +479,7 @@ Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tenn
 
 - **Entrée dans le noir** : au début de la partie, la salle est noire 4,8 s, avec des faisceaux bleus et les téléphones du public. L'écran géant annonce les joueurs. À 2,7 s, la caméra passe sur [le lanceur](#le-lanceur) qui ouvre la partie, en silhouette dans le rond, puis la salle s'allume sur lui. Viser ou appuyer passe tout de suite à la suite. Tout le monde la voit, quel que soit celui qui lance le cochonnet : un ordi attend 4,8 s avant de commencer, hors ligne comme en ligne, une fois le [terrain visible](#présentation-des-joueurs).
 - **Écrans géants et écran rond** : le score, la mène, et à qui est le point avec sa distance au cochonnet.
-- **Panneaux LED au bord du terrain** (`lib/boards.mjs`) : entre deux lancers, les marques du jeu défilent doucement vers la gauche (35 cm par seconde) et une lumière passe dessus toutes les 6 s environ, sans flash (Julian, 26 décembre 2026). Un message court prend leur place en roulant vers le haut (0,8 s), encadré par deux marques. Le premier arrive 1,2 s après l'arrêt des boules, chacun reste 4,5 s, puis les marques reviennent 6 s. Les messages passent dans cet ordre, en boucle :
+- **Panneaux LED au bord du terrain** (`lib/boards.mjs`) : entre deux lancers, les marques du jeu (OBTUS, L'ÉPIQUE et PASTAG TV) défilent doucement vers la gauche (35 cm par seconde) et une lumière passe dessus toutes les 6 s environ, sans flash (Julian, 26 décembre 2026). Un message court prend leur place en roulant vers le haut (0,8 s), encadré par deux marques. Le premier arrive 1,2 s après l'arrêt des boules, chacun reste 4,5 s, puis les marques reviennent 6 s. Les messages passent dans cet ordre, en boucle :
   1. qui joue : « À FANETTE DE JOUER », ou « FANETTE LANCE LE COCHONNET » ;
   2. le score ;
   3. **une seule stat de la partie par lancer**, s'il y en a une. Elle change d'une boule à l'autre parmi : la distance moyenne au point du joueur (dès 2 boules pointées), ses tirs réussis (dès 2 tirs), ses carreaux, la meilleure mène de son équipe (dès 2 points). Jamais de stat pour un enfant.

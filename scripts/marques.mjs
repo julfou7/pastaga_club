@@ -39,7 +39,8 @@ const images = await page.evaluate(() => {
     cochonnou: [L.drawCochonnou, L.cochonnou],
     oranginette: [L.drawOranginette, L.oranginette],
     "oranginette-bouteille": [L.drawOranginetteFull, L.oranginetteFull],
-    ricarreau: [L.drawRicarreau, L.ricarreau],
+    ricarreau: [L.drawRicarreauTall, L.ricarreauTall],
+    "ricarreau-large": [L.drawRicarreau, L.ricarreau],
     "ricarreau-plaque": [L.drawPlate, L.plate],
     "pastag-tv": [pastag, { width: 1160, height: 290 }],
   }).map(([name, [draw, { width, height }]]) => {
