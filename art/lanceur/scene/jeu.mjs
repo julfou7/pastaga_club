@@ -7,6 +7,7 @@
 //     Pendant que tu vises : vise:<lancer, de 0 à 4>:<ce que tu fais>, avec « x/z » pour l'endroit visé, « rien » avant de viser, « >n@ms » pour
 //     un autre lancer choisi il y a tant de ms.
 //     Le cochonnet : cochonnet:<force, de 0 à 1, ou rien>:<direction x> tant que tu le tires, puis jet:<force, ou « ordi »>:<seconde, 0 au lâcher>.
+//     Le sol du Pastaga Masters : sol:<carreau, tir ou point>:<lancer> au début de ton tour, ou sol:fin:<seconde> après la mène.
 //   but=x,z : la place du cochonnet pendant que tu vises, et des boules autour de lui avec lui. court=1 : une boule courte dans l'axe.
 //   mene : 1 ou 2, un bout ou l'autre. rond=x,z : la place du rond. cadres=1 : la place des bandeaux.
 //   cout=1 : ce que coûte une image tant que l'on vise, au lieu d'une planche. sans=1 : le jeu sans le lanceur.
@@ -51,8 +52,13 @@ const court = createCourt($('terrain'), $('hud'), $('fond'), () => {}, terrain)
 async function pose_ecran([W, H, D = 1]) {
   Object.defineProperty(window, 'devicePixelRatio', { value: D, configurable: true })
   ecran.style.cssText = `width:${W}px;height:${H}px`
-  await souffle(60)
-  avance(8)
+  // Le terrain prend sa nouvelle taille un peu plus tard, surtout quand plusieurs pages tournent.
+  for (let i = 0; i < 40; i++) {
+    await souffle(60)
+    avance(8)
+    const { width, height } = $('terrain')
+    if (Math.abs((width * H) / (height * W) - 1) < 0.02) return
+  }
 }
 const montre = (g, plus) => court.update({ pings: [], foot: 0, g, aim: jeu.startAim(g), zoom: false, canPlay: false, animate: false, rival: true, pause: 1250, ...plus })
 
@@ -202,9 +208,29 @@ function jet(force, t) {
   montre(lance, { canPlay: false, rival: ordi, animate: true })
   avance(8)
   passe((+t + (ordi ? swingOf(1) : swingOf(+force)).long) * 1000 - 8)
-}async function prise([quoi, n, t]) {
+}
+// Au Masters, ce que le sol affiche au début de ton tour, après un carreau, un tir ou un point, ou bien une fois la mène finie.
+let finie = null
+function sol(quoi, style = 0) {
+  passe(9700)
+  rang += 40
+  if (quoi === 'fin') {
+    montre((finie ??= partie(99)), { rival: false })
+    return passe(1000 * style)
+  }
+  const { g, aim } = lancer(base, +style), qui = (g.turn + 1) % g.players.length
+  g.players[qui] = { ...g.players[qui], bot: false }
+  g.last = { ...g.last, id: g.seq, actor: qui, call: quoi === 'carreau' ? 'carreau' : null, aim: { ...g.last.aim, style: quoi === 'point' ? 0 : 2 } }
+  g.deeds = { ...g.deeds, [qui]: { ...g.deeds?.[qui], shots: 8, hits: 3, points: 2, gap: 1240 } }
+  montre(g, { canPlay: true, rival: false, aim: { ...aim, idle: true } })
+  passe(1600)
+}
+async function prise([quoi, n, t]) {
+  // Le cochonnet de la prise d'avant n'est plus dans la main.
+  court.run(null)
   if (quoi === 'vise') { pendant(n, t); return (['Pointer', 'Portée', 'Au fer', 'Raspaille', 'Rouler'][n] ?? n) + ' ' + (t ?? '') }
   if (quoi === 'cochonnet') { cochonnet(n, t); return 'Cochonnet ' + (n ?? '') }
+  if (quoi === 'sol') { sol(n, t); return `Sol ${n} ${t ?? ''}` }
   if (quoi === 'jet') { jet(n, t); return `Jet ${n} ${t}` }
   if (quoi === 'moi') {
     mien(n, t)

@@ -88,4 +88,9 @@ node scene/partie.mjs images essai terrain=port moi=pointer duree=3 attente=8 re
 
 1,87 Mo pour une équipe, 1,90 Mo pour les deux (polo 537 Ko, bermuda 287 Ko, corps 238 Ko, gestes 157 Ko). 59 000 triangles de près, dont 18 000 pour les habits. 16 700 de dos.
 
-Coût mesuré le 26/12/2026 sur un PC (RTX 4070 portable, 1440 × 3120) : la carte graphique met 2,2 ms par image sans lui, 2,6 ms avec lui. Pas encore mesuré sur un téléphone.
+Coût mesuré sur un PC portable, pas encore sur un téléphone :
+
+- Le 26/12/2026, un autre joueur en grand à l'écran, sur la RTX 4070 (1440 × 3120) : 2,2 ms par image sans lui, 2,6 ms avec lui.
+- Le 27/12/2026, le sien de dos pendant qu'on vise, sur la carte AMD intégrée (824 × 1830), bien plus lente : 23 à 24 ms au Vieux-Port, 28 ms au Pastaga Masters. Le jeu sans lui, avant d'être allégé en même temps, en prenait 27 et 27 à 30.
+
+Pour refaire la seconde mesure, ouvre `jeu.html` avec `cout=1`, puis avec `sans=1` en plus. Une seule à la fois, sinon les deux se ralentissent.
