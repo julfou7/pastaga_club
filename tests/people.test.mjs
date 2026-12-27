@@ -53,9 +53,10 @@ test("Les fichiers de chacun vont sur le corps de la base, et ses images sont lÃ
     { noms: bones } = read("corps").head;
   for (const name of people) {
     const pack = read(name),
-      { taille, gros = {}, images, pieces, tables } = pack.head,
+      { taille, haut, gros = {}, images, pieces, tables } = pack.head,
       open = tablesOf(pack, async () => {});
-    assert.ok(taille > 0.85 && taille < 1.12, `${name} ${taille}`);
+    // From the smallest to the tallest, with a hat: what the tests of the cameras are made for.
+    assert.ok(taille > 0.85 && haut >= Math.max(taille, 0.9) && haut <= 1.09, `${name} ${taille} ${haut}`);
     for (const [bone, much] of Object.entries(gros)) assert.ok(bones.includes(bone) && much > 0.6 && much < 1.8, `${name} ${bone} ${much}`);
     for (const image of Object.keys(images)) assert.ok(existsSync(file(`${name}_${image}.webp`)), `${name}_${image}`);
     // Its points are those of the usual man, moved: as many of them.

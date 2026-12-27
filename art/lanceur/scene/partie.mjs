@@ -5,7 +5,7 @@
 //   pas=0.4 (secondes entre deux vignettes)  colonnes=8  attente=6 (secondes avant de filmer)  rendu=haute|normale
 //   garde=1 (écrit aussi chaque vignette en entier)  adresse=http://127.0.0.1:5190  ralenti=1 (processeur n fois plus lent)  journal=1 (heures de ses fichiers)
 //   chaud=1 (ouvre la partie une première fois : ses fichiers sont alors déjà là, comme après un passage par le menu)
-//   lire=fichier.js (du code à lire dans la page à la fin, dont la réponse est écrite ici)  touche=8.5 (un appui au milieu de l'écran, à cette seconde du film)
+//   avant=fichier.js (du code à lire dans la page avant qu'elle ne s'ouvre)  lire=fichier.js (à lire une fois la partie ouverte, dont la réponse est écrite ici)  touche=8.5 (un appui au milieu de l'écran, à cette seconde du film)
 //   moi=pointer|portee|fer|raspaille|rouler (la première place est à une personne, qui fait ce lancer comme au doigt : le repère, puis ses deux jauges.
 //     Le film commence juste avant l'arrêt de la seconde)  ecart=0,0 (ce qu'elle rate, de -1 à 1, sur la ligne puis sur la force)  humains=2 (personnes sur cet appareil)
 //   visee=fer (avec « moi » : le film commence dès la visée. Elle choisit d'abord ce lancer-là, puis le sien, et fait glisser son repère ; le même que « moi » : elle n'hésite pas)
@@ -257,6 +257,7 @@ try {
   if (+o.film) await b.page('Page.addScriptToEvaluateOnNewDocument', { source: ecoute })
   if (+o.mesure) await b.page('Page.addScriptToEvaluateOnNewDocument', { source: compteur })
   if (+o.sons) await b.page('Page.addScriptToEvaluateOnNewDocument', { source: oreille })
+  if (o.avant) await b.page('Page.addScriptToEvaluateOnNewDocument', { source: readFileSync(o.avant, 'utf8') })
   if (+o.sobre) await b.page('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
   await b.go(o.adresse + '/logo.svg')
   await pause(300)

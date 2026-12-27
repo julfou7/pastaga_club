@@ -277,9 +277,11 @@ class Tailleur:
                 r = vb[qui] - va[qui] - [glisse, 0, 0]
                 trop = np.maximum((r * n[qui]).sum(1) - libre, 0)
                 out[qui] -= n[qui] * (trop * k[qui])[:, None]
-        # Accroupi, le mollet touche l'ourlet ; et les chaussettes sont les mêmes pour tous
+        # Accroupi, le mollet touche l'ourlet, et le tissu pend contre son côté intérieur ; les chaussettes sont les mêmes pour tous
         z = va[:, 2]
         libre = np.where(z > 0.3, 0.002 + 0.03 * lisse(0.45, 0.33, z), 0.001 + 0.03 * lisse(0.19, 0.27, z))
+        dedans = lisse(0.35, 0.05, n[:, 0] * np.sign(va[:, 0]))
+        libre = np.minimum(libre, 0.001 + 0.03 * (1 - dedans))
         trop = np.maximum(((out - va) * n).sum(1) - libre, 0) * (z < 0.5) * (np.abs(va[:, 0]) < 0.3)
         return out - n * trop[:, None]
 
@@ -366,8 +368,13 @@ def paquet(peau, leger, dossier, sortie, nom):
     P.tete["pieces"] = {x: m for x, m in tenue.get("pieces", {}).items() if os.path.exists(f"{dossier}/{x}.npz")}
     for x in P.tete["pieces"]:
         simple(P, [dossier], x)
-    P.tete["gros"] = grosseur(base, sq, lots, np.concatenate([np.zeros((0, 3))] + [np.load(f"{dossier}/{x}.npz")["v"] for x in P.tete["pieces"] if x in ("coupe", "chapeau")]))
-    print("plus gros que la base :", P.tete["gros"])
+    tete = np.concatenate([np.zeros((0, 3))] + [np.load(f"{dossier}/{x}.npz")["v"] for x in P.tete["pieces"] if x in ("coupe", "chapeau")])
+    P.tete["gros"] = grosseur(base, sq, lots, tete)
+    # Pour les caméras : sa taille avec ce qu'il a sur la tête, à côté de l'homme de la base et de ses cheveux.
+    usuel = Lu(leger + "/coiffure.bin")
+    sommet = max((usuel.reels(x + ".points") @ C)[:, 2].max() for x in ("cheveux", "meches"))
+    P.tete["haut"] = round(P.tete["taille"] * max([1, *tete[:, 2] / sommet]), 4)
+    print("plus gros que la base :", P.tete["gros"], "; taille", P.tete["taille"], "et", P.tete["haut"], "avec sa coiffe")
     P.tete["images"] = {}
     for x, (cote, q) in {"peau_couleur": (1024, 82), "peau_relief": (1024, 74), "peau_matiere": (512, 72), **tenue.get("images", {})}.items():
         if os.path.exists(f"{dossier}/{x}.png"):

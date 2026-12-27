@@ -21,7 +21,7 @@ PLACES = {
     "tete": ((0.149, 0.994), 1.46, (0.010, 0.405)),
     "main": ((0.361, 0.012), 2.0, (0.008, 0.014)),
     "bras": ((0.009, 0.752), 1.85, (0.405, 0.172)),
-    "jambe": ((0.120, 0.138), 0.8, (0.405, 0.008)),
+    "jambe": ((0.120, 0.138), 0.8, (0.396, 0.008)),
     "cou": ((0.237, 0.695), 0.57, (0.560, 0.010)),
     "bouche": ((0.758, 0.012), 0.5, (0.905, 0.325)),
     "orbite_r": ((0.012, 0.547), 0.55, (0.905, 0.265)),
@@ -63,7 +63,7 @@ def morceaux(sq):
                 out["orbite_" + s].append(f)
         elif bras[i].min() > 0.45 and long[s][i].min() > 0.4 and t[1] > 0.7:
             out["bras" + g].append(f)
-        elif jambe[i].min() > 0.5 and J["calf_" + s][2] + 0.13 > v[i, 2].mean() and v[i, 2].mean() > 0.12 and t[1] > 0.13:
+        elif jambe[i].min() > 0.5 and J["calf_" + s][2] + 0.22 > v[i, 2].mean() and v[i, 2].mean() > 0.12 and t[1] > 0.13:  # accroupi, on voit loin dans le bermuda
             out["jambe" + g].append(f)
         elif 0.23 < t[0] < 0.53 and t[1] > 0.70 and (tete[i].min() > 0 and cou[i].max() < 0.17 or (np.abs(v[i, 0]).max() < 0.07 and v[i, 1].max() < -0.05 and cou[i].max() < 0.215)):  # le cou, et ce que montre le V du col
             out["cou"].append(f)
@@ -114,6 +114,26 @@ def maillage(sq):
                 tris.append([ids[0], ids[a], ids[a + 1]])
                 reg.append(r)
     return {"src": np.array(src), "uv": np.array(uv, float), "uv0": np.array(vieux, float), "f": np.array(tris, np.int32), "reg": np.array(reg), "noms": list(M)}
+
+
+def pli_du_genou(sq, m, w, tours=8):
+    """Des poids plus doux derrière le genou : accroupi, la cuisse et le mollet se touchent sans que leurs triangles se croisent."""
+    ids, u = np.unique(m["src"], return_inverse=True)
+    W, f = np.zeros((len(ids), w.shape[1])), u[m["f"]]
+    W[u] = w
+    e = np.unique(np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1), axis=0)
+    combien = np.bincount(e.ravel(), minlength=len(ids))[:, None]
+    fort = np.zeros(len(ids))
+    for s in "lr":
+        J = sq.J["calf_" + s]
+        q = sq.v[ids] - J
+        fort = np.maximum(fort, lisse(0.12, 0.054, np.abs(q[:, 2])) * lisse(-0.05, -0.01, q[:, 1]) * (sq.v[ids, 0] * J[0] > 0))
+    for _ in range(tours):
+        voisins = np.zeros_like(W)
+        np.add.at(voisins, e[:, 0], W[e[:, 1]])
+        np.add.at(voisins, e[:, 1], W[e[:, 0]])
+        W += 0.6 * fort[:, None] * (voisins / combien - W)
+    return W[u]
 
 
 class Peintre:
@@ -426,7 +446,7 @@ class Peintre:
         visage.poser_dents(*images)
         for nom, im in zip(("couleur", "relief", "matiere"), images):
             ecrire(f"{d}/peau_{nom}.png", im)
-        w = self.sq.peau(m["src"])
+        w = pli_du_genou(self.sq, m, self.sq.peau(m["src"]))
         mines = {"mine_" + k: visage.mine(k)[m["src"]] for k in visage.MINES}
         mines = {k: v for k, v in mines.items() if np.abs(v).max() > 1e-5}
         np.savez(d + "/peau.npz", v=self.v, n=self.n, f=m["f"], uv=m["uv"], w=w, src=m["src"], reg=m["reg"], noms=np.array(self.noms), **mines)

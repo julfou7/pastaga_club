@@ -301,7 +301,7 @@ const screens = [
   };
 
 // From the smallest to the tallest of lib/people.mjs.
-const sizes = [0.9, 1, 1.07];
+const sizes = [0.9, 1, 1.09];
 test("Sur chaque écran et partout où poser le rond, petit ou grand, il tient dans la place laissée par les bandeaux", () => {
   for (const [W, H, area] of screens)
     for (const origin of places)

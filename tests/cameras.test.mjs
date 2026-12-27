@@ -607,7 +607,7 @@ test("Dans le dos de son joueur, on le voit en entier à gauche, et rien ne cach
             // Across the way he throws, `m` metres on his right.
             beside = (m, y) => ({ x: (m * goal.z) / far, y, z: (-m * goal.x) / far });
           // The usual man, then the tallest of lib/people.mjs.
-          for (const [[W, H, area], tall] of behind.flatMap((screen) => [[screen, 1], [screen, 1.07]])) {
+          for (const [[W, H, area], tall] of behind.flatMap((screen) => [[screen, 1], [screen, 1.09]])) {
             const cam = ownView(gesture, goal, way, area, W, H, tall),
               where = JSON.stringify([style, x, z, line, W, tall]),
               on = (p) => {
