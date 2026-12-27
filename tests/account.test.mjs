@@ -193,6 +193,18 @@ test("Les 100 défis suivent le compte, et les étoiles de deux appareils s’aj
   assert.equal(joined.etoiles, stars(100, 98, 97, 71));
 });
 
+test("Les défis du jour joués suivent le compte, et deux appareils s’ajoutent", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.UTC(2026, 11, 27, 12) }); // challenge number 5
+  const { call, google } = club();
+  assert.equal((await google(phone, { name: "Ana", jours: "102" })).jours, "102");
+  assert.equal((await google(computer, { jours: "2001" })).jours, "2021");
+  for (const jours of ["", "9", 12, null, "000000002"])
+    assert.equal((await call(phone, "record", { jours })).jours, "2021", String(jours));
+  await call(ben, "create", { name: "Ben" });
+  assert.equal((await call(ben, "record", { jours: "2" })).jours, "");
+  assert.equal((await google(ben, { merge: true, jours: "00002" })).jours, "20212");
+});
+
 test("L’expérience suit le compte et ne redescend jamais", async () => {
   const { call, google } = club();
   assert.equal((await google(phone, { name: "Ana", xp: 300 })).xp, 300);

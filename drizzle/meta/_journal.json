@@ -78,6 +78,13 @@
       "when": 1798320641507,
       "tag": "0010_parties",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1798385121257,
+      "tag": "0011_defis",
+      "breakpoints": true
     }
   ]
 }

@@ -103,7 +103,7 @@ import { Campaign, TirRules, TirSetup } from "./Tir";
 import { botAim, joinStars, outcomeOf, passedOf as centOf, performCent, rankOf, startCent, starsOf, triesOf, wise, withStar } from "../lib/cent.mjs";
 import { isLaidOut } from "../lib/solo.mjs";
 import { CentMap, CentRules } from "./Cent";
-import { attemptOf, isDone, numberOf, scoreOf, startDefi } from "../lib/defi.mjs";
+import { attemptOf, daysBefore, daysOf, isDone, joinDays, numberOf, scoreOf, startDefi, withDay } from "../lib/defi.mjs";
 import { DefiRules, DefiSetup } from "./Defi";
 import { kidMapOf } from "../lib/kid.mjs";
 import { followView } from "../lib/view.mjs";
@@ -731,7 +731,9 @@ export default function Club() {
   };
   const best = useRef(0),
     climbed = useRef(0),
-    descended = useRef({ passed: 0, stars: starsOf() });
+    descended = useRef({ passed: 0, stars: starsOf() }),
+    // Daily challenges played (daysOf in lib/defi.mjs).
+    days = useRef("");
   const friends = useFriends({
     pop,
     playing: !!live,
@@ -740,6 +742,8 @@ export default function Club() {
     foundCampaign: keepLevel,
     hundred: descended,
     foundHundred: keepCent,
+    days,
+    foundDays: keepDays,
     book: collection.known,
     foundBook: collection.found,
     daily: () => {
@@ -819,6 +823,9 @@ export default function Club() {
     descended.current = { passed: centOf(prefs("cent", 0)), stars: starsOf(prefs("cent-etoiles", "")) };
     setCent(descended.current);
     setDefi(prefs("defi", null));
+    // The first time, what this device still knows of the days before the count.
+    days.current = daysOf(prefs("defis", ""));
+    if (!days.current) keepDays(daysBefore(prefs("xp", null)?.done, prefs("defi", null)));
     const fullscreen = () => setFull(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", fullscreen);
     const close = () => {
@@ -1086,6 +1093,11 @@ export default function Club() {
     setDefi(game);
     save("defi", game);
   }
+  // Every challenge played: two devices, or two tabs, add up.
+  function keepDays(value) {
+    days.current = joinDays(joinDays(prefs("defis", ""), days.current), value);
+    save("defis", days.current);
+  }
   function playDefi() {
     // An attempt made in another tab counts too.
     const begun = attemptOf(prefs("defi", defi)),
@@ -1303,7 +1315,10 @@ export default function Club() {
         if (game.cent && game.phase !== "play" && g.phase === "play") closeCent(game);
         if (game.defi) {
           keepDefi(game);
-          if (isDone(game) && !isDone(g)) friends.keepDefi({ n: game.defi.n, points: scoreOf(game) });
+          if (isDone(game) && !isDone(g)) {
+            keepDays(withDay("", game.defi.n, scoreOf(game)));
+            friends.keepDefi({ n: game.defi.n, points: scoreOf(game) });
+          }
         }
         commit({
           ...prev,

@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { attemptOf, bestOf, boules, isDone, layout, numberOf, scoreOf, shareText, situationOf, situations, startDefi } from "../lib/defi.mjs";
+import {
+  attemptOf, bestOf, boules, daysBefore, daysOf, isDone, joinDays, layout, numberOf, playedOf, scoreOf, shareText, situationOf,
+  situations, situationsOf, startDefi, withDay,
+} from "../lib/defi.mjs";
 import { automatic, fmtGap, foe, jack, myTeam, perform, points, throwBall } from "../lib/game.mjs";
 import { dist, gap, sweetSpot } from "../lib/physics.mjs";
 
@@ -104,4 +107,24 @@ test("Le texte à partager donne le résultat sans dévoiler la situation", () =
   g.balls = g.balls.filter((p) => p.k !== 3);
   g.result = { team: -1, n: 0 };
   assert.match(shareText(g, fmtGap), /⚪⚪⚪⚪ 0 point sur 4$/);
+});
+
+test("Le jeu compte les défis joués et les situations où l’on a marqué", () => {
+  let days = "";
+  for (const [n, points] of [[1, 0], [3, 2], [8, 1], [10, 4], [3, 0]]) days = withDay(days, n, points, 20);
+  assert.equal(days, "1020000202");
+  assert.equal(daysOf(days, 5), "102");
+  assert.equal(joinDays("12", "201", 20), "221");
+  for (const bad of [null, 12, "3", "1x"]) assert.equal(daysOf(bad), "");
+  const now = numberOf();
+  const full = Array.from({ length: Math.min(now, 5) }, (_, i) => i + 1).reduce((d, n) => withDay(d, n, n % 2), "");
+  assert.equal(playedOf(full), 5);
+  assert.equal(situationsOf(full), 3);
+  // The same situation, a week later, counts once.
+  assert.equal(situationsOf(daysOf("20000002", 99)), 1);
+});
+
+test("Les défis joués avant ce compte sont retrouvés sur l’appareil", () => {
+  assert.equal(daysBefore(["abc", "defi-1", "defi-3"], null), "101");
+  assert.equal(daysBefore(null, null), "");
 });
