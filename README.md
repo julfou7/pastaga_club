@@ -103,6 +103,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/stakes.mjs](lib/stakes.mjs) | Enjeu de la partie, qui fait réagir le public |
 | [lib/sound.mjs](lib/sound.mjs) | Bruits du jeu, avec de vrais enregistrements de boules et de foule dans `public/sons` |
 | [lib/court.js](lib/court.js) | Scène Three.js et rendu de secours |
+| [lib/intro.mjs](lib/intro.mjs) | Présentation des joueurs et tirage au sort, écrans dans [app/Intro.jsx](app/Intro.jsx) et [app/Coin.jsx](app/Coin.jsx) |
 | [lib/maps.mjs](lib/maps.mjs) | Maps au choix et tirage au hasard, roulette dans [app/Roulette.jsx](app/Roulette.jsx) |
 | [lib/scenery.js](lib/scenery.js) | Chargement et affichage des décors faits dans Blender |
 | [lib/port.js](lib/port.js) | Décor du Vieux-Port, de jour et la nuit, fait dans Blender : [art/port](art/port) |

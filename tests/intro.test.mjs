@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { bot, lobby, perform, startKid } from "../lib/game.mjs";
-import { formShown, kindOf, longest, posterOf, rises, slowAfter } from "../lib/intro.mjs";
+import { coin, coinAt, drawOf, formShown, isRedrawn, kindOf, longest, posterOf, rises, shortest, slowAfter } from "../lib/intro.mjs";
 import { startDefi } from "../lib/defi.mjs";
 import { era } from "../lib/stats.mjs";
 
@@ -75,4 +75,34 @@ test("Le terrain se montre quand il est prêt, et ne bloque jamais", () => {
   assert.equal(at(60000, { loaded: false }), false, "Sans terrain du tout, il n’y a rien à montrer");
   // The others wait for a slow device a little longer than it hides the terrain.
   assert.ok(longest.server > longest.online);
+});
+test("La pièce tombe sur l’équipe qui lance le cochonnet, une fois sur deux chacune", () => {
+  const won = [0, 0];
+  for (let i = 0; i < 400; i++) {
+    const g = match(2, [person("Ana"), person("Ben"), person("Cam", { kit: 2 }), person("Dan", { kit: 2 })]),
+      { team, name } = drawOf(g);
+    won[team]++;
+    assert.equal(team, g.lead);
+    assert.equal(name, g.players[g.turn].name, "C’est le pointeur qui lance");
+  }
+  assert.ok(Math.min(...won) > 140, won.join(" / "));
+});
+test("Une revanche refait un tirage, pas une épreuve, une mène suivante ni un enfant", () => {
+  const g = match(1, [person("Ana"), person("Ben")]);
+  assert.equal(isRedrawn(g, false), true);
+  assert.equal(isRedrawn(g, true), false);
+  assert.equal(isRedrawn({ ...g, round: 2 }, false), false);
+  assert.equal(isRedrawn({ ...g, last: { id: 1 } }, false), false);
+  assert.equal(isRedrawn(startKid("port", true), false), false);
+  assert.equal(isRedrawn(startDefi("Ana", "port"), false), false);
+});
+test("La pièce a le temps de tourner et le résultat d’être lu avant que l’écran s’ouvre", () => {
+  for (const least of [shortest.online, shortest.local, shortest.again]) {
+    assert.equal(coinAt(0, least), "");
+    assert.equal(coinAt(least - coin.rest - 1, least), "spin");
+    assert.equal(coinAt(least - coin.rest, least), "landed");
+    assert.notEqual(coinAt(least - coin.rest - 1, least, true), "spin", "Sans animation, elle ne tourne pas");
+  }
+  // The server holds a return game for longer than the screens of the players.
+  assert.ok(longest.again > shortest.again + 1000);
 });
