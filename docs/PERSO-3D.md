@@ -1,46 +1,138 @@
-# Le personnage : ce que la 3D doit fournir
+# Le personnage en 3D : tout ce qu'il faut pour le faire et le brancher
 
-Le menu « Mon perso » ([`app/Perso.jsx`](../app/Perso.jsx)) propose toutes les variantes ci-dessous. Il ne contient aucun modèle : à la place du personnage, il montre une silhouette en pointillés. Ce document s'adresse à la personne ou à l'agent qui fait la 3D. La liste vient de [`lib/perso.mjs`](../lib/perso.mjs), qui fait foi.
+Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. Le suivi, étape par étape, est dans l'issue [#49](https://github.com/julfou7/pastaga_club/issues/49).
 
-## Ce que le menu donne
+- **Ce qui existe** : le menu « Mon perso » ([`app/Perso.jsx`](../app/Perso.jsx)), publié mais caché aux joueurs, avec une silhouette en pointillés à la place du personnage. Et un joueur en 3D dans le rond, le même pour tous ([`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)).
+- **Ce qui manque** : les pièces ci-dessous en 3D, dans le menu puis en partie.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 150 variantes et 86 couleurs. Un test vérifie que ce document les nomme toutes.
 
-Un objet `look` complet : un nom de variante par emplacement.
+![Le menu sur téléphone](perso-menu.jpg)
+
+Toutes les pièces, avec leur nom dans le code. Ces dessins les nomment, ils ne fixent pas le style du modèle : le jeu est réaliste, avec de l'humour ([MISE-EN-SCENE.md](MISE-EN-SCENE.md#lanceur)).
+
+![Toutes les pièces](perso-pieces.jpg)
+
+Les numéros d'issues inférieurs à 100 sont ceux de ce dépôt. Les plus grands, dans les autres documents et le code, viennent de l'ancien : #592 est devenue [#38](https://github.com/julfou7/pastaga_club/issues/38), #124 [#22](https://github.com/julfou7/pastaga_club/issues/22), #593 [#39](https://github.com/julfou7/pastaga_club/issues/39), #604 [#44](https://github.com/julfou7/pastaga_club/issues/44).
+
+## Voir le menu et l'essayer
+
+- **Sur un téléphone** : ouvre https://pastaga-club.julianfouillade.workers.dev/?essai=perso. Le menu s'ouvre, puis reste dans « Mon profil » sur cet appareil. `?essai=non` l'enlève. Les autres joueurs ne voient rien.
+- **En local** : `npm ci`, `npm run db:local`, `npm run dev`, puis http://localhost:5173/?essai=perso.
+- **Essayer une pièce fermée** : la toucher suffit, `Stage` la reçoit. Pour la porter en partie, dans la console, avant de recharger : `localStorage.setItem("pc-kept", '["haut:costume","chapeau:helice"]')`. Fais-le sans compte Google connecté, sinon la pièce reste acquise au compte. Une pièce « bientôt » s'ouvre de la même façon, hors ligne seulement.
+- **Remettre à neuf** : `localStorage.removeItem("pc-perso")` et `localStorage.removeItem("pc-kept")`.
+
+## Ce que le menu donne : un `look`
+
+Un nom de variante par emplacement, toujours complet dans le menu :
 
 ```js
 { base: "homme", carrure: "moyen", taille: "moyen", age: "adulte", peau: "p3", coupe: "court", cheveux: "chatain", haut: "polo", bas: "bermuda", bascol: "sable", chapeau: "aucun", … }
 ```
 
-- `groups[emplacement].options[variante].color` donne la couleur exacte d'une teinte.
-- L'appareil ne garde que ce qui diffère du départ (`shortLook`). `lookOf` rend toujours un objet complet : une variante inconnue ou pas encore gagnée redevient celle de départ.
-- **Ne renomme jamais un emplacement ni une variante** : les appareils les gardent. On peut en ajouter.
+- `groups[emplacement].options[variante].color` donne la couleur exacte d'une teinte. `groups[emplacement].tint` donne l'emplacement de couleur qui teinte une pièce : `bas` → `bascol`.
+- L'appareil garde seulement ce qui diffère du départ, dans `pc-perso`. En ligne, c'est aussi ce que contient `g.players[i].perso`. Il peut manquer : ordi, enfant, jeu ouvert avant une mise à jour. Pour le rendre complet : `{ ...usual, ...g.players[i].perso }`.
+- **Ne renomme jamais un emplacement ni une variante** : les appareils les gardent. On peut en ajouter, dans `lib/perso.mjs` et dans la liste ci-dessous, avec un dessin dans `app/PersoIcons.jsx`.
 
-## Ce que le menu attend
+## Brancher la 3D
 
-1. Un module qui dessine le personnage dans une zone de l'écran, sur fond transparent, avec trois actions : montrer un `look`, regarder de près l'emplacement choisi (la tête pour le nez, les pieds pour les chaussures), et tout libérer à la fermeture. Il remplace `Stage` dans `app/Perso.jsx`, qui lui passe déjà `look` et `group`.
-2. Le personnage en pied, debout, au repos, que le doigt fait tourner.
-3. Un changement visible en moins d'une demi-seconde. Le menu fait essayer les pièces, même celles qui restent à gagner.
-4. Le même `look` dans une partie, pour chaque joueur. Le jeu ne télécharge que les pièces portées.
+### Dans le menu, à la place de `Stage`
 
-## Règles
+`Stage`, en haut de `app/Perso.jsx`, reçoit déjà `look` (pièce essayée comprise) et `group` (l'emplacement en cours). Le composant qui le remplace doit :
 
-- **La couleur de l'équipe se lit au premier regard.** Tous les hauts sont à la couleur de l'équipe : une seule teinte à changer, comme le polo aujourd'hui. Les autres vêtements n'ont ni le bleu ni l'orange des équipes.
-- Chaque vêtement va à toutes les carrures, toutes les tailles et aux deux bases. Les gestes ne changent pas.
+1. charger son module à la demande (`import()`), comme `Showcase` dans `app/Collection.jsx` pour les boules, et garder la silhouette si WebGL manque ;
+2. dessiner sur fond transparent, le personnage debout et en entier dans la zone, qui change de taille selon l'écran ;
+3. le faire tourner sous le doigt, et cadrer de près selon `group` : la tête pour le nez, les pieds pour les chaussures ;
+4. montrer un changement en moins d'une demi-seconde ;
+5. ne rien redessiner quand rien ne bouge, et tout libérer à la fermeture (géométries, matières, images, contexte WebGL).
+
+### En partie
+
+- `createThrower` (`lib/lanceur.js`) fabrique un seul corps. `dress(team)` ne change que la couleur de l'équipe : c'est là que le `look` doit arriver.
+- Dans `lib/court.js`, `render.pose({ gesture, t, yaw, team })` est appelé trois fois, dans `celebrate`, `cast` et `tossed`. `who` y est le numéro du joueur : `state.g.players[who].perso`.
+- Seules les pièces portées dans la partie se téléchargent. Aujourd'hui, `packs`, `colours` et `reliefs` chargent tout.
+- **Il n'arrête jamais l'image** : il se prépare par petits morceaux (`breathe`, `prepare`), jamais pendant une jauge ni un lancer.
+- Une pièce pas encore arrivée ne retarde personne : montre celle de départ.
+- Les ordis n'ont pas de `perso`. Leur donner chacun une tête est l'issue [#38](https://github.com/julfou7/pastaga_club/issues/38) : un `look` écrit pour chaque nom suffirait.
+
+### Ouvrir aux joueurs
+
+Tout se règle en haut de `lib/perso.mjs` :
+
+- **`missing`** : la liste des variantes sans modèle, par exemple `["haut:peignoir", "victoire:sieste"]`. Quand `ready` est à `true`, elles disparaissent du menu, du tirage au hasard et des persos déjà gardés. Une ligne qui n'a plus qu'un choix se cache aussi. N'y mets jamais une variante de départ : un test le refuse.
+- **`ready`** à `true` montre le menu à tout le monde, et les pièces gagnées sont alors retenues. Tant qu'il est à `false`, l'essai montre tout, `missing` compris.
+
+Passer `ready` à `true` et fusionner met le menu en ligne : il faut l'accord de Julian, sur images. Mets à jour la section [Mon perso](GAMEPLAY.md#mon-perso) et [Le lanceur](GAMEPLAY.md#le-lanceur) dans la même pull request.
+
+## Le format
+
+C'est celui du lanceur actuel, lu par `lib/lanceur.js` et `lib/pack.mjs`, écrit par [`art/lanceur/alleger.py`](../art/lanceur/alleger.py). Le garder évite d'écrire un second lecteur. Si tu en choisis un autre (GLB, par exemple), les règles et les points d'attache restent les mêmes.
+
+- **Un fichier `.bin` par pièce**, compressé en gzip : la taille de l'en-tête (4 octets), l'en-tête en JSON, puis les nombres. Pour chaque maillage `nom` : `nom.points`, `nom.normales`, `nom.uv`, `nom.os` (4 os par point), `nom.poids`, `nom.faces`. Au plus 65 535 points par maillage. En option, `nom.mine_*` (expressions du visage) et `nom.plis_p`, `nom.plis_n`, `nom.zones` (plis du tissu).
+- **Des images `.webp`** : `*_couleur`, `*_relief` (normales) et `*_matiere` (rugosité, ombre).
+- **La teinte est un réglage, pas une image.** Sur les habits, la couleur (`dye`) se multiplie à l'image. Là où l'image est opaque, elle garde ses propres couleurs (écusson, motif) ; à moitié transparente ou plus, elle prend la teinte.
+- **Où les ranger** : `public/lanceur`. À chaque changement d'un fichier, augmente le numéro de `files` dans `lib/lanceur.js` : les téléphones le gardent un an.
+
+| Aujourd'hui, pour repère | Triangles | Poids du `.bin` |
+| --- | --- | --- |
+| Corps, yeux, dents, cils, sourcils | 23 496 | 229 Ko |
+| Cheveux et mèches | 7 966 | 121 Ko |
+| Polo, avec ses plis | 12 257 | 539 Ko |
+| Bermuda, avec ses plis | 5 942 | 289 Ko |
+| Chaussures et chaussettes | 9 512 | 80 Ko |
+| Gestes `tire`, `pointe`, `gagne` | | 157 Ko |
+| **Tout, images comprises** | **environ 59 000** | **1,9 Mo** |
+
+Vise ce total pour un personnage habillé. Mesure le poids et la fluidité sur un téléphone avant d'ouvrir aux joueurs.
+
+## Les points d'attache
+
+Mètres, les pieds au sol, `y` vers le haut, `z` vers l'avant, `x` vers **sa gauche**. Dans les scripts de `art/lanceur`, avant l'export, c'est `z` qui monte et `y` qui part derrière lui. Places au repos, pour le corps de départ :
+
+| Pièce | Os | Place de l'os (x, y, z) |
+| --- | --- | --- |
+| `chapeau`, `coupe`, `barbe`, `lunettes` | `head` | 0 ; 1,583 ; 0,045 |
+| Yeux, repère pour `lunettes` | `eye_l`, `eye_r` | ±0,029 ; 1,622 ; 0,128 |
+| `cou` | `neck_01`, puis `spine_03` pour ce qui pend | 0 ; 1,492 ; 0,014 |
+| `haut` | `spine_01` à `spine_03`, `clavicle`, `upperarm`, `lowerarm` | selon les poids |
+| `poignet` | `lowerarm_tw2_l` et `hand_l`, **à gauche** : la main droite lance | main à 0,492 ; 1,080 ; 0,203 |
+| `ceinture` | `pelvis`, sur le côté gauche | 0 ; 0,940 ; 0,007 |
+| `bas` | `pelvis`, `thigh`, `calf` | selon les poids |
+| `pieds`, `chaussettes` | `foot`, `ball`, `calf` | cheville à ±0,192 ; 0,071 ; 0,015 |
+
+- Le squelette a 61 os, communs à tout le monde. Leurs noms et leurs parents sont dans [`art/lanceur/squelette.py`](../art/lanceur/squelette.py) et dans l'en-tête de `corps.bin`. **Garde-les** : les gestes s'écrivent en angles et s'adaptent à une autre carrure.
+- Les semelles actuelles soulèvent le corps de 1,6 cm (`sole`). D'autres chaussures peuvent demander une autre valeur.
+- Il s'accroupit pour pointer et lève les bras pour gagner : vérifie chaque pièce dans `tire`, `pointe` et `gagne`, surtout la ceinture et les jupes.
+- Les mains tiennent les vraies boules du jeu : ne change pas la place des mains dans les gestes.
+
+## Les règles
+
+- **La couleur de l'équipe se lit au premier regard.** Tous les hauts sont à la couleur de l'équipe : `#0d62bf` pour Les Cigales, `#d8431a` pour Les Fadas (`teams`, `lib/lanceur.js`). Les autres pièces n'ont ni ce bleu ni cet orange. Les rayures des chaussettes prennent aujourd'hui la couleur de l'équipe : elles prendront `chausscol`.
+- Chaque vêtement va à toutes les carrures, toutes les tailles et aux deux bases.
 - Chaque coupe a une version aplatie sous un chapeau. Le bandana et la visière laissent voir le reste des cheveux.
-- Une barbe a sa propre teinte (`poils`), qui sert aussi aux sourcils.
-- `jean` garde son bleu délavé : sa teinte `bascol` est ignorée. De même, `paille`, `canotier` et `couronne` ignorent `chapeaucol`.
-- Aucun avantage en jeu : la taille et la carrure ne changent ni la hauteur du lâcher, ni la trajectoire, ni la vue.
-- Pas de vraie marque, de vrai club ni de vraie personne. Sources libres, licence notée.
+- `poils` teinte la barbe et les sourcils.
+- `jean` garde son bleu délavé et ignore `bascol`. `paille`, `canotier` et `couronne` ignorent `chapeaucol`.
+- **Aucun avantage en jeu** : la taille et la carrure ne changent ni la hauteur du lâcher, ni la trajectoire, ni la vue, ni la durée des gestes.
+- Pas de vraie marque, de vrai club ni de vraie personne. Sources libres, licence notée dans `art/lanceur/README.md`, qui liste aussi les fichiers à ne pas utiliser.
 
 ## Par quoi commencer
 
-1. `base`, `peau`, `carrure`, `age`, puis `coupe` et `barbe` : ce sont elles qui rendent chacun reconnaissable.
-2. Les tenues libres : trois hauts, quatre bas, deux paires de chaussures, la casquette, le bob, les lunettes de vue.
-3. Les pièces à gagner, des niveaux 2 à 5 d'abord.
-4. `taille`, le détail du visage, puis les gestes de victoire.
+1. Le personnage actuel dans le menu, à la place de `Stage`.
+2. `base`, `peau`, `carrure`, `age`, puis `coupe` et `barbe` : ce sont elles qui rendent chacun reconnaissable. `GENS`, dans [`art/lanceur/perso.py`](../art/lanceur/perso.py), décrit déjà un corps par des nombres, avec un « papé » prêt.
+3. Les pièces libres : trois hauts, quatre bas, deux paires de chaussures, trois sortes de chaussettes avec « sans », la casquette, le bob, les lunettes de vue, le bracelet, la chiffonnette.
+4. Le `look` en partie.
+5. Les pièces à gagner, celles des niveaux 2 à 5 d'abord.
+6. `taille`, le détail du visage, `humeur`, puis les gestes de `victoire`. `poings` est le geste `gagne` actuel, qui enchaîne avec le baiser au public.
 
-Une variante pas encore modélisée peut rester dans la liste pendant les essais. Avant la mise en ligne, on cache celles qui manquent.
+## Vérifier avant une pull request
+
+- `npm test`, `npm run build` et `npm run deploy -- --dry-run` : GitHub ne teste pas les pull requests.
+- `node --test tests/perso.test.mjs` pour la liste, `missing` et ce document.
+- Des captures du menu sur téléphone droit (412 × 892), couché (844 × 390) et sur ordinateur.
+- Une vraie partie : `art/lanceur/scene/partie.mjs`, mode d'emploi dans [`art/lanceur/README.md`](../art/lanceur/README.md#voir-le-résultat).
 
 ## La liste
+
+« Obtention » dit comment le joueur gagne la pièce. Cela ne change rien au modèle.
 
 ### Corps
 

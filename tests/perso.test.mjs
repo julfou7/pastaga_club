@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { anyLook, goalFor, groups, has, lookOf, ready, sentLook, shortLook, tabs, usual, wardrobe } from "../lib/perso.mjs";
+import { anyLook, goalFor, groups, groupsIn, has, lookOf, missing, onTrial, optionsIn, ready, sentLook, shortLook, tabs, usual, wardrobe } from "../lib/perso.mjs";
 import { serve } from "../lib/service.mjs";
 import { keptWith, numbersOf, skins } from "../lib/skins.mjs";
 import { database } from "./helpers.mjs";
@@ -77,4 +77,29 @@ test("en ligne, le perso part avec les boules et suit un changement dans le salo
   assert.deepEqual(made.game.players[0].perso, { coupe: "afro" });
   const next = await call(ana, "kit", { code: made.code, version: made.version, name: "Ana", kit: 0, level: 1, boules: "plage", perso: {} });
   assert.deepEqual(next.game.players[0].perso, {});
+});
+test("une option sans modèle disparaît du menu et de tous les persos", () => {
+  const state = { launched: true, gone: ["haut:marcel", "humeur:concentre", "humeur:ronchon", "humeur:malin"] };
+  assert.ok(!optionsIn("haut", state).some(([id]) => id === "marcel"));
+  // Un seul choix : la ligne entière se cache.
+  assert.deepEqual(groupsIn("attitude", state), ["victoire"]);
+  assert.equal(lookOf({ haut: "marcel", bas: "jean" }, all, state).haut, "polo");
+  for (let i = 0; i < 100; i++) assert.notEqual(anyLook(all, Math.random, state).haut, "marcel");
+  // Avant la mise en ligne, l'essai montre tout.
+  assert.ok(optionsIn("haut", { ...state, launched: false }).some(([id]) => id === "marcel"));
+});
+test("ce qui manque existe, et n'est jamais le départ", () => {
+  for (const key of missing) {
+    const [slot, id] = key.split(":");
+    assert.ok(groups[slot]?.options[id] && usual[slot] !== id, key);
+  }
+});
+test("l'adresse d'essai allume le menu sur cet appareil, et l'éteint", () => {
+  const kept = new Map(),
+    store = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) };
+  assert.equal(onTrial("", store), false);
+  assert.equal(onTrial("?essai=autre", store), false);
+  assert.equal(onTrial("?essai=perso", store), true);
+  assert.equal(onTrial("", store), true);
+  assert.equal(onTrial("?essai=non", store), false);
 });
