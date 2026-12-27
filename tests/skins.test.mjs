@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { levels, series } from "../lib/collection.mjs";
+import { bags } from "../lib/bags.mjs";
+import { jackets } from "../lib/jacks.mjs";
 import { rings } from "../lib/rings.mjs";
 import { goalOf, inSlot, isOwned, isRicher, joinKept, keptOf, keptWith, kinds, numbersOf, skins, slots, wornIn } from "../lib/skins.mjs";
 
@@ -13,7 +15,7 @@ test("Chaque objet a son nom, sa place et une condition connue", () => {
   assert.equal(list.length, all.length);
   // An id used twice would hide one of the two.
   const sources = readFileSync(new URL("../lib/skins.mjs", import.meta.url), "utf8").match(/^ {2}\["[a-z-]+", "/gm).length;
-  assert.equal(all.length, sources - slots.length + Object.keys(series).length + Object.keys(rings).length);
+  assert.equal(all.length, sources - slots.length + Object.keys(series).length + Object.keys({ ...rings, ...jackets, ...bags }).length);
   for (const { id, name, how } of all) {
     assert.ok(name && /^[a-z\d:-]+$/.test(id), id);
     if (how) assert.ok(kinds[how.kind] && how.n > 0, id);

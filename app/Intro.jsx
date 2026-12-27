@@ -6,12 +6,13 @@ import { Swords, UsersRound } from "lucide-react";
 import { challengeOf } from "../lib/cent.mjs";
 import { series, seriesFor } from "../lib/collection.mjs";
 import { chronoOf, formatName, goalOf } from "../lib/game.mjs";
-import { kindOf, longest, posterOf, rises, shortest, slowAfter } from "../lib/intro.mjs";
+import { coinAt, drawOf, kindOf, longest, posterOf, rises, shortest, slowAfter } from "../lib/intro.mjs";
 import { mapName, mapOf } from "../lib/maps.mjs";
 import { kits } from "../lib/physics.mjs";
 import { welcome } from "../lib/sound.mjs";
 import { Boule } from "./Collection";
 import { faceOf } from "./Kid";
+import { Coin, Drawn } from "./Coin";
 import { BotTag } from "./Presence";
 import { Ring } from "./Rings";
 
@@ -93,10 +94,10 @@ function Tape({ rows, record }) {
     </div>
   );
 }
-function Match({ g, me, own, rivals }) {
+function Match({ g, me, own, rivals, coin }) {
   const { sides, rows, record } = posterOf(g, { me, own, rivals });
   return (
-    <div className={"bout" + (rows ? " compared" : "") + (g.size > 1 ? " crews" : "")}>
+    <div className={"bout" + (rows ? " compared" : "") + (g.size > 1 ? " crews" : "") + (coin === "landed" ? " won" + drawOf(g).team : "")}>
       {sides.map((list, t) => (
         <ul key={t} className={"fighters f" + t}>
           {list.map((p) => (
@@ -104,7 +105,8 @@ function Match({ g, me, own, rivals }) {
           ))}
         </ul>
       ))}
-      <strong className="versus">VS</strong>
+      <Coin g={g} state={coin} />
+      <Drawn g={g} state={coin} mine={me === g.startTurn} />
       {rows && <Tape rows={rows} record={record} />}
     </div>
   );
@@ -130,12 +132,15 @@ const titleOf = (g) =>
   : "On reprend la partie";
 
 // `court`: ref to the terrain, once it exists (`loaded`). `me`: seat of the player of this device, `own` their figures.
-// `raise`: the terrain can be seen, the game goes on.
-export function Intro({ g, court, loaded, failed, child, local, me, own, rivals, raise, exit }) {
+// `raise`: the terrain can be seen, the game goes on. `again`: a return game on the terrain already there.
+export function Intro({ g, court, loaded, failed, child, local, me, own, rivals, again, raise, exit }) {
   const [kind] = useState(() => kindOf(g, child)),
     [share, setShare] = useState(0),
     [ready, setReady] = useState(false),
     [slow, setSlow] = useState(false),
+    [coin, setCoin] = useState(""),
+    [least] = useState(() => shortest[again ? "again" : kind !== "match" ? kind : local ? "local" : "online"]),
+    [calm] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches),
     [state, setState] = useState("shut"); // then "open", and "gone"
   const start = useRef(0),
     passed = useRef(false),
@@ -146,8 +151,8 @@ export function Intro({ g, court, loaded, failed, child, local, me, own, rivals,
     setShare((n) => Math.max(n, settled ? 1 : 0.1 * loaded + 0.85 * (court.current?.share ?? 0)));
     setReady(settled);
     setSlow(!settled && elapsed >= slowAfter);
-    const least = kind === "match" ? shortest[local ? "local" : "online"] : shortest[kind];
-    if (state === "shut" && rises({ elapsed, settled, loaded, passed: passed.current, least, most: longest[local ? "local" : "online"] })) {
+    if (kind === "match") setCoin(coinAt(elapsed, least, calm));
+    if (state === "shut" && rises({ elapsed, settled, loaded, passed: passed.current, least, most: longest[again ? "again" : local ? "local" : "online"] })) {
       setState("open");
       raise();
     }
@@ -167,7 +172,7 @@ export function Intro({ g, court, loaded, failed, child, local, me, own, rivals,
   }, [state]);
   // A trial or a child is there for a second at most: the music only comes if the terrain is long to load.
   useEffect(() => {
-    if (state === "shut") return welcome(kind === "match" ? 0 : 1.5);
+    if (state === "shut" && !again) return welcome(kind === "match" ? 0 : 1.5);
   }, [state, kind]);
   if (state === "gone") return null;
   const pass = () => {
@@ -187,7 +192,7 @@ export function Intro({ g, court, loaded, failed, child, local, me, own, rivals,
           </header>
         )}
         {kind === "match" ? (
-          <Match g={g} me={me} own={own} rivals={rivals} />
+          <Match g={g} me={me} own={own} rivals={rivals} coin={coin} />
         ) : kind === "kid" ? (
           <Faces g={g} />
         ) : (

@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Anchor, Check, Crown, Fish, Grape, Heart, Lock, Star, Sun, Target, Zap } from "lucide-react";
 import { gains, levels } from "../lib/collection.mjs";
 import { goalOf, inSlot, isOwned, skins, slots } from "../lib/skins.mjs";
+import { facesOf } from "../lib/jacks.mjs";
+import { Bag } from "./Bags";
 import { Boule, Showcase } from "./Collection";
 import { Ring } from "./Rings";
 
@@ -27,6 +29,19 @@ const marks = {
   "motif-etoile": Star, "motif-soleil": Sun, "motif-cigale": Cicada, "motif-coeur": Heart, "motif-eclair": Zap,
   "motif-cible": Target, "motif-poisson": Fish, "motif-ancre": Anchor, "motif-raisin": Grape, "motif-couronne": Crown,
 };
+// A jack: its own paint, or both colors of the terrains.
+export function Jacket({ id }) {
+  // Its own color, or both colors of the terrains when it has none.
+  const faces = facesOf(id),
+    own = faces.filter((face) => face.own);
+  return (
+    <span className="jacket">
+      {(own.length ? own : faces).map(({ key }) => (
+        <img key={key} src={`/boules/${key}.webp`} width="200" height="200" alt="" />
+      ))}
+    </span>
+  );
+}
 // One groove seen from the front, `y` from -1 to 1. The waves ride on it.
 function groove(y, wave, flip = 1) {
   const half = Math.sqrt(1 - y * y) * 50,
@@ -148,14 +163,14 @@ export function Wardrobe({ tabs, list, worn, numbers, kept, choose, stage, small
   );
 }
 
-export function BouleSkins({ collection, rond, chooseRing, name, apply, later }) {
+export function BouleSkins({ collection, rond, chooseRing, but, chooseJacket, name, apply, later }) {
   // Trial of what is not drawn in the game yet: localStorage "pc-bientot" to true.
   const [all] = useState(() => localStorage.getItem("pc-bientot") === "true"),
-    [trial, setTrial] = useState(bare);
+    [trial, setTrial] = useState({ ...bare, sac: "sac-chaussette" });
   const { numbers, kept } = collection.earned(),
-    worn = { ...trial, boules: trial.boules ?? collection.set, rond },
+    worn = { ...trial, boules: trial.boules ?? collection.set, rond, but },
     engraved = Object.entries(bare).some(([slot, id]) => worn[slot] !== id);
-  const lookOf = (s) => ({ ...worn, ...(s.slot !== "rond" && { [s.slot]: s.id }) });
+  const lookOf = (s) => ({ ...worn, ...(s.slot in bare || s.slot === "boules" ? { [s.slot]: s.id } : {}) });
   // An engraving needs an ink that shows, a colour something to colour.
   const shown = (s) => {
     const look = lookOf(s);
@@ -171,6 +186,7 @@ export function BouleSkins({ collection, rond, chooseRing, name, apply, later })
       kept={kept}
       choose={(slot, id) => {
         if (slot === "rond") return chooseRing(id);
+        if (slot === "but") return chooseJacket(id);
         if (slot !== "boules" || skins[id].soon) return setTrial({ ...trial, [slot]: id });
         setTrial({ ...trial, boules: undefined });
         collection.choose(id);
@@ -179,6 +195,10 @@ export function BouleSkins({ collection, rond, chooseRing, name, apply, later })
       stage={(s) =>
         s.slot === "rond" ? (
           <span className="stagering"><Ring id={s.id} /></span>
+        ) : s.slot === "but" ? (
+          <Jacket id={s.id} />
+        ) : s.slot === "sac" ? (
+          <Bag id={s.id} />
         ) : s.slot === "boules" && !s.soon && !engraved ? (
           <Showcase set={s.id} name={name} />
         ) : (
@@ -186,7 +206,7 @@ export function BouleSkins({ collection, rond, chooseRing, name, apply, later })
         )
       }
       small={(s) =>
-        s.slot === "rond" ? <Ring id={s.id} /> : <FlatBoule look={s.slot === "boules" ? { ...bare, boules: s.id } : shown(s)} name={name || "Marcel"} />
+        s.slot === "rond" ? <Ring id={s.id} /> : s.slot === "but" ? <Jacket id={s.id} /> : s.slot === "sac" ? <Bag id={s.id} /> : <FlatBoule look={s.slot === "boules" ? { ...bare, boules: s.id } : shown(s)} name={name || "Marcel"} />
       }
     >
       {later && <p className="skinlater">En ligne, tu les auras à la prochaine partie.</p>}

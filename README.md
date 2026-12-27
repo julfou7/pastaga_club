@@ -89,7 +89,8 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/stats.mjs](lib/stats.mjs) | Statistiques des parties finies, écran dans [app/Profile.jsx](app/Profile.jsx) |
 | [lib/recap.mjs](lib/recap.mjs) | Résumé d’une partie à partager, image dessinée par [lib/postcard.js](lib/postcard.js), écran dans [app/Recap.jsx](app/Recap.jsx) |
 | [lib/boules.js](lib/boules.js) | Aspect 3D des boules, vignettes dessinées par [scripts/vignettes.mjs](scripts/vignettes.mjs) |
-| [lib/obtus.mjs](lib/obtus.mjs) | Logos OBTUS, la marque parodique |
+| [lib/jacks.mjs](lib/jacks.mjs) | Cochonnets à gagner et leur couleur sur chaque terrain, peints par [lib/jack-skin.js](lib/jack-skin.js) |
+| [lib/obtus.mjs](lib/obtus.mjs), [lib/epique.mjs](lib/epique.mjs), [lib/brands.mjs](lib/brands.mjs) | Logos des marques inventées, liste dans [docs/MARQUES.md](docs/MARQUES.md) |
 | [lib/tag.mjs](lib/tag.mjs) | Place de l’étiquette « Le point » autour de la meilleure boule |
 | [lib/physics.mjs](lib/physics.mjs) | Trajectoires, masses, rebonds, impacts et réglages de difficulté (`tuning`) |
 | [lib/plan.mjs](lib/plan.mjs) | Chances de chaque lancer, pour les choix des ordis |
@@ -102,6 +103,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/stakes.mjs](lib/stakes.mjs) | Enjeu de la partie, qui fait réagir le public |
 | [lib/sound.mjs](lib/sound.mjs) | Bruits du jeu, avec de vrais enregistrements de boules et de foule dans `public/sons` |
 | [lib/court.js](lib/court.js) | Scène Three.js et rendu de secours |
+| [lib/intro.mjs](lib/intro.mjs) | Présentation des joueurs et tirage au sort, écrans dans [app/Intro.jsx](app/Intro.jsx) et [app/Coin.jsx](app/Coin.jsx) |
 | [lib/maps.mjs](lib/maps.mjs) | Maps au choix et tirage au hasard, roulette dans [app/Roulette.jsx](app/Roulette.jsx) |
 | [lib/scenery.js](lib/scenery.js) | Chargement et affichage des décors faits dans Blender |
 | [lib/port.js](lib/port.js) | Décor du Vieux-Port, de jour et la nuit, fait dans Blender : [art/port](art/port) |

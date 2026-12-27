@@ -1,6 +1,6 @@
 # Spec de gameplay
 
-Ce document décrit comment le jeu doit se comporter. Il sert de référence commune à toutes les personnes et à tous les agents qui travaillent dessus. Il décrit la version de `main`, celle qui est en ligne.
+Ce document décrit comment le jeu doit se comporter. Il sert de référence commune à toutes les personnes et à tous les agents qui travaillent dessus. Il décrit la version de `main`, celle qui est en ligne. Le règlement officiel, et ce que le jeu en garde, est dans [REGLEMENT.md](REGLEMENT.md).
 
 **Mode d'emploi.** Lis la section concernée avant de coder. Si ta pull request change un comportement ou une valeur décrits ici, mets la spec à jour dans la même pull request et ajoute une ligne au [journal](#journal). S'il manque ici un comportement du jeu, ajoute-le. Si le code et la spec se contredisent, préviens l'équipe avant de choisir. Une idée non décidée va dans [Pistes](#pistes-non-décidées), jamais dans les règles.
 
@@ -33,7 +33,7 @@ Longueur moyenne d'une partie entre ordis Club au Vieux-Port, cochonnets compris
 | **Doublette** | 158 lancers, 13 mènes | 86 lancers, 7 mènes |
 | **Triplette** | 147 lancers, 12 mènes | 77 lancers, 6 mènes |
 
-- Le tirage au sort désigne l'équipe qui ouvre la première mène. Ensuite, c'est l'équipe qui a marqué. Après une mène nulle, la même équipe ouvre à nouveau.
+- Le [tirage au sort](#tirage-au-sort) désigne l'équipe qui ouvre la première mène. Ensuite, c'est l'équipe qui a marqué. Après une mène nulle, la même équipe ouvre à nouveau.
 
 ## Rôles
 
@@ -129,7 +129,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
   2. Si elle rate aussi, il revient à la première équipe, qui le **pose à la main** : elle choisit l'endroit exact, limité à la zone valable, sans risque. Il ne sent pas le sol.
 - **La première boule reste à l'équipe qui ouvre la mène**, même si l'autre a lancé le cochonnet (art. 7 et 16).
 - Dans chaque équipe, c'est le pointeur qui lance ou pose le cochonnet.
-- Écart avec le règlement : l'équipe adverse pourrait aussi poser le cochonnet au lieu de le lancer. Ici, elle le lance toujours.
+- C'est la règle 2027 : l'équipe adverse lance à son tour, elle ne pose pas (art. 8).
 
 ### Rond de lancer
 
@@ -141,6 +141,60 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 - Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
 - **À chaque mène, celui qui lance le cochonnet arrive droit à la vue de lancer** : aucun autre plan ne passe avant. À la première mène de la partie seulement, un plan large du lieu s'affiche 1,5 s, ou 4,8 s avec l'[entrée dans le noir](#le-spectacle-du-pastaga-masters) du Pastaga Masters. Viser ou lancer le termine tout de suite. Le rond n'a plus son propre plan, sauf au tir de précision : 1,3 s avant le premier tir. Celui qui attend a déjà [ses propres vues](#quand-un-autre-joue).
 - **Pendant le lancer du cochonnet**, la caméra recule : on voit le rond en bas et le terrain jusqu'à 12 m. Une fois le cochonnet posé, le rond reste à l'image à chaque lancer : sa distance au cochonnet aide à juger la force.
+
+### Cochonnets à gagner
+
+- **Treize cochonnets** (`lib/jacks.mjs`), dans l'onglet « Cochonnet » de [« Mes boules »](#niveaux-et-collection-de-boules). Tout le monde commence avec **le tout pourri**. Les douze autres se gagnent et sont presque neufs :
+
+| Cochonnet | À quoi il ressemble | Condition |
+| --- | --- | --- |
+| **Le tout pourri** | Couleur du terrain, peinture partie par plaques, marques de dents, « Dédé » écrit sur un bout de ruban | Aucune |
+| **DÉCATHLONG premier prix** | Vert citron, logo bleu, étiquette à 0.99 | Niveau 2 |
+| **OBTUS réglementaire** | Couleur du terrain, bague et logo OBTUS | 3 parties finies en multi |
+| **COCHONNOU** | Couleur du terrain, saucisson, sur un ruban de nappe à carreaux quand il est rouge | 5 parties finies en multi |
+| **ORANGINETTE** | Couleur du terrain, logo | Niveau 4 |
+| **La Fanny** | Violet, « Fanny 13-0 » | 1 Fanny reçue en multi |
+| **Vert fluo** | Vert, logo OBTUS noir | 10 parties finies en multi |
+| **L'ÉPIQUE** | Couleur du terrain, logo du journal | Niveau 6 |
+| **RICARREAU** | Couleur du terrain, soleil et plaque bleue | 10 carreaux en multi |
+| **Rose fluo** | Rose, logo OBTUS crème | 15 biberons en multi |
+| **Tricolore** | Bleu, blanc, rouge. Au Candou, à La Ciotat et au Pastaga Masters, une écharpe tricolore sur la couleur du terrain | 15 victoires en multi |
+| **Le marbré** | Volutes rose vif et violettes | 50 tirs réussis en multi |
+| **Le coq** | Vert émeraude, coq crème | 30 victoires en multi |
+
+- **Seul le dessin change** : ni la taille, ni la masse, ni la roule.
+- **Il doit se voir du rond, sur tous les terrains** (Julian, 27 décembre 2026). La couleur du terrain est rouge, ou jaune citron au Vieux-Port, de jour et de nuit (`jack`, `lib/maps.mjs`). Un cochonnet n'a sa propre couleur que là où elle se voit aussi bien. Ailleurs (`dull`), il prend celle du terrain et garde son dessin. Tous ont été comparés au sol sur des images du jeu, sur les six terrains.
+- **Le cochonnet d'une mène est celui du joueur qui l'ouvre**, et tout le monde voit le même (`g.but`), même si l'adversaire le pose après un jet raté. Un ordi prend celui d'un coéquipier, sinon celui d'un autre joueur.
+- **RICARREAU, clin d'œil à un alcool, ne sort pas quand un enfant joue** (`grown`) : le tout pourri prend sa place.
+- Il sert aussi hors ligne, au tir de précision, au défi du jour et aux 100 défis. En mode enfant, on joue avec le tout pourri.
+- **Couleurs écartées** : le buis brut se perd dans le sol, le noir ressemble à un caillou, le blanc et le rose pâle s'effacent. Ni tout bleu ni tout orange, les couleurs des équipes.
+
+### Marques inventées
+
+Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un vrai logo. Fichiers, images des logos et couleurs : [MARQUES.md](MARQUES.md).
+
+**Avec un logo** :
+
+| Marque | Clin d'œil | Où on la voit |
+| --- | --- | --- |
+| **OBTUS** | Le fabricant de boules | Boules, ronds et serviette partout, panneaux du Pastaga Masters, cochonnets réglementaire, vert et rose |
+| **L'ÉPIQUE** | Le quotidien sportif | Panneaux du Pastaga Masters, cochonnet |
+| **DÉCATHLONG** | Le magasin de sport, pour le matériel premier prix | Le Vieux-Port, côté mairie. Cochonnet |
+| **COCHONNOU** | Le saucisson, dont la ficelle finit sur un cochonnet | Parc du Candou, barrière du milieu. Cochonnet |
+| **ORANGINETTE** | La boisson à l'orange | La Ciotat, mur du fond. Cochonnet |
+| **RICARREAU** | Le pastis, son soleil est strié comme une boule | Le Vieux-Port, côté port. Cochonnet |
+| **PASTAG TV** | La chaîne du club | Panneaux du Pastaga Masters |
+
+**Des enseignes, sans logo**, dans les décors :
+
+| Terrain | Marques |
+| --- | --- |
+| Le Vieux-Port, jour et nuit | SARDINE TRANSPORTS (« On bloque le port, pas votre colis »), ANIS MÉDISANT (« Il délie les langues »), LE GRAND CAGNARD, SAVON LA GLISSADE (« Lave tout, sauf une Fanny »), BAR DES MAUVAIS PERDANTS |
+| Parc du Candou | COUP D'GRISOU (« le biscuit qui pète sous la dent »), VERRES KASSÉ (« fragile depuis toujours »), CHAUFFAGE LE MINEUR (« on va le chercher au fond »), BOULANGERIE LA GALERIE (« des miches qui viennent du fond ») |
+| Le terrain vague | PROMO-LOT (« Bientôt 40 pavillons », livraison été 2009), GARAGE ÇATOUSSE (« On répare, on sait pas quoi ») |
+| La Ciotat | CHANTIER TANQUÉ (« Des bateaux qui bougent pas »), CINÉ L'ARRIVÉE DU BUS (« Il a toujours du retard »), BOULANGERIE LA CROÛTE (« Du pain sur la planche ») |
+
+SARDINE TRANSPORTS est aussi le sponsor des maillots du public au Vieux-Port et à La Ciotat.
 
 ### Physique du cochonnet
 
@@ -193,18 +247,30 @@ Le terrain ne se montre qu'une fois prêt. Tant qu'il charge, un écran présent
   - **En équipe** : pour chacun, son rôle, son niveau, ses 5 résultats et une seule stat : l'écart au but pour le pointeur, les tirs réussis pour le tireur, les parties gagnées pour le milieu. S'y ajoute son bilan avec le joueur de l'appareil, contre lui ou ensemble.
 - **Contre les ordis**, la même affiche sans comparatif. D'un ordi, elle dit seulement l'étiquette « Ordi » et son niveau.
 - **Un enfant** apparaît sans niveau ni chiffre. Sur son écran, il ne voit que des visages, sans texte ni pseudo.
-- **Tir de précision, défi du jour, 100 défis, et retour dans une partie commencée** : personne à présenter. L'écran montre la photo du terrain et le nom de l'épreuve. Une revanche sur le même terrain, ou la mène suivante, n'a pas d'écran : le terrain est déjà là.
-- **Quand il s'ouvre** : dès que tous les fichiers du terrain et du public sont arrivés et dessinés, mais pas avant 4 s en ligne, 2,5 s contre les ordis, 1,2 s pour un enfant et 0,5 s pour une épreuve. Une fois le terrain prêt, un appui passe tout de suite.
+- **Tir de précision, défi du jour, 100 défis, et retour dans une partie commencée** : personne à présenter. L'écran montre la photo du terrain et le nom de l'épreuve. La mène suivante n'a pas d'écran. Une revanche sur le même terrain non plus au mode enfant et dans les épreuves ; ailleurs, l'affiche revient pour le tirage.
+- **Quand il s'ouvre** : dès que tous les fichiers du terrain et du public sont arrivés et dessinés, mais pas avant 5,5 s en ligne, 3,6 s contre les ordis, 3,4 s à la revanche sur le même terrain, 1,2 s pour un enfant et 0,5 s pour une épreuve. Une fois le terrain prêt, un appui passe tout de suite.
 - **Si c'est long** : après 6 s, on peut « Entrer sans attendre » ou « Quitter ». Sans rien toucher, le jeu entre quand même après 12 s en ligne et 30 s hors ligne. Si le code du terrain lui-même n'arrive pas, l'écran reste avec « Quitter », ou « Recharger le terrain » en cas d'échec.
 - **Rien ne se joue devant l'écran.** Hors ligne, l'ordi et le chrono attendent. En ligne, au début d'une partie :
   - un ordi attend que tout le monde voie le terrain ;
   - le temps d'un joueur part quand **lui** voit le terrain ;
   - un joueur prêt peut jouer sans attendre les autres : ceux qui chargent encore voient son dernier lancer en arrivant ;
-  - tout cela dure 20 s au plus après le lancement, roulette comprise, puis la partie continue sans les retardataires.
+  - tout cela dure 20 s au plus après le lancement, roulette comprise, puis la partie continue sans les retardataires. À la revanche sur le même terrain, où rien ne charge : 6 s au plus.
 - **Recharger la page en cours de partie ne rend pas de temps** : les autres attendent déjà.
 - L'[entrée dans le noir](#le-spectacle-du-pastaga-masters) du Pastaga Masters commence quand l'écran s'ouvre.
 - **Une musique joue derrière la présentation** (Julian, 26 décembre 2026), en boucle si le chargement dure, et s'efface en une seconde environ quand l'écran s'ouvre. Pour un enfant ou une épreuve, dont l'écran passe en une seconde, elle n'arrive qu'après 1,5 s d'attente. Elle est chargée dès le menu : si elle n'est pas encore là, le jeu ne l'attend pas. Elle suit le réglage du son et se coupe avec le public et l'ambiance.
+- À la revanche sur le même terrain, l'affiche revient sans musique.
 - **Les menus sont silencieux** (Julian, 26 décembre 2026) : le bruit de fond d'un terrain commence avec la partie et s'arrête quand on la quitte.
+
+### Tirage au sort
+
+Sur l'affiche des joueurs, une pièce désigne l'équipe qui ouvre la partie ([règlement](REGLEMENT.md), art. 6). Code : `drawOf` et `coinAt` dans `lib/intro.mjs`, `app/Coin.jsx`.
+
+- **Le « VS » devient une pièce** : une cigale sur fond bleu, une tête de fada sur fond orange. Elle s'envole en tournant 1,5 s, retombe sur le camp gagnant, puis reste 1,4 s au moins. L'autre camp pâlit et le bandeau dit « Julian gagne le tirage et lance le cochonnet en premier ». C'est le prénom du pointeur, qui pose aussi le rond.
+- **Une chance sur deux pour chaque équipe**, quels que soient le format, le nombre de joueurs et le niveau. À la revanche, on retire au sort : ni le gagnant ni le perdant n'a d'avantage.
+- **En ligne, le serveur tire** et tout le monde voit le même résultat. Hors ligne, c'est l'appareil.
+- Un appui sur l'écran, une fois le terrain prêt, passe la pièce. Un appareil qui réduit les animations montre tout de suite le résultat.
+- Deux petits bruits de métal : au lancer et à la retombée.
+- **Pas de tirage** au [mode enfant](#mode-enfant), où l'enfant commence, ni au tir de précision, au défi du jour et aux 100 défis. Un enfant dans une partie normale ne voit pas la pièce, mais le tirage a lieu.
 
 ## Tours
 
@@ -425,7 +491,7 @@ Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tenn
 
 - **Entrée dans le noir** : au début de la partie, la salle est noire 4,8 s, avec des faisceaux bleus et les téléphones du public. L'écran géant annonce les joueurs. À 2,7 s, la caméra passe sur [le lanceur](#le-lanceur) qui ouvre la partie, en silhouette dans le rond, puis la salle s'allume sur lui. Viser ou appuyer passe tout de suite à la suite. Tout le monde la voit, quel que soit celui qui lance le cochonnet : un ordi attend 4,8 s avant de commencer, hors ligne comme en ligne, une fois le [terrain visible](#présentation-des-joueurs).
 - **Écrans géants et écran rond** : le score, la mène, et à qui est le point avec sa distance au cochonnet.
-- **Panneaux LED au bord du terrain** (`lib/boards.mjs`) : entre deux lancers, les marques du jeu défilent doucement vers la gauche (35 cm par seconde) et une lumière passe dessus toutes les 6 s environ, sans flash (Julian, 26 décembre 2026). Un message court prend leur place en roulant vers le haut (0,8 s), encadré par deux marques. Le premier arrive 1,2 s après l'arrêt des boules, chacun reste 4,5 s, puis les marques reviennent 6 s. Les messages passent dans cet ordre, en boucle :
+- **Panneaux LED au bord du terrain** (`lib/boards.mjs`) : entre deux lancers, les marques du jeu (OBTUS, L'ÉPIQUE et PASTAG TV) défilent doucement vers la gauche (35 cm par seconde) et une lumière passe dessus toutes les 6 s environ, sans flash (Julian, 26 décembre 2026). Un message court prend leur place en roulant vers le haut (0,8 s), encadré par deux marques. Le premier arrive 1,2 s après l'arrêt des boules, chacun reste 4,5 s, puis les marques reviennent 6 s. Les messages passent dans cet ordre, en boucle :
   1. qui joue : « À FANETTE DE JOUER », ou « FANETTE LANCE LE COCHONNET » ;
   2. le score ;
   3. **une seule stat de la partie par lancer**, s'il y en a une. Elle change d'une boule à l'autre parmi : la distance moyenne au point du joueur (dès 2 boules pointées), ses tirs réussis (dès 2 tirs), ses carreaux, la meilleure mène de son équipe (dès 2 points). Jamais de stat pour un enfant.
@@ -868,7 +934,7 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
 - **Enjeu.** La gagne est provisoire quand la marque cumulée avec les points au sol atteint le score cible. Une défense peut enlever cette possibilité à l'adversaire sans pour autant reprendre le point.
 - **Bouchon manqué.** Trop court, trop long, trop au fond ou dehors : une moquerie pour chacun, une fois par partie.
 - **Joueur.** Après un beau coup ou un raté, Dédé s'adresse à celui qui vient de jouer :
-  - une vanne à son prénom, si `roasts` en contient (une fois sur deux, une fois sur quatre s'il y en a moins de cinq), chacune une seule fois par partie. « Bastien, le bouchon, c'est le petit truc rouge » ne se dit pas au Vieux-Port, où il est jaune ;
+  - une vanne à son prénom, si `roasts` en contient (une fois sur deux, une fois sur quatre s'il y en a moins de cinq), chacune une seule fois par partie. « Bastien, le bouchon, c'est le petit truc rouge » ne se dit que si le cochonnet est rouge ;
   - **son prénom, puis une phrase** (Julian, 26 décembre 2026 : « Oh, Ludo ! » et « Aïe, Ludo… » sortaient beaucoup trop) : une fois sur deux l'une des 12 phrases communes à tous après un beau coup, ou des 12 après un raté (« Kévin… La boule, elle avait d'autres projets. »), sinon la réplique ordinaire du moment. Le prénom ne vient jamais à la fin : enregistré à part, il y traîne. Une fois sur deux, elles passent avant la vanne écrite pour lui ; sans vanne à son nom, une fois sur quatre. Chaque phrase commune une fois par partie, jamais dans une fin serrée ;
   - plus rarement, « Oh, Kévin ! » ou « Aïe, Kévin… » devant la réplique ordinaire : **une seule fois par partie, tous joueurs confondus** ;
   - Dédé connaît les prénoms de `callable` et Yohann. Un pseudo de plusieurs mots est reconnu à son premier mot, sans tenir compte des accents ni des majuscules. Jérémie, Rémy et Johann se disent comme Jérémy, Rémi et Johan ; Yohan, Yoan et Yoann comme Yohann (`spellings`). Un prénom inconnu ne change rien ;
@@ -1362,7 +1428,7 @@ Les bruits du jeu et l'aspect des boules suivent de vrais modèles. Ils ne chang
 
 - Le satiné, les traits de polissage croisés, la gravure penchée et les stries suivent les photos d'Obut. Chaque boule a quatre faces marquées. Celles du **Pointeur** sont striées : un cercle creusé entoure chaque face, sauf sur les boules de plage, striées pour tous les rôles.
 - **La marque est OBTUS**, jamais le vrai nom ni le vrai logo (`lib/obtus.mjs`). Le logo reprend les hautes lettres du logo actuel ; l'ancien ovale est réservé aux vieilles boules du papé.
-- **Le cochonnet est une bille de hêtre peinte et mate** (`jackSkin`, `lib/boules.js`), sans aucun reflet du soleil : veines du bois sous la peinture, quelques éclats où le bois apparaît, poussière dans deux fines rainures. **Une bague peinte en fait le tour**, avec le logo OBTUS imprimé trois fois. Rouge à bague crème et logo bordeaux partout, jaune à bague noire et logo jaune au Vieux-Port, de jour et de nuit (`jack`, `lib/maps.mjs`). De loin, on voit la couleur et la bague. Le logo se lit de près, surtout sur le cochonnet en main, sur ordinateur. Sa taille et sa physique n'en dépendent pas.
+- **Le cochonnet est une bille de hêtre peinte et mate** (`jackSkin`, `lib/jack-skin.js`), sans aucun reflet du soleil : veines du bois sous la peinture, poussière, quelques éclats où le bois apparaît. Le dessin est imprimé trois fois autour. Celui de départ est [tout pourri](#cochonnets-à-gagner) : sous ses plaques on voit sa première couche, claire, car le bois nu se confondrait avec le sol. De loin, on voit la couleur. Le dessin se lit de près, surtout sur le cochonnet en main, sur ordinateur. Sa taille et sa physique n'en dépendent pas.
 - Les vignettes de `public/boules`, boules et cochonnets, sont dessinées avec les mêmes textures. Après un changement d'aspect, relance `node scripts/vignettes.mjs`.
 
 **Bruits**
@@ -1590,12 +1656,12 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 - Seules comptent les boules que la personne a jouées elle-même, jamais celles de l'ordi qui l'a remplacée. Une partie contre des ordis rapporte autant.
 - **Hors ligne**, l'expérience va au joueur de l'appareil.
 - [La fin de partie](#fin-de-partie-et-revanche) montre l'expérience gagnée, le nouveau niveau, les boules et le rond débloqués.
-- **« Mes boules »** s'ouvre depuis [« Mon profil »](#mon-profil) (`app/Skins.jsx`). Deux onglets : les boules et le rond. En haut, ce qu'on touche, avec un bouton « Mettre » : une boule tourne sous le doigt, et un rond se voit d'en haut. En dessous, une grille avec tout ce qui existe, et combien on en a. **Un objet fermé se touche aussi** : il dit ce qu'il demande et où l'on en est, avec une barre (Julian, 27 décembre 2026). Sans choix du joueur, le jeu prend la plus belle série débloquée. « Mon profil » permet aussi de changer d'un geste entre les séries débloquées.
-- **Boules et ronds viennent d'un même catalogue** (`lib/skins.mjs`), avec leur condition. Aujourd'hui, seuls les niveaux en ouvrent. Rien n'est à vendre et rien ne change un lancer.
+- **« Mes boules »** s'ouvre depuis [« Mon profil »](#mon-profil) (`app/Skins.jsx`). Trois onglets : les boules, le rond et le [cochonnet](#cochonnets-à-gagner). En haut, ce qu'on touche, avec un bouton « Mettre » : une boule tourne sous le doigt, un rond se voit d'en haut, un cochonnet de face. En dessous, une grille avec tout ce qui existe, et combien on en a. **Un objet fermé se touche aussi** : il dit ce qu'il demande et où l'on en est, avec une barre (Julian, 27 décembre 2026). Sans choix du joueur, le jeu prend la plus belle série débloquée. « Mon profil » permet aussi de changer d'un geste entre les séries débloquées.
+- **Boules, ronds et cochonnets viennent d'un même catalogue** (`lib/skins.mjs`), avec leur condition : un niveau, des parties en multi ou un [cadeau](#cadeaux-exclusifs). Rien n'est à vendre et rien ne change un lancer.
 - **Ce qui est gagné le reste**, même si les stats repartent de zéro ou si une condition change ensuite. La liste est sur l'appareil, et suit le compte Google : celles de deux appareils se réunissent.
 - Les trois séries OBTUS les plus rares sont **gravées au pseudo** du joueur.
 - **Le numéro du niveau accompagne toujours son nom** à côté d'un joueur, « Niv. 1 · Fanny », dans le salon et dans l'ordre de jeu : le nom seul ressemble à un pseudo (Julian, 25 décembre 2026).
-- **En ligne**, les autres voient les boules et le niveau de chacun, et le rond de celui qui lance le cochonnet. Un rond ou des boules au-dessus du niveau annoncé sont ignorés. Ils sont fixés au départ de chaque partie : à la revanche, chacun joue avec ce qu'il a à ce moment-là, donc avec les boules qu'il vient de gagner. L'ordi qui remplace un joueur garde ses boules.
+- **En ligne**, les autres voient les boules et le niveau de chacun, et le rond et le cochonnet de celui qui le lance. Un rond ou des boules au-dessus du niveau annoncé sont ignorés. Ils sont fixés au départ de chaque partie : à la revanche, chacun joue avec ce qu'il a à ce moment-là, donc avec les boules qu'il vient de gagner. L'ordi qui remplace un joueur garde ses boules.
 - **Des boules ou un rond gagnés avec un niveau se font remarquer** la première fois qu'on joue avec, par tout le monde (Julian, 26 décembre 2026). Code : `lib/news.mjs`, `app/News.jsx`.
   - À la [présentation](#présentation-des-joueurs), une étiquette jaune « Nouvelles boules » ou « Nouveau rond » sous le nom, et des rayons derrière la boule.
   - En partie, une carte jaune à la place des [astuces](#astuces-pour-débutants) : le rond à la première mène où il sert, les boules juste avant leur premier lancer. Elle reste 5 s au plus, et disparaît dès qu'une jauge part ou que la boule est lancée. Le terrain n'attend pas.
@@ -1735,7 +1801,7 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
   - **Sous chaque prénom, ses boules restantes en miniature**, avec leur vrai aspect ([série](#niveaux-et-collection-de-boules) et rôle), pour les reconnaître au sol. Elles n'ont aucun contour (Julian, 26 décembre 2026). Une boule jouée reste à sa place, très estompée. Deux joueurs aux mêmes boules se distinguent par la place de leur prénom et la couleur de l'équipe.
   - **En tête-à-tête sur téléphone, les boules sont à droite du prénom** (Julian, 27 décembre 2026) : une seule ligne par joueur.
   - **Juste après le prénom** (Julian, 27 décembre 2026) : un robot pour un ordi. En ligne sur téléphone, un point pour chaque vraie personne, soi compris : vert si elle est connectée, gris si elle est déconnectée.
-  - **Le cochonnet** vient ensuite, en miniature, à la couleur de celui du terrain, chez celui qui le lance (Julian, 27 décembre 2026). Il y reste toute la mène, pour savoir qui avait la main. Après un but manqué, il passe chez l'adversaire qui le pose, même si l'autre équipe joue toujours la première boule.
+  - **Le cochonnet** vient ensuite, en miniature, à la couleur de celui de la mène, chez celui qui le lance (Julian, 27 décembre 2026). Il y reste toute la mène, pour savoir qui avait la main. Après un but manqué, il passe chez l'adversaire qui le pose, même si l'autre équipe joue toujours la première boule.
   - **Le prénom du joueur de l'appareil est en vert clair**, les autres en blanc (Julian, 26 décembre 2026), aussi en tête-à-tête. Il n'y a pas d'étiquette « Toi ». Hors ligne, c'est la première personne de l'équipe, et personne si des gens jouent des deux côtés.
   - Le score est au milieu de sa case, avec la même place à gauche et à droite : le « +n » s'affiche à droite sans le décaler. Sur téléphone, le tableau est aussi étroit que possible (Julian, 26 décembre 2026) : en tête-à-tête, la largeur suit les prénoms, 236 points au plus, pour 84 de haut ; en équipe, 266 à deux, 284 à trois, et 112 de haut. Prénoms, chiffres et ligne du bas sont centrés en hauteur sur leurs majuscules. Le « +n » y est dehors, à droite du tableau, sur fond blanc.
 - **En tête-à-tête, pas de nom d'équipe** : les prénoms le remplacent partout (score, bandeaux, annonces, astuces, résultat). Dans le tableau de score, le sien est en vert clair. Dans le salon, les places s'appellent « En bleu » et « En orange ». Le tir de précision, le défi du jour et les 100 défis gardent leur propre affichage.
@@ -1962,7 +2028,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Affichage des décors faits dans Blender | `lib/scenery.js` |
 | Décor du parc du Candou | `lib/candou.js`, scripts Blender dans `art/candou` |
 | Décor du terrain vague, dessin des zones | `lib/vague.js`, scripts Blender dans `art/vague` |
-| Aspect des boules et du cochonnet | `metals`, `plastics`, `skin` et `jackSkin` dans `lib/boules.js`, logos dans `lib/obtus.mjs`, couleur du cochonnet d'un terrain dans `jack` (`lib/maps.mjs`) |
+| Aspect des boules et du cochonnet | `metals`, `plastics` et `skin` dans `lib/boules.js`, `lib/jack-skin.js` pour le cochonnet, cochonnets à gagner et couleurs dans `lib/jacks.mjs`, couleur d'un terrain dans `jack` (`lib/maps.mjs`), logos dans [MARQUES.md](MARQUES.md) |
 | Personnage du joueur | `lib/perso.mjs`, écran dans `app/Perso.jsx`, dessins dans `app/PersoIcons.jsx`, demande à la 3D dans `docs/PERSO-3D.md` |
 | Niveaux, expérience, séries de boules | `lib/collection.mjs`, écran dans `app/Collection.jsx`. Catalogue et conditions : `lib/skins.mjs`, menu dans `app/Skins.jsx`. Première fois avec des boules ou un rond gagnés : `lib/news.mjs` |
 | Stats du joueur : calcul et lecture | `lib/stats.mjs`, écran dans `app/Profile.jsx` |
@@ -2265,5 +2331,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Cadeaux exclusifs au défi du jour, au tir de précision et aux 100 défis : cinq ronds, dans un paquet à ouvrir. Le jeu compte les défis du jour joués (#45). |
 | 2026-12-27 | « Mon perso » s'essaie avec une adresse, sur un téléphone aussi. Il reste caché aux autres joueurs (#49). |
 | 2026-12-27 | Les 100 défis se jouent du n° 1, le plus facile, au n° 100, au lieu de l'inverse. Mêmes défis, même ordre, progression gardée. Le trophée devient « 100 sur 100 ». Dans les lignes plus anciennes de ce journal, les numéros sont ceux d'avant : 101 moins le nouveau (#51). |
+| 2026-12-27 | Douze cochonnets à gagner, visibles de tous, dont DÉCATHLONG, COCHONNOU, ORANGINETTE, RICARREAU et L'ÉPIQUE. Celui de départ devient tout pourri. Au Vieux-Port, le jaune tire sur le citron, pour mieux se voir. La liste des marques inventées entre dans cette spec (#21). |
 | 2026-12-27 | La boule ne flotte plus en quittant la main du joueur : elle part à la vitesse de son bras et tombe comme une vraie boule, jusqu'au même point de chute. Sur une raspaille qui manque, la caméra attend maintenant le geste au lieu de partir avant (#41). |
+| 2026-12-27 | Le tirage au sort se voit : une pièce tourne sur l'affiche des joueurs, à la revanche aussi. L'affiche reste un peu plus longtemps. Le règlement officiel et ses écarts sont dans `REGLEMENT.md` (#57). |
 | 2026-12-27 | Pendant qu'on vise, son joueur est dans le rond, de dos, au lieu d'un rond vide. On voit à travers lui dès qu'il cache le cochonnet, une boule ou le repère, et il ne bouge pas pendant les jauges. Au cochonnet, son bras suit le doigt. La vue, les jauges et la durée des tours ne changent pas. Après un lancer, une autre vue ne passe plus en un éclair avant celle du joueur suivant (#39). |

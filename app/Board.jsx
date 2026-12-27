@@ -104,6 +104,7 @@ import { faults, headTo, placing, runAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt, slide } from "../lib/gauge.mjs";
 import { gripOf, holdsFor, wheelTimes } from "../lib/closer.mjs";
 import { follow } from "../lib/drag.mjs";
+import { faceOf } from "../lib/jacks.mjs";
 import { entranceOf, mapOf, maps } from "../lib/maps.mjs";
 import { cancelPendingLine, fx, hushPublic, onLine, prepare, quiet, scene, setPlace, shout as shoutOut, speak } from "../lib/sound.mjs";
 import { createPublic } from "../lib/public.mjs";
@@ -126,6 +127,7 @@ import { LiveStats } from "./LiveStats";
 import { Fanny } from "./Fanny";
 import { Winner } from "./Winner";
 import { Intro } from "./Intro";
+import { isRedrawn } from "../lib/intro.mjs";
 import { News } from "./News";
 import { OnAir } from "./OnAir";
 import { airTiming, createAir, isAwaited } from "../lib/onair.mjs";
@@ -194,7 +196,7 @@ function Boules({ g, i, next, secs }) {
 // then beats, with the seconds left (`secs`), if any.
 const Jack = ({ g, live, secs }) => (
   <i className={"but" + (live ? " next" : "")} role="img" aria-label={live ? "Lance le cochonnet" + (secs == null ? "" : `, ${secs} s`) : "A lancé le cochonnet"}>
-    <img className="boule" src={`/boules/but-${maps[mapOf(g.map)].jack ?? "rouge"}.webp`} width="200" height="200" alt="" />
+    <img className="boule" src={`/boules/${faceOf(g).key}.webp`} width="200" height="200" alt="" />
     {live && secs != null && <time className={secs <= hurry(g) ? "low" : ""}>{secs}</time>}
   </i>
 );
@@ -614,7 +616,9 @@ export default function Board({
     [present, setPresent] = useState(false),
     [loaded, setLoaded] = useState(false),
     // Until the terrain is ready, the players are introduced in front of it, and the game waits.
-    [raised, setRaised] = useState(false),
+    // A return game on the same terrain brings the curtain down again, for its draw. `raisedFor`: the last game shown.
+    [raisedFor, setRaisedFor] = useState(null),
+    raised = raisedFor !== null && (raisedFor === g.id || !isRedrawn(g, kid)),
     seen = loaded && raised,
     [secs, setSecs] = useState(60);
   const [hint, setHint] = useState(true),
@@ -882,6 +886,10 @@ export default function Board({
     heardPing.current = last.at;
     fx("talk");
   }, [spots]);
+  // Before the update that brings the return game: its opening view waits for the curtain.
+  useEffect(() => {
+    if (raisedFor !== null && !raised) court.current?.cover();
+  }, [g.id, raised]);
   useEffect(() => {
     if (loaded)
       court.current.update({
@@ -910,10 +918,14 @@ export default function Board({
   }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots, hailing, helps, seen, blocked, passing, calling, replaying]);
   function raise() {
     court.current?.reveal();
-    setRaised(true);
+    setRaisedFor(g.id);
     onStage(true);
   }
   useEffect(() => () => onStage(false), []);
+  // A return game: the curtain is down until everyone has seen the draw. Where there is none, nobody waits for this screen.
+  useEffect(() => {
+    if (raisedFor !== null && raisedFor !== g.id && stage === "jack") onStage(raised);
+  }, [g.id, stage]);
   // No computer plays during a slow motion.
   useEffect(() => {
     onReview(replaying);
@@ -1907,6 +1919,8 @@ export default function Board({
         </>
       )}
       <Intro
+        key={isRedrawn(g, kid) || raisedFor === null ? g.id : raisedFor}
+        again={raisedFor !== null && raisedFor !== g.id}
         g={g}
         court={court}
         loaded={loaded}
