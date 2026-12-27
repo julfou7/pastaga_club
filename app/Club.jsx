@@ -640,6 +640,7 @@ export default function Club() {
     [firstName, setFirstName] = useState(""),
     // Throwing ring this player picked, maybe not unlocked: `rond` is the one they play with.
     [ring, setRing] = useState(null),
+    [jacket, setJacket] = useState(null),
     [perso, setPerso] = useState(null),
     [persoTrial, setPersoTrial] = useState(false),
     [code, setCode] = useState(""),
@@ -653,7 +654,8 @@ export default function Club() {
   // Gifts already unwrapped on this device, and the mode whose parcels are on screen.
   const [unwrapped, setUnwrapped] = useState([]),
     [parcel, setParcel] = useState(null);
-  const rond = collection.ring(ring);
+  const rond = collection.ring(ring),
+    but = collection.jacket(jacket);
   const [room, setRoom] = useState(null),
     [busy, setBusy] = useState(false),
     [notice, noticeSet] = useState(""),
@@ -829,6 +831,7 @@ export default function Club() {
     setLevel(levelOf(prefs("level")));
     setChrono(chronoOf(prefs("chrono")));
     setRing(prefs("rond", null));
+    setJacket(prefs("but", null));
     setPerso(prefs("perso", null));
     setPersoTrial(onTrial(location.search, localStorage));
     best.current = Number(prefs("tir", 0)) || 0;
@@ -985,6 +988,11 @@ export default function Club() {
     setRing(id);
     save("rond", id);
   }
+  function chooseJacket(id) {
+    collection.refresh();
+    setJacket(id);
+    save("but", id);
+  }
   // Someone new around this screen.
   // Offline, the player of this device has the first seat, and computers have all the others.
   const owner = () => ({
@@ -994,6 +1002,7 @@ export default function Club() {
     boules: collection.set,
     level: collection.level,
     rond,
+    but,
     perso: shortLook(lookOf(perso, collection.earned())),
     ...collection.news({ boules: collection.set, rond }),
   });
@@ -1065,6 +1074,7 @@ export default function Club() {
       level: collection.level,
       boules: collection.set,
       rond,
+      but,
       perso: shortLook(lookOf(perso, collection.earned())),
       ...collection.news({ boules: collection.set, rond }),
       // A ring already presented in this game stays so.
@@ -1076,7 +1086,7 @@ export default function Club() {
   }
   function playTir() {
     const name = user.name.trim() || names[0];
-    const game = dressed({ ...startTir(name, drawMap(map), record), rond });
+    const game = dressed({ ...startTir(name, drawMap(map), record), rond, but });
     commit({ local: true, game, me: -1, version: 1 });
     if (map === anyMap) setDrawn(game.map);
     setDialog(null);
@@ -1087,7 +1097,7 @@ export default function Club() {
     if (level > climbed.current + 1) return;
     const name = user.name.trim() || names[0],
       game = startTir(name, null, record, 0, { level, fresh: level > climbed.current });
-    commit({ local: true, game: { ...dressed(game), rond }, me: -1, version: 1 });
+    commit({ local: true, game: { ...dressed(game), rond, but }, me: -1, version: 1 });
     setDialog(null);
   }
   function playCent(n) {
@@ -1096,7 +1106,7 @@ export default function Club() {
     const { passed } = descended.current;
     if (n > passed + 1) return;
     const game = startCent(user.name.trim() || names[0], n, 0, { fresh: n > passed, ...losses()[n] });
-    commit({ local: true, game: { ...dressed(game), rond }, me: -1, version: 1 });
+    commit({ local: true, game: { ...dressed(game), rond, but }, me: -1, version: 1 });
     setDialog(null);
   }
   // Tries lost on each challenge. `cent-essais`: by the numbers used until 27 December 2026.
@@ -1122,7 +1132,7 @@ export default function Club() {
   function playDefi() {
     // An attempt made in another tab counts too.
     const begun = attemptOf(prefs("defi", defi)),
-      game = begun ?? { ...startDefi(user.name.trim() || names[0], drawMap(map)), rond };
+      game = begun ?? { ...startDefi(user.name.trim() || names[0], drawMap(map)), rond, but };
     keepDefi(game);
     commit({ local: true, game: dressed(game), me: -1, version: 1, skip: game.last?.id });
     if (!begun && map === anyMap) setDrawn(game.map);
@@ -1511,6 +1521,7 @@ export default function Club() {
       boules: collection.set,
       level: collection.level,
       rond,
+      but,
       ...collection.news({ boules: collection.set, rond }),
     };
     if (local) {
@@ -2097,6 +2108,8 @@ export default function Club() {
             collection={collection}
             rond={rond}
             chooseRing={chooseRing}
+            but={but}
+            chooseJacket={chooseJacket}
             name={user.name || g?.players[seat]?.name}
             apply={worn}
             later={live && !local}

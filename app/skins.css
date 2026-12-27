@@ -1,5 +1,5 @@
 /* The menu of what a player wears: boules, engravings, ring, and the character (app/Skins.jsx). */
-.wardrobe { display: grid; gap: 12px; }
+.wardrobe { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .skinstage {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
@@ -37,7 +37,7 @@
 .skingoal div { display: flex; align-items: center; gap: 9px; }
 .skingoal .xpbar { flex: 1; background: #ffffff30; }
 .skingoal b { font: 0.95rem/1 var(--display); }
-.skintabs { display: flex; gap: 5px; padding: 5px; border-radius: 16px; background: #071c4317; }
+.skintabs { display: flex; gap: 5px; overflow-x: auto; padding: 5px; border-radius: 16px; background: #071c4317; }
 .skintabs button {
   flex: 1 1 auto;
   min-height: 44px;
@@ -96,3 +96,16 @@
 }
 /* The top stays where it is from one tab to the next: the finger finds the tabs again. */
 .panel.fitting { align-self: start; }
+/* The jacks and the bags. */
+.jacket { display: flex; justify-content: center; }
+.jacket img { display: block; width: 46px; height: 46px; }
+.jacket img:not(:only-child) { width: 38px; height: 38px; }
+.jacket img + img { margin-left: -14px; }
+.skinstage > .jacket img { width: min(62%, 120px); height: auto; aspect-ratio: 1; }
+.skinstage > .jacket img + img { margin-left: -14%; }
+.skinstage > .bag { width: min(100%, 210px); margin: auto; }
+.bag { display: block; width: 100%; max-width: 74px; }
+.skinstage > .bag { max-width: none; }
+.bag svg { display: block; width: 100% !important; fill: none; }
+.bag text { font: 31px var(--display); text-anchor: middle; }
+.skingrid .shut > .jacket, .skingrid .shut > .bag { opacity: 0.5; }

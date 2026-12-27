@@ -104,6 +104,7 @@ import { faults, headTo, placing, runAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt, slide } from "../lib/gauge.mjs";
 import { gripOf, holdsFor, wheelTimes } from "../lib/closer.mjs";
 import { follow } from "../lib/drag.mjs";
+import { paintOf } from "../lib/jacks.mjs";
 import { entranceOf, mapOf, maps } from "../lib/maps.mjs";
 import { cancelPendingLine, fx, hushPublic, onLine, prepare, quiet, scene, setPlace, shout as shoutOut, speak } from "../lib/sound.mjs";
 import { createPublic } from "../lib/public.mjs";
@@ -194,7 +195,7 @@ function Boules({ g, i, next, secs }) {
 // then beats, with the seconds left (`secs`), if any.
 const Jack = ({ g, live, secs }) => (
   <i className={"but" + (live ? " next" : "")} role="img" aria-label={live ? "Lance le cochonnet" + (secs == null ? "" : `, ${secs} s`) : "A lancé le cochonnet"}>
-    <img className="boule" src={`/boules/but-${maps[mapOf(g.map)].jack ?? "rouge"}.webp`} width="200" height="200" alt="" />
+    <img className="boule" src={`/boules/but-${paintOf(g)}.webp`} width="200" height="200" alt="" />
     {live && secs != null && <time className={secs <= hurry(g) ? "low" : ""}>{secs}</time>}
   </i>
 );

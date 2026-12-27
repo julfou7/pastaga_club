@@ -38,7 +38,7 @@ for (const set of Object.keys(series))
       const url = await page.evaluate((look) => window.picture(look), { set, kit, team });
       writeFileSync(join(out, `${set}-${kit}${team ? "-1" : ""}.webp`), Buffer.from(url.split(",")[1], "base64"));
     }
-for (const paint of ["rouge", "jaune"]) {
+for (const paint of ["rouge", "jaune", "fluo", "rose"]) {
   const url = await page.evaluate((look) => window.picture(look), { kit: 3, paint });
   writeFileSync(join(out, `but-${paint}.webp`), Buffer.from(url.split(",")[1], "base64"));
 }
