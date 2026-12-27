@@ -51,7 +51,6 @@
 .watch,
 .board .pickseat,
 .measure > div,
-.board .menuplay .link,
 .results,
 .styles button {
   display: flex;
@@ -742,9 +741,6 @@
 }
 .board .resultveil {
   z-index: 10;
-}
-.board .menuplay .link {
-  gap: 10px;
 }
 /* Both sides share the same rows: a tag or a long name never pushes one score below the other. */
 .results {

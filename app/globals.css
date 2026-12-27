@@ -18,6 +18,7 @@
 @import "./roles.css";
 @import "./mene.css";
 @import "./vote.css";
+@import "./playmenu.css";
 :root {
   --ink: #071c43;
   --deep: #061737;
