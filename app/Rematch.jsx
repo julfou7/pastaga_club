@@ -1,13 +1,14 @@
 "use client";
-import { Check, RotateCcw, X } from "lucide-react";
+import { Check, LogOut, RotateCcw, Share2, WifiOff, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { answerOf, asked, isRefused, refusalFor, waitedFor } from "../lib/rematch.mjs";
 import { fx } from "../lib/sound.mjs";
+import { Second } from "./Second";
 
 const listed = (names) => new Intl.ListFormat("fr", { type: "conjunction" }).format(names);
 // At the end of an online game: who wants to play again, live. `held`: a window is open over the result,
 // the menu waits for it to close.
-export function Rematch({ g, me, away, busy, send, leave, held, see }) {
+export function Rematch({ g, me, away, busy, send, leave, held, see, share }) {
   const seats = asked(g),
     refused = isRefused(g),
     mine = answerOf(g, me),
@@ -47,40 +48,36 @@ export function Rematch({ g, me, away, busy, send, leave, held, see }) {
         {seats.map((i) => {
           const said = answerOf(g, i),
             cut = said !== false && away?.[i],
-            state = cut ? "cut" : said ? "yes" : said === false ? "no" : "wait";
+            state = cut ? "cut" : said ? "yes" : said === false ? "no" : "wait",
+            words = { yes: "Oui", no: "Non", cut: "Déconnecté", wait: refused ? "" : "Réfléchit" }[state];
           return (
-            <li key={i} className={`t${i % 2} ${state}`}>
-              <button aria-label={"Voir le profil de " + name(i)} onClick={() => see(i)}>
-                <b>
-                  {name(i)}
-                  {i === me && " (toi)"}
-                </b>
+            <li key={i} className={`t${i % 2} ${state}${i === me ? " you" : ""}`}>
+              <button aria-label={`${name(i)}${words && ", " + words}. Voir le profil`} onClick={() => see(i)}>
+                <i aria-hidden>
+                  {{ yes: <Check />, no: <X />, cut: <WifiOff />, wait: refused ? null : <><s /><s /><s /></> }[state]}
+                </i>
+                <span>{name(i)}</span>
               </button>
-              <span>
-                {state === "yes" ? <Check /> : state === "no" ? <X /> : null}
-                {{ yes: "Oui", no: "Non", cut: "Déco", wait: refused ? "" : "Réfléchit…" }[state]}
-              </span>
             </li>
           );
         })}
       </ul>
       {refused ? (
-          <button className="btn gold" onClick={leave}>
-            Retour au menu
-          </button>
+        <button className="btn gold" onClick={leave}>
+          Retour au menu
+        </button>
       ) : (
-        <div className="reply">
-          <button className="btn cream" onClick={leave}>
-            {mine ? "Finalement, non" : "Non merci"}
+        !mine && (
+          <button className="btn gold" disabled={busy} onClick={() => send({ action: "again" })}>
+            <RotateCcw />
+            On rejoue !
           </button>
-          {!mine && (
-            <button className="btn gold" disabled={busy} onClick={() => send({ action: "again" })}>
-              <RotateCcw />
-              On rejoue !
-            </button>
-          )}
-        </div>
+        )
       )}
+      <div className="seconds">
+        <Second icon={Share2} go={share}>Partager</Second>
+        {!refused && <Second icon={LogOut} go={leave}>{mine ? "En fait, non" : "Non merci"}</Second>}
+      </div>
     </div>
   );
 }
