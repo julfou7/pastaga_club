@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "b02e8ce3-53f3-4ae1-9ba8-be57fda5fbff",
+  "id": "6a830c26-f4f8-401f-a046-572109082200",
   "prevId": "bb495b3c-470f-4821-9166-ac96e72dcfb7",
   "tables": {
     "dede": {
@@ -350,14 +350,6 @@
           "autoincrement": false,
           "default": 0
         },
-        "jours": {
-          "name": "jours",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "''"
-        },
         "xp": {
           "name": "xp",
           "type": "integer",
@@ -365,6 +357,13 @@
           "notNull": true,
           "autoincrement": false,
           "default": 0
+        },
+        "kept": {
+          "name": "kept",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "stats": {
           "name": "stats",

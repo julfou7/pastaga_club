@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { CircleDashed } from "lucide-react";
-import { inner, isRingOpen, outer, rings } from "../lib/rings.mjs";
+import { inner, outer, rings } from "../lib/rings.mjs";
+import { goalOf, numbersOf, skins } from "../lib/skins.mjs";
 
 // A ring seen from above, the far side at the top. Drawn thicker than it is, to read small.
 export function Ring({ id }) {
@@ -25,7 +26,7 @@ export function Ring({ id }) {
   );
 }
 // A ring still to unlock can be touched too, to see its name and its level.
-export function RingChoice({ value, xp, change }) {
+export function RingChoice({ value, has, change }) {
   const [seen, setSeen] = useState(null),
     shown = rings[seen ?? value];
   return (
@@ -34,19 +35,20 @@ export function RingChoice({ value, xp, change }) {
         <CircleDashed />Mon rond
         <small aria-live="polite">
           {shown.name}
-          {seen && ` : niveau ${shown.level}`}
+          {seen && ` : ${goalOf(skins[seen], numbersOf()).text}`}
         </small>
       </h3>
       <div className="ringchoice" role="group" aria-label="Le rond de lancer">
-        {Object.entries(rings).map(([id, ring]) => {
-          const mine = isRingOpen(id, xp);
+        {Object.entries(rings).filter(([, r]) => !r.soon).map(([id, ring]) => {
+          const mine = has(id),
+            goal = mine ? null : goalOf(skins[id], numbersOf());
           return (
             <button
               type="button"
               key={id}
               className={(mine ? "" : "shut ") + (seen === id ? "seen" : "")}
               title={ring.name}
-              aria-label={mine ? ring.name : `${ring.name}, à débloquer au niveau ${ring.level}`}
+              aria-label={mine ? ring.name : `${ring.name}, à débloquer : ${goal.text}`}
               aria-pressed={value === id}
               onClick={() => {
                 setSeen(mine ? null : id);
@@ -54,7 +56,7 @@ export function RingChoice({ value, xp, change }) {
               }}
             >
               <Ring id={id} />
-              {!mine && <small>Niv. {ring.level}</small>}
+              {goal && <small>{goal.tag}</small>}
             </button>
           );
         })}

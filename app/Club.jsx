@@ -75,7 +75,6 @@ import {
 import { tracing } from "../lib/circle.mjs";
 import { feelOf } from "../lib/ground.mjs";
 import { kits, tuning } from "../lib/physics.mjs";
-import { ringWith } from "../lib/rings.mjs";
 import { isQuit } from "../lib/stats.mjs";
 import { levelTag, series, seriesFor } from "../lib/collection.mjs";
 import { shownBy } from "../lib/news.mjs";
@@ -648,7 +647,7 @@ export default function Club() {
   // Gifts already unwrapped on this device, and the mode whose parcels are on screen.
   const [unwrapped, setUnwrapped] = useState([]),
     [parcel, setParcel] = useState(null);
-  const rond = ringWith(ring, collection.total);
+  const rond = collection.ring(ring);
   const [room, setRoom] = useState(null),
     [busy, setBusy] = useState(false),
     [notice, noticeSet] = useState(""),
@@ -971,6 +970,7 @@ export default function Club() {
     if (local) commit({ ...room, game: { ...g, chrono: n } });
   }
   function chooseRing(id) {
+    collection.refresh();
     setRing(id);
     save("rond", id);
   }
@@ -2075,7 +2075,7 @@ export default function Club() {
         </Panel>
       )}
       {dialog === "collection" && (
-        <Panel title="Mes boules" close={leave} wide>
+        <Panel title="Mes boules" close={leave} wide className="fitting">
           <BouleSkins
             collection={collection}
             rond={rond}

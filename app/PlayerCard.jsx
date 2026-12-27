@@ -2,7 +2,7 @@ import { Bot, Gamepad2 } from "lucide-react";
 import { hasRole, levelOf, levels } from "../lib/game.mjs";
 import { levelAt, levels as ranks, series, seriesFor } from "../lib/collection.mjs";
 import { kits } from "../lib/physics.mjs";
-import { ringWith, rings } from "../lib/rings.mjs";
+import { ringOf, rings } from "../lib/rings.mjs";
 import { liveOfPlayer, statsOf } from "../lib/stats.mjs";
 import { Boule } from "./Collection";
 import { Stats, Tiles } from "./Profile";
@@ -65,7 +65,7 @@ export function PlayerCard({ g, i, local, away, own, rival }) {
       </div>
       {!p.bot && p.rond && (
         <div>
-          <Ring id={ringWith(p.rond, Infinity)} />
+          <Ring id={ringOf(p.rond)} />
           <span>
             <b>{rings[p.rond]?.name}</b>
             <small>Rond de lancer</small>

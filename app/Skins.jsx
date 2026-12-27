@@ -1,13 +1,30 @@
 "use client";
 import { useState } from "react";
-import { Anchor, Bug, Check, Crown, Fish, Grape, Heart, Lock, Star, Sun, Target, Zap } from "lucide-react";
+import { Anchor, Check, Crown, Fish, Grape, Heart, Lock, Star, Sun, Target, Zap } from "lucide-react";
 import { gains, levels } from "../lib/collection.mjs";
 import { goalOf, inSlot, isOwned, skins, slots } from "../lib/skins.mjs";
 import { Boule, Showcase } from "./Collection";
 import { Ring } from "./Rings";
 
+// Head, body and two long wings, folded back.
+function Cicada({ color, strokeWidth, ...box }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth * 0.75} strokeLinejoin="round" strokeLinecap="round" {...box}>
+      <path d="M12 7.5C9.5 7.5 8.6 9 8.8 12c.2 4 1.700 7.500 3.200 9.500 1.500-2 3-5.500 3.200-9.500.200-3-.700-4.500-3.200-4.500Z" fill={color} />
+      <path d="M8.300 9.500C5 12.500 3 17.500 3.800 21.500 6.800 20.500 9 18 9.800 15.500M15.700 9.500C19 12.500 21 17.500 20.200 21.500 17.200 20.500 15 18 14.200 15.500" />
+      <path d="M8 5.500C8 3.600 9.700 3 12 3s4 .600 4 2.500c0 1.300-1.600 2-4 2s-4-.700-4-2Z" fill={color} />
+      <path d="M9.500 3 8 1M14.500 3 16 1" />
+    </svg>
+  );
+}
+// The boules of the game drawn flat, without the logo of the photo, to read what is engraved.
+const plain = {
+  plage: ["#8fd0ff", "#1a86ee", "#0a4a9c"], tonton: ["#ffffff", "#c3cad3", "#59626f"], pape: ["#b98a68", "#7d4b2f", "#3a2013"],
+  inox: ["#f2f1ed", "#aeadaa", "#57565a"], noire: ["#6b6a6a", "#343333", "#0f0f10"], bronze: ["#f4d9b5", "#c4925e", "#664326"], or: ["#fff3b8", "#ffc74a", "#9a6410"],
+};
+const bare = { motif: "motif-aucun", encre: "encre-creux", stries: "stries-lisse" };
 const marks = {
-  "motif-etoile": Star, "motif-soleil": Sun, "motif-cigale": Bug, "motif-coeur": Heart, "motif-eclair": Zap,
+  "motif-etoile": Star, "motif-soleil": Sun, "motif-cigale": Cicada, "motif-coeur": Heart, "motif-eclair": Zap,
   "motif-cible": Target, "motif-poisson": Fish, "motif-ancre": Anchor, "motif-raisin": Grape, "motif-couronne": Crown,
 };
 // One groove seen from the front, `y` from -1 to 1. The waves ride on it.
@@ -19,7 +36,9 @@ function groove(y, wave, flip = 1) {
 // A boule drawn flat, with what is engraved on it. It stands for the real one where that one does not exist yet.
 export function FlatBoule({ look, name }) {
   const { boules, motif, encre, stries } = look,
-    { flat } = skins[boules],
+    { soon } = skins[boules],
+    bareLook = motif === bare.motif && stries === bare.stries,
+    flat = soon ? skins[boules].flat : bareLook ? null : plain[boules],
     { lines, wave, cross } = skins[stries],
     { ink } = skins[encre],
     Mark = marks[motif],
@@ -47,10 +66,15 @@ export function FlatBoule({ look, name }) {
             <path d={d} stroke={ink} />
           </g>
         ))}
-        {Mark && <Mark x="33" y="36" width="34" height="34" color={ink} strokeWidth="2.6" />}
-        {motif === "motif-nom" && (
-          <text x="50" y="60" fill={ink} textLength={name.length > 6 ? 72 : undefined} lengthAdjust="spacingAndGlyphs">{name.toUpperCase()}</text>
-        )}
+        {/* A light edge under what is cut, to read it on a dark boule too. */}
+        {[["#ffffffa0", 1.3], [ink, 0]].map(([color, down]) => (
+          <g key={down} transform={`translate(0 ${down})`}>
+            {Mark && <Mark x="30" y="32" width="40" height="40" color={color} strokeWidth="2.6" />}
+            {motif === "motif-nom" && (
+              <text x="50" y="58" fill={color} textLength={name.length > 6 ? 76 : undefined} lengthAdjust="spacingAndGlyphs">{name.toUpperCase()}</text>
+            )}
+          </g>
+        ))}
       </svg>
     </span>
   );
@@ -60,7 +84,7 @@ export function Progress({ goal }) {
     <div className="skingoal">
       <p><Lock size={15} />{goal.text}</p>
       <div>
-        <span className="xpbar"><i style={{ width: 100 * goal.share + "%" }} /></span>
+        <span className="xpbar"><i style={{ width: 100 * goal.share + "%", "--from": 0 }} /></span>
         <b>{goal.now.toLocaleString("fr-FR")}/{goal.n.toLocaleString("fr-FR")}</b>
       </div>
     </div>
@@ -124,7 +148,6 @@ export function Wardrobe({ tabs, list, worn, numbers, kept, choose, stage, small
   );
 }
 
-const bare = { motif: "motif-aucun", encre: "encre-creux", stries: "stries-lisse" };
 export function BouleSkins({ collection, rond, chooseRing, name, apply, later }) {
   // Trial of what is not drawn in the game yet: localStorage "pc-bientot" to true.
   const [all] = useState(() => localStorage.getItem("pc-bientot") === "true"),

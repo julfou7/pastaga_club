@@ -276,3 +276,12 @@ test("Les bilans du pseudo d'un appareil rejoignent le compte Google", async () 
   const { friends } = await call(ben, "accept", { name: "Ana" });
   assert.deepEqual(friends[0].rival.duel, [0, 2]);
 });
+test("Les objets gagnés suivent le compte et se réunissent", async () => {
+  const { call, google } = club();
+  assert.deepEqual((await google(phone, { name: "Ana", kept: ["noire"] })).kept, ["noire"]);
+  assert.deepEqual((await google(computer, { kept: ["jaune"] })).kept, ["noire", "jaune"]);
+  for (const kept of [[], null, "or", [3]]) assert.deepEqual((await call(phone, "record", { kept })).kept, ["noire", "jaune"]);
+  // Without an account, they stay on the device.
+  await call(ben, "create", { name: "Ben" });
+  assert.deepEqual((await call(ben, "record", { kept: ["noire"] })).kept, []);
+});
