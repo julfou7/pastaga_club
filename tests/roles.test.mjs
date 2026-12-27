@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { askerOf, begin, isSwapAgreed, lobby, mayChangeRole, perform, roleAsked, start } from "../lib/game.mjs";
-import { serve } from "../lib/service.mjs";
+import { begin, isPlanAgreed, lobby, mayChangeRole, perform, planFor, planOf, refusedPlan, start } from "../lib/game.mjs";
+import { serve, view } from "../lib/service.mjs";
 import { database } from "./helpers.mjs";
 
 const person = (name, kit) => ({ name, kit, bot: false }),
@@ -12,16 +12,19 @@ function game(...players) {
   return start(g, 0);
 }
 const kitsOf = (g) => g.players.map((p) => p.kit);
-const ask = (g, i, kit) => perform(g, { action: "role", kit }, i);
+const propose = (g, i, kits) => perform(g, { action: "role", kits, over: planOf(g, i)?.id }, i),
+  answer = (g, i, yes) => perform(g, { action: "role", plan: planOf(g, i).id, yes }, i);
+const duo = () => game(person("Ana", 0), robot("Fanny", 0), person("Ben", 2), robot("Nine", 2)),
+  trio = () => game(person("Ana", 0), robot("a", 0), person("Ben", 1), robot("b", 1), person("Zoé", 2), robot("c", 2));
 
 test("Avec un ordi, l’échange se fait à la mène suivante, pas avant", () => {
   const g = game(person("Ana", 0), robot("Fanny", 0), robot("Jo", 2), robot("Nine", 2));
-  ask(g, 0, 2);
-  assert.ok(isSwapAgreed(g, 0));
+  propose(g, 0, { 0: 2, 2: 0 });
+  assert.ok(isPlanAgreed(g, planOf(g, 0)));
   assert.deepEqual(kitsOf(g), [0, 0, 2, 2]);
   begin(g);
   assert.deepEqual(kitsOf(g), [2, 0, 0, 2]);
-  assert.equal(roleAsked(g, 0), null);
+  assert.equal(planOf(g, 0), null);
   // The new pointeur opens the mène.
   assert.equal(g.turn, 2);
 });
@@ -29,57 +32,79 @@ test("Avec un ordi, l’échange se fait à la mène suivante, pas avant", () =>
 test("Entre deux mènes, il se fait tout de suite, et la revanche le garde", () => {
   const g = game(person("Ana", 0), robot("Fanny", 0), robot("Jo", 2), robot("Nine", 2));
   g.phase = "end";
-  ask(g, 0, 2);
+  propose(g, 0, { 0: 2, 2: 0 });
   assert.deepEqual(kitsOf(g), [2, 0, 0, 2]);
   g.phase = "won";
-  assert.throws(() => ask(g, 0, 0), /changer de rôle/);
+  assert.throws(() => propose(g, 0, { 0: 0, 2: 2 }), /changer de rôle/);
   start(g, 0);
   assert.deepEqual(kitsOf(g), [2, 0, 0, 2]);
 });
 
-test("Une personne garde son rôle tant qu’elle n’a pas dit oui", () => {
-  const g = game(person("Ana", 0), robot("Fanny", 0), person("Ben", 2), robot("Nine", 2));
-  ask(g, 0, 2);
-  assert.equal(askerOf(g, 2), 0);
+test("Sans réponse, rien ne change et la proposition reste ; un non la ferme", () => {
+  const g = duo();
+  propose(g, 0, { 0: 2, 2: 0 });
+  assert.ok(planFor(g, 2));
+  assert.equal(planFor(g, 0), null);
   begin(g);
   assert.deepEqual(kitsOf(g), [0, 0, 2, 2]);
-  assert.equal(askerOf(g, 2), 0, "la demande attend toujours");
-  ask(g, 2, 2);
-  assert.equal(roleAsked(g, 0), null);
-  ask(g, 0, 2);
-  ask(g, 2, 0);
-  assert.equal(askerOf(g, 2), -1);
+  assert.ok(planFor(g, 2), "la demande attend toujours");
+  answer(g, 2, false);
+  assert.equal(planOf(g, 0), null);
+  assert.equal(refusedPlan(g, 0).no, 2);
+  propose(g, 0, { 0: 2, 2: 0 });
+  answer(g, 2, true);
   begin(g);
   assert.deepEqual(kitsOf(g), [2, 0, 0, 2]);
-  assert.deepEqual(g.swaps, []);
 });
 
-test("Celui qui a demandé peut changer d’avis, même après l’accord", () => {
-  const g = game(person("Ana", 0), robot("Fanny", 0), person("Ben", 2), robot("Nine", 2));
-  ask(g, 0, 2);
-  ask(g, 2, 0);
-  ask(g, 0, 0);
-  begin(g);
-  assert.deepEqual(kitsOf(g), [0, 0, 2, 2]);
+test("Un accord peut être annulé avant la mène suivante, par l’un ou l’autre", () => {
+  for (const who of [0, 2]) {
+    const g = duo();
+    propose(g, 0, { 0: 2, 2: 0 });
+    answer(g, 2, true);
+    answer(g, who, false);
+    begin(g);
+    assert.deepEqual(kitsOf(g), [0, 0, 2, 2]);
+    assert.equal(refusedPlan(g, 0), null, "un non s’oublie à la mène suivante");
+  }
 });
 
-test("En triplette, chaque rôle reste unique et une seule personne demande le même", () => {
-  const g = game(person("Ana", 0), robot("a", 0), person("Ben", 1), robot("b", 1), robot("Jo", 2), robot("c", 2));
-  ask(g, 0, 2);
-  assert.throws(() => ask(g, 2, 2), /Ana a déjà demandé/);
-  begin(g);
-  assert.deepEqual([0, 2, 4].map((i) => g.players[i].kit), [2, 1, 0]);
+test("Deux propositions en même temps : la même vaut un oui, une autre est refusée", () => {
+  const g = duo();
+  propose(g, 0, { 0: 2, 2: 0 });
+  perform(g, { action: "role", kits: { 0: 2, 2: 0 } }, 2);
+  assert.ok(isPlanAgreed(g, planOf(g, 0)));
+  const h = trio();
+  propose(h, 0, { 0: 1, 2: 0, 4: 2 });
+  const seen = planOf(h, 0).id;
+  assert.throws(() => perform(h, { action: "role", kits: { 0: 0, 2: 2, 4: 1 } }, 2), /Ana vient de proposer/);
+  // Once seen, another one takes its place, and an answer to the first is too late.
+  propose(h, 2, { 0: 0, 2: 2, 4: 1 });
+  assert.throws(() => perform(h, { action: "role", plan: seen, yes: true }, 4), /plus d’actualité/);
+  assert.ok(planFor(h, 4));
+  assert.equal(planFor(h, 0), null, "son rôle ne change pas");
 });
 
-test("Pas de changement seul dans son équipe, pour un enfant, ni vers un rôle absent", () => {
+test("En triplette, les trois rôles tournent en une fois, quand tous ont dit oui", () => {
+  const g = trio();
+  g.phase = "end";
+  propose(g, 0, { 0: 1, 2: 2, 4: 0 });
+  answer(g, 2, true);
+  assert.deepEqual(kitsOf(g), [0, 0, 1, 1, 2, 2]);
+  answer(g, 4, true);
+  assert.deepEqual(kitsOf(g), [1, 0, 2, 1, 0, 2]);
+});
+
+test("Pas de changement seul dans son équipe, pour un enfant, ni vers des rôles absents", () => {
   assert.equal(mayChangeRole(game(person("Ana", 1), robot("b", 1)), 0), false);
   const g = game(person("Ana", 0), robot("Fanny", 0), { ...person("L’enfant", 2), kid: true }, robot("Nine", 2));
   assert.equal(mayChangeRole(g, 2), false);
-  assert.throws(() => ask(g, 0, 1), /n’existe pas/);
-  assert.throws(() => ask(g, 0, "x"), /n’existe pas/);
+  for (const kits of [{ 0: 2, 2: 2 }, { 0: 2 }, { 0: 1, 2: 0 }, null, "x"])
+    assert.throws(() => propose(g, 0, kits), /n’existent pas/);
+  assert.throws(() => propose(g, 0, { 0: 0, 2: 2 }), /déjà les vôtres/);
   // The child takes the role that is left, as on arrival.
-  ask(g, 0, 2);
-  assert.ok(isSwapAgreed(g, 0));
+  propose(g, 0, { 0: 2, 2: 0 });
+  assert.ok(isPlanAgreed(g, planOf(g, 0)));
 });
 
 test("En ligne, une demande n’empêche pas le lancer en cours, et un départ laisse le rôle", async (t) => {
@@ -104,10 +129,12 @@ test("En ligne, une demande n’empêche pas le lancer en cours, et un départ l
     t.mock.timers.tick(1000);
   }
   assert.equal(s.game.turn, 0);
-  const asked = await call(ben, { action: "role", kit: 0, code });
+  const kits = { 0: 2, 2: 0 },
+    asked = await call(ben, { action: "role", kits, code });
   assert.equal(asked.status, 200);
   assert.equal(asked.version, s.version + 1);
-  const again = await call(ben, { action: "role", kit: 0, code });
+  assert.ok(asked.game.plans[0]);
+  const again = await call(ben, { action: "role", kits, code });
   assert.equal(again.timeLeft, s.timeLeft, "le temps du tour ne bouge pas");
   const op = s.game.tracing ? { action: "circle", spot: { x: 0, z: 1 } } : { action: "throw", aim: { x: 0, z: 8, style: 0, error: 0 } },
     thrown = await call(ana, { ...op, code, version: s.version });
@@ -116,5 +143,15 @@ test("En ligne, une demande n’empêche pas le lancer en cours, et un départ l
   assert.equal((await call(ana, { ...op, code, version: s.version })).status, 409);
   await call(ana, { action: "leave", code });
   const { game: g } = await call(ben, { action: "poll", code });
-  assert.ok(g.players[0].bot && isSwapAgreed(g, 2));
+  assert.ok(g.players[0].bot && isPlanAgreed(g, planOf(g, 2)));
+});
+
+test("L’autre équipe ne voit pas ce qui se propose", () => {
+  const g = duo();
+  propose(g, 0, { 0: 2, 2: 0 });
+  const room = { game: g, tokens: ["a", "b", "c", "d"], seen: [0, 0, 0, 0], ready: 0 },
+    seenBy = (token) => view(room, { version: 1, code: "X", token, now: 0 }).game.plans;
+  assert.ok(seenBy("c")[0]);
+  assert.deepEqual(seenBy("b"), [null, null]);
+  assert.deepEqual(seenBy("inconnu"), [null, null]);
 });

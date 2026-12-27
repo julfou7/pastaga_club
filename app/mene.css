@@ -93,6 +93,9 @@
     flex-direction: row-reverse;
     text-align: right;
   }
+  .meneend .t1 .awaited {
+    justify-content: flex-end;
+  }
   .meneend .sides .t1 strong {
     border-left: 2px solid #ffffff2e;
   }
@@ -145,93 +148,57 @@
     transform: scaleX(0);
   }
 }
-/* Who wants to go on: one tick per person. */
-.onward ul {
+/* Who wants to go on: a ring before each name (Julian, 2026-12-27: the names are written once). */
+.meneend .awaited {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 11px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: 2px 12px;
 }
-.onward li {
-  display: flex;
+.meneend .awaited > span {
+  display: inline-flex;
   align-items: center;
   gap: 5px;
-  font: 800 0.9rem/1.15 var(--font);
 }
-.onward li > i {
+.meneend .side3 .awaited {
+  gap: 2px 9px;
+}
+.meneend .side3 .awaited > span {
+  gap: 4px;
+}
+.meneend .names .ready {
+  flex: none;
   display: grid;
   place-items: center;
   width: 19px;
   height: 19px;
-  border: 2.5px solid var(--shine);
+  border: 2.5px solid #fffc;
   border-radius: 50%;
+  opacity: 1;
 }
-.onward li svg {
+.meneend .side3 .names .ready {
+  width: 17px;
+  height: 17px;
+}
+.ready svg {
   width: 13px;
   height: 13px;
   stroke-width: 5;
 }
-.onward .yes > i {
+.meneend .names .yes {
   color: #06351d;
   border-color: #6fe08f;
   background: #6fe08f;
 }
-.onward .cut {
-  opacity: 0.6;
-}
-.onward .cut > i {
+.meneend .names .cut {
   border-color: transparent;
 }
-.onward .cut svg {
+.ready.cut svg {
   stroke-width: 3;
 }
 .meneend .tipline {
   padding: 0 14px 9px;
   text-align: center;
   font-size: 0.88rem;
-}
-/* The role takes one line: its name, then the choice. */
-.meneend .rolepick {
-  width: min(100% - 24px, 460px);
-  margin-top: 8px;
-}
-.meneend .rolepick:not(:has(.roleanswer)) {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 4px 10px;
-}
-.meneend .rolepick h3 {
-  margin: 0;
-  font-size: 0.95rem;
-}
-.meneend .rolepick .match-options button {
-  min-height: 40px;
-  padding: 2px 4px;
-  font-size: 0.95rem;
-  line-height: 1.1;
-}
-.meneend .rolepick .match-options small {
-  margin: 0;
-  font-size: 0.75rem;
-}
-.meneend .rolepick .note {
-  grid-column: 1 / -1;
-  margin: 0 auto;
-  font-size: 0.88rem;
-}
-@media (min-width: 706px) {
-  .meneend:has(.rolepick) {
-    display: grid;
-    grid-template-columns: 2fr 3fr;
-    align-items: center;
-  }
-  .meneend:has(.rolepick) > :is(.headline, .sides, .tipline) {
-    grid-column: 1 / -1;
-  }
 }
 @media (max-width: 705px) {
   .meneend .sides {
@@ -241,12 +208,17 @@
   .meneend .sides > div {
     min-height: 38px;
   }
-  /* Three roles need the whole width, and say enough. */
-  .meneend .rolepick:has(.match-options button:nth-child(3)) {
-    display: block;
+  /* Three names, their rings and the roles on one line. */
+  .meneend .side3 .names {
+    padding-inline: 9px 4px;
+    font-size: clamp(0.86rem, 4.1vw, 1.02rem);
   }
-  .meneend .rolepick:has(.match-options button:nth-child(3)) h3 {
-    display: none;
+  .meneend .side3 .won {
+    min-width: 42px;
+    padding: 0 4px;
+  }
+  .meneend .sides .side3 strong {
+    width: 42px;
   }
 }
 @media (max-width: 705px) and (max-height: 700px) {
@@ -261,5 +233,11 @@
   }
   .meneend .tipline {
     display: none;
+  }
+}
+/* On a computer, what is said stays over the banner: « Continuer » remains in sight. */
+@media (min-width: 706px) and (min-height: 551px) {
+  body:has(.meneend) .toast {
+    bottom: calc(3.5vh + 150px);
   }
 }
