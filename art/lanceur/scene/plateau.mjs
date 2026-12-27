@@ -124,6 +124,8 @@ export async function plateau({ canvas, lieu = 'port', W, H, tourne = false, ron
     ready: () => (scenery.ready?.() ?? true) && (!foule || fans.ready()) && reflet,
     // Le ciel et ce qui brille, pour les matières du lanceur
     tour: arena.rotation.y,
+    // Après un dessin fait ailleurs, comme les ombres d'un joueur : revient à l'image en cours
+    reprendre() { picture.begin(); engine.setViewport(0, 0, W, H) },
     dessiner(cam, time, { flou = 0.5, net = 3, regarde = [0, 0, -7], etat = {}, avant } = {}) {
       const crowd = { time, now: time, calm: false, plan: false, rolling: false, target: { x: regarde[0], z: -regarde[2] }, age: 9, heat: 1, entry: 1, gauging: false, wide: false, aim: 0, ...etat }
       cam.updateProjectionMatrix(); cam.updateMatrixWorld()
