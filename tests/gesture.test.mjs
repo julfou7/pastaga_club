@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { unpack } from "../lib/pack.mjs";
+import { tablesOf } from "../lib/tables.mjs";
 import { bounds, simulate } from "../lib/physics.mjs";
 import { between } from "../lib/film.mjs";
 import { durationFor, pauseOf, perform } from "../lib/game.mjs";
@@ -184,6 +185,25 @@ test("Les fichiers du lanceur contiennent tout ce que le jeu lui demande", async
     assert.ok(tables[gesture + ".polo"] && tables[gesture + ".bermuda"], name);
   }
   for (const piece of ["peau", "yeux", "dents", "ombre_yeux", "cils", "sourcils"]) assert.ok(corps.tables[piece + ".faces"], piece);
+});
+
+test("Vu de dos, le lanceur a quatre fois moins de triangles, sur les mêmes points", async () => {
+  let near = 0,
+    far = 0;
+  for (const [file, pieces] of Object.entries({ corps: ["peau"], coiffure: ["cheveux"], pieds: ["chaussures", "chaussettes"], polo: ["polo"], bermuda: ["bermuda"] })) {
+    const pack = tablesOf(await read(file), async () => {});
+    for (const piece of pieces) {
+      const points = pack.head.tables[piece + ".points"].forme[0],
+        few = await pack.whole(piece + ".loin");
+      near += pack.head.tables[piece + ".faces"].forme[0];
+      far += few.length / 3;
+      for (let i = 0; i < few.length; i += 3) {
+        const [a, b, c] = few.subarray(i, i + 3);
+        assert.ok(Math.max(a, b, c) < points && a !== b && b !== c && a !== c, `${piece} ${i / 3}`);
+      }
+    }
+  }
+  assert.ok(far * 4 < near && far > 5000, `${far} au lieu de ${near}`);
 });
 
 // ---- The cameras around him

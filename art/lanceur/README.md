@@ -38,6 +38,7 @@ Python 3.13 avec `numpy` et `pillow`. Les dossiers de travail sont hors du dép�
 | Le tissu | [`tissu.py`](tissu.py) | Le tombé, 60 images par seconde, avec les plis, les frottements et le poids |
 | La couture | [`couture.py`](couture.py) | Col, boutons, ourlets, piqûres, écussons, nom du club |
 | La version légère | [`alleger.py`](alleger.py) | Le tissu résumé en plis (24 pour le polo, 18 pour le bermuda), 30 images par seconde, des fichiers compressés |
+| De loin | [`loin.mjs`](loin.mjs) | Une seconde liste de triangles, bien plus courte, sur les mêmes points : 11 700 au lieu de 48 400 pour la peau, les cheveux et les habits. Elle sert quand on le voit de dos ou de très loin |
 | L'écran | [`scene/`](scene) | Les essais, le film et les captures du jeu |
 
 ```sh
@@ -47,7 +48,8 @@ python alleger.py plis tire habits travail 0/3      # chaque geste en plusieurs 
 python alleger.py fixe peau,pieces leger
 python alleger.py images peau,pieces leger
 python alleger.py paquet habits travail leger
-python alleger.py jeu leger ../../public/lanceur    # en dernier : ce que le jeu lit
+python alleger.py jeu leger ../../public/lanceur    # ce que le jeu lit
+node loin.mjs                                       # en tout dernier : le complète sur place
 ```
 
 Après un changement, augmente le numéro de `files` dans `lib/lanceur.js` : les téléphones gardent ces fichiers un an.
@@ -84,6 +86,6 @@ node scene/partie.mjs images essai terrain=port moi=pointer duree=3 attente=8 re
 
 ## Ce qu'il pèse
 
-1,86 Mo pour une équipe, 1,89 Mo pour les deux (polo 539 Ko, bermuda 289 Ko, corps 229 Ko, gestes 157 Ko). 59 000 triangles, dont 18 000 pour les habits.
+1,87 Mo pour une équipe, 1,90 Mo pour les deux (polo 537 Ko, bermuda 287 Ko, corps 238 Ko, gestes 157 Ko). 59 000 triangles de près, dont 18 000 pour les habits. 16 700 de dos.
 
 Coût mesuré le 26/12/2026 sur un PC (RTX 4070 portable, 1440 × 3120) : la carte graphique met 2,2 ms par image sans lui, 2,6 ms avec lui. Pas encore mesuré sur un téléphone.
