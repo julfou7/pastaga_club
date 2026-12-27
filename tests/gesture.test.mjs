@@ -229,6 +229,8 @@ test("Le voir lancer ne rallonge jamais un tour", () => {
     const { end, shown } = throwOf(duration);
     assert.equal(end, durationFor({ last: { duration } }));
     assert.ok(end - lead >= shown, String(duration));
+    // One's own gesture may also wait for a device slow to draw again after a gauge.
+    assert.ok(end - lead - timing.own.late >= shown, String(duration));
   }
   // A computer still throws at the same time as before, and he is on screen well before.
   assert.equal(pauseOf({ last: null }), 1250);

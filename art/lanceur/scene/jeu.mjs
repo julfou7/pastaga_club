@@ -3,10 +3,12 @@
 //   prises : <geste>:<numéro de caméra>:<seconde du geste, 0 au lâcher>, ou <vue>:<geste>:<seconde>, avec vue = low, wide ou hall.
 //     Un « p » après le numéro : une personne se prépare, au lieu d'un ordi.
 //     Ou un de ses moments : entree:<seconde de l'ouverture>, carreau:<seconde>, victoire:<seconde>, avec « p » si c'est à toi.
+//     Ou ton propre lancer : moi:<lancer, de 0 à 4, ou « carreau »>:<seconde du geste, ou « vise »>.
 //   mene : 1 ou 2, un bout ou l'autre. rond=x,z : la place du rond. cadres=1 : la place des bandeaux.
 import * as jeu from '/lib/game.mjs'
 import { portrait, watchShot } from '/lib/cameras.mjs'
-import { gestures } from '/lib/gesture.mjs'
+import { gestures, lead } from '/lib/gesture.mjs'
+import { sweetSpot } from '/lib/physics.mjs'
 import { createCourt } from '/lib/court.js'
 
 const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) ?? d
@@ -104,7 +106,49 @@ function moment(quoi, t, moi) {
 
 // ---- Une prise
 let rang = 0
+// Ton propre lancer : la partie quand tu vises, ce que tu vises, et la partie d'après. `style` : le numéro du lancer (lib/physics.mjs).
+function lancer(depart, style, ligne = 0.02) {
+  const g = structuredClone(depart), tir = style === 2 || style === 3
+  const equipe = [0, 1].find((e) => jeu.foe(g, e) && g.players.some((_, i) => i % 2 === e && g.left[i] > 0)) ?? 0
+  g.phase = 'play'
+  g.call = tir
+  g.turn = jeu.caller(g, tir, equipe)
+  g.players[g.turn] = { ...g.players[g.turn], bot: false }
+  g.seq = 200 + rang
+  const but = jeu.jack(g), cible = jeu.foe(g), part = [0.72, 0.95, 1, 1, 0.53][style], ou = tir ? cible : { x: but.x * part, z: but.z * part },
+    aim = { x: ou.x, z: ou.z, style, line: ligne, error: sweetSpot(g.players[g.turn].kit, style, Math.hypot(ou.x, ou.z)) },
+    lance = structuredClone(g)
+  jeu.throwBall(lance, aim)
+  return { g, aim, lance }
+}
+// Ton carreau : le premier d'une suite de parties où une boule est à tirer.
+function mon_carreau() {
+  for (let essai = 0; essai < 200; essai++) {
+    const depart = partie(2 + (essai % 7))
+    if (!jeu.isLive(depart) || depart.tracing || ![0, 1].some((e) => jeu.foe(depart, e) && depart.players.some((_, i) => i % 2 === e && depart.left[i] > 0))) continue
+    for (const ligne of [0, 0.02, -0.02, 0.04, -0.04]) {
+      const coup = lancer(depart, 2, ligne)
+      if (coup.lance.last.call === 'carreau') return coup
+    }
+  }
+  throw new Error('aucun carreau')
+}
+function mien(style, t) {
+  passe(9700)
+  rang += 40
+  const { g, aim, lance } = style === 'carreau' ? mon_carreau() : lancer(base, +style)
+  montre(g, { canPlay: true, rival: false, aim: { ...aim, idle: false } })
+  passe(1600)
+  if (t === 'vise') return
+  montre(lance, { canPlay: false, rival: false, animate: true })
+  avance(8)
+  passe((+t + lead / 1000) * 1000 - 8)
+}
 async function prise([quoi, n, t]) {
+  if (quoi === 'moi') {
+    mien(n, t)
+    return (['Pointer', 'Portée', 'Au fer', 'Raspaille', 'Rouler'][n] ?? n) + ' ' + t
+  }
   if (['entree', 'carreau', 'victoire'].includes(quoi)) {
     moment(quoi, parseFloat(n), /p$/.test(n))
     return `${quoi} ${n}`

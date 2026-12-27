@@ -163,7 +163,7 @@ Seule la vue de secours sans WebGL utilise ces personnages. Dans les tribunes, l
 
 ## Lanceur
 
-Un joueur de pétanque en 3D, dans le rond, que l'on voit lancer (#396). Quand il apparaît, et ce qu'il ne change pas : [GAMEPLAY.md](GAMEPLAY.md#le-lanceur). Fabrication : [art/lanceur](../art/lanceur/README.md). Un premier essai (#40) avait été rejeté parce qu'il touchait à la visée : **il n'est jamais à l'image quand on vise**.
+Un joueur de pétanque en 3D, dans le rond, que l'on voit lancer (#396). Quand il apparaît, et ce qu'il ne change pas : [GAMEPLAY.md](GAMEPLAY.md#le-lanceur). Fabrication : [art/lanceur](../art/lanceur/README.md). Un premier essai (#40) avait été rejeté parce qu'il touchait à la visée : **il n'est jamais à l'image quand on vise ni pendant une jauge**. On ne voit son propre joueur qu'une fois la seconde jauge arrêtée (#586).
 
 - **Réaliste, avec de l'humour** : une personne inventée, au corps neutre. Le corps vient de MakeHuman (CC0). Ne reproduis jamais le visage d'une vraie personne.
 - **Le corps et la tenue sont des pièces séparées** : peau, yeux, dents, cheveux, polo, bermuda, chaussures, chaussettes. Une autre tenue ne touche pas au corps, et les gestes servent à toutes les tenues.
@@ -180,6 +180,7 @@ Un joueur de pétanque en 3D, dans le rond, que l'on voit lancer (#396). Quand i
 - Chaque geste a ses places (`around`, `lib/cameras.mjs`) : trois quand il pointe, trois quand il tire, plus un gros plan de face pendant qu'une vraie personne vise. Le numéro du lancer choisit, sans hasard. De face, la caméra est un peu à sa gauche : sa main droite cacherait son visage.
 - **Il est aussi grand que la place laissée par les bandeaux** (`framed`, et `stage` dans `lib/court.js`), sur téléphone droit, couché et sur ordinateur. Sur un téléphone couché, certaines places le coupent aux genoux, sinon il serait petit. `tests/gesture.test.mjs` le vérifie.
 - La caméra reste entre les planches, à 40 cm près. Quand le rond est contre un bord, elle le contourne par l'autre côté.
+- **Son propre lancer se voit de dos** (`ownView`), dans le sens où l'on visait : le jeu ne se retourne pas entre la visée et le geste. Toujours la même place, à 2,70 m derrière lui quand il pointe, 3 m quand il tire, à 1 m sur la droite. La vue s'ouvre assez pour le garder en entier à gauche, avec le but et tout le trajet de la boule à droite, au-dessus des jauges. `tests/cameras.test.mjs` le vérifie.
 - Une place dure tout le lancer d'un ordi. Pour une vraie personne, l'image change quand elle lance : personne ne sait quand, et la coupe cache que le geste saute à sa fin.
 
 ## Caméras
@@ -197,6 +198,7 @@ Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe fr
 | On joue une [boule décisive](GAMEPLAY.md#la-boule-décisive) | La même vue, resserrée en 1,2 s : 48° au lieu de 58°, le rond et le cochonnet à la même hauteur |
 | Un autre joue | [Vues qui alternent](GAMEPLAY.md#quand-un-autre-joue) sur toutes les maps : [le lanceur](#lanceur) en grand, plan large, ras du sol, de côté, du dessus. La vue depuis le rond ne sert que sans lui. Choix de Julian (24 décembre 2026) : « Varier les vues aussi pas que celle du haut » |
 | Un coéquipier prépare sa boule, en ligne | [Vue du dessus](GAMEPLAY.md#quand-un-autre-joue) tout de suite et jusqu'à son lancer, pour l'aider, s'il y a une boule à moins de 2,25 m du cochonnet. Sinon, le lanceur et le décor, sans vue du dessus. Puis le lanceur et les vues habituelles |
+| Notre lancer, dès que la seconde jauge est arrêtée | [Dans le dos de son joueur](#les-caméras-autour-de-lui), jusqu'au plan suivant s'il vient au plus 1,4 s après le lâcher, sinon pendant 1 s. Sur les terrains où la caméra glisse, elle part de là et le dépasse en suivant la boule. Sans lui, la vue du rond. Julian (27 décembre 2026) : « je veux le voir surtout lancer les boules (sans que ça gène pour jouer) » |
 | Notre boule pointée | Vue du rond, puis gros plan sur le cochonnet : quand la boule arrive à 2,20 m de lui en « Pointer », juste avant qu'elle touche le sol en portée. Une boule restée plus loin garde la vue du rond. Avec l'[image télé](GAMEPLAY.md#image-télé), une boule arrêtée à 90 cm du cochonnet au plus finit en plan bas, à 24 cm du sol (`groundView`) : la caméra choisit l'angle où aucune boule ne gêne et reste hors du chemin |
 | Boule qui finit à plus de 90 cm du cochonnet ou de la cible manquée | La caméra attend 3 m derrière sa chute, à 1,60 m du sol (1,45 m sur ordinateur), puis avance avec elle jusqu'à l'arrêt (`chaseView`). Julian (25 décembre 2026) : elle restait sur le cochonnet, « c'est dommage » |
 | Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact, qui se relève pour suivre la boule chassée |

@@ -31,8 +31,8 @@ export function serve(out, data, port = 0) {
   return new Promise((ok) => server.listen(port, '127.0.0.1', () => ok({ server, port: server.address().port })))
 }
 
-// Un Chrome à part, avec son propre dossier, sans toucher à celui de la personne.
-export async function browser(profile, size = [1280, 720], flags = []) {
+// Un Chrome à part, avec son propre dossier, sans toucher à celui de la personne. `garde` : laisse ce dossier pour la fois suivante.
+export async function browser(profile, size = [1280, 720], flags = [], garde = false) {
   mkdirSync(profile, { recursive: true })
   const child = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, `--window-size=${size[0]},${size[1]}`, '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--mute-audio', '--disable-extensions', '--force-device-scale-factor=1', '--use-angle=d3d11', '--enable-gpu', ...flags, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
   const ws = await new Promise((ok, no) => {
@@ -71,7 +71,7 @@ export async function browser(profile, size = [1280, 720], flags = []) {
     try { await send('Browser.close') } catch {}
     await new Promise((ok) => setTimeout(ok, 400))
     child.kill()
-    try { rmSync(profile, { recursive: true, force: true }) } catch {}
+    if (!garde) try { rmSync(profile, { recursive: true, force: true }) } catch {}
   }
   return { page, run, on, close, casse: () => casse, go: (url) => page('Page.navigate', { url }) }
 }
