@@ -14,7 +14,7 @@ git pull --ff-only
 git switch -c gameplay/dosage-tir
 ```
 
-Vérifie les tests et la compilation avant l’envoi.
+Vérifie les tests et la compilation avant l’envoi : GitHub ne le fait pas sur les pull requests.
 
 ```sh
 npm test
@@ -29,16 +29,16 @@ Ajoute les nouveaux fichiers séparément avec `git add`. Ouvre ensuite une pull
 
 ## Mettre en ligne
 
-Fusionne ta pull request sur `main`. GitHub lance les tests, compile, applique les nouvelles migrations D1, puis publie le site sur Cloudflare. L’adresse du site s’affiche à la fin de l’étape **Mise en ligne**, dans l’onglet Actions. Pour revenir en arrière, annule la pull request avec **Revert** et fusionne l’annulation. Les migrations déjà appliquées restent en place.
+Fusionne ta pull request sur `main`. GitHub compile, applique les nouvelles migrations D1, puis publie le site sur Cloudflare. L’adresse du site s’affiche à la fin de l’étape **Mise en ligne**, dans l’onglet Actions. Pour revenir en arrière, annule la pull request avec **Revert** et fusionne l’annulation. Les migrations déjà appliquées restent en place.
 
 ### Configuration initiale, une seule fois
 
 1. Crée un compte Cloudflare et ouvre **Workers & Pages** pour choisir le sous-domaine `workers.dev`. Sans lui, la première publication échoue.
 2. Crée un jeton d’API personnalisé (**Create Custom Token**) avec deux permissions seulement : **Account · Workers Scripts · Edit** et **Account · D1 · Edit**. Limite-le à ce compte.
-3. Dans GitHub, ouvre **Settings › Secrets and variables › Actions** et ajoute `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`.
+3. Dans GitHub, ouvre **Settings › Secrets and variables › Actions** et ajoute `CLOUDFLARE_API_TOKEN`. L’identifiant du compte (`CLOUDFLARE_ACCOUNT_ID`) est dans les fichiers de `.github/workflows` : change-le si le compte change.
 4. Dans l’onglet Actions, lance **Site** avec **Run workflow** sur `main`.
 
-La base `pastaga-club` est créée à la première publication. Tant que les secrets manquent, la fusion fonctionne mais rien n’est publié.
+La base `pastaga-club` est créée à la première publication. Tant que le secret manque, la fusion fonctionne mais rien n’est publié.
 
 L’offre gratuite de Cloudflare accepte 100 000 requêtes par jour, et le jeu n’en envoie que lorsqu’il se passe quelque chose : environ 160 pour une partie de 24 minutes à quatre joueurs. Le quota se remet à zéro chaque jour à 0 h UTC. Pour le dépasser, passe le compte sur **Workers Paid**. Le déploiement reste le même.
 

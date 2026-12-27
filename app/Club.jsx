@@ -3,6 +3,7 @@ import { anyMap, drawMap, entranceOf, mapChoiceOf, mapName, mapOf, maps, nightOf
 import { fetchScenery } from "../lib/fetch-scenery.js";
 import { useEffect, useRef, useState } from "react";
 import { pingFor, pingPause } from "../lib/pings.mjs";
+import { isReplayed, waitOf } from "../lib/replay.mjs";
 import { cheerOf } from "../lib/stakes.mjs";
 import {
   Volume2,
@@ -75,7 +76,6 @@ import {
 import { tracing } from "../lib/circle.mjs";
 import { feelOf } from "../lib/ground.mjs";
 import { kits, tuning } from "../lib/physics.mjs";
-import { ringWith } from "../lib/rings.mjs";
 import { isQuit } from "../lib/stats.mjs";
 import { levelTag, series, seriesFor } from "../lib/collection.mjs";
 import { shownBy } from "../lib/news.mjs";
@@ -85,7 +85,12 @@ import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
 import { FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
+import { ready as isPersoReady, lookOf, onTrial, shortLook } from "../lib/perso.mjs";
+import { Perso } from "./Perso";
 import { Gear, Profile, ProfileRow } from "./Profile";
+import { BouleSkins } from "./Skins";
+import { GiftBox, GiftCard } from "./Gift";
+import { modeOf, parcelsOf } from "../lib/gifts.mjs";
 import Board from "./Board";
 import { Roulette } from "./Roulette";
 import { useReactions } from "./Reactions";
@@ -96,14 +101,14 @@ import { FaceOff } from "./Rivals";
 import { RolePick } from "./Roles";
 import { HomeMenu, KidMenu } from "./HomeMenu";
 import HowTo from "./HowTo";
-import { Boule, Collection, Gain, PlayerChip, useCollection } from "./Collection";
+import { Boule, Gain, PlayerChip, useCollection } from "./Collection";
 import { standingOf, startTir, total } from "../lib/tir.mjs";
 import { passedOf } from "../lib/campagne.mjs";
 import { Campaign, TirRules, TirSetup } from "./Tir";
-import { botAim, joinStars, outcomeOf, passedOf as centOf, performCent, rankOf, startCent, starsOf, triesOf, wise, withStar } from "../lib/cent.mjs";
+import { botAim, joinStars, outcomeOf, passedOf as centOf, performCent, lossesOf, reopen, startCent, starsOf, triesOf, wise, withStar } from "../lib/cent.mjs";
 import { isLaidOut } from "../lib/solo.mjs";
 import { CentMap, CentRules } from "./Cent";
-import { attemptOf, isDone, numberOf, scoreOf, startDefi } from "../lib/defi.mjs";
+import { attemptOf, daysBefore, daysOf, isDone, joinDays, numberOf, scoreOf, startDefi, withDay } from "../lib/defi.mjs";
 import { DefiRules, DefiSetup } from "./Defi";
 import { kidMapOf } from "../lib/kid.mjs";
 import { followView } from "../lib/view.mjs";
@@ -568,7 +573,8 @@ function putSession(value) {
 }
 function getSession() {
   try {
-    return freshSession(JSON.parse(store().getItem("pastaga")));
+    const kept = freshSession(JSON.parse(store().getItem("pastaga")));
+    return kept?.local ? { ...kept, game: reopen(kept.game) } : kept;
   } catch {
     return null;
   }
@@ -634,6 +640,9 @@ export default function Club() {
     [firstName, setFirstName] = useState(""),
     // Throwing ring this player picked, maybe not unlocked: `rond` is the one they play with.
     [ring, setRing] = useState(null),
+    [jacket, setJacket] = useState(null),
+    [perso, setPerso] = useState(null),
+    [persoTrial, setPersoTrial] = useState(false),
     [code, setCode] = useState(""),
     [record, setRecord] = useState(0),
     // Levels of precision shooting passed so far.
@@ -642,7 +651,11 @@ export default function Club() {
     [cent, setCent] = useState({ passed: 0, stars: starsOf() }),
     // Attempt at the daily challenge kept on this device, maybe from another day.
     [defi, setDefi] = useState(null);
-  const rond = ringWith(ring, collection.total);
+  // Gifts already unwrapped on this device, and the mode whose parcels are on screen.
+  const [unwrapped, setUnwrapped] = useState([]),
+    [parcel, setParcel] = useState(null);
+  const rond = collection.ring(ring),
+    but = collection.jacket(jacket);
   const [room, setRoom] = useState(null),
     [busy, setBusy] = useState(false),
     [notice, noticeSet] = useState(""),
@@ -668,7 +681,9 @@ export default function Club() {
   // Map that just came out of « Au hasard »: the reel shows it, and the game waits behind.
   const [drawn, setDrawn] = useState(null);
   // The terrain is on screen: until then, the players are introduced and no computer plays.
-  const [staged, setStaged] = useState(false);
+  const [staged, setStaged] = useState(false),
+    // A shot is being seen again: see lib/replay.mjs.
+    [reviewing, setReviewing] = useState(false);
   // Part of the home menu: "solo", "multi", or null for the first choice.
   const [menu, setMenu] = useState(null);
   const current = useRef(null),
@@ -731,7 +746,9 @@ export default function Club() {
   };
   const best = useRef(0),
     climbed = useRef(0),
-    descended = useRef({ passed: 0, stars: starsOf() });
+    descended = useRef({ passed: 0, stars: starsOf() }),
+    // Daily challenges played (daysOf in lib/defi.mjs).
+    days = useRef("");
   const friends = useFriends({
     pop,
     playing: !!live,
@@ -740,6 +757,8 @@ export default function Club() {
     foundCampaign: keepLevel,
     hundred: descended,
     foundHundred: keepCent,
+    days,
+    foundDays: keepDays,
     book: collection.known,
     foundBook: collection.found,
     daily: () => {
@@ -812,6 +831,9 @@ export default function Club() {
     setLevel(levelOf(prefs("level")));
     setChrono(chronoOf(prefs("chrono")));
     setRing(prefs("rond", null));
+    setJacket(prefs("but", null));
+    setPerso(prefs("perso", null));
+    setPersoTrial(onTrial(location.search, localStorage));
     best.current = Number(prefs("tir", 0)) || 0;
     setRecord(best.current);
     climbed.current = passedOf(prefs("campagne", 0));
@@ -819,6 +841,10 @@ export default function Club() {
     descended.current = { passed: centOf(prefs("cent", 0)), stars: starsOf(prefs("cent-etoiles", "")) };
     setCent(descended.current);
     setDefi(prefs("defi", null));
+    setUnwrapped([prefs("cadeaux", [])].flat());
+    // The first time, what this device still knows of the days before the count.
+    days.current = daysOf(prefs("defis", ""));
+    if (!days.current) keepDays(daysBefore(prefs("xp", null)?.done, prefs("defi", null)));
     const fullscreen = () => setFull(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", fullscreen);
     const close = () => {
@@ -889,6 +915,7 @@ export default function Club() {
       else setDialog("join");
     } else if (new URL(location.href).searchParams.has("defi")) setDialog("defi");
     else if (new URL(location.href).searchParams.has("ami")) setDialog("friends");
+    else if (new URL(location.href).searchParams.get("essai") === "perso") setDialog("perso");
     return close;
   }, []);
   useEffect(() => {
@@ -957,8 +984,14 @@ export default function Club() {
     if (local) commit({ ...room, game: { ...g, chrono: n } });
   }
   function chooseRing(id) {
+    collection.refresh();
     setRing(id);
     save("rond", id);
+  }
+  function chooseJacket(id) {
+    collection.refresh();
+    setJacket(id);
+    save("but", id);
   }
   // Someone new around this screen.
   // Offline, the player of this device has the first seat, and computers have all the others.
@@ -969,6 +1002,8 @@ export default function Club() {
     boules: collection.set,
     level: collection.level,
     rond,
+    but,
+    perso: shortLook(lookOf(perso, collection.earned())),
     ...collection.news({ boules: collection.set, rond }),
   });
   // Without a computer, the seat stays free: the game is then played without it.
@@ -1039,17 +1074,19 @@ export default function Club() {
       level: collection.level,
       boules: collection.set,
       rond,
+      but,
+      perso: shortLook(lookOf(perso, collection.earned())),
       ...collection.news({ boules: collection.set, rond }),
       // A ring already presented in this game stays so.
       ...(local && live && p.rond === rond && { rondNew: p.rondNew }),
     };
-    if (Object.keys(next).every((key) => next[key] === p[key])) return;
+    if (Object.keys(next).every((key) => JSON.stringify(next[key]) === JSON.stringify(p[key]))) return;
     if (local) commit({ ...room, game: { ...g, players: [next, ...g.players.slice(1)] } });
     else send({ ...next, action: "kit" });
   }
   function playTir() {
     const name = user.name.trim() || names[0];
-    const game = dressed({ ...startTir(name, drawMap(map), record), rond });
+    const game = dressed({ ...startTir(name, drawMap(map), record), rond, but });
     commit({ local: true, game, me: -1, version: 1 });
     if (map === anyMap) setDrawn(game.map);
     setDialog(null);
@@ -1060,36 +1097,42 @@ export default function Club() {
     if (level > climbed.current + 1) return;
     const name = user.name.trim() || names[0],
       game = startTir(name, null, record, 0, { level, fresh: level > climbed.current });
-    commit({ local: true, game: { ...dressed(game), rond }, me: -1, version: 1 });
+    commit({ local: true, game: { ...dressed(game), rond, but }, me: -1, version: 1 });
     setDialog(null);
   }
   function playCent(n) {
     // Another tab may have gone further.
     keepCent(centOf(prefs("cent", 0)), prefs("cent-etoiles", ""));
-    const { passed } = descended.current,
-      rank = 101 - n; // how far down the list: 1 for number 100
-    if (rank > passed + 1) return;
-    const game = startCent(user.name.trim() || names[0], n, 0, { fresh: rank > passed, ...prefs("cent-essais", {})[n] });
-    commit({ local: true, game: { ...dressed(game), rond }, me: -1, version: 1 });
+    const { passed } = descended.current;
+    if (n > passed + 1) return;
+    const game = startCent(user.name.trim() || names[0], n, 0, { fresh: n > passed, ...losses()[n] });
+    commit({ local: true, game: { ...dressed(game), rond, but }, me: -1, version: 1 });
     setDialog(null);
   }
+  // Tries lost on each challenge. `cent-essais`: by the numbers used until 27 December 2026.
+  const losses = () => lossesOf(prefs("cent-pertes", null), prefs("cent-essais", null));
   // The end of a try: what it brings, and how many were lost on this one, for the clues.
   function closeCent(game) {
-    const { n, mirror } = game.cent;
+    const { no: n, mirror } = game.cent;
     if (mirror) return;
-    save("cent-essais", { ...prefs("cent-essais", {}), [n]: triesOf(game) });
+    save("cent-pertes", { ...losses(), [n]: triesOf(game) });
     const { stars } = descended.current;
-    if (keepCent(outcomeOf(game) ? 101 - n : 0, wise(game) ? withStar(stars, n) : stars)) friends.keepRecord();
+    if (keepCent(outcomeOf(game) ? n : 0, wise(game) ? withStar(stars, n) : stars)) friends.keepRecord();
   }
   // The attempt is kept from the first look at the ground: leaving the game does not give another one.
   function keepDefi(game) {
     setDefi(game);
     save("defi", game);
   }
+  // Every challenge played: two devices, or two tabs, add up.
+  function keepDays(value) {
+    days.current = joinDays(joinDays(prefs("defis", ""), days.current), value);
+    save("defis", days.current);
+  }
   function playDefi() {
     // An attempt made in another tab counts too.
     const begun = attemptOf(prefs("defi", defi)),
-      game = begun ?? { ...startDefi(user.name.trim() || names[0], drawMap(map)), rond };
+      game = begun ?? { ...startDefi(user.name.trim() || names[0], drawMap(map)), rond, but };
     keepDefi(game);
     commit({ local: true, game: dressed(game), me: -1, version: 1, skip: game.last?.id });
     if (!begun && map === anyMap) setDrawn(game.map);
@@ -1288,7 +1331,7 @@ export default function Club() {
           game,
           op,
           // The player of this device has the first seat.
-          op.action === "role" ? 0 : ["start", "again"].includes(op.action) ? g.host : g.turn,
+          ["role", "replay"].includes(op.action) ? 0 : ["start", "again"].includes(op.action) ? g.host : g.turn,
         );
         if (game.tir?.level) {
           // Kept as soon as the goal is reached, even if the player leaves before the result.
@@ -1303,13 +1346,16 @@ export default function Club() {
         if (game.cent && game.phase !== "play" && g.phase === "play") closeCent(game);
         if (game.defi) {
           keepDefi(game);
-          if (isDone(game) && !isDone(g)) friends.keepDefi({ n: game.defi.n, points: scoreOf(game) });
+          if (isDone(game) && !isDone(g)) {
+            keepDays(withDay("", game.defi.n, scoreOf(game)));
+            friends.keepDefi({ n: game.defi.n, points: scoreOf(game) });
+          }
         }
         commit({
           ...prev,
           game,
           version: prev.version + 1,
-          called: op.action === "role" ? prev.called : op.action === "call",
+          called: ["role", "replay"].includes(op.action) ? prev.called : op.action === "call",
         });
         return true;
       } catch (e) {
@@ -1349,6 +1395,32 @@ export default function Club() {
     // Said before leaving, when it would count.
     cost = g && !local && isQuit(g, seat, room.away) ? " Elle comptera comme une défaite." : "",
     over = g && (g.phase === "won" || (isLaidOut(g) && isDone(g)));
+  // A gift just earned: its parcel comes once the player has seen how the try ended.
+  const reward = over ? modeOf(g) : null;
+  useEffect(() => {
+    if (!reward || !parcelsOf(reward, collection.earned(), unwrapped).length) return;
+    const wait = setTimeout(() => showParcel(reward), 1500);
+    return () => clearTimeout(wait);
+  }, [reward, g?.id]);
+  // The gift stays on screen once opened, although it no longer waits.
+  function showParcel(mode) {
+    const [gift] = parcelsOf(mode, collection.earned(), unwrapped);
+    setParcel(gift ? { mode, gift } : null);
+  }
+  function unwrap(id) {
+    const next = [...new Set([...[prefs("cadeaux", [])].flat(), id])];
+    setUnwrapped(next);
+    save("cadeaux", next);
+  }
+  function wearGift({ id, slot }) {
+    if (slot === "rond") chooseRing(id);
+    else collection.choose(id);
+    showParcel(parcel.mode);
+  }
+  const giftCard = (mode) => {
+    const state = collection.earned();
+    return <GiftCard mode={mode} state={state} waiting={parcelsOf(mode, state, unwrapped).length} open={() => showParcel(mode)} />;
+  };
   useEffect(() => {
     if (over && !g.kid && !g.players[seat]?.kid && seat >= 0 && g.players[seat] && !g.players[seat].bot && collection.count(g, seat, local))
       friends.keepRecord();
@@ -1391,19 +1463,21 @@ export default function Club() {
   }, [room?.code, local]);
   const entered = useRef(null);
   useEffect(() => {
-    if (!local || !isLive(g) || !g.players[g.turn].bot || dialog || drawn || !staged) return;
+    if (!local || !isLive(g) || !g.players[g.turn].bot || dialog || drawn || !staged || reviewing) return;
     // The first computer to play lets the entrance of the players finish.
-    const entrance = entered.current === g.id ? 0 : entranceOf(g);
+    const entrance = entered.current === g.id ? 0 : entranceOf(g),
+      // Whether the throw has yet to be shown. After its slow motion, everyone has seen it twice.
+      after = !room.called && !isReplayed(g);
     const t = setTimeout(
       () => {
         entered.current = g.id;
         send(tracing(g) ? { action: "circle", spot: automaticCircle() } : { action: "throw", aim: g.cent ? botAim(g) : automatic(g) });
       },
       // A call follows no throw, so there is no animation to wait for.
-      Math.max((room.called ? 0 : durationFor(g)) + Math.max(pauseOf(g), room.called ? 0 : cheerOf(g)), entrance),
+      Math.max((after ? durationFor(g) : 0) + Math.max(pauseOf(g), after ? Math.max(cheerOf(g), waitOf(g)) : 0), entrance),
     );
     return () => clearTimeout(t);
-  }, [room, dialog, drawn, staged]);
+  }, [room, dialog, drawn, staged, reviewing]);
   // Online, the server waits for everyone to see the terrain before it plays or counts the time of the turn.
   function onStage(on) {
     setStaged(on);
@@ -1447,6 +1521,7 @@ export default function Club() {
       boules: collection.set,
       level: collection.level,
       rond,
+      but,
       ...collection.news({ boules: collection.set, rond }),
     };
     if (local) {
@@ -1850,6 +1925,7 @@ export default function Club() {
           friends={friends}
           see={seePlayer}
           onStage={onStage}
+          onReview={setReviewing}
           gain={<Gain gain={collection.gainOf(g)} open={() => open("collection")} rings={() => open("profile")} />}
         />
       )}
@@ -2027,9 +2103,13 @@ export default function Club() {
         </Panel>
       )}
       {dialog === "collection" && (
-        <Panel title="Mes boules" close={leave} wide>
-          <Collection
+        <Panel title="Mes boules" close={leave} wide className="fitting">
+          <BouleSkins
             collection={collection}
+            rond={rond}
+            chooseRing={chooseRing}
+            but={but}
+            chooseJacket={chooseJacket}
             name={user.name || g?.players[seat]?.name}
             apply={worn}
             later={live && !local}
@@ -2048,6 +2128,7 @@ export default function Club() {
             rename={rename}
             collection={collection}
             boules={() => visit("collection")}
+            perso={isPersoReady || persoTrial ? () => visit("perso") : null}
             wear={(id) => {
               collection.choose(id);
               worn(id);
@@ -2056,9 +2137,21 @@ export default function Club() {
             chooseRing={chooseRing}
             friends={friends}
             passed={passed}
-            rank={rankOf(cent.passed)}
+            hundred={cent.passed}
           />
         </Panel>
+      )}
+      {dialog === "perso" && (
+        <Perso
+          look={perso}
+          facts={collection.earned()}
+          close={leave}
+          keep={(look) => {
+            setPerso(look);
+            save("perso", look);
+            leave();
+          }}
+        />
       )}
       {dialog === "friends" && (
         <Panel title="Mes amis" kicker="Pétanque en ligne" close={() => open(null)}>
@@ -2109,14 +2202,17 @@ export default function Club() {
           </button>
         </Panel>
       )}
+      {parcel && (
+        <GiftBox key={parcel.gift.id} {...parcel} opened={unwrap} wear={wearGift} close={() => showParcel(parcel.mode)} />
+      )}
       {dialog === "cent" && (
-        <Panel title="Les 100 défis" kicker="Du n° 100 au n° 1" close={() => open(null)}>
-          <CentMap passed={cent.passed} stars={cent.stars} play={playCent} tir={() => visit("tir")} />
+        <Panel title="Les 100 défis" kicker="Du n° 1 au n° 100" close={() => open(null)}>
+          <CentMap passed={cent.passed} stars={cent.stars} play={playCent} tir={() => visit("tir")} gift={giftCard("cent")} />
         </Panel>
       )}
       {dialog === "tir" && (
         <Panel title="Tir de précision" kicker="La campagne" close={leave}>
-          <Campaign passed={passed} record={record} play={playLevel} official={() => visit("epreuve")} />
+          <Campaign passed={passed} record={record} play={playLevel} official={() => visit("epreuve")} gift={giftCard("tir")} />
         </Panel>
       )}
       {dialog === "epreuve" && (
@@ -2128,7 +2224,7 @@ export default function Club() {
       )}
       {dialog === "defi" && (
         <Panel title="Défi du jour" kicker={"N° " + numberOf()} close={() => open(null)} small>
-          <DefiSetup n={numberOf()} saved={attemptOf(defi)} play={playDefi} pop={pop} friends={friends} open={() => open("friends")} />
+          <DefiSetup n={numberOf()} saved={attemptOf(defi)} play={playDefi} pop={pop} friends={friends} open={() => open("friends")} gift={giftCard("defi")} />
         </Panel>
       )}
       {dialog === "rules" && g?.defi && (

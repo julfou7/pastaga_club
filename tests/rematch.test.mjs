@@ -90,6 +90,27 @@ test("Seul avec des ordis, la revanche part tout de suite", async (t) => {
   const { call } = await finished(t, 2);
   assert.equal((await call(ana, "again")).game.phase, "jack");
 });
+test("À la revanche sur le même terrain, rien ne se joue pendant le tirage", async (t) => {
+  const { call, poll, wait } = await finished(t, 1, [ben, "Ben"]);
+  await call(ana, "again");
+  await call(ben, "again");
+  await wait(3, ana, ben);
+  const first = await poll(ana),
+    thrower = first.me === first.game.turn ? ana : ben,
+    s = await call(thrower, "here");
+  assert.equal(s.timeLeft, 60_000, "Le temps part quand le joueur voit le terrain");
+  assert.equal((await poll(ana)).game.startTurn, (await poll(ben)).game.startTurn);
+});
+test("À la revanche, un jeu resté ouvert qui n’annonce pas le terrain ne bloque pas l’ordi", async (t) => {
+  const { call, poll, wait } = await finished(t, 1);
+  t.mock.method(Math, "random", () => 0.9); // the computer wins the draw
+  await call(ana, "again");
+  t.mock.restoreAll();
+  await wait(5, ana);
+  assert.equal((await poll(ana)).game.tracing, true, "L’ordi attend la fin du tirage");
+  await wait(3, ana);
+  assert.equal((await poll(ana)).game.tracing, false);
+});
 test("Une partie finie avant cette version n'a pas encore de réponse", () => {
   const g = { phase: "won", players: [{ name: "Ana" }, { name: "Ben" }] };
   assert.deepEqual([asked(g), waitedFor(g), isRefused(g), isAgreed(g)], [[0, 1], [0, 1], false, false]);

@@ -177,10 +177,10 @@ test("Un record invraisemblable ou plus bas est ignoré", async () => {
 test("Les 100 défis suivent le compte, et les étoiles de deux appareils s’ajoutent", async () => {
   const { call, google } = club(),
     stars = (...list) => list.reduce(withStar, "");
-  assert.equal((await google(phone, { name: "Ana", cent: 6, etoiles: stars(100, 97) })).cent, 6);
-  const both = await google(computer, { cent: 4, etoiles: stars(98) });
+  assert.equal((await google(phone, { name: "Ana", cent: 6, etoiles: stars(1, 4) })).cent, 6);
+  const both = await google(computer, { cent: 4, etoiles: stars(3) });
   assert.equal(both.cent, 6);
-  assert.equal(both.etoiles, stars(100, 98, 97));
+  assert.equal(both.etoiles, stars(1, 3, 4));
   for (const [cent, etoiles] of [[3, "f"], ["9", null], [8.5, 12], [null, "z".repeat(25)]]) {
     const me = await call(phone, "record", { cent, etoiles });
     assert.equal(me.cent, 6, String(cent));
@@ -189,8 +189,20 @@ test("Les 100 défis suivent le compte, et les étoiles de deux appareils s’aj
   assert.equal((await call(phone, "record", { cent: 999 })).cent, 100);
   // The nickname of a device that joins the account brings what it has.
   await call(ben, "create", { name: "Ben" });
-  const joined = await google(ben, { merge: true, etoiles: stars(71) });
-  assert.equal(joined.etoiles, stars(100, 98, 97, 71));
+  const joined = await google(ben, { merge: true, etoiles: stars(30) });
+  assert.equal(joined.etoiles, stars(1, 3, 4, 30));
+});
+
+test("Les défis du jour joués suivent le compte, et deux appareils s’ajoutent", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.UTC(2026, 11, 27, 12) }); // challenge number 5
+  const { call, google } = club();
+  assert.equal((await google(phone, { name: "Ana", jours: "102" })).jours, "102");
+  assert.equal((await google(computer, { jours: "2001" })).jours, "2021");
+  for (const jours of ["", "9", 12, null, "000000002"])
+    assert.equal((await call(phone, "record", { jours })).jours, "2021", String(jours));
+  await call(ben, "create", { name: "Ben" });
+  assert.equal((await call(ben, "record", { jours: "2" })).jours, "");
+  assert.equal((await google(ben, { merge: true, jours: "00002" })).jours, "20212");
 });
 
 test("L’expérience suit le compte et ne redescend jamais", async () => {
@@ -263,4 +275,13 @@ test("Les bilans du pseudo d'un appareil rejoignent le compte Google", async () 
   await call(phone, "add", { name: "Ben" });
   const { friends } = await call(ben, "accept", { name: "Ana" });
   assert.deepEqual(friends[0].rival.duel, [0, 2]);
+});
+test("Les objets gagnés suivent le compte et se réunissent", async () => {
+  const { call, google } = club();
+  assert.deepEqual((await google(phone, { name: "Ana", kept: ["noire"] })).kept, ["noire"]);
+  assert.deepEqual((await google(computer, { kept: ["jaune"] })).kept, ["noire", "jaune"]);
+  for (const kept of [[], null, "or", [3]]) assert.deepEqual((await call(phone, "record", { kept })).kept, ["noire", "jaune"]);
+  // Without an account, they stay on the device.
+  await call(ben, "create", { name: "Ben" });
+  assert.deepEqual((await call(ben, "record", { kept: ["noire"] })).kept, []);
 });

@@ -3,7 +3,7 @@
 // lib/onair.mjs. Styles: onair.css.
 import { seriesFor } from "../lib/collection.mjs";
 import { teams } from "../lib/game.mjs";
-import { maps, mapOf } from "../lib/maps.mjs";
+import { faceOf } from "../lib/jacks.mjs";
 import { Boule } from "./Collection";
 import { Form } from "./Intro";
 
@@ -31,7 +31,7 @@ function Tries({ g, seat, hits, shots }) {
 // The jack, and the boule as far from it as the mean says: the whole line is one metre.
 const Reach = ({ g, seat, gap }) => (
   <span className="reach" style={{ "--gap": Math.min(1, gap) }} aria-hidden>
-    <img src={`/boules/but-${maps[mapOf(g.map)].jack ?? "rouge"}.webp`} width="200" height="200" alt="" />
+    <img src={`/boules/${faceOf(g).key}.webp`} width="200" height="200" alt="" />
     <i>
       <Own g={g} seat={seat} />
     </i>

@@ -107,6 +107,28 @@ test("Les ordis ont les boules de leur niveau, une ancienne partie garde l’asp
   assert.equal(seriesFor(g, 2, 2), "or");
   assert.equal(seriesFor(g, 9, 1), "inox");
 });
+test("Un ordi n’a jamais des boules qui ressemblent à celles d’une personne, ni à celles des ordis d’en face", () => {
+  const steel = ["tonton", "inox"],
+    gold = ["bronze", "or"],
+    alike = (a, b) => a === b || [steel, gold].some((l) => l.includes(a) && l.includes(b)),
+    bot = { bot: true, kit: 0 };
+  for (const level of Object.keys(skills))
+    for (const boules of Object.keys(series)) {
+      const g = { level, players: [{ kit: 1, boules }, bot, bot, bot] },
+        [mine, foe, mate, other] = g.players.map((_, i) => seriesFor(g, i, 0));
+      assert.equal(mine, boules);
+      assert.equal(foe, other);
+      assert.ok(!alike(mine, foe) && !alike(mine, mate) && !alike(foe, mate), [level, mine, foe, mate].join(" "));
+      if (!alike(boules, seriesOfBots[level])) assert.equal(foe, seriesOfBots[level]);
+    }
+  // Without a series, a person has the usual look of their role.
+  assert.equal(seriesFor({ level: "club", players: [{ kit: 1 }, bot] }, 1, 0), "noire");
+  // A crowded game: no tone may be left, but never the same boules.
+  const g = { level: "club", players: ["plage", "tonton", "pape", "noire", "or"].map((boules) => ({ kit: 0, boules })).concat(bot) };
+  assert.ok(!g.players.some((p) => p.boules === seriesFor(g, 5, 0)));
+  // The computer in the place of someone who left keeps their boules.
+  assert.equal(seriesFor({ level: "club", players: [{ kit: 0, boules: "inox" }, { ...bot, standIn: true, boules: "inox" }] }, 1, 0), "inox");
+});
 test("En ligne, les autres voient les boules et le niveau, et ils restent quand l’ordi remplace", async () => {
   const db = database();
   const [ana, ben] = ["a".repeat(32), "b".repeat(32)];

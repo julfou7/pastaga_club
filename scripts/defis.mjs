@@ -1,14 +1,14 @@
 // Measures « Les 100 défis » (lib/cent.mjs) with simulated players, and finds boules that succeed.
 //   node scripts/defis.mjs                       every challenge, then writes lib/cent-mesures.mjs (about 10 minutes)
-//   node scripts/defis.mjs 90 81                 only these ones, nothing is written
-//   node scripts/defis.mjs 90 81 --ecrire        these ones, written with the others already measured
-//   node scripts/defis.mjs 90 81 --ms=50         another hand (standard error on each gauge, 35 ms by default)
+//   node scripts/defis.mjs 11 20                 only these ones, nothing is written
+//   node scripts/defis.mjs 11 20 --ecrire        these ones, written with the others already measured
+//   node scripts/defis.mjs 11 20 --ms=50         another hand (standard error on each gauge, 35 ms by default)
 // The simulated player places the marker by hand, judges the roll within 12 % and knows how fast the ground is.
 import { writeFileSync } from "node:fs";
 import { cpus } from "node:os";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import { measures } from "../lib/cent-mesures.mjs";
-import { challengeOf, first, modelAim, open, outcomeOf, performCent, rightOf, startCent } from "../lib/cent.mjs";
+import { challengeOf, modelAim, outcomeOf, performCent, rightOf, startCent, total } from "../lib/cent.mjs";
 import { automatic, foe, jack } from "../lib/game.mjs";
 import { soilOf } from "../lib/ground.mjs";
 import { dist, isShot, reread, sweepOf, sweetSpot } from "../lib/physics.mjs";
@@ -49,7 +49,7 @@ const still = (g, choice) => {
 };
 // Out of 100 tries, how many succeed when the first boule is `choice`. `always`: the others too, otherwise the right one.
 function rate(n, choice, ms, tries, always = false, side = 0) {
-  const hand = player(ms, 777 + n);
+  const hand = player(ms, 878 - n);
   let won = 0;
   for (let i = 0; i < tries; i++) {
     const g = startCent("", n);
@@ -102,7 +102,7 @@ function modelOf(n) {
 const progress = (g) => {
   const j = jack(g);
   if (!j) return -99;
-  const { goal } = challengeOf(g.cent.n),
+  const { goal } = challengeOf(g.cent.no),
     gaps = (t) => g.balls.filter((p) => p.k !== 3 && p.player === t).map((p) => dist(p, j)).sort((a, b) => a - b),
     [mine, theirs] = [gaps(0), gaps(1)],
     limit = goal.kind === "near" ? goal.cm / 100 : (theirs[0] ?? 9);
@@ -124,10 +124,10 @@ if (!isMainThread) parentPort.on("message", (job) => parentPort.postMessage(meas
 else {
   const plain = process.argv.slice(2).filter((a) => !a.startsWith("--")).map(Number),
     option = (name, usual) => Number(process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1] ?? usual),
-    [high = first, low = plain.length ? plain[0] : first - open + 1] = plain,
+    [from = 1, to = plain.length ? from : total] = plain,
     ms = option("ms", 35),
     all = (!plain.length || process.argv.includes("--ecrire")) && ms === 35,
-    jobs = Array.from({ length: high - low + 1 }, (_, i) => high - i),
+    jobs = Array.from({ length: to - from + 1 }, (_, i) => from + i),
     found = {};
   await Promise.all(
     cpus().map(
@@ -144,7 +144,7 @@ else {
         }),
     ),
   );
-  for (const { n, right, odds, same, model } of Object.values(found).reverse())
+  for (const { n, right, odds, same, model } of Object.values(found))
     console.log(
       String(n).padStart(3),
       Object.entries(odds).slice(0, 6).map(([c, v]) => (right.includes(c) ? "*" : "") + c + " " + v).join("  "),
@@ -155,7 +155,7 @@ else {
     writeFileSync(
       new URL("../lib/cent-mesures.mjs", import.meta.url),
       "// Written by scripts/defis.mjs: do not edit by hand. Measure again after a change of physics or of lib/cent.mjs.\nexport const measures = {\n" +
-        Object.entries({ ...measures, ...found }).filter(([n]) => challengeOf(n)).reverse().map(([n, { odds, model }]) => `  ${n}: ${JSON.stringify({ odds, model })},\n`).join("") +
+        Object.entries({ ...measures, ...found }).filter(([n]) => challengeOf(n)).map(([n, { odds, model }]) => `  ${n}: ${JSON.stringify({ odds, model })},\n`).join("") +
         "};\n",
     );
 }

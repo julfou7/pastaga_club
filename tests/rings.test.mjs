@@ -26,7 +26,7 @@ test("Sans choix ou avec un rond inconnu, on joue avec le corail", () => {
 test("On commence avec un seul rond, et chaque niveau débloque des boules ou un rond", () => {
   assert.deepEqual(ringsAt(1), ["corail"]);
   for (const { n, name } of levels) assert.ok(ringsAt(n).length + unlockedAt(n).length, name);
-  for (const [id, { level }] of Object.entries(rings)) {
+  for (const [id, { level }] of Object.entries(rings).filter(([, ring]) => !ring.how)) {
     assert.equal(ringWith(id, levels[level - 1].from), id);
     // Picked before it is unlocked: the ring of the start.
     if (level > 1) assert.equal(ringWith(id, levels[level - 1].from - 1), "corail");

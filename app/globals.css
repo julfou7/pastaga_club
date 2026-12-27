@@ -8,8 +8,11 @@
 @import "./menu.css";
 @import "./howto.css";
 @import "./collection.css";
+@import "./skins.css";
+@import "./gift.css";
 @import "./prep.css";
 @import "./intro.css";
+@import "./coin.css";
 @import "./news.css";
 @import "./onair.css";
 @import "./rematch.css";
@@ -19,8 +22,10 @@
 @import "./kid.css";
 @import "./roles.css";
 @import "./mene.css";
+@import "./replay.css";
 @import "./vote.css";
 @import "./playmenu.css";
+@import "./perso.css";
 :root {
   --ink: #071c43;
   --deep: #061737;

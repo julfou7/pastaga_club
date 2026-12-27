@@ -53,7 +53,8 @@ rangees.forEach((nom, j) => {
         for (const i of groupe) {
           poser(gens[i])
           autre.copy(cam); autre.position.x += place(i); autre.updateMatrixWorld()
-          thrower.draw(autre, { turn: p.tour, held: gens[i].t < 0 && gens[i].geste !== 'gagne' })
+          p.engine.shadowMap.needsUpdate = true // ses ombres avec lui, et non d'avance comme dans le jeu : ils sont plusieurs
+          thrower.draw(autre, { turn: p.tour, behind: get('derriere', '') === '1' })
         }
       },
     })

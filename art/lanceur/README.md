@@ -1,6 +1,6 @@
 # Le lanceur
 
-Un joueur de pétanque en 3D : un corps neutre, une tenue faite de pièces séparées et des gestes calculés. Ce dossier le fabrique et range dans `public/lanceur` les seuls fichiers que le jeu lit. Dans le jeu, il est dessiné par [`lib/lanceur.js`](../../lib/lanceur.js). Quand on le voit : [GAMEPLAY.md](../../docs/GAMEPLAY.md#le-lanceur) et [MISE-EN-SCENE.md](../../docs/MISE-EN-SCENE.md#lanceur). Le suivi est dans l'issue [#396](https://github.com/Devo-Gangz/pastaga-club/issues/396), les idées pour plus tard dans l'issue [#124](https://github.com/Devo-Gangz/pastaga-club/issues/124).
+Un joueur de pétanque en 3D : un corps neutre, une tenue faite de pièces séparées et des gestes calculés. Ce dossier le fabrique et range dans `public/lanceur` les seuls fichiers que le jeu lit. Dans le jeu, il est dessiné par [`lib/lanceur.js`](../../lib/lanceur.js). Quand on le voit : [GAMEPLAY.md](../../docs/GAMEPLAY.md#le-lanceur) et [MISE-EN-SCENE.md](../../docs/MISE-EN-SCENE.md#lanceur). Le suivi est dans l'issue #396 de l'ancien dépôt, les idées pour plus tard dans l'issue [#22](https://github.com/julfou7/pastaga_club/issues/22). **Les pièces à faire pour « Mon perso »** : [PERSO-3D.md](../../docs/PERSO-3D.md).
 
 ## Ce qui est pensé pour la suite
 
@@ -38,6 +38,7 @@ Python 3.13 avec `numpy` et `pillow`. Les dossiers de travail sont hors du dép�
 | Le tissu | [`tissu.py`](tissu.py) | Le tombé, 60 images par seconde, avec les plis, les frottements et le poids |
 | La couture | [`couture.py`](couture.py) | Col, boutons, ourlets, piqûres, écussons, nom du club |
 | La version légère | [`alleger.py`](alleger.py) | Le tissu résumé en plis (24 pour le polo, 18 pour le bermuda), 30 images par seconde, des fichiers compressés |
+| De loin | [`loin.mjs`](loin.mjs) | Une seconde liste de triangles, bien plus courte, sur les mêmes points : 11 700 au lieu de 48 400 pour la peau, les cheveux et les habits. Elle sert quand on le voit de dos ou de très loin |
 | L'écran | [`scene/`](scene) | Les essais, le film et les captures du jeu |
 
 ```sh
@@ -47,7 +48,8 @@ python alleger.py plis tire habits travail 0/3      # chaque geste en plusieurs 
 python alleger.py fixe peau,pieces leger
 python alleger.py images peau,pieces leger
 python alleger.py paquet habits travail leger
-python alleger.py jeu leger ../../public/lanceur    # en dernier : ce que le jeu lit
+python alleger.py jeu leger ../../public/lanceur    # ce que le jeu lit
+node loin.mjs                                       # en tout dernier : le complète sur place
 ```
 
 Après un changement, augmente le numéro de `files` dans `lib/lanceur.js` : les téléphones gardent ces fichiers un an.
@@ -78,12 +80,19 @@ node scene/partie.mjs images essai terrain=port moi=pointer duree=4 pas=0.1 atte
 # La même en vidéo, avec le son du jeu
 node scene/partie.mjs images essai terrain=port moi=pointer duree=4 attente=8 rendu=haute ecran=400x864x1.5 film=1
 blender -b --factory-startup -P scene/monter_jeu.py -- essai.mp4 6000 images/essai.film:0.1:5
+# Tout son tour : elle lance le cochonnet au doigt, hésite entre deux lancers, déplace son repère, puis joue
+node scene/partie.mjs images essai terrain=port mene=2 moi=pointer cochonnet=8 visee=fer duree=4 attente=8 rendu=haute ecran=400x864x1.5 film=1
 # Sa fluidité, sans filmer, dans un Chrome qui a déjà ouvert le jeu : lancer deux fois la même commande
 node scene/partie.mjs images essai terrain=port moi=pointer duree=3 attente=8 rendu=haute mesure=1 habitue=images/chrome
 ```
 
 ## Ce qu'il pèse
 
-1,86 Mo pour une équipe, 1,89 Mo pour les deux (polo 539 Ko, bermuda 289 Ko, corps 229 Ko, gestes 157 Ko). 59 000 triangles, dont 18 000 pour les habits.
+1,87 Mo pour une équipe, 1,90 Mo pour les deux (polo 537 Ko, bermuda 287 Ko, corps 238 Ko, gestes 157 Ko). 59 000 triangles de près, dont 18 000 pour les habits. 16 700 de dos.
 
-Coût mesuré le 26/12/2026 sur un PC (RTX 4070 portable, 1440 × 3120) : la carte graphique met 2,2 ms par image sans lui, 2,6 ms avec lui. Pas encore mesuré sur un téléphone.
+Coût mesuré sur un PC portable, pas encore sur un téléphone :
+
+- Le 26/12/2026, un autre joueur en grand à l'écran, sur la RTX 4070 (1440 × 3120) : 2,2 ms par image sans lui, 2,6 ms avec lui.
+- Le 27/12/2026, le sien de dos pendant qu'on vise, sur la carte AMD intégrée (824 × 1830), bien plus lente : 23 à 24 ms au Vieux-Port, 28 ms au Pastaga Masters. Le jeu sans lui, avant d'être allégé en même temps, en prenait 27 et 27 à 30.
+
+Pour refaire la seconde mesure, ouvre `jeu.html` avec `cout=1`, puis avec `sans=1` en plus. Une seule à la fois, sinon les deux se ralentissent.

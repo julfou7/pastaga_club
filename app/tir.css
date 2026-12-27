@@ -15,6 +15,27 @@
   position: sticky;
   bottom: 0;
 }
+/* Under a long list, the button stands on a strip as wide as the panel (see its padding), down to its foot: nothing shows below it. */
+.playbar {
+  --foot: clamp(26px, 4vh, 42px);
+  --side: clamp(17px, 2.6vw, 36px);
+  position: sticky;
+  bottom: calc(-1 * var(--foot));
+  z-index: 1;
+  margin: -4px calc(-1 * var(--side)) calc(-1 * var(--foot));
+  padding: 14px var(--side) var(--foot);
+  background: linear-gradient(#fff3d400, #fff3d4 14px);
+}
+.playbar + .link {
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 680px), (max-height: 570px) {
+  .playbar {
+    --foot: 26px;
+    --side: 14px;
+  }
+}
 .stations {
   display: grid;
   grid-template-columns: repeat(5, 1fr);

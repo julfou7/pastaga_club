@@ -1,10 +1,11 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ChartNoAxesColumn, Check, ChevronRight, KeyRound, SlidersHorizontal, Trophy } from "lucide-react";
-import { isOpen, levelAt, series } from "../lib/collection.mjs";
+import { ChartNoAxesColumn, Check, ChevronRight, KeyRound, PersonStanding, SlidersHorizontal, Trophy } from "lucide-react";
+import { levelAt, series } from "../lib/collection.mjs";
 import { campaign, isChampion } from "../lib/campagne.mjs";
-import { rankText } from "../lib/cent.mjs";
+import { total } from "../lib/cent.mjs";
+import { goalOf, numbersOf, skins } from "../lib/skins.mjs";
 import { allowMeasure, mayMeasure } from "../lib/meter.mjs";
 import { Boule, Rank, SeriesPick } from "./Collection";
 import { Account } from "./Friends";
@@ -126,18 +127,18 @@ function Measure() {
   );
 }
 // What belongs to the player and does not change from one game to the next.
-export function Profile({ name, rename, collection, boules, rond, chooseRing, friends, wear, passed, rank }) {
+export function Profile({ name, rename, collection, boules, perso, rond, chooseRing, friends, wear, passed, hundred }) {
   return (
     <div className="profile">
       {/* A nickname that comes from the account, or a new one, starts the field again. */}
       <Name key={name} name={name} busy={friends.busy} rename={rename} />
       <Rank total={collection.total} />
-      {rank && (
+      {hundred > 0 && (
         <p className="champion">
           <Trophy />
           <span>
-            <b>{rank === 1 ? "N° 1 de la pétanque" : `${rankText(rank)} sur 100`}</b>
-            <small>{rank === 1 ? "Les 100 défis réussis, un par un." : "Ton rang aux 100 défis, en partant du n° 100."}</small>
+            <b>{hundred} sur 100</b>
+            <small>{hundred === total ? "Les 100 défis réussis, un par un." : `Défi${hundred > 1 ? "s réussis" : " réussi"} parmi les 100.`}</small>
           </span>
         </p>
       )}
@@ -150,19 +151,25 @@ export function Profile({ name, rename, collection, boules, rond, chooseRing, fr
           </span>
         </p>
       )}
+      {perso && (
+        <button type="button" className="btn gold" onClick={perso}>
+          <PersonStanding />
+          Mon perso
+        </button>
+      )}
       <Stats stats={collection.stats} />
       <section className="prep-section">
         <h3>
           Mes boules
           <small aria-live="polite">{series[collection.set].name}</small>
         </h3>
-        <SeriesPick xp={collection.total} value={collection.set} onChange={wear} />
+        <SeriesPick has={collection.has} value={collection.set} onChange={wear} />
         <button className="link more" onClick={boules}>
           Voir toute la collection
           <ChevronRight />
         </button>
       </section>
-      <RingChoice value={rond} xp={collection.total} change={chooseRing} />
+      <RingChoice value={rond} has={collection.has} change={chooseRing} />
       <section className="prep-section">
         <h3>
           <KeyRound />Mon compte
@@ -174,7 +181,7 @@ export function Profile({ name, rename, collection, boules, rond, chooseRing, fr
   );
 }
 // A series still to unlock can be touched too, to see its name and its level, like a ring.
-function SeriesChoice({ value, xp, change }) {
+function SeriesChoice({ value, has, change }) {
   const [seen, setSeen] = useState(null),
     shown = series[seen ?? value];
   return (
@@ -183,19 +190,20 @@ function SeriesChoice({ value, xp, change }) {
         Ma boule
         <small aria-live="polite">
           {shown.name}
-          {seen && ` : niveau ${shown.level}`}
+          {seen && ` : ${goalOf(skins[seen], numbersOf()).text}`}
         </small>
       </h3>
       <div className="ringchoice" role="group" aria-label="La boule">
-        {Object.entries(series).map(([id, { name, level }]) => {
-          const mine = isOpen(id, xp);
+        {Object.entries(series).filter(([, s]) => !s.soon).map(([id, { name }]) => {
+          const mine = has(id),
+            goal = mine ? null : goalOf(skins[id], numbersOf());
           return (
             <button
               type="button"
               key={id}
               className={(mine ? "" : "shut ") + (seen === id ? "seen" : "")}
               title={name}
-              aria-label={mine ? name : `${name}, à débloquer au niveau ${level}`}
+              aria-label={mine ? name : `${name}, à débloquer : ${goal.text}`}
               aria-pressed={value === id}
               onClick={() => {
                 setSeen(mine ? null : id);
@@ -203,7 +211,7 @@ function SeriesChoice({ value, xp, change }) {
               }}
             >
               <Boule set={id} />
-              {!mine && <small>Niv. {level}</small>}
+              {goal && <small>{goal.tag}</small>}
             </button>
           );
         })}
@@ -215,8 +223,8 @@ function SeriesChoice({ value, xp, change }) {
 export function Gear({ collection, rond, chooseRing, close }) {
   return (
     <div className="playergear">
-      <SeriesChoice value={collection.set} xp={collection.total} change={collection.choose} />
-      <RingChoice value={rond} xp={collection.total} change={chooseRing} />
+      <SeriesChoice value={collection.set} has={collection.has} change={collection.choose} />
+      <RingChoice value={rond} has={collection.has} change={chooseRing} />
       <button type="button" className="btn gold" onClick={close}>
         <Check />
         Valider

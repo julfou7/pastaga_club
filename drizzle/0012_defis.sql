@@ -1,0 +1,1 @@
+ALTER TABLE `players` ADD `jours` text DEFAULT '' NOT NULL;

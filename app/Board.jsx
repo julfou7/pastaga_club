@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { Final } from "./Final";
 import { MeneEnd } from "./Mene";
+import { Replay, ReplayButton } from "./Replay";
 import { RoleCall, roleNews, RolesDoor, RolesPanel, RolesTool } from "./Roles";
 import { Countdown, Forced, Vote, waitText } from "./Vote";
 import {
@@ -94,6 +95,7 @@ import {
   sweepOf,
 } from "../lib/physics.mjs";
 import { asked } from "../lib/rematch.mjs";
+import { askTime, replaysLeft, isReplayed, mayReplay, waitOf } from "../lib/replay.mjs";
 import { helping, pingText } from "../lib/pings.mjs";
 import { FaceOff } from "./Rivals";
 import { Rematch } from "./Rematch";
@@ -102,6 +104,7 @@ import { faults, headTo, placing, runAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt, slide } from "../lib/gauge.mjs";
 import { gripOf, holdsFor, wheelTimes } from "../lib/closer.mjs";
 import { follow } from "../lib/drag.mjs";
+import { faceOf } from "../lib/jacks.mjs";
 import { entranceOf, mapOf, maps } from "../lib/maps.mjs";
 import { cancelPendingLine, fx, hushPublic, onLine, prepare, quiet, scene, setPlace, shout as shoutOut, speak } from "../lib/sound.mjs";
 import { createPublic } from "../lib/public.mjs";
@@ -124,6 +127,7 @@ import { LiveStats } from "./LiveStats";
 import { Fanny } from "./Fanny";
 import { Winner } from "./Winner";
 import { Intro } from "./Intro";
+import { isRedrawn } from "../lib/intro.mjs";
 import { News } from "./News";
 import { OnAir } from "./OnAir";
 import { airTiming, createAir, isAwaited } from "../lib/onair.mjs";
@@ -192,7 +196,7 @@ function Boules({ g, i, next, secs }) {
 // then beats, with the seconds left (`secs`), if any.
 const Jack = ({ g, live, secs }) => (
   <i className={"but" + (live ? " next" : "")} role="img" aria-label={live ? "Lance le cochonnet" + (secs == null ? "" : `, ${secs} s`) : "A lancé le cochonnet"}>
-    <img className="boule" src={`/boules/but-${maps[mapOf(g.map)].jack ?? "rouge"}.webp`} width="200" height="200" alt="" />
+    <img className="boule" src={`/boules/${faceOf(g).key}.webp`} width="200" height="200" alt="" />
     {live && secs != null && <time className={secs <= hurry(g) ? "low" : ""}>{secs}</time>}
   </i>
 );
@@ -570,6 +574,7 @@ export default function Board({
   friends,
   see,
   onStage,
+  onReview,
 }) {
   const { game: g, me, local } = room,
     // Solo precision shooting. See lib/tir.mjs.
@@ -611,7 +616,9 @@ export default function Board({
     [present, setPresent] = useState(false),
     [loaded, setLoaded] = useState(false),
     // Until the terrain is ready, the players are introduced in front of it, and the game waits.
-    [raised, setRaised] = useState(false),
+    // A return game on the same terrain brings the curtain down again, for its draw. `raisedFor`: the last game shown.
+    [raisedFor, setRaisedFor] = useState(null),
+    raised = raisedFor !== null && (raisedFor === g.id || !isRedrawn(g, kid)),
     seen = loaded && raised,
     [secs, setSecs] = useState(60);
   const [hint, setHint] = useState(true),
@@ -639,9 +646,14 @@ export default function Board({
   const [stroke, setStroke] = useState(null);
   const [tip, setTip] = useState(null),
     tipsSeen = useRef(new Set());
+  // The shot whose slow motion this screen has shown, and the shot that can still be seen again, since when.
+  const [reviewed, setReviewed] = useState(g.replay?.id ?? -1),
+    [offered, setOffered] = useState(null),
+    landed = useRef(room.skip || -1);
   const anim = !!g.last && played !== g.last.id,
-    flying = anim && g.last;
-  const active = isLive(g) && !anim,
+    flying = anim && g.last,
+    replaying = seen && !anim && isReplayed(g) && reviewed !== g.replay.id;
+  const active = isLive(g) && !anim && !replaying,
     canPlay = active && !player.bot && (local || me === turn);
   // The help is only for the child, never for the grown-up on the same screen.
   const little = canPlay && isKid(g);
@@ -725,7 +737,8 @@ export default function Board({
   // On the same screen, only a boule played with the short time has a limit.
   const limit = turnTime(g),
     timed = active && !player.bot && !g.kid && (!local || limit < paces[0]);
-  const stopped = !isLive(g) && !anim;
+  const ended = !isLive(g) && !anim,
+    stopped = ended && !replaying;
   // A Fanny has its scene before the result, once per game. Not after a reload on the result.
   const [feted, setFeted] = useState(() => (g.phase === "won" && !anim ? g.id : "")),
     fanny = useMemo(() => (kid ? null : fannyOf(g)), [g, kid]),
@@ -736,7 +749,11 @@ export default function Board({
   // Between two mènes, until the jack is thrown, or once it is all over. Alone, one shot follows another.
   // This boule can end the game: the place goes quiet, and the phone of its player beats.
   const tense = active && decisive(g);
-  const between = tir ? stopped && isPlayed(g) : stopped || (!laid && !jack(g));
+  const between = tir ? stopped && isPlayed(g) : ended || (!laid && !jack(g));
+  // For a few seconds after a shot, unless the player gets on with the next one. A Fanny and the final result come first.
+  const viewer = local ? 0 : me,
+    offering = !!offered && offered.id === g.last?.id && !anim && !replaying && !charging && !panel && !blocked && !feting &&
+      (stage !== "won" || hailing) && mayReplay(g, viewer);
   // The state already knows how the throw ends: the score waits for the boules.
   const score = scoreShown(g, anim);
   // The player got on with the next throw: nothing about the last one stays in the way.
@@ -817,7 +834,11 @@ export default function Board({
           cvs.current,
           hud.current,
           back.current,
-          (id) => {
+          (id, again) => {
+            if (again) {
+              setReviewed(id);
+              return;
+            }
             setPlayed(id);
             setPresent(court.current.present());
           },
@@ -865,6 +886,10 @@ export default function Board({
     heardPing.current = last.at;
     fx("talk");
   }, [spots]);
+  // Before the update that brings the return game: its opening view waits for the curtain.
+  useEffect(() => {
+    if (raisedFor !== null && !raised) court.current?.cover();
+  }, [g.id, raised]);
   useEffect(() => {
     if (loaded)
       court.current.update({
@@ -878,6 +903,8 @@ export default function Board({
         ready: canPlay && seen && !blocked && !passing && !calling,
         // A throw that came in the meantime is played once the terrain shows.
         animate: anim && raised,
+        // The shot to see again.
+        review: replaying ? g.replay.id : null,
         // Someone else is throwing: the broadcast camera faces the thrower.
         rival: local ? g.players[actor].bot : actor !== me,
         // The one who gets ready is a teammate, who may want advice.
@@ -885,16 +912,35 @@ export default function Board({
         // The team of whoever looks at this screen, or a negative number.
         mine,
         // How long a computer takes before it throws. Online, the server decides and the news takes a moment to come.
-        pause: local ? pauseOf(g) : 600,
+        pause: Math.max(local ? pauseOf(g) : 600, waitOf(g)),
         hail: hailing,
       });
-  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots, hailing, helps, seen, blocked, passing, calling]);
+  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots, hailing, helps, seen, blocked, passing, calling, replaying]);
   function raise() {
     court.current?.reveal();
-    setRaised(true);
+    setRaisedFor(g.id);
     onStage(true);
   }
   useEffect(() => () => onStage(false), []);
+  // A return game: the curtain is down until everyone has seen the draw. Where there is none, nobody waits for this screen.
+  useEffect(() => {
+    if (raisedFor !== null && raisedFor !== g.id && stage === "jack") onStage(raised);
+  }, [g.id, stage]);
+  // No computer plays during a slow motion.
+  useEffect(() => {
+    onReview(replaying);
+    if (replaying) fx("tap");
+    return () => onReview(false);
+  }, [replaying]);
+  useEffect(() => {
+    if (anim || !seen || !g.last || landed.current === g.last.id) return;
+    landed.current = g.last.id;
+    const { id } = g.last;
+    if (!mayReplay(g, viewer)) return;
+    setTimeout(() => setOffered({ id, at: performance.now() }));
+    setTimeout(() => setOffered((now) => (now?.id === id ? null : now)), askTime);
+  }, [anim, seen, g.last?.id]);
+  const askReplay = () => send({ action: "replay", shot: g.last.id });
   useEffect(() => {
     if (blocked || panel || !canPlay) releaseGate();
   }, [canPlay, blocked, panel]);
@@ -1190,8 +1236,11 @@ export default function Board({
     if (seen && tense && canPlay && !matchMedia("(prefers-reduced-motion: reduce)").matches) fx("pulse");
   }, [seen, tense, canPlay, g.seq]);
   useEffect(() => () => scene("play"), []);
+  const praised = useRef("");
   useEffect(() => {
-    if (!stopped) return;
+    // Not a second time after a slow motion.
+    if (!stopped || praised.current === g.id + g.seq + stage) return;
+    praised.current = g.id + g.seq + stage;
     // A lost level has nothing to celebrate.
     if (g.phase === "won") (!tir?.level || standingOf(g).passed) && fx("win");
     else if (cent ? !cent.mirror && outcomeOf(g) : !tir || g.result.points) fx("score", { heat: stakes(g) });
@@ -1396,8 +1445,11 @@ export default function Board({
   function tap(x, y) {
     const spot = guiding && !panel && !blocked && court.current?.show(x, y, 1 - (turn % 2));
     if (spot) point(spot);
+    else if (replaying) endReplay();
     else court.current?.skip();
   }
+  // Online, everybody sees the slow motion to its end: the game waits for it anyway.
+  const endReplay = () => local && setReviewed(g.replay.id);
   useEffect(() => {
     const board = root.current,
       wheel = (e) => {
@@ -1752,6 +1804,9 @@ export default function Board({
         {zoomTool}
       </div>
     );
+  const replayButton = (
+    <ReplayButton key={g.last?.id} left={replaysLeft(g, viewer)} since={offered?.at} busy={busy} ask={askReplay} />
+  );
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
     <div
@@ -1864,6 +1919,8 @@ export default function Board({
         </>
       )}
       <Intro
+        key={isRedrawn(g, kid) || raisedFor === null ? g.id : raisedFor}
+        again={raisedFor !== null && raisedFor !== g.id}
         g={g}
         court={court}
         loaded={loaded}
@@ -1879,7 +1936,7 @@ export default function Board({
       {tir && stage !== "won" && (
         <TirBar g={g} disabled={!!charging} open={() => setPanel("turn")} />
       )}
-      {!stopped && !tir && !compact && !kid && (
+      {!stopped && !replaying && !tir && !compact && !kid && (
         <div className={"turnbar t" + (actor % 2) + (laid ? " laid" : "")}>
           <button
             className="player"
@@ -2135,6 +2192,8 @@ export default function Board({
           )}
         </div>
       )}
+      {offering && stage !== "end" && <div className={"offer" + (hailing ? " over" : "")}>{replayButton}</div>}
+      {replaying && <Replay g={g} skip={local ? endReplay : null} />}
       {tirDone && <TirShot g={g} next={() => send({ action: "next" })} />}
       {tir?.level && stage === "won" && (
         <LevelEnd g={g} again={() => send({ action: "again" })} play={playLevel} map={campaign}>
@@ -2192,6 +2251,7 @@ export default function Board({
           next={() => send({ action: "next" })}
           roles={changes && <RolesDoor g={g} seat={roleSeat} open={openRoles} />}
           tip={tips && resultTip(g)}
+          replay={offering && replayButton}
         />
       )}
       {stopped && !feting && !hailing && !tir && !laid && !kid && stage === "won" && (
@@ -2244,7 +2304,7 @@ export default function Board({
               {chronoOf(g.chrono) && <span>{g.chrono} s par boule</span>}
             </div>
             <h2>
-              {tir ? (tir.level ? `Niveau ${tir.level} · ${levelIn(g).name}` : "Tir de précision") : defi ? "Défi du jour" : cent ? `Défi n° ${cent.n}` : `${formatName(g)}, premier à\u00a0${goalOf(g.goal)}`}
+              {tir ? (tir.level ? `Niveau ${tir.level} · ${levelIn(g).name}` : "Tir de précision") : defi ? "Défi du jour" : cent ? `Défi n° ${cent.no}` : `${formatName(g)}, premier à\u00a0${goalOf(g.goal)}`}
             </h2>
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre
