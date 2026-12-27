@@ -222,7 +222,10 @@
   height: 12px;
 }
 .crew:has(.one:nth-child(3)) .who {
-  gap: 3px;
+  gap: 2px;
+}
+.crew:has(.one:nth-child(3)) .but {
+  margin-left: 1px;
 }
 /* The player of this device. Green, since yellow says whose turn it is and white is for the others. */
 .crew .you b {
@@ -234,11 +237,25 @@
   display: flex;
   gap: 1px;
 }
+/* The jack of who threw it, after their name. */
+.crew .but {
+  margin-left: 4px;
+  width: 12px;
+  height: 12px;
+}
+.but .boule {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.but,
+.pips i {
+  border-radius: 50%;
+  box-shadow: 0 1px 2px #0009;
+}
 .pips i {
   width: 19px;
   height: 19px;
-  border-radius: 50%;
-  box-shadow: 0 1px 2px #0009;
   filter: brightness(1.2);
 }
 .pips .spent {
@@ -497,6 +514,12 @@
 .watch.flight {
   color: var(--sun);
   bottom: 9%;
+}
+/* As wide as its words. Longer than the screen, they are cut in even lines. */
+.board .watch.flight {
+  width: max-content;
+  max-width: 94%;
+  text-wrap: balance;
 }
 .standin {
   display: flex;

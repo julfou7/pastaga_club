@@ -189,9 +189,21 @@ function Boules({ g, i, next, secs }) {
     </span>
   );
 }
-// The players of a side, each over their own boules. `extra`: what goes beside the name of the player `i`.
+// The jack, beside the name of who throws it, then of who threw it for the whole mène. `live`: about to be thrown. It
+// then beats, with the seconds left (`secs`), if any.
+const Jack = ({ g, live, secs }) => (
+  <i className={"but" + (live ? " next" : "")} role="img" aria-label={live ? "Lance le cochonnet" + (secs == null ? "" : `, ${secs} s`) : "A lancé le cochonnet"}>
+    <img className="boule" src={`/boules/but-${maps[mapOf(g.map)].jack ?? "rouge"}.webp`} width="200" height="200" alt="" />
+    {live && secs != null && <time className={secs <= hurry(g) ? "low" : ""}>{secs}</time>}
+  </i>
+);
+// Who has the jack beside their name: who throws it, then who threw it. A throw that failed keeps it until the
+// boules, or the jack, stand still.
+const tosserOf = (g, actor = g.turn) => (g.phase === "jack" ? actor : (g.tosser ?? -1));
+// The players of a side, each over their own boules. `extra`: what goes after the name of the player `i`, a computer
+// has its robot there. `toss`: who has the jack.
 // `tap`: what a press on them does, as [label, action], or nothing. The name of `you` has its own colour.
-const Side = ({ g, t, you, up, secs, busy, tap, extra }) => (
+const Side = ({ g, t, you, up, secs, busy, tap, extra, toss = tosserOf(g), tossing, live }) => (
   <div className="crew">
     {g.players.map((p, i) => {
       if (!p || i % 2 !== t) return null;
@@ -208,10 +220,10 @@ const Side = ({ g, t, you, up, secs, busy, tap, extra }) => (
         >
           <span className="who">
             <b>{p.name}</b>
-            {p.bot && <BotTag short />}
-            {extra?.(i)}
+            {p.bot ? <BotTag short /> : extra?.(i)}
+            {toss === i && <Jack g={g} live={live} secs={secs} />}
           </span>
-          <Boules g={g} i={i} next={up === i} secs={up === i ? secs : null} />
+          <Boules g={g} i={i} next={up === i && !tossing} secs={up === i ? secs : null} />
         </One>
       );
     })}
@@ -219,7 +231,7 @@ const Side = ({ g, t, you, up, secs, busy, tap, extra }) => (
 );
 // Top of a phone, on all maps: the score also tells whose turn it is (`actor`, -1 between two mènes), the
 // time left, who is connected and what the mène would bring now (`p`, from `points`).
-function TopScore({ g, score, mine, me, seated, away, actor, secs, p, busy, crew, setCrew, order, measure, see }) {
+function TopScore({ g, score, mine, me, seated, away, actor, tossing, live, secs, p, busy, crew, setCrew, order, measure, see }) {
   const duel = isDuel(g),
     up = actor < 0 ? -1 : actor % 2;
   return (
@@ -238,10 +250,10 @@ function TopScore({ g, score, mine, me, seated, away, actor, secs, p, busy, crew
                 ? ["Voir le profil de " + g.players[i].name, () => see(i)]
                 : i === actor && [g.players[i].name + ". Voir l’ordre de jeu", order]
             }
-            extra={(i) => {
-              const one = g.players[i];
-              return seated && !one.bot && i !== me && (duel || isCut(one, away?.[i])) && <Presence p={one} away={away?.[i]} />;
-            }}
+            toss={tosserOf(g, actor)}
+            tossing={tossing}
+            live={live}
+            extra={(i) => seated && <Presence p={g.players[i]} away={away?.[i]} />}
           />
           {seated && !duel && (
             <button
@@ -1722,6 +1734,8 @@ export default function Board({
             seated={seated}
             away={room.away}
             actor={stopped ? -1 : actor}
+            tossing={flying ? flying.k === 3 : g.phase === "jack"}
+            live={!flying && g.phase === "jack"}
             see={see}
             secs={timed ? Math.min(limit, secs) : null}
             {...held}
