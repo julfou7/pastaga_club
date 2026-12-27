@@ -331,15 +331,18 @@ export function Collection({ collection, name, apply, later }) {
     </div>
   );
 }
-// At the end of a game: what it brought, and the new level when there is one.
-export function Gain({ gain, open, rings: openRings }) {
+// At the end of a game: what it brought, and the new level when there is one. `brief`: one line, whose detail
+// opens with a press.
+export function Gain({ gain, open, rings: openRings, brief }) {
+  const [told, setTold] = useState(false);
   if (!gain) return null;
   const before = progress(gain.from),
     after = progress(gain.to),
     up = after.level.n > before.level.n,
     passed = levels.slice(before.level.n, after.level.n),
     shown = passed.flatMap((l) => unlockedAt(l.n)).at(-1),
-    ring = passed.flatMap((l) => ringsAt(l.n)).at(-1);
+    ring = passed.flatMap((l) => ringsAt(l.n)).at(-1),
+    detail = <small>{gain.list.map(([text, n]) => `${text} +${n}`).join(" · ")}</small>;
   return (
     <div className={"gain " + (up ? "up" : "")}>
       {up && (
@@ -348,13 +351,22 @@ export function Gain({ gain, open, rings: openRings }) {
           Niveau {after.level.n} : <b>{after.level.name}</b>
         </p>
       )}
-      <div className="gainline">
-        <b>+{gain.to - gain.from}</b>
-        <span>
+      {brief ? (
+        <button className="gainbrief" aria-expanded={told} aria-label={`Niveau ${after.level.n}, plus ${gain.to - gain.from} points d’expérience. Voir le détail`} onClick={() => setTold(!told)}>
+          <em>Niv. {after.level.n}</em>
           <Bar share={after.share} from={up ? 0 : before.share} />
-          <small>{gain.list.map(([text, n]) => `${text} +${n}`).join(" · ")}</small>
-        </span>
-      </div>
+          <b>+{gain.to - gain.from}</b>
+          {told && detail}
+        </button>
+      ) : (
+        <div className="gainline">
+          <b>+{gain.to - gain.from}</b>
+          <span>
+            <Bar share={after.share} from={up ? 0 : before.share} />
+            {detail}
+          </span>
+        </div>
+      )}
       {shown && (
         <button className="unlocked" onClick={open}>
           <Boule set={shown} />
@@ -368,7 +380,7 @@ export function Gain({ gain, open, rings: openRings }) {
         <button className="unlocked" onClick={openRings}>
           <Ring id={ring} />
           <span>
-            <small>Nouveau rond de lancer</small>
+            <small>{brief ? "Nouveau rond" : "Nouveau rond de lancer"}</small>
             <b>{rings[ring].name}</b>
           </span>
         </button>
