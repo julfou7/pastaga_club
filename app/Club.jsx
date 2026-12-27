@@ -85,6 +85,7 @@ import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
 import { FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
+import { Perso } from "./Perso";
 import { Gear, Profile, ProfileRow } from "./Profile";
 import Board from "./Board";
 import { Roulette } from "./Roulette";
@@ -634,6 +635,7 @@ export default function Club() {
     [firstName, setFirstName] = useState(""),
     // Throwing ring this player picked, maybe not unlocked: `rond` is the one they play with.
     [ring, setRing] = useState(null),
+    [perso, setPerso] = useState(null),
     [code, setCode] = useState(""),
     [record, setRecord] = useState(0),
     // Levels of precision shooting passed so far.
@@ -812,6 +814,7 @@ export default function Club() {
     setLevel(levelOf(prefs("level")));
     setChrono(chronoOf(prefs("chrono")));
     setRing(prefs("rond", null));
+    setPerso(prefs("perso", null));
     best.current = Number(prefs("tir", 0)) || 0;
     setRecord(best.current);
     climbed.current = passedOf(prefs("campagne", 0));
@@ -956,6 +959,8 @@ export default function Club() {
     save("chrono", n ?? null);
     if (local) commit({ ...room, game: { ...g, chrono: n } });
   }
+  // What the player has reached, for the clothes to win. The daily challenges played are not counted yet.
+  const progressOf = () => ({ level: collection.level, wins: collection.stats.wins, campagne: passed, cent: cent.passed, defi: 0 });
   function chooseRing(id) {
     setRing(id);
     save("rond", id);
@@ -2048,6 +2053,7 @@ export default function Club() {
             rename={rename}
             collection={collection}
             boules={() => visit("collection")}
+            perso={() => visit("perso")}
             wear={(id) => {
               collection.choose(id);
               worn(id);
@@ -2059,6 +2065,18 @@ export default function Club() {
             rank={rankOf(cent.passed)}
           />
         </Panel>
+      )}
+      {dialog === "perso" && (
+        <Perso
+          look={perso}
+          progress={progressOf()}
+          close={leave}
+          keep={(look) => {
+            setPerso(look);
+            save("perso", look);
+            leave();
+          }}
+        />
       )}
       {dialog === "friends" && (
         <Panel title="Mes amis" kicker="Pétanque en ligne" close={() => open(null)}>
