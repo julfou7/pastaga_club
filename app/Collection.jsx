@@ -19,6 +19,7 @@ import { isOwned, isRicher, joinKept, keptOf, keptWith, numbersOf, skins, wornIn
 import { lookOf, shortLook, wardrobe } from "../lib/perso.mjs";
 import { countStars, passedOf as centOf, starsOf } from "../lib/cent.mjs";
 import { passedOf } from "../lib/campagne.mjs";
+import { playedOf, situationsOf } from "../lib/defi.mjs";
 import { Ring } from "./Rings";
 
 const figure = (n) => n.toLocaleString("fr-FR");
@@ -54,7 +55,10 @@ function merits() {
       stats,
       campagne: passedOf(read("campagne")),
       cent: centOf(read("cent")),
-      stars: countStars(starsOf(read("cent-etoiles"))),
+      // Out of 200: one for each goal reached, one for each right choice.
+      stars: centOf(read("cent")) + countStars(starsOf(read("cent-etoiles"))),
+      defi: playedOf(read("defis")),
+      situations: situationsOf(read("defis")),
     }),
     old = keptOf(read("kept")),
     kept = keptWith(old, numbers, [...Object.values(skins), ...Object.values(wardrobe)]);

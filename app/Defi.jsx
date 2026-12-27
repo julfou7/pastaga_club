@@ -134,11 +134,12 @@ function Result({ g, pop, friends, open }) {
   );
 }
 // `saved`: the attempt of the day on this device, or null.
-export function DefiSetup({ n, saved, play, pop, friends, open }) {
+export function DefiSetup({ n, saved, play, pop, friends, open, gift }) {
   if (saved && isDone(saved))
     return (
       <div className="tirsetup">
         <Result g={saved} pop={pop} friends={friends} open={open} />
+        {gift}
         <button className="link" onClick={play}>
           Revoir le terrain
         </button>
@@ -149,6 +150,7 @@ export function DefiSetup({ n, saved, play, pop, friends, open }) {
     <div className="tirsetup">
       <p className="definame">{situationOf(n).name}</p>
       <Rules />
+      {gift}
       <button className="btn gold" onClick={play}>
         <CalendarDays />
         {saved ? "Reprendre mon essai" : "Jouer mon essai"}

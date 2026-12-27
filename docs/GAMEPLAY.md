@@ -134,6 +134,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 ### Rond de lancer
 
 - Sept ronds OBTUS (`lib/rings.mjs`), d'après les modèles du commerce : **pliants** à huit segments (tricolore, noir et jaune, rouge) et **rigides** (corail, jaune, rouge, vert). Tous font 50 cm à l'intérieur et 56,6 cm à l'extérieur : **le choix ne change rien aux lancers**. Tout le monde commence avec le corail ; les autres se débloquent avec les [niveaux](#niveaux-et-collection-de-boules).
+- S'y ajoutent cinq ronds [offerts](#cadeaux-exclusifs), de même taille : deux rigides (menthe, lavande) et trois pliants (cadran solaire, cible, laurier).
 - Le rond se choisit dans [« Mon profil »](#mon-profil), ou avant une partie dans « Ma boule et mon rond ». Les ronds à débloquer y sont montrés avec leur niveau. L'appareil retient le dernier choisi. Sans choix, ou si le rond choisi n'est pas encore débloqué, on joue avec le corail, sur tous les terrains. Une partie où personne n'a de rond prend aussi le corail.
 - **Hors ligne**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision, au défi du jour et aux 100 défis.
 - **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet en premier, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
@@ -609,6 +610,7 @@ Chaque jour, une situation déjà en place, la même pour tout le monde, à joue
 - **Les amis.** Avant de jouer et à la fin, le joueur voit quels amis ont fait le défi du jour. Leurs points restent cachés tant que son propre essai n'est pas terminé. Il faut un pseudo et des amis qui ont accepté ; sans pseudo, le défi se joue de la même façon.
   - Le premier résultat envoyé dans la journée reste, même si le joueur recommence sur un autre appareil. Un défi fini sans réseau est envoyé à la prochaine ouverture du jeu, le même jour.
 - Les astuces pour débutants n'apparaissent pas dans le défi.
+- **Le jeu compte les défis joués**, et ceux où le joueur a marqué (`daysOf` dans `lib/defi.mjs`). Les jours n'ont pas à se suivre. Le compte reste sur l'appareil et suit le compte Google : deux appareils s'ajoutent. Les défis d'avant ce compte sont retrouvés dans les 30 dernières parties gardées sur l'appareil, comme joués sans point, sauf le dernier. Il donne des [cadeaux](#cadeaux-exclusifs).
 
 Un genre de situation par jour, toujours dans le même ordre. La place des boules change à chaque fois. Points marqués par un joueur simulé, selon son erreur type sur chaque jauge (28 jours, 96 essais par case, mesuré avant #392 : une main moins sûre marque un peu moins depuis). À confirmer en jouant.
 
@@ -624,6 +626,26 @@ Un genre de situation par jour, toujours dans le même ordre. La place des boule
 
 - Sur 400 jours, un geste sans erreur marque toujours au moins 2 points.
 - Modifier `situations` ou `layout` change aussi le défi du jour en cours. Deux joueurs dont le jeu n'a pas la même version n'auraient plus le même terrain ce jour-là.
+
+## Cadeaux exclusifs
+
+Demandés par Julian le 27 décembre 2026. Des boules et des ronds qui ne se gagnent qu'au défi du jour, au tir de précision ou aux 100 défis. **Ils ne se vendent pas et ne changent aucun lancer.** Dans le catalogue `lib/skins.mjs`, ils portent `exclusive`. Règles dans `lib/gifts.mjs`, écrans dans `app/Gift.jsx`.
+
+| Où | À faire | Cadeau |
+| --- | --- | --- |
+| Défi du jour | 3 défis joués, même sans marquer | Rond « Menthe à l'eau » |
+| Défi du jour | Marquer au moins un point dans chacune des 7 situations | Rond « Cadran solaire » |
+| Tir de précision | Niveau 8 réussi | Rond « La cible » |
+| Les 100 défis | 20 réussis | Rond « Lavande » |
+| Les 100 défis | Les 200 étoiles | Rond « Couronne de laurier » |
+
+- **Aucun cadeau n'expire**, et les jours de défi n'ont pas à se suivre.
+- **Le menu de chaque mode montre le prochain cadeau** : le plus avancé, sa barre et ce qu'il reste à faire. Il ne dit pas lequel c'est. Une fois tous les cadeaux gagnés, il n'y a plus rien.
+- **Un cadeau arrive dans un paquet.** Il s'affiche 1,5 s après l'écran de fin de l'épreuve. Le joueur l'ouvre, puis joue avec ou le garde pour plus tard. S'il ferme le jeu avant, le paquet attend dans le menu du mode.
+- **Les niveaux et défis déjà passés comptent** : leurs paquets attendent dans le menu.
+- Un paquet ouvert est noté sur l'appareil (`pc-cadeaux`). Sur un autre appareil du même compte, il se rouvre une fois. Le cadeau, lui, suit le compte.
+- Dédé ne dit rien du premier lancer avec un rond offert, et aucune carte ne l'annonce aux autres.
+- Six séries de boules sont prévues, à 7 et 30 défis du jour, aux niveaux 16 et 24 du tir, à 50 et 100 défis réussis. Tant que leur rendu manque (`soon`), le jeu les cache, sans paquet ni barre. Celui qui a déjà fait ce qu'il faut les recevra ce jour-là.
 
 ## Les 100 défis
 
@@ -1912,6 +1934,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Tir de précision : ateliers, distances, barème | `lib/tir.mjs`, écrans dans `app/Tir.jsx` |
 | Les 100 défis : situations, objectifs, bons choix, indices, étoiles | `lib/cent.mjs`, chances et bons coups mesurés dans `lib/cent-mesures.mjs`, écrit par `scripts/defis.mjs`, écrans dans `app/Cent.jsx` |
 | Défi du jour : situations, tirage, texte à partager | `lib/defi.mjs`, écrans dans `app/Defi.jsx` |
+| Cadeaux exclusifs : prochain cadeau, paquets | `lib/gifts.mjs`, écrans dans `app/Gift.jsx`, conditions dans `lib/skins.mjs` et `lib/rings.mjs` |
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, ce qu'un tir change dans la mène dans `lib/verdict.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, ce que Dédé remarque entre deux lancers dans `lib/commentary-story.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
 | Fréquence réelle de chaque phrase de Dédé, simulée ou en vraie partie | `lib/audit.mjs`, bilan par `scripts/dede.mjs` |
@@ -2230,3 +2253,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Ralenti, comme le challenge au tennis : 3 fois par joueur et par partie, revoir un tir. Un ordi attend 4,4 s après un tir (#40). |
 | 2026-12-27 | « Mes boules » réunit les boules et le rond, avec la condition et la progression de chaque objet fermé. Ce qui est gagné est retenu et suit le compte (#21). |
 | 2026-12-27 | « Mon perso » : le menu pour composer son personnage, caché aux joueurs tant que la 3D manque (#44). |
+| 2026-12-27 | Cadeaux exclusifs au défi du jour, au tir de précision et aux 100 défis : cinq ronds, dans un paquet à ouvrir. Le jeu compte les défis du jour joués (#45). |

@@ -48,7 +48,7 @@ function Stars({ goal, choice, words }) {
     </span>
   );
 }
-export function CentMap({ passed, stars, play, tir }) {
+export function CentMap({ passed, stars, play, tir, gift }) {
   const next = nextOf(passed),
     [picked, setPicked] = useState(Math.max(next, 1)),
     [tier, setTier] = useState(tierOf(picked)),
@@ -60,6 +60,7 @@ export function CentMap({ passed, stars, play, tir }) {
           ? next === 0 ? `N° 1 de la pétanque ! ${passed + countStars(stars)} étoiles sur 200.` : `Tu es ${rankText(rankOf(passed))} sur 100, avec ${passed + countStars(stars)} étoiles.`
           : "Trouve le bon coup, puis réussis-le. On part du n° 100, et on descend jusqu’au n° 1."}
       </p>
+      {gift}
       <section className="levelcard" aria-live="polite">
         <Ground challenge={challenge} />
         <div>
