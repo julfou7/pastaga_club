@@ -239,7 +239,7 @@ export function Talk({ players, me, chat, busy, react, say, type, sent, closed, 
             }}
           >
             <i>{emoji}</i>
-            {said && <small>{name.replace(" !", "\u00a0!")}</small>}
+            {said && <small>{name}</small>}
           </button>
         ))}
       </div>

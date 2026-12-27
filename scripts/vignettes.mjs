@@ -1,4 +1,4 @@
-// Draws the small pictures of the boules (public/boules) with the skins of the game. Run it after
+// Draws the small pictures of the boules and of the jack (public/boules) with the skins of the game. Run it after
 // changing lib/boules.js or a series: node scripts/vignettes.mjs
 // It needs Playwright and Chromium, which are not dependencies of the game.
 import { createRequire } from "node:module";
@@ -38,4 +38,8 @@ for (const set of Object.keys(series))
       const url = await page.evaluate((look) => window.picture(look), { set, kit, team });
       writeFileSync(join(out, `${set}-${kit}${team ? "-1" : ""}.webp`), Buffer.from(url.split(",")[1], "base64"));
     }
+for (const paint of ["rouge", "jaune"]) {
+  const url = await page.evaluate((look) => window.picture(look), { kit: 3, paint });
+  writeFileSync(join(out, `but-${paint}.webp`), Buffer.from(url.split(",")[1], "base64"));
+}
 await browser.close();

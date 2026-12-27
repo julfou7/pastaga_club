@@ -26,6 +26,7 @@ Jeu de pétanque 3D en ligne et hors ligne contre des ordis. Ce fichier s'adress
   - Une retouche mineure (faute de frappe, lien) n'a pas besoin d'issue.
 - Un changement de règle ou de geste touche aussi l'espace « Comment jouer » du jeu (`lib/howto.mjs`) et la partie « Jouer » du README.
 - L'interface, la documentation et les messages de commit sont en français.
+- Écris les textes du jeu avec des espaces simples : `scripts/vite/french-spaces.mjs` rend insécable celui d'avant « ! », « ? », « : » et « ; », pour qu'un signe ne passe jamais seul à la ligne. Une requête SQL dans `lib` reste intacte.
 - Aucun secret, jeton ou identifiant de base dans le dépôt.
 
 ## Commandes
