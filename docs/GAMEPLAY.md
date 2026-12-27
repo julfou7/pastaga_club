@@ -1,6 +1,6 @@
 # Spec de gameplay
 
-Ce document décrit comment le jeu doit se comporter. Il sert de référence commune à toutes les personnes et à tous les agents qui travaillent dessus. Il décrit la version de `main`, celle qui est en ligne.
+Ce document décrit comment le jeu doit se comporter. Il sert de référence commune à toutes les personnes et à tous les agents qui travaillent dessus. Il décrit la version de `main`, celle qui est en ligne. Le règlement officiel, et ce que le jeu en garde, est dans [REGLEMENT.md](REGLEMENT.md).
 
 **Mode d'emploi.** Lis la section concernée avant de coder. Si ta pull request change un comportement ou une valeur décrits ici, mets la spec à jour dans la même pull request et ajoute une ligne au [journal](#journal). S'il manque ici un comportement du jeu, ajoute-le. Si le code et la spec se contredisent, préviens l'équipe avant de choisir. Une idée non décidée va dans [Pistes](#pistes-non-décidées), jamais dans les règles.
 
@@ -33,7 +33,7 @@ Longueur moyenne d'une partie entre ordis Club au Vieux-Port, cochonnets compris
 | **Doublette** | 158 lancers, 13 mènes | 86 lancers, 7 mènes |
 | **Triplette** | 147 lancers, 12 mènes | 77 lancers, 6 mènes |
 
-- Le tirage au sort désigne l'équipe qui ouvre la première mène. Ensuite, c'est l'équipe qui a marqué. Après une mène nulle, la même équipe ouvre à nouveau.
+- Le [tirage au sort](#tirage-au-sort) désigne l'équipe qui ouvre la première mène. Ensuite, c'est l'équipe qui a marqué. Après une mène nulle, la même équipe ouvre à nouveau.
 
 ## Rôles
 
@@ -129,7 +129,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
   2. Si elle rate aussi, il revient à la première équipe, qui le **pose à la main** : elle choisit l'endroit exact, limité à la zone valable, sans risque. Il ne sent pas le sol.
 - **La première boule reste à l'équipe qui ouvre la mène**, même si l'autre a lancé le cochonnet (art. 7 et 16).
 - Dans chaque équipe, c'est le pointeur qui lance ou pose le cochonnet.
-- Écart avec le règlement : l'équipe adverse pourrait aussi poser le cochonnet au lieu de le lancer. Ici, elle le lance toujours.
+- C'est la règle 2027 : l'équipe adverse lance à son tour, elle ne pose pas (art. 8).
 
 ### Rond de lancer
 
@@ -247,18 +247,30 @@ Le terrain ne se montre qu'une fois prêt. Tant qu'il charge, un écran présent
   - **En équipe** : pour chacun, son rôle, son niveau, ses 5 résultats et une seule stat : l'écart au but pour le pointeur, les tirs réussis pour le tireur, les parties gagnées pour le milieu. S'y ajoute son bilan avec le joueur de l'appareil, contre lui ou ensemble.
 - **Contre les ordis**, la même affiche sans comparatif. D'un ordi, elle dit seulement l'étiquette « Ordi » et son niveau.
 - **Un enfant** apparaît sans niveau ni chiffre. Sur son écran, il ne voit que des visages, sans texte ni pseudo.
-- **Tir de précision, défi du jour, 100 défis, et retour dans une partie commencée** : personne à présenter. L'écran montre la photo du terrain et le nom de l'épreuve. Une revanche sur le même terrain, ou la mène suivante, n'a pas d'écran : le terrain est déjà là.
-- **Quand il s'ouvre** : dès que tous les fichiers du terrain et du public sont arrivés et dessinés, mais pas avant 4 s en ligne, 2,5 s contre les ordis, 1,2 s pour un enfant et 0,5 s pour une épreuve. Une fois le terrain prêt, un appui passe tout de suite.
+- **Tir de précision, défi du jour, 100 défis, et retour dans une partie commencée** : personne à présenter. L'écran montre la photo du terrain et le nom de l'épreuve. La mène suivante n'a pas d'écran. Une revanche sur le même terrain non plus au mode enfant et dans les épreuves ; ailleurs, l'affiche revient pour le tirage.
+- **Quand il s'ouvre** : dès que tous les fichiers du terrain et du public sont arrivés et dessinés, mais pas avant 5,5 s en ligne, 3,6 s contre les ordis, 3,4 s à la revanche sur le même terrain, 1,2 s pour un enfant et 0,5 s pour une épreuve. Une fois le terrain prêt, un appui passe tout de suite.
 - **Si c'est long** : après 6 s, on peut « Entrer sans attendre » ou « Quitter ». Sans rien toucher, le jeu entre quand même après 12 s en ligne et 30 s hors ligne. Si le code du terrain lui-même n'arrive pas, l'écran reste avec « Quitter », ou « Recharger le terrain » en cas d'échec.
 - **Rien ne se joue devant l'écran.** Hors ligne, l'ordi et le chrono attendent. En ligne, au début d'une partie :
   - un ordi attend que tout le monde voie le terrain ;
   - le temps d'un joueur part quand **lui** voit le terrain ;
   - un joueur prêt peut jouer sans attendre les autres : ceux qui chargent encore voient son dernier lancer en arrivant ;
-  - tout cela dure 20 s au plus après le lancement, roulette comprise, puis la partie continue sans les retardataires.
+  - tout cela dure 20 s au plus après le lancement, roulette comprise, puis la partie continue sans les retardataires. À la revanche sur le même terrain, où rien ne charge : 6 s au plus.
 - **Recharger la page en cours de partie ne rend pas de temps** : les autres attendent déjà.
 - L'[entrée dans le noir](#le-spectacle-du-pastaga-masters) du Pastaga Masters commence quand l'écran s'ouvre.
 - **Une musique joue derrière la présentation** (Julian, 26 décembre 2026), en boucle si le chargement dure, et s'efface en une seconde environ quand l'écran s'ouvre. Pour un enfant ou une épreuve, dont l'écran passe en une seconde, elle n'arrive qu'après 1,5 s d'attente. Elle est chargée dès le menu : si elle n'est pas encore là, le jeu ne l'attend pas. Elle suit le réglage du son et se coupe avec le public et l'ambiance.
+- À la revanche sur le même terrain, l'affiche revient sans musique.
 - **Les menus sont silencieux** (Julian, 26 décembre 2026) : le bruit de fond d'un terrain commence avec la partie et s'arrête quand on la quitte.
+
+### Tirage au sort
+
+Sur l'affiche des joueurs, une pièce désigne l'équipe qui ouvre la partie ([règlement](REGLEMENT.md), art. 6). Code : `drawOf` et `coinAt` dans `lib/intro.mjs`, `app/Coin.jsx`.
+
+- **Le « VS » devient une pièce** : une cigale sur fond bleu, une tête de fada sur fond orange. Elle s'envole en tournant 1,5 s, retombe sur le camp gagnant, puis reste 1,4 s au moins. L'autre camp pâlit et le bandeau dit « Julian gagne le tirage et lance le cochonnet en premier ». C'est le prénom du pointeur, qui pose aussi le rond.
+- **Une chance sur deux pour chaque équipe**, quels que soient le format, le nombre de joueurs et le niveau. À la revanche, on retire au sort : ni le gagnant ni le perdant n'a d'avantage.
+- **En ligne, le serveur tire** et tout le monde voit le même résultat. Hors ligne, c'est l'appareil.
+- Un appui sur l'écran, une fois le terrain prêt, passe la pièce. Un appareil qui réduit les animations montre tout de suite le résultat.
+- Deux petits bruits de métal : au lancer et à la retombée.
+- **Pas de tirage** au [mode enfant](#mode-enfant), où l'enfant commence, ni au tir de précision, au défi du jour et aux 100 défis. Un enfant dans une partie normale ne voit pas la pièce, mais le tirage a lieu.
 
 ## Tours
 
@@ -2316,3 +2328,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Les 100 défis se jouent du n° 1, le plus facile, au n° 100, au lieu de l'inverse. Mêmes défis, même ordre, progression gardée. Le trophée devient « 100 sur 100 ». Dans les lignes plus anciennes de ce journal, les numéros sont ceux d'avant : 101 moins le nouveau (#51). |
 | 2026-12-27 | Douze cochonnets à gagner, visibles de tous, dont DÉCATHLONG, COCHONNOU, ORANGINETTE, RICARREAU et L'ÉPIQUE. Celui de départ devient tout pourri. Au Vieux-Port, le jaune tire sur le citron, pour mieux se voir. La liste des marques inventées entre dans cette spec (#21). |
 | 2026-12-27 | La boule ne flotte plus en quittant la main du joueur : elle part à la vitesse de son bras et tombe comme une vraie boule, jusqu'au même point de chute. Sur une raspaille qui manque, la caméra attend maintenant le geste au lieu de partir avant (#41). |
+| 2026-12-27 | Le tirage au sort se voit : une pièce tourne sur l'affiche des joueurs, à la revanche aussi. L'affiche reste un peu plus longtemps. Le règlement officiel et ses écarts sont dans `REGLEMENT.md` (#57). |

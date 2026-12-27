@@ -127,6 +127,7 @@ import { LiveStats } from "./LiveStats";
 import { Fanny } from "./Fanny";
 import { Winner } from "./Winner";
 import { Intro } from "./Intro";
+import { isRedrawn } from "../lib/intro.mjs";
 import { News } from "./News";
 import { OnAir } from "./OnAir";
 import { airTiming, createAir, isAwaited } from "../lib/onair.mjs";
@@ -615,7 +616,9 @@ export default function Board({
     [present, setPresent] = useState(false),
     [loaded, setLoaded] = useState(false),
     // Until the terrain is ready, the players are introduced in front of it, and the game waits.
-    [raised, setRaised] = useState(false),
+    // A return game on the same terrain brings the curtain down again, for its draw. `raisedFor`: the last game shown.
+    [raisedFor, setRaisedFor] = useState(null),
+    raised = raisedFor !== null && (raisedFor === g.id || !isRedrawn(g, kid)),
     seen = loaded && raised,
     [secs, setSecs] = useState(60);
   const [hint, setHint] = useState(true),
@@ -883,6 +886,10 @@ export default function Board({
     heardPing.current = last.at;
     fx("talk");
   }, [spots]);
+  // Before the update that brings the return game: its opening view waits for the curtain.
+  useEffect(() => {
+    if (raisedFor !== null && !raised) court.current?.cover();
+  }, [g.id, raised]);
   useEffect(() => {
     if (loaded)
       court.current.update({
@@ -911,10 +918,14 @@ export default function Board({
   }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots, hailing, helps, seen, blocked, passing, calling, replaying]);
   function raise() {
     court.current?.reveal();
-    setRaised(true);
+    setRaisedFor(g.id);
     onStage(true);
   }
   useEffect(() => () => onStage(false), []);
+  // A return game: the curtain is down until everyone has seen the draw. Where there is none, nobody waits for this screen.
+  useEffect(() => {
+    if (raisedFor !== null && raisedFor !== g.id && stage === "jack") onStage(raised);
+  }, [g.id, stage]);
   // No computer plays during a slow motion.
   useEffect(() => {
     onReview(replaying);
@@ -1908,6 +1919,8 @@ export default function Board({
         </>
       )}
       <Intro
+        key={isRedrawn(g, kid) || raisedFor === null ? g.id : raisedFor}
+        again={raisedFor !== null && raisedFor !== g.id}
         g={g}
         court={court}
         loaded={loaded}

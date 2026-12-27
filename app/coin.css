@@ -1,0 +1,152 @@
+/* The draw, on the poster of the players: app/Coin.jsx. */
+.versus.tossed {
+  position: relative;
+  z-index: 2;
+  perspective: 700px;
+}
+.versus.spin,
+.versus.landed {
+  /* The coin takes the place of the badge. */
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.versus.spin .vs,
+.versus.landed .vs {
+  visibility: hidden;
+}
+.coin {
+  position: absolute;
+  inset: -22%;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--turns) * 360deg));
+}
+.versus.spin .coin {
+  animation:
+    coin-turn var(--spin) cubic-bezier(0.25, 0.6, 0.45, 1) both,
+    coin-leap var(--spin) linear both;
+}
+.coin i {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.coin .edge {
+  background: #a86f00;
+  border: 4px solid var(--ink);
+}
+.coin .face {
+  border: 4px solid var(--ink);
+  box-shadow: inset 0 0 0 clamp(5px, 1.3vmin, 10px) var(--sun), inset 0 0 0 clamp(7px, 1.6vmin, 13px) var(--ink);
+  backface-visibility: hidden;
+}
+.coin .c0 {
+  background: #1283e9;
+  transform: translateZ(4px);
+}
+.coin .c1 {
+  background: #ef572b;
+  transform: rotateX(180deg) translateZ(4px);
+}
+.coin svg {
+  width: 66%;
+  height: 66%;
+}
+@keyframes coin-turn {
+  from {
+    transform: rotateX(0);
+  }
+}
+/* Up fast, slower at the top, then down, with a small bounce. */
+@keyframes coin-leap {
+  0% {
+    translate: 0 0;
+    scale: 0.8;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+  }
+  44% {
+    translate: 0 -46%;
+    scale: 1.75;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  84% {
+    translate: 0 0;
+    scale: 1;
+    animation-timing-function: ease-out;
+  }
+  92% {
+    translate: 0 -9%;
+    scale: 1.08;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+/* Who won */
+.drawn {
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  min-height: clamp(58px, 11vmin, 84px);
+  padding: 8px 22px;
+  border-radius: 20px;
+}
+.drawn.shown {
+  background: var(--ink);
+  animation: drawn 0.35s cubic-bezier(0.2, 1.4, 0.5, 1) backwards;
+}
+.drawn strong {
+  font: 400 clamp(1.3rem, 4.2vmin, 2.1rem) / 1.05 var(--display);
+}
+.drawn .me {
+  color: var(--me);
+}
+.drawn b {
+  font-weight: 400;
+}
+.drawn span {
+  color: var(--sun);
+  font-weight: 850;
+  line-height: 1.2;
+}
+@keyframes drawn {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+/* The other side steps back. */
+.fighters {
+  transition: opacity 0.3s;
+}
+.won0 .fighters.f1,
+.won1 .fighters.f0 {
+  opacity: 0.45;
+}
+@media (min-width: 760px) {
+  .compared .drawn {
+    grid-row: 3;
+  }
+}
+@media (max-height: 530px) {
+  .drawn {
+    grid-auto-flow: column;
+    align-items: center;
+    min-height: 32px;
+    padding: 2px 16px;
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawn.shown {
+    animation: none;
+  }
+}
