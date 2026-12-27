@@ -903,7 +903,7 @@ Des spectateurs prennent la parole selon le score et [l'enjeu](MISE-EN-SCENE.md#
 
 Après une vanne de Dédé, seules une ou quelques personnes rient, partout. Cinq sortes de rires, quatre prises chacune, qui tournent : les quatre passent avant qu'une seule revienne, jamais la même deux fois de suite (Julian, 27 décembre 2026).
 
-**Un rire a le volume des applaudissements d'un beau coup** (Julian, 27 décembre 2026) : 0,08 à 0-0, jusqu'à 0,5 quand l'enjeu est au plus haut. Au Pastaga Masters, il est plus nourri : de 0,25 à 0,67. Une moquerie va de 0,4 à 0,8.
+**Un rire reste un peu moins fort que les applaudissements d'un beau coup**, sur tous les terrains (Julian, 27 décembre 2026) : 80 % de leur volume, soit de 0,06 à 0-0 à 0,4 quand l'enjeu est au plus haut. Au Pastaga Masters, applaudissements et rires sont plus nourris : de 0,28 à 0,7 pour les uns, de 0,22 à 0,56 pour les autres. Une moquerie va de 0,4 à 0,8.
 
 **Pas encore entendus.** Le « Oh ! » de la foule et le « Chuuut ! » ont leur code, mais aucune prise : leur nombre est à 0 dans `voices` (`lib/public.mjs`) et le jeu s'en passe.
 

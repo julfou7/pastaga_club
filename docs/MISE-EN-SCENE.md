@@ -232,8 +232,8 @@ Le commentateur et les boules passent avant tout (Julian, 24 décembre 2026). Le
 | Une [boule décisive](GAMEPLAY.md#la-boule-décisive) va se jouer | Déjà le niveau d'un lancer, sans attendre le geste, et sans les passages d'ambiance après la boule d'avant |
 | Une boule touche le sol ou une autre boule | Le fond descend à 30 % pendant 0,6 s |
 | Le commentateur parle | Le fond et le public descendent à 35 % |
-| Boule qui prend le point | Rien tant que l'enjeu est sous 0,2, puis des applaudissements de plus en plus forts |
-| Beau coup (carreau, palet, biberon, bec…) | Quelques mains à 0-0. Au-dessus de 0,4 d'enjeu les bravos s'ajoutent, au-dessus de 0,75 ils durent |
+| Boule qui prend le point | Rien tant que l'enjeu est sous 0,2, sauf au Pastaga Masters, puis des applaudissements de plus en plus forts |
+| Beau coup (carreau, palet, biberon, bec…) | Quelques mains à 0-0, une salle entière au Pastaga Masters (0,2 de plus). Au-dessus de 0,4 d'enjeu les bravos s'ajoutent, au-dessus de 0,75 ils durent |
 | Coup manqué (trou, nari, boule nulle…) | Pas d'applaudissements. [Le public peut parler ou rire](#les-voix-du-public) |
 | Carreau | Un claquement à part, au moment du ralenti ([détail](GAMEPLAY.md#bruits-et-aspect-des-boules)) |
 | Fin de mène | Applaudissements selon l'enjeu |
