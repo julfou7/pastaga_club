@@ -66,7 +66,6 @@ export function MeneEnd({ g, me, away, secs, busy, next, roles, tip }) {
         <Side g={g} t={0} you={you} />
         <Side g={g} t={1} you={you} />
       </div>
-      {roles}
       <div className="onward">
         <button className={"btn gold filling" + (ready && !late ? " off" : "")} disabled={busy || ready} onClick={go}>
           {!ready ? "Continuer" : late ? "On attend" : "C’est parti !"}
@@ -87,6 +86,7 @@ export function MeneEnd({ g, me, away, secs, busy, next, roles, tip }) {
           </ul>
         )}
       </div>
+      {roles}
       {tip && <p className="tipline">{tip}</p>}
     </div>
   );

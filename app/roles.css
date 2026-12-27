@@ -130,30 +130,46 @@
 .rolesay.yes {
   background: var(--sun);
 }
-/* Way in between two mènes. */
+/* Way in between two mènes: a plain link, since it serves once a game at most (Julian, 2026-12-27). « Continuer » is
+   the only button. */
 .rolesdoor {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  width: min(100% - 24px, 420px);
-  min-height: 44px;
-  margin: 8px auto 0;
-  padding: 4px 12px;
-  color: white;
-  border: 2px solid #ffffff59;
-  border-radius: 14px;
-  font: 400 1.02rem/1.1 var(--display);
+  gap: 6px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  min-height: 26px;
+  margin: 0 auto 8px;
+  padding: 0 6px;
+  color: #cdd8ec;
+  font: 700 0.86rem/1.15 var(--font);
+}
+/* Easy to press all the same. */
+.rolesdoor::after {
+  content: "";
+  position: absolute;
+  inset: -6px -14px -9px;
 }
 .rolesdoor svg {
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 15px;
+  height: 15px;
 }
+/* Beside the names on a wide screen: the banner stays as low as in a tête-à-tête. */
+@media (min-width: 1000px) {
+  .rolesdoor {
+    position: absolute;
+    right: 12px;
+    bottom: 6px;
+    max-width: 210px;
+    margin: 0;
+  }
+}
+/* Someone waits for an answer. */
 .rolesdoor.ask {
-  color: var(--ink);
-  background: white;
-  border-color: var(--sun);
+  color: var(--sun);
 }
 /* The team organises itself. */
 .board .rolesplan {
