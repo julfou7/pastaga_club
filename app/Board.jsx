@@ -103,7 +103,8 @@ import { draw, seenAt, slide } from "../lib/gauge.mjs";
 import { gripOf, holdsFor, wheelTimes } from "../lib/closer.mjs";
 import { follow } from "../lib/drag.mjs";
 import { entranceOf, mapOf, maps } from "../lib/maps.mjs";
-import { cancelPendingLine, fx, onLine, prepare, quiet, scene, setPlace, speak } from "../lib/sound.mjs";
+import { cancelPendingLine, fx, hushPublic, onLine, prepare, quiet, scene, setPlace, shout as shoutOut, speak } from "../lib/sound.mjs";
+import { createPublic } from "../lib/public.mjs";
 import { cheerOf, decisive, headline, stakes } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
 import { createTally, modeOf } from "../lib/audit.mjs";
@@ -628,7 +629,8 @@ export default function Board({
     lastGame = useRef(g),
     announced = useRef(room.skip || -1),
     pickLine = useRef(null),
-    commented = useRef(room.skip || -1);
+    commented = useRef(room.skip || -1),
+    spoken = useRef([]); // his lines about the last throw, for the public
   const small = useMedia(phone),
     lying = useMedia(sideways),
     fold = useMedia(folded);
@@ -955,6 +957,7 @@ export default function Board({
     if (!seen || commented.current === g.last.id) return;
     commented.current = g.last.id;
     const cues = commentator().live(g);
+    spoken.current = comments ? cues.flatMap((cue) => cue.ids) : [];
     if (!comments || document.hidden) return;
     // A throw already over, after a reload: straight to the point.
     // The boule is already on its way: working out its throw took a moment, more on a phone.
@@ -989,6 +992,44 @@ export default function Board({
     }, idleAfter);
     return () => clearTimeout(t);
   }, [comments, seen, anim, charging, stage, g.last?.id]);
+  // The public speaks up: about the throw that has just ended, then to the next player. Silence as soon as
+  // someone starts a gauge or throws.
+  const people = useRef(null),
+    answered = useRef(),
+    cheered = useRef();
+  useEffect(() => {
+    if (!crowd || !seen || anim || charging || kid) {
+      hushPublic();
+      return;
+    }
+    people.current ??= createPublic();
+    let wait = 0.7;
+    if (g.last && answered.current !== g.last.id) {
+      answered.current = g.last.id;
+      const cue = people.current.after(g, spoken.current);
+      if (cue) {
+        const heard = shoutOut(cue);
+        wait = 3.2;
+        // Someone made fun of the player: nobody encourages the next one, but the commentator may answer.
+        if (cue.answer) {
+          cheered.current = g.seq;
+          heard.then((whole) => {
+            const ids = whole && comments && !document.hidden && commentator().supporter(g, cue.answer);
+            if (ids) speak([{ ids, at: 0.2, patience: 1 }], true);
+          });
+        }
+      }
+    }
+    if (cheered.current === g.seq) return;
+    const t = setTimeout(() => {
+      cheered.current = g.seq;
+      const cue = !document.hidden && people.current.before(g);
+      if (cue) shoutOut(cue);
+    }, wait * 1000);
+    return () => clearTimeout(t);
+  }, [crowd, seen, anim, charging, kid, g.id, g.seq, g.last?.id]);
+  useEffect(() => hushPublic, []);
+
   // He follows the vote of a team, and who shoots all the same. Never over a gauge.
   const poll = (team && (isVoted(g, room.away) || Object.keys(ballots).length > 0)) || forcer >= 0 ? JSON.stringify([g.seq, g.call, ballots, forcer]) : "";
   useEffect(() => {
