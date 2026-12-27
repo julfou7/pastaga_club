@@ -7,6 +7,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { series } from "../lib/collection.mjs";
+import { facesOf, jackets } from "../lib/jacks.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const out = new URL("../public/boules/", import.meta.url).pathname,
@@ -38,8 +39,8 @@ for (const set of Object.keys(series))
       const url = await page.evaluate((look) => window.picture(look), { set, kit, team });
       writeFileSync(join(out, `${set}-${kit}${team ? "-1" : ""}.webp`), Buffer.from(url.split(",")[1], "base64"));
     }
-for (const paint of ["rouge", "jaune"]) {
-  const url = await page.evaluate((look) => window.picture(look), { kit: 3, paint });
-  writeFileSync(join(out, `but-${paint}.webp`), Buffer.from(url.split(",")[1], "base64"));
+for (const face of Object.keys(jackets).flatMap(facesOf)) {
+  const url = await page.evaluate((look) => window.picture(look), { kit: 3, face });
+  writeFileSync(join(out, `${face.key}.webp`), Buffer.from(url.split(",")[1], "base64"));
 }
 await browser.close();

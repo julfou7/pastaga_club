@@ -88,6 +88,7 @@ export function useCollection() {
     earned: merits,
     has: (id) => isOwned(skins[id], facts.numbers, facts.kept),
     ring: (id) => wornIn("rond", id, facts, "corail"),
+    jacket: (id) => wornIn("but", id, facts, "but-terrain"),
     refresh: () => setFacts(merits()),
     known, // for the account, which reads it later
     total: book.xp,
@@ -104,7 +105,7 @@ export function useCollection() {
     dress() {
       const { xp, stats, fresh } = ledger(),
         now = merits(),
-        look = { boules: seriesWith(read("boules"), now, xp), rond: wornIn("rond", read("rond"), now, "corail") };
+        look = { boules: seriesWith(read("boules"), now, xp), rond: wornIn("rond", read("rond"), now, "corail"), but: wornIn("but", read("but"), now, "but-terrain") };
       return { stats, level: levelAt(xp).n, ...look, perso: shortLook(lookOf(read("perso"), now)), ...newsOf(fresh, look) };
     },
     news: (look) => newsOf(book.fresh, look),
