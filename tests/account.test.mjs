@@ -177,10 +177,10 @@ test("Un record invraisemblable ou plus bas est ignoré", async () => {
 test("Les 100 défis suivent le compte, et les étoiles de deux appareils s’ajoutent", async () => {
   const { call, google } = club(),
     stars = (...list) => list.reduce(withStar, "");
-  assert.equal((await google(phone, { name: "Ana", cent: 6, etoiles: stars(100, 97) })).cent, 6);
-  const both = await google(computer, { cent: 4, etoiles: stars(98) });
+  assert.equal((await google(phone, { name: "Ana", cent: 6, etoiles: stars(1, 4) })).cent, 6);
+  const both = await google(computer, { cent: 4, etoiles: stars(3) });
   assert.equal(both.cent, 6);
-  assert.equal(both.etoiles, stars(100, 98, 97));
+  assert.equal(both.etoiles, stars(1, 3, 4));
   for (const [cent, etoiles] of [[3, "f"], ["9", null], [8.5, 12], [null, "z".repeat(25)]]) {
     const me = await call(phone, "record", { cent, etoiles });
     assert.equal(me.cent, 6, String(cent));
@@ -189,8 +189,8 @@ test("Les 100 défis suivent le compte, et les étoiles de deux appareils s’aj
   assert.equal((await call(phone, "record", { cent: 999 })).cent, 100);
   // The nickname of a device that joins the account brings what it has.
   await call(ben, "create", { name: "Ben" });
-  const joined = await google(ben, { merge: true, etoiles: stars(71) });
-  assert.equal(joined.etoiles, stars(100, 98, 97, 71));
+  const joined = await google(ben, { merge: true, etoiles: stars(30) });
+  assert.equal(joined.etoiles, stars(1, 3, 4, 30));
 });
 
 test("Les défis du jour joués suivent le compte, et deux appareils s’ajoutent", async (t) => {

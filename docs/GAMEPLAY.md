@@ -651,47 +651,47 @@ Demandés par Julian le 27 décembre 2026. Des boules et des ronds qui ne se gag
 
 Demandés par Julian le 26 décembre 2026 : allonger la durée de vie du jeu, et faire travailler l'intelligence de jeu, pas seulement le geste. Chaque défi est une mène déjà commencée, avec **un bon lancer à trouver**, puis à réussir. On y joue seul, depuis l'accueil, dans « Solo », sans appel au serveur pendant le défi. Situations et règles dans `lib/cent.mjs`, écrans dans `app/Cent.jsx`.
 
-- **On part du n° 100, le plus facile, et on descend vers le n° 1.** Un défi s'ouvre quand le précédent est réussi. Les essais sont illimités, et un défi réussi se rejoue.
+- **On part du n° 1, le plus facile, et on monte jusqu'au n° 100** (Julian, 27 décembre 2026 : l'inverse surprenait). Un défi s'ouvre quand le précédent est réussi. Les essais sont illimités, et un défi réussi se rejoue.
 - **Même position, même terrain, même sol pour tous**, à chaque essai. Chaque défi a son terrain : le terrain choisi pour les parties ne compte pas.
 - Le joueur est aux Cigales, avec 1 à 3 boules et la jauge du **Milieu**, comme au défi du jour. Tous les lancers sont permis.
-- **L'adversaire n'a plus de boule, sauf du n° 60 au n° 51 et du n° 30 au n° 21** : il lui en reste alors une à trois, en orange à côté de celles du joueur. Il les joue comme un ordi du niveau [Club](#ordis), avec ses réussites et ses ratés : sa réponse change d'un essai à l'autre.
+- **L'adversaire n'a plus de boule, sauf du n° 41 au n° 50 et du n° 71 au n° 80** : il lui en reste alors une à trois, en orange à côté de celles du joueur. Il les joue comme un ordi du niveau [Club](#ordis), avec ses réussites et ses ratés : sa réponse change d'un essai à l'autre.
 - **L'objectif s'affiche en haut** avec le décompte : « Prends le point », « Marque 2 points », « Marque 3 points », « Marque 4 points », « Arrête une boule à moins de 50 cm du but », « Ne perds pas plus d'un point » ou « Ne perds aucun point ». Pour ces deux derniers, le décompte est celui des points de l'adversaire. Le défi s'arrête dès que la réponse est connue quand il faut arrêter une boule près du but, et à la dernière boule pour les autres.
 
 | Défis | Palier | Ce qu'il fait travailler |
 | --- | --- | --- |
-| **100 à 91** | Lire la donnée | Où faire tomber la boule, avec Rouler, Pointer ou Portée |
-| **90 à 81** | Pointer ou tirer | Deux coups possibles, un seul qui vaut le coup |
-| **80 à 71** | Attaque placée | Ajouter des points, ou chasser la boule qui en cache plusieurs |
-| **70 à 61** | Défense | Perdre un point plutôt que trois |
-| **60 à 51** | Jouer contre l'autre | Prendre le point pour le faire jouer, garder une réponse |
-| **50 à 41** | Terrains hostiles | Montée, descente, dévers, double cassure, sol dur, mou, cailloux |
-| **40 à 31** | Pièges géométriques | Passage bouché, but près d'une ligne, boule prise entre deux autres |
-| **30 à 21** | Moins de boules que l'autre | Le faire jouer, limiter la mène, garder une réponse |
-| **20 à 11** | Chirurgie du but | Sortir le but, l'emmener vers ses boules, ou au contraire ne pas y toucher |
-| **10 à 1** | Légende | Fin de partie, 20 s par boule |
+| **1 à 10** | Lire la donnée | Où faire tomber la boule, avec Rouler, Pointer ou Portée |
+| **11 à 20** | Pointer ou tirer | Deux coups possibles, un seul qui vaut le coup |
+| **21 à 30** | Attaque placée | Ajouter des points, ou chasser la boule qui en cache plusieurs |
+| **31 à 40** | Défense | Perdre un point plutôt que trois |
+| **41 à 50** | Jouer contre l'autre | Prendre le point pour le faire jouer, garder une réponse |
+| **51 à 60** | Terrains hostiles | Montée, descente, dévers, double cassure, sol dur, mou, cailloux |
+| **61 à 70** | Pièges géométriques | Passage bouché, but près d'une ligne, boule prise entre deux autres |
+| **71 à 80** | Moins de boules que l'autre | Le faire jouer, limiter la mène, garder une réponse |
+| **81 à 90** | Chirurgie du but | Sortir le but, l'emmener vers ses boules, ou au contraire ne pas y toucher |
+| **91 à 100** | Légende | Fin de partie, 20 s par boule |
 
 ### Légende : le chrono et le score
 
-- **Du n° 10 au n° 1, la situation est une fin de partie**, avec son score affiché à côté du numéro : 12 à 12 le plus souvent, 11 à 12, 10 à 11 au n° 7 et 10 à 12 au n° 1. Réussir l'objectif gagne la partie, sauf au n° 7 où il égalise. Le n° 14 se joue à 8 à 12, sans chrono. Le public réagit à ce score comme dans une vraie partie.
+- **Du n° 91 au n° 100, la situation est une fin de partie**, avec son score affiché à côté du numéro : 12 à 12 le plus souvent, 11 à 12, 10 à 11 au n° 94 et 10 à 12 au n° 100. Réussir l'objectif gagne la partie, sauf au n° 94 où il égalise. Le n° 87 se joue à 8 à 12, sans chrono. Le public réagit à ce score comme dans une vraie partie.
 - **20 s par boule**, comme avec le [chrono](#temps-pour-jouer). Au premier essai, le temps attend « Je suis prêt », pour laisser lire la situation. Après un essai perdu, il part tout de suite.
 - **Hors délai, l'ordi joue la boule et l'essai est perdu**, même si elle réussit : « Trop tard ! ». Pas d'étoile du bon choix.
 
 ### Sols des terrains hostiles
 
-Du n° 50 au n° 41, le défi change le sol de son terrain (`ground`, dans `lib/cent.mjs`). Le décor reste le même. La pente se voit à peine : **le texte du défi la décrit**, sans dire quoi jouer.
+Du n° 51 au n° 60, le défi change le sol de son terrain (`ground`, dans `lib/cent.mjs`). Le décor reste le même. La pente se voit à peine : **le texte du défi la décrit**, sans dire quoi jouer.
 
 | Défi | Terrain | Ce qui change |
 | --- | --- | --- |
-| **50**, La montée | Parc du Candou | Monte de 6 % vers le but |
-| **49**, La dévissée | Parc du Candou | Descend de 6 % vers la gauche |
-| **48**, Le carrelage | La Ciotat | Vitesse 150, rebond 220 |
-| **47**, La double cassure | Parc du Candou | Descend de 6 % vers la gauche, puis de 6 % vers la droite à partir de 4 m environ du rond (`fold`), sur 1 m de transition |
-| **46**, Le jardin de personne | Terrain vague | Rien |
-| **45**, La terre molle | Vieux-Port | Vitesse 65 |
-| **44**, La dégringolade | Parc du Candou | Descend de 12 % vers le but |
-| **43**, La pente et les cailloux | Terrain vague | Descend de 6 % vers la gauche, au lieu de 4 |
-| **42**, La carrière | Vieux-Port | 700 cailloux au lieu de 220, plus gros (de 2,4 à 5,2 cm) et plus pointus, dont 8 sur 10 dans les zones abîmées |
-| **41**, La mène de la honte | Terrain vague | Rien |
+| **51**, La montée | Parc du Candou | Monte de 6 % vers le but |
+| **52**, La dévissée | Parc du Candou | Descend de 6 % vers la gauche |
+| **53**, Le carrelage | La Ciotat | Vitesse 150, rebond 220 |
+| **54**, La double cassure | Parc du Candou | Descend de 6 % vers la gauche, puis de 6 % vers la droite à partir de 4 m environ du rond (`fold`), sur 1 m de transition |
+| **55**, Le jardin de personne | Terrain vague | Rien |
+| **56**, La terre molle | Vieux-Port | Vitesse 65 |
+| **57**, La dégringolade | Parc du Candou | Descend de 12 % vers le but |
+| **58**, La pente et les cailloux | Terrain vague | Descend de 6 % vers la gauche, au lieu de 4 |
+| **59**, La carrière | Vieux-Port | 700 cailloux au lieu de 220, plus gros (de 2,4 à 5,2 cm) et plus pointus, dont 8 sur 10 dans les zones abîmées |
+| **60**, La mène de la honte | Terrain vague | Rien |
 
 ### Deux étoiles
 
@@ -710,7 +710,8 @@ Du n° 50 au n° 41, le défi change le sol de son terrain (`ground`, dans `lib/
 
 ### Progression
 
-- **Le rang** est celui du dernier défi réussi : 30 défis réussis, « 71e sur 100 ». Au n° 1, il devient le trophée « N° 1 de la pétanque ». Il s'affiche en haut de la liste et dans [« Mon profil »](#mon-profil).
+- **Le compte** des défis réussis s'affiche en haut de la liste, avec les étoiles, et dans [« Mon profil »](#mon-profil) : « 30 sur 100 ». Le trophée est « **100 sur 100** ».
+- Jusqu'au 27 décembre 2026, on descendait du n° 100 au n° 1. Le nouveau numéro vaut 101 moins l'ancien. La progression, les étoiles, les essais perdus et un essai laissé en route restent aux mêmes défis (`reopen`, `lossesOf`).
 - La progression et les étoiles du bon choix restent sur l'appareil et suivent le joueur s'il a connecté son compte Google. Elles ne baissent jamais, et les étoiles de deux appareils s'ajoutent.
 - La première réussite rapporte de l'[expérience](#niveaux-et-collection-de-boules). Ces défis n'entrent ni dans les stats, ni dans les scènes de fin de partie.
 - Quitter un défi en route perd seulement l'essai.
@@ -732,7 +733,7 @@ Un défi n'entre dans le jeu que si son bon choix est, en simulation, le meilleu
 | **Chirurgie du but** | 49 % (28 à 73) | 30 % (16 à 48) | 21 % (10 à 47) |
 | **Légende** | 34 % (16 à 56) | 22 % (14 à 41) | 16 % (5 à 33) |
 
-- **Après un changement de physique, de jauge ou de situation**, relancer `node scripts/defis.mjs` (environ 10 minutes, ou `node scripts/defis.mjs 90 81 --ecrire` pour quelques défis) : il mesure tout, retrouve un bon coup pour le miroir et réécrit `lib/cent-mesures.mjs`. `npm test` échoue si un défi n'est plus faisable avec son bon coup.
+- **Après un changement de physique, de jauge ou de situation**, relancer `node scripts/defis.mjs` (environ 10 minutes, ou `node scripts/defis.mjs 11 20 --ecrire` pour quelques défis) : il mesure tout, retrouve un bon coup pour le miroir et réécrit `lib/cent-mesures.mjs`. `npm test` échoue si un défi n'est plus faisable avec son bon coup.
 
 ## Mode enfant
 
@@ -1616,7 +1617,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - **On y trouve** : pseudo, niveau et expérience, stats, boules, rond de lancer, et compte Google (connexion, déconnexion, suppression).
 - **« Mon perso » est prêt mais caché aux joueurs**, tant que son personnage en 3D n'est pas fait (`ready`, `lib/perso.mjs`). Voir [Mon perso](#mon-perso).
 - Le trophée « Champion de tir » s'y ajoute quand les 24 niveaux de la [campagne](#campagne-de-tir) sont passés.
-- Le rang aux [100 défis](#les-100-défis) s'y affiche dès le premier réussi : « 71e sur 100 ». Il devient le trophée « N° 1 de la pétanque » quand les 100 sont passés.
+- Le compte des [100 défis](#les-100-défis) réussis s'y affiche dès le premier : « 30 sur 100 ».
 - **Avant une partie, il ne reste que ce qui change** : terrain, format, score et rôle. Un joueur qui n'a pas encore de nom peut le taper à la création du salon ou en le rejoignant.
 - **Dans un salon qui n'a pas commencé**, le pseudo, les boules et le rond changés dans le profil s'appliquent à sa fermeture.
 - **Sans compte ni pseudo réservé**, tout marche : le profil reste sur l'appareil. Le nom n'est alors pas unique.
@@ -2255,3 +2256,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | « Mon perso » : le menu pour composer son personnage, caché aux joueurs tant que la 3D manque (#44). |
 | 2026-12-27 | Cadeaux exclusifs au défi du jour, au tir de précision et aux 100 défis : cinq ronds, dans un paquet à ouvrir. Le jeu compte les défis du jour joués (#45). |
 | 2026-12-27 | « Mon perso » s'essaie avec une adresse, sur un téléphone aussi. Il reste caché aux autres joueurs (#49). |
+| 2026-12-27 | Les 100 défis se jouent du n° 1, le plus facile, au n° 100, au lieu de l'inverse. Mêmes défis, même ordre, progression gardée. Le trophée devient « 100 sur 100 ». Dans les lignes plus anciennes de ce journal, les numéros sont ceux d'avant : 101 moins le nouveau (#51). |

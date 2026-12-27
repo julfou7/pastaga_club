@@ -3,8 +3,8 @@
 import { ArrowRight, Check, ChevronDown, Crosshair, Eye, Lightbulb, Lock, RotateCcw, Star, Trophy, X } from "lucide-react";
 import { useState } from "react";
 import {
-  challengeOf, countStars, first, hasStar, hintOf, isLast, layout, nextOf, outcomeOf, patience, rankOf, rankText,
-  tierOf, tiers, triesOf, wise,
+  challengeOf, countStars, hasStar, hintOf, isLast, layout, nextOf, outcomeOf, patience, tierOf, tiers, total, triesOf,
+  wise,
 } from "../lib/cent.mjs";
 import { points } from "../lib/game.mjs";
 import { mapName } from "../lib/maps.mjs";
@@ -50,15 +50,15 @@ function Stars({ goal, choice, words }) {
 }
 export function CentMap({ passed, stars, play, tir, gift }) {
   const next = nextOf(passed),
-    [picked, setPicked] = useState(Math.max(next, 1)),
+    [picked, setPicked] = useState(next),
     [tier, setTier] = useState(tierOf(picked)),
     challenge = challengeOf(picked);
   return (
     <div className="tirsetup cent">
       <p>
         {passed
-          ? next === 0 ? `N° 1 de la pétanque ! ${passed + countStars(stars)} étoiles sur 200.` : `Tu es ${rankText(rankOf(passed))} sur 100, avec ${passed + countStars(stars)} étoiles.`
-          : "Trouve le bon coup, puis réussis-le. On part du n° 100, et on descend jusqu’au n° 1."}
+          ? `${passed === total ? "100 sur 100 !" : `${passed} défi${passed > 1 ? "s réussis" : " réussi"} sur 100.`} ${passed + countStars(stars)} étoiles sur 200.`
+          : "Trouve le bon coup, puis réussis-le. Du plus facile au plus dur."}
       </p>
       {gift}
       <section className="levelcard" aria-live="polite">
@@ -76,8 +76,8 @@ export function CentMap({ passed, stars, play, tir, gift }) {
       </section>
       <ol className="tiers">
         {tiers.map(({ name, note }, t) => {
-          const top = first - 10 * t,
-            list = Array.from({ length: 10 }, (_, i) => top - i),
+          const low = 10 * t + 1,
+            list = Array.from({ length: 10 }, (_, i) => low + i),
             unfolded = t === tier,
             done = Math.min(Math.max(passed - 10 * t, 0), 10);
           return (
@@ -89,7 +89,7 @@ export function CentMap({ passed, stars, play, tir, gift }) {
                 onClick={() => setTier(unfolded ? -1 : t)}
               >
                 <small>
-                  {top} à {top - 9}
+                  {low} à {low + 9}
                 </small>
                 <b>{name}</b>
                 <span>{done}/10</span>
@@ -100,8 +100,8 @@ export function CentMap({ passed, stars, play, tir, gift }) {
                   <p>{note}</p>
                   <span className="rungs">
                     {list.map((n) => {
-                      const won = n > next,
-                        shut = n < next;
+                      const won = n <= passed,
+                        shut = n > next;
                       return (
                         <span key={n}>
                           <button
@@ -125,10 +125,12 @@ export function CentMap({ passed, stars, play, tir, gift }) {
           );
         })}
       </ol>
-      <button className="btn gold" onClick={() => play(picked)}>
-        <Trophy />
-        {picked > next ? `Rejouer le défi n° ${picked}` : `Jouer le défi n° ${picked}`}
-      </button>
+      <div className="playbar">
+        <button className="btn gold" onClick={() => play(picked)}>
+          <Trophy />
+          {picked <= passed ? `Rejouer le défi n° ${picked}` : `Jouer le défi n° ${picked}`}
+        </button>
+      </div>
       <button className="link callfriend" onClick={tir}>
         <Crosshair />
         Tir de précision, 24 niveaux
@@ -154,7 +156,7 @@ export function CentRules({ close }) {
   );
 }
 export function CentScore({ g, anim }) {
-  const { n } = g.cent,
+  const { no: n } = g.cent,
     { goal, boules, theirs = 0, score: score13 } = challengeOf(n), // `score13`: the score of the game, near its end
     hold = goal.kind === "hold", // the points of the other side are the ones to watch
     // The points of the throw in progress wait for the boules to stop.
@@ -198,7 +200,7 @@ export function CentScore({ g, anim }) {
 }
 // Presents the situation before the first boule.
 export function CentNote({ g, begin }) {
-  const { name, text, chrono } = challengeOf(g.cent.n),
+  const { name, text, chrono } = challengeOf(g.cent.no),
     { mirror } = g.cent;
   return (
     <aside className="tip" aria-live="polite">
@@ -232,11 +234,11 @@ function Choices({ choices }) {
   );
 }
 export function CentEnd({ g, stars, again, watch, play, map, look, children }) {
-  const { n, choices, mirror, fresh, late } = g.cent,
+  const { no: n, choices, mirror, fresh, late } = g.cent,
     { name, why, hints } = challengeOf(n),
     passed = outcomeOf(g),
     right = wise(g),
-    next = challengeOf(n - 1),
+    next = challengeOf(n + 1),
     { fails } = triesOf(g),
     hint = passed ? hints[0] : hintOf(g);
   return (
@@ -252,8 +254,8 @@ export function CentEnd({ g, stars, again, watch, play, map, look, children }) {
             : late
               ? "Trop tard !"
               : passed
-                ? n === 1
-                  ? "N° 1 de la pétanque !"
+                ? n === total
+                  ? "100 sur 100 !"
                   : right
                     ? "Bien vu, bien joué !"
                     : "Réussi, avec de la chance !"
@@ -279,9 +281,9 @@ export function CentEnd({ g, stars, again, watch, play, map, look, children }) {
             <RotateCcw />À moi !
           </button>
         ) : passed && next ? (
-          <button className="btn gold" onClick={() => play(n - 1)}>
+          <button className="btn gold" onClick={() => play(n + 1)}>
             <ArrowRight />
-            Défi n° {n - 1}
+            Défi n° {n + 1}
           </button>
         ) : passed ? (
           <p>

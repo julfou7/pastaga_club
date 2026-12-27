@@ -105,10 +105,12 @@ export function Campaign({ passed, record, play, official, gift }) {
         </div>
         {level.rule && <p>{level.rule}</p>}
       </section>
-      <button className="btn gold" onClick={() => play(level.n)}>
-        <Crosshair />
-        {level.n <= passed ? `Rejouer le niveau ${level.n}` : `Jouer le niveau ${level.n}`}
-      </button>
+      <div className="playbar">
+        <button className="btn gold" onClick={() => play(level.n)}>
+          <Crosshair />
+          {level.n <= passed ? `Rejouer le niveau ${level.n}` : `Jouer le niveau ${level.n}`}
+        </button>
+      </div>
       <button className="link" onClick={official}>
         Épreuve officielle, 20 tirs{record > 0 && ` · record ${record}`}
       </button>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ChartNoAxesColumn, Check, ChevronRight, KeyRound, PersonStanding, SlidersHorizontal, Trophy } from "lucide-react";
 import { levelAt, series } from "../lib/collection.mjs";
 import { campaign, isChampion } from "../lib/campagne.mjs";
-import { rankText } from "../lib/cent.mjs";
+import { total } from "../lib/cent.mjs";
 import { goalOf, numbersOf, skins } from "../lib/skins.mjs";
 import { allowMeasure, mayMeasure } from "../lib/meter.mjs";
 import { Boule, Rank, SeriesPick } from "./Collection";
@@ -127,18 +127,18 @@ function Measure() {
   );
 }
 // What belongs to the player and does not change from one game to the next.
-export function Profile({ name, rename, collection, boules, perso, rond, chooseRing, friends, wear, passed, rank }) {
+export function Profile({ name, rename, collection, boules, perso, rond, chooseRing, friends, wear, passed, hundred }) {
   return (
     <div className="profile">
       {/* A nickname that comes from the account, or a new one, starts the field again. */}
       <Name key={name} name={name} busy={friends.busy} rename={rename} />
       <Rank total={collection.total} />
-      {rank && (
+      {hundred > 0 && (
         <p className="champion">
           <Trophy />
           <span>
-            <b>{rank === 1 ? "N° 1 de la pétanque" : `${rankText(rank)} sur 100`}</b>
-            <small>{rank === 1 ? "Les 100 défis réussis, un par un." : "Ton rang aux 100 défis, en partant du n° 100."}</small>
+            <b>{hundred} sur 100</b>
+            <small>{hundred === total ? "Les 100 défis réussis, un par un." : `Défi${hundred > 1 ? "s réussis" : " réussi"} parmi les 100.`}</small>
           </span>
         </p>
       )}

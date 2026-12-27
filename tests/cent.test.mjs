@@ -10,14 +10,14 @@ import { momentOf } from "../lib/commentary.mjs";
 import { maps } from "../lib/maps.mjs";
 import { statsOf, withGame } from "../lib/stats.mjs";
 
-const { challengeOf, first, modelAim, open, outcomeOf, startCent } = cent,
-  ready = Array.from({ length: open }, (_, i) => first - i);
+const { challengeOf, modelAim, open, outcomeOf, startCent } = cent,
+  ready = Array.from({ length: open }, (_, i) => i + 1);
 const start = (n, options) => startCent("Marcel", n, 0, { fresh: true, ...options });
 const shot = (g, aim) => perform(g, { action: "throw", aim }, () => 0.5);
 // Plays the boules of the model, or the same bad one until the end.
 function win(g) {
   // The boules of the other side are in the model too.
-  for (const boule of challengeOf(g.cent.n).model) shot(g, modelAim(boule));
+  for (const boule of challengeOf(g.cent.no).model) shot(g, modelAim(boule));
   return g;
 }
 const point = (x, z, style = 0) => ({ x, z, style, line: 0, error: sweetSpot(1, style, Math.hypot(x, z)) });
@@ -26,7 +26,7 @@ function lose(g, aim = point(1.2, 2.6)) {
   return g;
 }
 
-test("Cent défis prêts, du n° 100 au n° 1, chacun complet", () => {
+test("Cent défis prêts, du n° 1 au n° 100, chacun complet", () => {
   assert.equal(open, 100);
   assert.equal(cent.tiers.length, 10);
   assert.equal(challengeOf(0), null);
@@ -65,13 +65,13 @@ test("Le bon choix a été mesuré : aucun autre premier lancer ne fait nettemen
     assert.ok(best >= 0.8 * cent.bestOdds(n), `${n} : ${best} contre ${cent.bestOdds(n)}`);
     // The raspaille is a risk, never the only answer.
     assert.ok(right.some((c) => !c.startsWith("raspe:")), String(n));
-    // The last twenty are meant to be missed, down to a miracle at n° 1.
-    assert.ok(best >= (n > 20 ? 25 : n > 10 ? 15 : 5), `${n} : ${best} %`);
+    // The last twenty are meant to be missed, down to a miracle at n° 100.
+    assert.ok(best >= (n <= 80 ? 25 : n <= 90 ? 15 : 5), `${n} : ${best} %`);
   }
 });
 
 test("Une situation ne change jamais d’un essai à l’autre", () => {
-  const [a, b] = [start(94), start(94)];
+  const [a, b] = [start(7), start(7)];
   assert.deepEqual(a.balls, b.balls);
   assert.equal(a.soil, b.soil);
   assert.notEqual(a.id, b.id);
@@ -83,18 +83,18 @@ test("Une situation ne change jamais d’un essai à l’autre", () => {
 });
 
 test("Le défi s’arrête dès que l’objectif est atteint ou perdu", () => {
-  const won = win(start(100));
+  const won = win(start(1));
   assert.equal(won.left[0], 1);
   assert.ok(!isLive(won) || won.phase === "end");
   assert.throws(() => shot(won, point(0, 5)), /terminé/);
   // Two boules out of three close to the jack: lost once two of them are wasted.
-  const lost = lose(start(91));
+  const lost = lose(start(10));
   assert.equal(outcomeOf(lost), false);
   assert.equal(lost.left[0], 1);
 });
 
 test("Un choix se lit à la visée, même quand la main rate", () => {
-  const g = start(89), { x, z } = g.balls.find((p) => p.id === 2);
+  const g = start(12), { x, z } = g.balls.find((p) => p.id === 2);
   assert.equal(cent.choiceOf(g.balls, { x, z, style: 2 }), "tire:2");
   assert.equal(cent.choiceOf(g.balls, { x, z, style: 3 }), "raspe:2");
   assert.equal(cent.choiceOf(g.balls, { x: 1.5, z: 3, style: 2 }), "vide");
@@ -102,11 +102,11 @@ test("Un choix se lit à la visée, même quand la main rate", () => {
   const { x: jx, z: jz } = g.balls[0];
   assert.equal(cent.choiceOf([g.balls[0]], { x: jx, z: jz, style: 2 }), "but");
   // Nearer to a boule of ours: the opposing one is still what the player wants.
-  const three = start(79), foe = three.balls.find((p) => p.id === 2), own = three.balls.find((p) => p.id === 5);
+  const three = start(22), foe = three.balls.find((p) => p.id === 2), own = three.balls.find((p) => p.id === 5);
   assert.equal(cent.choiceOf(three.balls, { x: foe.x, z: foe.z - 0.2, style: 2 }), "tire:2");
   assert.notEqual(cent.choiceOf(three.balls, { x: own.x, z: own.z, style: 2 }), "tire:5");
   // The right throw on the wrong boule.
-  const other = start(71), [near] = other.balls.filter((p) => p.player === 1 && !cent.rightOf(other).includes("tire:" + p.id));
+  const other = start(30), [near] = other.balls.filter((p) => p.player === 1 && !cent.rightOf(other).includes("tire:" + p.id));
   shot(other, point(near.x, near.z, 2));
   assert.equal(other.cent.choices[0].astray, true);
   // The right boule, missed by the hand.
@@ -118,8 +118,8 @@ test("Un choix se lit à la visée, même quand la main rate", () => {
 });
 
 test("Un mauvais choix perdu donne un indice, puis le suivant", () => {
-  const g = start(89),
-    { hints } = challengeOf(89);
+  const g = start(12),
+    { hints } = challengeOf(12);
   for (const hint of [hints[0], hints[1], hints[1]]) {
     lose(g, point(0, 4.5));
     assert.equal(outcomeOf(g), false);
@@ -131,7 +131,7 @@ test("Un mauvais choix perdu donne un indice, puis le suivant", () => {
 });
 
 test("Le coup miroir se regarde et ne rapporte rien", () => {
-  const g = lose(start(84, { fails: 2 }));
+  const g = lose(start(17, { fails: 2 }));
   assert.equal(cent.triesOf(g).fails, 3);
   g.players[0].boules = "plage";
   perform(g, { action: "again", mirror: true }, 0);
@@ -147,9 +147,9 @@ test("Le coup miroir se regarde et ne rapporte rien", () => {
 });
 
 test("L’adversaire répond avec ses boules, et le coup miroir rejoue la même réponse", () => {
-  const g = start(57);
+  const g = start(44);
   assert.deepEqual(g.left, [1, 1]);
-  const [mine] = challengeOf(57).model;
+  const [mine] = challengeOf(44).model;
   shot(g, modelAim(mine));
   assert.equal(g.phase, "play");
   assert.equal(g.turn, 1);
@@ -166,73 +166,88 @@ test("L’adversaire répond avec ses boules, et le coup miroir rejoue la même 
 });
 
 test("Défendre, c’est limiter les points de l’autre", () => {
-  const g = start(70);
-  assert.equal(challengeOf(70).goal.text, "Ne perds pas plus d’un point");
-  assert.equal(challengeOf(66).goal.text, "Ne perds aucun point");
+  const g = start(31);
+  assert.equal(challengeOf(31).goal.text, "Ne perds pas plus d’un point");
+  assert.equal(challengeOf(35).goal.text, "Ne perds aucun point");
   lose(g, point(1.5, 3));
   assert.deepEqual([g.result.team, g.result.n], [1, 3]);
   assert.equal(outcomeOf(g), false);
 });
 
 test("Un défi peut changer le sol de son terrain, et lui seul", () => {
-  const { set } = soilOf(start(47));
+  const { set } = soilOf(start(54));
   assert.deepEqual(set.lean, [0.06, 0]);
   // The challenges keep the grounds they were tuned on.
   assert.equal(set.speed, maps.candou.first.speed);
-  assert.deepEqual(soilOf(start(94)).set, maps[start(94).map].first ?? maps[start(94).map].ground);
+  assert.deepEqual(soilOf(start(7)).set, maps[start(7).map].first ?? maps[start(7).map].ground);
   // A double break: down to the left first, then to the right.
-  const land = terrain(soilOf(start(47)), { x: 0, z: 1.05 }, [], tuning.ground),
+  const land = terrain(soilOf(start(54)), { x: 0, z: 1.05 }, [], tuning.ground),
     mean = (z) => Array.from({ length: 40 }, (_, i) => land.slope((i - 20) * 0.05, z)[0]).reduce((a, b) => a + b) / 40;
   assert.ok(mean(2.5) > 0.03, String(mean(2.5)));
   assert.ok(mean(6.5) < -0.03, String(mean(6.5)));
 });
 
 test("L’expérience tombe une seule fois, et double pour le dernier d’un palier", () => {
-  assert.equal(sum(earned(win(start(100)), 0)), 5);
-  assert.equal(sum(earned(win(start(91)), 0)), 10);
-  assert.deepEqual(earned(win(start(100, { fresh: false })), 0), []);
-  assert.deepEqual(earned(lose(start(91)), 0), []);
-  const g = win(start(100));
+  assert.equal(sum(earned(win(start(1)), 0)), 5);
+  assert.equal(sum(earned(win(start(10)), 0)), 10);
+  assert.deepEqual(earned(win(start(1, { fresh: false })), 0), []);
+  assert.deepEqual(earned(lose(start(10)), 0), []);
+  const g = win(start(1));
   perform(g, { action: "again" }, 0);
   assert.deepEqual(earned(win(g), 0), []);
 });
 
 test("Les stats ignorent ces défis, et Dédé raconte le lancer", () => {
-  const g = win(start(100)),
+  const g = win(start(1)),
     stats = statsOf();
   assert.equal(withGame(stats, g, 0), stats);
-  assert.notEqual(momentOf(lose(start(94))), "defi-zero");
+  assert.notEqual(momentOf(lose(start(7))), "defi-zero");
 });
 
-test("Le rang descend de 100 à 1, et les étoiles tiennent en 25 signes", () => {
-  assert.equal(cent.nextOf(0), 100);
-  assert.equal(cent.rankOf(0), null);
-  assert.equal(cent.rankOf(30), 71);
-  assert.equal(cent.rankText(cent.rankOf(100)), "1er");
+test("On monte de 1 à 100, et les étoiles tiennent en 25 signes", () => {
+  assert.deepEqual([0, 30, 99, 100].map(cent.nextOf), [1, 31, 100, 100]);
   for (const wrong of [-1, 2.5, "3", null, undefined]) assert.equal(cent.passedOf(wrong), 0);
   assert.equal(cent.passedOf(500), 100);
   let stars = "";
-  for (const n of [100, 97, 96, 71, 1]) {
+  for (const n of [1, 4, 5, 30, 100]) {
     assert.equal(cent.hasStar(stars, n), false);
     stars = cent.withStar(stars, n);
     assert.equal(stars.length, 25);
     assert.equal(cent.hasStar(stars, n), true);
   }
   assert.equal(cent.countStars(stars), 5);
-  assert.equal(cent.withStar(stars, 97), stars);
+  assert.equal(cent.withStar(stars, 4), stars);
   assert.equal(cent.starsOf("nimporte quoi"), "0".repeat(25));
 });
 
+test("Ce qui a été gagné quand on descendait de 100 à 1 reste aux mêmes défis", () => {
+  assert.deepEqual([challengeOf(1).name, challengeOf(100).name], ["Le tour de chauffe", "Le miracle"]);
+  // The stars of the first, the fourth and the last challenge played, as they were written then.
+  const stars = "9" + "0".repeat(23) + "1";
+  assert.deepEqual(ready.filter((n) => cent.hasStar(stars, n)), [1, 4, 100]);
+  // A try left open, on what was number 100, and the tries lost by number.
+  const g = start(1),
+    { no, ...rest } = g.cent,
+    old = { ...g, cent: { ...rest, n: 100 } };
+  assert.equal(no, 1);
+  assert.deepEqual(cent.reopen(old), g);
+  assert.equal(cent.reopen(g), g);
+  assert.equal(cent.reopen(null), null);
+  assert.deepEqual(cent.lossesOf(null, { 100: { fails: 2, astray: 1 }, 7: { fails: 1, astray: 0 } }), { 1: { fails: 2, astray: 1 }, 94: { fails: 1, astray: 0 } });
+  assert.deepEqual(cent.lossesOf({ 3: { fails: 1, astray: 0 } }, { 100: { fails: 2, astray: 1 } }), { 3: { fails: 1, astray: 0 } });
+  assert.deepEqual(cent.lossesOf(null, null), {});
+});
+
 test("Les dix derniers se jouent en fin de partie, en 20 s par boule", () => {
-  for (const n of ready) assert.equal(challengeOf(n).chrono, n <= 10 ? 20 : undefined, String(n));
-  for (let n = 10; n >= 1; n--) {
+  for (const n of ready) assert.equal(challengeOf(n).chrono, n > 90 ? 20 : undefined, String(n));
+  for (let n = 91; n <= 100; n++) {
     const g = start(n),
       { score, goal } = challengeOf(n);
     assert.equal(turnTime(g), 20);
     assert.deepEqual(g.score, score);
     assert.equal(decisive(g), challengeOf(n).boules === 1, String(n));
     // What is asked wins the game, but for one that only stays alive.
-    assert.ok(score[0] + goal.n >= 13 || n === 7, String(n));
+    assert.ok(score[0] + goal.n >= 13 || n === 94, String(n));
     const h = win(g);
     assert.equal(h.phase, "end", String(n));
     assert.equal(outcomeOf(h), true);
@@ -241,10 +256,10 @@ test("Les dix derniers se jouent en fin de partie, en 20 s par boule", () => {
     assert.deepEqual(h.score, score);
     assert.notEqual(h.score, score);
   }
-  assert.equal(turnTime(start(100)), 60);
+  assert.equal(turnTime(start(1)), 60);
 });
 test("Au bout du temps, l’ordi joue, et l’essai est perdu", () => {
-  for (const n of [10, 8, 1])
+  for (const n of [91, 93, 100])
     for (let i = 0; i < 5; i++) {
       const g = start(n);
       cent.performCent(g, { action: "late" });
