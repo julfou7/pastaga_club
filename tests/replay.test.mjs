@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { askTime, challenge, challengesLeft, detailOf, isReplayed, looksOf, mayChallenge, perTeam, replayTime, shownAt, timeAt, waitOf } from "../lib/challenge.mjs";
+import { askReplay, askTime, detailOf, isReplayed, looksOf, mayReplay, perPlayer, replaysLeft, replayTime, shownAt, timeAt, waitOf } from "../lib/replay.mjs";
 import { automatic, automaticCircle, bot, isLive, lobby, perform, start, startKid, turnTime } from "../lib/game.mjs";
 import { isShot, simulate } from "../lib/physics.mjs";
 import { serve } from "../lib/service.mjs";
@@ -20,46 +20,54 @@ function shot(wanted = () => true) {
   }
   throw new Error("Aucun tir trouvé.");
 }
-const ask = (g, seat = 0) => perform(g, { action: "challenge", shot: g.last.id }, seat);
+const ask = (g, seat = 0) => perform(g, { action: "replay", shot: g.last.id }, seat);
 
-test("Un challenge montre le tir sans rien changer au jeu", () => {
+test("Un ralenti montre le tir sans rien changer au jeu", () => {
   const g = shot(),
-    { challenges, replay, ...before } = structuredClone(g);
-  assert.ok(mayChallenge(g, 0));
+    before = structuredClone(g);
+  assert.ok(mayReplay(g, 0));
   ask(g);
   assert.ok(isReplayed(g));
-  assert.deepEqual([g.challenges, g.replay], [[1, 0], { id: g.last.id, by: 0 }]);
-  const { challenges: used, replay: again, ...after } = g;
+  assert.deepEqual([g.replays, g.replay], [[1, 0, 0, 0], { id: g.last.id, by: 0 }]);
+  const after = structuredClone(g);
+  for (const one of [before, after]) {
+    delete one.replays;
+    delete one.replay;
+  }
   assert.deepEqual(after, before);
   // Seen once is enough, and only for the last shot.
   assert.throws(() => ask(g));
 });
 
-test("Trois challenges par équipe, pour toute la partie", () => {
+test("Trois ralentis par joueur, pour toute la partie", () => {
   const g = shot();
   g.players[2].bot = false;
-  for (let i = 0; i < perTeam; i++) {
+  for (let i = 0; i < perPlayer; i++) {
     delete g.replay;
-    challenge(g, i % 2 ? 2 : 0);
+    askReplay(g, 0);
   }
   delete g.replay;
-  assert.equal(challengesLeft(g, 0), 0);
-  assert.equal(challengesLeft(g, 1), perTeam);
+  assert.equal(replaysLeft(g, 0), 0);
   assert.throws(() => ask(g));
+  // Each player has their own, in the same team too.
+  assert.equal(replaysLeft(g, 2), perPlayer);
+  assert.ok(mayReplay(g, 2));
+  for (let i = 0; i < perPlayer; i++) askReplay(g, 2);
+  delete g.replay;
   assert.throws(() => ask(g, 2));
   // A computer never asks, and no longer waits.
-  assert.equal(mayChallenge(g, 1), false);
+  assert.equal(mayReplay(g, 1), false);
   assert.equal(waitOf(g), 0);
   g.players[1].bot = false;
-  assert.ok(mayChallenge(g, 1));
+  assert.ok(mayReplay(g, 1));
   assert.ok(waitOf(g) > askTime);
   // The next mène keeps the count, the return game starts again.
   g.phase = "end";
   perform(g, { action: "next" }, 0);
-  assert.equal(challengesLeft(g, 0), 0);
+  assert.equal(replaysLeft(g, 0), 0);
   g.phase = "won";
   perform(g, { action: "again" }, g.host);
-  assert.equal(challengesLeft(g, 0), perTeam);
+  assert.equal(replaysLeft(g, 0), perPlayer);
 });
 
 test("Ni pour une boule pointée, ni pour un enfant", () => {
@@ -67,12 +75,12 @@ test("Ni pour une boule pointée, ni pour un enfant", () => {
   g.last.aim.style = 0;
   assert.throws(() => ask(g));
   g.last.aim.style = 2;
-  assert.ok(mayChallenge(g, 0));
+  assert.ok(mayReplay(g, 0));
   g.players[0].kid = true;
-  assert.equal(mayChallenge(g, 0), false);
+  assert.equal(mayReplay(g, 0), false);
   const child = startKid("port");
   child.last = g.last;
-  assert.equal(mayChallenge(child, 0), false);
+  assert.equal(mayReplay(child, 0), false);
 });
 
 test("Le ralenti dit ce qui s’est passé", () => {
@@ -106,7 +114,7 @@ test("Le ralenti dure le même temps pour tous les tirs", () => {
   }
 });
 
-test("En ligne, le challenge arrête la partie pour tout le monde", async (t) => {
+test("En ligne, le ralenti arrête la partie pour tout le monde", async (t) => {
   t.mock.timers.enable({ apis: ["Date"], now: 1_800_000_000_000 });
   const db = database(),
     [ana, ben] = ["a".repeat(32), "b".repeat(32)],
@@ -142,22 +150,22 @@ test("En ligne, le challenge arrête la partie pour tout le monde", async (t) =>
   }
   assert.ok(isShotOver());
   const id = s.game.last.id,
-    challenges = { action: "challenge", code, shot: id };
+    request = { action: "replay", code, shot: id };
   // Not while the boules roll.
-  assert.equal((await send(ana, challenges)).status, 409);
+  assert.equal((await send(ana, request)).status, 409);
   t.mock.timers.tick(s.readyIn + 500);
   // An older version does not matter.
-  const seen = await send(ana, { ...challenges, version: 1 });
+  const seen = await send(ana, { ...request, version: 1 });
   assert.equal(seen.status, 200);
-  assert.deepEqual([seen.game.challenges, seen.game.replay], [[1, 0], { id, by: 0 }]);
+  assert.deepEqual([seen.game.replays, seen.game.replay], [[1, 0], { id, by: 0 }]);
   assert.ok(seen.readyIn >= replayTime);
   assert.equal(seen.timeLeft, seen.readyIn + turnTime(seen.game) * 1000);
-  assert.equal((await send(ben, challenges)).status, 409);
+  assert.equal((await send(ben, request)).status, 409);
   const throws = () => send(seen.game.turn ? ben : ana, { action: "throw", aim: automatic(seen.game), code, version: seen.version });
   assert.equal((await throws()).status, 400);
   t.mock.timers.tick(replayTime + 100);
   const next = await throws();
   assert.equal(next.status, 200);
   // Too late for the shot before, or once a while has passed.
-  assert.equal((await send(ben, challenges)).status, 409);
+  assert.equal((await send(ben, request)).status, 409);
 });

@@ -32,7 +32,7 @@ import {
 } from "lucide-react";
 import { Final } from "./Final";
 import { MeneEnd } from "./Mene";
-import { Challenge, Replay } from "./Challenge";
+import { Replay, ReplayButton } from "./Replay";
 import { RoleCall, roleNews, RolesDoor, RolesPanel, RolesTool } from "./Roles";
 import { Countdown, Forced, Vote, waitText } from "./Vote";
 import {
@@ -95,7 +95,7 @@ import {
   sweepOf,
 } from "../lib/physics.mjs";
 import { asked } from "../lib/rematch.mjs";
-import { askTime, challengesLeft, isReplayed, mayChallenge, waitOf } from "../lib/challenge.mjs";
+import { askTime, replaysLeft, isReplayed, mayReplay, waitOf } from "../lib/replay.mjs";
 import { helping, pingText } from "../lib/pings.mjs";
 import { FaceOff } from "./Rivals";
 import { Rematch } from "./Rematch";
@@ -642,9 +642,9 @@ export default function Board({
   const [stroke, setStroke] = useState(null);
   const [tip, setTip] = useState(null),
     tipsSeen = useRef(new Set());
-  // The challenge whose slow motion this screen has shown, and the shot that can still be seen again, since when.
+  // The shot whose slow motion this screen has shown, and the shot that can still be seen again, since when.
   const [reviewed, setReviewed] = useState(g.replay?.id ?? -1),
-    [contested, setContested] = useState(null),
+    [offered, setOffered] = useState(null),
     landed = useRef(room.skip || -1);
   const anim = !!g.last && played !== g.last.id,
     flying = anim && g.last,
@@ -747,9 +747,9 @@ export default function Board({
   const tense = active && decisive(g);
   const between = tir ? stopped && isPlayed(g) : ended || (!laid && !jack(g));
   // For a few seconds after a shot, unless the player gets on with the next one. A Fanny and the final result come first.
-  const challenger = local ? 0 : me,
-    contesting = !!contested && contested.id === g.last?.id && !anim && !replaying && !charging && !panel && !blocked && !feting &&
-      (stage !== "won" || hailing) && mayChallenge(g, challenger);
+  const viewer = local ? 0 : me,
+    offering = !!offered && offered.id === g.last?.id && !anim && !replaying && !charging && !panel && !blocked && !feting &&
+      (stage !== "won" || hailing) && mayReplay(g, viewer);
   // The state already knows how the throw ends: the score waits for the boules.
   const score = scoreShown(g, anim);
   // The player got on with the next throw: nothing about the last one stays in the way.
@@ -924,11 +924,11 @@ export default function Board({
     if (anim || !seen || !g.last || landed.current === g.last.id) return;
     landed.current = g.last.id;
     const { id } = g.last;
-    if (!mayChallenge(g, challenger)) return;
-    setTimeout(() => setContested({ id, at: performance.now() }));
-    setTimeout(() => setContested((now) => (now?.id === id ? null : now)), askTime);
+    if (!mayReplay(g, viewer)) return;
+    setTimeout(() => setOffered({ id, at: performance.now() }));
+    setTimeout(() => setOffered((now) => (now?.id === id ? null : now)), askTime);
   }, [anim, seen, g.last?.id]);
-  const contest = () => send({ action: "challenge", shot: g.last.id });
+  const askReplay = () => send({ action: "replay", shot: g.last.id });
   useEffect(() => {
     if (blocked || panel || !canPlay) releaseGate();
   }, [canPlay, blocked, panel]);
@@ -1792,8 +1792,8 @@ export default function Board({
         {zoomTool}
       </div>
     );
-  const challengeButton = (
-    <Challenge key={g.last?.id} left={challengesLeft(g, challenger % 2)} since={contested?.at} busy={busy} ask={contest} />
+  const replayButton = (
+    <ReplayButton key={g.last?.id} left={replaysLeft(g, viewer)} since={offered?.at} busy={busy} ask={askReplay} />
   );
   const lastPlayer = g.last && g.players[g.last.actor];
   return (
@@ -2178,7 +2178,7 @@ export default function Board({
           )}
         </div>
       )}
-      {contesting && stage !== "end" && <div className={"contest" + (hailing ? " over" : "")}>{challengeButton}</div>}
+      {offering && stage !== "end" && <div className={"offer" + (hailing ? " over" : "")}>{replayButton}</div>}
       {replaying && <Replay g={g} skip={local ? endReplay : null} />}
       {tirDone && <TirShot g={g} next={() => send({ action: "next" })} />}
       {tir?.level && stage === "won" && (
@@ -2237,7 +2237,7 @@ export default function Board({
           next={() => send({ action: "next" })}
           roles={changes && <RolesDoor g={g} seat={roleSeat} open={openRoles} />}
           tip={tips && resultTip(g)}
-          challenge={contesting && challengeButton}
+          replay={offering && replayButton}
         />
       )}
       {stopped && !feting && !hailing && !tir && !laid && !kid && stage === "won" && (

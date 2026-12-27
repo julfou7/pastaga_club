@@ -3,7 +3,7 @@ import { anyMap, drawMap, entranceOf, mapChoiceOf, mapName, mapOf, maps, nightOf
 import { fetchScenery } from "../lib/fetch-scenery.js";
 import { useEffect, useRef, useState } from "react";
 import { pingFor, pingPause } from "../lib/pings.mjs";
-import { isReplayed, waitOf } from "../lib/challenge.mjs";
+import { isReplayed, waitOf } from "../lib/replay.mjs";
 import { cheerOf } from "../lib/stakes.mjs";
 import {
   Volume2,
@@ -670,7 +670,7 @@ export default function Club() {
   const [drawn, setDrawn] = useState(null);
   // The terrain is on screen: until then, the players are introduced and no computer plays.
   const [staged, setStaged] = useState(false),
-    // A shot is being seen again: see lib/challenge.mjs.
+    // A shot is being seen again: see lib/replay.mjs.
     [reviewing, setReviewing] = useState(false);
   // Part of the home menu: "solo", "multi", or null for the first choice.
   const [menu, setMenu] = useState(null);
@@ -1291,7 +1291,7 @@ export default function Club() {
           game,
           op,
           // The player of this device has the first seat.
-          ["role", "challenge"].includes(op.action) ? 0 : ["start", "again"].includes(op.action) ? g.host : g.turn,
+          ["role", "replay"].includes(op.action) ? 0 : ["start", "again"].includes(op.action) ? g.host : g.turn,
         );
         if (game.tir?.level) {
           // Kept as soon as the goal is reached, even if the player leaves before the result.
@@ -1312,7 +1312,7 @@ export default function Club() {
           ...prev,
           game,
           version: prev.version + 1,
-          called: ["role", "challenge"].includes(op.action) ? prev.called : op.action === "call",
+          called: ["role", "replay"].includes(op.action) ? prev.called : op.action === "call",
         });
         return true;
       } catch (e) {
@@ -1397,7 +1397,7 @@ export default function Club() {
     if (!local || !isLive(g) || !g.players[g.turn].bot || dialog || drawn || !staged || reviewing) return;
     // The first computer to play lets the entrance of the players finish.
     const entrance = entered.current === g.id ? 0 : entranceOf(g),
-      // Whether the throw has yet to be shown. After a challenge, everyone has seen it twice.
+      // Whether the throw has yet to be shown. After its slow motion, everyone has seen it twice.
       after = !room.called && !isReplayed(g);
     const t = setTimeout(
       () => {

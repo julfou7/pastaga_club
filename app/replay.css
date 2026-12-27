@@ -1,12 +1,12 @@
-/* The challenge after a shot (app/Challenge.jsx): its button, and what is written over the slow motion. */
-.contest {
+/* The slow motion after a shot (app/Replay.jsx): its button, and what is written over the slow motion. */
+.offer {
   position: absolute;
   z-index: 11;
   left: 50%;
   top: max(150px, calc(env(safe-area-inset-top) + 132px));
   transform: translateX(-50%);
 }
-.board .btn.challenge {
+.board .btn.rewatch {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -18,16 +18,16 @@
   background: var(--w);
   font-size: 1.15rem;
   white-space: nowrap;
-  animation: contest 0.25s ease-out;
+  animation: offer 0.25s ease-out;
 }
-@keyframes contest {
+@keyframes offer {
   from {
     opacity: 0;
     transform: scale(0.85);
   }
 }
 /* The time left to ask, the same movement as « Continuer » between two mènes. */
-.challenge .drain {
+.rewatch .drain {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -50,7 +50,7 @@
   background: none;
   opacity: 0.6;
 }
-.meneend .onward .btn.challenge {
+.meneend .onward .btn.rewatch {
   width: min(100%, 420px);
 }
 .replay {
@@ -133,7 +133,7 @@
   pointer-events: auto;
 }
 @media (max-height: 550px) and (min-aspect-ratio: 1/1) {
-  .contest,
+  .offer,
   .replay .asked {
     top: 70px;
   }
