@@ -44,7 +44,7 @@ npm run build
 npm run deploy -- --dry-run  # après le build, ne contacte pas Cloudflare
 ```
 
-`npm test`, `npm run build` et le `--dry-run` tournent sur chaque pull request. `npm run lint` n'en fait pas partie : il signale déjà 2 erreurs au 22 décembre 2026. N'en ajoute pas.
+**GitHub ne teste pas les pull requests**, pour tenir dans les 2 000 minutes incluses par mois. Lance `npm test`, `npm run build` et le `--dry-run` toi-même avant chaque fusion, sur la branche à jour avec `main`, et écris le résultat dans la pull request. GitHub les relance chaque nuit sur `main`, ou à la demande avec **Run workflow**. `npm run lint` n'en fait pas partie : il signale déjà 2 erreurs au 22 décembre 2026. N'en ajoute pas.
 
 Pour le même bilan sur les vraies parties, lance **Bilan des phrases de Dédé** dans l'onglet Actions ([`.github/workflows/dede.yml`](.github/workflows/dede.yml)). Il lit la base sans rien publier.
 
@@ -77,6 +77,7 @@ Pour savoir ce que font les vrais joueurs avant de changer un réglage, lance **
 - Un endroit montré à ses coéquipiers ([`lib/pings.mjs`](lib/pings.mjs)) prend le même chemin. **Le salon ne l'envoie qu'à la même équipe** : ne laisse jamais ce tri à l'interface, l'adversaire pourrait le lire.
 - Le vote « Tirer ou pointer » (`isAsked`, `vote` dans `lib/game.mjs`) est une action `call` envoyée à `POST /api/club`, une requête par réponse. Elle porte le numéro de la boule (`seq`) et ne gêne ni une réponse ni un lancer envoyés au même moment (`room.calm`). **`view` retire les réponses de l'état envoyé à l'autre équipe.** Un tir forcé (`g.forced`) est public. Les phrases de Dédé sur le vote ne doivent rien changer à celles que les deux équipes entendent.
 - Un échange de rôles (`planRoles`, `applyPlans` dans `lib/game.mjs`) est une action `role` : `kits` propose, `yes` répond à la proposition `plan`. Une seule proposition par équipe, gardée dans `g.plans` jusqu'à la mène suivante. Elle ne gêne pas un lancer envoyé au même moment (`room.calm`), et **`view` la retire de l'état envoyé à l'autre équipe.**
+- Un ralenti demandé ([`lib/replay.mjs`](lib/replay.mjs)) est une action `replay` avec le numéro du tir (`shot`) : une requête, puis chaque appareil le refait à partir de `g.last`. Le serveur décale `room.ready`. **Toute durée du ralenti doit rester la même pour tous** (`replayTime`), sinon un joueur attendrait devant un jeu arrêté.
 - **La mène suivante attend tout le monde** ([`lib/pause.mjs`](lib/pause.mjs)) : chaque joueur envoie `next` une fois par mène, `g.keen` garde les places prêtes, et l'alarme du salon lance la mène quand les 3 s d'affichage ou les 30 s d'attente sont passées.
 - Si le WebSocket est impossible, le jeu interroge le serveur toutes les 2 s en attendant de se reconnecter.
 - Un jeu ouvert compare sa version à `/version.json`, écrit à la compilation ([`scripts/version.mjs`](scripts/version.mjs)). Il regarde au démarrage, au retour sur le jeu et à un changement d'écran, au plus une fois par minute, jamais en boucle. Ce fichier statique est servi par Cloudflare sans réveiller le Worker, donc sans entamer l'offre gratuite.
@@ -101,8 +102,8 @@ Le jeu est en ligne depuis le 22 décembre 2026 : **https://pastaga-club.julianf
 Ce qui est en place :
 
 - **Hébergement** : Cloudflare Workers pour le site et l'API, base D1 `pastaga-club` pour les salons, sur le compte Cloudflare de Julian.
-- **Publication automatique** : [`.github/workflows/site.yml`](.github/workflows/site.yml). Sur une pull request, il teste et compile sans publier. Sur `main`, il enchaîne avec [`scripts/deploy.mjs`](scripts/deploy.mjs), qui crée la base si elle manque, applique les migrations, puis publie.
-- **Accès** : secrets GitHub Actions `CLOUDFLARE_ACCOUNT_ID` et `CLOUDFLARE_API_TOKEN`. Le jeton en service n'a que les droits **Workers Scripts · Edit** et **D1 · Edit**. Un domaine personnalisé demanderait des droits supplémentaires.
+- **Publication automatique** : [`.github/workflows/site.yml`](.github/workflows/site.yml). Il ne se lance pas sur une pull request. À chaque fusion sur `main` qui change autre chose que la documentation ou `art`, il compile et publie sans refaire les tests, avec [`scripts/deploy.mjs`](scripts/deploy.mjs), qui crée la base si elle manque, applique les migrations, puis publie.
+- **Accès** : secret GitHub Actions `CLOUDFLARE_API_TOKEN`. L'identifiant du compte Cloudflare n'est pas un secret : il est écrit dans les fichiers de `.github/workflows`. Le jeton en service n'a que les droits **Workers Scripts · Edit** et **D1 · Edit**. Un domaine personnalisé demanderait des droits supplémentaires.
 
 Pour publier, fusionne la pull request et vérifie que l'étape **Mise en ligne** est verte dans l'onglet Actions. Ne publie pas depuis un poste local. Pour relancer une publication, utilise **Run workflow** sur `main`. Pour revenir en arrière, utilise **Revert** sur la pull request, puis fusionne l'annulation.
 

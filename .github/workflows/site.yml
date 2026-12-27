@@ -1,9 +1,13 @@
 name: Site
 
+# Le compte GitHub inclut 2 000 minutes par mois. Une fusion ne fait donc que publier (une minute environ), et les tests
+# tournent chaque nuit ou à la demande. Avant de fusionner, lance `npm test` et `npm run build` sur ta machine.
 on:
-  pull_request:
   push:
     branches: [main]
+    paths-ignore: ["docs/**", "art/**", "**/*.md"]
+  schedule:
+    - cron: "17 3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -12,6 +16,7 @@ permissions:
 jobs:
   verifier:
     name: Tests et compilation
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -28,7 +33,10 @@ jobs:
   publier:
     name: Mise en ligne
     needs: verifier
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # Une fusion publie tout de suite. Lancée à la main sur main, la publication attend les tests. La nuit, rien n'est publié.
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && needs.verifier.result == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Une seule mise en ligne à la fois, sans interrompre une migration.
@@ -37,15 +45,15 @@ jobs:
       cancel-in-progress: false
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_ACCOUNT_ID: 9fd4bb302469f30e9d752da0eb01dbef
     steps:
       - name: Chercher les accès Cloudflare
         id: acces
         run: |
-          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::Site non publié. Ajoute les secrets CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID (voir CONTRIBUTING.md)."
+            echo "::warning::Site non publié. Ajoute le secret CLOUDFLARE_API_TOKEN (voir CONTRIBUTING.md)."
           fi
       - uses: actions/checkout@v6
         if: steps.acces.outputs.ok

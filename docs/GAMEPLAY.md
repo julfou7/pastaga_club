@@ -490,6 +490,22 @@ Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène e
 - **Sur un carreau, le nôtre compris**, la caméra finit sur [le lanceur](#le-lanceur), qui serre le poing, s'il reste le temps de le voir. Le tour ne dure pas plus longtemps.
 - Les noms viennent des lexiques d'[Obut](https://www.obut.com/en/blog/petanque/le-lexique-de-la-petanque) et de [Decathlon](https://conseilsport.decathlon.fr/petanque-notre-lexique-ensoleille). Les seuils sont des choix du jeu.
 
+## Ralenti
+
+Comme le challenge au tennis (Julian, 27 décembre 2026), un joueur peut demander à revoir un tir au ralenti. **Le ralenti montre, il ne juge pas** : ni le score, ni la place des boules, ni le tour ne changent.
+
+- **3 ralentis par joueur et par partie** (`perPlayer`) : chacun a les siens, même en équipe. Chaque demande en coûte un à celui qui la fait. Ils ne reviennent pas à la mène suivante, seulement à la revanche.
+- **Après chaque tir**, au fer ou à la raspaille, réussi ou raté, le sien, celui d'un coéquipier ou d'un adversaire. Pas après une boule pointée ni le cochonnet. Un tir ne se revoit qu'une fois : le premier qui demande l'emporte.
+- **Le bouton « Ralenti » reste 4 s** (`askTime`) à partir de l'arrêt des boules, et sa jauge se vide comme celle de « Continuer » entre deux mènes. Trois points montrent ce qu'il reste au joueur. Il disparaît plus tôt si le joueur commence sa jauge ou si la boule suivante part. Un tir qui finit la mène se revoit aussi : le bouton est alors au-dessus de « Continuer ». Un tir qui finit la partie, pendant que [le lanceur](#le-lanceur) fête la victoire ; pas après une [Fanny](#la-fanny), ni si le résultat s'affiche directement parce que l'appareil ne montre pas le lanceur.
+- **Le ralenti dure 9 s** (`replayTime`), le même temps pour tous les tirs :
+  1. 4,4 s à hauteur de boule, de côté, de 0,45 s avant le choc à 0,5 s après. La vitesse descend à 9 % autour du choc. Sans étiquette « Le point » ;
+  2. 4,6 s vu du dessus, d'abord à un tiers de la vitesse environ, puis jusqu'à l'arrêt des boules, avec le trajet de la boule tirée.
+- **Une phrase dit ce qui s'est passé**, à partir de 3 s : « En plein fer, à 0,9 cm du milieu » (« Sur le côté » à partir de 4 cm), « Elle tombe 17 cm avant, puis touche la boule », « Elle touche une autre boule que celle visée » ou « Raté de 3,7 cm ». Les distances viennent de la simulation du tir. La boule visée est la plus proche du repère.
+- **Un ordi ne demande jamais de ralenti**, mais il attend 4,4 s avant de jouer après un tir, le temps que quelqu'un demande. Quand plus personne ne peut demander, il joue à son rythme habituel.
+- **Hors ligne**, « Passer » ou un appui sur le terrain arrête le ralenti. Le chrono attend.
+- **En ligne, tout le monde voit le même ralenti** et la partie s'arrête 9 s, sans pouvoir le passer. Celui qui joue a ensuite un tour entier. Un vote garde le temps qu'il lui restait, et l'attente entre deux mènes est allongée d'autant. C'est le serveur qui compte les ralentis et refuse une demande trop tardive, avec 1,5 s de marge pour le réseau.
+- Pas de ralenti en [mode enfant](#mode-enfant), pour un enfant dans une partie normale, ni dans les épreuves en solo.
+
 ## Tir de précision
 
 « Tir de précision », en bas de l'écran des [100 défis](#les-100-défis), ouvre la [campagne](#campagne-de-tir) : 24 niveaux à passer un par un. L'épreuve officielle de 20 tirs, décrite ici, reste ouverte à tous en bas de cet écran. La campagne en reprend les ateliers, le barème et les gestes.
@@ -1887,6 +1903,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Place du rond : zone permise (`room`), mène suivante (`nextCircle`) | `lib/circle.mjs`, choix d'un ordi dans `automaticCircle` (`lib/game.mjs`), vue dans `traceView` (`lib/cameras.mjs`) |
 | Lancer du cochonnet : zone valable, jet raté, geste en arrière, course au clavier | `lib/jack.mjs`, direction du geste dans `opposite` (`lib/cameras.mjs`), longueur du geste, vitesse, rebonds et effet du sol dans `tuning.jack`, rebond et masse dans `kits`, et erreur des ordis dans `tuning.bots` (`lib/physics.mjs`) |
 | Beaux coups : noms et seuils | `lib/calls.mjs` |
+| Ralenti d'un tir : nombre, durées, vitesse, phrase | `lib/replay.mjs`, vues dans `slowView` et `reviewBox` (`lib/cameras.mjs`), lecture dans `reviewed` (`lib/court.js`), écran dans `app/Replay.jsx` |
 | Place de l'étiquette « Le point » | `lib/tag.mjs` |
 | Astuces pour débutants : textes, ordre et conditions | `lib/tips.mjs` |
 | **Difficulté** : vitesse des jauges, écarts entre rôles, effet de la distance (`reach`), rattrapage de la ligne (`rescue`), erreurs de lancer, vol et roulade au point (`flight`, `keep`), effet rétro (`retro`) et poids de la distance (`steady`) de la portée, taille du cercle de visée (`zone`), effet d'un tir raté, niveaux des ordis (`bots`) | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
@@ -2210,5 +2227,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Lancer du cochonnet : les lignes de 6 et 10 m et leurs distances ne sautent plus quand la caméra avance (#600). |
 | 2026-12-27 | Au tir, plus rien ne désigne la boule à tirer, et la petite fenêtre attend que le joueur ait posé son repère près d'une boule. Plus d'anneau de couleur autour des boules, sauf sur les nôtres quand le joueur rapproche lui-même l'image (#594). |
 | 2026-12-27 | En jeu, les aides affichées sur le terrain s'effacent au bout de 3 s. Rapprocher l'image les rappelle. Un ordi n'a jamais des boules du même ton que celles d'une personne, ni que celles des ordis d'en face (#597). |
-| 2026-12-27 | « Mes boules » réunit les boules et le rond, avec la condition et la progression de chaque objet fermé. Ce qui est gagné est retenu et suit le compte (#123). |
-| 2026-12-27 | « Mon perso » : le menu pour composer son personnage, caché aux joueurs tant que la 3D manque (#604). |
+| 2026-12-27 | Ralenti, comme le challenge au tennis : 3 fois par joueur et par partie, revoir un tir. Un ordi attend 4,4 s après un tir (#40). |
+| 2026-12-27 | « Mes boules » réunit les boules et le rond, avec la condition et la progression de chaque objet fermé. Ce qui est gagné est retenu et suit le compte (#21). |
+| 2026-12-27 | « Mon perso » : le menu pour composer son personnage, caché aux joueurs tant que la 3D manque (#44). |
