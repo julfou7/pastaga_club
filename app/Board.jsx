@@ -1,5 +1,5 @@
 "use client";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Plus,
   Minus,
@@ -55,7 +55,7 @@ import {
   paces,
   levelName,
   boulesOf,
-  remaining,
+  crewOf,
   lineup,
   caller,
   mayCall,
@@ -112,7 +112,8 @@ import { createTally, modeOf } from "../lib/audit.mjs";
 import { createMeter, deviceOf, mayMeasure } from "../lib/meter.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import { calls } from "../lib/calls.mjs";
-import { levelTag } from "../lib/collection.mjs";
+import { levelTag, series, seriesFor } from "../lib/collection.mjs";
+import { Boule } from "./Collection";
 import { prepareScreen, wantsFast } from "../lib/screen.js";
 import Pace from "./Pace";
 import { tipFor, resultTip } from "../lib/tips.mjs";
@@ -157,6 +158,8 @@ const Mine = ({ g, t, mine }) =>
   t === mine && (!isDuel(g) || sideName(g, 0) === sideName(g, 1)) && (
     <em className="mine">{isDuel(g) ? "Toi" : "Ton équipe"}</em>
   );
+// The seat of the person holding the device: on one screen, the first person of the team, if any.
+const seatOf = (g, me, mine) => (me >= 0 ? me : g.players.findIndex((p, i) => p && !p.bot && i % 2 === mine));
 // Colours behind the scenery, which only show without WebGL: those of the port otherwise.
 const sky = { candou: " candou", vague: " candou", finale: " candou", nuit: " night", masters: " night" };
 // What the mène would bring if it stopped now (`p`, from `points`), beside the score of the team that has the point.
@@ -171,72 +174,94 @@ const Held = ({ g, t, p, busy, measure }) =>
       +{p.n}
     </button>
   );
-// Top of a phone, on all maps: the score also tells whose turn it is, the time left, who is
-// connected and what the mène would bring now (`p`, from `points`).
-function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy, crew, setCrew, order, measure, see }) {
-  const duel = isDuel(g),
-    time = secs != null && <time className={secs <= hurry(g) ? "low" : ""}>{secs} s</time>;
+// The boules a player has left, as they look on the ground, then the thrown ones, faded.
+// `next`: the one about to be thrown stands out, and carries the seconds left (`secs`), if any.
+function Boules({ g, i, next, secs }) {
+  const p = g.players[i],
+    left = g.left[i],
+    set = seriesFor(g, i, p.kit);
   return (
-    <div className={"topscore" + (up < 0 ? "" : " live")}>
-      {[0, 1].map((t) => {
-        const crewed = g.players.filter((one, i) => one && i % 2 === t);
-        return (
-          <div key={t} className={"line t" + t + (up === t ? " up" : "")} aria-current={up === t || undefined}>
-            {duel ? (
-              <div className="whose name">
-                <button className="who1" disabled={busy} aria-label={"Voir le profil de " + sideName(g, t)} onClick={() => see(t)}>
-                  <b>{sideName(g, t)}</b>
-                </button>
-                <Mine g={g} t={t} mine={mine} />
-                {g.players[t].bot ? <BotTag short /> : seated && t !== me && <Presence p={g.players[t]} away={away?.[t]} />}
-                {up === t && time}
-              </div>
-            ) : (
-              <div className="whose">
-                {seated ? (
-                  <button
-                    className="name crewname"
-                    aria-expanded={crew === t}
-                    aria-label={"Joueurs de l’équipe " + teams[t]}
-                    onClick={() => setCrew(crew === t ? -1 : t)}
-                  >
-                    <b>{teams[t]}</b>
-                    <ChevronDown size={14} aria-hidden />
-                    {t === mine && <em className="mine">Toi</em>}
-                  </button>
-                ) : (
-                  <div className="name">
-                    <b>{teams[t]}</b>
-                    {t === mine && <em className="mine">Toi</em>}
-                  </div>
-                )}
-                {up === t ? (
-                  <button className="thrower" aria-label={thrower.name + ". Voir l’ordre de jeu"} disabled={busy} onClick={order}>
-                    <span><Named p={thrower} short /></span>
-                    {time}
-                  </button>
-                ) : (
-                  <div className="thrower">
-                    <span>
-                      {crewed.map((one, n) => (
-                        <Fragment key={n}>
-                          {n > 0 && " · "}
-                          <Named p={one} short />
-                        </Fragment>
-                      ))}
-                    </span>
-                  </div>
-                )}
-              </div>
-            )}
-            <Pips g={g} t={t} />
-            <div className="mark">
-              <strong>{score[t]}</strong>
-              <Held g={g} t={t} p={p} busy={busy} measure={measure} />
-            </div>
+    <span className="pips" role="img" aria-label={`${left} boule${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""}, ${series[set].name}${secs == null ? "" : `, ${secs} s pour jouer`}`}>
+      {Array.from({ length: boulesOf(g) / crewOf(g, i % 2) }, (_, n) => (
+        <i key={n} className={n >= left ? "spent" : next && n === left - 1 ? "next" : ""}>
+          <Boule set={set} kit={p.kit} team={i % 2} />
+          {next && n === left - 1 && secs != null && <time className={secs <= hurry(g) ? "low" : ""}>{secs}</time>}
+        </i>
+      ))}
+    </span>
+  );
+}
+// The players of a side, each over their own boules. `extra`: what goes beside the boules of the player `i`.
+// `tap`: what a press on them does, as [label, action], or nothing. The name of `you` has its own colour.
+const Side = ({ g, t, you, up, secs, busy, tap, extra }) => (
+  <div className="crew">
+    {g.players.map((p, i) => {
+      if (!p || i % 2 !== t) return null;
+      const press = tap?.(i),
+        One = press ? "button" : "div";
+      return (
+        <One
+          key={i}
+          className={"one" + (up === i ? " on" : "") + (you === i ? " you" : "")}
+          aria-current={up === i || undefined}
+          {...(press
+            ? { type: "button", disabled: busy, "aria-label": press[0] + (you === i ? " (toi)" : ""), onClick: press[1] }
+            : you === i && { role: "group", "aria-label": p.name + " (toi)" })}
+        >
+          <b>{p.name}</b>
+          <span className="rest">
+            <Boules g={g} i={i} next={up === i} secs={up === i ? secs : null} />
+            {p.bot && <BotTag short />}
+            {extra?.(i)}
+          </span>
+        </One>
+      );
+    })}
+  </div>
+);
+// Top of a phone, on all maps: the score also tells whose turn it is (`actor`, -1 between two mènes), the
+// time left, who is connected and what the mène would bring now (`p`, from `points`).
+function TopScore({ g, score, mine, me, seated, away, actor, secs, p, busy, crew, setCrew, order, measure, see }) {
+  const duel = isDuel(g),
+    up = actor < 0 ? -1 : actor % 2;
+  return (
+    <div className={"topscore" + (up < 0 ? "" : " live") + (busy ? " still" : "")}>
+      {[0, 1].map((t) => (
+        <div key={t} className={"line t" + t + (up === t ? " up" : "")} aria-current={up === t || undefined}>
+          <Side
+            g={g}
+            t={t}
+            you={seatOf(g, me, mine)}
+            up={actor}
+            secs={secs}
+            busy={busy}
+            tap={(i) =>
+              duel
+                ? ["Voir le profil de " + g.players[i].name, () => see(i)]
+                : i === actor && [g.players[i].name + ". Voir l’ordre de jeu", order]
+            }
+            extra={(i) => {
+              const one = g.players[i];
+              return seated && !one.bot && i !== me && (duel || isCut(one, away?.[i])) && <Presence p={one} away={away?.[i]} />;
+            }}
+          />
+          {seated && !duel && (
+            <button
+              type="button"
+              className="unfold"
+              aria-expanded={crew === t}
+              aria-label={"Joueurs de l’équipe " + teams[t]}
+              onClick={() => setCrew(crew === t ? -1 : t)}
+            >
+              <ChevronDown size={14} aria-hidden />
+            </button>
+          )}
+          <div className="mark">
+            <strong>{score[t]}</strong>
+            <Held g={g} t={t} p={p} busy={busy} measure={measure} />
           </div>
-        );
-      })}
+        </div>
+      ))}
       <div className="goal">
         <span>Premier à {goalOf(g.goal)}</span>
         <span>Mène {g.round}</span>
@@ -244,24 +269,12 @@ function TopScore({ g, score, mine, me, seated, away, up, thrower, secs, p, busy
     </div>
   );
 }
-function PortScore({ g, score, mine, held }) {
+function PortScore({ g, score, mine, me, held }) {
   return (
     <div className="score">
       {[0, 1].map((t) => (
         <div key={t} className={"scoreteam t" + t}>
-          <Mine g={g} t={t} mine={mine} />
-          <div>
-            <b>{sideName(g, t)}</b>
-            {isDuel(g) && g.players[t].bot && <BotTag />}
-            <span
-              className="pips"
-              aria-label={remaining(g, t) + " boules restantes"}
-            >
-              {Array.from({ length: boulesOf(g) }, (_, i) => (
-                <i key={i} className={remaining(g, t) > i ? "ready" : ""} />
-              ))}
-            </span>
-          </div>
+          <Side g={g} t={t} you={seatOf(g, me, mine)} />
           <div className="mark">
             <strong>{score[t]}</strong>
             <Held g={g} t={t} {...held} />
@@ -275,25 +288,13 @@ function PortScore({ g, score, mine, held }) {
     </div>
   );
 }
-function Pips({ g, t }) {
-  return (
-    <span className="pips" aria-label={remaining(g, t) + " boules restantes"}>
-      {Array.from({ length: boulesOf(g) }, (_, i) => (
-        <i key={i} className={remaining(g, t) > i ? "ready" : ""} />
-      ))}
-    </span>
-  );
-}
 // Score of a televised final: one line per team, boules left to play, then the mène.
-function FinaleScore({ g, score, mine, held }) {
+function FinaleScore({ g, score, mine, me, held }) {
   return (
     <div className="score">
       {[0, 1].map((t) => (
         <div key={t} className={"scoreteam t" + t}>
-          <b>{sideName(g, t)}</b>
-          {isDuel(g) && g.players[t].bot && <BotTag />}
-          <Mine g={g} t={t} mine={mine} />
-          <Pips g={g} t={t} />
+          <Side g={g} t={t} you={seatOf(g, me, mine)} />
           <div className="mark">
             <strong>{score[t]}</strong>
             <Held g={g} t={t} {...held} />
@@ -481,11 +482,13 @@ const zoneOf = ([lo, hi], best) => ({
   width: 50 * (hi - lo) + "%",
   "--spot": (100 * (best - lo)) / (hi - lo || 1) + "%",
 });
+// What each gauge sets. The second one is the length, except at the raspaille: there it is how hard the boule hits.
+const dose = (style) => (style === 3 ? "Force" : "Longueur");
 // Both gauges of the last throw, with the needles where the player stopped them.
-function Stroke({ line, error, zones, ideal }) {
+function Stroke({ line, error, zones, ideal, style }) {
   const gauges = [
-    ["Ligne", line, zones.line, 0, ["À gauche", "À droite"]],
-    ["Force", error, zones.force, ideal, ["Trop faible", "Trop fort"]],
+    ["Direction", line, zones.line, 0, ["À gauche", "À droite"]],
+    [dose(style), error, zones.force, ideal, style === 3 ? ["Trop faible", "Trop fort"] : ["Trop court", "Trop long"]],
   ];
   return (
     <div className="controls">
@@ -1210,7 +1213,7 @@ export default function Board({
       spot = thrown ? court.current.letGo(time) : aiming,
       error = pos * 2 - 1;
     // The jack has no gauge. A throw takes the next number of the game.
-    if (charge.current && !thrown) setStroke({ id: g.seq + 1, line, error, zones, ideal, green });
+    if (charge.current && !thrown) setStroke({ id: g.seq + 1, line, error, zones, ideal, green, style: aiming.style });
     releaseGate();
     setHint(false);
     send({
@@ -1648,9 +1651,10 @@ export default function Board({
         <span aria-hidden>Mètre</span>
       </button>
     ),
-    // On a phone, the two tools of a turn sit under the thumb, on the side that the magnifier leaves free.
+    // On a phone, the tools of a turn sit under the thumb, on the side that the magnifier leaves free.
     thumbs = compact && active && !charging && (
       <div className="thumbs" role="group" aria-label="Outils">
+        {!tir && !laid && !kid && statsTool}
         {!!rank.length && measureTool}
         {zoomTool}
       </div>
@@ -1708,8 +1712,7 @@ export default function Board({
             me={me}
             seated={seated}
             away={room.away}
-            up={stopped ? -1 : actor % 2}
-            thrower={thrower}
+            actor={stopped ? -1 : actor}
             see={see}
             secs={timed ? Math.min(limit, secs) : null}
             {...held}
@@ -1718,9 +1721,9 @@ export default function Board({
             order={() => setPanel("turn")}
           />
         ) : finale ? (
-          <FinaleScore g={g} score={score} mine={mine} held={held} />
+          <FinaleScore g={g} score={score} mine={mine} me={me} held={held} />
         ) : (
-          <PortScore g={g} score={score} mine={mine} held={held} />
+          <PortScore g={g} score={score} mine={mine} me={me} held={held} />
         )}
         {!kid && <div className="toolset">
           <button
@@ -2012,15 +2015,15 @@ export default function Board({
                   >
                     <StyleIcon i={i} />
                     {s}
+                    {aiming.style === i && <small>{ease[unease(kit, i)]}</small>}
                   </button>
                 ))}
               </div>}
               <div className="power">
                 <div className="meterlabel">
                   <span>
-                    {fixed && !gauging ? "Point verrouillé" : lining ? "1/2 · Ligne" : "2/2 · Force"}
+                    {fixed && !gauging ? "Point verrouillé" : lining ? "Étape 1 - Direction" : `Étape 2 - ${dose(aiming.style)}`}
                   </span>
-                  <b>{ease[unease(kit, aiming.style)]}</b>
                 </div>
                 {/* While the player aims, the gauge waits without its green: that would tell if the throw is easy. */}
                 <div className={"gauge" + (gauging ? "" : " waiting")}>
@@ -2191,11 +2194,6 @@ export default function Board({
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre
             </button>
-            {compact && (
-              <button className="link" disabled={!active} onClick={() => setPanel("stats")}>
-                <ChartNoAxesColumn /> Stats en direct
-              </button>
-            )}
             {changes && <RolePick g={g} seat={roleSeat} busy={busy} pick={pickRole} />}
             {update && <UpdateButton playing />}
             <button

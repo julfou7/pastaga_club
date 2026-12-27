@@ -180,7 +180,7 @@ Un joueur de pétanque en 3D, dans le rond, que l'on voit lancer (#396). Quand i
 
 ## Caméras
 
-Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe franche**, comme à la télé : quand on joue, rien ne glisse d'un bout à l'autre du terrain. Au parc du Candou, au terrain vague et à La Ciotat, la caméra glisse vers notre boule pendant le lancer, puis revient derrière le rond. Quand un autre joue, ce sont des coupes franches partout.
+Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe franche**, comme à la télé : quand on joue, rien ne glisse d'un bout à l'autre du terrain. Seule exception, après un tir qui touche : la caméra est déjà tout près et glisse jusqu'au jeu. Au parc du Candou, au terrain vague et à La Ciotat, la caméra glisse vers notre boule pendant le lancer, puis revient derrière le rond. Quand un autre joue, ce sont des coupes franches partout.
 
 | Moment | Plan |
 | --- | --- |
@@ -196,6 +196,7 @@ Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe fr
 | Notre boule pointée | Vue du rond, puis gros plan sur le cochonnet : quand la boule arrive à 2,20 m de lui en « Pointer », juste avant qu'elle touche le sol en portée. Une boule restée plus loin garde la vue du rond. Avec l'[image télé](GAMEPLAY.md#image-télé), une boule arrêtée à 90 cm du cochonnet au plus finit en plan bas, à 24 cm du sol (`groundView`) : la caméra choisit l'angle où aucune boule ne gêne et reste hors du chemin |
 | Boule qui finit à plus de 90 cm du cochonnet ou de la cible manquée | La caméra attend 3 m derrière sa chute, à 1,60 m du sol (1,45 m sur ordinateur), puis avance avec elle jusqu'à l'arrêt (`chaseView`). Julian (25 décembre 2026) : elle restait sur le cochonnet, « c'est dommage » |
 | Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact, qui se relève pour suivre la boule chassée |
+| Tir de n'importe qui, 0,45 s après le choc | La caméra glisse vers le but et la boule qui a le point, d'un peu plus haut, à 3,20 m au moins, et y reste (`gameView`). Une seule décision par lancer : elle ne bouge pas si le plan de l'impact les montre déjà jusqu'au bout. Julian (26 décembre 2026) : « on s'éloigne du jeu et on sait pas ce qu'il se passe » |
 | Carreau, de n'importe qui | [Le lanceur](#lanceur) à la taille, qui serre le poing jusqu'à la fin du lancer (1,15 s au plus), une fois la boule en place et s'il reste au moins 0,8 s (`praiseAt`) |
 | Partie gagnée, avant le résultat | Le lanceur des gagnants, les poings levés, puis un plan plus serré à 1,75 s pour le baiser au public et le clin d'œil. 4,5 s en tout. Pas après une Fanny, qui a [sa scène](GAMEPLAY.md#la-fanny) |
 | Fin de mène | Vue plongeante sur les boules, au-dessus du bandeau, 3 s, puis plan large du lieu sur les terrains `televised`. Toucher le terrain ramène les boules. Ailleurs, la caméra glisse jusqu'à cette vue plongeante et y reste |
@@ -211,7 +212,7 @@ Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe fr
 
 ## Affichage
 
-- **Score** en haut à gauche : une ligne par équipe avec sa couleur, ses boules restantes et ses points, puis la mène. L'étiquette « Ton équipe » dépasse à droite de la bonne ligne. En tête-à-tête, les prénoms remplacent les équipes et l'étiquette disparaît. Le « +n » provisoire est à droite du score. Sur téléphone, le même tableau sert sur tous les terrains et contient aussi le tour et le temps ([détails](GAMEPLAY.md#reconnaître-son-équipe)). Aucun texte sous 12 px.
+- **Score** en haut à gauche : une ligne par équipe avec sa couleur, ses joueurs et ses points, puis la mène. Chaque prénom est au-dessus de ses boules restantes, en miniature. Le prénom du joueur est en vert clair, les autres en blanc. Le score est au milieu de sa case, le « +n » provisoire à sa droite. Sur téléphone, le même tableau sert sur tous les terrains et contient aussi le tour et le temps, sur la prochaine boule de celui qui joue ; le « +n » y est dehors, à droite, sur fond blanc ([détails](GAMEPLAY.md#reconnaître-son-équipe)). Aucun texte sous 12 px.
 - **Bandeau de fin de mène** en bas, le même sur tous les terrains : prénoms, points marqués, score, numéro de la mène, bouton « Continuer » et qui a accepté. Les boules restent visibles au-dessus.
 - La fin de la partie garde son panneau, au centre.
 

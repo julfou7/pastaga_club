@@ -60,6 +60,9 @@
   display: inline-block;
   max-width: 100%;
 }
+.meneend .you {
+  color: var(--me);
+}
 .meneend .names i {
   font-style: normal;
   opacity: 0.65;
@@ -115,11 +118,18 @@
 .onward .left::before {
   content: "· ";
 }
-/* The button fills up while the result has to stay. */
+/* Everyone is ready: the button fills up until the result has been there long enough. It starts with the screen. */
 .onward .filling {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+}
+.onward .filling:not(.off)::after {
+  opacity: 0;
+}
+.onward .filling.off {
+  filter: none;
+  opacity: 1;
 }
 .onward .filling::after {
   content: "";

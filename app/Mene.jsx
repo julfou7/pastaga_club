@@ -7,14 +7,19 @@ import { goalOf } from "../lib/game.mjs";
 import { isKeen, lateFor, leastPause } from "../lib/pause.mjs";
 import { isCut, Named } from "./Presence";
 
-// True until the result has been on screen long enough.
-export function usePause() {
-  const [held, setHeld] = useState(true);
+// « Continuer » answers at once, but the next mène waits until the result has been on screen long enough. Online, the
+// server keeps the answer and holds the mène back. Offline, both happen here. `keen`: this player has answered online.
+export function useGoOn({ keen, online, next }) {
+  const [held, setHeld] = useState(true),
+    [early, setEarly] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setHeld(false), leastPause);
     return () => clearTimeout(t);
   }, []);
-  return held;
+  useEffect(() => {
+    if (early && !held) next();
+  }, [early, held]);
+  return { ready: keen || early, go: () => (online ? next() : setEarly(true)) };
 }
 // What the points alone do not tell.
 function noteOf(g) {
@@ -22,16 +27,17 @@ function noteOf(g) {
   if (reason === "But nul") return team < 0 ? "But nul, personne ne marque" : "But nul : 1 point par boule restante";
   return team < 0 ? "Égalité, personne ne marque" : `Premier à ${goalOf(g.goal)}`;
 }
-function Side({ g, t }) {
+// `you`: seat of the person holding the device, whose name has its own colour.
+function Side({ g, t, you }) {
   const { team, n } = g.result,
-    crew = g.players.filter((p, i) => p && i % 2 === t);
+    crew = g.players.flatMap((p, i) => (p && i % 2 === t ? [i] : []));
   return (
     <div className={`side${crew.length} t${t}${team === t ? " scores" : ""}`}>
       <b className="names">
-        {crew.map((p, i) => (
+        {crew.map((i, k) => (
           <Fragment key={i}>
-            {i > 0 && <i aria-hidden> / </i>}
-            <span><Named p={p} short /></span>
+            {k > 0 && <i aria-hidden> / </i>}
+            <span className={i === you ? "you" : undefined}><Named p={g.players[i]} short /></span>
           </Fragment>
         ))}
       </b>
@@ -42,12 +48,14 @@ function Side({ g, t }) {
 }
 // `me`: seat of this player, online only. `secs`: time left to the others, once someone is ready.
 export function MeneEnd({ g, me, away, secs, busy, next, roles, tip }) {
-  const held = usePause(),
-    ready = isKeen(g, me),
+  const { ready, go } = useGoOn({ keen: isKeen(g, me), online: me >= 0, next }),
     // The people, this player's team first. Alone, there is nobody to wait for.
     people = g.players.flatMap((p, i) => (p && !p.bot ? [i] : [])).sort((a, b) => (a + me) % 2 - (b + me) % 2 || a - b),
+    // On one screen, the only person; nobody when people play on both sides of it.
+    you = me >= 0 ? me : people.length === 1 ? people[0] : -1,
     waits = me >= 0 && people.length > 1,
-    timed = waits && g.keen?.length > 0 && lateFor(g, away).length > 0 && <span className="left">{secs} s</span>;
+    late = waits && lateFor(g, away).length > 0,
+    timed = late && g.keen?.length > 0 && <span className="left">{secs} s</span>;
   return (
     <div className="meneend" role="dialog" aria-label={"Fin de la mène " + g.round}>
       <div className="headline">
@@ -55,13 +63,13 @@ export function MeneEnd({ g, me, away, secs, busy, next, roles, tip }) {
         <span>{noteOf(g)}</span>
       </div>
       <div className="sides">
-        <Side g={g} t={0} />
-        <Side g={g} t={1} />
+        <Side g={g} t={0} you={you} />
+        <Side g={g} t={1} you={you} />
       </div>
       {roles}
       <div className="onward">
-        <button className={"btn gold" + (held ? " filling" : "")} disabled={busy || held || ready} onClick={next}>
-          {ready ? "On attend" : "Continuer"}
+        <button className={"btn gold filling" + (ready && !late ? " off" : "")} disabled={busy || ready} onClick={go}>
+          {!ready ? "Continuer" : late ? "On attend" : "C’est parti !"}
           {timed}
         </button>
         {waits && (
@@ -72,7 +80,7 @@ export function MeneEnd({ g, me, away, secs, busy, next, roles, tip }) {
               return (
                 <li key={i} className={`t${i % 2}${yes ? " yes" : cut ? " cut" : ""}`}>
                   <i role="img" aria-label={yes ? "Prêt à continuer" : cut ? "Déconnecté" : "Pas encore"}>{yes ? <Check /> : cut ? <WifiOff /> : null}</i>
-                  {i === me ? "Toi" : g.players[i].name}
+                  <span className={i === you ? "you" : undefined}>{g.players[i].name}</span>
                 </li>
               );
             })}
