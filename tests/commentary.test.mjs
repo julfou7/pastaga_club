@@ -139,7 +139,7 @@ test("Une réaction forte peut suivre une reprise. La troisième attend, le verd
   assert.equal(pick(play(0.3, { id: 5, call: "carreau", shot: true })), null);
   const win = over(1, [13, 8]);
   win.last.id = 6;
-  assert.match(pick(win)[0], /^treize-/);
+  assert.match(pick(win)[1], /^treize-/); // après « Un point »
 });
 
 test("Les ratés ordinaires ne se commentent pas coup sur coup, le même tireur se fait chambrer", () => {
@@ -178,10 +178,37 @@ test("La marque suit la phrase de la mène, avec ou sans le nom de l'équipe", (
   assert.match(drawn([3, 5])[1], /^score-(fadas-)?5-3$/);
   // Une victoire en sept n'est pas un simple sept à trois.
   const seven = createCommentator()(over(1, [7, 3], 7));
-  assert.match(seven[1], /^score-(cigales-7-3-fin|7-3)$/);
+  assert.match(seven[2], /^score-(cigales-7-3-fin|7-3)$/);
   // La fanny et le douze partout donnent déjà la marque.
   assert.ok(!createCommentator()(over(2, [13, 0])).some((id) => id.startsWith("score")));
-  assert.equal(createCommentator()(over(1, [12, 12])).length, 1);
+  assert.equal(createCommentator()(over(1, [12, 12])).length, 2);
+});
+
+test("Le nombre de points de la mène se dit toujours, une seule fois, avant la marque", () => {
+  const words = [, /\b(un|seul)\b|qu’un/i, /\bdeux\b/i, /\btrois\b/i, /\bquatre\b/i, /\bcinq\b/i],
+    counts = (id) => /^(un|deux|trois|quatre|compte\d|solo3)-/.test(id) && id !== "deux-1",
+    history = [1, 2, 1].map((n) => ({ n, team: 0 })),
+    seen = new Set();
+  for (const goal of [7, 13])
+    for (const [a, b] of [[5, 5], [6, 2], [5, 0], [5, 3], [12, 4], [goal, 0], [goal, 3], [goal, goal - 1]])
+      for (let n = 1; n <= Math.min(a, 5); n++)
+        for (const reason of ["Mesure", "But nul"])
+          for (let seed = 0; seed < 12; seed++) {
+            if (a > goal) continue;
+            const g = over(n, [a, b], goal),
+              said = createCommentator()({ ...g, result: { ...g.result, reason }, history, soil: { seed } }),
+              told = said.filter(counts),
+              label = `${n} point(s), ${a}-${b} en ${goal} : ${said}`;
+            assert.equal(told.length, 1, label);
+            assert.match(lines[told[0]], words[n], label);
+            const score = said.findIndex((id) => id.startsWith("score-"));
+            if (score >= 0) assert.ok(said.indexOf(told[0]) < score, label);
+            for (const id of said) seen.add(id);
+          }
+  for (const id of ["deux-1", "grosse-1", "but-nul-points-1", "egalite-1", "fanny-1", "compte5-1"]) assert.ok(seen.has(id), id);
+  // Personne ne marque : rien à compter. Six points n'ont pas encore d'enregistrement.
+  assert.ok(!createCommentator()(over(0, [3, 5])).some(counts));
+  assert.ok(!createCommentator()(over(6, [6, 0])).some(counts));
 });
 
 test("Le but nul se distingue d'une égalité", () => {
@@ -272,10 +299,10 @@ test("Les platanes n’applaudissent que sur les terrains qui en ont", () => {
 test("Perdre contre les ordis, revenir de loin et rester à zéro se font remarquer", () => {
   const bot = { bot: true, kit: 1 }, lone = { name: "Zoé", kit: 1 };
   const lost = { ...over(1, [4, 13]), result: { n: 1, team: 1 }, players: [lone, bot], size: 1 };
-  assert.match(createCommentator()(lost)[0], /^defaite-\d/);
-  assert.match(createCommentator()({ ...lost, level: "apero" })[0], /^defaite-apero-/);
+  assert.match(createCommentator()(lost)[1], /^defaite-\d/);
+  assert.match(createCommentator()({ ...lost, level: "apero" })[1], /^defaite-apero-/);
   const history = [{ n: 6, team: 1 }, { n: 6, team: 0 }, { n: 7, team: 0 }];
-  assert.match(createCommentator()({ ...over(1, [13, 6]), history })[0], /^remontee-/);
+  assert.match(createCommentator()({ ...over(1, [13, 6]), history })[1], /^remontee-/);
   const zero = samples((g) => ({ ...over(1, [8, 0]), history: [{ n: 8, team: 0 }], ...g }));
   assert.ok(zero.some((id) => id.startsWith("zero-")));
   const run = [1, 2, 1].map((n) => ({ n, team: 0 }));
@@ -303,7 +330,7 @@ test("Le carreau de la gagne doit retourner le point et conclure la partie à la
   const g = over(1, [13, 12]);
   g.balls[1] = boule(2, 1, 1.1);
   g.result.reason = "Mesure";
-  assert.equal(createCommentator()(g)[0], "balle-match-1");
+  assert.equal(createCommentator()(g)[1], "balle-match-1");
   assert.equal(momentOf({ ...g, score: [13, 0] }), "fanny");
   assert.equal(momentOf({ ...g, result: { ...g.result, reason: "But nul" } }), "victoire");
   assert.equal(momentOf({ ...g, last: { ...g.last, actor: 1 } }), "victoire");
