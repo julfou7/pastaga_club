@@ -9,7 +9,11 @@
 //   moi=pointer|portee|fer|raspaille|rouler (la première place est à une personne, qui fait ce lancer comme au doigt : le repère, puis ses deux jauges.
 //     Le film commence juste avant l'arrêt de la seconde)  ecart=0,0 (ce qu'elle rate, de -1 à 1, sur la ligne puis sur la force)  humains=2 (personnes sur cet appareil)
 //   profil=1 (écrit les plus longs travaux de la page pendant le film, et ce qui les occupe)
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+//   film=1 (écrit toutes les images et le son dans <nom>.film, que monter_jeu.py assemble ; avec « moi », dès la visée)  qualite=88 (celle des images)
+//   mesure=1 (sans rien filmer, ce qui ralentirait : l'heure de chaque image du terrain, et les plus longues attentes)
+//   sons=1 (avec « mesure » : chaque bruit du jeu, son heure et sa force)  sobre=1 (pour quelqu'un qui demande moins de mouvements)
+//   habitue=<dossier> (garde ce Chrome d'une fois à l'autre. Un Chrome neuf s'arrête 0,1 à 0,3 s, une seule fois, aux premiers dessins de chaque sorte)
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { browser } from './serveur.mjs'
 import * as jeu from '../../../lib/game.mjs'
@@ -18,7 +22,7 @@ import { playView } from '../../../lib/cameras.mjs'
 import { sweepOf, sweetSpot } from '../../../lib/physics.mjs'
 
 const [out, nom, ...reste] = process.argv.slice(2),
-  o = { terrain: 'port', taille: 2, coups: 2, mene: 1, ecran: '390x844x2', duree: 12, pas: 0.4, colonnes: 8, attente: 6, rendu: 'haute', garde: 0, adresse: 'http://127.0.0.1:5190', ralenti: 1, journal: 0, chaud: 0, defi: 0, coup: '', score: '', touche: 0, moi: '', ecart: '0,0', humains: 1, profil: 0, ...Object.fromEntries(reste.map((r) => [r.slice(0, r.indexOf('=')), r.slice(r.indexOf('=') + 1)])) },
+  o = { terrain: 'port', taille: 2, coups: 2, mene: 1, ecran: '390x844x2', duree: 12, pas: 0.4, colonnes: 8, attente: 6, rendu: 'haute', garde: 0, adresse: 'http://127.0.0.1:5190', ralenti: 1, journal: 0, chaud: 0, defi: 0, coup: '', score: '', touche: 0, moi: '', ecart: '0,0', humains: 1, profil: 0, film: 0, qualite: 88, mesure: 0, sons: 0, sobre: 0, habitue: '', ...Object.fromEntries(reste.map((r) => [r.slice(0, r.indexOf('=')), r.slice(r.indexOf('=') + 1)])) },
   [W, H, D = 1] = o.ecran.split('x').map(Number)
 
 // Les lancers dans l'ordre de lib/physics.mjs, la touche de chacun, et la part du chemin où la boule doit tomber.
@@ -99,6 +103,7 @@ async function lance(b, g, filme) {
   const ecart = o.ecart.split(',').map(Number),
     attentes = [ecart[0], coup.error + ecart[1]].map((e) => ((Math.max(-1, Math.min(1, e)) + 1) / 2) * sweepOf(style))
   await filme()
+  if (+o.film) await pause(700)
   return b.run(`(async () => {
     const appui = () => ['keydown', 'keyup'].forEach((type) => document.dispatchEvent(new KeyboardEvent(type, { code: 'Space', key: ' ', bubbles: true }))),
       jusque = (t) => new Promise((ok) => { const vois = () => (performance.now() >= t ? ok() : setTimeout(vois, Math.max(0, t - performance.now() - 6))); vois() })
@@ -108,6 +113,65 @@ async function lance(b, g, filme) {
     return (performance.timeOrigin + t) / 1000
   })()`)
 }
+
+// Tout ce que le jeu envoie aux haut-parleurs passe aussi par ici. À lire dans la page avant qu'elle ne s'ouvre.
+const ecoute = `{
+  const relie = AudioNode.prototype.connect
+  let sortie
+  AudioNode.prototype.connect = function (vers, ...reste) {
+    if (vers instanceof AudioDestinationNode) relie.call(this, (sortie ??= vers.context.createMediaStreamDestination()))
+    return relie.call(this, vers, ...reste)
+  }
+  globalThis.enregistre = () => new Promise((parti) => {
+    if (!sortie) return parti(0)
+    const machine = new MediaRecorder(sortie.stream, { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 256000 }), parts = []
+    machine.ondataavailable = (e) => parts.push(e.data)
+    machine.onstart = () => parti((performance.timeOrigin + performance.now()) / 1000)
+    globalThis.fini = () => new Promise((ok) => {
+      machine.onstop = async () => {
+        const octets = new Uint8Array(await new Blob(parts).arrayBuffer())
+        let texte = ''
+        for (let i = 0; i < octets.length; i += 32768) texte += String.fromCharCode(...octets.subarray(i, i + 32768))
+        ok(btoa(texte))
+      }
+      machine.stop()
+    })
+    machine.start()
+  })
+}`
+
+// Le nom de chaque bruit que le jeu joue, l'heure où il sort et sa force. À lire dans la page avant qu'elle ne s'ouvre.
+const oreille = `{
+  const bruits = (globalThis.bruits = []), noms = new WeakMap(), forces = new WeakMap()
+  const lit = Response.prototype.arrayBuffer
+  Response.prototype.arrayBuffer = async function () { const d = await lit.call(this); noms.set(d, this.url.split('/').pop()); return d }
+  const decode = BaseAudioContext.prototype.decodeAudioData
+  BaseAudioContext.prototype.decodeAudioData = async function (d, ...r) { const nom = noms.get(d), prise = await decode.call(this, d, ...r); noms.set(prise, nom ?? '?'); return prise }
+  const relie = AudioNode.prototype.connect
+  AudioNode.prototype.connect = function (vers, ...r) { if (vers instanceof AudioNode && !forces.has(this)) forces.set(this, vers); return relie.call(this, vers, ...r) }
+  const part = AudioBufferSourceNode.prototype.start
+  AudioBufferSourceNode.prototype.start = function (quand = 0, ...r) {
+    let noeud = this, gain = 1
+    for (let i = 0; i < 4 && (noeud = forces.get(noeud)); i++) if (noeud instanceof GainNode) { gain = noeud.gain.value; break }
+    bruits.push([(performance.timeOrigin + performance.now()) / 1000 + Math.max(0, quand - this.context.currentTime), noms.get(this.buffer) ?? '?', gain, this.buffer.duration])
+    return part.call(this, quand, ...r)
+  }
+}`
+
+// L'heure de chaque image du terrain, sans rien filmer : filmer ralentit la page.
+const compteur = `{
+  const heures = (globalThis.heures = [])
+  let dessine = false
+  for (const nom of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) {
+    const vrai = WebGL2RenderingContext.prototype[nom]
+    WebGL2RenderingContext.prototype[nom] = function (...a) {
+      if (!dessine) { dessine = true; heures.push((performance.timeOrigin + performance.now()) / 1000) }
+      return vrai.apply(this, a)
+    }
+  }
+  const suite = () => { dessine = false; requestAnimationFrame(suite) }
+  requestAnimationFrame(suite)
+}`
 
 // Les plus longs travaux de la page sans une pause, et les fonctions qui les occupent, avec ce qu'elles appellent.
 function travail({ nodes, samples, timeDeltas, startTime }) {
@@ -140,10 +204,15 @@ function travail({ nodes, samples, timeDeltas, startTime }) {
 }
 
 mkdirSync(out, { recursive: true })
-const b = await browser(join(resolve(out), 'chrome-' + process.pid), [W, H])
+// Chrome filme à la finesse de son propre écran, pas à celle de la page.
+const b = await browser(o.habitue ? resolve(o.habitue) : join(resolve(out), 'chrome-' + process.pid), [W, H], +o.film ? ['--force-device-scale-factor=' + D] : [], !!o.habitue)
 try {
   await b.page('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: D, mobile: W < 900 })
   if (+o.ralenti > 1) await b.page('Emulation.setCPUThrottlingRate', { rate: +o.ralenti })
+  if (+o.film) await b.page('Page.addScriptToEvaluateOnNewDocument', { source: ecoute })
+  if (+o.mesure) await b.page('Page.addScriptToEvaluateOnNewDocument', { source: compteur })
+  if (+o.sons) await b.page('Page.addScriptToEvaluateOnNewDocument', { source: oreille })
+  if (+o.sobre) await b.page('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
   await b.go(o.adresse + '/logo.svg')
   await pause(300)
   const { g, fixe } = partie(o),
@@ -167,8 +236,14 @@ try {
     images.push({ at: metadata.timestamp, data })
     b.page('Page.screencastFrameAck', { sessionId })
   })
-  const fin = +o.garde ? D : 1,
-    filme = () => b.page('Page.startScreencast', { format: 'jpeg', quality: 88, everyNthFrame: 1, maxWidth: W * fin, maxHeight: H * fin })
+  let son = 0
+  const fin = +o.garde || +o.film ? D : 1,
+    filme = async () => {
+      if (+o.mesure) return
+      if (+o.film) son = await b.run('enregistre()')
+      await b.page('Page.startScreencast', { format: 'jpeg', quality: +o.qualite, everyNthFrame: 1, maxWidth: W * fin, maxHeight: H * fin })
+    }
+  const debute = Date.now() / 1000
   if (!o.moi) await filme()
   if (+o.profil) {
     await b.page('Profiler.enable')
@@ -181,9 +256,25 @@ try {
     for (const type of ['mousePressed', 'mouseReleased']) await b.page('Input.dispatchMouseEvent', { type, x: W / 2, y: H * 0.45, button: 'left', clickCount: 1 })
   }
   await pause((+o.duree - +o.touche) * 1000)
+  if (+o.mesure) {
+    // Sans « moi », depuis le début de la mesure.
+    const arret = lancee ? lancee + 0.4 : debute, heures = (await b.run('heures')).filter((t) => t > arret - 0.02), trous = heures.slice(1).map((t, i) => [Math.round((t - heures[i]) * 1000), (heures[i] - arret).toFixed(2)]).sort((p, q) => q[0] - p[0])
+    console.log(`${heures.length} images en ${o.duree} s ; la première ${Math.round((heures.find((t) => t > arret) - arret) * 1000)} ms après l'arrêt de la jauge ; les plus longues attentes : ${trous.slice(0, 5).map(([ms, s]) => `${ms} ms à ${s} s`).join(', ')} ; ${trous.filter(([ms]) => ms > 25).length} de plus de 25 ms, soit ${trous.reduce((n, [ms]) => n + (ms > 25 ? ms : 0), 0)} ms`)
+    if (+o.sons) console.log((await b.run('bruits')).filter(([t]) => t > arret - 3).map(([t, nom, gain, d]) => `  ${(t - arret).toFixed(2)} s ${nom} force ${gain.toFixed(2)} dure ${d.toFixed(2)} s`).join('\n'))
+    if (+o.profil) travail((await b.page('Profiler.stop')).profile)
+    throw null
+  }
   await b.page('Page.stopScreencast')
   if (+o.profil) travail((await b.page('Profiler.stop')).profile)
-  while (images.length > 1 && images[1].at < lancee) images.shift()
+  if (+o.film) {
+    const dossier = join(out, nom + '.film')
+    rmSync(dossier, { recursive: true, force: true })
+    mkdirSync(dossier)
+    images.forEach((une, i) => writeFileSync(join(dossier, String(i).padStart(5, '0') + '.jpg'), Buffer.from(une.data, 'base64')))
+    if (son) writeFileSync(join(dossier, 'son.webm'), Buffer.from(await b.run('fini()'), 'base64'))
+    // En secondes depuis la première image. `lancee` : l'arrêt de la seconde jauge.
+    writeFileSync(join(dossier, 'film.json'), JSON.stringify({ images: images.map((une) => une.at - images[0].at), son: son - images[0].at, lancee: lancee ? lancee + 0.4 - images[0].at : null }))
+  } else while (images.length > 1 && images[1].at < lancee) images.shift()
   const debut = images[0]?.at ?? 0
   const trous = images.slice(1).map((une, i) => [Math.round((une.at - images[i].at) * 1000), (images[i].at - debut).toFixed(2)]).sort((p, q) => q[0] - p[0])
   console.log(images.length, 'images en', ((images.at(-1)?.at ?? 0) - debut).toFixed(1), 's ; les plus longues attentes entre deux :', trous.slice(0, 5).map(([ms, s]) => `${ms} ms à ${s} s`).join(', '))
@@ -211,7 +302,7 @@ try {
   writeFileSync(join(out, nom + '.jpg'), Buffer.from(planche, 'base64'))
   console.log('planche', nom + '.jpg', choix.length, 'vignettes')
 } catch (e) {
-  console.log('RATÉ', e.message)
+  if (e) console.log('RATÉ', e.message)
 } finally {
   await b.close()
 }
