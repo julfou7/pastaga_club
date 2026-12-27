@@ -74,6 +74,9 @@ test("Dédé ne reproche pas un tir qui prend le point, et ne félicite pas un t
       const v = verdictOf(g);
       if (v.took) assert.ok(!ids.some((id) => blame.test(id)), `${seed} ${ids}`);
       if (v.worse) assert.ok(!ids.some((id) => praise.test(id)), `${seed} ${ids}`);
+      // Touché, mais le point reste en face : pas de compliment, sauf pour un carreau ou un palet.
+      if (v.behind && !["carreau", "palet"].includes(strikeOf(g)))
+        assert.ok(!ids.some((id) => praise.test(id) && !/^(apres-6|raspe-)/.test(id)), `${seed} ${ids}`);
       if (v.second && strikeOf(g)) second++;
       // À qui est le point ne se dit jamais avant que les boules soient posées.
       for (const { ids, at } of cues)
@@ -88,4 +91,23 @@ test("Dédé ne reproche pas un tir qui prend le point, et ne félicite pas un t
     }
   }
   assert.ok(second > 10 && lucky > 0 && spoken > 10, `${second} ${lucky} ${spoken}`);
+});
+
+test("Un tir qui touche sans reprendre le point n'a aucun compliment, et une réaction mitigée le dit", () => {
+  const compliment = /^(frappe-[12367]|cri-tir-[15]|double-1|reste-3|suite-rattrape|gang-bien|appel-.*-bien|prenom-.*-bien|nom-bien|forme-haut|meilleur-tir|tir-mieux|force-bien)/,
+    mild = /^(reste-[12]|cri-rate-[58]|apres-5)$/,
+    said = new Set();
+  // La boule d'en face recule de 30 cm, puis de 12 cm : elle garde le point.
+  for (const moved of [0.3, 0.12])
+    for (let soil = 1; soil <= 60; soil++) {
+      const g = shot([rival], [boule(2, 1, 0.1 + moved), boule(9, 0, 2)], {
+        soil, turn: 0, players: [{ name: "Ludo", kit: 1 }, { name: "Zed", kit: 1 }], size: 1, left: [1, 1], score: [0, 0], goal: 13,
+      });
+      const ids = createCommentator().live(g, { touch: 1, jack: null, passed: 1, over: 3, stop: 3, near: 3, settled: 2, lost: null, exit: null, second: null, bounce: null, drop: 0, depth: null })
+        .flatMap((cue) => cue.ids);
+      assert.ok(!ids.some((id) => compliment.test(id)), `${moved} ${ids}`);
+      assert.ok(ids.some((id) => mild.test(id) || id.startsWith("cause-tir")), `${moved} ${ids}`);
+      ids.filter((id) => mild.test(id)).forEach((id) => said.add(id));
+    }
+  assert.ok(said.size >= 4, [...said].join());
 });
