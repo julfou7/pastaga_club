@@ -170,11 +170,11 @@ for x in (-34, -29.5, -25, 27, 31.5, 36, 40.5, 45):
     b.tube((0, 0, 0), (0, 0, 2.7), .03, .03, plank, 6); b.box(0, 0, .72, .8, .8, .04, white); b.done((x, -60.5, 0), rng.random(), col=far, name="umbrella")
 if NIGHT:
     # The town hall under its lamps, like the hill opposite.
-    light("AREA", (TX, LINE + 9, .6), (TX, LINE, 9), 4600, (1, .68, .38), shape="RECTANGLE", size=30, size_y=1.5); light("AREA", (TX, LINE + 3.4, 6.6), (TX, LINE, 12), 520, (1, .76, .48), shape="RECTANGLE", size=13, size_y=.4)
-    for x in (-38, 42, 88): light("AREA", (x, LINE + 6, 1), (x, LINE, 10), 5200, warm, shape="RECTANGLE", size=36, size_y=1.5)
-    light("AREA", (TX + 9, -122, 17), (TX + 9, -142, 28), 9000, (1, .72, .42), shape="RECTANGLE", size=76, size_y=2); light("SPOT", (-25, -104, rise(-25, -104) + 2), (-31, -121, 36), 42000, (1, .74, .42), spot_size=.9, spot_blend=.6, shadow_soft_size=1)
+    light("AREA", (TX, LINE + 9, .6), (TX, LINE, 9), 1500, (1, .68, .38), shape="RECTANGLE", size=30, size_y=1.5); light("AREA", (TX, LINE + 3.4, 6.6), (TX, LINE, 12), 260, (1, .76, .48), shape="RECTANGLE", size=13, size_y=.4)
+    for x in (-38, 42, 88): light("AREA", (x, LINE + 6, 1), (x, LINE, 10), 500, warm, shape="RECTANGLE", size=36, size_y=1.5)
+    light("AREA", (TX + 9, -122, 17), (TX + 9, -142, 28), 1000, (1, .72, .42), shape="RECTANGLE", size=76, size_y=2); light("SPOT", (-25, -104, rise(-25, -104) + 2), (-31, -121, 36), 42000, (1, .74, .42), spot_size=.9, spot_blend=.6, shadow_soft_size=1)
     for x in np.arange(-150, 210, 40): light("POINT", (x, -108, rise(x, -108) + 11), (0, 0, 0), 4200, warm, shadow_soft_size=2)
-    for x in (-34, 46): light("AREA", (x, -46, 5), (x, -57, 3), 900, warm, shape="RECTANGLE", size=34, size_y=2)   # the trees, from the masts
+    for x in (-34, 46): light("AREA", (x, -46, 5), (x, -57, 3), 300, warm, shape="RECTANGLE", size=34, size_y=2)   # the trees, from the masts
     q = Build()
     for x, y in [(x, -30) for x in (-15.5, 19.5, 44, 72)] + [(x, -59) for x in np.arange(-60, 120, 12) if abs(x - TX) > 17]: q.turned([(.0, 0), (.24, .1), (.3, .3), (.2, .5), (.0, .56)], x - (.66 if y == -30 else 0), y, 9 if y == -30 else 4.6, lampb, 8)
     q.done(col=far, name="lamps")

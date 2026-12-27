@@ -19,6 +19,7 @@ python ../candou/pack.py trunks wall bar scooters --to ../../public/ciotat/boulo
 
 - `scooter.py` modélise un scooter et gare les quatre de l'abri.
 - `ciotat.py` décrit le lieu, en mètres, dans le repère du terrain. Les platanes et les outils viennent de `art/candou`, les matières et les maisons de `art/port`.
-- Les feuilles et la gravette du jeu sont les images du parc du Candou et du Vieux-Port.
+- Les feuilles et la gravette autour du terrain sont les images du parc du Candou et du Vieux-Port.
 - Après un changement, augmenter le numéro de `files` dans `lib/ciotat.js`.
-- Tout est modélisé ici, sans modèle, texture ni photo d'ailleurs. Les marques sont inventées.
+- Le grain du terrain (`stabilise.webp`) vient d'une photo de Poly Haven : [Gravel Floor 04](https://polyhaven.com/a/gravel_floor_04), licence CC0. Pour le refaire : `cd art/port && python gravel.py ciotat`.
+- Tout le reste est modélisé ici, sans modèle, texture ni photo d'ailleurs. Les marques sont inventées.

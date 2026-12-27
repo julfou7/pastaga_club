@@ -104,6 +104,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/maps.mjs](lib/maps.mjs) | Maps au choix et tirage au hasard, roulette dans [app/Roulette.jsx](app/Roulette.jsx) |
 | [lib/scenery.js](lib/scenery.js) | Chargement et affichage des décors faits dans Blender |
 | [lib/port.js](lib/port.js) | Décor du Vieux-Port, de jour et la nuit, fait dans Blender : [art/port](art/port) |
+| [lib/lanterns.js](lib/lanterns.js) | Guirlandes et lampions des soirées |
 | [lib/vague.js](lib/vague.js) | Décor du terrain vague, fait dans Blender : [art/vague](art/vague) |
 | [lib/candou.js](lib/candou.js) | Décor du parc du Candou, fait dans Blender : [art/candou](art/candou) |
 | [lib/ciotat.js](lib/ciotat.js) | Décor de La Ciotat, fait dans Blender : [art/ciotat](art/ciotat) |

@@ -20,4 +20,5 @@ python ../candou/pack.py gradins decor grill --to ../../public/masters/salle.bin
 - `still.py` fait une image fixe pour juger la salle, sans son public.
 - Le jeu dessine lui-même ce qu'affichent les écrans et les panneaux (`lib/masters.js`).
 - Après un changement, augmenter le numéro de `files` dans `lib/masters.js`.
-- Tout est modélisé ici, sans modèle, texture ni photo d'ailleurs. Les marques sont celles du jeu.
+- Le grain du terrain (`gravillon.webp`) vient d'une photo de Poly Haven : [Gravel Floor 02](https://polyhaven.com/a/gravel_floor_02), licence CC0. Pour le refaire : `cd art/port && python gravel.py masters`.
+- Tout le reste est modélisé ici, sans modèle, texture ni photo d'ailleurs. Les marques sont celles du jeu.
