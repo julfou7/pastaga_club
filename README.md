@@ -89,7 +89,8 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/stats.mjs](lib/stats.mjs) | Statistiques des parties finies, écran dans [app/Profile.jsx](app/Profile.jsx) |
 | [lib/recap.mjs](lib/recap.mjs) | Résumé d’une partie à partager, image dessinée par [lib/postcard.js](lib/postcard.js), écran dans [app/Recap.jsx](app/Recap.jsx) |
 | [lib/boules.js](lib/boules.js) | Aspect 3D des boules, vignettes dessinées par [scripts/vignettes.mjs](scripts/vignettes.mjs) |
-| [lib/obtus.mjs](lib/obtus.mjs) | Logos OBTUS, la marque parodique |
+| [lib/jacks.mjs](lib/jacks.mjs) | Cochonnets à gagner et leur couleur sur chaque terrain, peints par [lib/jack-skin.js](lib/jack-skin.js) |
+| [lib/obtus.mjs](lib/obtus.mjs), [lib/epique.mjs](lib/epique.mjs), [lib/brands.mjs](lib/brands.mjs) | Logos des marques inventées, liste dans [docs/MARQUES.md](docs/MARQUES.md) |
 | [lib/tag.mjs](lib/tag.mjs) | Place de l’étiquette « Le point » autour de la meilleure boule |
 | [lib/physics.mjs](lib/physics.mjs) | Trajectoires, masses, rebonds, impacts et réglages de difficulté (`tuning`) |
 | [lib/plan.mjs](lib/plan.mjs) | Chances de chaque lancer, pour les choix des ordis |

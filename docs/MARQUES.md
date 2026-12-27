@@ -1,0 +1,50 @@
+# Marques inventées du jeu
+
+Fiche technique des marques : fichiers, couleurs et endroits. La liste à jour pour le joueur est dans [GAMEPLAY.md](GAMEPLAY.md#marques-inventées). Prends ici une marque pour une sacoche, un vêtement ou un panneau, au lieu d'en dessiner une autre.
+
+## Règles
+
+- **Des parodies, à la façon de GTA** (Julian, 23 décembre 2026) : une marque connue, un détail changé, un clin d'œil à la pétanque. Jamais un vrai nom ni un vrai fichier de logo.
+- **Respecte l'orthographe et les couleurs du tableau.** Ne redessine pas un logo qui existe déjà.
+- **RICARREAU est un clin d'œil à un alcool** : il reste hors du mode enfant et des parties où joue un enfant.
+- **Avant de vendre un objet qui porte une parodie**, fais vérifier son nom et son logo : plus il ressemble au vrai, plus c'est risqué, surtout pour un alcool.
+
+## Les logos
+
+Images de 1 000 points de large, sur fond transparent, dans [marques](marques). Elles viennent du code : après un changement, relance `node scripts/marques.mjs`.
+
+| Marque | Logo | Code | Couleurs |
+| --- | --- | --- | --- |
+| **OBTUS** | [obtus.png](marques/obtus.png) | `logo`, et l'ancien ovale `oldLogo` : `lib/obtus.mjs` | Jaune `#ffef12`, ou l'encre de l'objet |
+| **L'ÉPIQUE** | [epique.png](marques/epique.png) | `drawEpique` : `lib/epique.mjs` | Rouge `#d8180f`, plaque `#f7f2e4` |
+| **DÉCATHLONG** | [decathlong.png](marques/decathlong.png) | `drawDecathlong` : `lib/brands.mjs` | Bleu `#3643ba` |
+| **COCHONNOU** | [cochonnou.png](marques/cochonnou.png) | `drawCochonnou`, logo rond `drawCochonnouRound` : `lib/brands.mjs` | Rouge `#d8232f`, jaune `#ffec1f` |
+| **ORANGINETTE** | [oranginette.png](marques/oranginette.png), [avec la bouteille](marques/oranginette-bouteille.png) | `drawOranginette`, `drawOranginetteFull` : `lib/brands.mjs` | Bleu nuit `#252c61`, blanc, orange `#f58a1f` |
+| **RICARREAU** | [ricarreau.png](marques/ricarreau.png), [la plaque seule](marques/ricarreau-plaque.png) | `drawRicarreau`, `drawPlate` : `lib/brands.mjs` | Bleu `#003a70`, blanc, soleil `#fbd000` |
+| **PASTAG TV** | [pastag-tv.png](marques/pastag-tv.png) | `drawPastagTv` : `lib/brands.mjs` | Crème `#fff3d6`, jaune `#ffc907`, bleu `#0b67b2` |
+
+DÉCATHLONG, COCHONNOU, ORANGINETTE, RICARREAU et PASTAG TV datent du 24 décembre 2026. Ils avaient disparu le même jour avec les anciens décors et sont revenus avec les cochonnets. PASTAG TV est prêt mais ne se voit nulle part pour l'instant.
+
+## Les enseignes des décors
+
+Sans logo : un nom et un slogan, peints dans l'image du décor par le fichier indiqué. Pour les changer, il faut refaire l'image dans Blender.
+
+| Marque | Slogan | Fond, lettres | Terrain, endroit | Fichier |
+| --- | --- | --- | --- | --- |
+| **SARDINE TRANSPORTS** | On bloque le port, pas votre colis | `#f2bd1d`, `#1d4f86` | Vieux-Port : bâche derrière le premier rond, drapeau. Maillots du public au Vieux-Port et à La Ciotat | `art/port/signs.py`, `art/public/maillot.py` |
+| **ANIS MÉDISANT** | Il délie les langues | `#23689f`, `#fff4d8` | Vieux-Port : bâche derrière le premier rond, drapeau | `art/port/signs.py` |
+| **LE GRAND CAGNARD** | Ici, on finit toujours à l'ombre | `#c5402c`, `#fbeecb` | Vieux-Port : bâches des deux bouts, drapeau. C'est le nom du concours | `art/port/signs.py` |
+| **SAVON LA GLISSADE** | Lave tout, sauf une Fanny | `#f4efe2`, `#2a6b50` | Vieux-Port : bâche du fond | `art/port/signs.py` |
+| **NAVETTES PEUT-ÊTRE** | Des biscuits, quand on arrive | `#1f5f94`, `#fff4d8` | Vieux-Port : bâche du fond | `art/port/signs.py` |
+| **BAR DES MAUVAIS PERDANTS** | | `#8e2f22`, `#f7e6bd` | Vieux-Port : enseigne du bar | `art/port/signs.py` |
+| **COUP D'GRISOU** | le biscuit qui pète sous la dent | `#5b2418`, `#ffd35c` | Parc du Candou : barrière | `art/candou/banners.py` |
+| **VERRES KASSÉ** | fragile depuis toujours | `#0b5d56`, `#f6fffb` | Parc du Candou : barrière | `art/candou/banners.py` |
+| **CHAUFFAGE LE MINEUR** | on va le chercher au fond | `#17191f`, `#ff8a3c` | Parc du Candou : barrière | `art/candou/banners.py` |
+| **GARAGE DU TERRIL** | on remonte toujours la pente | `#f7f3e6`, `#1e4f8f` | Parc du Candou : barrière | `art/candou/banners.py` |
+| **BOULANGERIE LA GALERIE** | des miches qui viennent du fond | `#c9222f`, `#fff6e6` | Parc du Candou : barrière | `art/candou/banners.py` |
+| **PROMO-LOT** | Le bonheur en série | `#fdf8ea`, `#d8402f` | Terrain vague : grand panneau du promoteur | `art/vague/signs.py` |
+| **GARAGE ÇATOUSSE** | On répare, on sait pas quoi | `#f1c232`, `#23262b` | Terrain vague : panneau | `art/vague/signs.py` |
+| **CHANTIER TANQUÉ** | Des bateaux qui bougent pas | `#1f5f94`, `#fff4d8` | La Ciotat : mur de pierre | `art/ciotat/signs.py` |
+| **MUTUELLE DU BUT NUL** | On rembourse les boules perdues | `#f7f2e6`, `#b03a5b` | La Ciotat : mur de pierre | `art/ciotat/signs.py` |
+| **CINÉ L'ARRIVÉE DU BUS** | Il a toujours du retard | `#26262c`, `#f2c84b` | La Ciotat : mur de pierre | `art/ciotat/signs.py` |
+| **BOULANGERIE LA CROÛTE** | Du pain sur la planche | `#e9b44a`, `#5a2f1a` | La Ciotat : côté du terrain | `art/ciotat/signs.py` |

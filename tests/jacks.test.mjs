@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { begin, lobby, start } from "../lib/game.mjs";
-import { isJacket, jackets, paintOf } from "../lib/jacks.mjs";
+import { faceOf, facesOf, isJacket, jackets, jacketOf } from "../lib/jacks.mjs";
 import { maps } from "../lib/maps.mjs";
 import { serve } from "../lib/service.mjs";
 import { inSlot, numbersOf, skins, wornIn } from "../lib/skins.mjs";
@@ -16,8 +16,8 @@ const game = (...buts) => {
 
 test("Sans choix, le cochonnet garde la couleur du terrain", () => {
   for (const map of Object.keys(maps))
-    for (const but of [undefined, "but-terrain", "toString"]) assert.equal(paintOf({ map, but }), maps[map].jack ?? "rouge");
-  assert.equal(paintOf({ map: "port", but: "but-fluo" }), "fluo");
+    for (const but of [undefined, "but-terrain", "toString"]) assert.equal(faceOf({ map, but }).key, "but-terrain-" + (maps[map].jack ?? "rouge"));
+  assert.equal(faceOf({ map: "port", but: "but-fluo" }).key, "but-fluo");
 });
 test("Le cochonnet de la mène est celui du joueur qui le lance", () => {
   const g = game("but-fluo", "but-rose");
@@ -25,7 +25,7 @@ test("Le cochonnet de la mène est celui du joueur qui le lance", () => {
   g.lead = 1;
   assert.equal(begin(g).but, "but-rose");
   // Someone who keeps the usual one is not given the one of another player.
-  assert.equal(paintOf(start(game("but-fluo", null), 1)), "jaune");
+  assert.equal(faceOf(start(game("but-fluo", null), 1)).key, "but-terrain-jaune");
 });
 test("Un ordi prend le cochonnet d’un coéquipier, sinon celui d’un autre joueur", () => {
   assert.equal(start(game("but-fluo", "ordi", "ordi", "but-rose"), 1).but, "but-rose");
@@ -37,8 +37,19 @@ test("Les cochonnets se gagnent en multi, et chacun a sa vignette", () => {
   assert.deepEqual(wear({}), ["but-terrain", "but-terrain"]);
   assert.deepEqual(wear({ games: 10 }), ["but-fluo", "but-terrain"]);
   assert.deepEqual(wear({ biberons: 15 }), ["but-terrain", "but-rose"]);
-  for (const paint of ["rouge", "jaune", ...Object.values(jackets).flatMap((j) => j.paint ?? [])])
-    assert.ok(existsSync(new URL(`../public/boules/but-${paint}.webp`, import.meta.url)), paint);
+  for (const { key } of Object.keys(jackets).flatMap(facesOf))
+    assert.ok(existsSync(new URL(`../public/boules/${key}.webp`, import.meta.url)), key);
+});
+test("Là où sa couleur se perd dans le sol, un cochonnet prend celle du terrain", () => {
+  assert.equal(faceOf({ map: "port", but: "but-tricolore" }).own, true);
+  const { own, base, motif, red } = faceOf({ map: "masters", but: "but-tricolore" });
+  assert.deepEqual([own, base, motif, red], [false, faceOf({ map: "masters" }).base, "tricolore", true]);
+  for (const { dull = [] } of Object.values(jackets)) for (const map of dull) assert.ok(Object.hasOwn(maps, map), map);
+});
+test("RICARREAU ne sort pas quand un enfant joue", () => {
+  const players = [{ but: "but-ricarreau" }, {}];
+  assert.equal(jacketOf({ players, startTurn: 0 }), "but-ricarreau");
+  assert.equal(jacketOf({ players: [players[0], { kid: true }], startTurn: 0 }), undefined);
 });
 test("Les sacoches restent cachées tant que leur 3D manque", () => {
   assert.equal(inSlot("sac").length, 0);

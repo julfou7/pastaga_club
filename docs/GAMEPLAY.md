@@ -144,11 +144,56 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 
 ### Cochonnets à gagner
 
-- **Trois cochonnets au choix** (`lib/jacks.mjs`), dans l'onglet « Cochonnet » de [« Mes boules »](#niveaux-et-collection-de-boules) : celui du terrain, que tout le monde a, le **vert fluo** (10 parties finies en multi) et le **rose fluo** (15 biberons en multi).
-- **Seule la couleur change** : ni la taille, ni la masse, ni la roule. Celui du terrain est rouge, ou jaune au Vieux-Port.
-- **Le cochonnet d'une mène est celui du joueur qui l'ouvre**, et tout le monde voit le même (`g.but`), même si l'adversaire le pose après un jet raté. S'il garde celui du terrain, on joue avec celui du terrain. Un ordi prend celui d'un coéquipier, sinon celui d'un autre joueur.
-- Il sert aussi hors ligne, au tir de précision, au défi du jour et aux 100 défis. Pas en mode enfant.
-- **Pas de buis brut ni de noir** : essayés au Vieux-Port, le premier se perd dans le sol et le second ressemble à un caillou. Ni bleu ni orange, les couleurs des équipes.
+- **Treize cochonnets** (`lib/jacks.mjs`), dans l'onglet « Cochonnet » de [« Mes boules »](#niveaux-et-collection-de-boules). Tout le monde commence avec **le tout pourri**. Les douze autres se gagnent et sont presque neufs :
+
+| Cochonnet | À quoi il ressemble | Condition |
+| --- | --- | --- |
+| **Le tout pourri** | Couleur du terrain, peinture partie par plaques, marques de dents, « Dédé » écrit sur un bout de ruban | Aucune |
+| **DÉCATHLONG premier prix** | Vert citron, logo bleu, étiquette à 0.99 | Niveau 2 |
+| **OBTUS réglementaire** | Couleur du terrain, bague et logo OBTUS | 3 parties finies en multi |
+| **COCHONNOU** | Couleur du terrain, saucisson, sur un ruban de nappe à carreaux quand il est rouge | 5 parties finies en multi |
+| **ORANGINETTE** | Couleur du terrain, logo | Niveau 4 |
+| **La Fanny** | Violet, « Fanny 13-0 » | 1 Fanny reçue en multi |
+| **Vert fluo** | Vert, logo OBTUS noir | 10 parties finies en multi |
+| **L'ÉPIQUE** | Couleur du terrain, logo du journal | Niveau 6 |
+| **RICARREAU** | Couleur du terrain, soleil et plaque bleue | 10 carreaux en multi |
+| **Rose fluo** | Rose, logo OBTUS crème | 15 biberons en multi |
+| **Tricolore** | Bleu, blanc, rouge. Au Candou, à La Ciotat et au Pastaga Masters, une écharpe tricolore sur la couleur du terrain | 15 victoires en multi |
+| **Le marbré** | Volutes rose vif et violettes | 50 tirs réussis en multi |
+| **Le coq** | Vert émeraude, coq crème | 30 victoires en multi |
+
+- **Seul le dessin change** : ni la taille, ni la masse, ni la roule.
+- **Il doit se voir du rond, sur tous les terrains** (Julian, 27 décembre 2026). La couleur du terrain est rouge, ou jaune citron au Vieux-Port, de jour et de nuit (`jack`, `lib/maps.mjs`). Un cochonnet n'a sa propre couleur que là où elle se voit aussi bien. Ailleurs (`dull`), il prend celle du terrain et garde son dessin. Tous ont été comparés au sol sur des images du jeu, sur les six terrains.
+- **Le cochonnet d'une mène est celui du joueur qui l'ouvre**, et tout le monde voit le même (`g.but`), même si l'adversaire le pose après un jet raté. Un ordi prend celui d'un coéquipier, sinon celui d'un autre joueur.
+- **RICARREAU, clin d'œil à un alcool, ne sort pas quand un enfant joue** (`grown`) : le tout pourri prend sa place.
+- Il sert aussi hors ligne, au tir de précision, au défi du jour et aux 100 défis. En mode enfant, on joue avec le tout pourri.
+- **Couleurs écartées** : le buis brut se perd dans le sol, le noir ressemble à un caillou, le blanc et le rose pâle s'effacent. Ni tout bleu ni tout orange, les couleurs des équipes.
+
+### Marques inventées
+
+Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un vrai logo. Fichiers, images des logos et couleurs : [MARQUES.md](MARQUES.md).
+
+**Avec un logo** :
+
+| Marque | Clin d'œil | Où on la voit |
+| --- | --- | --- |
+| **OBTUS** | Le fabricant de boules | Boules, ronds et serviette partout, panneaux du Pastaga Masters, cochonnets réglementaire, vert et rose |
+| **L'ÉPIQUE** | Le quotidien sportif | Panneaux du Pastaga Masters, cochonnet |
+| **DÉCATHLONG** | Le magasin de sport, pour le matériel premier prix | Cochonnet |
+| **COCHONNOU** | Le saucisson, dont la ficelle finit sur un cochonnet | Cochonnet |
+| **ORANGINETTE** | La boisson à l'orange | Cochonnet |
+| **RICARREAU** | Le pastis, son soleil est strié comme une boule | Cochonnet |
+
+**Des enseignes, sans logo**, dans les décors :
+
+| Terrain | Marques |
+| --- | --- |
+| Le Vieux-Port, jour et nuit | SARDINE TRANSPORTS (« On bloque le port, pas votre colis »), ANIS MÉDISANT (« Il délie les langues »), LE GRAND CAGNARD, SAVON LA GLISSADE (« Lave tout, sauf une Fanny »), NAVETTES PEUT-ÊTRE (« Des biscuits, quand on arrive »), BAR DES MAUVAIS PERDANTS |
+| Parc du Candou | COUP D'GRISOU (« le biscuit qui pète sous la dent »), VERRES KASSÉ (« fragile depuis toujours »), CHAUFFAGE LE MINEUR (« on va le chercher au fond »), GARAGE DU TERRIL (« on remonte toujours la pente »), BOULANGERIE LA GALERIE (« des miches qui viennent du fond ») |
+| Le terrain vague | PROMO-LOT (« Bientôt 40 pavillons », livraison été 2009), GARAGE ÇATOUSSE (« On répare, on sait pas quoi ») |
+| La Ciotat | CHANTIER TANQUÉ (« Des bateaux qui bougent pas »), MUTUELLE DU BUT NUL (« On rembourse les boules perdues »), CINÉ L'ARRIVÉE DU BUS (« Il a toujours du retard »), BOULANGERIE LA CROÛTE (« Du pain sur la planche ») |
+
+SARDINE TRANSPORTS est aussi le sponsor des maillots du public au Vieux-Port et à La Ciotat.
 
 ### Physique du cochonnet
 
@@ -1370,7 +1415,7 @@ Les bruits du jeu et l'aspect des boules suivent de vrais modèles. Ils ne chang
 
 - Le satiné, les traits de polissage croisés, la gravure penchée et les stries suivent les photos d'Obut. Chaque boule a quatre faces marquées. Celles du **Pointeur** sont striées : un cercle creusé entoure chaque face, sauf sur les boules de plage, striées pour tous les rôles.
 - **La marque est OBTUS**, jamais le vrai nom ni le vrai logo (`lib/obtus.mjs`). Le logo reprend les hautes lettres du logo actuel ; l'ancien ovale est réservé aux vieilles boules du papé.
-- **Le cochonnet est une bille de hêtre peinte et mate** (`jackSkin`, `lib/boules.js`), sans aucun reflet du soleil : veines du bois sous la peinture, quelques éclats où le bois apparaît, poussière dans deux fines rainures. **Une bague peinte en fait le tour**, avec le logo OBTUS imprimé trois fois. Rouge à bague crème et logo bordeaux partout, jaune à bague noire et logo jaune au Vieux-Port, de jour et de nuit (`jack`, `lib/maps.mjs`). Un joueur peut [en gagner d'autres](#cochonnets-à-gagner) : vert fluo à bague noire, rose fluo à bague crème. De loin, on voit la couleur et la bague. Le logo se lit de près, surtout sur le cochonnet en main, sur ordinateur. Sa taille et sa physique n'en dépendent pas.
+- **Le cochonnet est une bille de hêtre peinte et mate** (`jackSkin`, `lib/jack-skin.js`), sans aucun reflet du soleil : veines du bois sous la peinture, poussière, quelques éclats où le bois apparaît. Le dessin est imprimé trois fois autour. Celui de départ est [tout pourri](#cochonnets-à-gagner) : sous ses plaques on voit sa première couche, claire, car le bois nu se confondrait avec le sol. De loin, on voit la couleur. Le dessin se lit de près, surtout sur le cochonnet en main, sur ordinateur. Sa taille et sa physique n'en dépendent pas.
 - Les vignettes de `public/boules`, boules et cochonnets, sont dessinées avec les mêmes textures. Après un changement d'aspect, relance `node scripts/vignettes.mjs`.
 
 **Bruits**
@@ -1962,7 +2007,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Affichage des décors faits dans Blender | `lib/scenery.js` |
 | Décor du parc du Candou | `lib/candou.js`, scripts Blender dans `art/candou` |
 | Décor du terrain vague, dessin des zones | `lib/vague.js`, scripts Blender dans `art/vague` |
-| Aspect des boules et du cochonnet | `metals`, `plastics`, `skin` et `jackSkin` dans `lib/boules.js`, logos dans `lib/obtus.mjs`, couleur du cochonnet d'un terrain dans `jack` (`lib/maps.mjs`), cochonnets à gagner dans `lib/jacks.mjs` |
+| Aspect des boules et du cochonnet | `metals`, `plastics` et `skin` dans `lib/boules.js`, `lib/jack-skin.js` pour le cochonnet, cochonnets à gagner et couleurs dans `lib/jacks.mjs`, couleur d'un terrain dans `jack` (`lib/maps.mjs`), logos dans [MARQUES.md](MARQUES.md) |
 | Personnage du joueur | `lib/perso.mjs`, écran dans `app/Perso.jsx`, dessins dans `app/PersoIcons.jsx`, demande à la 3D dans `docs/PERSO-3D.md` |
 | Niveaux, expérience, séries de boules | `lib/collection.mjs`, écran dans `app/Collection.jsx`. Catalogue et conditions : `lib/skins.mjs`, menu dans `app/Skins.jsx`. Première fois avec des boules ou un rond gagnés : `lib/news.mjs` |
 | Stats du joueur : calcul et lecture | `lib/stats.mjs`, écran dans `app/Profile.jsx` |
@@ -2265,4 +2310,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Cadeaux exclusifs au défi du jour, au tir de précision et aux 100 défis : cinq ronds, dans un paquet à ouvrir. Le jeu compte les défis du jour joués (#45). |
 | 2026-12-27 | « Mon perso » s'essaie avec une adresse, sur un téléphone aussi. Il reste caché aux autres joueurs (#49). |
 | 2026-12-27 | Les 100 défis se jouent du n° 1, le plus facile, au n° 100, au lieu de l'inverse. Mêmes défis, même ordre, progression gardée. Le trophée devient « 100 sur 100 ». Dans les lignes plus anciennes de ce journal, les numéros sont ceux d'avant : 101 moins le nouveau (#51). |
-| 2026-12-27 | Deux cochonnets à gagner en multi, vert fluo et rose fluo, visibles de tous. Seule la couleur change (#21). |
+| 2026-12-27 | Douze cochonnets à gagner, visibles de tous, dont DÉCATHLONG, COCHONNOU, ORANGINETTE, RICARREAU et L'ÉPIQUE. Celui de départ devient tout pourri. Au Vieux-Port, le jaune tire sur le citron, pour mieux se voir. La liste des marques inventées entre dans cette spec (#21). |

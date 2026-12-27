@@ -13,7 +13,7 @@ Tailles réelles, posés au sol. Les dessins du menu donnent les couleurs, pas l
 | Nom dans le code | Quoi | Taille (long × large × haut) | Condition |
 | --- | --- | --- | --- |
 | `sac-chaussette` | Trois boules au fond d'une seule chaussette de foot, un nœud au bout. Blanche, deux bandes rouges, pointe noire | 30 × 9 × 9 cm | Au départ |
-| `sac-decatlhong` | Trousse souple grise, fermeture et liserés vert citron, « DECATLHONG » en blanc | 26 × 10 × 10 cm | Niveau 2 |
+| `sac-decathlong` | Trousse souple grise, fermeture et liserés vert citron, logo DÉCATHLONG en blanc | 26 × 10 × 10 cm | Niveau 2 |
 | `sac-toile` | Toile écrue, liserés et logo OBTUS bordeaux, anse en cuir | 28 × 11 × 11 cm | Niveau 4 |
 | `sac-concours` | Mallette semi-rigide noire, liserés, logo et anse jaunes | 30 × 12 × 12 cm | 15 victoires en multi |
 | `sac-cuir` | Cuir brun usé, deux sangles à boucle de laiton, coutures, logo OBTUS crème | 28 × 11 × 11 cm | 25 victoires en multi |
@@ -26,7 +26,7 @@ Tailles réelles, posés au sol. Les dessins du menu donnent les couleurs, pas l
 - **Taille à l'écran** : sur un téléphone droit de 411 × 891 points, une sacoche de 28 cm y fait 14 à 17 points de large. La couleur et la forme doivent se lire de loin ; le logo ne se lira que de près.
 - **Un ordi** n'en a pas : proposition, à confirmer avec Julian.
 - **Décorative** : elle ne change aucun lancer. Une boule sortie peut rouler jusqu'à la bordure : elle passerait à travers la sacoche, à vérifier à l'image.
-- **Marques inventées seulement** : OBTUS (`lib/obtus.mjs`) et Decatlhong. Aucun vrai logo, nom de modèle ni photo.
+- **Marques inventées seulement** : OBTUS et DÉCATHLONG, dont les logos sont prêts dans [MARQUES.md](MARQUES.md). Aucun vrai logo, nom de modèle ni photo.
 - **Ni bleu ni orange** : ce sont les couleurs des équipes.
 - **Légère** : six sacoches au plus à l'écran, chargées seulement si elles servent, sans ralentir les jauges.
 

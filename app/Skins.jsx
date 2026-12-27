@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Anchor, Check, Crown, Fish, Grape, Heart, Lock, Star, Sun, Target, Zap } from "lucide-react";
 import { gains, levels } from "../lib/collection.mjs";
 import { goalOf, inSlot, isOwned, skins, slots } from "../lib/skins.mjs";
-import { jackets } from "../lib/jacks.mjs";
+import { facesOf } from "../lib/jacks.mjs";
 import { Bag } from "./Bags";
 import { Boule, Showcase } from "./Collection";
 import { Ring } from "./Rings";
@@ -30,13 +30,18 @@ const marks = {
   "motif-cible": Target, "motif-poisson": Fish, "motif-ancre": Anchor, "motif-raisin": Grape, "motif-couronne": Crown,
 };
 // A jack: its own paint, or both colors of the terrains.
-export const Jacket = ({ id }) => (
-  <span className="jacket">
-    {(jackets[id].paint ? [jackets[id].paint] : ["rouge", "jaune"]).map((paint) => (
-      <img key={paint} src={`/boules/but-${paint}.webp`} width="200" height="200" alt="" />
-    ))}
-  </span>
-);
+export function Jacket({ id }) {
+  // Its own color, or both colors of the terrains when it has none.
+  const faces = facesOf(id),
+    own = faces.filter((face) => face.own);
+  return (
+    <span className="jacket">
+      {(own.length ? own : faces).map(({ key }) => (
+        <img key={key} src={`/boules/${key}.webp`} width="200" height="200" alt="" />
+      ))}
+    </span>
+  );
+}
 // One groove seen from the front, `y` from -1 to 1. The waves ride on it.
 function groove(y, wave, flip = 1) {
   const half = Math.sqrt(1 - y * y) * 50,

@@ -48,7 +48,7 @@ Le Vieux-Port, de jour comme de nuit, se regarde comme une finale filmée pour l
 
 - Le terrain est la zone la plus claire : les boules, les anneaux et la visée doivent s'y lire aussi bien de nuit que de jour. Sa bordure reste sobre (Julian, 24 décembre 2026 : « Attention à pas trop faire sapin de Noël »).
 - Le panneau à chiffres, visible des deux côtés, affiche le **vrai score**, aux couleurs des équipes, une fois les boules arrêtées.
-- Une serviette vert foncé OBTUS est posée sur la bordure de gauche de chaque terrain (`towel`, `lib/gear.js`). C'est la dernière marque parodique : le logo est dans `lib/obtus.mjs`, le même que sur les boules.
+- Une serviette vert foncé OBTUS est posée sur la bordure de gauche de chaque terrain (`towel`, `lib/gear.js`). Le logo est dans `lib/obtus.mjs`, le même que sur les boules. Toutes les marques du jeu sont dans [MARQUES.md](MARQUES.md).
 - **Dans les décors, les marques sont inventées**, drôles et locales, et loin des vraies. Vérifie sur le web qu'aucune entreprise ne porte déjà le nom.
 
 ### Le vent

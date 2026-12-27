@@ -8,7 +8,7 @@ const Logo = ({ y, wide, ink }) => {
   return <path d={logo.path} fillRule="evenodd" fill={ink} transform={`translate(${150 - wide / 2} ${y - (logo.height * scale) / 2}) scale(${scale})`} />;
 };
 const pouches = {
-  "sac-decatlhong": { top: "#8b929c", front: "#5d646f", dark: "#343941", zip: "#c8f03c", trim: "#c8f03c", tab: true },
+  "sac-decathlong": { top: "#8b929c", front: "#5d646f", dark: "#343941", zip: "#c8f03c", trim: "#c8f03c", tab: true },
   "sac-toile": { top: "#e6d8b4", front: "#cdba8d", dark: "#94804f", zip: "#8c6a2a", trim: "#7a1c18", ink: "#7a1c18", handle: ["#8a5a30", "#4d2e14"] },
   "sac-concours": { top: "#3a3d45", front: "#22242a", dark: "#0e0f12", zip: "#ffcf1f", trim: "#ffcf1f", ink: "#ffcf1f", handle: ["#ffcf1f", "#6b5200"], stiff: true },
   "sac-cuir": { top: "#b9713a", front: "#8f4d22", dark: "#4e250d", zip: "#d9b45a", trim: "#5e2f12", ink: "#f0d9a8", handle: ["#7a3d18", "#35180a"], straps: true },
@@ -46,7 +46,7 @@ function Pouch({ id, top, front, dark, zip, trim, ink, handle, tab, stiff, strap
       <path d="M34 58Q150 66 266 58" stroke="#0006" strokeWidth="8" />
       <path d="M34 57Q150 65 266 57" stroke={zip} strokeWidth="5" strokeDasharray="3 1.6" />
       <path d="M250 58l16 7-3 12-8-2z" fill={zip} stroke="#0007" strokeWidth="1" />
-      {ink ? <Logo y={117} wide={straps ? 84 : 98} ink={ink} /> : <text x="150" y="128" fill="#fff">DECATLHONG</text>}
+      {ink ? <Logo y={117} wide={straps ? 84 : 98} ink={ink} /> : <text x="150" y="128" fill="#fff">DÉCATHLONG</text>}
       {handle && (
         <>
           <path d="M80 80C74 28 226 28 220 80" stroke={handle[1]} strokeWidth="15" strokeLinecap="round" />
