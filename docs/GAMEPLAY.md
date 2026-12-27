@@ -887,9 +887,9 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
 Des spectateurs prennent la parole selon le score et [l'enjeu](MISE-EN-SCENE.md#son) (`lib/public.mjs`). Rien de tout cela ne change le jeu. Au tir de précision, dans les défis et sur l'écran d'un enfant, personne n'encourage ni ne se moque.
 
 - **Il soutient les perdants.** Une équipe menée de 2 points ou plus est encouragée quatre fois plus que celle qui mène (1,6 contre 0,4 ; 1 pour chacune si le score est serré). Les encouragements deviennent plus fréquents avec l'enjeu, et deux fois plus rares pour une équipe qui tient déjà le point. Deux numéros de lancer au moins entre deux, un seul au-dessus de 0,75 d'enjeu.
-- **Il réagit aux coups**, boules arrêtées : un mot pour un beau coup, un mot gentil pour un raté de l'équipe qu'il soutient.
+- **Il réagit aux coups**, boules arrêtées : un mot pour un beau coup, un mot gentil pour un raté de l'équipe qu'il soutient. Dans les tribunes du Vieux-Port et du Pastaga Masters, la foule fait aussi « Ooooh ! » après un raté, pour les deux équipes, et « Joliiii ! » après un beau coup, au-dessus de 0,4 d'enjeu, au volume des applaudissements. Quatre prises de chaque.
 - **Il chante au Pastaga Masters**, une fois sur deux à la première boule d'une mène, dès 0,35 d'enjeu : « Oh oh oh » ou « Pas-ta-ga ! », huit prises inventées pour le jeu.
-- **Il se tait avant une [boule décisive](#la-boule-décisive).**
+- **Il se tait avant une [boule décisive](#la-boule-décisive)** : un « Chuuut ! », puis plus rien.
 - **Il se moque**, après un gros raté (trou, nari, boule nulle) ou deux ratés de suite du même joueur : quelqu'un lance une vanne (« Changez-le !!! »), et les autres rient. Un joueur est visé une fois par partie au plus. S'il réussit ensuite un beau coup, le public s'excuse (« Bon… j'ai rien dit. »). Personne n'encourage le joueur suivant, et [Dédé peut répondre](#commentateur).
 - **Il rit sans rien dire** après un autre gros raté, ou une vanne de Dédé, avec plus de 3 numéros de lancer entre deux rires.
 - **Jamais de moquerie ni de rire** dans une partie où joue un enfant, ni quand la boule suivante peut finir la partie.
@@ -906,8 +906,6 @@ Après une vanne de Dédé, seules une ou quelques personnes rient, partout. Cin
 **Un rire reste un peu moins fort que les applaudissements d'un beau coup**, sur tous les terrains (Julian, 27 décembre 2026) : 80 % de leur volume, soit de 0,06 à 0-0 à 0,4 quand l'enjeu est au plus haut. Au Pastaga Masters, applaudissements et rires sont plus nourris : de 0,28 à 0,7 pour les uns, de 0,22 à 0,56 pour les autres. Une moquerie va de 0,4 à 0,8.
 
 **Hors des grandes finales, on applaudit comme à la campagne** (Julian, 27 décembre 2026) : à La Ciotat, au parc du Candou et au terrain vague, une poignée de personnes en plein air, au même volume que ci-dessus. Elles applaudissent un beau coup, une fin de mène, une victoire, et une boule qui prend le point dès 0,2 d'enjeu. Après un beau coup, une fois sur deux, et après chaque victoire, un « Bravo ! » arrive de loin, 0,8 à 1,8 s plus tard. Le détail est dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#son).
-
-**Pas encore entendus.** Le « Oh ! » de la foule et le « Chuuut ! » ont leur code, mais aucune prise : leur nombre est à 0 dans `voices` (`lib/public.mjs`) et le jeu s'en passe.
 
 ## Lancer
 
@@ -2152,7 +2150,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Dédé réagit quand un coéquipier répond « Je sais pas », et quand personne ne sait (#567). |
 | 2026-12-27 | Dédé dit « Ju-li-an », avec la fin de « grand », et plus « Julien » (#570). |
 | 2026-12-27 | Dédé suit les chances de gagner d'une mène à l'autre, se souvient de ses pronostics et se moque de la « live win probability » au Pastaga Masters (#517). |
-| 2026-12-27 | Le public rigole, après une moquerie, un gros raté ou une vanne de Dédé, et chante au Pastaga Masters. Ses voix ont moins d'écho dehors (#515). |
+| 2026-12-27 | Le public rigole, après une moquerie, un gros raté ou une vanne de Dédé, et chante au Pastaga Masters. Il fait « Ooooh ! », « Joliiii ! » et « Chuuut ! ». Ses voix ont moins d'écho dehors (#460, #515). |
 | 2026-12-27 | Au parc du Candou, à La Ciotat et au terrain vague, quelques personnes applaudissent, et un « Bravo ! » vient parfois de loin (#580). |
 | 2026-12-27 | Dédé finit d'annoncer le score quand on passe vite à la mène suivante. Il ne se tait que si quelqu'un dose ou lance (#576). |
 | 2026-12-27 | En ligne, pendant qu'un adversaire prépare sa boule, une stat s'affiche comme à la télé et Dédé la commente : tir, distance du but, « live win probability », habitudes, dernières parties, face-à-face. Pas au Pastaga Masters (#573). |
