@@ -326,6 +326,8 @@ try {
     throw null
   }
   await b.page('Page.stopScreencast')
+  // Une dernière image arrive parfois après la fin.
+  b.on.delete('Page.screencastFrame')
   if (+o.profil) travail((await b.page('Profiler.stop')).profile)
   if (+o.film) {
     const dossier = join(out, nom + '.film')
