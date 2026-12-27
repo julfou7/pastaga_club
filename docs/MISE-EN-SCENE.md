@@ -48,7 +48,7 @@ Le Vieux-Port, de jour comme de nuit, se regarde comme une finale filmée pour l
 
 - Le terrain est la zone la plus claire : les boules, les anneaux et la visée doivent s'y lire aussi bien de nuit que de jour. Sa bordure reste sobre (Julian, 24 décembre 2026 : « Attention à pas trop faire sapin de Noël »).
 - Le panneau à chiffres, visible des deux côtés, affiche le **vrai score**, aux couleurs des équipes, une fois les boules arrêtées.
-- Une serviette vert foncé OBTUS est posée sur la bordure de gauche de chaque terrain (`towel`, `lib/gear.js`). C'est, avec PASTAG TV dans le bandeau de fin de mène, la dernière marque parodique : le logo est dans `lib/obtus.mjs`, le même que sur les boules.
+- Une serviette vert foncé OBTUS est posée sur la bordure de gauche de chaque terrain (`towel`, `lib/gear.js`). C'est la dernière marque parodique : le logo est dans `lib/obtus.mjs`, le même que sur les boules.
 - **Dans les décors, les marques sont inventées**, drôles et locales, et loin des vraies. Vérifie sur le web qu'aucune entreprise ne porte déjà le nom.
 
 ### Le vent
@@ -69,7 +69,8 @@ Un terrain de terre posé sur le quai pour la grande finale d'un concours, d'apr
 - **Les marques sont inventées** : SAVON LA GLISSADE, LE GRAND CAGNARD, NAVETTES PEUT-ÊTRE, SARDINE TRANSPORTS, ANIS MÉDISANT et le BAR DES MAUVAIS PERDANTS.
 - **La bordure reste blanche et nue**, pour ne pas distraire des boules.
 - **C'est le seul terrain avec l'[image télé](GAMEPLAY.md#image-télé)**, sur les appareils puissants. Un terrain y a droit s'il est marqué `high` dans son fichier de décor.
-- Tout est modélisé dans Blender, comme [le parc du Candou](#le-parc-du-candou). Les scripts sont dans `art/port`, avec leur mode d'emploi, les fichiers du jeu dans `public/port`. Quand ils changent, il faut changer le numéro de `files` dans `lib/port.js`.
+- **Le gravier de la piste vient d'une photo** : « Gravelly Sand », de [Poly Haven](https://polyhaven.com/a/gravelly_sand), licence CC0. Elle couvre 1,70 m et se répète. Sur les appareils puissants, deux endroits de la photo sont mélangés pour que la répétition ne se voie pas. La lumière, les ombres et les grandes taches viennent toujours de l'image du terrain. Brindilles et gros cailloux sont effacés de la photo : seuls les cailloux dessinés par le jeu dévient une boule (`art/port/gravel.py`).
+- Tout le reste est modélisé dans Blender, comme [le parc du Candou](#le-parc-du-candou). Les scripts sont dans `art/port`, avec leur mode d'emploi, les fichiers du jeu dans `public/port`. Quand ils changent, il faut changer le numéro de `files` dans `lib/port.js`.
 - Le terrain a sa propre image, à 5 mm par point, sous un grain de gravette de 4 mm au plus. Rien de plus gros n'y est peint : les vrais cailloux sont dessinés par le jeu.
 - L'ombre des pins sur le terrain bouge comme sous une brise légère : les branches de 6 cm au plus, les aiguilles de 1 cm. Elle est immobile avec la loupe et si l'appareil demande de réduire les animations.
 - Ce qui est loin est une image prise du milieu du terrain, posée à la distance réelle des façades de gauche, pour que rien ne glisse quand la caméra bouge.
@@ -180,7 +181,7 @@ Un joueur de pétanque en 3D, dans le rond, que l'on voit lancer (#396). Quand i
 
 ## Caméras
 
-Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe franche**, comme à la télé : quand on joue, rien ne glisse d'un bout à l'autre du terrain. Au parc du Candou, au terrain vague et à La Ciotat, la caméra glisse vers notre boule pendant le lancer, puis revient derrière le rond. Quand un autre joue, ce sont des coupes franches partout.
+Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe franche**, comme à la télé : quand on joue, rien ne glisse d'un bout à l'autre du terrain. Seule exception, après un tir qui touche : la caméra est déjà tout près et glisse jusqu'au jeu. Au parc du Candou, au terrain vague et à La Ciotat, la caméra glisse vers notre boule pendant le lancer, puis revient derrière le rond. Quand un autre joue, ce sont des coupes franches partout.
 
 | Moment | Plan |
 | --- | --- |
@@ -189,16 +190,17 @@ Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe fr
 | Premier tir de précision | [Rond de lancer](GAMEPLAY.md#rond-de-lancer) à nos pieds, 1,3 s. Viser ou appuyer le termine tout de suite |
 | Choix de la [place du rond](GAMEPLAY.md#place-du-rond), première mène | Vue fixe derrière et au-dessus du bout du terrain, à 6 m du sol sur téléphone droit, 5 m ailleurs. |
 | Lancer du cochonnet | Vue reculée, à 4,6 m du sol, le rond en bas et le terrain jusqu'à 12 m. Le décor situé au-delà des tribunes, derrière le lanceur, est effacé, sauf le sol. Les tribunes et leur public restent entiers |
-| On joue | À 3 m du sol derrière le rond, du rond au cochonnet, avec la loupe : les boules vues du dessus au point, un zoom sur le repère au tir. Le décor occupe le haut de l'écran, environ un tiers sur téléphone droit ([cadrage](GAMEPLAY.md#voir-qui-a-le-point)). C'est la seule vue où l'on vise |
+| On joue | À 3 m du sol derrière le rond, du rond au cochonnet, avec la loupe : les boules vues du dessus au point, un zoom sur le repère au tir dès qu'il est sur une boule. Le décor occupe le haut de l'écran, environ un tiers sur téléphone droit ([cadrage](GAMEPLAY.md#voir-qui-a-le-point)). C'est la seule vue où l'on vise |
 | On joue une [boule décisive](GAMEPLAY.md#la-boule-décisive) | La même vue, resserrée en 1,2 s : 48° au lieu de 58°, le rond et le cochonnet à la même hauteur |
 | Un autre joue | [Vues qui alternent](GAMEPLAY.md#quand-un-autre-joue) sur toutes les maps : [le lanceur](#lanceur) en grand, plan large, ras du sol, de côté, du dessus. La vue depuis le rond ne sert que sans lui. Choix de Julian (24 décembre 2026) : « Varier les vues aussi pas que celle du haut » |
-| Un coéquipier prépare sa boule, en ligne | [Vue du dessus](GAMEPLAY.md#quand-un-autre-joue) tout de suite et jusqu'à son lancer, pour l'aider. Puis le lanceur et les vues habituelles |
+| Un coéquipier prépare sa boule, en ligne | [Vue du dessus](GAMEPLAY.md#quand-un-autre-joue) tout de suite et jusqu'à son lancer, pour l'aider, s'il y a une boule à moins de 2,25 m du cochonnet. Sinon, le lanceur et le décor, sans vue du dessus. Puis le lanceur et les vues habituelles |
 | Notre boule pointée | Vue du rond, puis gros plan sur le cochonnet : quand la boule arrive à 2,20 m de lui en « Pointer », juste avant qu'elle touche le sol en portée. Une boule restée plus loin garde la vue du rond. Avec l'[image télé](GAMEPLAY.md#image-télé), une boule arrêtée à 90 cm du cochonnet au plus finit en plan bas, à 24 cm du sol (`groundView`) : la caméra choisit l'angle où aucune boule ne gêne et reste hors du chemin |
 | Boule qui finit à plus de 90 cm du cochonnet ou de la cible manquée | La caméra attend 3 m derrière sa chute, à 1,60 m du sol (1,45 m sur ordinateur), puis avance avec elle jusqu'à l'arrêt (`chaseView`). Julian (25 décembre 2026) : elle restait sur le cochonnet, « c'est dommage » |
 | Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact, qui se relève pour suivre la boule chassée |
+| Tir de n'importe qui, 0,45 s après le choc | La caméra glisse vers le but et la boule qui a le point, d'un peu plus haut, à 3,20 m au moins, et y reste (`gameView`). Une seule décision par lancer : elle ne bouge pas si le plan de l'impact les montre déjà jusqu'au bout. Julian (26 décembre 2026) : « on s'éloigne du jeu et on sait pas ce qu'il se passe » |
 | Carreau, de n'importe qui | [Le lanceur](#lanceur) à la taille, qui serre le poing jusqu'à la fin du lancer (1,15 s au plus), une fois la boule en place et s'il reste au moins 0,8 s (`praiseAt`) |
 | Partie gagnée, avant le résultat | Le lanceur des gagnants, les poings levés, puis un plan plus serré à 1,75 s pour le baiser au public et le clin d'œil. 4,5 s en tout. Pas après une Fanny, qui a [sa scène](GAMEPLAY.md#la-fanny) |
-| Fin de mène | Vue plongeante sur les boules, au-dessus du bandeau, 3 s, puis plan large du lieu sur les terrains `televised`. Toucher le terrain ramène les boules. Ailleurs, le panneau du résultat couvre l'image |
+| Fin de mène | Vue plongeante sur les boules, au-dessus du bandeau, 3 s, puis plan large du lieu sur les terrains `televised`. Toucher le terrain ramène les boules. Ailleurs, la caméra glisse jusqu'à cette vue plongeante et y reste |
 
 - **Le décor doit se voir pendant la partie, pas seulement au plan large** (Julian, 24 décembre 2026). Les vues qui suivent un lancer visent donc plus haut que les boules, avec un angle de 58° : gros plan à 1,80 m du sol (1,60 m sur ordinateur) sur les terrains filmés façon télé (`televised`, `lib/maps.mjs`), caméra à 1,45 m et 2,85 m derrière le cochonnet au parc du Candou, au terrain vague et à La Ciotat (`followView`). Les boules restent dans la moitié basse, au-dessus du message.
 - **Les plans larges** (Julian, 24 décembre 2026 : « comme sur un match de foot, variation rend le truc vivant ») sont dans `stands` (`lib/cameras.mjs`) : deux à quatre angles par terrain, choisis à l'œil pour éviter arbres et projecteurs. La caméra y avance lentement, sauf si l'appareil demande de réduire les animations. L'angle dépend du numéro du lancer ou de la mène, sans hasard. Un nouveau terrain ajoute les siens. Au Vieux-Port, quand le décor est retourné, la caméra change de côté pour rester au-dessus de la même tribune. Ils passent seulement quand le joueur n'a rien à jouer : ils ne retardent jamais un lancer.
@@ -211,8 +213,8 @@ Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe fr
 
 ## Affichage
 
-- **Score** en haut à gauche : une ligne par équipe avec sa couleur, ses boules restantes et ses points, puis la mène. L'étiquette « Ton équipe » dépasse à droite de la bonne ligne. En tête-à-tête, les prénoms remplacent les équipes et l'étiquette disparaît. Le « +n » provisoire est à droite du score. Sur téléphone, le même tableau sert sur tous les terrains et contient aussi le tour et le temps ([détails](GAMEPLAY.md#reconnaître-son-équipe)). Aucun texte sous 12 px.
-- **Bandeau de fin de mène** en bas : équipes, joueurs, points marqués, score, numéro de la mène et bouton « Mène suivante ». Les boules restent visibles au-dessus.
+- **Score** en haut à gauche : une ligne par équipe avec sa couleur, ses joueurs et ses points, puis la mène. Chaque prénom est au-dessus de ses boules restantes, en miniature, ou à leur gauche en tête-à-tête sur téléphone. Le prénom du joueur est en vert clair, les autres en blanc. Le score est au milieu de sa case, le « +n » provisoire à sa droite. Sur téléphone, le même tableau sert sur tous les terrains et contient aussi le tour et le temps, sur la prochaine boule de celui qui joue ; le « +n » y est dehors, à droite, sur fond blanc ([détails](GAMEPLAY.md#reconnaître-son-équipe)). Aucun texte sous 12 px.
+- **Bandeau de fin de mène** en bas, le même sur tous les terrains : prénoms, points marqués, score, numéro de la mène, bouton « Continuer » et qui a accepté. Les boules restent visibles au-dessus.
 - La fin de la partie garde son panneau, au centre.
 
 ## Son
@@ -239,7 +241,7 @@ Le commentateur et les boules passent avant tout (Julian, 24 décembre 2026). Le
 
 **L'enjeu** va de 0 à 1 (`stakes`, dans `lib/stakes.mjs`). Il suit le score de l'équipe en tête, et compte environ deux fois plus quand les deux équipes sont à égalité : 0 à 0-0, 0,5 à 6-6 en 13, 0,45 à 12-3, 1 à 12-12. Le tir de précision, le défi du jour et les 100 défis restent à 0,3, sauf les défis qui se jouent en fin de partie : leur score compte comme en partie. Les gestes le suivent aussi : à 0-0 environ une personne sur huit réagit, tout le public à partir de 0,88.
 
-Dans le menu, **Couper le public et l'ambiance** les coupe pour la partie en cours, sans toucher aux boules ni au commentateur. Une fin de mène et une victoire prennent alors les petits airs des terrains calmes.
+Dans le menu, le bouton **Public** les coupe pour la partie en cours, sans toucher aux boules ni au commentateur. Une fin de mène et une victoire prennent alors les petits airs des terrains calmes.
 
 La réaction à chaque coup est dans `moodFor` (`lib/calls.mjs`).
 

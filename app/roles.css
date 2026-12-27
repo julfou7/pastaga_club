@@ -1,4 +1,4 @@
-/* Choice of the role, before and during a game (app/Roles.jsx). */
+/* Choice of the role before a game, then the roles of the team during it (app/Roles.jsx). */
 .rolepick {
   margin-top: 12px;
 }
@@ -22,48 +22,325 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.rolepick .match-options .asked {
-  background: #ffedac;
-  box-shadow: inset 0 0 0 3px #ffb820;
+/* The player of this device: `--me` made dark enough for the yellow of the chosen role. */
+.rolepick .match-options .you {
+  color: #0b5a35;
+  font-weight: 800;
 }
-.rolepick .note {
-  margin: 7px auto 0;
-  text-align: center;
+/* Way in during a mène, with a mark: "!" to answer, an hourglass, then a tick until the next mène. */
+.rolestool i {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--ink);
+  background: var(--w);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  font: 400 0.8rem/1 var(--display);
 }
-.menuplay .rolepick,
-.resultveil .rolepick {
-  width: 100%;
-  margin-block: 14px 6px;
+.board .rolestool i svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 3.5;
+  filter: none;
 }
-.interlude .rolepick {
-  width: min(100% - 28px, 440px);
-  margin: 10px auto 0;
+.rolestool.ask i {
+  background: var(--sun);
 }
-.interlude .rolepick .note {
-  color: white;
+.rolestool.agreed i {
+  background: var(--me);
 }
-.roleanswer b {
-  font: 400 1.08rem/1.15 var(--display);
+.board:not(.compact) .rolestool span {
+  display: none;
 }
-.roleanswer > span {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
+/* On a phone, it hangs under the menu, over the scenery. */
+.board.compact .toolset .rolestool {
+  overflow: visible;
 }
-.board .roleanswer .btn {
+.board.compact .toolset .rolestool i {
+  top: 0;
+  right: 2px;
+  width: 17px;
+  height: 17px;
+}
+@media (min-height: 551px), (max-aspect-ratio: 1/1) {
+  .board.compact .toolset {
+    flex-direction: column;
+  }
+}
+/* A teammate asks: one line. */
+.board .tip.rolecall {
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  pointer-events: auto;
+}
+/* On a phone, just over the line that says who plays: the boules stay in sight. */
+.board.compact .tip.rolecall {
+  top: auto;
+  bottom: calc(max(19px, env(safe-area-inset-bottom)) + 56px + var(--foot));
+}
+.board .rolecall button {
+  padding: 0;
+}
+.board .rolecall button::after {
+  content: none;
+}
+.rolewhat {
   flex: 1;
-  width: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
   min-width: 0;
   min-height: 44px;
+  text-align: left;
+}
+.rolewhat svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+.rolewhat span {
+  min-width: 0;
+}
+.rolewhat small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 0.85rem/1.15 var(--font);
+}
+.board .rolewhat b {
+  display: block;
+  font: 400 1.15rem/1.1 var(--display);
+}
+.rolesay {
+  flex: none;
+  width: 50px;
+  height: 44px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: white;
+  font: 400 1.05rem/1 var(--display);
+}
+.rolesay.yes {
+  background: var(--sun);
+}
+/* Way in between two mènes: an icon beside the names, since it serves once a game at most (Julian, 2026-12-27).
+   « Continuer » is the only button. */
+.rolesdoor {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  margin-inline: -6px auto;
+  color: white;
+}
+.meneend .t1 .rolesdoor {
+  margin-inline: auto -6px;
+}
+/* Easy to press all the same. */
+.rolesdoor::after {
+  content: "";
+  position: absolute;
+  inset: -3px -6px;
+}
+.rolesdoor i {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+.rolesdoor svg {
+  width: 18px;
+  height: 18px;
+}
+/* Someone waits for an answer. */
+.rolesdoor.ask i {
+  color: var(--ink);
+  background: var(--sun);
+  animation: calls 0.9s ease-in-out 4;
+}
+@keyframes calls {
+  50% {
+    transform: scale(1.25);
+  }
+}
+.meneend .names:has(+ .rolesdoor) {
+  flex: 0 1 auto;
+}
+@media (max-width: 705px) {
+  .side3 .rolesdoor {
+    width: 28px;
+    margin-left: 0;
+  }
+  .side3 .rolesdoor i {
+    width: 22px;
+    height: 22px;
+  }
+  .side3 .rolesdoor svg {
+    width: 16px;
+    height: 16px;
+  }
+  /* Both teams read from the left. */
+  .meneend .t1 .rolesdoor {
+    margin-inline: -6px auto;
+  }
+}
+/* The team organises itself. */
+.board .rolesplan {
+  gap: 14px;
+}
+.board .rolesplan .when {
+  margin: -9px 0 0;
+  font: 800 1rem/1.1 var(--font);
+}
+.places {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.places button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 6px;
+  color: var(--ink);
+  background: white;
+  border: 2.5px solid var(--ink);
+  border-radius: 17px;
+  box-shadow: 0 3px var(--ink);
+}
+.places button > svg {
+  width: 32px;
+  height: 32px;
+}
+.places button > span {
+  font: 800 0.92rem/1.1 var(--font);
+}
+.places b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  padding: 3px 7px;
+  color: white;
+  background: var(--team);
+  border-radius: 10px;
+  font: 400 1.12rem/1.15 var(--display);
+  animation: takes 0.22s ease-out;
+}
+.places em {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-style: normal;
+}
+.places .you {
+  color: var(--me);
+}
+/* Three names side by side. */
+.places:has(> button:nth-child(3)) b {
+  padding-inline: 2px;
+  font-size: clamp(0.9rem, 4.2vw, 1.12rem);
+}
+/* Who has said yes, in the corner of the place. */
+.places button > i {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: white;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.places button > .yes {
+  background: var(--me);
+}
+.places i svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3.5;
+}
+.places .moved {
+  background: #ffedac;
+}
+.places .picked {
+  outline: 3px solid var(--sun);
+  outline-offset: 1px;
+}
+.places .swap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 38px;
+  height: 38px;
+  padding: 7px;
+  color: var(--ink);
+  background: var(--sun);
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+@keyframes takes {
+  from {
+    transform: scale(0.8);
+  }
+}
+.board .rolesplan .rolenote {
   margin: 0;
-  padding: 6px 12px;
+  line-height: 1.25;
+  text-wrap: balance;
 }
-.rolepick .roleanswer {
-  text-align: center;
+.rolesplan .answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
-.tip.rolecall {
-  padding-right: 13px;
+.board .rolesplan .btn {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
 }
-.tip.rolecall button::after {
-  content: none;
+@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .board.compact .tip.rolecall {
+    width: 292px;
+  }
+  /* The field of the chat leaves room for one more tool. */
+  .board.compact:has(.rolestool) .talkbar:not(.open) .talk {
+    right: calc(max(2.4%, env(safe-area-inset-right)) + 107px);
+  }
+  .board .rolesplan {
+    gap: 9px;
+    padding-block: 12px 16px;
+  }
+  .places button {
+    padding-block: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .places b,
+  .rolesdoor.ask i {
+    animation: none;
+  }
 }

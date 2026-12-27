@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { lobby, start, begin, bot, jack, throwBall, automatic, perform } from "../lib/game.mjs";
 import { bounds, dist, simulate, tuning } from "../lib/physics.mjs";
-import { landing, powerOf, tremble, faultOf, headTo, missesOf, placing, pullAt, range, runAt, spotAt, throwing } from "../lib/jack.mjs";
+import { landing, powerOf, tremble, faultOf, headTo, marksAt, missesOf, placing, pullAt, range, runAt, spotAt, throwing } from "../lib/jack.mjs";
 import { jackView, opposite } from "../lib/cameras.mjs";
 import { tipFor } from "../lib/tips.mjs";
 
@@ -165,6 +165,12 @@ test("Le cochonnet part à l’écran à l’opposé du geste", () => {
     }
 });
 
+test("Les repères de 6 et 10 m restent 3 s, puis s’effacent pour de bon", () => {
+  assert.deepEqual([0, 1500, 3000].map(marksAt), [1, 1, 1]);
+  assert.ok(marksAt(3200) > 0 && marksAt(3200) < 1);
+  assert.deepEqual([3400, 60000].map(marksAt), [0, 0]);
+});
+
 test("La main tremble de plus en plus avec la force, sans jamais sortir de ce que le geste permet", () => {
   const swing = (d) => {
     let force = 0, line = 0;
@@ -220,4 +226,19 @@ test("Un but frappé en plein est freiné par le gravier, un but poussé douceme
     if (far > 0.02 && far < 0.3) touched.push(Math.abs(dist(soft, lies) - far));
   }
   assert.ok(touched.length && Math.max(...touched) < 0.03);
+});
+
+test("On sait toute la mène qui a lancé le cochonnet, même quand l’adversaire le pose", () => {
+  const g = match();
+  const first = g.turn;
+  throwBall(g, at(8));
+  assert.equal(g.tosser, first);
+  begin(g);
+  assert.equal(g.tosser, undefined);
+  throwBall(g, at(12));
+  assert.equal(g.tosser, undefined);
+  const other = g.turn;
+  throwBall(g, at(8));
+  assert.equal(g.tosser, other);
+  assert.notEqual(g.tosser % 2, g.turn % 2);
 });

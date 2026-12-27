@@ -8,7 +8,9 @@ import { kidMaps } from "../lib/kid.mjs";
 import { maps } from "../lib/maps.mjs";
 import { signs } from "../lib/home.mjs";
 import { answerOf, isRefused, waitedFor } from "../lib/rematch.mjs";
+import { isKeen, lateFor } from "../lib/pause.mjs";
 import { fetchScenery } from "../lib/fetch-scenery.js";
+import { useGoOn } from "./Mene";
 import { useBack } from "./useBack";
 
 const Drawing = ({ children, box = "0 0 100 100", className }) => (
@@ -568,11 +570,12 @@ export function KidPass({ player, team, done }) {
 export function KidEnd({ g, me = -1, away, busy, next, again, exit }) {
   const won = g.phase === "won",
     alone = won && me >= 0 && isRefused(g),
-    waits = won && me >= 0 && !alone && answerOf(g, me) === true,
+    { ready, go } = useGoOn({ keen: isKeen(g, me), online: me >= 0, next }),
+    waits = won ? me >= 0 && !alone && answerOf(g, me) === true : ready,
     { team, n } = g.result,
     seen = won ? g.lead : team,
     // Whom this child waits for: several people in a usual game.
-    late = waits ? waitedFor(g, away).filter((i) => i !== me) : [],
+    late = waits && me >= 0 ? (won ? waitedFor : lateFor)(g, away).filter((i) => i !== me) : [],
     // A nickname chosen by a stranger is not for a child.
     name = (t) => (g.kid ? sideName(g, t) : isDuel(g) ? (t === me % 2 ? "Tu" : "L’autre") : t === me % 2 ? "Ton équipe" : "L’autre équipe"),
     verb = (t, one, you) => name(t) + (name(t) === "Tu" ? you : one);
@@ -599,12 +602,12 @@ export function KidEnd({ g, me = -1, away, busy, next, again, exit }) {
             <House />
           </button>
         ) : waits ? (
-          <span className={"kidasked" + (late.length ? "" : " away")} role="status" aria-label="On attend les autres">
-            {late.length ? late.map((i) => <span key={i}>{faceOf(g.players[i])}</span>) : <WifiOff />}
+          <span className={"kidasked" + (late.length || !won ? "" : " away")} role="status" aria-label={late.length || won ? "On attend les autres" : "C’est parti"}>
+            {late.length ? late.map((i) => <span key={i}>{faceOf(g.players[i])}</span>) : won ? <WifiOff /> : <Check />}
             {late.length > 0 && <i>…</i>}
           </span>
         ) : (
-          <button type="button" className="kidgo" disabled={busy} aria-label={won ? "Rejouer" : "Continuer"} onClick={won ? again : next}>
+          <button type="button" className="kidgo" disabled={busy} aria-label={won ? "Rejouer" : "Continuer"} onClick={won ? again : go}>
             <Arrow />
           </button>
         )}

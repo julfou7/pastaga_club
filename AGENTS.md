@@ -26,6 +26,7 @@ Jeu de pétanque 3D en ligne et hors ligne contre des ordis. Ce fichier s'adress
   - Une retouche mineure (faute de frappe, lien) n'a pas besoin d'issue.
 - Un changement de règle ou de geste touche aussi l'espace « Comment jouer » du jeu (`lib/howto.mjs`) et la partie « Jouer » du README.
 - L'interface, la documentation et les messages de commit sont en français.
+- Écris les textes du jeu avec des espaces simples : `scripts/vite/french-spaces.mjs` rend insécable celui d'avant « ! », « ? », « : » et « ; », pour qu'un signe ne passe jamais seul à la ligne. Une requête SQL dans `lib` reste intacte.
 - Aucun secret, jeton ou identifiant de base dans le dépôt.
 
 ## Commandes
@@ -47,7 +48,7 @@ npm run deploy -- --dry-run  # après le build, ne contacte pas Cloudflare
 
 Pour le même bilan sur les vraies parties, lance **Bilan des phrases de Dédé** dans l'onglet Actions ([`.github/workflows/dede.yml`](.github/workflows/dede.yml)). Il lit la base sans rien publier.
 
-Pour savoir ce que font les vrais joueurs avant de changer un réglage, lance **Bilan des vrais joueurs** ([`.github/workflows/meta.yml`](.github/workflows/meta.yml)) : la page à ouvrir est en bas de l'exécution, réservée aux membres du dépôt. `node scripts/meta.mjs --exemple=80 --page=/tmp/meta.html` montre la même page avec des parties simulées.
+Pour savoir ce que font les vrais joueurs avant de changer un réglage, lance **Bilan des vrais joueurs** ([`.github/workflows/meta.yml`](.github/workflows/meta.yml)) : la page à ouvrir est en bas de l'exécution, réservée aux membres du dépôt. Les données sont aussi dans le journal, en `gzip` et `base64`, pour refaire la page avec `scripts/meta.mjs`. `node scripts/meta.mjs --exemple=80 --page=/tmp/meta.html` montre la même page avec des parties simulées.
 
 ## Skill de design Impeccable
 
@@ -75,6 +76,8 @@ Pour savoir ce que font les vrais joueurs avant de changer un réglage, lance **
 - Le chat passe par ce même WebSocket ([`lib/reactions.mjs`](lib/reactions.mjs)) : le salon transmet les messages et les réactions sans lire ni écrire dans la base. **N'enregistre pas les messages** : la page de confidentialité le promet. D'une réaction, le réseau ne transporte que le nom, jamais le caractère. Garde les noms existants pour les jeux déjà ouverts. « Untel écrit » (`typing`) prend le même chemin, au plus une fois toutes les 3 s : **n'envoie jamais le texte en cours**.
 - Un endroit montré à ses coéquipiers ([`lib/pings.mjs`](lib/pings.mjs)) prend le même chemin. **Le salon ne l'envoie qu'à la même équipe** : ne laisse jamais ce tri à l'interface, l'adversaire pourrait le lire.
 - Le vote « Tirer ou pointer » (`isAsked`, `vote` dans `lib/game.mjs`) est une action `call` envoyée à `POST /api/club`, une requête par réponse. Elle porte le numéro de la boule (`seq`) et ne gêne ni une réponse ni un lancer envoyés au même moment (`room.calm`). **`view` retire les réponses de l'état envoyé à l'autre équipe.** Un tir forcé (`g.forced`) est public. Les phrases de Dédé sur le vote ne doivent rien changer à celles que les deux équipes entendent.
+- Un échange de rôles (`planRoles`, `applyPlans` dans `lib/game.mjs`) est une action `role` : `kits` propose, `yes` répond à la proposition `plan`. Une seule proposition par équipe, gardée dans `g.plans` jusqu'à la mène suivante. Elle ne gêne pas un lancer envoyé au même moment (`room.calm`), et **`view` la retire de l'état envoyé à l'autre équipe.**
+- **La mène suivante attend tout le monde** ([`lib/pause.mjs`](lib/pause.mjs)) : chaque joueur envoie `next` une fois par mène, `g.keen` garde les places prêtes, et l'alarme du salon lance la mène quand les 3 s d'affichage ou les 30 s d'attente sont passées.
 - Si le WebSocket est impossible, le jeu interroge le serveur toutes les 2 s en attendant de se reconnecter.
 - Un jeu ouvert compare sa version à `/version.json`, écrit à la compilation ([`scripts/version.mjs`](scripts/version.mjs)). Il regarde au démarrage, au retour sur le jeu et à un changement d'écran, au plus une fois par minute, jamais en boucle. Ce fichier statique est servi par Cloudflare sans réveiller le Worker, donc sans entamer l'offre gratuite.
 - Les pseudos, les amis et les invitations passent par `POST /api/amis` ([`lib/friends.mjs`](lib/friends.mjs)), une requête à l'ouverture du jeu puis une par action, jamais en boucle. Chaque appareil garde un secret dans `pc-friend`, le serveur seulement son empreinte (table `devices`). **N'envoie une notification qu'à un ami qui a accepté.**

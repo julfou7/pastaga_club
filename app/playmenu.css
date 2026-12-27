@@ -1,0 +1,197 @@
+/* Menu opened during a game (app/Board.jsx): pages to open, settings to switch, then the way out. */
+.board .panel.menuplay {
+  gap: 14px;
+  padding-bottom: 26px;
+}
+.board .menuplay > * {
+  flex-shrink: 0;
+}
+/* The cross stands in the corner: the line above the title stops before it, the title starts under it. */
+.board .menuplay .eyebrow {
+  margin: 0 39px;
+  letter-spacing: 0.03em;
+  text-wrap: balance;
+}
+.menuplay .eyebrow span {
+  display: block;
+}
+.board .menuplay h2 {
+  margin: 5px 0 0;
+  font-size: 1.7rem;
+  text-wrap: balance;
+}
+.menudoors {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 8px;
+}
+.menudoors button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 6px 8px;
+  border: 2.5px solid var(--ink);
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 3px var(--ink);
+  font-size: 0.97rem;
+  font-weight: 900;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.menudoors svg {
+  flex: none;
+  width: 23px;
+  height: 23px;
+}
+.menuswitches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 8px;
+}
+.menuswitches button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: calc((100% - 16px) / 3);
+  min-height: 78px;
+  font-size: 0.95rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+/* Four settings, in the solo trials: one row. */
+.menuswitches:not(:has(> :nth-child(5))) button {
+  width: calc((100% - 24px) / 4);
+}
+.menuswitches i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--ink);
+  color: #ffd84a;
+  transition: background-color 0.15s, color 0.15s;
+}
+.menuswitches svg {
+  width: 27px;
+  height: 27px;
+}
+.menuswitches [aria-pressed="false"] {
+  color: #5b6478;
+}
+.menuswitches [aria-pressed="false"] i {
+  border: 2.5px dashed #7d8496;
+  background: transparent;
+  color: inherit;
+}
+.menuswitches [aria-pressed="false"] i::after {
+  content: "";
+  position: absolute;
+  width: 36px;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  box-shadow: 0 3px #fff6dd;
+  transform: rotate(45deg);
+}
+.menuswitches button:disabled {
+  opacity: 0.5;
+}
+.board .menuplay .menuexit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  margin-bottom: -13px;
+  padding-top: 4px;
+  border-top: 2px solid #ecd9ae;
+  text-decoration: none;
+}
+.menuexit svg {
+  width: 21px;
+  height: 21px;
+}
+@media (hover: hover) {
+  .menudoors button:hover:not(:disabled) {
+    background: #ffedac;
+  }
+  .menuswitches button:hover:not(:disabled) i {
+    box-shadow: 0 0 0 3px #ffca1c;
+  }
+  .menuexit:hover {
+    text-decoration: underline;
+  }
+}
+/* A small phone: everything still fits. */
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  .board .panel.menuplay {
+    gap: 10px;
+    padding-block: 16px 20px;
+  }
+  .board .menuplay .menuexit {
+    margin-bottom: -8px;
+  }
+  .board .menuplay h2 {
+    margin-top: 6px;
+    font-size: 1.45rem;
+  }
+  .menuswitches i {
+    width: 50px;
+    height: 50px;
+  }
+  .menuswitches button {
+    min-height: 70px;
+  }
+}
+@media (max-width: 380px) {
+  .menudoors button {
+    gap: 6px;
+    padding-inline: 5px;
+    font-size: 0.9rem;
+  }
+  .menudoors svg {
+    width: 20px;
+  }
+}
+/* A phone held sideways: wide and low, all the settings in one row. */
+@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .board .panel.menuplay {
+    width: min(100%, 620px);
+    gap: 9px;
+    padding-block: 12px 16px;
+  }
+  .board .menuplay h2 {
+    font-size: 1.5rem;
+  }
+  .board .menuplay .btn {
+    min-height: 44px;
+  }
+  .board .menudoors button {
+    min-height: 44px;
+    padding: 6px 8px;
+  }
+  .menuswitches {
+    flex-wrap: nowrap;
+  }
+  .board .menuswitches button {
+    flex: 1;
+    width: auto;
+    min-height: 0;
+  }
+  .menuswitches i {
+    width: 46px;
+    height: 46px;
+  }
+  .board .menuplay .menuexit {
+    min-height: 40px;
+    margin-bottom: -4px;
+  }
+}

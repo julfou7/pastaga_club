@@ -12,17 +12,22 @@
 @import "./intro.css";
 @import "./news.css";
 @import "./rematch.css";
+@import "./final.css";
 @import "./fanny.css";
 @import "./winner.css";
 @import "./kid.css";
 @import "./roles.css";
+@import "./mene.css";
 @import "./vote.css";
+@import "./playmenu.css";
 :root {
   --ink: #071c43;
   --deep: #061737;
   --sky: #087ec6;
   --w: #fff6dd;
   --sun: #ffca1c;
+  /* The name of the player of this device, on the colours of both teams. */
+  --me: #8dffb8;
   --coral: #f05e27;
   --display: "Lilita One", "Trebuchet MS", sans-serif;
   --font: "Nunito Variable", sans-serif;
