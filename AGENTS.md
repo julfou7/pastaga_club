@@ -47,7 +47,7 @@ npm run deploy -- --dry-run  # après le build, ne contacte pas Cloudflare
 
 Pour le même bilan sur les vraies parties, lance **Bilan des phrases de Dédé** dans l'onglet Actions ([`.github/workflows/dede.yml`](.github/workflows/dede.yml)). Il lit la base sans rien publier.
 
-Pour savoir ce que font les vrais joueurs avant de changer un réglage, lance **Bilan des vrais joueurs** ([`.github/workflows/meta.yml`](.github/workflows/meta.yml)) : la page à ouvrir est en bas de l'exécution, réservée aux membres du dépôt. `node scripts/meta.mjs --exemple=80 --page=/tmp/meta.html` montre la même page avec des parties simulées.
+Pour savoir ce que font les vrais joueurs avant de changer un réglage, lance **Bilan des vrais joueurs** ([`.github/workflows/meta.yml`](.github/workflows/meta.yml)) : la page à ouvrir est en bas de l'exécution, réservée aux membres du dépôt. Les données sont aussi dans le journal, en `gzip` et `base64`, pour refaire la page avec `scripts/meta.mjs`. `node scripts/meta.mjs --exemple=80 --page=/tmp/meta.html` montre la même page avec des parties simulées.
 
 ## Skill de design Impeccable
 

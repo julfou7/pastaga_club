@@ -195,16 +195,34 @@
   color: white;
   text-align: left;
 }
-.crew b {
-  max-width: 100%;
+.crew .who > * {
+  flex: none;
+}
+.crew .who b {
+  flex: 0 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.crew .rest {
+.crew .who {
+  max-width: 100%;
   display: flex;
   align-items: center;
   gap: 4px;
+}
+/* Small beside the names, so that three of them fit whole. */
+.crew .bottag {
+  padding: 1px;
+  border: 0;
+  border-radius: 4px;
+}
+.crew .bottag svg {
+  width: 12px;
+  height: 12px;
+}
+.crew:has(.one:nth-child(3)) .who {
+  gap: 3px;
 }
 /* The player of this device. Green, since yellow says whose turn it is and white is for the others. */
 .crew .you b {
