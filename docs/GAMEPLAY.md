@@ -287,7 +287,7 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 | **Pente** des ondulations | Presque rien, comme en vrai : elle se lit en regardant rouler les boules | Une boule qui roule dérive doucement |
 | **Cailloux** | Des cailloux gris à moitié enterrés. Au Vieux-Port, les zones abîmées sont des **taches grises de gravier**, visibles depuis le rond | Une boule pointée qui roule dessus **saute** de quelques centimètres, ralentit et part un peu de l'autre côté. Sur un gros, elle peut **[s'arrêter net](#la-boule-qui-roule)**. Une portée n'en touche presque jamais |
 | **Trous** des boules de la mène | L'[empreinte](#trous-des-boules) | Une boule qui tombe au bord est ramenée vers le fond, de 5 cm au plus environ |
-| **Gravier** | Le grain du sol | À chaque rebond, le sol renvoie un peu de travers, jamais pareil d'un centimètre à l'autre. Une boule qui roule vite [sautille et s'écarte](#la-boule-qui-roule) |
+| **Gravier** | Le grain du sol. Au Vieux-Port, une photo de sable et de gravier fin : ses petits grains sont un dessin, seuls les cailloux gris en relief comptent comme cailloux | À chaque rebond, le sol renvoie un peu de travers, jamais pareil d'un centimètre à l'autre. Une boule qui roule vite [sautille et s'écarte](#la-boule-qui-roule) |
 
 #### La boule qui roule
 
@@ -2080,3 +2080,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | À son tour, la loupe montre ce qu'il faut battre : au point, le cercle où entrer pour marquer ; au tir, la boule adverse la mieux placée, avec son écart. Au tir, le cadre ne zoome que près d'une boule (#558). |
 | 2026-12-27 | Le cochonnet s'affiche dans le tableau de score chez celui qui le lance, et y reste toute la mène. Aucune boule ne bat pendant ce lancer. En ligne sur téléphone, chacun a son point vert après son prénom. Un « ! », « ? », « : » ou « ; » ne passe plus seul à la ligne (#555). |
 | 2026-12-27 | Écran de fin de partie refait : « Gagné ! » ou « Perdu… », podium avec les prénoms et les vraies boules, phrase selon la partie, trois boutons de la même forme à la place des liens. En ligne, un rond par joueur montre sa réponse (#548). |
+| 2026-12-27 | Au Vieux-Port, de jour et de nuit, le grain du sol vient d'une photo de sable et de gravier fin. Seule l'image change : la physique, les cailloux et les zones sont les mêmes (#564). |
