@@ -234,17 +234,17 @@ Le commentateur et les boules passent avant tout (Julian, 24 décembre 2026). Le
 | Le commentateur parle | Le fond et le public descendent à 35 % |
 | Boule qui prend le point | Rien tant que l'enjeu est sous 0,2, puis des applaudissements de plus en plus forts |
 | Beau coup (carreau, palet, biberon, bec…) | Quelques mains à 0-0. Au-dessus de 0,4 d'enjeu les bravos s'ajoutent, au-dessus de 0,75 ils durent |
-| Coup manqué (trou, nari, boule nulle…) | Pas d'applaudissements. [Quelqu'un peut parler](#les-voix-du-public) |
+| Coup manqué (trou, nari, boule nulle…) | Pas d'applaudissements. [Le public peut parler ou rire](#les-voix-du-public) |
 | Carreau | Un claquement à part, au moment du ralenti ([détail](GAMEPLAY.md#bruits-et-aspect-des-boules)) |
 | Fin de mène | Applaudissements selon l'enjeu |
 | Victoire | Ovation |
 
 ### Les voix du public
 
-Des spectateurs parlent, en plus des applaudissements (Julian, 26 et 27 décembre 2026 : « le public a tendance à encourager les perdants », « rire public surtout »). Les règles sont dans [GAMEPLAY.md](GAMEPLAY.md#le-public).
+Des spectateurs parlent et rient, en plus des applaudissements (Julian, 26 et 27 décembre 2026 : « le public a tendance à encourager les perdants », « rire public surtout »). Les règles sont dans [GAMEPLAY.md](GAMEPLAY.md#le-public).
 
-- **Une seule voix à la fois**, placée à gauche ou à droite. Plus le public est loin, plus la voix est sourde et prend d'écho : 0,8 au Pastaga Masters, 0,5 au Vieux-Port, 0,3 au Candou, 0,2 à La Ciotat et au terrain vague.
-- **Dédé passe avant.** Une voix attend la fin de sa phrase, 2,5 s au plus, 4 s pour une moquerie, sinon elle est abandonnée.
+- **Une seule voix à la fois**, placée à gauche ou à droite. Plus le public est loin, plus la voix est sourde : 0,8 au Pastaga Masters, 0,5 au Vieux-Port, 0,3 au Candou, 0,2 à La Ciotat et au terrain vague. L'écho est réglé à part : 1,2 au Pastaga Masters, 0,35 au Vieux-Port, 0,2 ailleurs.
+- **Dédé passe avant.** Une voix attend la fin de sa phrase, 2,5 s au plus, 4 s pour une moquerie ou un rire, sinon elle est abandonnée.
 - **Silence dès qu'une jauge démarre ou qu'une boule part** : la voix en cours s'efface.
 - Chaque prise d'une sorte passe avant qu'une seule revienne.
 - **Trois voix**, générées avec ElevenLabs : un homme et une femme avec l'accent marseillais, un homme sans accent. Au Vieux-Port, de jour comme de nuit, seulement les deux Marseillais (Julian, 26 décembre 2026 : « de l'accent marseillais à gogo »). Au Candou et au terrain vague, la femme et l'homme sans accent. Au Pastaga Masters et à La Ciotat, les trois. Julian les trouvait trop jeunes (27 décembre 2026) : elles sont abaissées d'environ 2 demi-tons et ralenties de 7 à 9 %.
