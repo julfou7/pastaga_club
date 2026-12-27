@@ -75,7 +75,6 @@ import {
 import { tracing } from "../lib/circle.mjs";
 import { feelOf } from "../lib/ground.mjs";
 import { kits, tuning } from "../lib/physics.mjs";
-import { ringWith } from "../lib/rings.mjs";
 import { isQuit } from "../lib/stats.mjs";
 import { levelTag, series, seriesFor } from "../lib/collection.mjs";
 import { shownBy } from "../lib/news.mjs";
@@ -85,8 +84,10 @@ import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
 import { FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
+import { ready as isPersoReady, lookOf, shortLook } from "../lib/perso.mjs";
 import { Perso } from "./Perso";
 import { Gear, Profile, ProfileRow } from "./Profile";
+import { BouleSkins } from "./Skins";
 import Board from "./Board";
 import { Roulette } from "./Roulette";
 import { useReactions } from "./Reactions";
@@ -97,7 +98,7 @@ import { FaceOff } from "./Rivals";
 import { RolePick } from "./Roles";
 import { HomeMenu, KidMenu } from "./HomeMenu";
 import HowTo from "./HowTo";
-import { Boule, Collection, Gain, PlayerChip, useCollection } from "./Collection";
+import { Boule, Gain, PlayerChip, useCollection } from "./Collection";
 import { standingOf, startTir, total } from "../lib/tir.mjs";
 import { passedOf } from "../lib/campagne.mjs";
 import { Campaign, TirRules, TirSetup } from "./Tir";
@@ -644,7 +645,7 @@ export default function Club() {
     [cent, setCent] = useState({ passed: 0, stars: starsOf() }),
     // Attempt at the daily challenge kept on this device, maybe from another day.
     [defi, setDefi] = useState(null);
-  const rond = ringWith(ring, collection.total);
+  const rond = collection.ring(ring);
   const [room, setRoom] = useState(null),
     [busy, setBusy] = useState(false),
     [notice, noticeSet] = useState(""),
@@ -959,9 +960,8 @@ export default function Club() {
     save("chrono", n ?? null);
     if (local) commit({ ...room, game: { ...g, chrono: n } });
   }
-  // What the player has reached, for the clothes to win. The daily challenges played are not counted yet.
-  const progressOf = () => ({ level: collection.level, wins: collection.stats.wins, campagne: passed, cent: cent.passed, defi: 0 });
   function chooseRing(id) {
+    collection.refresh();
     setRing(id);
     save("rond", id);
   }
@@ -974,6 +974,7 @@ export default function Club() {
     boules: collection.set,
     level: collection.level,
     rond,
+    perso: shortLook(lookOf(perso, collection.earned())),
     ...collection.news({ boules: collection.set, rond }),
   });
   // Without a computer, the seat stays free: the game is then played without it.
@@ -1044,11 +1045,12 @@ export default function Club() {
       level: collection.level,
       boules: collection.set,
       rond,
+      perso: shortLook(lookOf(perso, collection.earned())),
       ...collection.news({ boules: collection.set, rond }),
       // A ring already presented in this game stays so.
       ...(local && live && p.rond === rond && { rondNew: p.rondNew }),
     };
-    if (Object.keys(next).every((key) => next[key] === p[key])) return;
+    if (Object.keys(next).every((key) => JSON.stringify(next[key]) === JSON.stringify(p[key]))) return;
     if (local) commit({ ...room, game: { ...g, players: [next, ...g.players.slice(1)] } });
     else send({ ...next, action: "kit" });
   }
@@ -2032,9 +2034,11 @@ export default function Club() {
         </Panel>
       )}
       {dialog === "collection" && (
-        <Panel title="Mes boules" close={leave} wide>
-          <Collection
+        <Panel title="Mes boules" close={leave} wide className="fitting">
+          <BouleSkins
             collection={collection}
+            rond={rond}
+            chooseRing={chooseRing}
             name={user.name || g?.players[seat]?.name}
             apply={worn}
             later={live && !local}
@@ -2053,7 +2057,7 @@ export default function Club() {
             rename={rename}
             collection={collection}
             boules={() => visit("collection")}
-            perso={() => visit("perso")}
+            perso={isPersoReady || prefs("bientot", false) ? () => visit("perso") : null}
             wear={(id) => {
               collection.choose(id);
               worn(id);
@@ -2069,7 +2073,7 @@ export default function Club() {
       {dialog === "perso" && (
         <Perso
           look={perso}
-          progress={progressOf()}
+          facts={collection.earned()}
           close={leave}
           keep={(look) => {
             setPerso(look);

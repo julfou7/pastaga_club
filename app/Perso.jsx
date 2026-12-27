@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { Check, Dices, Glasses, Lock, PartyPopper, PersonStanding, Scissors, Shirt, Smile, X } from "lucide-react";
-import { anyLook, groups, isOwned, lookOf, shortLook, tabs, tagOf, taskOf } from "../lib/perso.mjs";
+import { anyLook, goalFor, groups, has, lookOf, shortLook, tabs } from "../lib/perso.mjs";
 import { Head, OptionIcon } from "./PersoIcons";
 
 const icons = { corps: PersonStanding, visage: Smile, poil: Scissors, tenue: Shirt, plus: Glasses, attitude: PartyPopper },
@@ -40,9 +40,9 @@ const Dots = ({ to, value, pick }) => (
 );
 
 // « Mon perso »: a tab, one line of choices at a time, and everything else out of sight. Something still to win can be
-// tried on, never kept. `look`: as kept on the device. `progress`: see `isOwned` in lib/perso.mjs.
-export function Perso({ look: kept, progress, keep, close }) {
-  const [look, setLook] = useState(() => lookOf(kept, progress)),
+// tried on, never kept. `look`: as kept on the device. `facts`: what the player did and won, see `has` in lib/perso.mjs.
+export function Perso({ look: kept, facts, keep, close }) {
+  const [look, setLook] = useState(() => lookOf(kept, facts)),
     [tab, setTab] = useState("corps"),
     [group, setGroup] = useState("base"),
     // The option tried on and not won yet: { group, id }.
@@ -50,8 +50,8 @@ export function Perso({ look: kept, progress, keep, close }) {
   const list = useRef(null);
   const { options, tint, colours, team } = groups[group],
     shown = tried?.group === group ? tried.id : look[group],
-    { name, how } = options[shown],
-    tag = tried && options[tried.id]?.how;
+    { name } = options[shown],
+    goal = tried && goalFor(group, shown, facts);
   function go(next, from = tab) {
     setTab(from);
     setGroup(next);
@@ -59,7 +59,7 @@ export function Perso({ look: kept, progress, keep, close }) {
     list.current?.scrollTo(0, 0);
   }
   function pick(id) {
-    if (!isOwned(options[id], progress)) return setTried({ group, id });
+    if (!has(group, id, facts)) return setTried({ group, id });
     setTried(null);
     setLook({ ...look, [group]: id });
   }
@@ -76,7 +76,7 @@ export function Perso({ look: kept, progress, keep, close }) {
           title="Au hasard"
           onClick={() => {
             setTried(null);
-            setLook(anyLook(progress));
+            setLook(anyLook(facts));
           }}
         >
           <Dices />
@@ -107,7 +107,7 @@ export function Perso({ look: kept, progress, keep, close }) {
         </div>
         <p className="personame" aria-live="polite">
           <b>{name}</b>
-          {tag ? <small>{taskOf(how)}</small> : team && <small>Toujours à la couleur de ton équipe</small>}
+          {goal ? <small>{goal.text}{goal.n > 1 && ` · tu en es à ${goal.now}`}</small> : team && <small>Toujours à la couleur de ton équipe</small>}
         </p>
         <div className="persolist" ref={list}>
           {colours ? (
@@ -121,21 +121,22 @@ export function Perso({ look: kept, progress, keep, close }) {
           ) : (
             <div className="persogrid" role="group" aria-label={groups[group].name}>
               {Object.entries(options).map(([id, o]) => {
-                const mine = isOwned(o, progress);
+                const left = has(group, id, facts) ? null : goalFor(group, id, facts),
+                  mine = !left;
                 return (
                   <button
                     key={id}
                     type="button"
                     className={(mine ? "" : "shut ") + (shown === id && !mine ? "tried" : "")}
-                    aria-label={mine ? o.name : `${o.name}, à débloquer. ${taskOf(o.how)}`}
+                    aria-label={mine ? o.name : `${o.name}, à débloquer. ${left.text}`}
                     aria-pressed={look[group] === id}
                     onClick={() => pick(id)}
                   >
                     <OptionIcon group={group} id={id} look={look} team={teams[0]} />
-                    {!mine && (
+                    {left && (
                       <small>
                         <Lock />
-                        {tagOf(o.how)}
+                        {left.tag.replace("victoires", "vict.")}
                       </small>
                     )}
                   </button>
@@ -148,7 +149,7 @@ export function Perso({ look: kept, progress, keep, close }) {
           {tint && <Dots to={tint} value={look[tint]} pick={(id) => setLook({ ...look, [tint]: id })} />}
           <button type="button" className="btn gold" onClick={() => keep(shortLook(look))}>
             <Check />
-            {tag ? "Garder le reste" : "Garder"}
+            {goal ? "Garder le reste" : "Garder"}
           </button>
         </footer>
       </section>

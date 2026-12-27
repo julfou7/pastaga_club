@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { anyLook, groups, isOwned, lookOf, shortLook, tabs, tagOf, taskOf, usual, wardrobe } from "../lib/perso.mjs";
+import { anyLook, goalFor, groups, has, lookOf, ready, sentLook, shortLook, tabs, usual, wardrobe } from "../lib/perso.mjs";
+import { serve } from "../lib/service.mjs";
+import { keptWith, numbersOf, skins } from "../lib/skins.mjs";
+import { database } from "./helpers.mjs";
 
-const all = { level: 9, wins: 1e3, campagne: 24, cent: 100, defi: 365 };
+const all = { numbers: { level: 9, wins: 1e3, campagne: 24, cent: 100, defi: 365 }, kept: [] },
+  none = { numbers: numbersOf(), kept: [] };
 
 test("chaque emplacement est dans un seul onglet, ou sert de couleur à un autre", () => {
   const opened = Object.values(tabs).flatMap((t) => t.groups),
@@ -23,15 +27,26 @@ test("le corps, le visage, les cheveux et les couleurs sont toujours libres", ()
     if (body.includes(id) || g.colours) for (const o of Object.values(g.options)) assert.equal(o.how, undefined, id);
 });
 test("ce qui se gagne dit comment, et rien ne se vend encore", () => {
-  for (const [id, { how }] of Object.entries(wardrobe)) {
-    assert.ok(tagOf(how) && taskOf(how), id);
-    assert.equal(isOwned({ how }, all), how.kind !== "shop", id);
-    assert.equal(isOwned({ how }, {}), false, id);
+  for (const [id, { slot, how }] of Object.entries(wardrobe)) {
+    const option = id.slice(slot.length + 1),
+      goal = goalFor(slot, option, none);
+    assert.ok(goal.tag && goal.text, id);
+    assert.equal(has(slot, option, all), how.kind !== "shop", id);
+    assert.equal(has(slot, option, none), false, id);
+    assert.equal(has(slot, option, { ...none, kept: [id] }), true, id);
+    assert.ok(!Object.hasOwn(skins, id), id);
   }
+});
+test("rien n'est retenu tant que la 3D manque", () => {
+  assert.equal(keptWith([], all.numbers, Object.values(wardrobe)).length > 0, ready);
+});
+test("un perso reçu d'un appareil est trié", () => {
+  assert.deepEqual(sentLook({ haut: "costume", pieds: "palmes", nez: "droit", __proto__: null, bidule: { a: 1 } }), { haut: "costume" });
+  for (const odd of [null, undefined, 3, "abc", [1, 2]]) assert.deepEqual(sentLook(odd), {});
 });
 test("un choix inconnu ou pas gagné redevient celui de départ", () => {
   assert.deepEqual(lookOf(null, all), usual);
-  assert.deepEqual(lookOf({ haut: "costume", chapeau: "toString", nez: 3, bidule: "x" }, {}), usual);
+  assert.deepEqual(lookOf({ haut: "costume", chapeau: "toString", nez: 3, bidule: "x" }, none), usual);
   assert.equal(lookOf({ haut: "costume" }, all).haut, "costume");
 });
 test("on ne garde que ce qui change, et on le retrouve", () => {
@@ -41,8 +56,8 @@ test("on ne garde que ce qui change, et on le retrouve", () => {
 });
 test("au hasard, seulement ce qu'on a", () => {
   for (let i = 0; i < 200; i++) {
-    const look = anyLook({});
-    assert.deepEqual(lookOf(look, {}), look);
+    const look = anyLook(none);
+    assert.deepEqual(lookOf(look, none), look);
   }
 });
 test("la liste donnée à la 3D nomme chaque emplacement et chaque variante", () => {
@@ -52,4 +67,14 @@ test("la liste donnée à la 3D nomme chaque emplacement et chaque variante", ()
       const line = text.split("\n").find((l) => l.startsWith(`| \`${id}\` |`) && l.includes(`\`${o}\``));
       assert.ok(line && (!color || line.includes(color)), `${id} ${o}`);
     }
+});
+test("en ligne, le perso part avec les boules et suit un changement dans le salon", async () => {
+  const db = database(),
+    ana = "a".repeat(32),
+    call = async (token, action, op) =>
+      (await serve(new Request("http://localhost/api/club", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, action, ...op }) }), db)).json();
+  const made = await call(ana, "create", { size: 1, name: "Ana", level: 1, boules: "plage", perso: { coupe: "afro", haut: "peignoir", nez: "rien" } });
+  assert.deepEqual(made.game.players[0].perso, { coupe: "afro" });
+  const next = await call(ana, "kit", { code: made.code, version: made.version, name: "Ana", kit: 0, level: 1, boules: "plage", perso: {} });
+  assert.deepEqual(next.game.players[0].perso, {});
 });
