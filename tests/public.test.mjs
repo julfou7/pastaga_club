@@ -10,7 +10,7 @@ const game = (score, more) => ({
   map: "masters", phase: "play", goal: 13, turn: 0, seq: 20, score, left: [2, 2], players: [{}, {}],
   balls: [jack, boule(1, 1, 20)], ...more,
 });
-const kindOf = (cue) => cue?.id.replace(/-\d+$/, "");
+const kindOf = (cue) => cue?.id.replace(/-[a-z]?\d+$/, "");
 // Combien de fois sur mille le public parle.
 const often = (say) => Array.from({ length: 1000 }, () => say(createPublic())).filter(Boolean).length;
 
@@ -48,7 +48,7 @@ test("Un gros raté fait rire, une fois par joueur avec une moquerie, et un beau
     assert.equal(sorry?.answer === "pardon", jokes.length === 1);
     // A single take can come back for another player.
     const other = (id, call) => p.after(game([5, 5], { last: { ...last(id, call), actor: 1 } }));
-    if (other(39, "trou")?.answer) assert.match(other(45, "carreau").id, /^pardon-\d$/);
+    if (other(39, "trou")?.answer) assert.match(other(45, "carreau").id, /^pardon-[mfh]1$/);
     teased += jokes.length;
   }
   assert.ok(teased > 180, `${teased}`);
@@ -71,16 +71,18 @@ test("On ne rit jamais d'un enfant, ni juste avant la boule qui peut finir la pa
   assert.equal(laughs({ players: [{ kid: true }, {}] }), 0);
   assert.equal(laughs({ score: [11, 12], left: [1, 0] }), 0);
 });
-test("Les voix du Vieux-Port ont l'accent, celles des autres terrains non", () => {
+test("Les voix du Vieux-Port ont l'accent, pas toutes celles des petits terrains", () => {
   const tease = (map) => {
     for (;;) {
       const cue = createPublic().after(game([5, 5], { map, last: last(9, "trou") }));
       if (cue?.answer) return cue;
     }
   };
-  assert.equal(kindOf(tease("port")), "pique-port");
+  for (let i = 0; i < 50; i++) {
+    assert.match(tease("port").id, /-[mf]\d$/);
+    for (const map of ["candou", "vague"]) assert.match(tease(map).id, /-[fh]\d$/);
+  }
   assert.equal(kindOf(tease("nuit").then), "rire-tribune");
-  for (const map of ["masters", "candou", "vague", "finale"]) assert.equal(kindOf(tease(map)), "pique");
 });
 test("La foule crie d'une seule voix dans les tribunes, jamais sur un petit terrain", () => {
   for (const map of ["candou", "vague", "finale"])
@@ -105,6 +107,7 @@ test("Toutes les prises passent avant qu'une seule revienne, jamais deux fois de
 });
 test("Chaque prise annoncée a son fichier, et rien ne traîne", () => {
   const files = readdirSync(new URL("../public/sons/public", import.meta.url)).sort(),
-    wanted = Object.entries(voices).flatMap(([kind, n]) => Array.from({ length: n }, (_, i) => `${kind}-${i + 1}.mp3`));
+    wanted = Object.entries(voices).flatMap(([kind, n]) =>
+      Object.entries(typeof n === "number" ? { "": n } : n).flatMap(([who, m]) => Array.from({ length: m }, (_, i) => `${kind}-${who}${i + 1}.mp3`)));
   assert.deepEqual(files, wanted.sort());
 });

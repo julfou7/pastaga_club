@@ -246,7 +246,8 @@ Des spectateurs parlent, chantent et rient, en plus des applaudissements (Julian
 - **Dédé passe avant.** Une voix avec des mots attend la fin de sa phrase, 2,5 s au plus, 4 s pour une moquerie ou un rire, sinon elle est abandonnée. Seul le « Oh ! » de la foule passe sous lui, à 35 %.
 - **Silence dès qu'une jauge démarre ou qu'une boule part** : la voix en cours s'efface.
 - Chaque prise d'une sorte passe avant qu'une seule revienne.
-- **Accent marseillais au Vieux-Port seulement**, de jour comme de nuit.
+- **Trois voix**, générées avec ElevenLabs : un homme et une femme avec l'accent marseillais, un homme sans accent. Au Vieux-Port, de jour comme de nuit, seulement les deux Marseillais (Julian, 26 décembre 2026 : « de l'accent marseillais à gogo »). Au Candou et au terrain vague, la femme et l'homme sans accent. Au Pastaga Masters et à La Ciotat, les trois.
+- Une première série d'« allez » faite avec un générateur de bruits sonnait faux (Julian, 26 décembre 2026) : ils sont dits par des voix parlées, courts et adressés à quelqu'un.
 
 **L'enjeu** va de 0 à 1 (`stakes`, dans `lib/stakes.mjs`). Il suit le score de l'équipe en tête, et compte environ deux fois plus quand les deux équipes sont à égalité : 0 à 0-0, 0,5 à 6-6 en 13, 0,45 à 12-3, 1 à 12-12. Le tir de précision, le défi du jour et les 100 défis restent à 0,3, sauf les défis qui se jouent en fin de partie : leur score compte comme en partie. Les gestes le suivent aussi : à 0-0 environ une personne sur huit réagit, tout le public à partir de 0,88.
 
