@@ -4,7 +4,13 @@ D = "../../public/port/"; os.makedirs(D, exist_ok=True); only = sys.argv[1:]
 def want(n): return not only or n in only
 for O, N in (("out/", D), ("out-night/", D + "nuit-")):
     has = lambda n: want(n) and os.path.exists(O + n + ".png")
-    if has("court"): a = toned(O + "court.png"); save(a.resize((1024, 3072), Image.LANCZOS), N + "piste", 84); save(shade(a, toned(O + "court-pines.png")), N + "ombre", 82)
+    if has("court"):
+        a = b = toned(O + "court.png")
+        if N.endswith("nuit-"):
+            # The floodlights cross in the middle: the two ends and the edges are a little darker, as on a stage.
+            h, w = a.height, a.width; y, x = np.mgrid[0:h, 0:w]; d = np.hypot((x / w - .5) * 5.4 / 3.6, (16.2 - 17.4 * y / h - 8.2) / 10.5); k = 1.42 - .95 * np.clip((d - .15) / .85, 0, 1) ** 1.5
+            b = Image.fromarray((srgb(lin(np.asarray(a) / 255.) * k[..., None]) * 255 + .5).clip(0, 255).astype(np.uint8))
+        save(b.resize((1024, 3072), Image.LANCZOS), N + "piste", 84); save(shade(a, toned(O + "court-pines.png")), N + "ombre", 82)
     if has("ground"): save(toned(O + "ground.png"), N + "quai", 82)
     if has("front"): sizes(toned(O + "front.png"), N + "face", (4096, 2048), (2816, 1408), 80)
     if has("town"): sizes(toned(O + "town.png"), N + "ville", (4096, 1638), (2816, 1126), 80)

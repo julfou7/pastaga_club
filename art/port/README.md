@@ -20,6 +20,8 @@ python ../candou/pack.py trunks stands props bout --to ../../public/port/quai.bi
 
 - `port.py` décrit le lieu, en mètres, dans le repère du terrain, avec `harbour.py` (maisons, bateaux, basilique), `pine.py` (pins parasols) et `matters.py` (matières). Les outils communs sont dans `art/candou`.
 - `cityhall.py` décrit l'autre bout, derrière le premier rond : la tribune (`bout`) et la ville (`town`).
+- La nuit seule se recalcule sans le jour : `NIGHT=1 python bake.py ...` peint aussi la couleur nue si `out/` est vide. Dans ce cas, donner `--bare out-night/` ou rien à `tone.py`, puis à `web.py` les noms à refaire (`court ground front town back round trunks stands props bout`). `quai.bin` ne change pas.
+- Les ampoules des bateaux sont dans l'image du lointain (`party`, dans `port.py`). Celles au-dessus de la piste sont dessinées par le jeu (`lib/lanterns.js`) ; Blender ne calcule que leur lumière.
 - `NIGHT=1` change seulement l'éclairage : les formes et les places sont les mêmes.
 - La place des tribunes et des projecteurs est aussi dans `lib/port.js` : à changer aux deux endroits.
 - Après un changement, augmenter le numéro de `files` dans `lib/port.js`.

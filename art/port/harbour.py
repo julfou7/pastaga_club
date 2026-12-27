@@ -11,7 +11,7 @@ class Town:
         far = [("#e0b063", "#d29c4c"), ("#e3c48c", "#d5b177"), ("#d98d66", "#c97b55"), ("#ecd3a2", "#dfbf86"), ("#dba27c", "#ce9069"), ("#e8cf9f", "#dabb86"), ("#cf7f58", "#bd6d49"), ("#f0dfb8", "#e2cc9c")]
         self.walls = [worn(f"wall{i}", a, b, amount=.35, scale=.5, dirt="#8a7559") for i, (a, b) in enumerate(far)]
         self.shut = [shutter(f"shut{i}", c) for i, c in enumerate(("#3f7fae", "#5b93b5", "#5d8f7c", "#8aa7ad", "#2f6690", "#7f9a6a"))]
-        self.trim = worn("trim", "#efe5cf", "#dccfb2", amount=.3); self.glass = flat("pane", "#22303a", .07, **{"Specular IOR Level": .9}); self.roof = roofing(); self.pick = random.Random(77); self.lit = [glow("lit%d" % i, c, s) for i, (c, s) in enumerate((("#ffa64a", 2.8), ("#ffc47a", 2.1), ("#ff9238", 1.8)))] if night else [self.glass]; self.dark = flat("inside", "#241d1a", .8)
+        self.trim = worn("trim", "#efe5cf", "#dccfb2", amount=.3); self.glass = flat("pane", "#22303a", .07, **{"Specular IOR Level": .9}); self.roof = roofing(); self.pick = random.Random(77); self.lit = [glow("lit%d" % i, c, s) for i, (c, s) in enumerate((("#ffa64a", 4.2), ("#ffc47a", 3.2), ("#ff9238", 2.6)))] if night else [self.glass]; self.dark = flat("inside", "#241d1a", .8)
         self.pane = lambda share=.3: self.pick.choice(self.lit) if self.pick.random() < share else self.glass
         self.iron = flat("iron", "#26302f", .5); self.cloths = [flat("awn%d" % i, c, .8) for i, c in enumerate(("#c43d2c", "#f3ead6", "#2c6f9e", "#e0a530", "#3e7d5d"))]; self.curtain = flat("curtain", "#cfc6b4", .9)
 def front(town, rnd, w, floors, wall, shut, near=False, ground=3.6, storey=3.05, deep=9, shop=True, awning=None, flowers=None):

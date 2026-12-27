@@ -2156,3 +2156,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Au parc du Candou, à La Ciotat et au terrain vague, quelques personnes applaudissent, et un « Bravo ! » vient parfois de loin (#580). |
 | 2026-12-27 | Dédé finit d'annoncer le score quand on passe vite à la mène suivante. Il ne se tait que si quelqu'un dose ou lance (#576). |
 | 2026-12-27 | En ligne, pendant qu'un adversaire prépare sa boule, une stat s'affiche comme à la télé et Dédé la commente : tir, distance du but, « live win probability », habitudes, dernières parties, face-à-face. Pas au Pastaga Masters (#573). |
+| 2026-12-27 | La nuit au Vieux-Port devient une soirée de finale : ville presque éteinte, piste sous les projecteurs, mâts illuminés, guirlandes et lampions. Seule l'image change : règles, sol et difficulté sont les mêmes (#565). |
