@@ -2028,7 +2028,7 @@ export default function Club() {
         </Panel>
       )}
       {dialog === "collection" && (
-        <Panel title="Mes boules" close={leave} wide>
+        <Panel title="Mes boules" close={leave} wide className="fitting">
           <BouleSkins
             collection={collection}
             rond={rond}
