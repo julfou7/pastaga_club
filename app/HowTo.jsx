@@ -46,7 +46,7 @@ const drawings = {
   ),
   gauge: (
     <div className="demo" role="img" aria-label="La jauge : l’aiguille va et vient, il faut l’arrêter dans la zone verte.">
-      {["1 · Ligne", "2 · Force"].map((name, i) => (
+      {["1 - Direction", "2 - Longueur"].map((name, i) => (
         <div key={name}>
           <span>{name}</span>
           <div className={"track g" + i}>
