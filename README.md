@@ -13,8 +13,8 @@ Parties de pétanque en 3D sur le Vieux-Port, au parc du Candou, sur un terrain 
 Utilise **Node.js 24**, npm et Git. Depuis un terminal, avec un compte qui a accès au dépôt, lance les commandes suivantes.
 
 ```sh
-git clone https://github.com/Devo-Gangz/pastaga-club.git
-cd pastaga-club
+git clone https://github.com/julfou7/pastaga_club.git
+cd pastaga_club
 npm ci
 npm run db:local
 npm run dev
