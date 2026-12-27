@@ -172,7 +172,8 @@ def image_oeil(n, teinte="noisette", graine=3):
     fl = np.asarray(Image.fromarray((np.clip(vaisseaux, 0, 1) * 255).astype(np.uint8)).resize((n // 2, n // 2), Image.BOX).resize((n, n), Image.BICUBIC), np.float32) / 255
     blanc = blanc * (1 - np.clip(fl * 1.5, 0, 0.6)[..., None] * [0.10, 0.62, 0.62])
     # L'iris : des fibres, plus claires près de la pupille, un bord sombre
-    tons = {"noisette": ((0.46, 0.29, 0.13), (0.34, 0.235, 0.125), (0.215, 0.185, 0.115)), "bleu": ((0.42, 0.50, 0.55), (0.30, 0.42, 0.52), (0.16, 0.25, 0.36))}[teinte]
+    tons = {"noisette": ((0.46, 0.29, 0.13), (0.34, 0.235, 0.125), (0.215, 0.185, 0.115)), "bleu": ((0.42, 0.50, 0.55), (0.30, 0.42, 0.52), (0.16, 0.25, 0.36)),
+            "vert": ((0.42, 0.36, 0.16), (0.30, 0.36, 0.20), (0.15, 0.21, 0.13)), "brun": ((0.27, 0.145, 0.07), (0.19, 0.105, 0.055), (0.10, 0.06, 0.035))}[teinte]
     k = sm(0.30, 0.62, t)[..., None]
     iris = np.array(tons[0]) * (1 - k) + np.array(tons[1]) * k
     k = sm(0.62, 1.0, t)[..., None]
@@ -253,7 +254,7 @@ def dents(sq):
     p = poser("tongue_tongue01", sq.v)
     X, Y = np.meshgrid(np.linspace(-1, 1, 5), np.linspace(0, 1, 6))
     y = p[:, 1].min() + 0.004 + Y * 0.045
-    pres = [np.abs(p[:, 1] - a) < 0.005 for a in y[:, 0]]
+    pres = [np.abs(p[:, 1] - a) < max(0.005, np.abs(p[:, 1] - a).min() + 0.002) for a in y[:, 0]]
     large, haut = np.array([np.abs(p[k, 0]).max() for k in pres]), np.array([p[k, 2].max() for k in pres])
     v = np.stack([X * large[:, None] * 0.9, y, haut[:, None] - 0.004 * X ** 2 - 0.0012 * np.exp(-(X / 0.3) ** 2) - 0.003 * (Y == 0)], -1).reshape(-1, 3)
     F.append(oriente(v, grille(6, 5, False), np.repeat([[0, 0, 1.0]], len(v), 0)) + sum(map(len, V)))

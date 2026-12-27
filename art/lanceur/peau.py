@@ -118,7 +118,7 @@ def maillage(sq):
 class Peintre:
     def __init__(self, sq, dossier):
         self.sq, self.dossier, self.t0 = sq, dossier, time.time()
-        self.m = m = maillage(sq)
+        self.m = m = maillage(Squelette(perso.points(perso.GENS["base"])))  # le maillage de la base, pour tous
         self.r = Reperes(sq.v)
         self.v = sq.v[m["src"]].copy()
         self.n = normales(self.v, m["f"], m["src"])
@@ -218,6 +218,8 @@ class Peintre:
     def poils(self, densite, combien, direction, longueur, teintes, graine, epais=1.0, courbure=0.3):
         """Des poils peints un à un : rend leur couleur et leur place (0 à 1)."""
         T, rng = self.toile, np.random.default_rng(graine)
+        if not combien:
+            return np.zeros((len(self.P), 3)), np.zeros(len(self.P))
         Z = 2
         a = Image.new("L", (N * Z, N * Z), 0)
         c = Image.new("RGB", (N * Z, N * Z), tuple(int(255 * x) for x in np.mean(teintes, 0)))
@@ -326,6 +328,9 @@ class Peintre:
         ourlet = np.sqrt(np.clip(1 - (x / (demi * 1.02)) ** 2, 0, 1))
         levre = lisse(1.15, 0.8, np.abs(z - L_[2] + 0.0008) / np.maximum(0.0072 * ourlet, 1e-4)) * (y < r.bouche["l"][1] + 0.004) * tete
         base = base * (1 - levre[:, None] * [0.10, 0.22, 0.20])
+        if "levres" in GRAIN:  # la couleur de ses lèvres, ou de son rouge à lèvres, et combien il couvre
+            teinte, k = np.array(GRAIN["levres"][:3]), GRAIN["levres"][3] * levre[:, None]
+            base = base * (1 - k) + teinte * (base / np.maximum(base.mean(1, keepdims=True), 0.05) ** 0.7).mean(1, keepdims=True) ** 0.6 * k
         self.h = self.h + levre * 0.00005 * np.sin(x * 4400 + 2.5 * bruit(P, 260, 41, 2))  # les petits plis des lèvres
         # Dans les rides : plus sombre, sauf la patte-d'oie, restée blanche à force de plisser les yeux
         c = np.clip(self.cavite, 0, 1)
