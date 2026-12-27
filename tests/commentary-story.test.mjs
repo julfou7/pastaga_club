@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createCommentator, hintsOf, lines } from "../lib/commentary.mjs";
-import { changesOf, guessOf, jackHintsOf, jackShotOf, situationsOf, swingOf } from "../lib/commentary-story.mjs";
+import { changesOf, guessOf, jackHintsOf, jackShotOf, pronosOf, situationsOf, swingOf } from "../lib/commentary-story.mjs";
 
 const jack = { id: 1, k: 3, player: 0, x: 0, z: 8 };
 const boule = (id, player, x, z = 8) => ({ id, k: 1, player, x, z });
@@ -104,4 +104,31 @@ test("Dans un temps mort, il raconte une histoire, puis se retient plusieurs lan
   for (let id = 9; id < 200; id += 6) heard.push(quick.idle(at(id, { chrono: 20 }))?.[0]);
   assert.ok(!heard.includes("temps-mort-3") && !heard.includes("temps-mort-17"));
   assert.ok(heard.includes("temps-mort-1"));
+});
+
+test("Les chances de gagner : perdu, revenu, renversé, et le pronostic rappelé à la fin", () => {
+  const keys = (path, more) => pronosOf(path, more).map(([key]) => key),
+    takes = (path, key, more) => pronosOf(path, more).find(([k]) => k === key)?.[1];
+  assert.deepEqual(keys([0.5]), []);
+  assert.deepEqual(keys([0.5, 0.55]), []);
+  // « Une chance sur cent » : seulement quand le sol affiche 1 %.
+  assert.deepEqual(takes([0.4, 0.2, 0.04], "prono-bas"), [2, 3, 4]);
+  assert.deepEqual(takes([0.6, 0.8, 0.99], "prono-bas"), [1, 2, 3, 4]);
+  assert.deepEqual(keys([0.2, 0.04]), []); // une seule mène
+  // Il ne rappelle que ce qu'il a dit, de la même équipe.
+  const doomed = { team: 0, id: "prono-bas-2" };
+  assert.deepEqual(takes([0.5, 0.04, 0.03], "prono-rappel", { doomed }), [1]);
+  assert.deepEqual(keys([0.5, 0.96, 0.97], { doomed }), []);
+  assert.deepEqual(takes([0.5, 0.04, 0.2, 0.4], "prono-remonte", { doomed }), [1, 2, 3]);
+  assert.deepEqual(takes([0.5, 0.1, 0.2, 0.4], "prono-remonte"), [1, 3]);
+  assert.deepEqual(keys([0.6, 0.75, 0.45]), ["prono-bascule", "prono-choc"]);
+  assert.deepEqual(keys([0.5, 0.45, 0.52], { late: true }), ["prono-moitie"]);
+  // La fin.
+  assert.deepEqual(takes([0.5, 0.04, 0.3, 1], "prono-exploit", { doomed, winner: 0 }), [1, 2]);
+  assert.deepEqual(takes([0.5, 0.04, 0], "prono-juste", { doomed, winner: 1 }), [1, 2]);
+  assert.deepEqual(keys([0.5, 0.3, 0], { winner: 1 }), []);
+  // Le chiffre n'est écrit par terre qu'au Pastaga Masters.
+  assert.deepEqual(takes([0.5, 0.01], "prono-sol", { floor: true, doomed: { team: 0, id: "prono-bas-3" } }), [1, 2, 3, 4, 5]);
+  assert.deepEqual(keys([0.5, 0.45], { floor: true, joked: true }), []);
+  assert.ok(!keys([0.5, 0.01]).includes("prono-sol"));
 });

@@ -829,6 +829,13 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
   - il répond au coup d'avant : deux boules courtes, longues ou dehors d'affilée, trois reprises de suite, un tireur qui se rattrape ou qui retombe. Ces réponses peuvent suivre une intervention sans attendre un lancer ;
   - il répète exprès « À côté. » en quatre épisodes joués dans l'ordre, à partir du deuxième raté d'affilée d'un joueur (« À côté. Je l'ai déjà dit, non ? »). C'est la seule répétition voulue ;
   - à partir de 5 points d'écart (4 en partie courte), il s'ennuie et part prendre un pastis, un épisode par mène. Il revient si l'écart retombe à 2, ou s'étonne que la partie soit déjà finie .
+- **Les chances de gagner** (Julian, 26 décembre 2026 : Dédé suit ce chiffre et en parle avec de la mémoire). À la fin d'une mène, après la marque, Dédé peut réagir au [même calcul que le sol du Pastaga Masters](#le-spectacle-du-pastaga-masters), sur tous les terrains. `pronosOf` (`lib/commentary-story.mjs`) cherche ce qui est vrai :
+  - une équipe tombe à 5 % ou moins, après deux mènes au moins : il la donne perdue, une fois par partie. « Une chance sur cent » ne se dit que si le sol affiche 1 %. Tant qu'elle y reste, il peut rappeler ce qu'il a dit ;
+  - une équipe passée à 15 % ou moins remonte à 35 % : il ravale son pronostic ;
+  - le favori, à 70 % ou plus auparavant, passe sous 50 % ; une mène fait bouger le chiffre de 25 points ; en fin de partie, le chiffre est entre 45 et 55 % ;
+  - à la victoire, il reconnaît son erreur si l'équipe gagnante était donnée perdue ou à 10 % ou moins. S'il avait raison, il s'en vante, une fois sur deux avant un gag ou une revanche, toujours s'il n'a rien d'autre à dire ;
+  - **au Pastaga Masters seulement**, où le chiffre est écrit par terre, il se moque de la « live win probability » : une fois par partie, plus une phrase propre au 1 % et une au favori renversé.
+  - Trois phrases au plus par partie, plus celle de la fin, avec une mène d'écart au moins, et jamais deux fois la même. Elles prennent la place des gags et des remarques sur l'écart. Dans une fin serrée, la blague générale se tait. Il ne dit jamais d'autre pourcentage, ni rien sur les boules au sol. Rien au tir de précision, au défi du jour et aux 100 défis.
 - **Statistiques en direct.** Sur celui qui vient de jouer, avec au moins quatre numéros de lancer entre deux :
   - sa réussite au tir, de 2 à 7 tirs (« Deux sur trois au tir. »), parfois suivie d'un avis à partir de 3 tirs : en forme dès 75 %, en panne à 25 % ou moins. L'avis suit le dernier tir : jamais « en panne » après un tir touché ou qui prend le point, jamais « en forme » après un raté ;
   - à partir de 6 tirs, ses trois derniers comparés aux précédents : il s'améliore ou il baisse ;
@@ -2087,3 +2094,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Au Vieux-Port, de jour et de nuit, le grain du sol vient d'une photo de sable et de gravier fin. Seule l'image change : la physique, les cailloux et les zones sont les mêmes (#564). |
 | 2026-12-27 | Lancer du cochonnet : les traits de 6 et 10 m s'effacent après 3 s (#562). |
 | 2026-12-27 | Dédé réagit quand un coéquipier répond « Je sais pas », et quand personne ne sait (#567). |
+| 2026-12-27 | Dédé suit les chances de gagner d'une mène à l'autre, se souvient de ses pronostics et se moque de la « live win probability » au Pastaga Masters (#517). |
