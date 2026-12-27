@@ -887,6 +887,7 @@ Des spectateurs prennent la parole selon le score et [l'enjeu](MISE-EN-SCENE.md#
 
 - **Il soutient les perdants.** Une équipe menée de 2 points ou plus est encouragée quatre fois plus que celle qui mène (1,6 contre 0,4 ; 1 pour chacune si le score est serré). Les encouragements deviennent plus fréquents avec l'enjeu, et deux fois plus rares pour une équipe qui tient déjà le point. Deux numéros de lancer au moins entre deux, un seul au-dessus de 0,75 d'enjeu.
 - **Il réagit aux coups**, boules arrêtées : un mot pour un beau coup, un mot gentil pour un raté de l'équipe qu'il soutient.
+- **Il chante au Pastaga Masters**, une fois sur deux à la première boule d'une mène, dès 0,35 d'enjeu : « Oh oh oh » ou « Pas-ta-ga ! », huit prises inventées pour le jeu.
 - **Il se tait avant une [boule décisive](#la-boule-décisive).**
 - **Il se moque**, après un gros raté (trou, nari, boule nulle) ou deux ratés de suite du même joueur : quelqu'un lance une vanne (« Changez-le !!! »), et les autres rient. Un joueur est visé une fois par partie au plus. S'il réussit ensuite un beau coup, le public s'excuse (« Bon… j'ai rien dit. »). Personne n'encourage le joueur suivant, et [Dédé peut répondre](#commentateur).
 - **Il rit sans rien dire** après un autre gros raté, ou une vanne de Dédé, avec plus de 3 numéros de lancer entre deux rires.
@@ -901,7 +902,7 @@ Des spectateurs prennent la parole selon le score et [l'enjeu](MISE-EN-SCENE.md#
 
 Après une vanne de Dédé, seules une ou quelques personnes rient, partout. Cinq sortes de rires, quatre prises chacune, qui tournent : les quatre passent avant qu'une seule revienne, jamais la même deux fois de suite (Julian, 27 décembre 2026).
 
-**Pas encore entendus.** Le « Oh ! » de la foule, le « Chuuut ! » et les chants du Pastaga Masters ont leur code, mais aucune prise : leur nombre est à 0 dans `voices` (`lib/public.mjs`) et le jeu s'en passe.
+**Pas encore entendus.** Le « Oh ! » de la foule et le « Chuuut ! » ont leur code, mais aucune prise : leur nombre est à 0 dans `voices` (`lib/public.mjs`) et le jeu s'en passe.
 
 ## Lancer
 
@@ -2120,4 +2121,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Dédé réagit quand un coéquipier répond « Je sais pas », et quand personne ne sait (#567). |
 | 2026-12-27 | Dédé dit « Ju-li-an », avec la fin de « grand », et plus « Julien » (#570). |
 | 2026-12-27 | Dédé suit les chances de gagner d'une mène à l'autre, se souvient de ses pronostics et se moque de la « live win probability » au Pastaga Masters (#517). |
-| 2026-12-27 | Le public rigole, après une moquerie, un gros raté ou une vanne de Dédé. Ses voix ont moins d'écho dehors (#515). |
+| 2026-12-27 | Le public rigole, après une moquerie, un gros raté ou une vanne de Dédé, et chante au Pastaga Masters. Ses voix ont moins d'écho dehors (#515). |
