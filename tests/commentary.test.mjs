@@ -209,12 +209,64 @@ test("Dédé chambre le joueur par son prénom, et félicite sur un beau coup", 
   assert.ok(zoe.every((id) => /^(belle|gang-bien)-/.test(id)));
 });
 
+test("« Le petit truc rouge » ne se dit pas au Vieux-Port, où le cochonnet est jaune", () => {
+  const players = people("Bastien", "Kévin", "Zoé", "Marius"),
+    heard = (map) => samples((g) => ({ ...play(null, { shot: true, call: "trou" }), players, ...g, map }));
+  assert.ok(heard("candou").includes("bastien-mal-2"));
+  for (const map of ["port", "nuit"]) {
+    assert.ok(heard(map).some((id) => id.startsWith("bastien-mal-")));
+    assert.ok(!heard(map).includes("bastien-mal-2"));
+  }
+});
+
 test("Une vanne à un prénom ne sert qu'une fois par partie", () => {
   const players = people("Victorien", "Ludo", "Théo", "William"), pick = createCommentator(), heard = [];
-  for (let i = 0; i < 80; i++) heard.push(pick({ ...play(0.2, { id: 3 + 2 * i }), players }));
+  for (let i = 0; i < 160; i++) heard.push(pick({ ...play(0.2, { id: 3 + 2 * i }), players }));
   const roasts = all(heard).filter((id) => id.startsWith("victorien-"));
   assert.ok(roasts.length > 3);
   assert.equal(new Set(roasts).size, roasts.length);
+});
+
+test("Le prénom vient toujours devant, et « Oh, Kévin ! » une seule fois par partie", () => {
+  for (const [shot, mood] of [[false, "bien"], [true, "mal"]]) {
+    const players = people("Kévin", "Sam", "Zoé", "Lou"), pick = createCommentator(), shared = [];
+    let called = 0, ordinary = 0;
+    for (let i = 0; i < 400; i++) {
+      // Un tir touché entre deux ratés : deux ratés de suite ont leurs propres phrases.
+      if (shot) pick({ ...play(0.2, { id: 13 + 20 * i, shot, before: [target], balls: [] }), players });
+      const said = pick({ ...play(shot ? 2 : 0.2, { id: 23 + 20 * i, shot, call: shot ? "trou" : undefined }), players }) ?? [];
+      if (said.some((id) => id.startsWith("appel-"))) called++;
+      const at = said.indexOf(`prenom-kevin-${mood}`);
+      if (at < 0) continue;
+      assert.ok(said[at + 1], "une phrase suit le prénom");
+      if (said[at + 1].startsWith(`nom-${mood}`)) shared.push(said[at + 1]);
+      else ordinary++;
+    }
+    assert.ok(called <= 1);
+    assert.ok(shared.length >= 4 && ordinary >= 4, `${mood} ${shared.length} ${ordinary}`);
+    assert.equal(new Set(shared).size, shared.length);
+    if (shot) assert.ok(!shared.includes("nom-mal-2"));
+  }
+});
+
+test("Un prénom écrit autrement garde sa voix, et Johan ne se dit pas Yohann", () => {
+  for (const [name, voice] of [["JEREMIE", "jeremy"], ["Rémy 13", "remi"], ["Johann", "johan"], ["Yoann", "yohann"], ["damien", "damien"]]) {
+    const ids = createCommentator().ready({ ...play(0.2), turn: 0, players: people(name, "Sam", "Zoé", "Lou") });
+    assert.ok(ids.includes(`prenom-${voice}-bien`), name);
+  }
+});
+
+test("Les platanes n’applaudissent que sur les terrains qui en ont", () => {
+  const heard = (map) => {
+    const all = new Set();
+    for (let seed = 1; seed <= 60; seed++) {
+      const pick = createCommentator();
+      for (let i = 0; i < 20; i++)
+        for (const id of pick({ ...play(0.2, { id: 23 + 20 * i }), map, soil: { seed }, players: people("Kévin", "Sam", "Zoé", "Lou") }) ?? []) all.add(id);
+    }
+    return all.has("nom-bien-10");
+  };
+  assert.deepEqual(["candou", "finale", "port", "masters"].map(heard), [true, true, false, false]);
 });
 
 test("Perdre contre les ordis, revenir de loin et rester à zéro se font remarquer", () => {

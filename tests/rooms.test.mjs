@@ -124,12 +124,12 @@ test("En ligne, chacun a son rôle et l’ordi remplaçant le garde", async (t) 
   assert.deepEqual(kits(s), [2, 0, 0, 2]);
 });
 
-test("En ligne, deux coéquipiers d’accord pour tirer passent la main au tireur", async (t) => {
+// Ana is the pointeur and Ben the tireur, before a boule where the other team has the point.
+async function toDecide(t) {
   const { call, poll, start, wait, code } = await table(t);
   let s = await poll(ben);
   await call(ben, { action: "seat", index: 2, code, version: s.version });
   await start();
-  // Ana is the pointeur and Ben the tireur. Reach a ball where the other team has the point.
   for (let i = 0; i < 400; i++) {
     s = await poll(ana);
     if (s.game.phase === "end")
@@ -143,8 +143,51 @@ test("En ligne, deux coéquipiers d’accord pour tirer passent la main au tireu
     await wait(1, ana, ben);
   }
   assert.equal(s.game.turn, 0);
+  const { seq } = s.game,
+    say = async (who, shoot) => call(who, { action: "call", shoot, seq, vote: true, code, version: (await poll(who)).version });
+  return { call, poll, wait, code, say };
+}
+
+test("Un choix fait, les autres ont 5 secondes pour répondre, et il l’emporte", async (t) => {
+  const { poll, wait, say } = await toDecide(t);
+  assert.equal((await poll(ana)).voteIn, null);
+  // Not knowing starts nothing.
+  assert.equal((await say(ana, null)).voteIn, null);
+  await wait(7, ana, ben);
+  assert.equal((await poll(ana)).game.turn, 0);
+  // Pointing does.
+  assert.equal((await say(ana, false)).voteIn, 5000);
+  await wait(3, ana, ben);
+  assert.equal((await poll(ben)).voteIn, 2000, "le même temps pour tous");
+  await wait(3, ana, ben);
+  let s = await poll(ben);
+  assert.deepEqual([s.voteIn, s.game.turn, s.game.call, s.game.votes.closed], [null, 0, false, true]);
+  // Too late to be an answer: he does not take the boule by accident.
+  s = await say(ben, true);
+  assert.deepEqual([s.status, s.game.turn], [200, 0]);
+});
+
+test("Sans réponse au bout de 5 secondes, on tire si c’est le choix déjà fait", async (t) => {
+  const { call, poll, wait, say, code } = await toDecide(t);
+  const { version } = await poll(ana);
+  await say(ben, true);
+  await wait(4, ana, ben);
+  // Changing one's mind does not start the time again.
+  await say(ben, false);
+  assert.equal((await say(ben, true)).voteIn, 1000);
+  assert.equal((await poll(ana)).game.turn, 0);
+  await wait(2, ana, ben);
+  const s = await poll(ana);
+  assert.deepEqual([s.game.turn, s.game.call, s.game.forced], [2, true, undefined]);
+  assert.ok(s.timeLeft > 28000, "le tireur a le temps de jouer");
+  const late = await call(ana, { action: "throw", code, version, aim: { x: 0, z: 8, style: 0, error: 0 } });
+  assert.equal(late.status, 409);
+});
+
+test("En ligne, deux coéquipiers d’accord pour tirer passent la main au tireur", async (t) => {
+  const { call, poll, wait, code } = await toDecide(t);
   await wait(50, ana, ben);
-  s = await poll(ben);
+  let s = await poll(ben);
   // Both answer without knowing what the other said. Neither the time nor the throw being prepared is touched.
   const { seq } = s.game,
     before = s,
@@ -162,6 +205,7 @@ test("En ligne, deux coéquipiers d’accord pour tirer passent la main au tireu
   s = await poll(ben);
   s = await call(ben, { action: "call", shoot: false, code, version: s.version });
   assert.equal(s.game.turn, 0);
+  assert.ok(!s.game.forced, "ils étaient d’accord");
   assert.ok(s.timeLeft <= 11000);
 });
 
@@ -265,4 +309,7 @@ test("L’autre équipe ne reçoit pas les réponses des coéquipiers", () => {
     seenBy = (token) => view(room, { version: 1, code: "ABCDEF", token, now: 0, known: null }).game;
   assert.ok(seenBy("a").votes);
   assert.ok(!("votes" in seenBy("b")));
+  // Who shoots against a teammate's advice is no secret: the turn changed in front of everyone.
+  room.game.forced = { seq: 1, by: 2 };
+  assert.ok(seenBy("b").forced);
 });

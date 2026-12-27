@@ -20,6 +20,12 @@
   border-radius: 5px;
   vertical-align: -3px;
 }
+/* In the banner at the bottom, on the middle of the capital letters around it. It is taller than the
+   line: the margins keep it from pushing the words up. */
+.watch .bottag {
+  margin-block: -3px;
+  vertical-align: -0.5px;
+}
 .standing {
   display: flex;
   align-items: center;
@@ -142,17 +148,6 @@
 }
 .whoplays svg:last-child {
   margin-left: auto;
-}
-/* On a phone, one against one, the name opens the profile: the target is as tall as the line. */
-.topscore .who1 {
-  display: grid;
-  min-width: 0;
-  color: white;
-}
-.topscore .who1::after {
-  content: "";
-  position: absolute;
-  inset: -8px 0;
 }
 /* No room for it beside a name on a phone. */
 @media (max-width: 705px) {

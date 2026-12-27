@@ -1,52 +1,81 @@
 /* Teammates choose together whether to point or to shoot (app/Vote.jsx). */
 .vote {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-}
-.watch:has(.vote) {
-  flex-direction: column;
-}
-.vote > span {
-  font: 400 1.05rem/1.15 var(--display);
-  text-wrap: balance;
-}
-.vote > div {
   display: flex;
+  justify-content: center;
   gap: 8px;
+  width: 100%;
 }
 .board .vote .btn {
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 1px;
   width: auto;
-  min-width: 118px;
-  min-height: 44px;
+  max-width: 170px;
+  min-width: 0;
+  min-height: 58px;
   margin: 0;
-  padding: 6px 16px;
+  padding: 6px 8px;
+  font-size: 1.1rem;
+  line-height: 1.1;
+  white-space: nowrap;
 }
-.board .vote .btn[aria-pressed="true"] {
-  background: var(--sun);
+.vote small {
+  max-width: 100%;
+  overflow: hidden;
+  font: 850 0.8rem/1.1 var(--font);
+  text-overflow: ellipsis;
 }
-/* Over the commands of the player in the ring. */
-.votesay {
-  margin: 0;
-  padding: 7px 14px;
+.board .controls .asking {
+  display: flex;
+  padding: 12px;
+}
+.watch:has(.vote) {
+  width: min(94%, 560px);
+  padding: 12px;
+}
+/* The time left to answer, inside the button of the choice that is winning. */
+:is(.vote, .call) button:has(.votefill) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.votefill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--shine);
+  opacity: 0.55;
+  transform-origin: left;
+  animation: votefill linear both;
+}
+.vote .votefill {
+  background: #ff8a1f;
+  opacity: 0.7;
+}
+@keyframes votefill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.forced {
+  padding: 5px 12px;
   border-radius: 14px;
-  background: var(--hud);
-  color: var(--w);
+  background: var(--sun);
+  color: var(--ink);
   font: 400 1rem/1.15 var(--display);
   text-align: center;
+}
+/* Takes the throw from a teammate: possible, but never as loud as the message. */
+.board .stepin {
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 2px solid currentColor;
+  border-radius: 14px;
+  background: none;
+  color: var(--w);
+  font: 400 1rem/1.15 var(--display);
 }
 /* Asked for, while the others answer. */
 .board .call .wanted {
   box-shadow: inset 0 0 0 3px var(--sun);
-}
-/* A phone lying down has little height: the line and the two buttons side by side. */
-@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
-  .watch:has(.vote) {
-    padding-block: 9px;
-  }
-  .vote {
-    grid-auto-flow: column;
-    align-items: center;
-    gap: 14px;
-  }
 }

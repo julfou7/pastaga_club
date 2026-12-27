@@ -6,7 +6,7 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 
 ## Partie
 
-- Deux équipes, **Les Cigales** et **Les Fadas**. La première au score choisi gagne : **7 points** par défaut (Julian, 25 décembre 2026), ou **13** pour une partie complète. Le [mode enfant](#mode-enfant) se joue en 5. Le score est plafonné à cette valeur.
+- Deux équipes, **Les Cigales** et **Les Fadas**. La première au score choisi gagne : **13** pour une partie complète, ou **7** pour une partie courte. Le jeu propose 13 en doublette et en triplette, même à 3 ou 5 joueurs (Julian, 26 décembre 2026), et 7 en tête-à-tête. Le [mode enfant](#mode-enfant) se joue en 5. Le score est plafonné à cette valeur.
 - **Tête-à-tête** : 1 contre 1, 3 boules chacun. **Doublette** : 2 contre 2, 3 boules chacun, par défaut. **Triplette** : 3 contre 3, 2 boules chacun. Il y a donc 3 boules par équipe en tête-à-tête, 6 dans les autres formats.
 - **Sans ordis, quand il reste des places** : le format suit le nombre de joueurs, avec un joueur d'écart au plus entre les équipes. Hors tête-à-tête, chaque équipe garde 6 boules, partagées également.
 
@@ -20,9 +20,9 @@ Ce document décrit comment le jeu doit se comporter. Il sert de référence com
 - Une mène rapporte donc au plus 6 points à 3 comme à 5. Les [tours](#tours) ne changent pas : c'est l'équipe qui n'a pas le point qui joue, quel que soit le nombre de joueurs.
 - **Le terrain** se choisit avant la partie. **« Au hasard » est présélectionné à chaque nouvelle partie**, même si la précédente se jouait sur un terrain choisi (Julian, 25 décembre 2026 : « Terrain par défaut toujours hasard »). C'est la première ligne de la liste, au-dessus des photos des terrains. Il en tire un au lancement, parmi tous ceux du menu, avec les mêmes chances. Au Vieux-Port, le jour ou la nuit est tiré aussi, une chance sur deux. En ligne, c'est le serveur qui tire : tout le monde a le même. Pendant le chargement, les photos des lieux défilent comme une roulette et s'arrêtent sur le terrain tiré, avec son nom et son sol en quelques mots : 2,6 s de défilement, 0,9 s d'arrêt, puis au besoin l'attente du décor, 7 s en tout au plus. Un appareil qui réduit les animations montre tout de suite le résultat. La partie s'ouvre ensuite, et aucun ordi ne joue avant hors ligne. En ligne, le temps du premier tour court déjà. **À la revanche**, un terrain choisi à la main reste le même. Après « Au hasard », un autre est tiré à chaque fois, avec la roulette, jamais celui qu'on vient de jouer, les autres avec les mêmes chances (Julian, 25 décembre 2026). Le Vieux-Port de jour et de nuit comptent comme un seul lieu. Une partie commencée avant cette règle garde son terrain. « Au hasard » est aussi présélectionné au tir de précision, et le défi du jour tire toujours son décor. Le tirage se fait à l'ouverture de l'épreuve, et recommencer garde le terrain.
 - **Le moment**, jour ou nuit, se choisit sous la liste des terrains, une fois un terrain choisi : avec « Au hasard », le choix est caché. Seul le Vieux-Port se joue la nuit : ailleurs, le bouton « Nuit » est visible mais grisé (Julian, 24 décembre 2026). **Le Pastaga Masters est en salle** (`indoor`) : le choix ne s'affiche pas, la lumière est toujours la même (Julian, 25 décembre 2026). En ligne, le moment choisi à la création du salon vaut pour tous. L'appareil ne retient ni le terrain ni le moment d'une partie à l'autre. Le moment ne change ni le sol ni les règles.
-- Le format et le score se choisissent en préparant la partie ou à la création du salon. Ils tiennent jusqu'à la fin, revanche comprise. L'appareil retient le dernier score choisi ; sans choix, c'est 7. Une partie commencée avant ce choix continue en 13.
+- Le format et le score se choisissent en préparant la partie ou à la création du salon. Ils tiennent jusqu'à la fin, revanche comprise. L'appareil retient le dernier score choisi à la main, un pour le tête-à-tête et un pour les équipes : changer de format n'efface aucun des deux. Un score choisi avant le 26 décembre 2026 ne vaut plus que pour le tête-à-tête. Une partie commencée avant ce choix continue en 13.
 - **Le chrono** est un choix d'avant la partie : **20 s par boule**, en ligne comme hors ligne. Sans lui, un tour dure 60 s en ligne et n'a pas de limite hors ligne. Il est coupé au départ, l'appareil retient le dernier choix, et la revanche le garde. Détails dans [Temps pour jouer](#temps-pour-jouer).
-- **L'écran de préparation** tient sans défiler sur un téléphone courant : le terrain en une seule carte (la toucher ouvre la liste), le format, les équipes, puis « Lancer la partie ». Le score, le chrono, le niveau des ordis et les astuces sont repliés derrière une ligne qui les résume, par exemple « Premier à 7 · Avec astuces ». À la création d'un salon : le terrain, le format, le profil, et une ligne repliée pour le score et le chrono, par exemple « Premier à 7 · 60 s par boule ». Le rôle se choisit sous les équipes, dans le salon comme sur l'écran de préparation ; au départ, c'est le dernier joué.
+- **L'écran de préparation** tient sans défiler sur un téléphone courant : le terrain en une seule carte (la toucher ouvre la liste), le format, les équipes, puis « Lancer la partie ». Le score, le chrono, le niveau des ordis et les astuces sont repliés derrière une ligne qui les résume, par exemple « Premier à 13 · Avec astuces ». À la création d'un salon : le terrain, le format, le profil, et une ligne repliée pour le score et le chrono, par exemple « Premier à 13 · 60 s par boule ». Le rôle se choisit sous les équipes, dans le salon comme sur l'écran de préparation ; au départ, c'est le dernier joué.
 - Une équipe qui perd sans marquer est **Fanny**, en 13 comme en 7. Elle a droit à [sa scène](#la-fanny). Le commentateur ne le dit qu'en 13, car ses enregistrements disent « treize à zéro ».
 
 Longueur moyenne d'une partie entre ordis Club au Vieux-Port, cochonnets compris (40 parties par case) :
@@ -40,14 +40,19 @@ Longueur moyenne d'une partie entre ordis Club au Vieux-Port, cochonnets compris
 - En doublette, chaque équipe a un **pointeur** et un **tireur**. En triplette, un **pointeur**, un **milieu** et un **tireur**. Jamais deux fois le même rôle dans une équipe.
 - **En tête-à-tête, personne n'a de rôle** : chacun pointe et tire, avec les boules et la jauge du profil **Milieu**, les mêmes pour les deux joueurs. Le jeu n'affiche pas de rôle.
 - **À 3 contre 2**, l'équipe de deux a un pointeur et un tireur : au lancement, un milieu y prend le rôle libre. **À 2 contre 1**, la personne seule n'a pas de rôle : comme en tête-à-tête, elle pointe et tire avec les boules et la jauge du **Milieu**. Le jeu l'appelle « Polyvalent ».
-- **Avant la partie**, « Ton rôle » est affiché sous les équipes, sur l'écran de préparation et dans le salon : un bouton par rôle, avec le nom de celui qui l'a. Un seul geste suffit. Toucher son propre nom ouvre aussi ce choix, avec les boules et le rond. Chaque rôle vient avec ses [boules](#boules).
-- **Pendant la partie, on demande un autre rôle quand on veut** : dans le menu, dans l'ordre de jeu de son équipe, ou sur l'écran de fin de mène (Julian, 26 décembre 2026).
+- **Avant la partie**, « Ton rôle » est affiché sous les équipes, sur l'écran de préparation et dans le salon : un bouton par rôle, avec le nom de celui qui l'a. Le prénom du joueur est en vert foncé sur son rôle, sans le mot « Toi ». Un seul geste suffit. Toucher son propre nom ouvre aussi ce choix, avec les boules et le rond. Chaque rôle vient avec ses [boules](#boules).
+- **Pendant la partie, l'équipe se réorganise pour la mène suivante** sur un seul écran, « Les rôles » (Julian, 26 et 27 décembre 2026). On l'ouvre à tout moment, même quand un autre joue, par le bouton **Rôles** sous le menu (à côté sur ordinateur et téléphone couché), ou par la même icône à côté des prénoms sur l'écran de fin de mène. Le menu et l'ordre de jeu n'ont plus ce choix.
+  - **Une place par rôle, un prénom dedans.** À deux, un appui échange les deux prénoms. À trois, le joueur de l'appareil est déjà choisi : il touche le rôle qu'il veut et échange avec celui qui l'a. Toucher son propre prénom le lâche, pour déplacer les deux autres. Les trois rôles peuvent donc tourner en une seule proposition.
+  - **On propose, chacun répond, sans vote.** Seules les personnes dont le rôle change répondent. **Un ordi et un enfant acceptent d'office.** Un seul « Non » suffit à tout laisser comme avant.
+  - Le coéquipier lit « Julian te propose Tireur » au-dessus des commandes, avec **Non** et **Oui**. **Rien ne s'affiche pendant son propre tour** : seul un « ! » reste sur le bouton Rôles. La demande revient dès qu'un autre joue, et sur l'écran de fin de mène.
+  - Le bouton Rôles porte un sablier tant qu'on attend une réponse, puis une coche verte quand l'échange est prévu. Un message le dit aussi : « C'est d'accord, tu seras tireur à la mène 5. »
   - **L'échange se fait à la mène suivante**, ou tout de suite entre deux mènes. Le règlement laisse les coéquipiers libres à tout moment ; le jeu attend la fin de la mène, sinon chacun prendrait la meilleure jauge avant chaque boule.
-  - **Avec un ordi ou un enfant, il est automatique.** Avec une personne, elle lit « Ana veut être tireur » et répond « D'accord » ou « Non ». Sans réponse, rien ne change et la demande reste. Si elle quitte la partie, l'ordi qui la remplace accepte.
-  - On peut reprendre sa demande tant que l'échange n'est pas fait, en touchant son rôle actuel. Un rôle déjà demandé par un coéquipier ne peut pas l'être une deuxième fois.
-  - Une demande ne touche ni au temps du tour ni au lancer en cours.
-  - Le nouveau rôle tient jusqu'au prochain échange, revanche comprise. Un joueur seul dans son équipe et un enfant ne changent pas de rôle.
-- Le menu ouvert reste ouvert pendant que les autres jouent. Il se ferme quand c'est à soi.
+  - **Annuler l'échange** : celui qui a proposé, ou une personne dont le rôle change, tant qu'il n'est pas fait, même après l'accord. Les autres sont prévenus.
+  - **Une seule proposition à la fois par équipe.** Deux personnes proposent la même chose en même temps : c'est un accord. Sinon la première arrivée reste, et la seconde personne la voit. Elle peut alors en proposer une autre, qui la remplace et demande de nouvelles réponses.
+  - **Sans réponse, rien ne change et la partie n'attend pas** : « Continuer » marche comme d'habitude, et la proposition reste ouverte pendant la mène suivante. Si celui qui a proposé quitte la partie, elle disparaît. Si c'est celui qui devait répondre, l'ordi qui le remplace accepte.
+  - Une demande ne touche ni au temps du tour ni au lancer en cours. L'autre équipe ne la voit pas.
+  - Le nouveau rôle tient jusqu'au prochain échange, revanche comprise. Un joueur seul dans son équipe et un enfant ne proposent pas de changement.
+- Le menu et l'écran des rôles restent ouverts pendant que les autres jouent. Ils se ferment quand c'est à soi.
 - Avant la partie, prendre le rôle d'un coéquipier lui donne celui qui reste. Un joueur qui rejoint une équipe où son rôle est pris en reçoit un libre. Le salon retient le rôle demandé : si les équipes changent, le joueur le retrouve dès qu'il est libre.
 - L'ordi qui remplace un joueur parti garde son rôle, jusqu'à un échange.
 
@@ -58,7 +63,7 @@ Les règles et les réglages ci-dessous sont les mêmes pour les deux joueurs, h
 - **Boules** : 3 chacun, celles du profil Milieu (710 g, 74 mm). Une mène rapporte donc 3 points au plus.
 - **Gestes** : chacun a les cinq [lancers](#lancer), Rouler, Pointer, Portée, Au fer et Raspaille. Avant chaque boule, il choisit seul entre « on pointe » et « on tire », et peut changer d'avis jusqu'à son lancer. Il faut une boule adverse en jeu pour tirer.
 - **Tours** : le tirage au sort désigne celui qui lance le premier cochonnet et la première boule. Ensuite, celui qui n'a pas le point joue, et le gagnant de la mène ouvre la suivante, comme dans les autres formats.
-- **Jauges** : la ligne puis la force, à la même vitesse pour les deux joueurs. La jauge affiche « Se débrouille » pour tous les gestes. Le [cercle de visée](#à-chacun-son-geste) fait 32 cm de rayon au point, 25 cm au tir.
+- **Jauges** : la ligne puis la force, à la même vitesse pour les deux joueurs. « Se débrouille » est écrit sous tous les lancers. Le [cercle de visée](#à-chacun-son-geste) fait 32 cm de rayon au point, 25 cm au tir.
 - **Contre un ordi** : il a les mêmes boules et les mêmes effets d'écart. Seuls sa précision et ses choix dépendent du [niveau](#ordis). Il suit la colonne du Milieu.
 
 Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-cest-proche-plus-cest-simple), et largeur du vert, en part de la jauge entière :
@@ -104,7 +109,11 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 
 - **Le geste, à la souris ou au doigt** : on appuie n'importe où sur le terrain, on tire en arrière, vers le bas de l'écran, et on lâche. **Plus on tire, plus le cochonnet part loin**, et il part à l'opposé du geste, tel qu'on le voit à l'écran. Un seul geste suffit, sans bouton.
   - La distance va de 3 à 13 m et grandit régulièrement avec la longueur du geste : 3 m quand on a tiré de 5 % de la hauteur de l'écran, 13 m à 24 % et au-delà. La zone valable occupe donc 40 % de la course. Le geste tient sous le rond, sur téléphone comme sur ordinateur.
-  - **Rien n'annonce le résultat** : ni l'endroit où le cochonnet va tomber, ni sa distance, ni une couleur pour dire que c'est bon. Le joueur juge sa force. Deux traits au sol marquent 6 et 10 m.
+  - **Rien n'annonce le résultat** : ni l'endroit où le cochonnet va tomber, ni sa distance, ni une couleur pour dire que c'est bon. Le joueur juge sa force.
+  - **Deux traits au sol marquent 6 et 10 m pendant 3 s, puis s'effacent** en 0,4 s, pour ne pas trop aider (`tuning.jack.marks`, `marksNow` dans `lib/court.js`). La distance est écrite sur chaque trait, là où ni les panneaux ni le cochonnet ne la cachent (`placeOnLine`, `lib/tag.mjs`).
+    - Les 3 s partent quand le joueur voit le terrain et peut lancer. Elles attendent la fin d'un mouvement de caméra et de l'annonce d'un jet raté, sauf s'il commence son geste avant.
+    - Les traits ne reviennent pas pour le même lancer, ni en tirant en arrière, ni après un geste annulé. La pastille « 6 à 10 m, un seul essai » reste.
+    - C'est pareil sur tous les terrains, hors ligne et en ligne, à la souris, au doigt et au clavier. Ceux qui regardent un autre lancer gardent les traits, jusqu'à l'arrêt du cochonnet.
   - **La flèche de puissance** part du rond, dans la direction du lancer. Elle grandit, se soulève du sol et passe du crème au jaune doré avec la force, avec son ombre dessous. Ni rouge ni bleu : ces couleurs sont aux équipes. Sa pointe reste à moins de 3 m du rond : elle ne montre pas où le cochonnet tombe.
   - **Elle se balance de plus en plus avec la force**, et le cochonnet avec : jusqu'à ±13 cm en longueur et ±0,4° en direction à 6 m, ±47 cm et ±1,5° à 10 m. Le mouvement est lent, comme une respiration (une à deux secondes par va-et-vient), jamais un tremblement. Ce n'est pas un tirage au sort : c'est l'instant du lâcher qui compte, tel qu'on le voit à l'écran.
   - **Le cochonnet est à sa vraie taille** (30 mm) dans le rond, la même que pendant le vol. Sur ordinateur, celui en main, en bas de l'écran, garde aussi sa vraie proportion avec une boule (30 mm pour 73 mm).
@@ -133,12 +142,13 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 
 ### Physique du cochonnet
 
-C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lancer et quand une boule le touche.
+C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lancer et quand une boule le touche, sauf le freinage en plus d'un but touché.
 
 | | Cochonnet | Boule du Milieu |
 | --- | --- | --- |
 | Masse, diamètre | 15 g, 30 mm (règlement, art. 3 : 10 à 18 g, 30 mm à 1 mm près) | 710 g, 74 mm |
 | Freinage en roulant | **1,38 m/s²** | 1,88 m/s² |
+| Freinage en plus, une fois touché (`rub`) | **1,8 m/s²** pour chaque m/s au-dessus de 1 m/s | Aucun |
 | Vitesse de chute rendue par un rebond (`rebound`) | **36 %**, à 30 % près selon le gravier (`lift`) | 15 % |
 | Vitesse gardée à la première chute, puis à chaque rebond (`keep`) | 51 %, puis **85 %** | 60 % en « Pointer », puis 72 % |
 | Déviation d'un rebond par le gravier (`grain`) | **3 fois** celle d'une boule | 1 |
@@ -158,8 +168,19 @@ C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lanc
 | Jets ratés, force à 6,5 m / 8 m / 9,5 m | 10 / 0 / 18 % | 1 / 0 / 26 % | 28 / 3 / 15 % | 0 / 0 / 19 % |
 
   **Viser le milieu de la zone est donc le choix sûr.** Un cochonnet très court ou très long est un risque.
-- **Touché par une boule pointée**, il part environ deux fois plus loin qu'avant ce réglage : 80 cm au lieu de 41 si la boule devait finir 60 cm derrière lui, 2 m au lieu d'1 m si elle devait finir 1,50 m derrière. Tiré en plein, il sort presque toujours.
-- Entre ordis Club, une mène sur sept finit donc en [but nul](#points), au lieu d'une sur quinze (80 parties en doublette).
+- **Touché, il ne garde pas une grande vitesse** (Julian, 26 décembre 2026) : petit et léger, il est freiné par le gravier d'autant plus fort qu'il va vite. Sous 1 m/s, rien ne change : un but poussé doucement roule longtemps.
+  - Par une boule pointée au Vieux-Port, il part de 61 cm si la boule devait finir 60 cm derrière lui, de 1,16 m si elle devait finir 1,50 m derrière. Au parc du Candou, 94 cm et 1,48 m.
+  - Tiré en plein à 7,50 m, il s'arrête 4 m plus loin environ, et sort 25 à 40 fois sur 100 selon le terrain. Tirer le but pour annuler la mène reste possible, surtout près d'une ligne.
+- **Mènes finies en [but nul](#points)**, en 13, sur les six terrains (250 à 900 mènes simulées par case, donc à 2 à 5 points près). Presque toujours sur un tir :
+
+| | Avant #487 | Maintenant |
+| --- | --- | --- |
+| Doublette, ordis Apéro | 6 % | **1 %** |
+| Doublette, ordis Club | 15 % | **4 %** |
+| Doublette, ordis National | 20 % | **9 %** |
+| Triplette, ordis National | 22 % | **12 %** |
+| Tête-à-tête, ordis National | 8 % | **3 %** |
+| Doublette, joueurs qui tirent dès qu'une boule adverse est à moins de 60 cm du but | 18 % | **5 %** |
 
 ## Présentation des joueurs
 
@@ -180,6 +201,8 @@ Le terrain ne se montre qu'une fois prêt. Tant qu'il charge, un écran présent
   - tout cela dure 20 s au plus après le lancement, roulette comprise, puis la partie continue sans les retardataires.
 - **Recharger la page en cours de partie ne rend pas de temps** : les autres attendent déjà.
 - L'[entrée dans le noir](#le-spectacle-du-pastaga-masters) du Pastaga Masters commence quand l'écran s'ouvre.
+- **Une musique joue derrière la présentation** (Julian, 26 décembre 2026), en boucle si le chargement dure, et s'efface en une seconde environ quand l'écran s'ouvre. Pour un enfant ou une épreuve, dont l'écran passe en une seconde, elle n'arrive qu'après 1,5 s d'attente. Elle est chargée dès le menu : si elle n'est pas encore là, le jeu ne l'attend pas. Elle suit le réglage du son et se coupe avec le public et l'ambiance.
+- **Les menus sont silencieux** (Julian, 26 décembre 2026) : le bruit de fond d'un terrain commence avec la partie et s'arrête quand on la quitte.
 
 ## Tours
 
@@ -189,13 +212,20 @@ Le terrain ne se montre qu'une fois prêt. Tant qu'il charge, un écran présent
   - **On tire** : c'est l'ordre inverse, tireur, milieu, pointeur.
 - Le choix fixe aussi le geste : « on pointe » donne [Rouler](#rouler), Pointer ou Portée, « on tire » donne Au fer ou Raspaille. On ne peut tirer que s'il y a une boule adverse en jeu.
 - Par défaut, on pointe et le pointeur a la main. Il peut changer le choix jusqu'à son lancer, seul hors ligne, avec ses coéquipiers en ligne. Si le joueur désigné pour pointer est un ordi et que celui désigné pour tirer est une personne, c'est elle qui a la main et qui décide.
-- **En ligne, les coéquipiers votent** « Tirer » ou « Pointer » et voient la réponse des autres (Julian, 26 décembre 2026) :
+- **En ligne, les coéquipiers votent** « Tirer », « Pointer » ou « Je sais pas » et voient la réponse des autres (Julian, 26 décembre 2026) :
   - **On tire si plus de la moitié le veut** : les deux en doublette, deux sur trois en triplette. Le tireur prend alors la main. À égalité, on pointe.
-  - **Personne n'attend** : le pointeur garde la main pendant le vote et peut lancer sans réponse. On peut changer sa réponse tant que tous n'ont pas répondu. L'équipe d'en face ne voit rien.
+  - **5 secondes pour répondre** (Julian, 26 décembre 2026) : elles partent au premier « Tirer » ou « Pointer », jamais à un « Je sais pas », ou à l'arrêt des boules s'il est dit avant. Changer d'avis ne les relance pas. Elles se comptent sur le serveur, donc finissent en même temps pour tous. À la fin, seuls les avis donnés comptent : à deux, le choix déjà fait l'emporte ; à trois, la majorité des avis donnés, et on pointe à égalité. Si tous répondent avant, c'est décidé aussitôt. Une réponse arrivée trop tard ne change rien. Le bouton du choix qui l'emporterait se remplit pendant ce temps, chez toute l'équipe (`answerTime`, `lib/game.mjs`).
+  - **« Je sais pas » ne compte pour aucun camp** (Julian, 26 décembre 2026) : la majorité se calcule sur les autres. En doublette, l'avis du coéquipier décide donc seul, et on tire dès qu'il le veut. Si personne ne sait, on pointe.
+  - **Personne n'attend** : le pointeur garde la main pendant le vote. Dès qu'il a répondu, il peut lancer sans attendre les autres. Commencer sa jauge vaut « Pointer », pour que la fin des 5 secondes ne lui prenne pas la boule. L'équipe d'en face ne voit rien.
+  - **Une étape à la fois** (Julian, 26 décembre 2026 : « trop d'info au même endroit »), pour celui qui joue comme pour ses coéquipiers, sur téléphone et sur ordinateur (`app/Vote.jsx`) :
+    1. **La question seule** : trois boutons, « Pointer », « Tirer », « Je sais pas ». Ni phrase, ni jauge, ni lancers. Le prénom de ceux qui ont déjà répondu est écrit sous leur choix.
+    2. **L'attente**, une fois sa réponse donnée : « On attend Ludo… », ou « On pointe » si les autres n'y changeront rien. Celui qui joue a déjà ses commandes et peut encore changer d'avis. Ses coéquipiers, non.
+    3. **Le lancer**, une fois décidé : les commandes et leur consigne pour celui qui joue, « Ludo vise. Touche le terrain pour lui montrer où » pour les autres.
   - **Votent** les personnes présentes, même sans boule en triplette. Pas les ordis, les enfants ni les absents.
   - **La question ne se pose pas quand c'est évident** : aucune boule adverse en jeu, ou la meilleure à plus de 1 m du cochonnet (`worthAsking`). Ni quand le même joueur pointerait et tirerait, parce que l'autre n'a plus de boules, ni quand une seule personne peut répondre. Elle se pose même si l'adversaire n'a plus de boules : un tir peut encore rapporter des points.
   - Si l'ordi est pointeur, le tireur garde la main comme ci-dessus, sans vote.
 - **Après le vote, ou sans vote**, le joueur que désignerait l'autre choix peut encore l'annoncer seul et prendre la main : « On tire, j'y vais » ou « On pointe, j'y vais ». Le premier changement de joueur laisse au moins 30 s pour jouer, 10 s avec le [chrono](#temps-pour-jouer). Voter ne change pas le temps.
+  - **Tir forcé** : après un vote, le tireur prend la main pour tirer alors qu'un coéquipier au moins avait répondu « Pointer » (`forced`, `lib/game.mjs`). « Ludo force le tir ! » s'affiche alors chez tout le monde, adversaires compris, et [Dédé](#commentateur) le commente. Ce n'en est pas un si le vote a choisi le tir, si tous voulaient tirer, ou si c'est le pointeur qui passe la main au tireur.
 - Le pointeur de l'équipe qui ouvre lance aussi le cochonnet. S'il le rate, c'est au pointeur adverse.
 - Le règlement officiel n'impose aucun ordre entre coéquipiers : c'est une coutume, que le jeu rend obligatoire.
 - **Égalité** pendant la mène : l'équipe qui vient de jouer rejoue, puis on alterne tant que l'égalité tient. Exception : si la toute première boule sort et qu'il ne reste que le cochonnet, c'est à l'adversaire.
@@ -215,7 +245,7 @@ Le terrain ne se montre qu'une fois prêt. Tant qu'il charge, un écran présent
 - **À zéro, l'ordi lance à la place du joueur**, même si une jauge est en cours. Sa boule est **moyenne, ni excellente ni ratée exprès** (Julian, 25 décembre 2026) : niveau Club, mais avec un écart toujours pris entre 35 et 65 % du maximum de ce niveau, et sans se tromper de geste. Il respecte « on tire » si la boule adverse est assez près pour que ça vaille le coup, sinon il pointe. Au Vieux-Port, elle finit le plus souvent vers 30 cm du but (la moitié à moins de 29 cm, neuf sur dix à moins de 66 cm), et un tir touche une fois sur deux, sans carreau sur 364 essais.
 - **Tout le monde est prévenu**, adversaires compris : pendant le lancer, « Temps écoulé, l'ordi joue pour Ludo » avec l'étiquette « Ordi », puis « L'ordi a joué » une fois les boules arrêtées, sauf si la mène est finie. Si le joueur est absent, le message dit « Déconnecté ». Cela vaut aussi sans le chrono.
 - **Avertissement sonore** : à **5 s** de la fin, trois notes aiguës rapides, puis un petit coup sec à chaque seconde. Seul celui qui joue les entend, chaque fois que son temps est limité, sauf si le son est coupé.
-- Le temps restant est à côté du nom sur téléphone, dans le bandeau du tour sur ordinateur. Il passe au rouge à 10 s, ou à 5 s avec le chrono.
+- Le temps restant est sur la prochaine boule de celui qui joue sur téléphone, dans le bandeau du tour sur ordinateur. Il passe au rouge à 10 s, ou à 5 s avec le chrono.
 - Changer entre « on pointe » et « on tire » ne rend du temps que si un autre joueur prend la main, une fois par boule : au moins 30 s, ou 10 s avec le chrono.
 - **Hors ligne**, le menu, les fenêtres ouvertes par-dessus la partie et un téléphone mis en veille arrêtent le temps. Les mesures, les stats et l'ordre de jeu ne l'arrêtent pas.
 - Cette boule ne compte ni dans les stats ni dans l'expérience du joueur.
@@ -412,14 +442,14 @@ Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tenn
 | Après la 2e, la 5e, la 8e boule pointée d'un joueur, et ainsi de suite | Sa distance moyenne au cochonnet |
 | Fin de la partie | « VICTOIRE » et l'équipe |
 
-- **Les chances de gagner** (`chances`, `lib/odds.mjs`) mélangent le score et ce que chaque joueur a montré (Julian, 26 décembre 2026). Le chiffre ne change qu'entre deux mènes. **Les boules au sol ne comptent jamais** : il ne souffle aucun coup.
+- **Les chances de gagner** (`chances`, `lib/odds.mjs`) mélangent le score et ce que chaque joueur a montré (Julian, 26 décembre 2026). Le chiffre ne change qu'entre deux mènes. **Les boules au sol ne comptent jamais** : il ne souffle aucun coup. Le panneau montre seulement les noms, les chiffres et les barres.
   - **Ce que vaut un joueur** (`handOf`) : sa réussite au tir et son écart moyen au point, dans la partie en cours et dans ses [stats en ligne](#mon-profil). Les stats en ligne comptent pour 60 tirs et 60 boules pointées au plus, pour que la partie en cours pèse toujours. Hors ligne, seule la partie en cours compte.
   - **Un joueur sans stats** part des chiffres d'un ordi Club de son rôle, qui valent 10 tirs et 10 boules pointées. Les siens les remplacent peu à peu.
   - **Un ordi** part des chiffres de son niveau, qui valent 150 tirs et 150 boules. Un ordi qui remplace une personne vaut un Club, sans les stats de cette personne. Ces chiffres sont déduits des réglages du jeu (`usualHits`, `usualGap`, `lib/plan.mjs`) : ils suivent un rééquilibrage.
   - **Une équipe** : ses joueurs comptent selon leur rôle, Pointeur, Milieu puis Tireur, pour 0,05, 0,5 et 1 au tir, et pour 1, 0,7 et 0,4 au point.
   - **Les chances de gagner une mène** valent 1 / (1 + e^−x), avec x = (1,3 × différence de réussite au tir + 2,9 × ln(écart moyen adverse / écart moyen de l'équipe)) / √(1 + 3 × doute) + 0,3 × (mènes gagnées − mènes perdues) / (mènes jouées + 8). Le doute va de 0, tout est connu, à 2, deux équipes d'inconnus : le chiffre reste alors plus près de 50 %.
   - **Du score à la victoire** : le calcul joue toutes les suites possibles jusqu'au but à atteindre, avec la part des mènes à 1, 2, 3 points et plus, mesurée sur 589 parties en 13 entre ordis de même niveau. Le chiffre reste entre 1 et 99 % tant que la partie n'est pas finie. Savoir qui ouvre la mène ne change presque rien en simulation, donc le calcul n'en tient pas compte.
-  - **Vérifié en simulation**, sur 2 473 parties en 7 ou en 13, de 1 à 3 par équipe, entre joueurs simulés de tous niveaux et ordis, avec les réglages du 26 décembre et ceux du rééquilibrage en cours (#412). Quand le jeu annonce 65, 75, 85 et 96 %, l'équipe gagne 65, 76, 85 et 96 fois sur 100. L'ancien calcul, sur le score et les mènes seuls, annonçait 66, 75, 85 et 96 % pour 60, 69, 80 et 93. Le favori gagne 78 fois sur 100, contre 71. D'une mène à l'autre, le chiffre bouge de 8 points au milieu des cas, contre 15. À confirmer avec de vrais joueurs.
+  - **Vérifié en simulation**, sur 2 473 parties en 7 ou en 13, de 1 à 3 par équipe, entre joueurs simulés de tous niveaux et ordis, avec les réglages d'avant et d'après #412, mais avant #487 et #491. Quand le jeu annonce 65, 75, 85 et 96 %, l'équipe gagne 65, 76, 85 et 96 fois sur 100. L'ancien calcul, sur le score et les mènes seuls, annonçait 66, 75, 85 et 96 % pour 60, 69, 80 et 93. Le favori gagne 78 fois sur 100, contre 71. D'une mène à l'autre, le chiffre bouge de 8 points au milieu des cas, contre 15. À confirmer avec de vrais joueurs.
 - **En tête-à-tête, c'est le pseudo du joueur qui s'affiche**, au lieu du nom de l'équipe (Julian, 25 décembre 2026).
 - **La musique et des airs courts suivent ces lumières** : l'entrée, la fin de mène, un tir qui reprend le point et la victoire ([détail](MISE-EN-SCENE.md#musique-et-airs-du-pastaga-masters)). Tout se tait dès qu'un joueur dose ou lance.
 - Ni sol vidéo, ni annonces, ni lumières de fin de mène au tir de précision, au défi du jour et aux 100 défis.
@@ -482,12 +512,12 @@ L'épreuve se joue seul, d'après le [règlement FIPJP 2025](https://www.fipjp.o
 - Écarts avec le règlement : pas de limite de temps, et les boules obstacles sont celles du Tireur, sombres comme demandé mais de 75 mm au lieu de 74.
 - Les schémas officiels n'ont pas pu être ouverts. La place des obstacles vient du texte du règlement et de [Pétanque Academy](https://petanqueacademy.fr/en/precision-shooting/), qui donne aussi la règle de l'impact devant l'obstacle.
 
-Score médian d'un joueur simulé, sur 60 séries. L'écart est l'erreur type sur chaque jauge. « Posée à la main » ajoute 1,2 cm d'erreur type de côté et 5 cm en longueur. Le réglage du tir a baissé les scores d'environ 3 à 6 points le 24 décembre 2026 : un record d'avant est un peu plus dur à battre. Le carreau moins automatique (#323) leur retire environ 1 point de plus, le tir plus exigeant (#392) environ 5 à 8, et le tir de près plus exigeant (#412) jusqu'à 7 de plus pour une main très sûre (40 séries par case). Un record d'avant est donc plus dur à battre. À confirmer en jouant.
+Score médian d'un joueur simulé, sur 200 séries. L'écart est l'erreur type sur chaque jauge. « Posée à la main » ajoute 1,2 cm d'erreur type de côté et 5 cm en longueur. Le réglage du tir a baissé les scores d'environ 3 à 6 points le 24 décembre 2026. Le carreau moins automatique (#323) leur retire environ 1 point de plus, le tir plus exigeant (#392) environ 5 à 8, et le tir de près plus exigeant (#412) jusqu'à 7 de plus pour une main très sûre, le tir du Tireur un peu plus dur (#491) 1 à 3 (200 séries par case). Un record d'avant est donc plus dur à battre. À confirmer en jouant.
 
 | Erreur | 15 ms | 25 ms | 35 ms | 50 ms |
 | --- | --- | --- | --- | --- |
-| **Visée parfaite** | 50 | 33 | 24 | 14 |
-| **Visée posée à la main** | 47 | 32 | | |
+| **Visée parfaite** | 49 | 30 | 19 | 11 |
+| **Visée posée à la main** | 43 | 27 | 17 | 11 |
 
 ### Campagne de tir
 
@@ -499,40 +529,40 @@ Demandée par Julian le 25 décembre 2026 : des niveaux à passer un par un, com
 - « Marquer » veut dire au moins 1 point, « sortir » la cible au moins 3 points, selon le [barème](#tir-de-précision). Sur le but, 3 points suffisent, donc le toucher. Le vert des jauges garde son sens : il montre ce qui rapporte au moins 1 point, pas ce que demande l'objectif.
 - **Du quart à la finale**, un tireur de l'ordi tire la même cible après chaque tir du joueur. On voit ses points, pas ses boules. Ce ne sont pas des points tirés au sort : le jeu simule un vrai lancer, avec une erreur de 50 ms (Toine) ou 35 ms (Mireille, Féfé) sur chaque jauge. Le match s'arrête quand l'écart ne peut plus être rattrapé. **À égalité, on continue** un tir chacun à 7 m, un atelier après l'autre, jusqu'à l'écart. Le barrage officiel se joue aussi à 7 m, sur les cinq ateliers.
 
-Part des essais réussis par un joueur simulé, avec un repère posé à la main (1,2 cm de côté, 5 cm en longueur), 300 essais par case, avec le tir de près de #412. Les objectifs sont restés les mêmes : la campagne est plus dure qu'à sa sortie. À confirmer en jouant.
+Part des essais réussis par un joueur simulé, avec un repère posé à la main (1,2 cm de côté, 5 cm en longueur), 300 essais par case, avec le tir de près de #412 et celui du Tireur de #491, qui retire 2 à 4 réussites sur 100 en moyenne. Les objectifs sont restés les mêmes : la campagne est plus dure qu'à sa sortie. À confirmer en jouant.
 
 | Niveau | Boules | Objectif | 35 ms | 50 ms | 70 ms |
 | --- | --- | --- | --- | --- | --- |
 | | | **Boule seule** | | | |
-| 1 | 3 à 6 m | Touche la boule | 96 % | 89 % | 68 % |
-| 2 | 4 à 6 et 7 m | Sors la boule 2 fois | 81 % | 57 % | 30 % |
-| 3 | 5 à 6 et 7 m | Réussis un tir à 5 points | 57 % | 39 % | 20 % |
-| 4 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 40 % | 19 % | 8 % |
+| 1 | 3 à 6 m | Touche la boule | 96 % | 85 % | 60 % |
+| 2 | 4 à 6 et 7 m | Sors la boule 2 fois | 76 % | 51 % | 26 % |
+| 3 | 5 à 6 et 7 m | Réussis un tir à 5 points | 46 % | 28 % | 17 % |
+| 4 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 35 % | 13 % | 6 % |
 | | | **Boule derrière le but** | | | |
-| 5 | 4 à 6 m | Sors la boule | 89 % | 74 % | 48 % |
-| 6 | 4 à 6 et 7 m | Marque 6 points | 56 % | 27 % | 11 % |
-| 7 | 5 à 7 m | Sors la boule 2 fois de suite | 41 % | 15 % | 9 % |
-| 8 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 21 % | 10 % | 2 % |
+| 5 | 4 à 6 m | Sors la boule | 88 % | 67 % | 47 % |
+| 6 | 4 à 6 et 7 m | Marque 6 points | 52 % | 24 % | 11 % |
+| 7 | 5 à 7 m | Sors la boule 2 fois de suite | 34 % | 12 % | 6 % |
+| 8 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 21 % | 9 % | 2 % |
 | | | **Boule entre deux boules** | | | |
-| 9 | 4 à 6 m | Marque 2 fois | 47 % | 25 % | 13 % |
-| 10 | 4 à 6 et 7 m | Sors la boule du milieu | 53 % | 38 % | 28 % |
-| 11 | 5 à 6 et 7 m | Marque 6 points | 25 % | 15 % | 8 % |
-| 12 | 4 à 6, 7, 8 et 9 m | Marque 4 points | 28 % | 11 % | 6 % |
+| 9 | 4 à 6 m | Marque 2 fois | 35 % | 18 % | 11 % |
+| 10 | 4 à 6 et 7 m | Sors la boule du milieu | 55 % | 46 % | 28 % |
+| 11 | 5 à 6 et 7 m | Marque 6 points | 23 % | 15 % | 7 % |
+| 12 | 4 à 6, 7, 8 et 9 m | Marque 4 points | 21 % | 14 % | 3 % |
 | | | **Boule derrière une boule** | | | |
-| 13 | 4 à 6 m | Sors la boule de derrière | 78 % | 63 % | 36 % |
-| 14 | 4 à 6 et 7 m | Marque 6 points | 37 % | 24 % | 8 % |
-| 15 | 5 à 6 et 7 m | Réussis un tir à 5 points | 47 % | 26 % | 18 % |
-| 16 | 4 à 6, 7, 8 et 9 m | Marque 6 points | 27 % | 10 % | 5 % |
+| 13 | 4 à 6 m | Sors la boule de derrière | 74 % | 54 % | 32 % |
+| 14 | 4 à 6 et 7 m | Marque 6 points | 34 % | 14 % | 2 % |
+| 15 | 5 à 6 et 7 m | Réussis un tir à 5 points | 43 % | 25 % | 17 % |
+| 16 | 4 à 6, 7, 8 et 9 m | Marque 6 points | 18 % | 10 % | 2 % |
 | | | **But seul** | | | |
-| 17 | 4 à 6 m | Touche le but | 78 % | 53 % | 34 % |
-| 18 | 4 à 6 et 7 m | Marque 8 points | 32 % | 13 % | 4 % |
-| 19 | 5 à 8 m | Touche le but à 8 m | 70 % | 43 % | 22 % |
-| 20 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 22 % | 7 % | 3 % |
+| 17 | 4 à 6 m | Touche le but | 73 % | 49 % | 32 % |
+| 18 | 4 à 6 et 7 m | Marque 8 points | 28 % | 10 % | 5 % |
+| 19 | 5 à 8 m | Touche le but à 8 m | 57 % | 36 % | 21 % |
+| 20 | 4 à 6, 7, 8 et 9 m | Marque 8 points | 15 % | 5 % | 1 % |
 | | | **Le championnat** | | | |
-| 21 | 20 à 6, 7, 8 et 9 m | Qualification : marque 22 points | 46 % | 7 % | 1 % |
-| 22 | 5 à 7 m | Quart de finale : bats Toine | 72 % | 50 % | 33 % |
-| 23 | 5 à 8 m | Demi-finale : bats Mireille | 52 % | 29 % | 26 % |
-| 24 | 10 à 6 et 8 m | Finale : bats Féfé | 49 % | 29 % | 11 % |
+| 21 | 20 à 6, 7, 8 et 9 m | Qualification : marque 22 points | 39 % | 6 % | 1 % |
+| 22 | 5 à 7 m | Quart de finale : bats Toine | 67 % | 52 % | 34 % |
+| 23 | 5 à 8 m | Demi-finale : bats Mireille | 51 % | 30 % | 20 % |
+| 24 | 10 à 6 et 8 m | Finale : bats Féfé | 55 % | 29 % | 9 % |
 
 - **La progression** est un seul nombre, celui des niveaux réussis. Elle reste sur l'appareil, ne baisse jamais, et suit le joueur s'il a connecté son compte Google. Un niveau est gardé dès que l'objectif est atteint, même si le joueur quitte avant le résultat.
 - Quitter un niveau en route perd seulement l'essai. La campagne ne touche ni au record de l'épreuve, ni aux stats.
@@ -641,16 +671,16 @@ Un défi n'entre dans le jeu que si son bon choix est, en simulation, le meilleu
 
 | Palier | 20 ms, main sûre | 35 ms, joueur moyen | 50 ms, débutant |
 | --- | --- | --- | --- |
-| **Lire la donnée** | 80 % (64 à 97) | 70 % (49 à 98) | 62 % (31 à 96) |
-| **Pointer ou tirer** | 79 % (64 à 88) | 57 % (46 à 77) | 42 % (28 à 77) |
-| **Attaque placée** | 74 % (59 à 87) | 55 % (39 à 82) | 42 % (23 à 70) |
-| **Défense** | 68 % (56 à 83) | 51 % (39 à 70) | 38 % (21 à 59) |
-| **Jouer contre l'autre** | 55 % (37 à 82) | 47 % (33 à 74) | 36 % (18 à 62) |
-| **Terrains hostiles** | 65 % (56 à 77) | 50 % (40 à 68) | 41 % (21 à 60) |
-| **Pièges géométriques** | 61 % (40 à 76) | 41 % (26 à 61) | 29 % (18 à 48) |
-| **Moins de boules que l'autre** | 52 % (29 à 73) | 44 % (28 à 62) | 39 % (22 à 63) |
-| **Chirurgie du but** | 46 % (25 à 73) | 27 % (15 à 48) | 19 % (8 à 47) |
-| **Légende** | 31 % (10 à 52) | 20 % (8 à 30) | 15 % (5 à 27) |
+| **Lire la donnée** | 80 % (64 à 97) | 71 % (49 à 98) | 63 % (31 à 96) |
+| **Pointer ou tirer** | 78 % (64 à 86) | 59 % (49 à 77) | 44 % (28 à 77) |
+| **Attaque placée** | 76 % (59 à 87) | 56 % (40 à 82) | 41 % (14 à 71) |
+| **Défense** | 68 % (56 à 85) | 50 % (39 à 70) | 38 % (22 à 59) |
+| **Jouer contre l'autre** | 57 % (37 à 76) | 48 % (30 à 74) | 36 % (21 à 63) |
+| **Terrains hostiles** | 65 % (56 à 77) | 50 % (40 à 68) | 42 % (21 à 60) |
+| **Pièges géométriques** | 61 % (39 à 76) | 42 % (26 à 61) | 30 % (18 à 48) |
+| **Moins de boules que l'autre** | 53 % (34 à 71) | 44 % (28 à 60) | 38 % (27 à 53) |
+| **Chirurgie du but** | 49 % (28 à 73) | 30 % (16 à 48) | 21 % (10 à 47) |
+| **Légende** | 34 % (16 à 56) | 22 % (14 à 41) | 16 % (5 à 33) |
 
 - **Après un changement de physique, de jauge ou de situation**, relancer `node scripts/defis.mjs` (environ 10 minutes, ou `node scripts/defis.mjs 90 81 --ecrire` pour quelques défis) : il mesure tout, retrouve un bon coup pour le miroir et réécrit `lib/cent-mesures.mjs`. `npm test` échoue si un défi n'est plus faisable avec son bon coup.
 
@@ -744,7 +774,8 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
 
   | Ce que Dédé commente | Instant où il parle |
   | --- | --- |
-  | Carreau, palet, frappe, tir qui reprend ou laisse le point, chien, casquette, raspaille qui touche | Au choc |
+  | Carreau, palet, frappe, chien, casquette, raspaille qui touche | Au choc |
+  | Tir qui reprend le point, le laisse en face ou le prend par chance | Quand le point ne bouge plus, après la phrase du choc |
   | Contre, carambolage | Au deuxième choc. S'il vient plus de 0,2 s après le premier, une phrase de frappe part au premier |
   | Tir à côté | Quand la boule passe au plus près de la cible |
   | Bouchon déplacé | Quand il est touché |
@@ -765,19 +796,28 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
   - **Ce que le coup change** : une fois sur trois après un cri ou un silence, une fois sur huit après une phrase entière. Le point a changé de main, la boule est devant ou derrière le bouchon, elle ferme le passage, elle oblige à tirer, le point reste en face, etc.
   - **La situation** : une fois sur six. Les boules qui restent dans chaque camp, les points par terre, la boule adverse à moins de 12 cm ou à plus de 50 cm. La longueur du jeu (moins de 6,90 m, plus de 9 m, 10 m) se dit seulement sur les deux premières boules de la mène.
   - **Paris** : une fois sur huit, jamais dans une fin serrée. Il annonce un tir si la boule d'en face est à moins de 20 cm d'un bouchon à moins de 9 m, un point si elle est à plus de 50 cm. Une fois sur quatre, il parie qu'un joueur qui vient de rater ratera encore. Après le lancer suivant, il fanfaronne ou il avoue son erreur.
-  - **Fils de la partie**, ordis compris : deux boules touchées ou plus sans carreau ni palet, et le carreau qui arrive enfin après trois ; trois boules d'affilée à moins de 30 cm ; aucune boule ratée sur les six premières, puis la première ratée ; trois tirs touchés de suite, puis un raté. Après la marque, un écart d'au moins 4 points qui a fondu de moitié, qui tombe à 1 ou qui s'inverse, ou une égalité après 5 points de retard.
+  - **Fils de la partie**, ordis compris : deux boules touchées ou plus sans carreau ni palet et sans rien gagner au sol, et le carreau qui arrive enfin après trois boules touchées ; trois boules d'affilée à moins de 30 cm ; aucune boule ratée sur les six premières, puis la première ratée ; trois tirs touchés de suite, puis un raté. Après la marque, un écart d'au moins 4 points qui a fondu de moitié, qui tombe à 1 ou qui s'inverse, ou une égalité après 5 points de retard.
   - **Tir au bouchon.** Dédé reconnaît un tir au fer ou une raspaille dont la cible est à moins de 12 cm du bouchon, sans boule adverse plus proche de la cible. Il a ses phrases au choc ou au raté : bouchon dehors, à peine touché, déplacé, raté. Elles remplacent la réplique ordinaire, moquerie de raspaille comprise, et le résultat de la mène suit. « La mène est sauvée » suppose que l'autre équipe avait le point et n'en marque pas.
   - **Présentation du terrain.** Quand le terrain apparaît, avant le premier bouchon de la partie, une phrase sur le lieu : le Vieux-Port de jour et de nuit, Carmaux, La Ciotat, le terrain vague, le Pastaga Masters.
   - **Temps morts.** Si personne n'a joué ni touché une jauge depuis 9 s, il raconte une histoire ou une règle de la pétanque. Six numéros de lancer au moins entre deux, jamais dans une fin serrée. Chaque appareil le déclenche de son côté.
 - **Marque.** Après chaque mène, il donne le score : « Sept à quatre ! » ou « Sept à quatre, pour les Fadas. », une fois sur deux. Tous les scores jusqu'à 13 existent dans les deux versions. Une équipe qui ne s'appelle ni Les Cigales ni Les Fadas n'a que la version sans nom. La marque n'est pas répétée quand la réplique la donne déjà (fanny, douze partout), ni annoncée à 0 partout.
 - **Résultat.** Le nombre de points, l'égalité, le sixième point en partie courte, le douzième en partie longue, 12 partout et la victoire ont leurs phrases. Le carreau de la gagne doit retourner le point sur le dernier tir et donner la victoire à la mesure : « Carreau ! » part au choc, « Et c'est la gagne ! » avec le score. Seul un 13 à 0 déclenche la fanny. Un but nul est annoncé comme tel, avec ou sans points pour les boules restantes.
 - **Pointage.** La première boule à moins de 18 cm du but peut donner le ton. Une reprise exige un changement de camp, un rajout exige un point supplémentaire pour l'équipe qui tenait déjà le point. Un écart inférieur à 2 cm ne se commente que si la nouvelle boule fait partie des meilleures boules de chaque camp. Une boule courte ou longue est jugée par rapport au rond et au bouchon. Une boule à plus de 1,50 m du bouchon et une boule sortie du terrain ont leurs moqueries.
+- **Juger un tir.** Un tir se juge sur ce qu'il change dans la mène, pas seulement sur la boule qui reste (Julian, 26 décembre 2026 : « des fois on reste pas, mais on garde le point »). `lib/verdict.mjs` compare les points au sol avant et après. Vaut au fer comme à la raspaille, pas au tir de précision, qui note une cible.
+  - **Au choc, seulement ce qui se voit** : la frappe, le carreau, le palet, le contre. À qui est le point se dit boules posées : « Elle est frappée, et le point revient. », « Il l'a frappée, mais le point, il est toujours en face. »
+  - **Le tir prend le point**, avec sa boule ou avec une autre placée en seconde : c'est un bon tir. Pas de « Ça touche, mais ça reste pas », de « Deux boules pour en enlever une », d'avis sur le bras ni de moquerie au prénom.
+  - **Le tir n'a chassé aucune boule d'en face et prend quand même le point** (tir dans le vide, casquette, boule de son équipe chassée, bouchon déplacé) : Dédé parle de chance, à chaque fois. Ce tir ne compte pas comme une boule ratée.
+  - **Le tir aggrave la mène** (moins de points pour l'équipe, ou plus en face) : ni compliment ni prénom admiratif, même si une boule adverse est partie. Si le point reste en face, il le dit à chaque fois.
+  - Après un contre, un carambolage, un bouchon déplacé, une raspaille, ou un palet ou un carreau dont la boule n'a pas elle-même le point, il dit à qui est le point une fois sur deux, si rien d'autre n'est prévu. Quand la gagne, la défense ou le résultat de la mène le disent déjà, il ne le répète pas.
+  - Mesuré sur 160 parties simulées et 3 636 tirs : 875 prennent le point, dont 516 grâce à une boule en seconde.
 - **Tir.** On distingue une frappe qui reprend le point d'une frappe qui le laisse en face, un contre, un palet, un carreau, un tir manqué et une boule de son équipe chassée. Deux boules chassées peuvent rester sur le terrain. Un déplacement du bouchon de 35 cm ou plus peut faire l'objet d'une remarque.
 - **Enjeu.** La gagne est provisoire quand la marque cumulée avec les points au sol atteint le score cible. Une défense peut enlever cette possibilité à l'adversaire sans pour autant reprendre le point.
 - **Bouchon manqué.** Trop court, trop long, trop au fond ou dehors : une moquerie pour chacun, une fois par partie.
 - **Joueur.** Après un beau coup ou un raté, Dédé s'adresse à celui qui vient de jouer :
-  - une vanne à son prénom, si `roasts` en contient (une fois sur deux, une fois sur quatre s'il y en a moins de cinq), chacune une seule fois par partie ;
-  - sinon son prénom devant la réplique (« Aïe, Kévin… »), une fois sur quatre, si le prénom est dans `callable`. Un pseudo de plusieurs mots est reconnu à son premier mot. Un prénom inconnu ne change rien ;
+  - une vanne à son prénom, si `roasts` en contient (une fois sur deux, une fois sur quatre s'il y en a moins de cinq), chacune une seule fois par partie. « Bastien, le bouchon, c'est le petit truc rouge » ne se dit pas au Vieux-Port, où il est jaune ;
+  - **son prénom, puis une phrase** (Julian, 26 décembre 2026 : « Oh, Ludo ! » et « Aïe, Ludo… » sortaient beaucoup trop) : une fois sur deux l'une des 12 phrases communes à tous après un beau coup, ou des 12 après un raté (« Kévin… La boule, elle avait d'autres projets. »), sinon la réplique ordinaire du moment. Le prénom ne vient jamais à la fin : enregistré à part, il y traîne. Une fois sur deux, elles passent avant la vanne écrite pour lui ; sans vanne à son nom, une fois sur quatre. Chaque phrase commune une fois par partie, jamais dans une fin serrée ;
+  - plus rarement, « Oh, Kévin ! » ou « Aïe, Kévin… » devant la réplique ordinaire : **une seule fois par partie, tous joueurs confondus** ;
+  - Dédé connaît les prénoms de `callable` et Yohann. Un pseudo de plusieurs mots est reconnu à son premier mot, sans tenir compte des accents ni des majuscules. Jérémie, Rémy et Johann se disent comme Jérémy, Rémi et Johan ; Yohan, Yoan et Yoann comme Yohann (`spellings`). Un prénom inconnu ne change rien ;
   - une remarque sur le pointeur qui rate son tir ou le tireur qui pointe mal, une fois sur deux, hors tête-à-tête ;
   - une phrase au nom du Pastaga Gang, une fois sur neuf ;
   - une moquerie propre au joueur qui rate deux tirs de suite.
@@ -790,22 +830,32 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
   - il répète exprès « À côté. » en quatre épisodes joués dans l'ordre, à partir du deuxième raté d'affilée d'un joueur (« À côté. Je l'ai déjà dit, non ? »). C'est la seule répétition voulue ;
   - à partir de 5 points d'écart (4 en partie courte), il s'ennuie et part prendre un pastis, un épisode par mène. Il revient si l'écart retombe à 2, ou s'étonne que la partie soit déjà finie .
 - **Statistiques en direct.** Sur celui qui vient de jouer, avec au moins quatre numéros de lancer entre deux :
-  - sa réussite au tir, de 2 à 7 tirs (« Deux sur trois au tir. »), parfois suivie d'un avis à partir de 3 tirs : en forme dès 75 %, en panne à 25 % ou moins ;
+  - sa réussite au tir, de 2 à 7 tirs (« Deux sur trois au tir. »), parfois suivie d'un avis à partir de 3 tirs : en forme dès 75 %, en panne à 25 % ou moins. L'avis suit le dernier tir : jamais « en panne » après un tir touché ou qui prend le point, jamais « en forme » après un raté ;
   - à partir de 6 tirs, ses trois derniers comparés aux précédents : il s'améliore ou il baisse ;
   - au point, dès 4 boules, sa distance moyenne au bouchon si elle tombe à 2 cm ou 12 % près d'une des moyennes enregistrées (10 à 60 cm), et sa progression à partir de 6 boules, une fois par partie ;
   - le meilleur tireur ou le meilleur pointeur de la partie, ordis compris.
   - Les chiffres viennent de `deeds`, comme [les stats du profil](#mon-profil). Une boule jouée par l'ordi à la place d'un joueur ne compte pas, et rien n'est annoncé pour les ordis.
 - **Boules et rond neufs.** Au premier lancer avec une [série gagnée par un niveau](#niveaux-et-collection-de-boules), une phrase sur cette série ou sur le niveau passé, une fois la boule arrêtée. Elle passe avant les statistiques, les indices et le récit. Un rond neuf a la sienne quand le cochonnet s'arrête, à la place du mot d'accueil.
-- **Boules de plage.** Un joueur de niveau 1 se fait vanner sur ses boules de plage (Julian, 26 décembre 2026) : fête foraine, boules qui brillent parce qu'elles n'ont rien touché, « Boules » écrit sur la sacoche, chaussettes de foot. Une fois par joueur et par partie au plus, une chance sur deux à chaque lancer où Dédé n'a pas de statistique ni d'indice à dire. « Jamais touché personne » attend une première boule qui n'a rien touché, « jamais tiré » un joueur qui n'a pas encore tiré. Jamais à un enfant, à un ordi, ni dans une fin serrée.
-- **Raspaille.** Chaque raspaille se fait chambrer, touchée ou ratée, celle d'un joueur comme celle d'un ordi, même dans une fin serrée (Julian, 24 décembre 2026). Seule la fin de la partie passe avant. Le résultat de la mène suit la moquerie. Trois phrases quand la boule touche, trois quand elle rate, complétées par six moqueries des tirs dans le vide. Elles tournent : la moins récente sort d'abord, jamais la même deux fois de suite.
-- **Mauvais choix.** Quand un joueur se trompe franchement, Dédé le lui dit une fois la boule arrêtée, jamais avant (Julian, 24 décembre 2026). Il juge la situation que le joueur a trouvée, pas le résultat : si ça passe quand même, il parle de chance. Dans le doute, il se tait (`lib/choice.mjs`). L'autre équipe doit tenir le point, et un seul de ces trois cas compte :
+- **Boules de plage.** Un joueur de niveau 1 se fait vanner sur ses boules de plage (Julian, 26 décembre 2026) : fête foraine, boules qui brillent parce qu'elles n'ont rien touché, « Boules » écrit sur la sacoche, boules rangées dans une chaussette de foot. Une fois par joueur et par partie au plus, une chance sur deux à chaque lancer où Dédé n'a pas de statistique ni d'indice à dire. « Jamais touché personne » attend une première boule qui n'a rien touché, « jamais tiré » un joueur qui n'a pas encore tiré. Jamais à un enfant, à un ordi, ni dans une fin serrée.
+- **Raspaille.** Chaque raspaille se fait chambrer, touchée ou ratée, celle d'un joueur comme celle d'un ordi, même dans une fin serrée (Julian, 24 décembre 2026). « Avec le point » suppose que le tir le prend, « Ça compte », « ça marche » et « Efficace » que l'équipe y gagne au sol. Seule la fin de la partie passe avant. Le résultat de la mène suit la moquerie. Quinze phrases quand la boule touche, quinze quand elle rate, complétées par six moqueries des tirs dans le vide. Elles tournent : la moins récente sort d'abord, jamais la même deux fois de suite.
+- **Pourquoi c'est raté.** Après un raté sans autre remarque plus importante, une fois sur deux, Dédé donne la cause (#319). `lib/cause.mjs` rejoue le même lancer en ne corrigeant qu'une chose, et la cause n'est dite que si cette seule correction sauvait la boule. Si plusieurs la sauvaient, ou aucune, il se tait : c'est le cas une fois sur deux environ.
+  - Au point : la donnée mal choisie, la force, la ligne, une boule sur le passage, un caillou, la pente, un sol mou, rapide ou lent.
+  - Au fer : devant la boule, par-dessus, ou à côté. Une boule à peine effleurée a sa phrase, sauf si le tir prend le point. La raspaille garde ses moqueries.
+  - Deux ratés de suite pour la même cause, il relève que c'est la même erreur.
+  - Un beau point peut aussi être expliqué : bien corrigé après une boule courte, passé au-dessus d'une boule qui bouchait le chemin, sinon une fois sur six.
+- **Mauvais choix.** Quand un joueur se trompe franchement, Dédé le lui dit une fois la boule arrêtée, jamais avant (Julian, 24 décembre 2026). Chaque cas a ses phrases, et la chance aussi. Il juge la situation que le joueur a trouvée, pas le résultat : si ça passe quand même, il parle de chance. Dans le doute, il se tait (`lib/choice.mjs`). L'autre équipe doit tenir le point, et un seul de ces trois cas compte :
   - **Pointer au lieu de tirer** : la boule adverse est à moins de 10 cm du bouchon et à moins de 9 m du rond, celle du joueur, à moins de 35 cm, prendrait le point si elle partait, et l'adversaire n'a pas plus de boules à jouer. Jamais pour un pointeur, ni quand c'est au tireur de l'équipe de tirer.
   - **Tirer pour rien** : une seule boule adverse compte, à 70 cm du bouchon ou plus. Une raspaille garde sa propre moquerie.
   - **Rouler au lieu de plomber** : une boule bouche le passage, la boule jouée en « Pointer » ou en « Rouler » a buté sans prendre le point, le bouchon est à moins de 9 m, aucune boule roulée et bien dosée ne prend le point, et au moins 70 % des portées bien dosées le prennent.
   - Mesuré en rejouant 78 de ces situations 70 fois par option, avec une main de joueur : l'autre choix rapportait en moyenne 1 point de mène de plus au lieu de pointer et 0,7 au lieu de tirer. Rouler au lieu de plomber se présente rarement : 11 fois en 241 parties d'un joueur qui roule toujours. Dans ces situations, la portée reprenait le point 37 fois sur 100, « Pointer » 31.
   - Chaque phrase sort une fois par partie, jamais pour un ordi ni pour une boule jouée à la place d'un joueur, et pas après deux interventions de suite. Les deux premiers cas se taisent dans une fin serrée. En moyenne, une remarque toutes les deux parties en 7, une par partie en 13.
-- **Deux boules ratées de suite.** Quand une équipe rate deux boules d'affilée dans la mène, Dédé parle, même dans une fin serrée et même s'il vient de parler (Julian, 25 décembre 2026). Une boule est ratée si le tir ne touche rien, si elle sort, ou si elle finit à plus de 50 cm du bouchon sans que son équipe ait le point. Il relève ce qui se répète (deux courtes, deux longues, deux dehors, deux tirs à côté), sinon la forme du bras. Le résultat de la mène garde la priorité.
-- **Après un tir raté.** Si le point reste en face et que la même équipe rejoue, il la met en garde : « Maintenant, chaque boule compte. », ou « Tout se joue sur celle-là. » pour la dernière boule de la mène. La même mise en garde attend 15 lancers. Le tir suivant s'annonce toujours, si la phrase a le temps de finir. La phrase exacte « Attention à pas rater le deuxième » reste à enregistrer (#319).
+- **Deux boules ratées de suite.** Quand une équipe rate deux boules d'affilée dans la mène, Dédé parle, même dans une fin serrée et même s'il vient de parler (Julian, 25 décembre 2026). Une boule est ratée si le tir ne touche rien et ne prend pas le point, si elle sort, ou si elle finit à plus de 50 cm du bouchon sans que son équipe ait le point. Il relève ce qui se répète (deux courtes, deux longues, deux dehors, deux tirs à côté), sinon la forme du bras. Le résultat de la mène garde la priorité.
+- **Après un tir raté.** Si le point reste en face et que la même équipe rejoue, il la met en garde : « Attention à pas rater le deuxième. », « Maintenant, chaque boule compte. », ou « Tout se joue sur celle-là. » pour la dernière boule de la mène. La même mise en garde attend 15 lancers. Le tir suivant s'annonce toujours, si la phrase a le temps de finir.
+- **Tirer ou pointer, en équipe en ligne** (Julian, 26 décembre 2026). Dédé suit [le vote](#tours) et le tir forcé. Il n'y dit aucun prénom : ils s'affichent à l'écran.
+  - **Le vote**, entendu par l'équipe seulement, puisque l'autre ne le voit pas. Il remarque le premier désaccord de la partie (« Ah, ils sont pas d'accord ! »), puis un sur deux, une première envie de tirer une fois sur quatre, un accord pour tirer une fois sur trois, pour pointer une fois sur six. « Je sais pas » n'a pas de phrase : il ne fait pas un désaccord, et Dédé ne dit pas que tout le monde est d'accord. Cinq numéros de lancer au moins entre deux de ces phrases, et chacune une fois par partie au plus.
+  - **Le tir forcé**, entendu par tous et commenté à chaque fois : « Il a confiance en son tir ! », « Il a pas intérêt à rater ! ». Huit phrases, qui passent toutes avant de revenir. Sans prénom devant : il est déjà à l'écran, et Dédé en dit assez ailleurs.
+  - **Après le tir forcé**, 0,3 s après l'arrêt des boules, il y revient : cinq phrases si une boule adverse est chassée, cinq si le tir ne touche rien ou chasse une boule de son équipe sans prendre le point. Pas de bravo si le tir aggrave la mène, et « Il y croyait, et il l'a mise ! » seulement si elle n'y gagne rien. Elles remplacent la mise en garde, la statistique, l'indice et le reproche d'avoir tiré pour rien. Rien de plus si la mène est finie, si le tir visait le bouchon ou si l'ordi a joué à sa place.
+  - Ces phrases attendent 2 s au plus la fin d'une autre (3 s après le tir), sinon elles sont abandonnées. Aucune ne commence pendant une jauge sur l'appareil de celui qui dose.
 - **Prénoms.** Vingt numéros de lancer au moins entre deux phrases qui disent un prénom, quel que soit le joueur, soit une ou deux fois par partie en 7 pour chacun (Julian, 25 décembre 2026 : « une fois de temps en temps »). La remarque sur le profil n'en dit jamais.
 - **D'une partie à l'autre.** Au premier bouchon, il salue une revanche, ou rappelle la victoire, la défaite ou la Fanny de la partie d'avant. À la fin, il note la revanche prise ou ratée, et les séries contre les ordis. En local, l'appareil retient les 10 dernières parties, sans compte (`lib/diary.mjs`). En ligne, seules comptent les parties jouées à la suite dans le même salon, pour que tout le monde entende la même chose.
 - **Profil.** Une fois par partie, une remarque tirée des stats du joueur de l'appareil : trois victoires ou trois défaites de suite au moins, un joueur qui tire moins de 12 % ou plus de la moitié de ses boules (dès 40 boules), une réussite au tir sous 25 % ou au-dessus de 60 % (dès 15 tirs). Seul son appareil le dit. Les autres joueurs peuvent en revanche ouvrir [son profil](#profil-des-autres-joueurs).
@@ -813,12 +863,12 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
 - **Indices.** Avant le lancer d'un joueur, jamais d'un ordi, Dédé peut faire remarquer ce que l'écran n'explique pas : deux boules adverses serrées à moins de 10 cm (« Y a un tir à deux, là, non ? »), un bouchon qui vaudrait des points s'il sortait, un passage bouché, une boule d'appui derrière le bouchon, un adversaire sans boule. Il propose aussi le tir au bouchon quand il peut annuler la mène : l'autre équipe a au moins 2 points par terre avec la dernière boule du joueur et plus rien en face, ou au moins 3 points, bouchon à 9,50 m au plus. Jamais si la dernière boule de l'équipe laisserait en face des boules qui vaudraient alors un point chacune. L'indice est toujours vrai, dit une seule fois par mène, et chaque phrase une fois par partie. Il passe avant le simple constat d'un point repris ou ajouté. En réseau, tout le monde l'entend. Aucun indice dans le défi du jour ni au tir de précision.
 - **Ton.** On se moque du jeu, jamais de la famille, du physique ou de l'origine d'un joueur.
 - **Rythme.** Les remarques ordinaires laissent passer au moins un lancer. Un coup marquant peut suivre une première réaction. Après deux interventions consécutives, on laisse respirer le jeu, sauf pour le résultat. Cette cadence vaut jusqu'à la dernière boule, sans plafond par mène.
-- **Variété.** L'ordre des phrases est tiré à chaque partie, à partir du sol. Une phrase ne revient qu'après toutes les autres de la même situation. En local, l'appareil retient aussi les 400 dernières phrases entendues, et Dédé prend d'abord celles qu'il n'a jamais dites, puis les plus anciennes. En réseau, le tirage est le même sur tous les appareils : tout le monde entend la même chose, sauf la remarque sur le profil. Le volume et la vitesse de la voix changent un peu selon le moment. Quand une autre observation reste exacte, on peut la préférer au silence.
+- **Variété.** L'ordre des phrases est tiré à chaque partie, à partir du sol. Une phrase ne revient qu'après toutes les autres de la même situation. En local, l'appareil retient aussi les 400 dernières phrases entendues, et Dédé prend d'abord celles qu'il n'a jamais dites, puis les plus anciennes. En réseau, le tirage est le même sur tous les appareils : tout le monde entend la même chose, sauf la remarque sur le profil et celles sur le vote d'une équipe. Le volume et la vitesse de la voix changent un peu selon le moment. Quand une autre observation reste exacte, on peut la préférer au silence.
 - **Les 100 défis.** Dédé raconte chaque lancer, même le dernier. Il n'annonce ni la marque ni le résultat : c'est l'écran de fin qui le dit.
 - **Tir de précision.** Dédé commente les tirs à 3 ou 5 points et les tirs dans le vide, avec les vannes au prénom du joueur. Il distingue le score du tir, le carreau, le palet et la sortie du but. Le vingtième tir conclut la série : belle à partir de 50 points, ratée sous 20. Aucune annonce de mène, de marque ni de victoire en solo.
 - **Défi du jour.** Le résultat annoncé est celui du joueur, avec des phrases pour un zéro et pour le maximum. Les points de l'adversaire ne sont jamais annoncés, et Dédé ne propose pas de recommencer le même jour.
 - **Lecture.** Une phrase commencée se finit, même si le lancer suivant part. La suivante attend son tour, 0,3 s pour une phrase sur un geste et jusqu'à 4 s pour un résultat, puis elle est abandonnée. Un tir, touché ou raté, une gagne ou un point perdu en roulant coupent la phrase en cours. Doser ou lancer annule celles qui n'ont pas commencé, y compris la marque. Une phrase de tir chargée plus de 0,25 s après son instant est abandonnée. Masquer l'onglet, couper le son ou quitter la partie interrompt la voix.
-- **Couper le commentateur** dans le menu coupe la voix et garde les autres sons. Réactiver la voix ne rejoue pas le coup précédent.
+- **Dédé** dans le menu coupe la voix et garde les autres sons. Réactiver la voix ne rejoue pas le coup précédent.
 - **Couper le public et l'ambiance**, juste au-dessus, coupe le fond et la foule. Les boules et la voix restent. Les deux réglages sont indépendants. **Chaque nouvelle partie recommence avec les deux** : le choix vaut pour la partie en cours, même après un rechargement.
 - Les répliques de `lib/commentary-lines.mjs`, les scores et les prénoms ont chacun un MP3 dans `public/sons/voix`, chargé à la demande. Celles de `live-`, `tir-`, `moyenne-`, `profil-` et `emoji-` servent aux règles ci-dessus. Elles ont été générées avec la voix « Gronk - The Cave-Dwelling Elf » d'ElevenLabs, découpées, relues par reconnaissance vocale et équilibrées pour le jeu. Celles du récit du match (décembre 2026) ont été découpées en comparant l'enregistrement au texte, sans cette relecture. Les conditions sont dans `lib/commentary.mjs`.
 - Les transcriptions de [Martigues](https://www.dailymotion.com/video/x8rw0dl) (2 min 44 et 5 min 20), [Nyons](https://www.dailymotion.com/video/x8oc6wl) (3 min 46) et [Rumilly](https://www.dailymotion.com/video/x8lnxe7) (15 min 15) ont servi à vérifier le vocabulaire et les situations. Aucun extrait sonore de ces retransmissions n'est intégré.
@@ -833,16 +883,16 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
 | **Au fer** | Un tir : la boule vole jusqu'à la boule visée. |
 | **Raspaille** | Un tir : la boule se pose tôt et roule vite, au ras du sol, jusqu'à la boule visée. |
 
-- On vise d'abord, puis on joue **deux jauges**, au point comme au tir : la première cale la **ligne** (partir droit), la seconde dose la **force**. Pour chacune : maintenir et relâcher, ou appuyer pour démarrer et pour arrêter. On peut [annuler](#annuler-un-lancer) tant que la ligne n'est pas calée.
+- On vise d'abord, puis on joue **deux jauges**, au point comme au tir : la première cale la **ligne** (partir droit), la seconde dose la **force**. À l'écran, on lit « Étape 1 - Direction », puis « Étape 2 - Longueur » (Julian, 26 décembre 2026) : la force décide où la boule tombe. À la raspaille, la boule tombe toujours tôt et c'est sa vitesse qui compte : « Étape 2 - Force ». Pour chacune : maintenir et relâcher, ou appuyer pour démarrer et pour arrêter. On peut [annuler](#annuler-un-lancer) tant que la ligne n'est pas calée.
 - Une pression de plus de 0,235 s compte comme « maintenir et relâcher ». Plus courte, elle démarre la jauge, et la pression suivante l'arrête.
 - **Viser** : toucher un point du terrain, glisser, ou utiliser les flèches (Maj pour aller plus finement). **Le premier geste** pose le repère sous le doigt, qui l'emmène où il veut. **Les suivants** le déplacent depuis n'importe où sur l'écran : un geste vif l'emmène aussi loin que le doigt (dès 0,2 point par milliseconde), un geste lent trois fois moins (35 % sous 0,03), pour ajuster au centimètre. Même réglage au doigt et à la souris (`lib/drag.mjs`). Le repère ne se cale jamais tout seul sur une boule : la prendre plein fer, c'est au joueur de le faire. Les touches 1 à 5 choisissent le lancer, dans l'ordre des boutons (Rouler, Pointer, Portée, Au fer, Raspaille), la barre d'espace lance, Z rapproche la vue. On ne peut plus changer la visée ni le lancer quand la jauge tourne.
-- **Le vert est caché tant que le point n'est pas verrouillé** (Julian, 25 décembre 2026), au point comme au tir, dans tous les modes : il dirait d'avance si le lancer est facile. Pendant la visée, la jauge attend à sa place, pâlie, aiguille à gauche, toujours pareille : rien n'y indique la largeur du vert. Appuyer sur « Lancer » verrouille le repère, lance l'aiguille et fait apparaître le vert de la ligne. Celui de la force n'apparaît qu'une fois la ligne calée. « À sa main », « Se débrouille » ou « Pas son fort » reste affiché : c'est le rôle, pas le point visé.
+- **Le vert est caché tant que le point n'est pas verrouillé** (Julian, 25 décembre 2026), au point comme au tir, dans tous les modes : il dirait d'avance si le lancer est facile. Pendant la visée, la jauge attend à sa place, pâlie, aiguille à gauche, toujours pareille : rien n'y indique la largeur du vert. Appuyer sur « Lancer » verrouille le repère, lance l'aiguille et fait apparaître le vert de la ligne. Celui de la force n'apparaît qu'une fois la ligne calée. « À sa main », « Se débrouille » ou « Pas son fort » reste écrit sous le lancer choisi : c'est le rôle, pas le point visé.
 - **Ce qu'on vise** : au point, l'endroit où la boule **tombe**, jamais celui où elle s'arrête ([la donnée](#la-donnée-et-la-roulade)). C'est la règle pour tous les coups au point (Julian, 25 décembre 2026). Au tir, la boule à toucher.
 - **Rien n'est visé au départ** (Julian, 24 décembre 2026) : ni repère, ni vert, au point comme au tir, en partie, au tir de précision, dans le défi du jour et aux 100 défis. Placer le repère fait partie du geste. Tant qu'il n'est pas posé, on ne peut pas lancer. Au clavier, les flèches partent d'un point à 3 m devant le rond, le même pour tous, loin de tout but.
 - **Le repère reste où le joueur l'a mis**, sauf [tir verrouillé](#annuler-un-lancer), quand il change de lancer, entre Pointer, Portée, Rouler, Au fer et Raspaille. Il ne disparaît qu'une fois la boule jouée.
 - **Le geste compte là où l'aiguille se voyait** à l'écran au moment où le doigt ou la touche a bougé, pas au moment où l'appareil le traite. L'aiguille est déplacée par le navigateur lui-même : elle glisse sans à-coups même quand la page est occupée, et le geste compte alors à une image près (1/60 s au plus) (`lib/gauge.mjs`).
 - **L'aiguille passe avant le décor.** Sur un appareil trop lent, le décor et le public se figent pendant les deux jauges, puis reprennent là où ils en étaient. Le terrain se dessine aussi avec moins de points jusqu'à la fin de la partie. Un appareil est trop lent quand les images de plus de 20 ms prennent plus de la moitié du temps, pendant 1 s hors jauge ou 0,25 s pendant une jauge (`lib/pace.mjs`). Les autres ne changent rien à l'image. Avec l'[image télé](#image-télé), le décor se fige aussi pendant les jauges, même sur un appareil rapide. La vitesse de l'aiguille et le vert sont les mêmes partout.
-- **Après le lancer, les deux jauges restent à l'écran** jusqu'à l'arrêt de la boule, avec l'aiguille là où le joueur l'a arrêtée, le vert, et « Dans le vert », « À gauche », « À droite », « Trop faible » ou « Trop fort ». Seul le joueur qui a lancé les voit en ligne. Elles prennent la place des commandes, ne retardent pas le tour suivant et n'existent ni pour le cochonnet ni pour les ordis.
+- **Après le lancer, les deux jauges restent à l'écran** jusqu'à l'arrêt de la boule, avec l'aiguille là où le joueur l'a arrêtée, le vert, et « Dans le vert », « À gauche », « À droite », « Trop court » ou « Trop long » (« Trop faible » ou « Trop fort » à la raspaille). Seul le joueur qui a lancé les voit en ligne. Elles prennent la place des commandes, ne retardent pas le tour suivant et n'existent ni pour le cochonnet ni pour les ordis.
 - **Rattrapage** : la ligne et la force restent deux gestes séparés, mais une bonne force corrige une partie d'une ligne ratée, jusqu'à **25 %** de son écart quand elle est parfaite. Cette part baisse jusqu'à zéro à mesure que la force s'éloigne de la force parfaite. À zéro, l'erreur de vitesse vaut 2,2 % en « Pointer », 1,8 % en « Portée » et en « Rouler », 6,2 % au fer et 22 % à la raspaille.
   - C'est la même règle pour tous les joueurs, les ordis, les rôles et les modes, sans tirage au sort. Une bonne ligne ne corrige pas une force ratée, et l'aiguille garde sa vitesse.
   - **Le vert ne compte pas le rattrapage** : c'est une seconde chance, pas une promesse. Une boule arrêtée juste à côté du vert peut donc réussir.
@@ -866,7 +916,7 @@ Comme en vrai, on ne vise pas le cochonnet : on choisit la **donnée**, l'endroi
 
 - **Rien ne dit où la boule s'arrêtera** : ni marque, ni trait après la donnée, ni distance chiffrée. L'œil lit la distance du cochonnet, le reste s'apprend en regardant rouler les boules. Leurs [trous](#trous-des-boules) restent toute la mène et montrent où elles sont tombées.
 - **Viser le cochonnet, même avec les deux jauges dans le vert, envoie la boule bien trop loin.**
-- La donnée s'affiche comme une **zone floue**, sans centre marqué, de 24 cm de rayon pour le Pointeur, 32 pour le Milieu et 40 pour le Tireur (`zone`). La boule tombe au milieu si le geste est parfait.
+- La donnée s'affiche comme une **zone floue**, sans centre marqué, de 24 cm de rayon pour le Pointeur, 32 pour le Milieu et 36 pour le Tireur (`zone`). La boule tombe au milieu si le geste est parfait.
 - La roulade dépend du geste, de la distance, de la boule et du [sol](#sol). La boule du Pointeur accroche plus et roule moins loin. Plus on lance loin, plus elle roule.
 - Une erreur de force compte deux fois : la boule tombe plus loin et arrive plus vite, donc roule plus.
 - **L'effet rétro de la portée** (`retro`) n'a pas de réglage à lui : c'est la force qui le décide.
@@ -890,14 +940,15 @@ De la donnée au but, avec un geste parfait sur sol plat, distance du but mesur�
 
 ### À chacun son geste
 
-Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est moyen partout. La jauge l'écrit : « À sa main », « Se débrouille » ou « Pas son fort ».
+Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est moyen partout. C'est écrit en petit sous le lancer choisi : « À sa main », « Se débrouille » ou « Pas son fort » (Julian, 26 décembre 2026). Rien au tir de précision, où il n'y a pas de lancer à choisir.
 
 | Rôle | Au point, « Pointer » : effet d'un écart (ligne, force) | Au tir : effet d'un écart (ligne, force) | Cercle de visée au point | Cercle de visée au tir |
 | --- | --- | --- | --- | --- |
 | **Pointeur** | ±0,38 rad, ±31 % | ±0,19 rad, ±48 % | 24 cm de rayon | 30 cm de rayon |
 | **Milieu** | ±0,45 rad, ±38 % | ±0,138 rad, ±36 % | 32 cm | 25 cm |
-| **Tireur** | ±0,52 rad, ±45 % | ±0,104 rad, ±26,5 % | 40 cm | 20 cm |
+| **Tireur** | ±0,485 rad, ±41,5 % | ±0,1125 rad, ±28,9 % | 36 cm | 20 cm |
 
+- **Le Tireur a été rapproché du Milieu** (Julian, 26 décembre 2026 : tirer un poil trop facile, pointer un poil trop dur) : de moitié au point, d'un quart au tir au fer. Il reste nettement le meilleur au tir et le moins bon au point. Sa raspaille n'a pas changé.
 - La difficulté vient de la main du joueur et du [sol](#sol), jamais d'un tirage au sort pendant le lancer : un même écart de jauge coûte plus cher hors de son rôle, et le vert rétrécit d'autant. Un lancer dans le vert est bon pour tout le monde.
 - **La visée est un cercle flou au sol, et rien d'autre** : ni ligne, ni distance, ni centre marqué, au point comme au tir (`drawZone`, `lib/court.js`). Son rayon suit le rôle, dans le tableau. Au point, il entoure la [zone de chute](#la-donnée-et-la-roulade). Au tir, la boule à toucher doit être en son milieu : au joueur de le juger à l'œil. Il ne bouge pas pendant les jauges et rien ne doit le recouvrir.
 - **Repère d'équilibre**, mesuré avec un joueur simulé qui se trompe de 35 ms en moyenne (écart type), à 8 m. Il reste à confirmer en jouant.
@@ -906,7 +957,7 @@ Chaque rôle est à l'aise dans un geste et moins dans l'autre. Le milieu est mo
 | --- | --- | --- |
 | **Pointeur** | 26 % | 22 cm |
 | **Milieu** | 41 % | 25 cm |
-| **Tireur** | 54 % | 29 cm |
+| **Tireur** | 52 % | 26 cm |
 
 ### Plus c'est proche, plus c'est simple
 
@@ -940,16 +991,16 @@ Joueur simulé (35 ms d'écart type sur chaque jauge) qui juge parfaitement la r
 | --- | --- | --- | --- | --- | --- | --- |
 | **Au fer** : boule chassée | Pointeur | 43 % | 36 % | 28 % | 19 % | 13 % |
 | | Milieu | 59 % | 53 % | 42 % | 28 % | 19 % |
-| | Tireur | 72 % | 66 % | 57 % | 41 % | 28 % |
+| | Tireur | 67 % | 60 % | 52 % | 35 % | 26 % |
 | **Raspaille** : boule chassée | Pointeur | 49 % | 39 % | 32 % | 22 % | 15 % |
 | | Milieu | 56 % | 43 % | 37 % | 27 % | 19 % |
 | | Tireur | 59 % | 47 % | 41 % | 27 % | 21 % |
 | **Pointer** : écart médian à l'arrêt voulu | Pointeur | 10 cm | 15 cm | 22 cm | 31 cm | 42 cm |
 | | Milieu | 11 cm | 17 cm | 25 cm | 35 cm | 47 cm |
-| | Tireur | 13 cm | 20 cm | 29 cm | 41 cm | 56 cm |
+| | Tireur | 12 cm | 18 cm | 26 cm | 37 cm | 50 cm |
 | **Portée** : écart médian à l'arrêt voulu | Pointeur | 32 cm | 51 cm | 76 cm | 109 cm | 148 cm |
 | | Milieu | 39 cm | 61 cm | 92 cm | 131 cm | 179 cm |
-| | Tireur | 46 cm | 73 cm | 107 cm | 153 cm | 209 cm |
+| | Tireur | 43 cm | 70 cm | 105 cm | 149 cm | 207 cm |
 
 Au fer, avec une main très sûre (20 ms) et une visée parfaite, le Milieu chasse la boule 84, 78, 70, 54 et 39 fois sur 100 à 6, 7, 8, 9 et 10 m, s'il vise la force parfaite. Viser le milieu du vert, un peu plus faible, fait mieux (93 % à 6 m). Personne n'est à 100 % de loin (Julian, 24 décembre 2026).
 
@@ -957,13 +1008,13 @@ Au fer, avec une main très sûre (20 ms) et une visée parfaite, le Milieu chas
 
 - L'aiguille traverse chaque jauge, puis revient : en **1,25 s** en « Pointer », en **0,9 s** en « Portée », aussi vite qu'au fer. À retard égal, l'erreur est donc 1,39 fois plus grande en portée. L'effet d'un écart dépend du [rôle](#à-chacun-son-geste).
 - Le vert de la **ligne** vaut ±20 cm à l'arrivée en « Pointer » et ±15 cm en « Portée », pour tous. Il est toujours au centre et rétrécit avec la distance.
-- Le vert de la **force** vaut ±2,2 % de vitesse en « Pointer » et ±1,8 % en « Portée », pour tous. Pour un but à 8 m, il occupe 6,4 %, 5,8 % et 4,9 % de la jauge en « Pointer » (Pointeur, Milieu, Tireur), et 1,6, 1,4 et 1,3 % en « Portée » : **environ quatre fois moins**. Il rétrécit avec la [distance de la chute](#plus-cest-proche-plus-cest-simple) : pour le Milieu, de 9 à 3,7 % entre 6 et 10 m en « Pointer », et de 2,2 à 0,9 % en « Portée ». Son centre fait tomber la boule exactement dans la zone visée. Il se déplace selon la boule, le type de lancer et la distance, sauf en « Rouler », où il est toujours au milieu.
+- Le vert de la **force** vaut ±2,2 % de vitesse en « Pointer » et ±1,8 % en « Portée », pour tous. Pour un but à 8 m, il occupe 6,4 %, 5,8 % et 5,4 % de la jauge en « Pointer » (Pointeur, Milieu, Tireur), et 1,6, 1,4 et 1,3 % en « Portée » : **environ quatre fois moins**. Il rétrécit avec la [distance de la chute](#plus-cest-proche-plus-cest-simple) : pour le Milieu, de 9 à 3,7 % entre 6 et 10 m en « Pointer », et de 2,2 à 0,9 % en « Portée ». Son centre fait tomber la boule exactement dans la zone visée. Il se déplace selon la boule, le type de lancer et la distance, sauf en « Rouler », où il est toujours au milieu.
 - **Intention d'équilibre** : reprendre le point en pointant doit être dur quand la boule adverse est près du but, et facile quand elle en est loin. Tout près du but, le tir est souvent le meilleur choix. Tirer sur tout reste perdant.
 
 | Boule adverse à | 10 cm | 20 cm | 35 cm | 60 cm |
 | --- | --- | --- | --- | --- |
 | Le **Pointeur** reprend le point en pointant | 19 % | 51 % | 85 % | 99 % |
-| Le **Tireur** la chasse au tir | 54 % | 54 % | 54 % | 54 % |
+| Le **Tireur** la chasse au tir | 52 % | 52 % | 52 % | 52 % |
 
 Mesure à 8 m par le même joueur simulé (35 ms sur chaque jauge), qui juge parfaitement la roulade : une vraie personne reprend le point moins souvent. Un tir réussi ne donne le point que si une autre boule de l'équipe est bien placée. Il reste à confirmer en jouant.
 
@@ -974,9 +1025,9 @@ Mesure à 8 m par le même joueur simulé (35 ms sur chaque jauge), qui juge par
 
 | Par demi-jauge d'écart | Pointeur | Milieu | Tireur |
 | --- | --- | --- | --- |
-| **Pointer** : vitesse, ligne | 31 %, 0,38 rad | 38 %, 0,45 rad | 45 %, 0,52 rad |
-| **Portée** : vitesse, ligne | 114 %, 0,4 rad | 130 %, 0,5 rad | 137 %, 0,67 rad |
-| **Rouler** : vitesse, ligne | 26 %, 0,3 rad | 32 %, 0,36 rad | 38 %, 0,42 rad |
+| **Pointer** : vitesse, ligne | 31 %, 0,38 rad | 38 %, 0,45 rad | 41,5 %, 0,485 rad |
+| **Portée** : vitesse, ligne | 114 %, 0,4 rad | 130 %, 0,5 rad | 133,5 %, 0,585 rad |
+| **Rouler** : vitesse, ligne | 26 %, 0,3 rad | 32 %, 0,36 rad | 35 %, 0,39 rad |
 
 Le Milieu en tête-à-tête sert de référence. Le joueur simulé juge la roulade à 15 % près et pose sa visée à 3 cm près de côté et 5 cm en longueur (écarts types). La boule adverse est à 31 cm du but. Le point est repris, avec « Pointer » / « Portée » (« Rouler » a [son tableau](#rouler)) :
 
@@ -1043,7 +1094,7 @@ Au Vieux-Port, une ligne sans caillou est rare (17 % à 6 m, 7 % à 8 m), et « 
 | Tireur, à 8 m | Plein fer | 2 cm de côté | 4 cm | 6 cm | 7 cm |
 | --- | --- | --- | --- | --- | --- |
 | Angle de départ, geste parfait | 0° | 22° | 39° | 68° | Pas chassée |
-| Boule chassée, avec 35 ms d'erreur | 58 % | 55 % | 48 % | 40 % | 33 % |
+| Boule chassée, avec 35 ms d'erreur | 55 % | 54 % | 48 % | 39 % | 34 % |
 
 Largeur du vert de la ligne au fer, en part de la jauge entière :
 
@@ -1051,11 +1102,11 @@ Largeur du vert de la ligne au fer, en part de la jauge entière :
 | --- | --- | --- | --- | --- | --- |
 | **Pointeur** | 4,3 % | 3 % | 1,7 % | 1,1 % | 0,6 % |
 | **Milieu** | 6,2 % | 4,3 % | 2,4 % | 1,5 % | 0,8 % |
-| **Tireur** | 8,2 % | 5,8 % | 3,4 % | 2,3 % | 0,9 % |
+| **Tireur** | 7,5 % | 5,3 % | 3,2 % | 2,1 % | 0,9 % |
 
 À la raspaille, il rétrécit dans la même proportion. Le vert de la force change peu jusqu'à 4 cm, puis rétrécit aussi au fer : 5,9 % plein fer et 3,7 % à 6 cm pour le Milieu.
 
-Boules chassées, tableau plus haut : au fer, même joueur simulé que plus haut, 900 tirs par case. À la [raspaille](#raspaille), le sol compte plus que la prise : 45 % de boules chassées plein fer, 43 % à 4 cm, 39 % à 6 cm (mesuré avant #412). « Chassée » compte aussi les boules parties dans une autre direction que prévu. À confirmer en jouant.
+Boules chassées, tableau plus haut : au fer, même joueur simulé que plus haut, 1 500 tirs par case. À la [raspaille](#raspaille), le sol compte plus que la prise : 45 % de boules chassées plein fer, 43 % à 4 cm, 39 % à 6 cm (mesuré avant #412). « Chassée » compte aussi les boules parties dans une autre direction que prévu. À confirmer en jouant.
 
 - **Un tir un peu court touche souvent au rebond**, mais pas toujours : voir [Tirer court](#tirer-court).
 - **Rater coûte cher** : un trou sort du terrain dans plus de neuf cas sur dix.
@@ -1073,10 +1124,20 @@ Boules chassées, tableau plus haut : au fer, même joueur simulé que plus haut
 | 15 ms d'erreur, à 8 m | 3 / 18 % | 4 / 21 % | 11 / 27 % |
 | 25 ms d'erreur, à 8 m | 2 / 10 % | 2 / 13 % | 6 / 17 % |
 
-Distances mesurées depuis le centre du rond, boule isolée, sol plat, 600 tirs par case pour un geste parfait et 1 500 pour les autres. Avant ce réglage, un geste parfait donnait toujours un carreau, et avec 15 ms d'erreur, le Tireur en faisait 54 % à 6,25 m et 21 % à 8 m. À confirmer en jouant.
+Distances mesurées depuis le centre du rond, boule isolée, sol plat, 600 tirs par case pour un geste parfait et 1 500 pour les autres. Mesuré avant #491 : avec une erreur, le Tireur fait depuis jusqu'à 3 carreaux de moins sur 100 boules chassées. Avant #323, un geste parfait donnait toujours un carreau, et avec 15 ms d'erreur, le Tireur en faisait 54 % à 6,25 m et 21 % à 8 m. À confirmer en jouant.
 
 - **Une boule nulle reste visible hors du terrain** jusqu'à la mène suivante (au tir de précision, jusqu'au tir suivant), sans anneau de couleur. Le cochonnet sorti aussi, sauf après un jet raté : il est ramassé.
-  - Elle ne repasse jamais la ligne. Les bordures, à 50 cm des lignes de côté, 40 cm derrière le rond et 43 cm au fond, lui rendent au plus 25 % de sa vitesse et 0,8 m/s. Sortie de justesse, elle roule jusqu'à être tout entière dehors. En l'air au-delà des bordures, elle retombe à leur pied.
+  - Elle ne repasse jamais la ligne. Les bordures lui rendent au plus 25 % de sa vitesse et 0,8 m/s. Sortie de justesse, elle roule jusqu'à être tout entière dehors. En l'air au-delà des bordures, elle retombe à leur pied.
+  - **La boule tape la bordure là où on la voit**, et le bruit part à cet instant (`boards` dans `lib/maps.mjs`, `boardsOf`). Une mène sur deux, les bordures tournent avec le décor. Distance entre la ligne et la face de la bordure :
+
+    | Terrain | Côtés | Derrière le premier rond | À l'autre bout |
+    | --- | --- | --- | --- |
+    | Vieux-Port, jour et nuit | 60 cm | 1,13 m | 1,05 m |
+    | Parc du Candou | 60 cm | 1,03 m | 1,04 m |
+    | Terrain vague | 56 à 66 cm selon la planche | 1,16 m | 1,08 m |
+    | La Ciotat | 55 cm | 1,11 m | 1,11 m |
+    | Pastaga Masters | 71 cm | 1,21 m | 1,21 m |
+
   - Elle ne touche ni les boules en jeu ni le cochonnet, et ne compte pas. Entre elles, les boules nulles se poussent pour ne pas se chevaucher.
   - Le lancer dure jusqu'à son arrêt, au plus 2 s après celui des autres boules. Dehors, elle freine 1,8 fois plus fort.
 - **Intention d'équilibre** : tirer doit payer pour un joueur précis qui choisit bien sa cible, et perdre pour qui tire sur tout. Cet équilibre n'a été mesuré qu'avec des joueurs simulés. Il reste à confirmer en jouant.
@@ -1162,7 +1223,7 @@ Boule adverse chassée à 8 m selon l'erreur type du joueur simulé sur chaque j
 | --- | --- | --- | --- | --- |
 | **Pointeur** | 63 % / 35 % | 33 % / 33 % | 19 % / 27 % | 13 % / 20 % |
 | **Milieu** | 82 % / 34 % | 49 % / 31 % | 30 % / 29 % | 18 % / 24 % |
-| **Tireur** | 94 % / 31 % | 67 % / 31 % | 46 % / 31 % | 29 % / 24 % |
+| **Tireur** | 92 % / 31 % | 62 % / 31 % | 40 % / 31 % | 26 % / 24 % |
 
 **Le danger pour ses propres boules**, mesuré avec une boule à soi 50 cm devant la cible, Milieu à 35 ms, 700 tirs par case :
 
@@ -1208,24 +1269,25 @@ Les bruits du jeu et l'aspect des boules suivent de vrais modèles. Ils ne chang
 
 - Le satiné, les traits de polissage croisés, la gravure penchée et les stries suivent les photos d'Obut. Chaque boule a quatre faces marquées. Celles du **Pointeur** sont striées : un cercle creusé entoure chaque face, sauf sur les boules de plage, striées pour tous les rôles.
 - **La marque est OBTUS**, jamais le vrai nom ni le vrai logo (`lib/obtus.mjs`). Le logo reprend les hautes lettres du logo actuel ; l'ancien ovale est réservé aux vieilles boules du papé.
-- Les vignettes de `public/boules` sont dessinées avec les mêmes textures. Après un changement d'aspect, relance `node scripts/vignettes.mjs`.
+- **Le cochonnet est une bille de hêtre peinte et mate** (`jackSkin`, `lib/boules.js`), sans aucun reflet du soleil : veines du bois sous la peinture, quelques éclats où le bois apparaît, poussière dans deux fines rainures. **Une bague peinte en fait le tour**, avec le logo OBTUS imprimé trois fois. Rouge à bague crème et logo bordeaux partout, jaune à bague noire et logo jaune au Vieux-Port, de jour et de nuit (`jack`, `lib/maps.mjs`). De loin, on voit la couleur et la bague. Le logo se lit de près, surtout sur le cochonnet en main, sur ordinateur. Sa taille et sa physique n'en dépendent pas.
+- Les vignettes de `public/boules`, boules et cochonnets, sont dessinées avec les mêmes textures. Après un changement d'aspect, relance `node scripts/vignettes.mjs`.
 
 **Bruits**
 
-Les bruits de boules partent de vrais enregistrements (`public/sons`), pas de sons fabriqués, comme les boutons et les points marqués. Sont générés : la planche, une partie des [fonds](MISE-EN-SCENE.md#fonds-des-terrains), et sur gravier les chocs et les chutes de haut.
+Tous les bruits sont dans `public/sons`. Les chocs, les chutes de haut sauf en salle, la planche et une partie des [fonds](MISE-EN-SCENE.md#fonds-des-terrains) sont générés avec ElevenLabs et choisis à l'écoute. Les autres, carreau, pointage, boutons et points marqués compris, partent de vrais enregistrements.
 
 | Bruit | Quand | Prises |
 | --- | --- | --- |
-| Choc (`choc`) | Boule contre boule hors gravier, boules en main | Cinq chocs de Paris, avec le poids d'une chute de Royan |
-| Choc sur gravier (`gravier-choc`) | Boule contre boule au Vieux-Port et au terrain vague : le coup, puis les petits cailloux qui crissent | Quatre prises générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)), dont une de Julian |
+| Choc (`gravier-choc`, `stabilise-choc`, `salle-choc`) | Boule contre boule. Sur gravier, les petits cailloux crissent après le coup. Sur terre, il est plus sec. En salle, il résonne | Quatre, trois et quatre prises générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)), dont une de Julian sur gravier |
+| Boules en main (`choc`) | Un joueur frappe ses deux boules avant de jouer | Cinq chocs de Paris, avec le poids d'une chute de Royan |
 | Carreau (`carreau`) | La boule prend la place de l'autre | Deux chocs de Paris et un de Royan au même instant, une chute de Royan jouée plus grave, une pierre de BigSoundBank dans le grave |
-| Portée (`stabilise-portee`, `gravier-chute`) | Une boule tombe de haut, ou un tir tombe à terre | Sur stabilisé : chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle. Sur gravier : quatre prises générées avec ElevenLabs |
+| Portée (`gravier-chute`, `stabilise-chute`, `salle-portee`) | Une boule tombe de haut, ou un tir tombe à terre | Sur gravier et sur terre : quatre prises par sol, générées avec ElevenLabs. En salle : chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle |
 | Pointage (`…-pointage`) | Une boule se pose bas, rebondit ou retombe après un choc | Chutes légères de Paris, puis la boule qui frotte le sol |
 | But, boutons, point marqué, [message ou réaction](#chat-et-réactions) d'un autre joueur (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
-| Planche (`planche`, `planche-salle`) | Une boule sortie, ou le but, tape la planche autour du terrain à plus de 0,5 m/s. Plus fort et plus clair avec la vitesse. En salle, le coup résonne | Générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)) |
+| Planche (`planche`, `planche-salle`) | Une boule sortie, ou le but, tape la planche autour du terrain à plus de 0,5 m/s. Le bruit part quand elle touche la planche à l'image. Plus fort et plus clair avec la vitesse. En salle, le coup résonne | Générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)) |
 | Fond de chaque terrain | Sous la partie, en boucle ([détail](MISE-EN-SCENE.md#fonds-des-terrains)) | Un public au loin et des cigales enregistrés, le reste généré avec ElevenLabs |
 
-**Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port et au terrain vague, stabilisé au parc du Candou et à La Ciotat. Le gravier du pointage vient de pas sur des graviers, le stabilisé de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
+**Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port et au terrain vague, stabilisé au parc du Candou et à La Ciotat, salle au Pastaga Masters. Le gravier du pointage vient de pas sur des graviers, le stabilisé et la salle de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
 
 **Sources**
 
@@ -1310,7 +1372,12 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 ## Hors ligne et en ligne
 
 - **Hors ligne** : pas de limite de temps, sauf avec le [chrono](#temps-pour-jouer). **Une seule personne joue, à la première place, chez Les Cigales, et des ordis tiennent toutes les autres**, dans son équipe comme en face (Julian, 25 décembre 2026 : « Je ne peux jamais jouer dans les 2 équipes »). Rien à cocher : on ne confie pas sa place à l'ordi, et on ne joue pas à plusieurs personnes sur le même appareil, sauf un enfant et un parent dans le [mode enfant](#mode-enfant). Toucher sa place ouvre le vestiaire, avec son rôle, ses boules et son rond ; en tête-à-tête, où personne n'a de rôle, directement « Ma boule et mon rond ». Les places des ordis ne s'ouvrent pas. La croix d'un ordi retire sa place, pour jouer [à 3 ou à 5](#partie) ; « Ajouter un ordi » la rend. Chaque équipe garde au moins un joueur. Changer de format remet des ordis partout. Avec deux joueurs d'écart, la partie ne se lance pas.
-- **Mène suivante** : elle attend qu'on touche le bouton. En ligne, n'importe quel joueur du salon peut le faire. La suite d'une partie finie est décrite dans [Fin de partie et revanche](#fin-de-partie-et-revanche).
+- **Fin de mène** (Julian, 26 décembre 2026) : le même bandeau bleu nuit en bas de l'écran sur tous les terrains, sous les boules vues d'en haut. Une ligne par équipe : les prénoms, « +n » sur fond jaune pour les points de cette mène, et le score en grand juste à côté, dans des lignes fines comme celles du panneau de score. En équipe, une icône à côté des prénoms de son équipe ouvre l'écran des [rôles](#rôles), sans texte : « Continuer » est le seul bouton (Julian, 27 décembre 2026 : changer de rôle arrive une fois par partie au plus). L'icône devient jaune et bat quand un coéquipier propose un échange, avec un message, et se change en sablier quand on attend une réponse. Pas de nom d'équipe. Le prénom du joueur de l'appareil est en vert clair (`--me`), dans sa ligne et sous « Continuer » (Julian, 26 décembre 2026), sauf si plusieurs personnes jouent sur le même écran. En haut, la mène et le score à atteindre, ou la raison quand les points ne suffisent pas à comprendre : « Égalité, personne ne marque », « But nul : 1 point par boule restante ». On n'y ouvre pas le mètre, et on quitte par le menu, en haut de l'écran. Règles dans `lib/pause.mjs`, écran dans `app/Mene.jsx`.
+  - **Il reste au moins 3 s** (`leastPause`), mais **« Continuer » répond dès l'affichage** (Julian, 27 décembre 2026) : l'appui compte tout de suite. Si tout le monde a appuyé avant, le bouton dit « C'est parti ! », se remplit, et la mène suivante s'enchaîne d'elle-même à 3 s. En ligne, c'est le serveur qui compte ces 3 s. La flèche du mode enfant suit la même règle, avec une coche une fois touchée.
+  - **Hors ligne**, un seul appui suffit, avant ou après les 3 s.
+  - **En ligne, la mène suivante part quand toutes les personnes présentes ont touché « Continuer »**, jamais les ordis : au dernier appui, ou à 3 s s'il est venu avant. Chaque personne a un rond devant son prénom, dans la ligne de son équipe : une coche verte quand elle a accepté (Julian, 27 décembre 2026 : les prénoms ne sont pas répétés). Un ordi n'en a pas.
+  - **Personne ne bloque les autres** : un joueur déconnecté (25 s sans signe de vie) ou parti n'est pas attendu, et la mène part de toute façon **30 s** après le premier qui accepte (`patience`). Le temps restant s'affiche dans le bouton. Tant que personne n'a accepté, rien ne part.
+- La suite d'une partie finie est décrite dans [Fin de partie et revanche](#fin-de-partie-et-revanche).
 - **Les équipes en ligne sont tirées au sort**, sauf en tête-à-tête. Le tirage se refait à chaque arrivée et à chaque départ avant la partie, avec un joueur d'écart au plus, et tout le monde voit le même dans le salon. Les équipes affichées au lancement sont celles de la partie, revanche comprise. Le capitaine peut refaire le tirage. Pendant ce temps, personne ne change de place.
 - **« À la main »**, dans le salon, arrête le tirage. Le capitaine touche un joueur, puis la place où le mettre : libre, il s'y installe ; prise, les deux échangent. Chacun peut aussi passer lui-même à une place libre, et un nouveau joueur prend la première. Le capitaine seul choisit entre « Équipes au hasard » et « À la main ». Un salon ouvert avant ce choix reste à la main.
 - Le capitaine peut retirer un joueur.
@@ -1320,7 +1387,7 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 - **Absence** (sauf en [mode enfant](#sur-deux-appareils), où la partie attend) : un joueur dont le jeu ne répond plus depuis 25 s (onglet fermé, téléphone en veille) est absent. Son tour ne dure plus que 6 s avant que l'ordi joue. Il garde sa place et reprend la main dès son retour.
 - **Qui est vraiment là** : en ligne, chaque joueur peut voir l'état de tous les autres, adversaires en premier. **En ligne** (point vert) : son jeu est connecté. **Déco** : il est absent et l'ordi joue à sa place jusqu'à son retour. **Ordi** (étiquette avec un robot) : aucune personne ne tient cette place. L'état est à côté du prénom. Le salon l'affiche aussi avant la partie. Sur téléphone, les mots « En ligne » sont remplacés par le seul point vert.
 - **Pendant la partie, sur téléphone**, la liste est cachée. En équipe, toucher une équipe dans le score montre ses joueurs, un second appui les cache, une équipe à la fois. En tête-à-tête, un point à côté du prénom de l'adversaire suffit : vert en ligne, gris déconnecté. **Un joueur déconnecté s'affiche toujours**, avec « Déco, en attente de reco », jusqu'à son retour. **Sur un grand écran**, la liste reste visible.
-- L'état suit la connexion, pas l'attention : un joueur connecté qui ne joue pas reste « En ligne », même si l'ordi joue son coup à la fin de son temps. Le jeu donne un signe de vie toutes les 10 s et l'absence compte 25 s après le dernier : elle s'affiche donc 15 à 25 s après la coupure, même hors du tour de l'absent. Dans le salon et entre deux mènes, le serveur ne cherche un joueur silencieux qu'une fois par minute : un onglet fermé s'affiche dans le même délai, un téléphone endormi en 85 s au plus. Un retour s'affiche aussitôt.
+- L'état suit la connexion, pas l'attention : un joueur connecté qui ne joue pas reste « En ligne », même si l'ordi joue son coup à la fin de son temps. Le jeu donne un signe de vie toutes les 10 s et l'absence compte 25 s après le dernier : elle s'affiche donc 15 à 25 s après la coupure, même hors du tour de l'absent. Dans le salon, et entre deux mènes tant que personne n'a touché « Continuer », le serveur ne cherche un joueur silencieux qu'une fois par minute : un onglet fermé s'affiche dans le même délai, un téléphone endormi en 85 s au plus. Un retour s'affiche aussitôt.
 - **Retour** : rouvrir le lien ou retaper le code dans le même navigateur rend la même place, jusqu'à 8 h après. Deux onglets du même navigateur sont le même joueur.
 - Un joueur qui quitte la partie avec le bouton libère sa place et est remplacé par un ordi. Si c'est le capitaine, un autre joueur le devient.
 - Un coup, une annonce ou une arrivée s'affiche chez les autres dès que le serveur l'a validé.
@@ -1330,14 +1397,22 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 ### Fin de partie et revanche
 
 - **La victoire se fête dans le rond, avant le résultat** : [le lanceur](#le-lanceur) de l'équipe gagnante lève les poings, puis envoie un baiser au public. 4,5 s, que l'on passe d'un appui.
-- **Hors ligne, ou seul en ligne avec des ordis** : le résultat propose « La revanche », qui part aussitôt, et « Quitter la partie ».
+- **L'écran de fin se comprend d'un coup d'œil**, le même sur tous les terrains (Julian, 26 décembre 2026 : « Écran largement améliorable ») :
+  - **Gagné ou perdu, vu du joueur de l'appareil** : « Gagné ! » sur un grand soleil jaune avec des confettis, « Perdu… » sous un ciel gris, avec un nuage qui pleut sur les perdants. Si personne n'est attitré à l'appareil, l'écran dit qui gagne, sur fond jaune.
+  - **Un podium** : une marche par équipe à sa couleur, celle des gagnants plus haute, avec les prénoms et le score. Le prénom du joueur de l'appareil est en vert clair (`--me`). Pas de nom d'équipe. Sur chaque marche, la vraie boule de chaque joueur : elle rit chez les gagnants, la première un verre à la main, et elle est sonnée chez les perdants.
+  - **Une phrase** selon la partie, différente pour le gagnant et le perdant : Fanny, remontée, un point d'écart, large, ordinaire, et défaite contre des ordis. Elle se lit, elle ne s'entend pas (`lib/final.mjs`).
+  - **Trois boutons de la même forme** (Julian, 27 décembre 2026) : rejouer, plus grand et seul en jaune, puis « Partager » et « Quitter » côte à côte. En ligne, « Non merci » prend la place de « Quitter ».
+  - **Deux petits ronds dans le décor** : une règle dans le coin ouvre les mesures, et après une Fanny, une bouche qui gigote sur la marche des perdants la rejoue.
+  - **L'expérience** tient sur une ligne : le niveau, la barre et le total gagné. Un appui montre le détail. Un nouveau niveau, ses boules et son rond ressortent sur fond jaune.
+  - Un appareil qui réduit les animations n'a ni confettis ni mouvement.
+- **Hors ligne, ou seul en ligne avec des ordis** : « On remet ça ! » après une victoire, « La revanche ! » après une défaite. Elle part aussitôt.
 - **En ligne, dès qu'il y a au moins deux personnes, chacun répond** : « On rejoue ! » ou « Non merci ». Le capitaine n'a pas de rôle particulier.
-- **Tout le monde voit les réponses en direct**, à côté de chaque prénom : « Réfléchit… », « Oui », « Non » ou « Déco ». Les ordis ne sont pas dans la liste. Au-dessus, une phrase dit où on en est : « Ludo veut rejouer ! », « On attend Ludo », « Ludo a dit non ». Un oui d'un autre joueur s'entend aussi.
+- **Tout le monde voit les réponses en direct**, dans un rond devant chaque prénom : trois points tant qu'il réfléchit, une coche verte pour oui, une croix pour non et un signal barré s'il est déconnecté. Les ordis ne sont pas dans la liste. Au-dessus, une phrase dit où on en est : « Ludo veut rejouer ! », « On attend Ludo », « Ludo a dit non ». Un oui d'un autre joueur s'entend aussi.
 - **La revanche part toute seule** dès que toutes les personnes présentes ont dit oui, à deux au moins. Mêmes équipes, mêmes rôles, même score à atteindre. Le terrain est le même s'il a été choisi à la main, un autre après [« Au hasard »](#partie).
-- **Dire non, c'est partir** : le joueur revient tout de suite à l'accueil. Quitter ou fermer sa partie avec le bouton après la fin compte aussi comme un non. On peut encore dire non après un oui (« Finalement, non »), tant que la revanche n'est pas partie.
+- **Dire non, c'est partir** : le joueur revient tout de suite à l'accueil. Quitter ou fermer sa partie avec le bouton après la fin compte aussi comme un non. On peut encore dire non après un oui (« En fait, non »), tant que la revanche n'est pas partie.
 - **S'il ne reste personne contre qui jouer**, comme en tête-à-tête, le refus s'affiche 5 s, puis le jeu revient à l'accueil. « Retour au menu » y va sans attendre. Tant que le résumé, les mesures ou une autre fenêtre est ouverte, le jeu attend : les 5 s repartent à sa fermeture. La partie ne repart jamais contre un ordi à la place de celui qui a refusé.
 - **S'il reste au moins deux personnes**, elles peuvent rejouer : un ordi de niveau Club prend la place de celui qui a dit non. S'il était le dernier attendu, la revanche part aussitôt.
-- **Un joueur déconnecté** (« Déco », après 25 s sans signe de vie) n'est pas attendu si deux autres personnes au moins ont dit oui : l'ordi joue pour lui jusqu'à son retour. En tête-à-tête, son adversaire peut l'attendre ou partir.
+- **Un joueur déconnecté** (signal barré, après 25 s sans signe de vie) n'est pas attendu si deux autres personnes au moins ont dit oui : l'ordi joue pour lui jusqu'à son retour. En tête-à-tête, son adversaire peut l'attendre ou partir.
 - Il n'y a pas de limite de temps pour répondre. Le prénom de celui qui est parti reste sur le résultat.
 
 ### Parties en attente
@@ -1360,13 +1435,13 @@ En ligne, pendant la partie, un joueur écrit un message ou envoie une réaction
 
 - **Messages** : une ligne de **120 caractères** au plus, affichée comme du texte brut. Un message par seconde et par joueur. Sur ordinateur, on peut en envoyer plusieurs d'affilée : jusqu'à trois attendent leur tour et partent seuls, un par seconde, puis le suivant reste dans le champ. Si la connexion est coupée, ceux qui attendaient reviennent dans le champ. Sur un écran tactile, le bouton d'envoi se grise en attendant. Le serveur ignore ce qui arrive moins de 0,5 s après le précédent. Aucun filtre de gros mots.
 - **Neuf réactions** (`lib/reactions.mjs`) : 😂 Mort de rire, 👍 Bien joué, 👏 Bravo, 😱 Aïe, 😡 Énervé, 🖕 Doigt d'honneur, 🐱 « La chatte ! », 🍻 Santé, 😴 Tu dors ?. Seule « La chatte ! » s'affiche avec son texte. Les dessins sont ceux de l'appareil : ils changent un peu d'un téléphone à l'autre. Une réaction toutes les **3 s** par joueur : les boutons se grisent en attendant, et le serveur ignore ce qui arrive moins de 2,5 s après la précédente.
-- **Sept phrases toutes faites** (`phrases`, `lib/reactions.mjs`) : « On tire ? », « On pointe ? », « Y’a un tir, là ! », « Bien joué ! », « Bravo ! », « Belle ! », « À toi ! ». Un appui les envoie comme un message écrit, avec la même limite d'un par seconde, sans toucher à ce qu'on était en train d'écrire. Tout le monde les voit, **adversaires compris**, même les questions de tactique. Dédé peut répondre à « Bien joué ! » et « Bravo ! », jamais aux autres.
+- **Dix phrases toutes faites** (`phrases`, `lib/reactions.mjs`) : « On tire ? », « On pointe ? », « Oui, on tire », « Non », « Y’a un tir, là ! », « Pan ! », « À toi ! », « Bien joué ! », « Bravo ! », « Belle ! ». Un appui les envoie comme un message écrit, avec la même limite d'un par seconde, sans toucher à ce qu'on était en train d'écrire. Tout le monde les voit, **adversaires compris**, même les questions de tactique. Dédé peut répondre à « Bien joué ! » et « Bravo ! », jamais aux autres.
 - **Qui écrit** : quand un autre joueur écrit, on voit son pseudo suivi de « écrit » et de trois points qui bougent. À plusieurs, tous les pseudos : « Marius et César écrivent ». Sur ordinateur, c'est sous la dernière ligne du chat. Sur téléphone, c'est à la place de « Écrire aux autres… », sans prendre de place en plus (couché : le pseudo et les points seulement), et sous les lignes quand le chat est ouvert. Cela disparaît quand le message arrive, quand le joueur efface tout, ou **5 s** après sa dernière lettre au plus tard. Le jeu le redit au plus toutes les 3 s pendant qu'on écrit. Seul le fait d'écrire part, **jamais le texte**. Rien ne s'affiche pendant qu'on dose son lancer, ni si on a coupé le chat.
-- **Sur ordinateur**, le chat reste ouvert en bas à gauche dès que la fenêtre fait au moins 1000 × 551 points : les dernières lignes avec leur auteur, les neuf réactions, les phrases toutes faites et le champ où écrire. À partir de 1400 × 700 points, les réactions tiennent sur une rangée et les phrases sur deux ; en dessous, les réactions sont sur deux rangées et les phrases sur une seule, qui défile à la molette. Il **grandit avec la fenêtre** : 23 % de sa largeur, entre 250 et 420 points, un texte de 16 à 19 points, et des réactions et un champ plus grands à partir de 700 points de haut. Il s'arrête sous le bandeau qui dit qui a le point, même quand on écrit un long message. Dans une fenêtre de moins de 1640 points de large environ, les commandes se décalent un peu vers la droite pour lui laisser le coin. Les dernières lignes restent en vue quand la fenêtre change de taille. Une [astuce](#astuces-pour-débutants) peut couvrir des lignes sur un écran bas, jamais le reste.
+- **Sur ordinateur**, le chat reste ouvert en bas à gauche dès que la fenêtre fait au moins 1000 × 551 points : les dernières lignes avec leur auteur, les neuf réactions, les phrases toutes faites et le champ où écrire. À partir de 1400 × 700 points, les réactions tiennent sur une rangée et les phrases sur trois au plus ; en dessous, les réactions sont sur deux rangées et les phrases sur une seule, qui défile à la molette. Il **grandit avec la fenêtre** : 23 % de sa largeur, entre 250 et 420 points, un texte de 16 à 19 points, et des réactions et un champ plus grands à partir de 700 points de haut. Il s'arrête sous le bandeau qui dit qui a le point, même quand on écrit un long message. Dans une fenêtre de moins de 1640 points de large environ, les commandes se décalent un peu vers la droite pour lui laisser le coin. Les dernières lignes restent en vue quand la fenêtre change de taille. Une [astuce](#astuces-pour-débutants) peut couvrir des lignes sur un écran bas, jamais le reste.
 - **Sur téléphone ou dans une petite fenêtre** (moins de 1000 points de large ou 551 de haut), seul le champ reste, **toujours visible tout en bas** : un appui et on écrit. Téléphone couché, il est en haut à droite, car le bas est pris par les commandes. Le bouton à gauche du champ, avec un visage, ouvre les réactions, les phrases toutes faites et les dernières lignes. Un point jaune y signale ce qu'on n'a pas lu. Écrire les ouvre aussi, et le tout se place au-dessus du clavier, avec 72 points de marge sur Android, qui annonce parfois un clavier plus petit qu'il n'est. Les réactions tiennent sur une rangée, juste sous le champ. Les phrases sont sur une rangée qui glisse sous le doigt, juste au-dessus du champ, ou sous les réactions quand le téléphone est couché. Les lignes sont au-dessus, ou tout en dessous quand le téléphone est couché. Un long message s'affiche sur trois lignes au plus, puis défile. Le chat se referme, clavier compris, **dès qu'un message, une phrase ou une réaction part**, avec Entrée sur un champ vide, avec Échap ou en touchant ailleurs : cet appui-là ne déplace pas la visée. **La touche retour du téléphone** le ferme aussi d'un coup et ramène au jeu : quand le clavier se range, le chat part avec lui. Sans clavier ouvert, cela demande un navigateur récent de la famille de Chrome (`CloseWatcher`).
 - **Écrire ne joue jamais** : tant que le champ est actif, l'espace, les chiffres, les flèches et Z s'écrivent sans rien déclencher. Sur ordinateur, avec une souris, le curseur **reste dans le champ après l'envoi**, avec Entrée comme avec le bouton. Échap, Entrée ou Espace dans un champ vide, un clic sur le terrain ou un lancer qui commence rendent le clavier au jeu. Cet Espace-là ne lance rien : c'est le suivant qui lance. Sur un écran tactile, envoyer rend le clavier au jeu.
 - Sur téléphone, on ne peut rien envoyer ni écrire, et sur ordinateur ni réaction ni phrase toute faite, tant qu'une jauge tourne, que l'on tire le cochonnet en arrière ou qu'il file. On peut parler hors de son tour, pendant un lancer et sur l'écran du résultat.
-- **Voir** : une réaction s'affiche en grand **3 s** dans un rond à la couleur de l'équipe, avec le prénom de son auteur, y compris chez lui. Un message s'affiche **5 s** dans une bulle sur téléphone ; sur ordinateur, seulement si une astuce peut cacher les lignes (860 points de haut ou moins). Le tout apparaît à gauche de la piste sur ordinateur, à gauche sous les bandeaux sur téléphone (plus bas quand il est couché), sans bloquer un geste, et se cache pendant qu'on dose son lancer. Ce que dit un joueur remplace ce qu'il disait avant.
+- **Voir** : une réaction s'affiche en grand **3 s** dans un rond à la couleur de l'équipe, avec le prénom de son auteur, y compris chez lui. Un message s'affiche **5 s** dans une bulle sur téléphone ; sur ordinateur, seulement si une astuce peut cacher les lignes (860 points de haut ou moins). Le tout apparaît sur ordinateur contre le bord gauche, aligné sur le chat, au-dessus de la liste des joueurs (dans une fenêtre basse, il en cache les premiers noms le temps de s'afficher), et à gauche sous les bandeaux sur téléphone (plus bas quand il est couché), sans bloquer un geste, et se cache pendant qu'on dose son lancer. Ce que dit un joueur remplace ce qu'il disait avant.
 - **Entendre** : deux petits coups de bois rapides quand un autre joueur parle, **au plus un son toutes les 1,5 s**. Rien pour soi-même, ni pendant qu'on dose son lancer. Le son suit le réglage du son du jeu et celui du chat.
 - **Couper** : le menu de la partie permet de couper le chat, messages et réactions ensemble. On ne voit et n'entend plus ceux des autres, et le panneau ou le champ disparaît. L'appareil retient ce choix. Les autres joueurs ne sont pas prévenus.
 - **Rien n'est enregistré** : le serveur transmet sans garder. Chaque appareil montre les 30 dernières lignes de la partie, jusqu'à ce qu'on la quitte ou qu'on recharge le jeu. Un joueur déconnecté ne verra pas ce qui s'est dit sans lui. Sans connexion directe au salon, on ne peut rien envoyer.
@@ -1421,7 +1496,7 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 - **Il faut finir la partie.** Une partie quittée ne rapporte pas d'expérience. Chaque partie compte une seule fois, même après avoir rechargé la page ; la revanche en est une autre.
 - Seules comptent les boules que la personne a jouées elle-même, jamais celles de l'ordi qui l'a remplacée. Une partie contre des ordis rapporte autant.
 - **Hors ligne**, l'expérience va au joueur de l'appareil.
-- La fin de partie montre l'expérience gagnée, le nouveau niveau, les boules et le rond débloqués.
+- [La fin de partie](#fin-de-partie-et-revanche) montre l'expérience gagnée, le nouveau niveau, les boules et le rond débloqués.
 - **« Mes boules »** s'ouvre depuis [« Mon profil »](#mon-profil). On y voit son niveau et toutes les séries, à faire tourner du doigt, même celles qui restent à débloquer. Sans choix du joueur, le jeu prend la plus belle série débloquée. « Mon profil » permet aussi de changer d'un geste entre les séries débloquées.
 - Les trois séries OBTUS les plus rares sont **gravées au pseudo** du joueur.
 - **Le numéro du niveau accompagne toujours son nom** à côté d'un joueur, « Niv. 1 · Fanny », dans le salon et dans l'ordre de jeu : le nom seul ressemble à un pseudo (Julian, 25 décembre 2026).
@@ -1434,7 +1509,7 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
   - L'appareil retient ce qui est neuf, pour les niveaux passés dessus. Un niveau passé sur un autre appareil, ou avant cette règle, ne s'annonce pas.
   - Rien au tir de précision, au défi du jour, aux 100 défis, ni en mode enfant : la nouveauté attend une vraie partie.
 - Les ordis ont le coffre de tonton (Apéro), les Match Hic (Club) ou les Match++ (National).
-- L'**anneau au sol** est à la couleur de l'équipe pour toutes les séries : c'est lui qui dit à qui est la boule. Les boules de plage, colorées elles-mêmes, ne l'ont que lorsqu'elles marqueraient ou, vues du dessus, pour celle qui a le point.
+- L'**anneau au sol** est à la couleur de l'équipe pour toutes les séries. Seules les boules de notre équipe l'ont : c'est lui qui dit à qui est la boule. Les boules de plage, colorées elles-mêmes, ne l'ont que lorsqu'elles marqueraient ou, vues du dessus, pour celle qui a le point.
 - L'expérience reste sur l'appareil, et suit le joueur s'il a connecté son compte Google. Entre deux appareils, la plus haute gagne. Le choix des boules reste sur l'appareil. Rien n'est vérifié par le serveur : c'est accepté entre amis, pas pour un classement.
 
 ## Mon profil
@@ -1447,7 +1522,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - Le trophée « Champion de tir » s'y ajoute quand les 24 niveaux de la [campagne](#campagne-de-tir) sont passés.
 - Le rang aux [100 défis](#les-100-défis) s'y affiche dès le premier réussi : « 71e sur 100 ». Il devient le trophée « N° 1 de la pétanque » quand les 100 sont passés.
 - **Avant une partie, il ne reste que ce qui change** : terrain, format, score et rôle. Un joueur qui n'a pas encore de nom peut le taper à la création du salon ou en le rejoignant.
-- **Dans un salon qui n'a pas commencé**, le pseudo, les boules et le rond changés dans le profil s'appliquent à sa fermeture. En tête-à-tête en ligne, toucher sa place ouvre directement le profil, car il n'y a pas de rôle à choisir.
+- **Dans un salon qui n'a pas commencé**, le pseudo, les boules et le rond changés dans le profil s'appliquent à sa fermeture.
 - **Sans compte ni pseudo réservé**, tout marche : le profil reste sur l'appareil. Le nom n'est alors pas unique.
 
 | Stat | Ce qu'elle compte |
@@ -1468,6 +1543,14 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - Pour le reste, les stats suivent les règles de l'[expérience](#niveaux-et-collection-de-boules) : partie finie, comptée une fois, seulement les boules jouées par la personne. Le tir de précision, le défi du jour et les 100 défis n'y entrent pas.
 - **Tout le monde est reparti de zéro le 25 décembre 2026** : `era`, dans `lib/stats.mjs`, passe à 2, et des chiffres d'une autre époque valent zéro, sur l'appareil, sur le compte et dans un salon. Un appareil resté fermé ne les ramène pas. Le niveau, l'expérience, les boules, les ronds et les records n'ont pas bougé. Les stats commencent à la première partie en ligne comptée ensuite, et sa date est affichée.
 - Elles restent sur l'appareil, et suivent le joueur s'il a connecté son compte Google. Deux appareils ne s'additionnent pas : ceux qui ont joué chacun de leur côté gardent les stats comptant le plus de boules. Rien n'est vérifié par le serveur.
+
+### Aider à régler le jeu
+
+- Le jeu compte ce que font les vraies personnes, en ligne et contre les ordis hors ligne, pour régler la difficulté sur des faits : lancer choisi, distance, rôle, précision du geste, résultat, vote et tir forcé, buts nuls, terrain choisi ou tiré au hasard, format, score, durée, son coupé (Julian, 26 décembre 2026).
+- **Rien ne dit qui joue** : ni nom, ni compte, ni message. Tout s'efface après 90 jours environ. Le détail est dans la page de confidentialité.
+- Ne sont jamais comptés : les coups des ordis, même à la place d'un joueur, les parties où joue un enfant, le tir de précision, le défi du jour et les 100 défis.
+- Une case en bas de « Mon profil », cochée au départ, permet de refuser, sur cet appareil. Elle coupe aussi le compte des phrases de Dédé.
+- Compter ne change rien à la partie, même sans réseau.
 
 ## Profil des autres joueurs
 
@@ -1520,13 +1603,13 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
 - **Les phrases** se lisent, elles ne s'entendent pas. En équipe, chaque perdant est appelé par son prénom. En tête-à-tête, le jeu dit « tu » au perdant sur son appareil.
 - **Durée** : elle commence quand les boules sont arrêtées. 8,4 s à un perdant, 1,15 s de plus par perdant suivant, puis le résultat s'affiche seul. « Passer », Échap, Espace ou Entrée la coupent.
 - **En ligne**, chaque appareil la joue de son côté : elle ne bloque ni les autres ni la revanche, et le chat reste ouvert.
-- **« Revoir la Fanny »**, sous le résultat, la rejoue. Recharger la page sur un résultat ne la relance pas.
+- **La bouche** posée sur la marche des perdants, à la fin de partie, la rejoue. Recharger la page sur un résultat ne la relance pas.
 - **Bruits** : les volets, les sauts et le coup de queue reprennent des sons du jeu. Le téléphone vibre au coup de queue.
 - Un appareil qui réduit les animations montre une image fixe du baiser, jusqu'à ce que le joueur la ferme.
 
 ## Partager le résumé d'une partie
 
-À la fin d'une partie, hors ligne comme en ligne, **« Partager le résumé »** ouvre une image à envoyer aux copains. **Aucun effet sur le jeu.**
+À la fin d'une partie, hors ligne comme en ligne, **« Partager »** ouvre une image à envoyer aux copains. **Aucun effet sur le jeu.**
 
 - **Sur l'image** : le terrain, le format, le score visé, la date, les vainqueurs, le score, les joueurs, le plus beau coup, la pire boule, une phrase de Dédé la Mesure et l'adresse du jeu. Une Fanny a son étiquette, en 13 comme en 7, et [sa scène](#la-fanny) remplace le plus beau coup et la pire boule.
 - **Le plus beau coup**, du plus fort au moins fort : carreau, carambolage, biberon, palet, puis la boule pointée la plus près du cochonnet quand elle s'arrête. **La pire boule** : on a tué le chien, nari, boule nulle, trou, casquette, puis la boule pointée la plus loin, à plus de 50 cm. Ce sont les [beaux coups](#beaux-coups) du jeu. À égalité, la plus près (ou la plus loin) l'emporte, sinon la dernière. Sans coup à citer, la case disparaît.
@@ -1539,28 +1622,41 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
 ## Reconnaître son équipe
 
 - Les Cigales sont en **bleu**, Les Fadas en **orange**. Le score, le bandeau du tour, le bouton de lancer et l'anneau des boules au sol prennent la couleur de l'équipe. Le jaune, le crème et le blanc n'appartiennent à personne.
-- L'étiquette « Ton équipe » marque dans le score l'équipe du joueur. En ligne, c'est celle de sa place. Hors ligne, c'est toujours Les Cigales.
-- **En tête-à-tête, pas de nom d'équipe** : les prénoms le remplacent partout (score, bandeaux, annonces, astuces, résultat) et l'étiquette disparaît. Si les deux joueurs ont le même prénom, une étiquette « Toi » reste. Dans le salon, les places s'appellent « En bleu » et « En orange ». Le tir de précision, le défi du jour et les 100 défis gardent leur propre affichage.
+- **Le score montre les prénoms des joueurs, pas le nom de l'équipe** (Julian, 26 décembre 2026), sur téléphone et sur ordinateur. « Les Cigales » et « Les Fadas » restent dans les bandeaux, les annonces, le résultat et la bouche de Dédé.
+  - **Sous chaque prénom, ses boules restantes en miniature**, avec leur vrai aspect ([série](#niveaux-et-collection-de-boules) et rôle), pour les reconnaître au sol. Elles n'ont aucun contour (Julian, 26 décembre 2026). Une boule jouée reste à sa place, très estompée. Deux joueurs aux mêmes boules se distinguent par la place de leur prénom et la couleur de l'équipe.
+  - **En tête-à-tête sur téléphone, les boules sont à droite du prénom** (Julian, 27 décembre 2026) : une seule ligne par joueur.
+  - **Juste après le prénom** (Julian, 27 décembre 2026) : un robot pour un ordi. En ligne sur téléphone, un point pour chaque vraie personne, soi compris : vert si elle est connectée, gris si elle est déconnectée.
+  - **Le cochonnet** vient ensuite, en miniature, à la couleur de celui du terrain, chez celui qui le lance (Julian, 27 décembre 2026). Il y reste toute la mène, pour savoir qui avait la main. Après un but manqué, il passe chez l'adversaire qui le pose, même si l'autre équipe joue toujours la première boule.
+  - **Le prénom du joueur de l'appareil est en vert clair**, les autres en blanc (Julian, 26 décembre 2026), aussi en tête-à-tête. Il n'y a pas d'étiquette « Toi ». Hors ligne, c'est la première personne de l'équipe, et personne si des gens jouent des deux côtés.
+  - Le score est au milieu de sa case, avec la même place à gauche et à droite : le « +n » s'affiche à droite sans le décaler. Sur téléphone, le tableau est aussi étroit que possible (Julian, 26 décembre 2026) : en tête-à-tête, la largeur suit les prénoms, 236 points au plus, pour 84 de haut ; en équipe, 266 à deux, 284 à trois, et 112 de haut. Prénoms, chiffres et ligne du bas sont centrés en hauteur sur leurs majuscules. Le « +n » y est dehors, à droite du tableau, sur fond blanc.
+- **En tête-à-tête, pas de nom d'équipe** : les prénoms le remplacent partout (score, bandeaux, annonces, astuces, résultat). Dans le tableau de score, le sien est en vert clair. Dans le salon, les places s'appellent « En bleu » et « En orange ». Le tir de précision, le défi du jour et les 100 défis gardent leur propre affichage.
 - **Sur téléphone, tout est dans le tableau de score**, en haut à gauche, sur tous les terrains. Il n'y a ni bandeau du tour ni bandeau de qui a le point.
-  - **Le tour** : une flèche jaune marque le côté qui joue, l'autre est assombri. En ligne, les secondes restantes sont à côté du nom, en rouge à la fin ([temps pour jouer](#temps-pour-jouer)).
-  - **Le point** : du côté qui l'a, un « **+n** » en pointillés, juste à droite du score, à l'opposé des boules restantes, dit ce que la mène rapporterait si elle s'arrêtait là. Il n'est pas encore gagné. Le toucher ouvre [les mesures](#voir-qui-a-le-point). Pendant un lancer, il reste tel qu'avant, sans pouvoir être touché, jusqu'à l'[arrêt des boules](#points). Il ne dit pas la distance.
-  - **En équipe**, une deuxième ligne montre le prénom de celui qui joue, et pour l'autre équipe ceux de ses joueurs. Toucher ce prénom affiche l'ordre de jeu, les rôles et le poids des boules. En ligne, toucher le nom de l'équipe montre qui est connecté. L'étiquette est « Toi ».
-  - Sous les deux lignes : « Premier à 13 » ou « Premier à 7 », et la mène, seulement jusqu'à ce que le cochonnet soit posé. Cette ligne laisse ensuite la place au décor.
+  - **Le tour** : la prochaine boule du joueur dont c'est le tour est plus grosse et bat (Julian, 26 décembre 2026), et l'autre côté est assombri. Elle ne bouge plus pendant une jauge et pendant qu'une boule roule. Au lancer du cochonnet, aucune boule ne bat : c'est le cochonnet qui grossit, bat et porte les secondes. En ligne, les secondes restantes sont écrites dessus, en rouge à la fin ([temps pour jouer](#temps-pour-jouer)).
+  - **Le point** : du côté qui l'a, un « **+n** » sur fond blanc, juste à droite du tableau, à l'opposé des boules restantes, dit ce que la mène rapporterait si elle s'arrêtait là. Il n'est pas encore gagné. Le toucher ouvre [les mesures](#voir-qui-a-le-point). Pendant un lancer, il reste tel qu'avant, sans pouvoir être touché, jusqu'à l'[arrêt des boules](#points). Il ne dit pas la distance.
+  - **Toucher** le joueur dont c'est le tour affiche l'ordre de jeu, le rôle de chacun et le poids des boules. En ligne et en équipe, toucher le reste de la ligne, ou sa petite flèche blanche, montre qui est connecté. En tête-à-tête, toucher un prénom ouvre son profil. En ligne, un point gris marque un joueur déconnecté, et en tête-à-tête un point vert un adversaire connecté.
+  - **Sous les deux lignes**, une ligne fine reste toute la partie : « Premier à 13 » ou « Premier à 7 », et la mène (Julian, 26 décembre 2026).
   - Le tir de précision, le défi du jour et les 100 défis gardent leur affichage.
 - **Sur ordinateur**, le même « **+n** » en pointillés est juste à côté du score de l'équipe qui a le point (Julian, 26 décembre 2026), avec les mêmes règles : inchangé jusqu'à l'arrêt des boules, et le toucher ouvre les mesures. Le bandeau du tour reste, et celui de gauche dit qui a le point et à quelle distance.
 
 ## Voir qui a le point
 
 - Quand on joue, la caméra est derrière le rond, à 3 m du sol, tournée vers le cochonnet, et cadre de l'un à l'autre : le rond juste au-dessus des boutons, le cochonnet à 42 % de la hauteur de l'écran sur téléphone droit, à 35 % sur ordinateur et téléphone couché. Au-dessus, le décor se voit : le fond du terrain est à 31 à 38 % de la hauteur sur téléphone droit, à 22 à 31 % ailleurs. Elle recule quand le cochonnet est loin, de 3,5 à 5 m derrière le centre du rond, et jusqu'à 5,9 m sur téléphone droit quand le champ du chat est affiché. Même cadrage sur tous les terrains (`playView`, `lib/cameras.mjs`). Au tir de précision, elle reste plus proche et ne montre pas le rond. Les autres plans sont décrits dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#caméras). Le bouton loupe donne une vue presque à la verticale.
+- **La distance du point** : sur téléphone, à son tour, l'étiquette « Le point » porte aussi l'écart de la boule la mieux placée, le même qu'au mètre. Pendant un lancer, elle n'écrit que « Le point ». Sur ordinateur, le bandeau de gauche le dit déjà.
 - **Loupe** : quand on joue, entre les lancers, un cadre rapproche le jeu. Il change avec le lancer choisi (Julian, 25 décembre 2026) :
   - **Au point**, il montre d'en haut le cochonnet, les boules à moins de 90 cm de lui et toujours celle qui a le point, même plus loin. Il couvre au moins 70 cm de terrain et s'élargit selon l'écart des boules (`lensView`). Un zoom sur le repère n'y montrerait que du sol vide, car la boule tombe bien avant le cochonnet.
-  - **Au tir**, au fer comme à la raspaille, c'est un zoom de la vue de jeu, centré sur le repère, qui y est dessiné d'un simple contour. Il couvre 50 cm de haut et 72 cm de large à cet endroit : à 9 m, une boule y est environ 3 fois plus grosse que sur le terrain sur téléphone, 6 fois sur ordinateur (`zoomView`). Tant que rien n'est visé, il est centré sur le cochonnet. Il montre la même chose que le terrain, en plus gros : il ne dit pas si le repère est bien placé, et les jauges ne changent pas.
+  - **Au tir**, au fer comme à la raspaille, c'est un zoom de la vue de jeu, centré sur le repère, qui y est dessiné d'un simple contour. Il couvre 50 cm de haut et 72 cm de large à cet endroit : à 9 m, une boule y est environ 3 fois plus grosse que sur le terrain sur téléphone, 6 fois sur ordinateur (`zoomView`). Tant que le repère n'est pas à moins de 40 cm d'une boule (`zoomReach`), un zoom ne montrerait que du sol : le cadre garde la vue d'en haut, pour choisir la boule à tirer. Comme la vue de jeu, il efface ce qui se trouve derrière le bout du terrain : un drapeau planté dans le dos du joueur ne le bouche pas (`drawFrom`). Il montre la même chose que le terrain, en plus gros : il ne dit pas si le repère est bien placé, et les jauges ne changent pas.
+  - **Ce qu'il faut battre** (Julian, 27 décembre 2026 : « savoir si on rentre pour avoir le point, ou où je dois tirer »). À son tour, dans ce cadre et dans la vue du bouton loupe, le jeu repère la meilleure boule adverse, qu'elle ait le point ou non, avec son écart, le même qu'au mètre (`rival`, `lib/court.js`) :
+    - **Au point**, un cercle fin et crème, à peine teinté, est centré sur le cochonnet et touche le bord le plus proche de cette boule. Une boule qui mord dedans marque : elle prend le point, ou en ajoute un si notre équipe l'a déjà. Il se cache si cette boule est à moins de 1,5 cm du cochonnet environ.
+    - **Au tir**, un viseur, quatre petits traits crème, entoure cette boule. Il n'y a pas de cercle : il se confondrait avec le repère. Dans le zoom, il ne s'affiche que si la boule est dans l'image. Le jeu montre la boule adverse la mieux placée, il ne dit pas si le tir est possible ni s'il vaut mieux pointer.
+    - Dans la vue du bouton loupe, si cette boule a le point, l'étiquette « Le point » suffit et l'écart n'est pas écrit deux fois.
+    - Rien sans boule adverse au sol, pendant un lancer, au tir de précision et dans le mode enfant. Dans les 100 défis, le cercle et l'écart s'affichent, pas le viseur : il donnerait une partie de la réponse. Les jauges, les ordis et le hasard ne changent pas.
   - Il apparaît dès qu'une boule est en jeu : avant la première, il n'y a rien à rapprocher.
-  - Les boules y sont à leur vraie taille tant que le cadre ne couvre pas trop large. Il est à droite sur ordinateur et téléphone couché, et du côté laissé libre par le cochonnet sur téléphone debout, à mi-hauteur, sous le cochonnet et le décor. Il disparaît pendant un lancer, avec le zoom, au tir de précision et dans les fenêtres presque carrées.
-- Sauf dans la vue du dessus, où seule celle qui a le point est mise en valeur, les boules qui marqueraient si la mène s'arrêtait là ont un anneau épais (3,4 points), les autres un anneau fin (1,8 point), sauf les boules de plage, déjà à la couleur de l'équipe : elles n'ont d'anneau que si elles marqueraient. L'anneau est peint au sol, à la couleur de l'équipe, à 1,6 point de la boule pour laisser voir sa forme : les boules et leur ombre passent par-dessus, jamais l'inverse. L'ombre part à l'opposé du soleil du décor, et une boule à l'ombre des arbres s'assombrit. Boules, cochonnet et rond sont dessinés à la même échelle : 73 à 75 mm, 30 mm et 50 cm à l'intérieur. En jeu, une boule est à sa vraie taille jusqu'à 6 m, puis elle est un peu agrandie pour rester visible : environ 1,2 fois à 8 m et 1,5 fois à 10 m (rayon d'au moins 3 points à l'écran). Les cailloux grandissent d'autant. Le cochonnet n'a aucun contour : on le repère à son rouge, à son ombre et à une taille d'au moins 1,9 point de rayon à l'écran. Les distances mesurées ne changent pas. Une flèche blanche aide à le trouver. Sur ordinateur, un bandeau dit quelle équipe a le point, à quelle distance et pour combien de points. Sur téléphone, c'est le « +n » du [score](#reconnaître-son-équipe).
+  - Les boules y sont à leur vraie taille tant que le cadre ne couvre pas trop large. Il est à droite sur ordinateur et téléphone couché, et du côté laissé libre par le cochonnet sur téléphone debout, à mi-hauteur, sous le cochonnet et le décor. Sur téléphone debout, rien ne s'écrit dessus : il remonte jusqu'à 43 % de l'écran, puis rétrécit d'un quart au plus, pour rester au-dessus des consignes et du vote (`lensPlace`, `lib/tag.mjs`). Il disparaît pendant un lancer, avec le zoom, au tir de précision et dans les fenêtres presque carrées.
+- **Seules les boules de notre équipe ont un anneau de couleur**, dans toutes les vues et dans la petite fenêtre de zoom (Julian, 26 décembre 2026 : « pas de couleur sous les boules des autres »). Une boule sans anneau est adverse, même si elle a le point ou marquerait : l'étiquette « Le point » et le « +n » du score le disent. Les deux équipes gardent leur anneau quand aucune n'est la nôtre (deux équipes humaines sur le même écran), dans le [mode enfant](#mode-enfant) et sans WebGL.
+- **Épaisseur** : 2,3 points pour nos boules qui marqueraient si la mène s'arrêtait là, 1,5 pour les autres. Dans la vue du dessus, 2,3 points pour celle qui a le point, si elle est à nous, et 1,5 pour les autres. Les boules de plage, déjà à la couleur de l'équipe, n'ont d'anneau que si elles ont le point ou marqueraient. **L'anneau est centré sur la boule telle qu'on la voit et la touche, dans toutes les vues**, de haut comme de loin (Julian, 27 décembre 2026) : à plat autour de son pied, ou avec du sol visible entre les deux, il paraissait décalé (`ringShape`, `lib/court.js`). Un trait sombre le borde des deux côtés, pour qu'il se lise sur un sol clair. Les boules passent par-dessus, jamais l'inverse, et l'ombre passe dessous. L'ombre part à l'opposé du soleil du décor, et une boule à l'ombre des arbres s'assombrit. Boules, cochonnet et rond sont dessinés à la même échelle : 73 à 75 mm, 30 mm et 50 cm à l'intérieur. En jeu, une boule est à sa vraie taille jusqu'à 6 m, puis elle est un peu agrandie pour rester visible : environ 1,2 fois à 8 m et 1,5 fois à 10 m (rayon d'au moins 3 points à l'écran). Les cailloux grandissent d'autant. Le cochonnet est **rouge, et jaune au Vieux-Port**, de jour et la nuit (`jack` dans `lib/maps.mjs`), dans tous les modes. Il n'a aucun contour : on le repère à sa couleur, à son ombre et à une taille d'au moins 1,9 point de rayon à l'écran. Les distances mesurées ne changent pas. **Une petite flèche blanche le montre, puis s'en va** (Julian, 27 décembre 2026) : trois petits bonds de 0,7 s, hauts de 8 points, puis elle s'efface en 0,25 s. Elle vient au début de notre tour, au point comme au tir, quand le cochonnet s'arrête après son lancer, et quand un coup l'a déplacé de plus de 30 cm. Jamais sur un jet raté, ni pendant une jauge. Le reste du temps, rien ne reste au-dessus du cochonnet. Si l'appareil demande de réduire les animations, elle reste immobile 2 s (`lib/hop.mjs`). Sur ordinateur, un bandeau dit quelle équipe a le point, à quelle distance et pour combien de points. Sur téléphone, c'est le « +n » du [score](#reconnaître-son-équipe).
 - **Sur téléphone, les commandes tiennent en deux lignes** : « On pointe », « On tire » et les deux lancers côte à côte, puis la jauge et le bouton. Chaque bouton garde 44 points de haut. Sur ordinateur, « On pointe » et « On tire » restent au-dessus. Le tir de précision garde ses commandes.
-- **Le mètre** : pendant un tour et à la fin d'une mène, chacun peut ouvrir la liste des boules en jeu, de la plus proche à la plus éloignée, avec leur écart et celles qui marqueraient. Les boules sorties du terrain viennent ensuite, en pâle, avec « **Morte** » à la place de l'écart.
-- Quand on joue, l'étiquette « **Le point** », à la couleur de l'équipe, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni la visée : elle se décale autour de sa boule, reliée par un trait.
+- **Le mètre** : pendant un tour, à la fin de la partie, du défi du jour et des 100 défis, chacun peut ouvrir la liste des boules en jeu, de la plus proche à la plus éloignée, avec leur écart et celles qui marqueraient. Les boules sorties du terrain viennent ensuite, en pâle, avec « **Morte** » à la place de l'écart.
+- Quand on joue, l'étiquette « **Le point** », à la couleur de l'équipe, avec le prénom du joueur, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni la visée : elle se décale autour de sa boule, reliée par un trait. Un prénom de plus de 12 lettres est coupé. Au mode enfant et au tir de précision, elle n'a pas de prénom.
 - Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer pour la boule en cours. C'est au joueur de le deviner. Les [astuces](#astuces-pour-débutants) suivent la même règle. Deux exceptions, voulues : les indices de [Dédé la Mesure](#commentateur), et le [mode enfant](#mode-enfant).
 
 ### Voir de plus près
@@ -1569,7 +1665,7 @@ La molette, ou deux doigts qu'on écarte, rapprochent l'image là où l'on veut,
 
 - **Le geste** : l'image grossit autour de la souris ou du point entre les doigts. Deux doigts qui glissent la déplacent. À la souris, c'est le bouton droit, ou n'importe quel bouton quand on ne vise pas ; un seul doigt suffit aussi quand on ne vise pas. Molette dans l'autre sens ou doigts resserrés : on revient.
 - **C'est un agrandissement de l'image normale** : la caméra ne bouge pas. On ne voit donc rien de plus que les autres joueurs, et on ne peut ni passer sous le sol ni se perdre dans le décor. Les règles, les jauges et la difficulté ne changent pas. Le repère se place plus finement, comme avec le bouton loupe.
-- **Où** : dans la vue de celui qui joue, celle du bouton loupe et la vue du dessus, dès que le cochonnet est en place, et sur les boules en fin de mène sur les terrains filmés façon télé (il n'y a alors pas de bouton sur ordinateur : la molette suffit). Pendant le tour d'un autre, une vue du lieu laisse d'abord la place à la vue du dessus, qui reste jusqu'à la fin du lancer. Le tir de précision et les défis l'ont aussi.
+- **Où** : dans la vue de celui qui joue, celle du bouton loupe et la vue du dessus, dès que le cochonnet est en place, et sur les boules en fin de mène (il n'y a alors pas de bouton sur ordinateur : la molette suffit). Pendant le tour d'un autre, une vue du lieu laisse d'abord la place à la vue du dessus, qui reste jusqu'à la fin du lancer. Le tir de précision et les défis l'ont aussi.
 - **Jamais** pendant un lancer, une jauge, le choix du rond ou le lancer du cochonnet, ni dans le [mode enfant](#mode-enfant), où les doigts se posent partout. Sans WebGL non plus.
 - **Deux doigts ne visent et ne lancent jamais** : ce que le premier venait de commencer est annulé. Un doigt qui déplace le repère depuis plus de 250 ms le garde, et un deuxième doigt est alors ignoré.
 - **Retour à la vue normale** : le bouton loupe devient « Retour » tant que l'image est rapprochée, et la touche Z fait pareil. Le retour est automatique dès qu'une boule est lancée ou que le tour change. Pendant la jauge, l'image reste comme on l'a mise.
@@ -1580,7 +1676,7 @@ La molette, ou deux doigts qu'on écarte, rapprochent l'image là où l'on veut,
 Au Vieux-Port, de jour comme de nuit, et au Pastaga Masters, un appareil puissant affiche une image plus travaillée. Les autres terrains gardent l'image habituelle. **Seule l'image change** : règles, sol, physique, jauges et difficulté sont les mêmes pour tous, et deux joueurs d'une même partie peuvent avoir une image différente.
 
 - **Ce qui change** : contraste et couleurs chaudes, halos des projecteurs, relief du sol, le sol qui se reflète dans les boules, ombres plus justes, et un flou léger au loin, choisi par Julian. Le flou est complet dans le plan bas, à 60 % pendant un lancer, à un quart de sa force quand on joue, et absent de la vue du dessus.
-- **Plan bas** : quand notre boule pointée s'arrête à 90 cm du cochonnet au plus, la fin du lancer se voit à 24 cm du sol, la boule et le cochonnet à l'image. Les boules n'y ont pas d'anneau d'équipe (Julian, 25 décembre 2026) : l'étiquette « Le point » donne la couleur de celle qui est la mieux placée. Une boule qui finit plus loin est suivie par la caméra, comme avec l'image habituelle.
+- **Plan bas** : quand notre boule pointée s'arrête à 90 cm du cochonnet au plus, la fin du lancer se voit à 24 cm du sol, la boule et le cochonnet à l'image. Les boules n'y ont pas d'anneau d'équipe (Julian, 25 décembre 2026) : l'étiquette « Le point » dit à qui est celle qui est la mieux placée. Une boule qui finit plus loin est suivie par la caméra, comme avec l'image habituelle.
 - **Quels appareils** : ceux qui annoncent au moins 8 Go de mémoire et 4 cœurs. Safari et Firefox n'annoncent pas la mémoire : ils essaient aussi.
 - **Retour automatique** : si plus de la moitié du temps passe en images de plus de 20 ms pendant 1 s, le jeu revient à l'image habituelle dès que les boules sont arrêtées. L'appareil la garde une semaine, puis réessaie.
 
@@ -1588,20 +1684,26 @@ Au Vieux-Port, de jour comme de nuit, et au Pastaga Masters, un appareil puissan
 
 Pendant le tour d'un autre joueur, **les vues alternent**, comme à la télé. C'est pareil sur toutes les maps, téléphone et ordinateur. Aucune ne retarde un tour, et la vue de celui qui joue ne change pas. Réglages : `watchShot`, `watchEnd` et `timing` (`lib/cameras.mjs`).
 
-- **Un coéquipier prépare sa boule, en ligne** : pas d'alternance. **On voit le jeu du dessus tout de suite, et jusqu'à son lancer** (Julian, 26 décembre 2026 : « j'aimerais voir le jeu pour aider mon collègue »), même avec le chat coupé, et à la place de la [fête de la salle](#le-spectacle-du-pastaga-masters). Son lancer se voit ensuite comme celui des autres, ci-dessous. Un coéquipier ordi, ou le lancer du cochonnet, garde les vues habituelles (`helping`, `lib/pings.mjs`).
+- **Un coéquipier prépare sa boule, en ligne**, et une boule en jeu est à moins de 2,25 m du cochonnet : pas d'alternance. **On voit le jeu du dessus tout de suite, et jusqu'à son lancer** (Julian, 26 décembre 2026 : « j'aimerais voir le jeu pour aider mon collègue »), même avec le chat coupé, et à la place de la [fête de la salle](#le-spectacle-du-pastaga-masters). Son lancer se voit ensuite comme celui des autres, ci-dessous. Un coéquipier ordi, ou le lancer du cochonnet, garde les vues habituelles (`helping`, `lib/pings.mjs`).
+- **Un coéquipier prépare sa boule, mais il n'y a rien à juger** (`hasGame`) : aucune boule à moins de 2,25 m du cochonnet, comme en début de mène. On voit alors le lanceur et le décor, comme ci-dessous, avec un plan large à la place de la vue du dessus (Julian, 26 décembre 2026 : « ya rien à voir, rien à montrer, c'est un peu long »). Toucher le terrain ouvre la vue du dessus, jusqu'au lancer. Elle s'ouvre aussi dès qu'un coéquipier montre un endroit. Pendant un [vote](#tours), elle est toujours là : il faut une boule adverse à 1 m au plus.
 - **Il se prépare**, adversaire ou ordi : une vue du lieu (5 s), la vue du dessus (4 s), une autre vue du lieu (5 s), et ainsi de suite. Les vues du lieu sont [le lanceur](#le-lanceur) en grand dans le rond, le plan large, le ras du sol derrière le cochonnet et la vue de côté. **Trois fois sur quatre, on voit d'abord le lanceur.** Une fois sur quatre, c'est le ras du sol, où il est debout ou accroupi au loin, derrière les boules. S'il ne peut pas être là, la vue depuis le rond le remplace, et la première vue change à chaque lancer.
 - **Il lance** : le lanceur est à l'image, en grand, ou au loin si un ordi joue pendant la vue au ras du sol. **Une autre vue prend le relais avant que la boule arrive** : 0,55 s après que la boule a quitté sa main quand on le voit en grand. Sinon, 0,4 s avant l'impact d'un tir, à 2,20 m du cochonnet en « Pointer » et en « Rouler », juste avant la chute en portée. Et toujours au plus tard à 70 % du lancer. Environ une fois sur deux, et chaque fois dans un [coup miroir](#indices-et-coup-miroir) où l'on a vu le geste, c'est la vue du dessus. Sinon, c'est un gros plan ou la vue de côté, et la vue de l'impact pour un tir. Sans le lanceur, la vue en cours reste pendant le geste, sauf celle de côté, remplacée par la vue depuis le rond, et la vue du dessus reste jusqu'au bout si elle était déjà là.
-- **Boule qui finit loin** : à plus de 90 cm du cochonnet, ou du point visé pour un tir raté, la caméra suit la boule de sa chute à son arrêt, au lieu de rester sur le cochonnet (`strays`, `chaseView`). Pareil quand on lance soi-même. Seule exception : sa propre boule pointée qui reste trop courte se voit depuis le rond, sur les terrains filmés façon télé. Un tir qui touche là où il visait garde la vue de l'impact.
-- **Il lance le cochonnet** : pendant qu'il se prépare, un seul plan large. Le lancer part de la même vue que le nôtre, derrière le rond, puis la caméra descend et avance avec le cochonnet jusqu'à son arrêt (`jackFollow`). Les lignes de 6 et 10 m et une petite flèche au-dessus du cochonnet restent affichées. La caméra suit sa position du moment : rien n'annonce où il va finir. Quand un autre choisit la place du rond, on voit la même vue que lui (`traceView`). **Le décor entoure toujours le terrain** (Julian, 25 décembre 2026 : le tour noir, « c'est pas beau »).
+- **Boule qui finit loin** : à plus de 90 cm du cochonnet, ou du point visé pour un tir raté, la caméra suit la boule de sa chute à son arrêt, au lieu de rester sur le cochonnet (`strays`, `chaseView`). Pareil quand on lance soi-même. Seule exception : sa propre boule pointée qui reste trop courte se voit depuis le rond, sur les terrains filmés façon télé. Un tir qui touche suit la règle suivante.
+- **Tir ou raspaille qui touche une boule ou le but** (Julian, 26 décembre 2026 : « qu'on voie toujours qui a le point ») : on voit le choc, puis, 0,45 s après, la caméra glisse en 0,7 s environ vers le jeu et y reste jusqu'à l'arrêt de tout, au lieu de suivre la boule tirée. Elle cadre le but, la boule qui a le point et la meilleure boule adverse si elle est à moins de 1,50 m du but. Si le but est poussé, elle le suit ; s'il sort, elle ne bouge plus (`gameView`, `lib/cameras.mjs`, et `gameAfter`, `lib/court.js`).
+  - Pareil pour celui qui tire et pour les autres. La vue du dessus, qui montre déjà le but, ne change pas.
+  - Au Vieux-Port, au Pastaga Masters et quand un autre joue, la caméra ne bouge pas si la vue de l'impact montre déjà le but et la boule qui a le point jusqu'au bout.
+  - Un carreau garde ses vues, le tir de précision aussi. Un tir qui ne touche rien est toujours suivi jusqu'à l'arrêt de la boule.
+  - Si l'appareil demande de réduire les animations, c'est une coupe vers une vue fixe.
+- **Il lance le cochonnet** : pendant qu'il se prépare, un seul plan large. Le lancer part de la même vue que le nôtre, derrière le rond, puis la caméra descend et avance avec le cochonnet jusqu'à son arrêt (`jackFollow`). Les lignes de 6 et 10 m restent affichées. **La petite flèche au-dessus du cochonnet n'apparaît qu'à son arrêt**, en même temps que sa distance (Julian, 26 décembre 2026), jamais sur un jet raté. Elle fait ses [trois bonds](#reconnaître-son-équipe) et disparaît. Pareil si on a touché le terrain pour la vue du dessus. La caméra suit sa position du moment : rien n'annonce où il va finir. Quand un autre choisit la place du rond, on voit la même vue que lui (`traceView`). **Le décor entoure toujours le terrain** (Julian, 25 décembre 2026 : le tour noir, « c'est pas beau »).
 - **Toucher le terrain** pendant ce tour ramène la vue du dessus, jusqu'à la fin du lancer. Si c'est un coéquipier qui vise, l'appui lui [montre un endroit](#montrer-un-endroit-à-ses-coéquipiers). Le bouton loupe aussi, tant qu'il est actif.
 - L'étiquette « Le point » s'affiche dans toutes ces vues, sauf le plan large et le lanceur en grand.
 - Si l'appareil demande de réduire les animations, les vues changent, mais la caméra ne bouge pas pendant une vue du lieu ni pendant le lancer du cochonnet.
 
 **La vue du dessus** sert à voir qui a le point, le rond en bas comme quand on joue. Les bords du terrain sont assombris et le public n'y est pas dessiné. Réglages : `planBox` et `planView` (`lib/cameras.mjs`).
 
-- **Il se prépare** : le plan est serré sur le cochonnet et sur les boules à moins de 2,25 m de lui. Il montre au moins 1,15 m autour du cochonnet. Pour un coéquipier en ligne, il descend aussi jusqu'à 70 % du chemin entre le rond et le cochonnet, là où tombe une boule pointée, pour pouvoir y montrer une donnée (`planReach.landing`). **Un seul cercle**, à la couleur de l'équipe, est centré sur le cochonnet et touche le bord le plus proche de la boule qui a le point (Julian, 25 décembre 2026 : « on voit où il faut rentrer ») : une boule qui mord dedans prend le point. Sans boule au sol, ou à égalité, il n'y a pas de cercle. L'étiquette « Le point » porte l'écart de la boule la mieux placée, le même qu'au mètre. Les autres boules n'affichent aucune distance (Julian, 25 décembre 2026) : elles se lisent dans le mètre. **Elle seule est mise en valeur** (Julian, 25 décembre 2026), même pendant que les boules roulent : elle garde son éclat et porte l'anneau épais. Les autres sont assombries, sans reflet vif ni lumière dans le plastique (`dulled`, `lib/boules.js`), avec un anneau fin, ou aucun pour les boules de plage. À égalité, ou sans boule au sol, toutes gardent leur éclat.
+- **Il se prépare** : le plan est serré sur le cochonnet et sur les boules à moins de 2,25 m de lui. Il montre au moins 1,15 m autour du cochonnet. Pour un coéquipier en ligne, il descend aussi jusqu'à 70 % du chemin entre le rond et le cochonnet, là où tombe une boule pointée, pour pouvoir y montrer une donnée (`planReach.landing`). **Un seul cercle**, fin et crème, est centré sur le cochonnet et touche le bord le plus proche de la boule qui a le point (Julian, 25 décembre 2026 : « on voit où il faut rentrer ») : une boule qui mord dedans prend le point. Sans boule au sol, ou à égalité, il n'y a pas de cercle. **Il se cache aussi quand cette boule est très près** : si son rayon à l'écran ne dépasse pas 2,5 fois celui de la boule dessinée, soit environ 25 cm sur un téléphone. Les boules y sont dessinées plus grosses que nature, et il passerait par-dessus. L'étiquette « Le point » est la même que dans les autres vues. Elle porte l'écart de la boule la mieux placée, le même qu'au mètre. Les autres boules n'affichent aucune distance (Julian, 25 décembre 2026) : elles se lisent dans le mètre. **Elle seule est mise en valeur** (Julian, 25 décembre 2026), même pendant que les boules roulent : elle garde son éclat. Les [anneaux](#reconnaître-son-équipe) sont ceux des autres vues : plus épais pour elle si elle est à nous, fins pour nos autres boules, aucun pour les adverses. Toutes les boules sauf celle qui a le point sont assombries, sans reflet vif ni lumière dans le plastique (`dulled`, `lib/boules.js`), et les boules de plage n'ont pas d'anneau fin, leur plastique a déjà la couleur de leur équipe. À égalité, ou sans boule au sol, toutes gardent leur éclat.
 - **Il lance** : le plan s'ouvre jusqu'au rond, puis se resserre à mesure que la boule approche. Sa trace est en pointillé en l'air et pleine au sol, et ne dépasse jamais la boule. L'écart affiché et le cercle changent en direct pendant que les boules roulent.
-- **Il lance le cochonnet**, seulement si on a touché le terrain ou la loupe : tout le terrain, du rond à 11 m, avec les lignes de 6 et 10 m. Le plan ne bouge pas avant l'arrêt : rien n'annonce où le cochonnet va finir. Il se resserre ensuite sur lui, ou reste large si le jet est raté.
+- **Il lance le cochonnet**, seulement si on a touché le terrain ou la loupe : tout le terrain, du rond à 11 m, avec les lignes de 6 et 10 m. Le plan ne bouge pas avant l'arrêt : rien n'annonce où le cochonnet va finir. Il se resserre ensuite sur lui en gardant les deux lignes à l'image (`planReach.lines`), ou reste large si le jet est raté.
 - **Loupe** : le bouton serre le plan à 60 cm autour du cochonnet.
 - Le plan s'élargit pour garder la boule lancée, jusqu'aux bords du terrain. Les autres boules à plus de 2,50 m du cochonnet peuvent sortir de l'image. Au loin, une boule garde un rayon d'au moins 8,5 points à l'écran, le cochonnet 5.
 - **L'adversaire ne dévoile rien** : sa visée n'est ni envoyée ni montrée avant le lancer.
@@ -1629,7 +1731,7 @@ Un joueur de pétanque en 3D se tient dans le rond et lance (#396). On le voit *
 
 En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa boule, on peut lui montrer un endroit du terrain. Aucun bouton : la phrase du bas dit « … vise. Touche le terrain pour lui montrer où ». Réglages : `lib/pings.mjs`.
 
-- **Le geste** : la [vue du dessus](#quand-un-autre-joue) est déjà là, **un seul appui** sur le terrain pose le repère. Le repère se pose quand le doigt se lève : glisser ou poser deux doigts [rapproche ou déplace l'image](#voir-de-plus-près), sans rien montrer. Celui qui vise ne peut rien montrer : ses appuis placent sa visée.
+- **Le geste** : la [vue du dessus](#quand-un-autre-joue) est déjà là, **un seul appui** sur le terrain pose le repère. S'il n'y a aucune boule à moins de 2,25 m du cochonnet, un premier appui ouvre cette vue et le suivant pose le repère. Le repère se pose quand le doigt se lève : glisser ou poser deux doigts [rapproche ou déplace l'image](#voir-de-plus-près), sans rien montrer. Celui qui vise ne peut rien montrer : ses appuis placent sa visée.
 - **Deux intentions**, choisies par l'endroit touché : **« Tire là »** à moins de 24 points d'une boule adverse, avec quatre arcs autour d'elle, **« Donne ici »** partout ailleurs sur le terrain, avec une cible au sol.
 - **Qui le voit** : seulement les joueurs de la même équipe, jamais l'adversaire, à qui le serveur n'envoie rien. Le repère est à la couleur de l'équipe, avec le prénom de son auteur. Il s'affiche aussi dans la loupe de celui qui vise, avec le petit bruit du chat.
 - **Durée** : **6 s**. Chez celui qui joue, il se cache dès que sa jauge démarre, et il disparaît une fois la boule partie. Un nouveau repère remplace le précédent du même joueur, au plus un toutes les **1,5 s**.
@@ -1639,7 +1741,10 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 ### Outils et stats en direct
 
 - **Sur ordinateur**, pendant un tour, les outils sont à droite : **Stats**, **Loupe** (vue presque à la verticale) et **Mètre** (dès qu'une boule est en jeu). Stats et Mètre sont bloqués pendant qu'une jauge tourne.
-- **Sur téléphone**, **Stats**, **Loupe** et **Menu** forment une seule barre en haut à droite, à côté du score : en ligne, ou en colonne quand on joue en équipe, téléphone droit. Stats et Loupe sont grisés hors d'un tour, et Stats aussi pendant qu'une jauge tourne. Les mesures s'ouvrent en touchant le « +n » du score, ou depuis Stats.
+- **Sur téléphone**, il n'y a qu'un bouton en haut à droite, **Menu** (Julian, 26 décembre 2026 : la barre de trois boutons n'était « pas pratique »). **Stats**, **Mètre** et **Loupe** sont sous le pouce, juste au-dessus des commandes ou du bandeau du bas, à son tour comme à celui d'un autre : à droite, ou à gauche quand le cadre de la loupe est à droite. L'un sur l'autre téléphone droit, côte à côte téléphone couché. Mètre n'apparaît que si une boule est en jeu. Les trois disparaissent pendant une jauge et un lancer. Les mesures s'ouvrent aussi en touchant le « +n » du score, ou depuis Stats.
+- **Le menu de la partie** (Julian, 26 décembre 2026 : « Simplifie tout ça. Mets des icônes. »), de haut en bas : **Reprendre**, les pages à ouvrir (**Comment jouer**, et **Plein écran** si l'appareil le permet), les réglages, puis **Quitter la partie**. En cours de partie, c'est le seul moyen de quitter.
+  - **Les réglages sont des boutons ronds à icône** : **Son**, **Public** (public et ambiance), **Dédé**, **Astuces** (en partie), **Chat** (en ligne), **Images/s**. Allumé : rond bleu nuit, icône jaune. Coupé : rond vide en pointillés, icône barrée. Son coupé, Public et Dédé restent visibles, barrés et bloqués, et retrouvent leur état quand le son revient.
+  - Il tient sans défiler sur un téléphone, dès 360 × 640 tenu droit. Styles : `app/playmenu.css`.
 - **Stats en direct** compare les deux côtés depuis le début de la partie : boules jouées, écart moyen au point, tirs réussis (une boule adverse chassée), carreaux, biberons et meilleure mène. Le meilleur chiffre est entouré, sauf pour les boules jouées. En équipe, les joueurs d'un même côté sont additionnés. Les boules des ordis comptent, pas celles que l'ordi joue à la place d'un absent. Ces chiffres suivent les règles des [stats du profil](#mon-profil), sans rien y ajouter.
 - **Images par seconde** : un petit compteur sous ces boutons, sur tous les terrains et dans toutes les épreuves, mis à jour chaque seconde (Julian, 25 décembre 2026 : « j'adore »). Il est affiché au départ et se coupe dans le menu de la partie. L'appareil retient ce choix (`app/Pace.jsx`).
 - **Écrans 90 et 120 Hz** : le terrain suit la fréquence de l'écran. Chrome sur Android limite les pages à 60 images par seconde : sur les appareils qui annoncent au moins 8 Go de mémoire et 4 cœurs, le jeu contourne cette limite (`lib/screen.js`). Les autres téléphones Android restent à 60 dans Chrome. Seule l'image est plus fluide : lancers, jauges et difficulté sont les mêmes pour tous.
@@ -1668,8 +1773,11 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 
 | Sujet | Code |
 | --- | --- |
-| Changement de rôle pendant la partie (`askRole`, `swapRoles`, `g.swaps`) | `lib/game.mjs`, affichage dans `app/Roles.jsx` |
+| Changement de rôle pendant la partie (`planRoles`, `applyPlans`, `g.plans`) | `lib/game.mjs`, affichage dans `app/Roles.jsx` |
 | Formats (`formats`), partage des boules (`shareOf`), tirage des équipes (`drawTeams`), partie sans ordis (`gather`), scores au choix (`goals`), rôles, tours, points, noms des niveaux d'ordis (`levels`) | `lib/game.mjs` |
+| Vote « Tirer » ou « Pointer » : quand il se pose (`worthAsking`), temps pour répondre (`answerTime`), tir forcé (`forced`) | `lib/game.mjs`, écran dans `app/Vote.jsx` |
+| Fin de mène : durée minimale (`leastPause`), attente des autres (`patience`) | `lib/pause.mjs`, écran dans `app/Mene.jsx` |
+| Endroit montré à un coéquipier, vue du dessus pendant son tour (`helping`, `hasGame`) | `lib/pings.mjs` |
 | Boules, trajectoires, chocs | `lib/physics.mjs` |
 | Place du rond : zone permise (`room`), mène suivante (`nextCircle`) | `lib/circle.mjs`, choix d'un ordi dans `automaticCircle` (`lib/game.mjs`), vue dans `traceView` (`lib/cameras.mjs`) |
 | Lancer du cochonnet : zone valable, jet raté, geste en arrière, course au clavier | `lib/jack.mjs`, direction du geste dans `opposite` (`lib/cameras.mjs`), longueur du geste, vitesse, rebonds et effet du sol dans `tuning.jack`, rebond et masse dans `kits`, et erreur des ordis dans `tuning.bots` (`lib/physics.mjs`) |
@@ -1683,8 +1791,9 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Les 100 défis : situations, objectifs, bons choix, indices, étoiles | `lib/cent.mjs`, chances et bons coups mesurés dans `lib/cent-mesures.mjs`, écrit par `scripts/defis.mjs`, écrans dans `app/Cent.jsx` |
 | Défi du jour : situations, tirage, texte à partager | `lib/defi.mjs`, écrans dans `app/Defi.jsx` |
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
-| Commentaires, répliques et fréquence | `lib/commentary.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, ce que Dédé remarque entre deux lancers dans `lib/commentary-story.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
+| Commentaires, répliques et fréquence | `lib/commentary.mjs`, ce qu'un tir change dans la mène dans `lib/verdict.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, ce que Dédé remarque entre deux lancers dans `lib/commentary-story.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
 | Fréquence réelle de chaque phrase de Dédé, simulée ou en vraie partie | `lib/audit.mjs`, bilan par `scripts/dede.mjs` |
+| Ce que font les vrais joueurs : mesures, bilan | `lib/meter.mjs`, bilan par `scripts/meta.mjs` |
 | Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public et [boule décisive](#la-boule-décisive) dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
 | Voir de plus près : limite, gestes, molette | `lib/closer.mjs` |
 | Caméras de tous les terrains, ralenti du carreau, vue du dessus, loupe au point (`lensView`) et au tir (`zoomView`) | `lib/cameras.mjs` |
@@ -1699,7 +1808,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Affichage des décors faits dans Blender | `lib/scenery.js` |
 | Décor du parc du Candou | `lib/candou.js`, scripts Blender dans `art/candou` |
 | Décor du terrain vague, dessin des zones | `lib/vague.js`, scripts Blender dans `art/vague` |
-| Aspect des boules | `metals`, `plastics` et `skin` dans `lib/boules.js`, logos dans `lib/obtus.mjs` |
+| Aspect des boules et du cochonnet | `metals`, `plastics`, `skin` et `jackSkin` dans `lib/boules.js`, logos dans `lib/obtus.mjs`, couleur du cochonnet d'un terrain dans `jack` (`lib/maps.mjs`) |
 | Niveaux, expérience, séries de boules | `lib/collection.mjs`, écrans dans `app/Collection.jsx`. Première fois avec des boules ou un rond gagnés : `lib/news.mjs` |
 | Stats du joueur : calcul et lecture | `lib/stats.mjs`, écran dans `app/Profile.jsx` |
 | Profil d'un autre joueur, étiquette des ordis | `app/PlayerCard.jsx`, `BotTag` dans `app/Presence.jsx`, stats envoyées au salon dans `dressOf` (`lib/service.mjs`) |
@@ -1714,6 +1823,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Vert du tir : marges de ligne et de force | `lineMargin`, `shotWindow` et prise sur le côté (`sideOf`, `graze`) dans `lib/physics.mjs` |
 | Vitesse du repère sous le doigt | `lib/drag.mjs` |
 | Affichage de la jauge | `app/Board.jsx`, `.perfect` dans `app/board.css` |
+| Écran de fin de partie : victoire, défaite et phrases | `lib/final.mjs`, écran dans `app/Final.jsx` |
 | Réponses pour la revanche : qui est attendu, accord, refus et sa durée (`refusalFor`) | `lib/rematch.mjs`, écran dans `app/Rematch.jsx` |
 | Temps par boule (`paces`, `turnTime`, `handOver`, `hurry`), boule moyenne de l'ordi (`average` dans `automatic`) | `lib/game.mjs`, compte à rebours hors ligne et avertissement (`warning`) dans `app/Board.jsx`, sons dans `lib/sound.mjs` |
 | Temps de tour, salons, délais d'absence (`awayAfter`, `awayTurn`, `restCheck`) | `lib/service.mjs` |
@@ -1926,3 +2036,52 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-26 | Chaque terrain a son propre bruit de fond. Au Pastaga Masters, de la musique entre deux mènes et des airs courts calés sur les lumières. Une boule sortie tape la planche (#461). |
 | 2026-12-26 | Au Vieux-Port et au terrain vague, nouveaux bruits de boule contre boule et de chute, avec le gravier qui crisse (#302). |
 | 2026-12-26 | Les boules et le rond gagnés avec un niveau se font remarquer la première fois : présentation, carte en partie, Dédé. À la revanche, on joue avec ce qu'on vient de gagner. Dédé vanne les boules de plage des joueurs de niveau 1 (#462). |
+| 2026-12-26 | Dédé explique pourquoi une boule est ratée, quand la cause est certaine. Phrases propres à chaque mauvais choix, quinze phrases par issue de raspaille au lieu de trois (#319). |
+| 2026-12-26 | Le choix « tirer » ou « pointer » de chaque coéquipier s'affiche en direct avec son prénom, et un tir forcé se voit chez tout le monde. Dédé réagit au vote et au tir forcé, puis revient sur son résultat (#465). |
+| 2026-12-26 | 13 points par défaut en doublette et en triplette, 7 en tête-à-tête. L'appareil retient un score choisi pour chacun des deux (#471). |
+| 2026-12-26 | Dédé dit juste pour les boules sans sacoche : toutes dans une seule chaussette de foot, un nœud au fond (#467). |
+| 2026-12-26 | Les menus sont silencieux : on n'y entend plus le Vieux-Port. Une petite musique joue pendant que le terrain charge (#476). |
+| 2026-12-26 | Sur téléphone, le score à atteindre reste visible pendant la partie : « /13 » ou « /7 » à droite du score (#473). |
+| 2026-12-26 | Dédé dit les prénoms de 30 façons de plus, et « Oh, Ludo ! » ou « Aïe, Ludo… » une seule fois par partie (#470). Il connaît Jordan, Guilhem, Johan, Jérémy, Rémi, Damien et Yohann (#468). |
+| 2026-12-26 | Sur téléphone, « Premier à 13 » ou « Premier à 7 » et la mène restent sous le score toute la partie, à la place du « /13 » (#478). |
+| 2026-12-26 | Troisième réponse au vote Tirer / Pointer : « Je sais pas », qui laisse les autres décider. Dès qu'un joueur choisit, les autres ont 5 s pour répondre, sinon son choix l'emporte : le bouton se remplit (#485). |
+| 2026-12-26 | Sur ordinateur, le grand emoji reçu s'affiche contre le bord gauche, aligné sur le chat, au lieu d'être entre le chat et la piste. Rien ne change sur téléphone (#482). |
+| 2026-12-26 | Trois phrases toutes faites de plus dans le chat : « Oui, on tire », « Non » et « Pan ! » (#483). |
+| 2026-12-26 | Le but est annulé bien moins souvent : touché par un tir, il est freiné par le gravier au lieu de filer hors du terrain. Poussé doucement, il roule comme avant. Le défi n° 24 est ajusté, sa boule adverse est 5 cm plus loin (#487). |
+| 2026-12-26 | Dédé juge un tir sur ce qu'il change dans la mène : un tir qui prend le point grâce à une boule en seconde est un bon tir, un tir qui aggrave la mène n'est plus félicité (#477). |
+| 2026-12-26 | Dédé ne finit plus une phrase par un prénom, qui traînait (« du grand… luuudo »). Il le dit devant, puis enchaîne (#488). |
+| 2026-12-26 | Au parc du Candou, à La Ciotat et au Pastaga Masters, nouveaux bruits de boule contre boule et de chute : plus secs sur la terre, qui résonnent dans la salle (#302). |
+| 2026-12-26 | Le Tireur tire au fer un poil moins facilement et pointe un poil plus facilement, avec un cercle de visée plus serré au point. Le tir de précision et sa campagne, joués avec ce rôle, sont un peu plus durs. Les autres rôles et le tête-à-tête ne changent pas (#491). |
+| 2026-12-26 | Dix phrases de plus après un prénom, et Ludo, Julian, Johan et Clémence y ont droit aussi (#495). |
+| 2026-12-26 | Quand un autre joueur lance le cochonnet, la petite flèche au-dessus n'apparaît qu'à son arrêt, et jamais sur un jet raté (#499). |
+| 2026-12-26 | Le vote se fait en étapes : trois boutons seuls, puis l'attente, puis le lancer. Sur téléphone, à son tour, rien ne couvre plus la petite vue et l'étiquette « Le point » donne la distance (#520). |
+| 2026-12-26 | Au-dessus de la jauge, « Étape 1 - Direction » puis « Étape 2 - Longueur » (« Force » à la raspaille) remplacent « 1/2 · Ligne » et « 2/2 · Force ». « Se débrouille » passe sous le lancer choisi (#540). |
+| 2026-12-26 | Sur téléphone, « Stats » sort du menu et rejoint « Mètre » et « Loupe » sous le pouce (#536). |
+| 2026-12-26 | Sur téléphone, un seul bouton Menu en haut, avec les stats dedans. « Mètre », qui manquait, et « Loupe » sont sous le pouce. Les distances de 6 et 10 m ne passent plus sous les panneaux, et le bandeau dit qui lance le cochonnet (#505). |
+| 2026-12-26 | Au Pastaga Masters, les chances de gagner n'affichent plus « d'après le score » : le calcul compte aussi le tir, le pointage et le niveau (#518). |
+| 2026-12-26 | Le jeu compte les lancers et les parties des vrais joueurs, sans leur nom et jamais ceux des enfants, pour régler la difficulté. On peut refuser en bas de « Mon profil » (#497). |
+| 2026-12-26 | Au Pastaga Masters, une boule qui tombe de haut ou un tir qui touche le sol reprend son bruit d'avant : celui qui résonnait ne convenait pas (#302). |
+| 2026-12-26 | Au Vieux-Port, de jour et la nuit, le cochonnet est jaune. Il reste rouge ailleurs (#502). |
+| 2026-12-26 | Tableau de score : les prénoms remplacent les noms d'équipe, avec sous chacun ses vraies boules en miniature, et le sien est en vert clair. Le score et « Premier à 13 » sont centrés, et le tableau est moins haut en équipe sur téléphone (#512). |
+| 2026-12-26 | Le cochonnet est une bille de bois peinte et mate : veines, petits éclats, bague autour et logo OBTUS lisible de près. Il ne brille plus. Rouge à bague crème, jaune à bague noire au Vieux-Port (#509). |
+| 2026-12-26 | Vue du dessus plus calme : cercle crème, caché quand la boule qui a le point est très près du but, pas de flèche sur le but dès qu'une boule a le point, anneaux plus fins, étiquette « Le point » bleu nuit avec une pastille d'équipe (#504). |
+| 2026-12-26 | Quand un coéquipier joue en ligne, la vue du dessus ne s'ouvre d'office que s'il y a une boule à moins de 2,25 m du cochonnet (#507). |
+| 2026-12-26 | Dans la vue du dessus, seules les boules de notre équipe ont un anneau de couleur (#523). |
+| 2026-12-26 | Au tir, un drapeau planté derrière le joueur ne bouche plus la loupe. Cela arrivait au Vieux-Port, une mène sur deux, avec le rond près d'un bord (#510). |
+| 2026-12-26 | Nouvel écran de fin de mène, le même partout : prénoms, points marqués et score côte à côte, boules visibles au-dessus. Il reste au moins 3 s. En ligne, la mène suivante attend toutes les personnes présentes, avec une coche pour chacune, 30 s au plus après la première. « Dernière boule », les mesures et « Quitter » n'y sont plus (#506). |
+| 2026-12-26 | Après un tir ou une raspaille qui touche, la caméra revient sur le but et la boule qui a le point, au lieu de suivre la boule tirée (#525). |
+| 2026-12-26 | Une boule sortie, ou le but, tape la bordure là où on la voit, et le bruit tombe sur le choc. Avant, elle butait sur un mur invisible, jusqu'à 78 cm trop tôt. Elle roule donc un peu plus loin dehors, et celles qui sortent doucement s'arrêtent plus souvent avant la planche. Le résultat des lancers ne change pas (#530). |
+| 2026-12-26 | En fin de mène, le prénom du joueur de l'appareil est en vert clair, au lieu du mot « Toi » (#526). |
+| 2026-12-26 | Le menu de la partie passe aux icônes : réglages en boutons ronds, allumés ou barrés, pages et « Quitter la partie » à part. Le nom du salon ne passe plus sous la croix (#537). |
+| 2026-12-26 | Dans toutes les vues et dans le zoom, seules les boules de notre équipe ont un anneau de couleur. Les deux couleurs restent à deux équipes humaines sur le même écran et dans le mode enfant (#538). |
+| 2026-12-26 | L'anneau de couleur est centré sur la boule dans les vues de haut, au lieu de paraître décalé (#538). |
+| 2026-12-26 | Sur téléphone, le tableau de score est aussi étroit que ses joueurs le permettent. Le « +n » passe dehors, sur fond blanc, et la prochaine boule de celui qui joue bat, avec les secondes dessus, à la place de la flèche jaune (#539). |
+| 2026-12-26 | Le choix du rôle montre le prénom du joueur, en vert foncé, au lieu de « Toi » (#544). |
+| 2026-12-27 | En équipe, un bouton « Rôles » reste à l'écran pendant la mène et ouvre un écran où l'on échange les prénoms, à deux ou à trois. On propose, les coéquipiers concernés répondent Oui ou Non. En fin de mène, une icône à côté des prénoms ouvre le même écran et les ronds de « Continuer » sont devant les prénoms, sans liste répétée sous le bouton. Le choix quitte le menu et l'ordre de jeu (#552). |
+| 2026-12-27 | Dans le tableau de score, le robot et le point de présence sont à côté du prénom. En tête-à-tête sur téléphone, les boules sont à droite du prénom, et tout est centré en hauteur (#551). |
+| 2026-12-27 | En fin de mène, « Continuer » répond dès l'affichage. La mène suivante s'enchaîne à 3 s si tout le monde a déjà appuyé (#549). |
+| 2026-12-27 | L'étiquette « Le point » donne le prénom du joueur, et reprend la couleur de l'équipe dans la vue du dessus. Les anneaux sont centrés sur les boules dans toutes les vues. La flèche du cochonnet fait trois petits bonds puis disparaît (#559). |
+| 2026-12-27 | À son tour, la loupe montre ce qu'il faut battre : au point, le cercle où entrer pour marquer ; au tir, la boule adverse la mieux placée, avec son écart. Au tir, le cadre ne zoome que près d'une boule (#558). |
+| 2026-12-27 | Le cochonnet s'affiche dans le tableau de score chez celui qui le lance, et y reste toute la mène. Aucune boule ne bat pendant ce lancer. En ligne sur téléphone, chacun a son point vert après son prénom. Un « ! », « ? », « : » ou « ; » ne passe plus seul à la ligne (#555). |
+| 2026-12-27 | Écran de fin de partie refait : « Gagné ! » ou « Perdu… », podium avec les prénoms et les vraies boules, phrase selon la partie, trois boutons de la même forme à la place des liens. En ligne, un rond par joueur montre sa réponse (#548). |
+| 2026-12-27 | Lancer du cochonnet : les traits de 6 et 10 m s'effacent après 3 s (#562). |

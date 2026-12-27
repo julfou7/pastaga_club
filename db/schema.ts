@@ -55,6 +55,13 @@ export const dede = sqliteTable('dede', {
   first: integer('first').notNull(),
   lines: text('lines').notNull(),
 }, t => [index('dede_day').on(t.day)]);
+// What real players do, to balance the game (lib/meter.mjs): one row per game and device, or several when the player
+// looked away. Only the day, and nothing that tells who played.
+export const parties = sqliteTable('parties', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  day: integer('day').notNull(),
+  data: text('data').notNull(),
+}, t => [index('parties_day').on(t.day)]);
 // Values the server makes for itself, such as the key that signs notifications.
 export const settings = sqliteTable('settings', {
   name: text('name').primaryKey(),

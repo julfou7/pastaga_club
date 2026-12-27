@@ -265,7 +265,7 @@ test("Deux boules ratées de suite font toujours parler Dédé, et un tir raté 
         again = missed.includes(team);
       missed = missed.filter((t) => t !== team);
       if (failed) missed.push(team);
-      const caution = cues.find((cue) => /^(tension-[12]|live-derniere-2)$/.test(cue.ids[0]) && cue.at > play.over);
+      const caution = cues.find((cue) => /^(tension-[12]|live-derniere-2|garde-tir-\d)$/.test(cue.ids[0]) && cue.at > play.over);
       if (caution && !g.result) {
         warnings++;
         assert.equal(last.call, "trou");

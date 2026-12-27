@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   lobby, start, begin, bot, remaining, jack, throwBall,
   automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam,
-  levels, levelOf, levelName, startAim, scoreShown, standingShown, ranking, nullBoules, isAsked, isVoted, isVoting, votesOf
+  levels, levelOf, levelName, startAim, scoreShown, standingShown, ranking, nullBoules, isAsked, isVoted, isVoting, votesOf, closeVote,
+  forcerOf, wasForced
 } from "../lib/game.mjs";
 import { missOf } from "../lib/plan.mjs";
 import { bounds, dist, gap, radius, simulate, sweetSpot, shotWindow, sideOf, pointWindow, landing, sweepOf, tuning, isShot, forceOf, swayOf } from "../lib/physics.mjs";
@@ -668,6 +669,55 @@ test("Après le vote, le tireur peut reprendre la main, et le pointeur aussi", (
   assert.equal(h.turn, 2);
 });
 
+test("« Je sais pas » ne compte pour aucun camp : les autres décident", () => {
+  // [seat, answer] in order, then who has the turn and whether they shoot.
+  const cases = [
+    [[0, 2], [[0, null], [2, true]], 2, true],
+    [[0, 2], [[2, true], [0, null]], 2, true],
+    [[0, 2], [[0, null], [2, false]], 0, false],
+    [[0, 2], [[0, null], [2, null]], 0, false],
+    [[0, 2, 4], [[0, null], [2, true]], 0, false],
+    [[0, 2, 4], [[0, null], [2, true], [4, true]], 2, true],
+    [[0, 2, 4], [[0, null], [2, true], [4, false]], 0, false],
+    [[0, 2, 4], [[0, null], [2, null], [4, true]], 2, true],
+  ];
+  for (const [seats, votes, turn, shoot] of cases) {
+    const g = choice(...seats);
+    for (const [i, answer] of votes) call(g, i, answer);
+    assert.deepEqual([g.turn, g.call, forcerOf(g)], [turn, shoot, -1], JSON.stringify(votes));
+  }
+  // Once the vote is over, it is no longer an answer. Shooting against someone who did not know forces nothing.
+  const g = choice(0, 2);
+  call(g, 0, null);
+  call(g, 2, null);
+  assert.throws(() => call(g, 2, null), /décider/);
+  call(g, 2, true);
+  assert.deepEqual([g.turn, forcerOf(g)], [2, -1]);
+});
+
+test("Le temps de répondre écoulé, seuls les choix déjà faits comptent", () => {
+  const cases = [
+    [[0, 2], [[2, true]], 2, true],
+    [[0, 2], [[2, false]], 0, false],
+    [[0, 2, 4], [[4, true]], 2, true],
+    [[0, 2, 4], [[4, true], [0, false]], 0, false],
+    [[0, 2, 4], [[4, true], [0, null]], 2, true],
+  ];
+  for (const [seats, votes, turn, shoot] of cases) {
+    const g = choice(...seats);
+    for (const [i, answer] of votes) call(g, i, answer);
+    assert.ok(isVoting(g));
+    closeVote(g);
+    assert.deepEqual([g.turn, g.call, isVoting(g), forcerOf(g)], [turn, shoot, false, -1], JSON.stringify(votes));
+  }
+  // The tireur can still take the turn, against the one who had answered.
+  const g = choice(0, 2);
+  call(g, 0, false);
+  closeVote(g);
+  call(g, 2, true);
+  assert.deepEqual([g.turn, forcerOf(g)], [2, 2]);
+});
+
 test("À trois, la majorité décide", () => {
   const g = choice(0, 2, 4);
   call(g, 0, false);
@@ -791,16 +841,16 @@ const dice = (seed) => () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>
 
 test("Chaque niveau d’ordi pointe mieux que le précédent", () => {
   const median = (level) => {
-    const random = dice(5), gaps = [];
-    for (let n = 0; n < 150; n++) {
-      const g = match();
-      // As many grounds as throws, the same ones for each level.
+    const gaps = [];
+    for (let n = 0; n < 300; n++) {
+      // As many grounds and draws as throws, the same ones for each level.
+      const g = match(), random = dice(5 + n * 7919);
       Object.assign(g, { level, phase: "play", balls: [target], turn: 0, soil: 1 + n * 7919 });
       throwBall(g, automatic(g, random), random);
       const b = g.balls.find((p) => p.k !== 3), j = jack(g);
       gaps.push(b && j ? gap(b, j) : 9);
     }
-    return gaps.sort((a, b) => a - b)[75];
+    return gaps.sort((a, b) => a - b)[150];
   };
   const [apero, club, national] = Object.keys(levels).map(median);
   assert.ok(apero > club * 1.25 && club > national * 1.25, [apero, club, national].join(" "));
@@ -966,4 +1016,30 @@ test("La prise se mesure à travers la ligne de tir, sur la boule la plus proche
   assert.ok(Math.abs(sideOf({ x: 1, z: 8 }, boules) - 0.04 * Math.cos(Math.atan2(1, 8))) < 1e-6);
   // Too short or too long on the same line: still full.
   assert.ok(sideOf({ x: 1.04 * 0.99, z: 8 * 0.99 }, boules) < 1e-9);
+});
+
+test("Tirer après le vote contre l’avis d’un coéquipier se remarque, le temps de la boule", () => {
+  // Nobody wanted to point, or the vote itself chose to shoot: nothing is forced.
+  const agreed = choice(0, 2);
+  call(agreed, 0, true);
+  call(agreed, 2, true);
+  assert.equal(forcerOf(agreed), -1);
+  const g = choice(0, 2);
+  call(g, 0, false);
+  call(g, 2, true);
+  assert.equal(forcerOf(g), -1);
+  call(g, 2, true);
+  assert.equal(forcerOf(g), 2);
+  call(g, 2, false);
+  assert.equal(forcerOf(g), -1, "il a changé d’avis");
+  call(g, 2, true);
+  perform(g, { action: "throw", aim: { ...point, style: 2 } }, 2);
+  assert.ok(wasForced(g));
+  assert.equal(forcerOf(g), -1);
+  // The pointeur who leaves the boule to the tireur forces nobody's shot.
+  const left = choice(0, 2);
+  call(left, 2, false);
+  call(left, 0, true);
+  call(left, 0, true);
+  assert.deepEqual([left.turn, forcerOf(left)], [2, -1]);
 });

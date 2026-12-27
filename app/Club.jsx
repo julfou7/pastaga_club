@@ -46,6 +46,7 @@ import {
   formats,
   goals,
   goalOf,
+  goalKey,
   usualGoal,
   levels,
   levelOf,
@@ -624,7 +625,8 @@ export default function Club() {
     collection = useCollection();
   const [size, setSize] = useState(2),
     [map, setMap] = useState(anyMap),
-    [goal, setGoal] = useState(usualGoal),
+    // Goals picked by hand on this device, by `goalKey`.
+    [picked, setPicked] = useState({}),
     [level, setLevel] = useState(levelOf()),
     [chrono, setChrono] = useState(),
     [user, setUser] = useState({ name: "", kit: 0 }),
@@ -806,7 +808,7 @@ export default function Club() {
     setPaced(prefs("ips", true));
     setChat(prefs("reactions", true));
     setUser(prefs("user", { name: "", kit: 0 }));
-    setGoal(goalOf(prefs("goal", usualGoal)));
+    setPicked(Object.fromEntries([1, 2].map(goalKey).map((key) => [key, prefs(key, null)])));
     setLevel(levelOf(prefs("level")));
     setChrono(chronoOf(prefs("chrono")));
     setRing(prefs("rond", null));
@@ -937,9 +939,11 @@ export default function Club() {
     if (local) commit({ ...room, game: { ...g, map: id } });
     else setMap(id);
   }
+  const goalFor = (n) => goalOf(picked[goalKey(n)] ?? usualGoal(n));
   function chooseGoal(n) {
-    setGoal(n);
-    save("goal", n);
+    const key = goalKey(local ? g.size : size);
+    setPicked({ ...picked, [key]: n });
+    save(key, n);
     if (local) commit({ ...room, game: { ...g, goal: n } });
   }
   function chooseLevel(id) {
@@ -975,7 +979,7 @@ export default function Club() {
   }
   function localSetup(n, place) {
     setSize(n);
-    const fresh = { ...lobby(n, place, goal, level), chrono };
+    const fresh = { ...lobby(n, place, goalFor(n), level), chrono };
     fresh.players = fresh.players.map((_, i) => (i ? bot(i) : owner()));
     assignRoles(fresh, 0, true);
     commit({ local: true, game: fresh, me: -1, version: 1 });
@@ -1130,7 +1134,7 @@ export default function Club() {
         code,
         size,
         map,
-        goal,
+        goal: goalFor(size),
         chrono,
         // The captain can then pick the teams in the room.
         draw: true,
@@ -1257,6 +1261,13 @@ export default function Club() {
       Math.abs(c.stamp + c.timeLeft - Date.now() - res.timeLeft) > 1500
     )
       commit({ ...c, ...res, stamp: Date.now() });
+  }
+  // Said on the way, while something else is being done: it neither waits, nor holds the next action, nor complains.
+  function mention(op) {
+    const prev = current.current;
+    if (!prev || prev.local) return;
+    const { code, token, version } = prev;
+    request({ code, token, version, ...op }).then((result) => updateNet(result, prev), () => {});
   }
   async function send(op) {
     const prev = current.current;
@@ -1724,6 +1735,7 @@ export default function Club() {
                 edit={editSeat}
                 see={seePlayer}
                 send={send}
+          mention={mention}
                 add={(i) => localSeat(i, bot(i))}
                 drop={(i) => localSeat(i, null)}
               />
@@ -1888,8 +1900,8 @@ export default function Club() {
                 onSize={setSize}
                 openMaps={() => visit("maps")}
               >
-                <MoreSettings text={`Premier à ${goal} · ${chronoText(chrono)}`}>
-                  <GoalChoice goal={goal} change={chooseGoal} />
+                <MoreSettings text={`Premier à ${goalFor(size)} · ${chronoText(chrono)}`}>
+                  <GoalChoice goal={goalFor(size)} change={chooseGoal} />
                   <ChronoChoice chrono={chrono} change={chooseChrono} />
                 </MoreSettings>
               </MatchOptions>

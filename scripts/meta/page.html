@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pastaga Club, ce que font les vrais joueurs</title>
+<meta name="claude:search" content="Tableau de bord des parties de pétanque de Pastaga Club. On filtre par terrain, rôle et appareil, et on lit les lancers choisis, la réussite par distance, les buts nuls et les phrases du commentateur.">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f6f5f2; --card: #fff; --ink: #191919; --soft: #5f5f5f; --line: #e4e2dc; --accent: #243b5a;
+  --s0: #257de0; --s1: #f47230; --s2: #00b894; --s3: #f2a600; --s4: #ee7fac;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #111; --card: #191919; --ink: #efefef; --soft: #a5a5a5; --line: #333; --accent: #b6d5f8;
+    --s0: #338ced; --s1: #e76624; --s2: #00a888; --s3: #d28e05; --s4: #e24d8b;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #111; --card: #191919; --ink: #efefef; --soft: #a5a5a5; --line: #333; --accent: #b6d5f8;
+  --s0: #338ced; --s1: #e76624; --s2: #00a888; --s3: #d28e05; --s4: #e24d8b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 28px 18px 60px; }
+h1 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 6px; }
+h2 { font-size: 1.15rem; margin: 0 0 4px; }
+p { margin: 0 0 12px; max-width: 70ch; }
+.soft, small { color: var(--soft); }
+.demo { background: #fbb315; color: #191919; padding: 10px 14px; border-radius: 10px; font-weight: 600; margin: 0 0 18px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+.filters label { display: grid; gap: 3px; font-size: .82rem; color: var(--soft); flex: 1 1 150px; }
+select { font: inherit; font-size: 1rem; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 9px; width: 100%; min-height: 44px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.tiles div, section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.tiles b { display: block; font-size: 1.7rem; line-height: 1.2; }
+.tiles span { color: var(--soft); font-size: .9rem; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+section { min-width: 0; }
+section.wide { grid-column: 1 / -1; }
+@media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+ul.out { margin: 0; padding-left: 20px; } ul.out li { margin: 5px 0; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--soft); font-weight: 500; } th:first-child, td:first-child { text-align: left; white-space: normal; }
+td.text { white-space: normal; min-width: 220px; }
+td small { display: block; font-size: .78rem; }
+.few { color: var(--soft); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .88rem; margin: 6px 0 10px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; }
+.stack { display: grid; grid-template-columns: 74px 1fr; gap: 9px 8px; align-items: center; font-size: .9rem; }
+.stack > div { display: flex; gap: 2px; height: 22px; }
+.stack span.part { min-width: 0; display: grid; place-items: center; color: #191919; font-size: .8rem; }
+.stack span.part:last-child { border-radius: 0 4px 4px 0; }
+.bar { display: grid; grid-template-columns: minmax(110px, 38%) 1fr; gap: 8px; align-items: center; font-size: .92rem; margin: 7px 0; }
+.bar div { display: flex; align-items: center; gap: 8px; }
+.bar i { height: 16px; background: var(--s0); border-radius: 0 4px 4px 0; min-width: 2px; }
+svg { display: block; width: 100%; height: auto; } svg text { fill: var(--soft); font-size: 13px; }
+details { margin-top: 10px; } summary { cursor: pointer; color: var(--accent); padding: 6px 0; }
+#tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--page); padding: 7px 10px; border-radius: 8px; font-size: .85rem; max-width: 260px; display: none; z-index: 5; white-space: pre-line; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ce que font les vrais joueurs</h1>
+  <p id="made"></p>
+  <p class="soft" id="about"></p>
+  <div id="demo"></div>
+  <div class="filters" id="filters"></div>
+  <div id="body" aria-live="polite"></div>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+/*CALCUL*/
+const D = /*DONNEES*/null;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const pc = (n) => Math.round(100 * n) + " %", num = (n) => n.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+const plural = (n, word) => `${num(n)} ${word}${n > 1 ? "s" : ""}`;
+const day = (d) => new Date(d * 864e5).toLocaleDateString("fr-FR", { day: "numeric", month: "long", timeZone: "UTC" });
+const cell = (r) => (!r.n ? '<td class="few">–</td>' : `<td${r.sure ? "" : ' class="few"'}>${pc(r.p)}<small>${r.sure ? "" : "trop peu, "}sur ${num(r.n)}</small></td>`);
+const plain = (v, unit = "") => `<td>${v === null ? "–" : num(v) + unit}</td>`;
+const table = (heads, rows) => `<div class="scroll"><table><thead><tr>${heads.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r}</tr>`).join("")}</tbody></table></div>`;
+const name = (t) => `<td>${esc(t)}</td>`;
+const legend = (list) => `<div class="legend">${list.map(([i, t]) => `<span><i style="background:var(--s${i})"></i>${t}</span>`).join("")}</div>`;
+const card = (title, note, html, wide) => `<section class="${wide ? "wide" : ""}"><h2>${title}</h2><p class="soft">${note}</p>${html}</section>`;
+const tip = (text) => `data-tip="${esc(text)}" tabindex="0"`;
+
+const first = {};
+for (const r of D.rows) first[r.setting] = Math.min(first[r.setting] ?? 1e9, r.day);
+const settings = Object.keys(first).sort((a, b) => first[b] - first[a]);
+const filters = {};
+const choices = {
+  mode: ["Parties", [["", "Toutes"], ["ligne", "En ligne"], ["local", "Contre les ordis, hors ligne"]]],
+  map: ["Terrain", [["", "Tous"], ...Object.entries(D.mapNames)]],
+  role: ["Rôle", [["", "Tous"], ["0", "Pointeur"], ["1", "Milieu ou seul"], ["2", "Tireur"]]],
+  device: ["Appareil", [["", "Tous"], ["ordi", "Ordinateur"], ["tel", "Téléphone"], ["tablette", "Tablette"]]],
+  setting: ["Réglage du jeu", [["", "Tous"], ...settings.map((s, i) => [s, `${i ? "" : "Dernier, "}depuis le ${day(first[s])}`])]],
+};
+$("filters").innerHTML = Object.entries(choices).map(([key, [title, list]]) => `<label>${title}<select data-key="${key}">${list.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("")}</select></label>`).join("");
+$("filters").addEventListener("change", (e) => { filters[e.target.dataset.key] = e.target.value; draw(); });
+$("made").innerHTML = `<b>Bilan fait le ${new Date(D.made).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Paris" })}</b>, heure de Paris.`;
+const days = D.rows.map((r) => r.day);
+$("about").textContent = D.rows.length ? `Du ${day(Math.min(...days))} au ${day(Math.max(...days))}. Ni les coups des ordis, ni les parties avec un enfant.` : "Aucune partie comptée pour le moment.";
+if (D.demo) $("demo").innerHTML = '<p class="demo">Exemple : ces chiffres viennent de parties simulées, pas de vrais joueurs.</p>';
+
+// Une courbe par lancer. Un point avec trop peu de boules n'est pas dessiné, il est dans le tableau.
+function lines(list) {
+  const W = 480, H = 230, L = 42, R = 12, T = 10, B = 28, x = (i) => L + 24 + (i * (W - L - R - 48)) / 4, y = (p) => T + (1 - p) * (H - T - B);
+  const grid = [0, .25, .5, .75, 1].map((p) => `<line x1="${L}" x2="${W - R}" y1="${y(p)}" y2="${y(p)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(p) + 4}" text-anchor="end">${pc(p)}</text>`).join("");
+  const marks = list.map((one, s) => {
+    const known = one.at.map((r, i) => ({ ...r, i })).filter((r) => r.sure), nudge = (s - (list.length - 1) / 2) * 5;
+    return `<polyline points="${known.map((r) => `${x(r.i) + nudge},${y(r.p)}`).join(" ")}" fill="none" stroke="var(--s${one.style})" stroke-width="2" stroke-linejoin="round"/>` +
+      known.map((r) => `<g ${tip(`${one.name}, ${bands[r.i][2]} : ${pc(r.p)}\nsur ${num(r.n)} boules\nentre ${pc(r.lo)} et ${pc(r.hi)}`)}><line x1="${x(r.i) + nudge}" x2="${x(r.i) + nudge}" y1="${y(r.lo)}" y2="${y(r.hi)}" stroke="var(--s${one.style})" opacity=".45" stroke-width="2"/><circle cx="${x(r.i) + nudge}" cy="${y(r.p)}" r="14" fill="transparent"/><circle cx="${x(r.i) + nudge}" cy="${y(r.p)}" r="5" fill="var(--s${one.style})" stroke="var(--card)" stroke-width="2"/></g>`).join("");
+  }).join("");
+  return legend(list.map((one) => [one.style, one.name])) +
+    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Réussite selon la distance, chiffres dans le tableau">${grid}${bands.map(([, , t], i) => `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${t}</text>`).join("")}${marks}</svg>` +
+    `<details><summary>Voir les chiffres</summary>${table(["", ...bands.map((b) => b[2]), "Tout"], list.map((one) => name(one.name) + one.at.map(cell).join("") + cell(one.all)))}</details>`;
+}
+const bars = (list, unit = "") => { const most = Math.max(1, ...list.map((b) => b[1])); return list.map(([t, n]) => `<div class="bar"><span>${esc(t)}</span><div><i style="width:${(80 * n) / most}%"></i>${num(n)}${unit}</div></div>`).join(""); };
+function compare() {
+  if (filters.setting || settings.length < 2) return "";
+  const [now, was] = settings.slice(0, 2).map((setting) => measure(D.rows, { ...filters, setting }));
+  const rows = [["Tir au fer réussi", (m) => m.shotsAt[0].all], ["Raspaille réussie", (m) => m.shotsAt[1].all], ...[0, 1, 2].map((i) => [`Point repris avec ${styles[pointing[i]]}`, (m) => m.pointsAt[i].all]), ["Buts nuls", (m) => m.nul]];
+  return card("Avant et après le dernier réglage", `Le dernier date du ${day(first[settings[0]])}. « Rien de sûr » : l'écart peut venir du hasard.`, table(["", "Avant", "Après", ""], rows.map(([t, get]) => {
+    const a = get(was), b = get(now), sure = above(a, b) || above(b, a);
+    return name(t) + cell(a) + cell(b) + `<td>${sure ? (b.p > a.p ? "▲ en hausse" : "▼ en baisse") : '<span class="few">rien de sûr</span>'}</td>`;
+  })), true);
+}
+function draw() {
+  const m = measure(D.rows, filters), said = findings(m, D.mapNames), talk = D.talk[filters.mode || ""], planned = talk.fates.reduce((a, b) => a + b, 0) || 1;
+  $("body").innerHTML = `<div class="tiles">
+    <div><b>${num(m.begun)}</b><span>parties commencées</span></div>
+    <div><b>${m.begun ? pc(Math.min(1, m.done / m.begun)) : "–"}</b><span>jouées jusqu'au bout</span></div>
+    <div><b>${num(m.throws)}</b><span>boules de vrais joueurs</span></div>
+    <div><b>${m.nul.n ? pc(m.nul.p) : "–"}</b><span>de buts nuls, sur ${plural(m.ends, "mène")}</span></div></div>
+  <div class="grid">
+  ${card("Ce qui ressort", "Seulement les écarts nets, sur au moins 30 boules et 8 parties. Entre peu de joueurs, un très bon tireur peut encore peser lourd.", said.length ? `<ul class="out">${said.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : "<p>Rien de sûr pour le moment. Il faut plus de boules.</p>", true)}
+  ${compare()}
+  ${card("Quel lancer, à quelle distance", "Part de chaque lancer dans les boules jouées à cette distance.", legend(styles.map((t, i) => [i, t])) +
+    `<div class="stack">${m.choicesAt.map((b) => `<span>${b.name}</span><div>${b.n ? b.parts.map((r, i) => (r.k ? `<span class="part" style="flex:${r.p} 1 0;background:var(--s${i})" ${tip(`${styles[i]}, ${b.name} : ${pc(r.p)}\n${num(r.k)} boules sur ${num(b.n)}`)}>${r.p > .12 ? pc(r.p) : ""}</span>` : "")).join("") : '<span class="few">Aucune boule</span>'}</div>`).join("")}</div>` +
+    `<details><summary>Voir les chiffres</summary>${table(["", ...styles, "Boules"], [...m.choicesAt.map((b) => name(b.name) + b.parts.map((r) => `<td>${b.n ? pc(r.p) : "–"}</td>`).join("") + plain(b.n)), name("Tout") + m.choices.map((r) => `<td>${r.n ? pc(r.p) : "–"}</td>`).join("") + plain(m.throws)])}</details>`, true)}
+  ${card("Tirs réussis selon la distance", "Une boule d'en face chassée. Le trait vertical dit où peut être la vraie valeur.", lines(m.shotsAt))}
+  ${card("Point repris selon la distance", "Boules pointées quand l'autre équipe avait le point.", lines(m.pointsAt))}
+  ${card("Terrain par terrain", "Choisi à la main ou tiré au hasard, et ce qu'on y réussit.", table(["", "Parties", "À la main", "Au hasard", "Tirs réussis", "Point repris", "Écart au but", "Buts nuls"], m.maps.map((t) => name(D.mapNames[t.map] ?? t.map) + plain(t.begun) + plain(t.picked) + plain(t.drawn) + cell(t.shot) + cell(t.point) + plain(t.cm, " cm") + cell(t.nul))), true)}
+  ${card("Rôle par rôle", "« Milieu » compte aussi ceux qui jouent seuls dans leur équipe. Ne suit pas le filtre du rôle.", table(["", "Boules", "Part de tirs", "Au fer", "Raspaille", "Point repris"], m.roles.map((r) => name(r.name) + plain(r.n) + cell(r.shots) + cell(r.fer) + cell(r.raspaille) + cell(r.point))), true)}
+  ${card("Buts nuls", `Le dernier lancer de la mène. Le but est sorti ${m.causes[0]} fois et s'est arrêté à moins de 3 m ${m.causes[1]} fois.`, bars(m.nulBy.map((b) => [b.name, b.n])))}
+  ${card("La main des joueurs", "Retard ou avance du doigt sur l'aiguille, une boule sur deux fait mieux. Les simulations comptent 35 ms pour une main moyenne.", table(["", "Point, force", "ligne", "Tir, force", "ligne"], m.hands.map((h) => name({ ordi: "Ordinateur", tel: "Téléphone", tablette: "Tablette" }[h.device]) + [h.point.force, h.point.line, h.shot.force, h.shot.line].map((v) => plain(v, " ms")).join(""))))}
+  ${card("Tirer ou pointer, en équipe", "Ce que devient le vote.", table(["", ""], [name("Boules soumises au vote") + plain(m.vote.asked), name("Finissent par un tir") + cell(m.vote.shot), name("Tirs forcés contre l'avis de l'équipe") + plain(m.vote.forced), name("Tirs forcés réussis") + cell(m.vote.forcedHit), name("Autres tirs réussis") + cell(m.vote.otherHit)]))}
+  ${card("Les parties", "", table(["", ""], [...m.goals.map((g) => name(`En ${g.goal} : commencées, finies`) + `<td>${g.begun}, ${g.done}${g.minutes === null ? "" : `<small>${num(g.minutes)} min en général</small>`}</td>`), ...m.levels.map((l) => name(`Gagnées contre les ordis ${{ apero: "Apéro", club: "Club", national: "National" }[l.level]}`) + cell(l.won)), name("Cochonnets mal lancés") + cell(m.jackMissed), name("Tours perdus, temps écoulé") + plain(m.late), name("Tirs qui font un carreau") + cell(m.carreaux), name("Tirs au but réussis") + cell(m.atJack)]))}
+  ${card("Dédé et les sons", `${plural(talk.games, "partie")} écoutée${talk.games > 1 ? "s" : ""}, ${talk.games ? num(talk.total / talk.games) : 0} phrases par partie. ${pc(talk.fates[0] / planned)} dites en entier, ${pc(talk.fates[1] / planned)} coupées, ${pc(talk.fates[2] / planned)} jamais commencées. Suit seulement le filtre des parties.`,
+    table(["Réglages du son", "Joueurs"], m.sound.map((s) => name(s.name) + cell(s))) +
+    `<h2 style="margin-top:18px">Les phrases qui sortent le plus</h2>` + table(["Phrase", "Fois", "Parties où elle sort"], talk.top.slice(0, 10).map(([t, n, g]) => `<td class="text">${esc(t)}</td>${plain(n)}<td>${pc(talk.games ? Math.min(1, g / talk.games) : 0)}</td>`)) +
+    `<details><summary>Par situation : au bout de combien de parties la même phrase revient</summary>${table(["Situation", "Phrases", "Fois par partie", "La même revient toutes les"], talk.situations.map(([s, n, per, back]) => name(s) + plain(n) + plain(per) + `<td>${num(back)} parties</td>`))}</details>` +
+    `<details><summary>Prévues, mais surtout coupées ou jamais commencées (${talk.lost.length})</summary>${table(["Phrase", "Prévue", "Dite en entier"], talk.lost.map(([t, n, k]) => `<td class="text">${esc(t)}</td>${plain(n)}${plain(k)}`))}</details>` +
+    `<details><summary>Jamais entendues (${num(talk.never.length)})</summary><ul>${talk.never.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></details>`, true)}
+  </div>`;
+}
+const show = (e) => {
+  const el = e.target.closest?.("[data-tip]"), box = $("tip");
+  if (!el) return (box.style.display = "none");
+  const r = el.getBoundingClientRect();
+  box.textContent = el.dataset.tip; box.style.display = "block";
+  box.style.left = Math.max(8, Math.min(innerWidth - box.offsetWidth - 8, r.left + r.width / 2 - box.offsetWidth / 2)) + "px";
+  box.style.top = (r.top > box.offsetHeight + 12 ? r.top - box.offsetHeight - 8 : r.bottom + 8) + "px";
+};
+for (const type of ["pointerover", "focusin", "pointerdown"]) document.addEventListener(type, show);
+addEventListener("scroll", () => ($("tip").style.display = "none"), { passive: true });
+draw();
+</script>
+</body>
+</html>
