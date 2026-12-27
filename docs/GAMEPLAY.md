@@ -895,12 +895,14 @@ Des spectateurs prennent la parole selon le score et [l'enjeu](MISE-EN-SCENE.md#
 
 | Terrain | Moquerie après un raté | Au plus, par partie | Rire seul | Qui rit |
 | --- | --- | --- | --- | --- |
-| Vieux-Port, jour et nuit | 90 % | 4 | 45 % | La tribune |
+| Vieux-Port, jour et nuit | 90 % | 4 | 45 % | La tribune dès 0,4 d'enjeu, quelques personnes avant |
 | Pastaga Masters | 90 % | 4 | 45 % | La salle entière |
 | La Ciotat, parc du Candou | 50 % | 2 | 25 % | Quelques habitués |
 | Terrain vague | 25 % | 1 | 12,5 % | Une seule personne |
 
 Après une vanne de Dédé, seules une ou quelques personnes rient, partout. Cinq sortes de rires, quatre prises chacune, qui tournent : les quatre passent avant qu'une seule revienne, jamais la même deux fois de suite (Julian, 27 décembre 2026).
+
+**Un rire a le volume des applaudissements d'un beau coup** (Julian, 27 décembre 2026) : 0,08 à 0-0, jusqu'à 0,5 quand l'enjeu est au plus haut. Au Pastaga Masters, il est plus nourri : de 0,25 à 0,67. Une moquerie va de 0,4 à 0,8.
 
 **Pas encore entendus.** Le « Oh ! » de la foule et le « Chuuut ! » ont leur code, mais aucune prise : leur nombre est à 0 dans `voices` (`lib/public.mjs`) et le jeu s'en passe.
 
