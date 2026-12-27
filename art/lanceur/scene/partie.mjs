@@ -8,9 +8,12 @@
 //   lire=fichier.js (du code à lire dans la page à la fin, dont la réponse est écrite ici)  touche=8.5 (un appui au milieu de l'écran, à cette seconde du film)
 //   moi=pointer|portee|fer|raspaille|rouler (la première place est à une personne, qui fait ce lancer comme au doigt : le repère, puis ses deux jauges.
 //     Le film commence juste avant l'arrêt de la seconde)  ecart=0,0 (ce qu'elle rate, de -1 à 1, sur la ligne puis sur la force)  humains=2 (personnes sur cet appareil)
+//   visee=fer (avec « moi » : le film commence dès la visée. Elle choisit d'abord ce lancer-là, puis le sien, et fait glisser son repère ; le même que « moi » : elle n'hésite pas)
+//   cochonnet=8 (avec « moi » : elle lance d'abord le cochonnet au doigt, à cette distance en mètres, et le film commence là)
+//   revoir=1 (avec « moi » qui tire : elle demande ensuite le ralenti de son tir)
 //   profil=1 (écrit les plus longs travaux de la page pendant le film, et ce qui les occupe)
 //   film=1 (écrit toutes les images et le son dans <nom>.film, que monter_jeu.py assemble ; avec « moi », dès la visée)  qualite=88 (celle des images)
-//   mesure=1 (sans rien filmer, ce qui ralentirait : l'heure de chaque image du terrain, et les plus longues attentes)
+//   mesure=1 (sans rien filmer, ce qui ralentirait : l'heure de chaque image du terrain, et les plus longues attentes, avant et après l'arrêt de la seconde jauge)
 //   sons=1 (avec « mesure » : chaque bruit du jeu, son heure et sa force)  sobre=1 (pour quelqu'un qui demande moins de mouvements)
 //   habitue=<dossier> (garde ce Chrome d'une fois à l'autre. Un Chrome neuf s'arrête 0,1 à 0,3 s, une seule fois, aux premiers dessins de chaque sorte)
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -22,13 +25,13 @@ import { playView } from '../../../lib/cameras.mjs'
 import { sweepOf, sweetSpot } from '../../../lib/physics.mjs'
 
 const [out, nom, ...reste] = process.argv.slice(2),
-  o = { terrain: 'port', taille: 2, coups: 2, mene: 1, ecran: '390x844x2', duree: 12, pas: 0.4, colonnes: 8, attente: 6, rendu: 'haute', garde: 0, adresse: 'http://127.0.0.1:5190', ralenti: 1, journal: 0, chaud: 0, defi: 0, coup: '', score: '', touche: 0, moi: '', ecart: '0,0', humains: 1, profil: 0, film: 0, qualite: 88, mesure: 0, sons: 0, sobre: 0, habitue: '', ...Object.fromEntries(reste.map((r) => [r.slice(0, r.indexOf('=')), r.slice(r.indexOf('=') + 1)])) },
+  o = { terrain: 'port', taille: 2, coups: 2, mene: 1, ecran: '390x844x2', duree: 12, pas: 0.4, colonnes: 8, attente: 6, rendu: 'haute', garde: 0, adresse: 'http://127.0.0.1:5190', ralenti: 1, journal: 0, chaud: 0, defi: 0, coup: '', score: '', touche: 0, moi: '', visee: '', cochonnet: 0, ecart: '0,0', humains: 1, profil: 0, film: 0, qualite: 88, mesure: 0, sons: 0, sobre: 0, habitue: '', revoir: 0, ...Object.fromEntries(reste.map((r) => [r.slice(0, r.indexOf('=')), r.slice(r.indexOf('=') + 1)])) },
   [W, H, D = 1] = o.ecran.split('x').map(Number)
 
 // Les lancers dans l'ordre de lib/physics.mjs, la touche de chacun, et la part du chemin où la boule doit tomber.
 const lancers = ['pointer', 'portee', 'fer', 'raspaille', 'rouler'], touches = [2, 3, 4, 5, 1], chutes = [0.72, 0.95, 1, 1, 0.53]
 // Une partie entre ordis, déjà commencée. Avec « moi », elle s'arrête au tour de la première place.
-export function partie({ terrain, taille, coups, mene, score, coup, defi, moi, humains }) {
+export function partie({ terrain, taille, coups, mene, score, coup, defi, moi, humains, cochonnet }) {
   if (+defi) return { g: startCent('Nora', +defi, 0, { mirror: !moi }) }
   const g = jeu.lobby(+taille, terrain, 13, 'national')
   g.players = g.players.map((_, i) => (moi && i < +humains ? { ...jeu.bot(i), name: ['Nora', 'Karim', 'Lou'][i], bot: false } : jeu.bot(i)))
@@ -53,7 +56,7 @@ export function partie({ terrain, taille, coups, mene, score, coup, defi, moi, h
   }
   // Avec « moi », son tour, avec une boule à tirer si elle tire.
   const tire = moi === 'fer' || moi === 'raspaille',
-    prete = () => g.phase === 'play' && g.last && (moi ? g.turn === 0 && g.seq > +coups && (!tire || jeu.foe(g)) : g.last.style !== 3)
+    prete = () => (+cochonnet ? g.phase === 'jack' && g.turn === 0 && !g.tracing && g.round > 1 : g.phase === 'play' && g.last && (moi ? g.turn === 0 && g.seq > +coups && (!tire || jeu.foe(g)) : g.last.style !== 3))
   // Avec un hasard toujours égal, dans la page comme ici, l'ordi lance la boule essayée ici.
   const hasard = Math.random
   for (let i = 0; (moi || coup) && i < 3000; i++) {
@@ -92,18 +95,60 @@ function pixel(g, { x, z }) {
     fond = devant * Math.cos(v.pitch) + v.y * Math.sin(v.pitch)
   return { x: W / 2 + (k * cote) / fond, y: H / 2 + (k * (v.y * Math.cos(v.pitch) - devant * Math.sin(v.pitch))) / fond }
 }
+// Un doigt qui passe par des endroits de l'écran, { x, y, ms } : `ms` pour y arriver, en douceur. Un même endroit deux fois : il attend.
+async function glisse(b, [de, ...suite]) {
+  const doigt = (type, { x, y }) => b.page('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 })
+  await doigt('mousePressed', de)
+  for (const a of suite) {
+    for (const debut = Date.now(); ; await pause(12)) {
+      const u = Math.min(1, (Date.now() - debut) / a.ms), k = u * u * (3 - 2 * u)
+      await doigt('mouseMoved', { x: de.x + (a.x - de.x) * k, y: de.y + (a.y - de.y) * k })
+      if (u === 1) break
+    }
+    de = a
+  }
+  await doigt('mouseReleased', de)
+}
+// Son cochonnet : le doigt tire vers le bas de l'écran, de 5 % de sa hauteur pour 3 m à 24 % pour 13 m, hésite, puis lâche.
+// Rend la partie une fois que c'est à elle de jouer sa boule.
+async function lanceCochonnet(b, metres) {
+  const x = W * 0.55, y = H * 0.56, bas = y + H * (0.05 + (0.19 * (metres - 3)) / 10)
+  await glisse(b, [{ x, y }, { x, y: bas + H * 0.03, ms: 900 }, { x, y: bas, ms: 450 }, { x, y: bas, ms: 350 }])
+  for (const fin = Date.now() + 15000; Date.now() < fin; await pause(100)) {
+    const g = JSON.parse(await b.run(`sessionStorage.getItem('pastaga')`)).game
+    if (g.phase !== 'play') continue
+    // Le cochonnet s'arrête, puis la caméra revient.
+    await pause(jeu.durationFor(g) + 1200)
+    return g
+  }
+  throw new Error('le cochonnet est raté')
+}
 // Son lancer, avec les vrais gestes : un appui pose le repère, puis la barre d'espace lance l'aiguille et l'arrête, sur la ligne puis sur la force.
-// `filme` : à faire juste avant la première jauge. Filmer plus tôt ralentirait assez la page pour que le jeu juge l'appareil trop lent.
+// `filme` : à faire juste avant la première jauge, ou dès la visée. Filmer ralentit la page : sur un PC lent, le jeu peut alors renoncer au lanceur.
 async function lance(b, g, filme) {
-  const coup = mienne(g, o.moi), { style } = coup, { x, y } = pixel(g, coup)
-  await b.run(`document.dispatchEvent(new KeyboardEvent('keydown', { key: '${touches[style]}', bubbles: true })); 1`)
-  await pause(400)
-  for (const type of ['mousePressed', 'mouseReleased']) await b.page('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 })
-  await pause(1200)
+  const coup = mienne(g, o.moi), { style } = coup, { x, y } = pixel(g, coup),
+    choisit = (n) => b.run(`document.dispatchEvent(new KeyboardEvent('keydown', { key: '${touches[n]}', bubbles: true })); 1`)
+  if (o.visee) {
+    await filme()
+    await pause(1100)
+    if (o.visee !== o.moi) {
+      await choisit(lancers.indexOf(o.visee))
+      await pause(1300)
+      await choisit(style)
+      await pause(900)
+    }
+    await glisse(b, [{ x: x - W * 0.2, y: y + H * 0.1 }, { x: x + W * 0.05, y: y - H * 0.012, ms: 800 }, { x, y, ms: 500 }, { x, y, ms: 250 }])
+    await pause(700)
+  } else {
+    await choisit(style)
+    await pause(400)
+    await glisse(b, [{ x, y }])
+    await pause(1200)
+  }
   const ecart = o.ecart.split(',').map(Number),
     attentes = [ecart[0], coup.error + ecart[1]].map((e) => ((Math.max(-1, Math.min(1, e)) + 1) / 2) * sweepOf(style))
-  await filme()
-  if (+o.film) await pause(700)
+  if (!o.visee) await filme()
+  if (+o.film && !o.visee) await pause(700)
   return b.run(`(async () => {
     const appui = () => ['keydown', 'keyup'].forEach((type) => document.dispatchEvent(new KeyboardEvent(type, { code: 'Space', key: ' ', bubbles: true }))),
       jusque = (t) => new Promise((ok) => { const vois = () => (performance.now() >= t ? ok() : setTimeout(vois, Math.max(0, t - performance.now() - 6))); vois() })
@@ -160,7 +205,7 @@ const oreille = `{
 
 // L'heure de chaque image du terrain, sans rien filmer : filmer ralentit la page.
 const compteur = `{
-  const heures = (globalThis.heures = [])
+  const heures = (globalThis.heures = []), ecran = (globalThis.ecran = [])
   let dessine = false
   for (const nom of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) {
     const vrai = WebGL2RenderingContext.prototype[nom]
@@ -169,7 +214,7 @@ const compteur = `{
       return vrai.apply(this, a)
     }
   }
-  const suite = () => { dessine = false; requestAnimationFrame(suite) }
+  const suite = () => { dessine = false; ecran.push((performance.timeOrigin + performance.now()) / 1000); requestAnimationFrame(suite) }
   requestAnimationFrame(suite)
 }`
 
@@ -204,8 +249,8 @@ function travail({ nodes, samples, timeDeltas, startTime }) {
 }
 
 mkdirSync(out, { recursive: true })
-// Chrome filme à la finesse de son propre écran, pas à celle de la page.
-const b = await browser(o.habitue ? resolve(o.habitue) : join(resolve(out), 'chrome-' + process.pid), [W, H], +o.film ? ['--force-device-scale-factor=' + D] : [], !!o.habitue)
+// Chrome filme à la finesse de son propre écran, pas à celle de la page. Le son n'attend pas le doigt d'une personne.
+const b = await browser(o.habitue ? resolve(o.habitue) : join(resolve(out), 'chrome-' + process.pid), [W, H], ['--autoplay-policy=no-user-gesture-required', ...(+o.film ? ['--force-device-scale-factor=' + D] : [])], !!o.habitue)
 try {
   await b.page('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: D, mobile: W < 900 })
   if (+o.ralenti > 1) await b.page('Emulation.setCPUThrottlingRate', { rate: +o.ralenti })
@@ -227,7 +272,10 @@ try {
     await pose()
     await b.go(o.adresse + '/')
   }
-  await pause(+o.attente * 1000)
+  // Le son s'éveille au premier appui, 0,3 s sur un PC sans haut-parleur. Dans une vraie partie, cet appui est dans le menu.
+  await pause(+o.attente * 500)
+  await b.run(`document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); 1`)
+  await pause(+o.attente * 500)
   if (fixe) await b.run('Math.random = () => ' + fixe)
   if (o.lire) console.log(await b.run(readFileSync(o.lire, 'utf8')))
   if (+o.journal) console.log(await b.run(`performance.getEntriesByType('resource').filter((r) => /lanceur/.test(r.name)).map((r) => (r.startTime / 1000).toFixed(2) + ' ' + (r.responseEnd / 1000).toFixed(2) + ' ' + r.name.split('/').pop()).join(' | ') + ' | ' + (performance.now() / 1000).toFixed(2) + ' maintenant'`))
@@ -236,10 +284,20 @@ try {
     images.push({ at: metadata.timestamp, data })
     b.page('Page.screencastFrameAck', { sessionId })
   })
-  let son = 0
+  let son = 0, filmee = false
   const fin = +o.garde || +o.film ? D : 1,
     filme = async () => {
-      if (+o.mesure) return
+      if (+o.mesure || filmee) return
+      filmee = true
+      // Chrome filme ce qui bouge le plus. Quand le terrain se fige, au début d'une jauge, il attend 0,25 s avant de filmer autre chose :
+      // un voile invisible, qui change à chaque image, l'en empêche.
+      await b.run(`{
+        const voile = document.body.appendChild(document.createElement('i'))
+        voile.style.cssText = 'position:fixed;inset:0;background:#000;z-index:99999;pointer-events:none;will-change:opacity'
+        let n = 0
+        const vit = () => { voile.style.opacity = n++ % 2 ? 0.001 : 0.002; requestAnimationFrame(vit) }
+        vit()
+      }`)
       if (+o.film) son = await b.run('enregistre()')
       await b.page('Page.startScreencast', { format: 'jpeg', quality: +o.qualite, everyNthFrame: 1, maxWidth: W * fin, maxHeight: H * fin })
     }
@@ -250,7 +308,14 @@ try {
     await b.page('Profiler.setSamplingInterval', { interval: 250 })
     await b.page('Profiler.start')
   }
-  const lancee = o.moi ? (await lance(b, g, filme)) - 0.4 : 0
+  if (+o.cochonnet) await filme()
+  const lancee = o.moi ? (await lance(b, +o.cochonnet ? await lanceCochonnet(b, +o.cochonnet) : g, filme)) - 0.4 : 0
+  // Le bouton « Ralenti » arrive quand les boules s'arrêtent.
+  if (+o.revoir)
+    await b.run(`{
+      const attend = () => { const bouton = document.querySelector('.rewatch'); if (bouton && !bouton.disabled) setTimeout(() => bouton.click(), 600); else setTimeout(attend, 50) }
+      attend()
+    }`)
   if (+o.touche) {
     await pause(+o.touche * 1000)
     for (const type of ['mousePressed', 'mouseReleased']) await b.page('Input.dispatchMouseEvent', { type, x: W / 2, y: H * 0.45, button: 'left', clickCount: 1 })
@@ -260,11 +325,18 @@ try {
     // Sans « moi », depuis le début de la mesure.
     const arret = lancee ? lancee + 0.4 : debute, heures = (await b.run('heures')).filter((t) => t > arret - 0.02), trous = heures.slice(1).map((t, i) => [Math.round((t - heures[i]) * 1000), (heures[i] - arret).toFixed(2)]).sort((p, q) => q[0] - p[0])
     console.log(`${heures.length} images en ${o.duree} s ; la première ${Math.round((heures.find((t) => t > arret) - arret) * 1000)} ms après l'arrêt de la jauge ; les plus longues attentes : ${trous.slice(0, 5).map(([ms, s]) => `${ms} ms à ${s} s`).join(', ')} ; ${trous.filter(([ms]) => ms > 25).length} de plus de 25 ms, soit ${trous.reduce((n, [ms]) => n + (ms > 25 ? ms : 0), 0)} ms`)
+    // Pendant qu'elle vise et dose, le terrain se fige : ce sont les images de l'écran qui comptent.
+    if (lancee) {
+      const avant = (await b.run('ecran')).filter((t) => t > debute + 0.5 && t < arret)
+      console.log(`Avant : ${avant.slice(1).map((t, i) => [Math.round((t - avant[i]) * 1000), (avant[i] - arret).toFixed(2)]).sort((p, q) => q[0] - p[0]).slice(0, 4).map(([ms, s]) => `${ms} ms à ${s} s`).join(', ')}`)
+    }
     if (+o.sons) console.log((await b.run('bruits')).filter(([t]) => t > arret - 3).map(([t, nom, gain, d]) => `  ${(t - arret).toFixed(2)} s ${nom} force ${gain.toFixed(2)} dure ${d.toFixed(2)} s`).join('\n'))
     if (+o.profil) travail((await b.page('Profiler.stop')).profile)
     throw null
   }
   await b.page('Page.stopScreencast')
+  // Une dernière image arrive parfois après la fin.
+  b.on.delete('Page.screencastFrame')
   if (+o.profil) travail((await b.page('Profiler.stop')).profile)
   if (+o.film) {
     const dossier = join(out, nom + '.film')

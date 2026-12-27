@@ -1,6 +1,7 @@
 // Un petit serveur local pour les pages d'essai, et Chrome sans fenêtre pour les photographier.
 // node serveur.mjs <page?query> <dossier des images> [largeur] [hauteur]
 // THREE_DIR : le dossier de three. LANCEUR_DATA : les fichiers du lanceur (sinon « data » à côté des images).
+// CHROME_FLAGS : d'autres options de Chrome, comme --use-adapter-luid=0,1234 pour choisir la carte graphique.
 import http from 'node:http'
 import { spawn } from 'node:child_process'
 import { createReadStream, existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -34,7 +35,7 @@ export function serve(out, data, port = 0) {
 // Un Chrome à part, avec son propre dossier, sans toucher à celui de la personne. `garde` : laisse ce dossier pour la fois suivante.
 export async function browser(profile, size = [1280, 720], flags = [], garde = false) {
   mkdirSync(profile, { recursive: true })
-  const child = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, `--window-size=${size[0]},${size[1]}`, '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--mute-audio', '--disable-extensions', '--force-device-scale-factor=1', '--use-angle=d3d11', '--enable-gpu', ...flags, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
+  const child = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, `--window-size=${size[0]},${size[1]}`, '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--mute-audio', '--disable-extensions', '--force-device-scale-factor=1', '--use-angle=d3d11', '--enable-gpu', ...(process.env.CHROME_FLAGS?.split(' ') ?? []), ...flags, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
   const ws = await new Promise((ok, no) => {
     let text = ''
     child.stderr.on('data', (d) => { text += d; const m = text.match(/ws:\/\/\S+/); if (m) ok(m[0]) })

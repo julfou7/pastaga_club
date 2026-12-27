@@ -3,16 +3,19 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { unpack } from "../lib/pack.mjs";
+import { tablesOf } from "../lib/tables.mjs";
 import { bounds, simulate } from "../lib/physics.mjs";
 import { between } from "../lib/film.mjs";
 import { durationFor, pauseOf, perform } from "../lib/game.mjs";
-import { acrossView, playerView, portrait, praiseAt, timing, watchShot } from "../lib/cameras.mjs";
+import { acrossView, playerView, playView, portrait, praiseAt, timing, watchShot } from "../lib/cameras.mjs";
 import {
+  armAt,
   fromHand,
   gestureFor,
   gestureOf,
   gestures,
   gladAt,
+  hides,
   idleAt,
   inHand,
   lead,
@@ -21,6 +24,7 @@ import {
   nextGesture,
   releaseOf,
   shownAim,
+  swingOf,
   throwingAt,
   waitingAt,
 } from "../lib/gesture.mjs";
@@ -98,7 +102,21 @@ test("Les gestes se suivent sans retour en arrière jusqu’à leur fin", () => 
     }
     assert.ok(last <= 4.75);
   }
-  for (let age = 0; age < 20000; age += 100) assert.ok(idleAt(age) >= gestures.tire.from && idleAt(age) < gestures.tire.from + 1.81);
+});
+
+test("Pendant qu’on vise, il respire dans le rond sans jamais commencer son geste", () => {
+  for (const [name, { from, calm: [start, end], aims }] of Object.entries(gestures)) {
+    assert.ok(start >= from && end < aims[0], name);
+    assert.equal(idleAt(0, name), start);
+    let last = start;
+    for (let age = 0; age < 60000; age += 16) {
+      const t = idleAt(age, name);
+      assert.ok(t >= start && t <= end, name);
+      // No jump from one picture to the next.
+      assert.ok(Math.abs(t - last) < 0.011, name);
+      last = t;
+    }
+  }
 });
 
 test("Son bras part de l’arrière et accélère jusqu’au lâcher, sans jamais revenir", () => {
@@ -112,6 +130,36 @@ test("Son bras part de l’arrière et accélère jusqu’au lâcher, sans jamai
       // Then the gesture goes on as it was filmed.
       assert.ok(Math.abs(speed(1) - 1) < 1e-3);
     }
+});
+
+test("Son bras recule avec le doigt qui tire le cochonnet, puis revient par le même chemin", async () => {
+  const pack = tablesOf(await read("gestes"), async () => {}),
+    { debut, ips } = pack.head.gestes.tire,
+    list = await pack.real("tire.boule"),
+    // Where his hand is at the time `t` of the gesture, in metres.
+    hand = (t) => {
+      const x = (t - debut) * ips,
+        i = Math.floor(x);
+      return [0, 1, 2].map((k) => list[3 * i + k] + (list[3 * i + 3 + k] - list[3 * i + k]) * (x - i));
+    },
+    highs = [],
+    longs = [];
+  for (let power = 0; power <= 1; power += 0.125) {
+    const swing = { at: 0, pace: 1.4, ...swingOf(power) },
+      speed = (t) => (throwingAt(swing, t + 1e-6) - throwingAt(swing, t - 1e-6)) / 2e-6,
+      [held, starts] = [armAt(power), swing.from].map(hand);
+    highs.push(held[1]);
+    longs.push(swing.long);
+    // The finger lets go: his hand is still where it was, and at rest.
+    assert.ok(Math.hypot(...held.map((v, i) => v - starts[i])) < 0.03, String(power));
+    assert.equal(throwingAt(swing, -swing.long - 1), swing.from);
+    assert.ok(Math.abs(speed(-swing.long + 1e-5)) < 0.01, String(power));
+    // Then it only goes forward, and the jack leaves it in full swing.
+    for (let t = -swing.long; t < 0; t += 0.005) assert.ok(speed(t) > -1e-6, `${power} ${t}`);
+    assert.ok(Math.abs(throwingAt(swing, 0)) < 1e-9 && Math.abs(speed(0) - 1.4) < 1e-3, String(power));
+  }
+  // The further one pulls, the higher his hand behind him, and the longer it takes to come back.
+  for (const row of [highs, longs]) assert.ok(row.every((v, i) => !i || v > row[i - 1] + 0.01), String(row));
 });
 
 test("La boule quitte la main à la vitesse du bras, puis tombe comme dans le jeu jusqu’au même point", () => {
@@ -186,6 +234,41 @@ test("Les fichiers du lanceur contiennent tout ce que le jeu lui demande", async
   for (const piece of ["peau", "yeux", "dents", "ombre_yeux", "cils", "sourcils"]) assert.ok(corps.tables[piece + ".faces"], piece);
 });
 
+test("Vu de dos, le lanceur a quatre fois moins de triangles, sur les mêmes points", async () => {
+  let near = 0,
+    far = 0;
+  for (const [file, pieces] of Object.entries({ corps: ["peau"], coiffure: ["cheveux"], pieds: ["chaussures", "chaussettes"], polo: ["polo"], bermuda: ["bermuda"] })) {
+    const pack = tablesOf(await read(file), async () => {});
+    for (const piece of pieces) {
+      const points = pack.head.tables[piece + ".points"].forme[0],
+        few = await pack.whole(piece + ".loin");
+      near += pack.head.tables[piece + ".faces"].forme[0];
+      far += few.length / 3;
+      for (let i = 0; i < few.length; i += 3) {
+        const [a, b, c] = few.subarray(i, i + 3);
+        assert.ok(Math.max(a, b, c) < points && a !== b && b !== c && a !== c, `${piece} ${i / 3}`);
+      }
+    }
+  }
+  assert.ok(far * 4 < near && far > 5000, `${far} au lieu de ${near}`);
+});
+
+test("Il cache ce qui est derrière lui à l’écran, et rien à côté", () => {
+  // From his feet to his shoulders, which are wider.
+  const body = [{ from: { x: 100, y: 300, r: 10 }, to: { x: 100, y: 100, r: 20 } }],
+    behind = (x, y, r = 0) => hides(body, { x, y, r });
+  for (const y of [100, 200, 300]) assert.ok(behind(100, y), String(y));
+  assert.ok(behind(118, 100) && !behind(118, 300));
+  // A large boule is hidden sooner than the tiny jack.
+  assert.ok(behind(118, 300, 9) && !behind(118, 300, 7));
+  // Above his head, there is only what is over it.
+  assert.ok(behind(100, 75, 6) && !behind(100, 75, 4));
+  // An arm seen from its end.
+  const end = { x: 5, y: 5, r: 3 };
+  assert.ok(hides([{ from: end, to: end }], { x: 7, y: 5, r: 0 }) && !hides([{ from: end, to: end }], { x: 9, y: 5, r: 0 }));
+  assert.ok(!hides([], { x: 5, y: 5, r: 3 }));
+});
+
 // ---- The cameras around him
 function seen(cam, { x, y = 0, z }, aspect) {
   const dx = x - cam.x,
@@ -258,6 +341,20 @@ test("Derrière le cochonnet, on voit le cochonnet et le lanceur en entier", () 
             const at = seen(cam, p, W / H);
             assert.ok(at && Math.abs(at.x) < 1 && at.y < 1 && at.y > -1, JSON.stringify([W, spot, p, at]));
           }
+        }
+});
+
+test("Accroupi devant la caméra, il laisse voir le cochonnet au-dessus de sa tête, à toute distance", () => {
+  // His hair, above the middle of his head.
+  const top = gestures.pointe.head + 0.17;
+  for (const [W, H] of [...screens, [360, 640]])
+    for (const foot of [0, 60])
+      for (let z = 6; z <= 10; z += 0.5)
+        for (const x of [-1.6, 0, 1.6]) {
+          const cam = playView({ x, z }, W / H < 0.83, H, foot),
+            [jack, head] = [{ x, z }, { x: 0, y: top, z: 0 }].map((p) => seen(cam, p, W / H));
+          // As soon as he comes within 9 points of the jack, one sees through him: see `veil` in lib/court.js.
+          assert.ok(((jack.y - head.y) * H) / 2 > 12, JSON.stringify([W, H, foot, x, z]));
         }
 });
 
