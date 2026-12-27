@@ -30,6 +30,10 @@ jobs:
       - name: Écrire le bilan
         shell: bash
         run: node scripts/meta.mjs --parties=/tmp/parties.json --dede=/tmp/dede.json --page=/tmp/bilan-des-joueurs.html | tee -a "$GITHUB_STEP_SUMMARY"
+      # Les mêmes données anonymes, pour refaire la page ailleurs quand le fichier ci-dessous ne peut pas être téléchargé.
+      - name: Recopier les données dans le journal
+        run: |
+          for one in parties dede; do echo "== $one"; gzip -c /tmp/$one.json | base64 -w 4000; done
       - uses: actions/upload-artifact@v7
         with:
           path: /tmp/bilan-des-joueurs.html

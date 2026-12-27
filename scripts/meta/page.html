@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Pastaga Club, ce que font les vrais joueurs</title>
+<meta name="claude:search" content="Tableau de bord des parties de pétanque de Pastaga Club. On filtre par terrain, rôle et appareil, et on lit les lancers choisis, la réussite par distance, les buts nuls et les phrases du commentateur.">
 <style>
 :root {
   color-scheme: light;
@@ -67,6 +68,7 @@ details { margin-top: 10px; } summary { cursor: pointer; color: var(--accent); p
 <body>
 <main>
   <h1>Ce que font les vrais joueurs</h1>
+  <p id="made"></p>
   <p class="soft" id="about"></p>
   <div id="demo"></div>
   <div class="filters" id="filters"></div>
@@ -102,6 +104,7 @@ const choices = {
 };
 $("filters").innerHTML = Object.entries(choices).map(([key, [title, list]]) => `<label>${title}<select data-key="${key}">${list.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("")}</select></label>`).join("");
 $("filters").addEventListener("change", (e) => { filters[e.target.dataset.key] = e.target.value; draw(); });
+$("made").innerHTML = `<b>Bilan fait le ${new Date(D.made).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Paris" })}</b>, heure de Paris.`;
 const days = D.rows.map((r) => r.day);
 $("about").textContent = D.rows.length ? `Du ${day(Math.min(...days))} au ${day(Math.max(...days))}. Ni les coups des ordis, ni les parties avec un enfant.` : "Aucune partie comptée pour le moment.";
 if (D.demo) $("demo").innerHTML = '<p class="demo">Exemple : ces chiffres viennent de parties simulées, pas de vrais joueurs.</p>';

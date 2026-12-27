@@ -212,7 +212,7 @@ Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe fr
 
 ## Affichage
 
-- **Score** en haut à gauche : une ligne par équipe avec sa couleur, ses joueurs et ses points, puis la mène. Chaque prénom est au-dessus de ses boules restantes, en miniature. Le prénom du joueur est en vert clair, les autres en blanc. Le score est au milieu de sa case, le « +n » provisoire à sa droite. Sur téléphone, le même tableau sert sur tous les terrains et contient aussi le tour et le temps ([détails](GAMEPLAY.md#reconnaître-son-équipe)). Aucun texte sous 12 px.
+- **Score** en haut à gauche : une ligne par équipe avec sa couleur, ses joueurs et ses points, puis la mène. Chaque prénom est au-dessus de ses boules restantes, en miniature. Le prénom du joueur est en vert clair, les autres en blanc. Le score est au milieu de sa case, le « +n » provisoire à sa droite. Sur téléphone, le même tableau sert sur tous les terrains et contient aussi le tour et le temps, sur la prochaine boule de celui qui joue ; le « +n » y est dehors, à droite, sur fond blanc ([détails](GAMEPLAY.md#reconnaître-son-équipe)). Aucun texte sous 12 px.
 - **Bandeau de fin de mène** en bas, le même sur tous les terrains : prénoms, points marqués, score, numéro de la mène, bouton « Continuer » et qui a accepté. Les boules restent visibles au-dessus.
 - La fin de la partie garde son panneau, au centre.
 
@@ -240,7 +240,7 @@ Le commentateur et les boules passent avant tout (Julian, 24 décembre 2026). Le
 
 **L'enjeu** va de 0 à 1 (`stakes`, dans `lib/stakes.mjs`). Il suit le score de l'équipe en tête, et compte environ deux fois plus quand les deux équipes sont à égalité : 0 à 0-0, 0,5 à 6-6 en 13, 0,45 à 12-3, 1 à 12-12. Le tir de précision, le défi du jour et les 100 défis restent à 0,3, sauf les défis qui se jouent en fin de partie : leur score compte comme en partie. Les gestes le suivent aussi : à 0-0 environ une personne sur huit réagit, tout le public à partir de 0,88.
 
-Dans le menu, **Couper le public et l'ambiance** les coupe pour la partie en cours, sans toucher aux boules ni au commentateur. Une fin de mène et une victoire prennent alors les petits airs des terrains calmes.
+Dans le menu, le bouton **Public** les coupe pour la partie en cours, sans toucher aux boules ni au commentateur. Une fin de mène et une victoire prennent alors les petits airs des terrains calmes.
 
 La réaction à chaque coup est dans `moodFor` (`lib/calls.mjs`).
 

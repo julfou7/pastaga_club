@@ -154,8 +154,8 @@ export function TirRules({ close, level }) {
         reste.
       </p>
       <p>
-        Le geste est celui du tireur : cale la <b>ligne</b>, puis dose la{" "}
-        <b>force</b>. En visant la cible, un tir dans les deux verts marque.
+        Le geste est celui du tireur : cale la <b>direction</b>, puis la{" "}
+        <b>longueur</b>. En visant la cible, un tir dans les deux verts marque.
       </p>
       <button className="btn gold" onClick={close}>
         Ça roule !
