@@ -110,7 +110,7 @@
   min-width: 48px;
 }
 .topscore .crew:has(.one:nth-child(3)) b {
-  font-size: 0.82rem;
+  font-size: 0.78rem;
 }
 .topscore .pips i {
   width: 15px;
@@ -122,15 +122,17 @@
   height: 15px;
   align-items: center;
 }
-.topscore .pips .next {
+.topscore .next {
   position: relative;
+  animation: beat 1.2s ease-in-out infinite;
+}
+.topscore .pips .next {
   width: 24px;
   height: 24px;
   /* As tall as the others for the layout: the names stay on one line. */
   margin: -4.5px 0;
-  animation: beat 1.2s ease-in-out infinite;
 }
-.topscore.still .pips .next {
+.topscore.still .next {
   animation: none;
 }
 .topscore time {
@@ -156,9 +158,18 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .topscore .pips .next {
+  .topscore .next {
     animation: none;
   }
+}
+/* The jack keeps the same room when it grows, so that no name moves. */
+.topscore .but.next {
+  width: 20px;
+  height: 20px;
+  margin: -4px -4px -4px 0;
+}
+.topscore .crew:has(.one:nth-child(3)) .but.next {
+  margin-left: -2px;
 }
 .topscore .presence {
   padding: 0;

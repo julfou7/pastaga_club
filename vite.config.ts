@@ -5,6 +5,7 @@ import { readExecutionProfile } from "./scripts/execution-profile.mjs";
 import { configureToolEnvironment } from "./scripts/tool-environment.mjs";
 import { sites } from "./scripts/vite/sites-vite-plugin";
 import { gameVersion } from "./scripts/version.mjs";
+import { frenchSpaces } from "./scripts/vite/french-spaces.mjs";
 import { connectorPreview } from "./scripts/vite/connector-preview-plugin.mjs";
 
 const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
@@ -68,6 +69,7 @@ export default defineConfig(async ({ command }) => {
     plugins: [
       vinext(),
       gameVersion(),
+      frenchSpaces(),
       sites({ mockAuth: !managedLinux }),
       connectorPreview(),
       cloudflare({

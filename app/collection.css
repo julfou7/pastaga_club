@@ -278,7 +278,7 @@
 .gain.up {
   background: #ffe88a;
 }
-.panel.small .newlevel {
+.panel .gain .newlevel {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

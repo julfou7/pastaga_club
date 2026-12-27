@@ -17,7 +17,6 @@ import {
   Target,
   Timer,
   MousePointer2,
-  Trophy,
   Hand,
   Repeat2,
   ChevronDown,
@@ -30,8 +29,8 @@ import {
   MessageCircle,
   ChartNoAxesColumn,
   Gauge,
-  Share2,
 } from "lucide-react";
+import { Final } from "./Final";
 import { MeneEnd } from "./Mene";
 import { RoleAnswer, RolePick } from "./Roles";
 import { Countdown, Forced, Vote, waitText } from "./Vote";
@@ -151,11 +150,6 @@ const sideways = "(max-height: 550px) and (min-aspect-ratio: 1/1)",
   folded = "(max-width: 999px), (max-height: 550px)",
   // Height taken by the field of the chat at the bottom of the screen, in points.
   chatHeight = 58;
-// The team of the player. One against one, their own name is enough, unless both have the same.
-const Mine = ({ g, t, mine }) =>
-  t === mine && (!isDuel(g) || sideName(g, 0) === sideName(g, 1)) && (
-    <em className="mine">{isDuel(g) ? "Toi" : "Ton équipe"}</em>
-  );
 // The seat of the person holding the device: on one screen, the first person of the team, if any.
 const seatOf = (g, me, mine) => (me >= 0 ? me : g.players.findIndex((p, i) => p && !p.bot && i % 2 === mine));
 // Colours behind the scenery, which only show without WebGL: those of the port otherwise.
@@ -189,9 +183,21 @@ function Boules({ g, i, next, secs }) {
     </span>
   );
 }
-// The players of a side, each over their own boules. `extra`: what goes beside the name of the player `i`.
+// The jack, beside the name of who throws it, then of who threw it for the whole mène. `live`: about to be thrown. It
+// then beats, with the seconds left (`secs`), if any.
+const Jack = ({ g, live, secs }) => (
+  <i className={"but" + (live ? " next" : "")} role="img" aria-label={live ? "Lance le cochonnet" + (secs == null ? "" : `, ${secs} s`) : "A lancé le cochonnet"}>
+    <img className="boule" src={`/boules/but-${maps[mapOf(g.map)].jack ?? "rouge"}.webp`} width="200" height="200" alt="" />
+    {live && secs != null && <time className={secs <= hurry(g) ? "low" : ""}>{secs}</time>}
+  </i>
+);
+// Who has the jack beside their name: who throws it, then who threw it. A throw that failed keeps it until the
+// boules, or the jack, stand still.
+const tosserOf = (g, actor = g.turn) => (g.phase === "jack" ? actor : (g.tosser ?? -1));
+// The players of a side, each over their own boules. `extra`: what goes after the name of the player `i`, a computer
+// has its robot there. `toss`: who has the jack.
 // `tap`: what a press on them does, as [label, action], or nothing. The name of `you` has its own colour.
-const Side = ({ g, t, you, up, secs, busy, tap, extra }) => (
+const Side = ({ g, t, you, up, secs, busy, tap, extra, toss = tosserOf(g), tossing, live }) => (
   <div className="crew">
     {g.players.map((p, i) => {
       if (!p || i % 2 !== t) return null;
@@ -208,10 +214,10 @@ const Side = ({ g, t, you, up, secs, busy, tap, extra }) => (
         >
           <span className="who">
             <b>{p.name}</b>
-            {p.bot && <BotTag short />}
-            {extra?.(i)}
+            {p.bot ? <BotTag short /> : extra?.(i)}
+            {toss === i && <Jack g={g} live={live} secs={secs} />}
           </span>
-          <Boules g={g} i={i} next={up === i} secs={up === i ? secs : null} />
+          <Boules g={g} i={i} next={up === i && !tossing} secs={up === i ? secs : null} />
         </One>
       );
     })}
@@ -219,7 +225,7 @@ const Side = ({ g, t, you, up, secs, busy, tap, extra }) => (
 );
 // Top of a phone, on all maps: the score also tells whose turn it is (`actor`, -1 between two mènes), the
 // time left, who is connected and what the mène would bring now (`p`, from `points`).
-function TopScore({ g, score, mine, me, seated, away, actor, secs, p, busy, crew, setCrew, order, measure, see }) {
+function TopScore({ g, score, mine, me, seated, away, actor, tossing, live, secs, p, busy, crew, setCrew, order, measure, see }) {
   const duel = isDuel(g),
     up = actor < 0 ? -1 : actor % 2;
   return (
@@ -238,10 +244,10 @@ function TopScore({ g, score, mine, me, seated, away, actor, secs, p, busy, crew
                 ? ["Voir le profil de " + g.players[i].name, () => see(i)]
                 : i === actor && [g.players[i].name + ". Voir l’ordre de jeu", order]
             }
-            extra={(i) => {
-              const one = g.players[i];
-              return seated && !one.bot && i !== me && (duel || isCut(one, away?.[i])) && <Presence p={one} away={away?.[i]} />;
-            }}
+            toss={tosserOf(g, actor)}
+            tossing={tossing}
+            live={live}
+            extra={(i) => seated && <Presence p={g.players[i]} away={away?.[i]} />}
           />
           {seated && !duel && (
             <button
@@ -1722,6 +1728,8 @@ export default function Board({
             seated={seated}
             away={room.away}
             actor={stopped ? -1 : actor}
+            tossing={flying ? flying.k === 3 : g.phase === "jack"}
+            live={!flying && g.phase === "jack"}
             see={see}
             secs={timed ? Math.min(limit, secs) : null}
             {...held}
@@ -2107,66 +2115,22 @@ export default function Board({
         />
       )}
       {stopped && !feting && !hailing && !tir && !laid && !kid && stage === "won" && (
-        <div className="veil resultveil">
-          <div className="panel small">
-            <div className="eyebrow">Partie terminée</div>
-            <Trophy className="cup" />
-            <h2>{sideName(g, g.lead) + (duel ? " gagne !" : " gagnent !")}</h2>
-            <div className="results">
-              {[0, 1].map((t) => (
-                <span key={t} className={"t" + t}>
-                  <span className="scorename">
-                    {sideName(g, t)}
-                    {duel && g.players[t].bot && <BotTag />}
-                  </span>
-                  <b>{g.score[t]}</b>
-                  <Mine g={g} t={t} mine={mine} />
-                </span>
-              ))}
-            </div>
-            {duel && !local && <FaceOff g={g} me={me} rivals={room.rivals} />}
-            {voting ? (
-              <Rematch g={g} me={me} away={room.away} busy={busy} send={send} leave={leave} held={!!panel || blocked} see={see} />
-            ) : (
-              <p>
-                {g.score.includes(0)
-                  ? `Oh fan ! Une Fanny ! ${sideName(g, 1 - g.lead)} ${duel ? "n’a" : "n’ont"} pas marqué un point.`
-                  : "La Bonne Mère en a vu des parties, mais celle-là !"}
-              </p>
-            )}
-            {gain}
-            {fanny && (
-              <button className="link" onClick={() => setFeted("")}>
-                Revoir la Fanny
-              </button>
-            )}
-            {rank.length > 0 && (
-              <button className="link" onClick={() => setPanel("measure")}>
-                Voir les mesures
-              </button>
-            )}
-            {!voting && (host ? (
-              <button
-                className="btn gold"
-                disabled={busy}
-                onClick={() => send({ action: "again" })}
-              >
-                La revanche
-              </button>
-            ) : (
-              <p>Le capitaine peut lancer la revanche.</p>
-            ))}
-            <button className="btn compact" onClick={() => setPanel("recap")}>
-              <Share2 /> Partager le résumé
-            </button>
-            {update && <UpdateButton playing />}
-            {!voting && (
-              <button className="link" onClick={() => open("exit")}>
-                Quitter la partie
-              </button>
-            )}
-          </div>
-        </div>
+        <Final
+          g={g}
+          mine={mine}
+          you={seatOf(g, me, mine)}
+          gain={gain}
+          rivals={duel && !local && <FaceOff g={g} me={me} rivals={room.rivals} />}
+          vote={voting && <Rematch g={g} me={me} away={room.away} busy={busy} send={send} leave={leave} held={!!panel || blocked} see={see} share={() => setPanel("recap")} />}
+          again={host && (() => send({ action: "again" }))}
+          busy={busy}
+          fanny={fanny && (() => setFeted(""))}
+          measure={rank.length > 0 && (() => setPanel("measure"))}
+          share={() => setPanel("recap")}
+          exit={() => open("exit")}
+        >
+          {update && <UpdateButton playing />}
+        </Final>
       )}
       {panel === "stats" && (
         <LiveStats g={g} score={score} close={() => setPanel("")} measure={() => setPanel("measure")} see={see} own={{ seat: local ? 0 : me, stats }} />
