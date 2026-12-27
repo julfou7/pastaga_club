@@ -132,7 +132,7 @@ function Places({ g, crew, seat, busy, propose, answer, close }) {
               : picked === seat ? "Touche le rôle que tu veux." : picked == null ? "Touche un prénom à déplacer." : `Touche la place de ${g.players[picked].name}.`;
   return (
     <>
-      <div className="places" role="group" aria-label="Qui joue quoi">
+      <div className="roleseats" role="group" aria-label="Qui joue quoi">
         {[...crew].sort((a, b) => shown[a] - shown[b]).map((i) => {
           const kit = shown[i],
             sure = plan && !changed && moved.includes(i);

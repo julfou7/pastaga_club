@@ -201,14 +201,14 @@
   margin: -9px 0 0;
   font: 800 1rem/1.1 var(--font);
 }
-.places {
+.roleseats {
   position: relative;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: 8px;
 }
-.places button {
+.roleseats button {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -223,14 +223,14 @@
   border-radius: 17px;
   box-shadow: 0 3px var(--ink);
 }
-.places button > svg {
+.roleseats button > svg {
   width: 32px;
   height: 32px;
 }
-.places button > span {
+.roleseats button > span {
   font: 800 0.92rem/1.1 var(--font);
 }
-.places b {
+.roleseats b {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -245,23 +245,23 @@
   font: 400 1.12rem/1.15 var(--display);
   animation: takes 0.22s ease-out;
 }
-.places em {
+.roleseats em {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-style: normal;
 }
-.places .you {
+.roleseats .you {
   color: var(--me);
 }
 /* Three names side by side. */
-.places:has(> button:nth-child(3)) b {
+.roleseats:has(> button:nth-child(3)) b {
   padding-inline: 2px;
   font-size: clamp(0.9rem, 4.2vw, 1.12rem);
 }
 /* Who has said yes, in the corner of the place. */
-.places button > i {
+.roleseats button > i {
   position: absolute;
   top: 6px;
   right: 6px;
@@ -273,22 +273,22 @@
   border: 2px solid var(--ink);
   border-radius: 50%;
 }
-.places button > .yes {
+.roleseats button > .yes {
   background: var(--me);
 }
-.places i svg {
+.roleseats i svg {
   width: 12px;
   height: 12px;
   stroke-width: 3.5;
 }
-.places .moved {
+.roleseats .moved {
   background: #ffedac;
 }
-.places .picked {
+.roleseats .picked {
   outline: 3px solid var(--sun);
   outline-offset: 1px;
 }
-.places .swap {
+.roleseats .swap {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -334,12 +334,12 @@
     gap: 9px;
     padding-block: 12px 16px;
   }
-  .places button {
+  .roleseats button {
     padding-block: 6px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .places b,
+  .roleseats b,
   .rolesdoor.ask i {
     animation: none;
   }
