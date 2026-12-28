@@ -12,7 +12,8 @@ const at = (stats, xp = 0) => numbersOf({ xp, stats });
 test("Chaque objet a son nom, sa place et une condition connue", () => {
   const all = Object.values(skins),
     list = slots.flatMap(([slot]) => inSlot(slot, true));
-  assert.equal(list.length, all.length);
+  // The same thing in another color has no tile of its own.
+  assert.equal(list.length, all.filter((s) => !s.twin).length);
   // An id used twice would hide one of the two.
   const sources = readFileSync(new URL("../lib/skins.mjs", import.meta.url), "utf8").match(/^ {2}\["[a-z-]+", "/gm).length;
   assert.equal(all.length, sources - slots.length + Object.keys(series).length + Object.keys({ ...rings, ...jackets, ...bags }).length);
