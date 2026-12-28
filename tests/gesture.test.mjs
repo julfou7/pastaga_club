@@ -7,7 +7,7 @@ import { tablesOf } from "../lib/tables.mjs";
 import { bounds, simulate } from "../lib/physics.mjs";
 import { between } from "../lib/film.mjs";
 import { durationFor, pauseOf, perform } from "../lib/game.mjs";
-import { acrossView, playerView, playView, portrait, praiseAt, timing, watchShot } from "../lib/cameras.mjs";
+import { acrossView, behindThrow, goesBehind, jackView, playerView, playView, portrait, praiseAt, timing, watchShot } from "../lib/cameras.mjs";
 import {
   armAt,
   fromHand,
@@ -458,4 +458,37 @@ test("Le cochonnet part dans le prolongement du bras, à toutes les forces", asy
       way = up((b.y - a.y) / step - (y - a.y) / firstDrop.t, (b.z - a.z) / step - (z - a.z) / firstDrop.t);
     assert.ok(Math.abs(way - arm) < 7, `${d} m : ${way}° pour un bras à ${arm}°`);
   }
+});
+
+test("Le cochonnet va tout droit de la main à l’endroit où il s’arrête", () => {
+  const hand = (t) => ({ x: 0.29 - 0.4 * t, y: 0.8 + 3.5 * t, z: 0.6 + 6.9 * t });
+  for (const x of [-1.5, 0, 1.2]) {
+    const move = { id: 7, k: 3, actor: 0, origin: { x: 0, z: 1 }, before: [], aim: { x, z: 8, style: 0, error: 0 }, rolls: true },
+      film = simulate(move, true),
+      { frames, duration, firstDrop: { t: lands } } = film,
+      how = releaseOf({ ...film, move, shown: 970 * duration, lands }, hand),
+      way = frames.map((balls, i) => fromHand(balls.find((p) => p.id === 7), how, 1 - (i * duration) / (frames.length - 1) / lands)),
+      [from, end] = [way[0], frames.at(-1).find((p) => p.id === 7)],
+      far = Math.hypot(end.x - from.x, end.z - from.z);
+    for (const k of ["x", "y", "z"]) assert.ok(Math.abs(from[k] - hand(0)[k]) < 1e-9 && Math.abs(way.at(-1)[k] - end[k]) < 1e-9, k);
+    for (const p of way) {
+      const beside = ((p.x - from.x) * (end.z - from.z) - (p.z - from.z) * (end.x - from.x)) / far;
+      assert.ok(Math.abs(beside) < 0.02, `${x} ${beside}`);
+    }
+  }
+});
+
+test("Au lancer du cochonnet, la caméra tourne autour du rond pour rester dans son dos", () => {
+  const usual = jackView({ x: 0, z: 8.25 }, true),
+    turned = behindThrow(usual, -0.2);
+  // Le rond reste à la même place à l’image, et un lancer de biais y part tout droit.
+  assert.ok(Math.abs(Math.hypot(turned.x, turned.z) - Math.hypot(usual.x, usual.z)) < 1e-9);
+  for (const far of [0, 3, 8]) {
+    const [x, z] = [far * Math.sin(-0.2) - turned.x, far * Math.cos(-0.2) - turned.z];
+    assert.ok(Math.abs(Math.atan2(x, z) - turned.yaw) < 1e-9);
+  }
+  // Elle part et arrive sans à-coup, avec le cochonnet, et ne revient qu’après un jet raté.
+  const at = (t, missed) => goesBehind(t, 400, 3000, missed);
+  assert.deepEqual([at(0), at(200), at(400), at(3000)], [0, 0.5, 1, 1]);
+  assert.deepEqual([at(400, true), at(2400, true), at(2700, true), at(3000, true)], [1, 1, 0.5, 0]);
 });
