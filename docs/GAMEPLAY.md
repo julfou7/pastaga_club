@@ -1909,7 +1909,7 @@ Pendant le tour d'un autre joueur, **les vues alternent**, comme à la télé. C
 - **Il lance** : le plan s'ouvre jusqu'au rond, puis se resserre à mesure que la boule approche. Sa trace est en pointillé en l'air et pleine au sol, et ne dépasse jamais la boule. L'écart affiché et le cercle changent en direct pendant que les boules roulent.
 - **Il lance le cochonnet**, seulement si on a touché le terrain ou la loupe : tout le terrain, du rond à 11 m, avec les lignes de 6 et 10 m. Le plan ne bouge pas avant l'arrêt : rien n'annonce où le cochonnet va finir. Il se resserre ensuite sur lui en gardant les deux lignes à l'image (`planReach.lines`), ou reste large si le jet est raté.
 - **Loupe** : le bouton serre le plan à 60 cm autour du cochonnet.
-- Le plan s'élargit pour garder la boule lancée, jusqu'aux bords du terrain. Les autres boules à plus de 2,50 m du cochonnet peuvent sortir de l'image. Au loin, une boule garde un rayon d'au moins 8,5 points à l'écran, le cochonnet 5.
+- Le plan s'élargit pour garder la boule lancée, jusqu'aux bords du terrain. Les autres boules à plus de 2,50 m du cochonnet peuvent sortir de l'image. Au loin, une boule garde un rayon d'au moins 8,5 points à l'écran, le cochonnet environ 3,5 : sa vraie proportion avec elle (30 mm pour 73). C'est **la même bille de bois en 3D que dans les autres vues**, avec la lumière et l'ombre du terrain (Julian, 28 décembre 2026 : « pas naturel par rapport aux boules »). Quand une boule ainsi agrandie le cacherait, il est dessiné par-dessus.
 - **L'adversaire ne dévoile rien** : sa visée n'est ni envoyée ni montrée avant le lancer.
 - Si l'appareil demande de réduire les animations, le plan ne glisse pas : large pendant le lancer, serré ensuite.
 - Exception : sans WebGL, la vue reste celle du rond.
@@ -2001,7 +2001,7 @@ Chaque ordi est une personne que l'on reconnaît au premier coup d'œil, toujour
 En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa boule, on peut lui montrer un endroit du terrain. Aucun bouton : la phrase du bas dit « … vise. Touche le terrain pour lui montrer où ». Réglages : `lib/pings.mjs`.
 
 - **Le geste** : la [vue du dessus](#quand-un-autre-joue) est déjà là, **un seul appui** sur le terrain pose le repère. S'il n'y a aucune boule à moins de 2,25 m du cochonnet, un premier appui ouvre cette vue et le suivant pose le repère. Le repère se pose quand le doigt se lève : glisser ou poser deux doigts [rapproche ou déplace l'image](#voir-de-plus-près), sans rien montrer. Celui qui vise ne peut rien montrer : ses appuis placent sa visée.
-- **Deux intentions**, choisies par l'endroit touché : **« Tire là »** à moins de 24 points d'une boule adverse, avec quatre arcs autour d'elle, **« Donne ici »** partout ailleurs sur le terrain, avec une cible au sol.
+- **Deux intentions**, choisies par l'endroit touché : **« Tire là »** à moins de 24 points d'une boule adverse, avec quatre arcs centrés sur elle dans toutes les vues, loupe comprise, **« Donne ici »** partout ailleurs sur le terrain, avec une cible au sol.
 - **Qui le voit** : seulement les joueurs de la même équipe, jamais l'adversaire, à qui le serveur n'envoie rien. Le repère est à la couleur de l'équipe, avec le prénom de son auteur. Il s'affiche aussi dans la loupe de celui qui vise, avec le petit bruit du chat.
 - **Durée** : **6 s**. Chez celui qui joue, il se cache dès que sa jauge démarre, et il disparaît une fois la boule partie. Un nouveau repère remplace le précédent du même joueur, au plus un toutes les **1,5 s**.
 - **Aucun effet sur le jeu** : ni sur la visée, ni sur le vert, ni sur le temps. Ce sont les joueurs qui se parlent, le jeu ne conseille toujours aucun coup.
@@ -2394,5 +2394,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Dédé ne dit plus qu'on vise le bouchon quand on tire une boule à côté, ni que le bouchon se colle à des boules dont il est loin (#72). |
 | 2026-12-28 | Mode enfant un peu plus dur : l'enfant choisit « Pointer » ou « Tirer », vise lui-même et le jeu finit son geste, puis règle les deux jauges, plus rapides. Viseur plus petit, flèche sur la boule à tirer, zone où l'on marque le point toujours visible (#76). |
 | 2026-12-28 | Dans le tableau de score, la boule qui roule clignote jusqu'à l'arrêt, et le cochonnet aussi quand on le lance (#78). |
+| 2026-12-28 | Le repère « Tire là » est centré sur la boule dans la vue du dessus et dans la loupe, au lieu d'être décalé vers le haut ou vers le bas. Dans la loupe, il grandit avec la boule (#82). |
 | 2026-12-28 | Pastaga Masters : les messages au sol sont toujours centrés dans un panneau à leur taille, au-dessus du joueur accroupi, ou sur une carte à côté de lui sur téléphone droit et quand il est debout (#81). |
 | 2026-12-28 | Dans le chat, les messages d'un joueur parti gardent son prénom au lieu de prendre celui de l'ordi qui le remplace (#86). |
+| 2026-12-28 | Vu du dessus, le cochonnet est la vraie bille de bois en 3D, éclairée comme les boules et à leur échelle, au lieu d'un rond plat trop gros. Au loin, son rayon passe de 5 à 3,5 points au moins (#85). |
