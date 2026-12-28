@@ -427,45 +427,39 @@ function LineupPopup({ g, shoot, close, see, roles }) {
     </div>
   );
 }
+// The game from above is drawn by the court, beside this list: the ranks are the same on both.
 function Measure({ g, close }) {
   const r = ranking(g),
     dead = nullBoules(g),
     best = points(g);
   return (
-    <div
-      className="veil"
-      onMouseDown={(e) => e.target === e.currentTarget && close()}
-    >
-      <div className="panel small">
-        <button className="round close" aria-label="Fermer" onClick={close}>
-          <X />
-        </button>
-        <h2>Le mètre</h2>
-        <div className="measure">
+    <div className="measures" role="dialog" aria-label="Les mesures" onClick={(e) => e.target === e.currentTarget && close()}>
+      <aside>
+        <header>
+          <h2>Mesures</h2>
+          <button className="round" aria-label="Fermer" onClick={close}>
+            <X />
+          </button>
+        </header>
+        <ol>
           {r.map((v, i) => (
-            <div className={"t" + v.team} key={v.id}>
-              <span className="chip" />
-              <b><Named p={g.players[v.player]} /></b>
+            <li className={"t" + v.team} key={v.id}>
+              <i>{i + 1}</i>
+              <b><Named p={g.players[v.player]} short /></b>
               {i < best.n && <span className="point">+1</span>}
               <strong>{fmtGap(v.d)}</strong>
-            </div>
+            </li>
           ))}
           {dead.map((v) => (
-            <div className={"dead t" + v.team} key={v.id}>
-              <span className="chip" />
-              <b><Named p={g.players[v.player]} /></b>
+            <li className={"dead t" + v.team} key={v.id}>
+              <i aria-hidden>–</i>
+              <b><Named p={g.players[v.player]} short /></b>
               <strong>Morte</strong>
-            </div>
+            </li>
           ))}
-        </div>
-        <p>
-          {!r.length
-            ? dead.length
-              ? "Aucune boule à mesurer."
-              : "Il n’y a pas encore de boule en jeu."
-            : "Écart entre le bord de chaque boule et le cochonnet."}
-        </p>
-      </div>
+        </ol>
+        {!r.length && <p>{dead.length ? "Aucune boule à mesurer." : "Il n’y a pas encore de boule en jeu."}</p>}
+      </aside>
     </div>
   );
 }
@@ -898,8 +892,9 @@ export default function Board({
         // How long a computer takes before it throws. Online, the server decides and the news takes a moment to come.
         pause: Math.max(local ? pauseOf(g) : 600, waitOf(g)),
         hail: hailing,
+        measure: panel === "measure",
       });
-  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots, hailing, helps, seen, blocked, passing, calling, replaying]);
+  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots, hailing, helps, seen, blocked, passing, calling, replaying, panel === "measure"]);
   function raise() {
     court.current?.reveal();
     setRaisedFor(g.id);
@@ -1836,7 +1831,7 @@ export default function Board({
   return (
     <div
       ref={root}
-      className={"board" + (finale ? " finale" : "") + (sky[g.map] ?? "") + (compact ? " compact" : "") + (duel ? "" : " squad")}
+      className={"board" + (finale ? " finale" : "") + (sky[g.map] ?? "") + (compact ? " compact" : "") + (duel ? "" : " squad") + (panel === "measure" ? " measuring" : "")}
       style={{ "--listed": listed, "--foot": foot + "px" }}
     >
       <div ref={back} className="vista"></div>

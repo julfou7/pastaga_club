@@ -22,6 +22,7 @@ import {
   zoomReach,
   zoomTall,
   inLens,
+  measureBox,
   planBox,
   planReach,
   planView,
@@ -667,4 +668,15 @@ test("Ailleurs, la caméra le laisse finir son geste, puis rejoint sans à-coup 
     assert.ok(own <= follow && own >= last && own - last < 0.04, `${time} ${own} ${last}`);
     last = own;
   }
+});
+
+test("Les mesures gardent à l’image tout le cercle et les boules, sans s’ouvrir pour une boule très loin", () => {
+  for (const [W, H, area] of screens)
+    for (const { jack } of spots) {
+      const boules = [{ x: jack.x + 0.4, z: jack.z - 0.9 }, { x: jack.x - 1.6, z: jack.z + 1.2 }],
+        r = 0.9,
+        cam = planView(measureBox(jack, boules, r), area, W, H);
+      for (const p of [...boules, { x: jack.x + r, z: jack.z }, { x: jack.x, z: jack.z - r }]) assert.ok(inArea(cam, p, [W, H, area]));
+      assert.deepEqual(measureBox(jack, [...boules, { x: jack.x, z: jack.z - 5 }], r), measureBox(jack, boules, r));
+    }
 });
