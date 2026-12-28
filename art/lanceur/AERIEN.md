@@ -22,3 +22,21 @@ Dans scène famille, après le tour, les champs facultatifs sont le style, la te
 [Planche des avatars](aerien.jpg) · [Ralenti du squelette](aerien.mp4)
 
 ![Souffle, balancier, accompagnement et réaction, de profil et de dos](aerien.jpg)
+
+## Voir le geste habillé
+
+- [Profil en pied, 8 s](aerien-profil.mp4). Clip de contrôle à 25 images/s. Le souffle et la réaction sont forcés pour la démonstration. Lâcher à 6,40 s. La boule de tir disparaît à cet instant dans la scène de contrôle.
+- [Tir en situation, 1,25 s](aerien-jeu.mp4). Capture de `scene/jeu.html` avec le moteur du jeu, en 78 pas de 16 ms, sans ralenti. Le rendu hors ligne n’est pas une mesure de performances. La caméra suit la boule après le lâcher.
+
+## Réutiliser la méthode
+
+1. Choisir deux ou trois plans de profil, caméra fixe à hauteur du buste, en pied, si possible du côté lanceur. Relever la fréquence, les numéros d’image au sommet, à la verticale, au lâcher et à la fin du geste. Calculer chaque temps par (image − image du lâcher) / fréquence. Si une coupe masque le lâcher, conserver une plage d’incertitude. Relever les angles épaule–poignet et bassin–cou, les appuis et le sens de la main de dos.
+2. Dans `lib/gesture-profiles.mjs`, prendre `profiles.aerien` comme exemple. Les angles ajoutés au clip sont en degrés. Les triplets indiquent début, sommet et fin en secondes. `hand` choisit le côté, `stance` le transfert du tronc sur les appuis du clip, `arm` le balancier et le contrepoids. `cadence` agit sur les corrections autour de zéro. `every: 0` désactive le rituel ou la réaction. Garder les corrections de balancier nulles au lâcher.
+3. Le profil se superpose à `gestes.bin` à la lecture dans `lib/lanceur.js`. Aucun corps ni clip à exporter pour ces réglages. Les jambes restent celles du clip. Seul un nouveau mouvement hors de cette base demanderait de revoir `geste.py`. L’identité reste dans `lib/people.mjs`. Pour un futur casting, associer une clé de style et un entier stable à une identité, résoudre `profileOf(clé, entier)` à l’entrée en scène et conserver le chargement des seuls participants via `personsOf` et `invite`. Cette branche ne change ni la sélection des joueurs ni le tournoi.
+4. Tester avec `node --test tests/aerien.test.mjs tests/gesture.test.mjs tests/cameras.test.mjs`. Comparer ensuite dans le jeu avec et sans `?geste=aerien`. Vérifier la main libre, les pieds, les inscriptions et la continuité du lâcher.
+5. Pour refaire le film dans un dossier de sortie vide, depuis la racine, renseigner `CHROME` avec le chemin du navigateur si nécessaire. Remplacer `aerien` par la clé du profil à essayer.
+
+```sh
+node art/lanceur/scene/serveur.mjs 'famille.html?gens=:tire:-6.4:1:0:aerien&seul=1&vues=profil&w=448&h=560&film=1' /tmp/controle-geste
+ffmpeg -framerate 25 -i /tmp/controle-geste/pose%d.jpg -frames:v 200 -pix_fmt yuv420p -crf 17 -movflags +faststart /tmp/controle-geste/profil.mp4
+```

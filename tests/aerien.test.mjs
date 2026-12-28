@@ -24,3 +24,20 @@ test("Le souffle se termine avant la visée et ne revient pas en boucle", () => 
   assert.deepEqual([0, 100, 650, 800, 1350, 5000].map(t => breathAt(1, 0, t)), [0, 0, 1, 1, 0, 0]);
   assert.equal(breathAt(2, 0, 700), 0);
 });
+
+test("Un profil inconnu conserve le geste classique et les variantes gardent le même lâcher", async () => {
+  const { profileOf, pulseAt } = await import("../lib/gesture-profiles.mjs");
+  assert.equal(profileOf("inconnu"), null);
+  assert.equal(profileOf(null), null);
+  const base = profileOf("aerien");
+  assert.equal(base.hand, "left");
+  assert.equal(base, profileOf("aerien"));
+  const style = profileOf("aerien", 17);
+  assert.deepEqual(style, profileOf("aerien", 17));
+  assert.notEqual(style.amplitude, base.amplitude);
+  for (const clip of [base, style]) {
+    assert.equal(pulseAt(0, clip.wind), 0);
+    assert.equal(pulseAt(0, clip.finish), 0);
+    assert.equal(pulseAt(0, clip.stance.transfer), 1);
+  }
+});

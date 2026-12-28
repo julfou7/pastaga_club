@@ -1,12 +1,13 @@
 // Les joueurs côte à côte dans le vrai décor, dessinés par le code du jeu (lib/lanceur.js) avec les fichiers de public/lanceur.
 // ?gens=:tire:-3:0,marius:pointe:-2:1:0.3&vues=pied,buste&lieu=port&ecart=0.8&w=1800&h=700&nom=x.jpg
 // Chacun : nom (vide pour l'homme de base) : geste : instant : équipe : de combien il tourne. Une rangée par vue.
+import { profileOf } from '/lib/gesture-profiles.mjs'
 import * as T from 'three'
 import { createThrower } from '/lib/lanceur.js'
 import { plateau } from './plateau.mjs'
 
 const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) ?? d, W = +get('w', 1800), H = +get('h', 700), ecart = +get('ecart', 0.8), out = get('nom', 'famille.jpg')
-const gens = get('gens', ',marius,fanny,jo,zezette,tonton,nine').split(',').map((x, i) => { const [nom, geste = 'tire', t = '-3', equipe = i % 2, tour = 0, style, lean = 0, breath = 0] = x.split(':'); return { nom, geste: geste || 'tire', t: +t, equipe: +equipe, tour: +tour, aerial: style === "aerien", lean: +lean, breath: +breath } })
+const gens = get('gens', ',marius,fanny,jo,zezette,tonton,nine').split(',').map((x, i) => { const [nom, geste = 'tire', t = '-3', equipe = i % 2, tour = 0, style, lean = 0, breath = 0] = x.split(':'); return { nom, geste: geste || 'tire', t: +t, equipe: +equipe, tour: +tour, profile: profileOf(style), lean: +lean, breath: +breath } })
 // Hauteur visée, distance, ouverture, hauteur de la caméra, tour de chacun
 const vues = { pied: [0.92, 7, 0, 1.25, 0], trois: [0.92, 7, 0, 1.25, 0.65], profil: [0.92, 7, 0, 1.25, 1.571], dos: [0.92, 7, 0, 1.5, 3.1416], buste: [1.42, 7, 0.62, 1.5, 0], busted: [1.42, 7, 0.62, 1.5, 0.75], buste3: [1.42, 7, 0.62, 1.5, -0.75], bustep: [1.42, 7, 0.62, 1.5, 1.571], tete: [1.56, 7, 0.34, 1.62, 0], tete3: [1.56, 7, 0.34, 1.62, 0.7], tetep: [1.56, 7, 0.34, 1.62, 1.571], teted: [1.56, 7, 0.34, 1.75, 2.6], bas: [0.55, 7, 1.15, 0.9, 0.5], basd: [0.55, 7, 1.15, 0.9, 2.6] }
 const rangees = get('vues', 'pied').split(',')
@@ -30,7 +31,7 @@ while (!noms.every((n) => thrower.has(n)) || !p.ready()) {
 const c = planche.getContext('2d'), look = (g) => ({ kit: 0, set: 'inox', team: g.equipe, name: '' })
 const boules = gens.map((g) => [p.boule(look(g)), p.boule(look(g))])
 const place = (i) => (seul ? 0 : (i - (gens.length - 1) / 2) * ecart)
-rangees.forEach((nom, j) => {
+const dessiner = () => rangees.forEach((nom, j) => {
   const [vise, loin, haut, oeil, tour] = vues[nom], recul = +get('recul', loin)
   const montre = haut ? haut / +get('zoom', 1) : +get('montre', 2.1), monte = haut ? +get('monte', 0) : 0
   cam.fov = (2 * Math.atan(montre / 2 / recul) * 180) / Math.PI
@@ -38,7 +39,7 @@ rangees.forEach((nom, j) => {
   viser(0)
   const poser = (g) => {
     thrower.dress(g.equipe, g.nom)
-    return thrower.pose(g.geste, g.t, g.tour + (g.aerial && nom === "profil" ? -tour : tour), 0, g.aerial, g.lean, g.breath)
+    return thrower.pose(g.geste, g.t, g.tour + (g.profile?.hand === "left" && nom === "profil" ? -tour : tour), 0, g.profile, g.lean, g.breath)
   }
   for (const groupe of seul ? gens.map((g, i) => [i]) : [gens.map((g, i) => i)]) {
     if (seul && haut) viser((tailles[gens[groupe[0]].nom] ?? 1.75) - 1.75)
@@ -65,7 +66,24 @@ rangees.forEach((nom, j) => {
     c.drawImage(canvas, seul ? groupe[0] * large : 0, j * H)
   }
 })
+dessiner()
 window.prises = async () => {
+  // Séquence de contrôle du clip debout, 25 i/s, lâcher à l’image 160.
+  if (get('film', '') === '1') {
+    const { breathAt, tensionAt } = await import('/lib/gesture.mjs')
+    for (let i = 0; i < 200; i++) {
+      for (const g of gens) {
+        g.t = (i - 160) / 25
+        if (!g.profile) continue
+        g.breath = breathAt(1, 0, 40 * i, g.profile)
+        g.lean = tensionAt([0], [6, 6], { actor: 0, id: 3, k: 1, aim: { style: 2 } }, g.t, g.profile)
+      }
+      dessiner()
+      const frame = await new Promise(ok => planche.toBlob(ok, 'image/jpeg', 0.96))
+      await fetch('/pose' + i + '.jpg', { method: 'POST', body: frame })
+    }
+    return '200 images à 25 i/s'
+  }
   const blob = await new Promise((ok) => planche.toBlob(ok, 'image/jpeg', 0.92))
   await fetch('/' + out, { method: 'POST', body: blob })
   return `${out} ${p.engine.info.render.triangles} triangles au dernier dessin, prêts en ${Math.round(performance.now() - t0)} ms, ${p.engine.info.programs.length} programmes`
