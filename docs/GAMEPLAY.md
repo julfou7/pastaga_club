@@ -337,19 +337,19 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 
 - **Rien n'est tiré au sort pendant un lancer.** Le sol est tiré une fois, au début de la partie, et tout en découle. Le même geste au même endroit donne le même résultat.
 - Le sol reste le même toute la partie. Les équipes changent de côté à chaque mène, le sol ne bouge pas. La revanche en a un nouveau.
-- **Chaque terrain a son sol** (`ground` dans `lib/maps.mjs`) : vitesse de roule, pente de tout le terrain, sur le côté ou dans la longueur, ondulations, cailloux, gravier et [zones](#zones-du-terrain-vague). **Le Vieux-Port est terroir, La Ciotat est un beau terrain** (Julian, 24 décembre 2026). Le Vieux-Port se joue de jour ou **la nuit** : c'est le même sol, avec les mêmes réglages. Le parc du Candou est un sable fin, tassé : **c'est le terrain le plus rapide**, avec quelques ondulations. **La Ciotat est dure** : la boule rebondit, puis roule comme ailleurs. **Le Pastaga Masters est un lit de gravillon épais**, posé pour l'événement : la boule tombe, rebondit à peine et s'arrête vite. **Le terrain vague est pourri** : penché, plein de gros cailloux, dur par endroits et mou à d'autres. Chaque terrain se joue autrement (Julian, 27 décembre 2026 : « chaque terrain doit être différent visuellement et au niveau du gameplay »). Le sol de référence ne sert plus à aucun terrain : seulement au défi du jour et au tir de précision.
+- **Chaque terrain a son sol** (`ground` dans `lib/maps.mjs`) : vitesse de roule, pente de tout le terrain, sur le côté ou dans la longueur, ondulations, cailloux, gravier et [zones](#zones-du-terrain-vague). **Le Vieux-Port est terroir, La Ciotat est un beau terrain** (Julian, 24 décembre 2026). Le Vieux-Port se joue de jour ou **la nuit** : c'est le même sol, avec les mêmes réglages. Le parc du Candou est un sable fin, tassé : **c'est le terrain le plus rapide**, avec quelques ondulations. **La Ciotat est dure** : la boule rebondit, puis roule comme ailleurs. **Le Pastaga Masters est un lit de gravillon épais**, posé pour l'événement : la boule tombe, rebondit à peine et s'arrête vite. **Le terrain vague est pourri** : penché, creusé d'une vraie pente d'un côté, plein de gros cailloux, dur par endroits et mou à d'autres. Chaque terrain se joue autrement (Julian, 27 décembre 2026 : « chaque terrain doit être différent visuellement et au niveau du gameplay »). Le sol de référence ne sert plus à aucun terrain : seulement au défi du jour et au tir de précision.
 
 | | Le Vieux-Port, de jour et la nuit | Parc du Candou | Le terrain vague | La Ciotat | Pastaga Masters | Référence |
 | --- | --- | --- | --- | --- | --- | --- |
-| Description avant la partie | « Bosselé, plein de cailloux » | « Rapide, peu de cailloux » | « Penché sur le côté, dur par endroits, mou à d'autres, plein de cailloux » | « Dur, bien plat, peu de cailloux » | « Lent, souple, bien plat, peu de cailloux » | « Ni lent ni rapide, quelques cailloux » |
+| Description avant la partie | « Bosselé, plein de cailloux » | « Rapide, peu de cailloux » | « Une vraie pente d'un côté, dur par endroits, mou à d'autres, plein de cailloux » | « Dur, bien plat, peu de cailloux » | « Lent, souple, bien plat, peu de cailloux » | « Ni lent ni rapide, quelques cailloux » |
 | Vitesse | 100 | **130** | 100, et **de 40 à 160 dans les zones** | 100 | **75** | 100 |
 | Rebond d'une boule qui tombe (`bounce`) | 100 | 100 | 100, et **jusqu'à 220 sur une plaque dure** | **175** | **70** | 100 |
-| Pente de tout le terrain | Aucune | Aucune | **4 % sur le côté** | Aucune | Aucune | Aucune |
+| Pente de tout le terrain | Aucune | Aucune | **4 % sur le côté**, et une [vraie pente](#la-pente-du-terrain-vague) creusée de ce côté | Aucune | Aucune | Aucune |
 | Pente des ondulations, au plus | 6 % | 3 % | 4,5 % | 1,5 % | 1,5 % | 4,5 % |
 | Cailloux | 220, de 1,4 à 4,2 cm, dont 8 sur 10 dans **7 zones abîmées** de 50 cm de rayon | 100, de 1,4 à 3,6 cm, partout | **400, de 2 à 5 cm**, partout, et plus pointus : une boule y monte 1,7 fois plus haut | 80, de 1,4 à 3,6 cm, partout | 40, de 1,4 à 3,6 cm, partout | 140, de 1,4 à 3,6 cm, partout |
 | Gravier, pente ajoutée à un rebond, au plus | 3 % | 1,5 % | 3 % | 1 % | 3 % | 2 % |
 
-- Seul le terrain vague penche d'un côté.
+- Seul le terrain vague penche d'un côté, et seul lui est creusé.
 - **Sur un sol dur, une boule rebondit plus haut et finit plus loin** (Julian, 25 décembre 2026). À 8 m, un « Pointer » du Milieu rebondit d'environ 12 cm à La Ciotat et 20 cm sur une plaque dure, au lieu de 4. Une « Portée » : 18 et 26 cm, au lieu de 6. Il faut donc donner plus court. **Sur le gravillon du Pastaga Masters, c'est l'inverse** : 2 cm en « Pointer », 3 cm en « Portée », et il faut donner plus long.
   - Un rebond de 175 rend 1,75 fois plus de vitesse de chute, donc un saut environ 3 fois plus haut. Une boule qui a tapé sur du dur continue par petits sauts, et les plus petits la freinent à peine.
   - **Rien ne le compte à la place du joueur** : ni la jauge, ni le vert, ni la visée. Les ordis en tiennent compte à La Ciotat et au Pastaga Masters selon leur niveau, comme pour la vitesse, jamais sur les plaques dures.
@@ -403,6 +403,36 @@ Le cochonnet garde [sa propre physique](#physique-du-cochonnet), la raspaille [l
 - La visée et le vert ne tiennent pas compte du sol : au joueur de le lire.
 - Une partie commencée avant l'arrivée du sol finit sa mène sur un sol plat.
 
+### La pente du terrain vague
+
+D'un seul côté, le sol est creusé pour de vrai : on le voit depuis le rond, et chacun choisit d'y jouer, au cochonnet comme à la boule, ou de l'éviter (Julian, 28 décembre 2026) (#150). Réglages : `bank` dans `lib/maps.mjs`, forme : `bankAt` dans `lib/ground.mjs`.
+
+| | |
+| --- | --- |
+| Où | Du côté gauche aux mènes impaires, du côté droit aux mènes paires : c'est le même côté du terrain, vu de l'autre bout |
+| Descente | De 35 cm à 1,35 m du milieu du terrain, sur **28 cm de profondeur**. Pente de 40 % au plus raide |
+| Fond | À 65 cm de la ligne. Le sol remonte ensuite doucement jusqu'aux planches |
+| Dans la longueur | De 2 à 13 m, sur un terrain de 15 m. Les deux bouts descendent sur 2 m |
+
+- **Elle est toujours au même endroit, à chaque partie** : contrairement aux ondulations, aux cailloux et aux zones, qui s'y ajoutent, rien n'est tiré au sort.
+- **On vise toujours où la boule tombe**, dans la pente aussi : « Pointer », « Portée », « Rouler » et le tir au fer tombent sur le repère, plus bas ou non. C'est après la chute que la pente agit.
+- Une boule qui roule n'y tient pas : elle descend jusqu'au fond. Elle ne quitte presque jamais le terrain, sauf en « Rouler ».
+- Le cochonnet s'y lance aussi, mais c'est un risque : il descend, et sort une fois sur quatre à une fois sur deux. Posé à la main, il reste où on le pose.
+- Une boule arrêtée ne repart pas toute seule.
+- Le rond peut se trouver dans la pente. Les hauteurs se comptent alors depuis lui.
+- Le défi du jour, le tir de précision et les 100 défis n'ont pas cette pente : les défis du terrain vague gardent son sol d'avant (`first`).
+
+Geste parfait du Milieu vers 7,5 m, 120 sols par case. « Visé » : à combien du milieu du terrain la boule s'arrêterait sur un sol plat. Puis où elle finit, un lancer sur deux :
+
+| Visé, du côté creusé | Pointer | Portée | Rouler | Cochonnet lancé |
+| --- | --- | --- | --- | --- |
+| 30 cm (avant la pente) | 38 cm | 33 cm | 1,16 m | 41 cm, 24 % de sorties |
+| 70 cm (en haut) | **1,60 m** | **1,35 m** | 1,64 m | 1,70 m, 51 % de sorties |
+| 1,10 m (dans la pente) | **1,73 m** | **1,50 m** | 1,75 m, 28 % de sorties | 1,69 m, 22 % de sorties |
+| 1,50 m (au fond) | 1,63 m | 1,51 m | 1,65 m, 67 % de sorties | 1,68 m, 34 % de sorties |
+
+« Pointer » et « Portée » : 1 % de sorties au plus. De l'autre côté, rien ne change.
+
 ### Zones du terrain vague
 
 Trois sortes de zones changent la vitesse de roule (`zones`, dans `lib/maps.mjs`). Elles se voient depuis le rond et se lisent avant de choisir où poser sa boule.
@@ -416,12 +446,12 @@ Trois sortes de zones changent la vitesse de roule (`zones`, dans `lib/maps.mjs`
 - Les zones sont tirées avec le reste du sol, au début de la partie. Elles ne se chevauchent pas et leur centre reste à 2,20 m au moins des deux bouts : leur bord peut en approcher à environ 1 m. Il manque parfois une zone, quand il n'y a plus la place.
 - Le bord d'une zone est irrégulier. L'effet y monte peu à peu, sur 30 % du rayon. L'image et la physique lisent la même forme (`within`, dans `lib/ground.mjs`).
 - Une raspaille les sent aussi. Le cochonnet aussi. Un tir au fer passe au-dessus.
-- **Les ordis ne tiennent pas compte des zones**, même au niveau National. Ils corrigent la pente, comme sur les autres terrains.
+- **Les ordis ne tiennent pas compte des zones**, même au niveau National. Ils corrigent [la pente](#la-pente-du-terrain-vague) selon leur niveau.
 - Un geste parfait en « Pointer » finit environ 60 cm trop long s'il tombe au milieu d'une plaque dure (40 cm en « Portée »), environ 20 cm trop court s'il ne touche que du mou (en médiane, à 8 m).
 
 ### Effet sur un geste parfait
 
-Pour un geste **sans erreur** du Milieu, à 8 m (500 sols) : où la boule s'arrête par rapport au sol de référence, puis à combien de cet arrêt habituel elle finit, un lancer sur deux / neuf sur dix :
+Pour un geste **sans erreur** du Milieu, à 8 m, dans l'axe du terrain, donc à côté de [la pente du terrain vague](#la-pente-du-terrain-vague) (500 sols) : où la boule s'arrête par rapport au sol de référence, puis à combien de cet arrêt habituel elle finit, un lancer sur deux / neuf sur dix :
 
 | | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat | Pastaga Masters | Référence |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1569,7 +1599,7 @@ Pendant le chargement ou si une prise manque, `fx` dans `lib/sound.mjs` garde le
   - **Tirer** : quand la meilleure boule est adverse, il compare ses chances de la chasser, multipliées par ce qui suit, à celles de reprendre le point en pointant. Ce qui suit vaut 1 si une boule à lui prend alors le point, sinon ses chances de le prendre avec la boule d'après, et 0 s'il n'en a plus. L'équipe annonce alors « on tire ». Le Pointeur ne tire jamais, et les autres se retiennent parfois, selon le tableau. Si une personne a choisi pour lui, l'ordi suit ce choix.
   - **Raspaille** : seulement si le passage est libre et si elle touche plus souvent que le fer, donc de loin et pour une main peu sûre. Même alors, il la choisit rarement, jamais au niveau National.
   - **Il se trompe parfois** (`misread`) : il prend le deuxième meilleur geste, tire ou se retient à tort, ou ne voit pas ce qui bloque une raspaille.
-- Il choisit sa donnée pour finir près du but sur un sol plat, à l'écart du tableau près, et ne tient pas compte des ondulations. Il corrige une part de la vitesse et de la pente du terrain, selon son niveau. Son écart sur la jauge suit la vitesse de l'aiguille : plus petit à la raspaille (0,9 / 1,3), plus grand en portée (1,25 / 0,9). Il pose sa visée d'un coup.
+- Il choisit sa donnée pour finir près du but sur un sol plat, à l'écart du tableau près, et ne tient pas compte des ondulations. Il corrige une part de la vitesse et de la pente du terrain, selon son niveau. Dans la pente du terrain vague, il cherche la meilleure donnée en neuf essais. Mesuré sur 50 parties en tête-à-tête par niveau, but dans la pente : la moitié de ses boules pointées finissent à 58 cm du but au plus à l'Apéro, 39 au Club, 35 au National, et 23, 14 et 14 % sortent. Son écart sur la jauge suit la vitesse de l'aiguille : plus petit à la raspaille (0,9 / 1,3), plus grand en portée (1,25 / 0,9). Il pose sa visée d'un coup.
 
 | | Apéro | Club | National |
 | --- | --- | --- | --- |
@@ -1581,7 +1611,7 @@ Pendant le chargement ou si une prise manque, `fx` dans `lib/sound.mjs` garde le
 | Il pense à Rouler sur un sol lisse (`low`) | 60 % | 40 % | Jamais |
 | Il choisit la raspaille quand elle touche plus souvent que le fer (`roll`) | 20 % | 10 % | Jamais |
 | Distance où il veut le cochonnet (`long`) | Au hasard | 8,1 m | 8,5 m |
-| Part de la vitesse et de la pente du terrain qu'il corrige au point (au parc du Candou, à La Ciotat et au Pastaga Masters, la vitesse et le rebond ; au terrain vague, la pente, jamais les zones ; rien à corriger au Vieux-Port) | 40 % | 70 % | 90 % |
+| Part de la vitesse et de la pente du terrain qu'il corrige au point (au parc du Candou, à La Ciotat et au Pastaga Masters, la vitesse et le rebond ; au terrain vague, le sol penché et [la pente](#la-pente-du-terrain-vague), jamais les zones ; rien à corriger au Vieux-Port) | 40 % | 70 % | 90 % |
 
 L'écart de jauge est une part de la demi-jauge. L'écart du point visé vaut à 8 m et suit l'[effet de la distance](#plus-cest-proche-plus-cest-simple) : un ordi aussi est plus précis de près.
 
@@ -2195,7 +2225,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Choix des ordis : chances de chaque lancer ; quand tirer, où lancer le cochonnet | `lib/plan.mjs` ; `threat`, `pointChoices` et `jackWish` dans `lib/game.mjs` |
 | Pastaga Masters : salle, écrans et panneaux ; lumières et sol vidéo ; chances de gagner | `lib/masters.js`, messages des panneaux dans `lib/boards.mjs`, scripts Blender dans `art/masters` ; `lib/show.js` ; `lib/odds.mjs` |
 | Tirage du terrain (`drawMap`), ordre et durées de la roulette (`reel`, `spin`) | `lib/maps.mjs`, écran dans `app/Roulette.jsx` |
-| Sol : tirage, vitesse, pente, cailloux, zones, description | `lib/ground.mjs`, valeurs de référence dans `tuning.ground` (`lib/physics.mjs`), différences d'un terrain dans `ground` (`lib/maps.mjs`) |
+| Sol : tirage, vitesse, pente, relief, cailloux, zones, description | `lib/ground.mjs`, valeurs de référence dans `tuning.ground` (`lib/physics.mjs`), différences d'un terrain dans `ground` (`lib/maps.mjs`) |
 | Trous des boules : seuil, taille et profondeur | `lib/holes.mjs`, dessin dans `holePaint` (`lib/court.js`) |
 | Décor du Vieux-Port, de jour et la nuit, brise dans les pins | `lib/port.js`, scripts Blender dans `art/port` |
 | Affichage des décors faits dans Blender | `lib/scenery.js` |
@@ -2547,3 +2577,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Deux phrases toutes faites de plus dans le chat : « Oui, on pointe » et « Oui » (#138). |
 | 2026-12-28 | Une partie contre les ordis suit aussi le compte Google. L'accueil montre toutes les parties en cours, la partie en ligne d'abord, et un appareil qui rouvre sur la sienne demande laquelle jouer (#145). |
 | 2026-12-28 | Une partie en ligne se met en pause si toutes les personnes sont d'accord, et reprend quand toutes sont prêtes. Après 5 min, on peut reprendre sans attendre un absent (#144). |
+| 2026-12-28 | Au terrain vague, une vraie pente creusée d'un côté, en relief : une boule qui roule dessus descend jusqu'au fond. On y joue ou on l'évite (#150). |

@@ -22,7 +22,7 @@ test("Les formes du terrain vague tiennent dans leur fichier et ne pointent que 
 });
 
 test("Le terrain vague penche, change de vitesse par endroits et se retourne à chaque mène", () => {
-  assert.match(feelOf({ ...tuning.ground, ...maps.vague.ground }), /^Penché sur le côté, dur par endroits, mou à d.autres, plein de cailloux$/);
+  assert.match(feelOf({ ...tuning.ground, ...maps.vague.ground }), /^Une vraie pente d.un côté, dur par endroits, mou à d.autres, plein de cailloux$/);
   assert.ok(vague.turns && !maps.vague.televised);
 });
 
