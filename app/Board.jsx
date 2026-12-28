@@ -513,6 +513,7 @@ function Stroke({ line, error, zones, ideal, style }) {
   );
 }
 export default function Board({
+  gestureId,
   room,
   busy,
   send,
@@ -832,6 +833,7 @@ export default function Board({
     }
     setAimChoice({ ...kept, turn });
   }
+  const initialGesture = useRef(gestureId);
   useEffect(() => {
     let abort = false;
     Promise.all([import("../lib/court.js"), prepareScreen(wantsFast())])
@@ -852,6 +854,7 @@ export default function Board({
           g.map,
           setNear,
           setShowing,
+          initialGesture.current,
         );
         setLoaded(true);
       })

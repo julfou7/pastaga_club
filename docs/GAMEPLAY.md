@@ -629,6 +629,8 @@ Comme le challenge au tennis (Julian, 27 décembre 2026), un joueur peut demande
 
 Demandé par Julian le 28 décembre 2026 : dans « Solo », **on enchaîne les boules, seul, sans adversaire, sans score et sans limite**. Tout se joue sur l'appareil, sans appel au serveur, avec les mêmes boules, jauges, sols et physique qu'en partie.
 
+Le lanceur utilise automatiquement le gaucher aérien pendant les exercices au point et au tir. Le choix enregistré dans « Mon profil » reste inchangé pour les parties.
+
 - **Avant de commencer**, on choisit le terrain (« Au hasard » au départ), l'exercice, la distance et les boules : **Pointeur**, **Milieu** ou **Tireur**. Au premier passage : Pointer, 8 m, et le rôle du profil. Ces choix, sauf le terrain, restent sur l'appareil (`pc-entrainement`).
 - **Distance** : 6, 7, 8, 9 ou 10 m, depuis le bord du rond, droit devant. « Varier » en tire une autre entre 6 et 10 m, jusqu'à 80 cm sur le côté, chaque fois que les boules sont remises en place.
 
@@ -898,7 +900,7 @@ Deux vraies personnes, en ligne, **toujours dans la même équipe**, contre quin
 - **Le tour suivant** commence quand les deux l'ont demandé, comme une [revanche](#fin-de-partie-et-revanche). « Plus tard » ramène à l'accueil sans rien perdre.
 - **Abandonner** arrête le tournoi pour les deux, qui peuvent en recommencer un aussitôt. L'autre lit « Ludo a abandonné le tournoi. » Quitter en cours de partie avec un point marqué compte comme une défaite, comme ailleurs.
 - **Cadeaux, pour les deux** : le rond « Finaliste » pour une finale jouée, gagnée ou perdue, et le « Maillot de champion » pour un titre ([cadeaux exclusifs](#cadeaux-exclusifs)). Chaque partie rapporte aussi l'expérience et les stats d'une partie en ligne.
-- **Au loin, d'autres parties se jouent** : une boule qui tombe, parfois un choc, toutes les 6 à 19 s ([son](MISE-EN-SCENE.md#les-parties-dà-côté)).
+- **Au loin, d'autres parties se jouent**, sauf en finale, que tout le monde regarde : une boule qui tombe, parfois un choc, toutes les 6 à 19 s ([son](MISE-EN-SCENE.md#les-parties-dà-côté)).
 
 ### Les cinquante joueurs
 
@@ -2650,3 +2652,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Au tir, la jauge de la direction disparaît de nouveau pendant celle de la longueur. Elle reste visible au point (#152). |
 | 2026-12-28 | Au terrain vague, un creux léger d'un côté, en relief, sur une moitié de la longueur : une boule qui roule dedans descend vers le fond. On y joue ou on l'évite (#150). |
 | 2026-12-28 | Tournoi à deux : deux personnes dans la même équipe, seize équipes, quatre tours et la finale au Pastaga Masters. Cinquante ordis avec chacun leur niveau et leur façon de jouer. Le tournoi attend 30 jours. Rond « Finaliste » et maillot à son nom (#148). |
+| 2026-12-28 | Entraînement : le lanceur utilise automatiquement le gaucher aérien au point et au tir ; le geste choisi dans le profil est conservé en partie (#156). |
