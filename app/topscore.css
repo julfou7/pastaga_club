@@ -1,13 +1,22 @@
-/* Top of the screen on a phone, on both maps: one scoreboard with the turn, the time and who holds
-   the point, then one bar of tools. Nothing else over the ground. */
-.board.compact {
+/* Top of the screen, on all maps: one scoreboard with the turn, the time and who holds the point, the same on a
+   computer (Julian, 2026-12-28), only bigger. */
+.board {
   /* The thin line under the score. */
   --goal: 18px;
   --row: 44px;
+}
+.board:not(.compact) {
+  --big: 1.25;
+  --under: calc(max(28px, env(safe-area-inset-top) + 10px) + var(--big) * (2 * var(--row) + var(--goal)));
+}
+.board:not(.compact) .topscore {
+  zoom: var(--big);
+}
+.board.compact {
   --under: calc(max(28px, env(safe-area-inset-top) + 20px) + 2 * var(--row) + var(--goal));
 }
 /* One against one: a line each (Julian, 2026-12-27), so the lines are lower. */
-.board.compact:not(.squad) {
+.board:not(.squad) {
   --row: 30px;
 }
 .topscore {
@@ -74,8 +83,7 @@
 }
 /* The eye centers on the capitals and the figures, not on the box of the font (Julian, 2026-12-27: "centre tout
    verticalement"). */
-.topscore :is(.who b, strong, .held, time, .goal span),
-.board.finale .score :is(.who b, strong) {
+.topscore :is(.who b, strong, .held, time, .goal span) {
   text-box: trim-both cap alphabetic;
 }
 /* As tall as its capitals, whatever stands beside the name. The padding keeps the legs of the letters. */
@@ -86,18 +94,18 @@
   padding-block: 0.3em;
 }
 /* One against one: the boules at the right of the name, one player's above the other's. */
-.compact:not(.squad) .topscore {
+.board:not(.squad) .topscore {
   right: auto;
   width: max-content;
   max-width: 236px;
 }
-.compact:not(.squad) .topscore .one {
+.board:not(.squad) .topscore .one {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
-.compact:not(.squad) .pips {
+.board:not(.squad) .topscore .pips {
   flex: none;
   width: 56px;
 }
@@ -123,7 +131,7 @@
   height: 15px;
   align-items: center;
 }
-:is(.topscore, .score) .next {
+.topscore .next {
   position: relative;
   animation: beat 1.2s ease-in-out infinite;
 }
@@ -133,10 +141,10 @@
   /* As tall as the others for the layout: the names stay on one line. */
   margin: -4.5px 0;
 }
-:is(.topscore, .score).still .next {
+.topscore.still .next {
   animation: none;
 }
-:is(.topscore, .score) time {
+.topscore time {
   position: absolute;
   inset: 0;
   display: grid;
@@ -149,7 +157,7 @@
   font: 900 0.8rem/1 var(--font);
   font-variant-numeric: tabular-nums;
 }
-:is(.topscore, .score) time.low {
+.topscore time.low {
   background: #a3182b;
 }
 /* It shrinks rather than jumps: the name just above stays clear. */
@@ -159,7 +167,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.topscore, .score) .next {
+  .topscore .next {
     animation: none;
   }
 }
@@ -208,6 +216,8 @@
 }
 /* Over the press that unfolds the line. */
 .topscore button.one,
+/* Over the press that unfolds the line. */
+.topscore button.one,
 .topscore .one.on {
   position: relative;
   z-index: 1;
@@ -223,8 +233,26 @@
   width: 38px;
   background: #071c43d9;
 }
-.board.finale .scoreteam strong {
-  grid-column: 2;
+.topscore button.one:not(:disabled) {
+  cursor: pointer;
+}
+/* On a computer, the logo goes beside the tools: the score has the left side. */
+.board:has(.topscore) .mini {
+  left: auto;
+  right: 116px;
+}
+/* In teams, « Rôles » is a third button. */
+.board:has(.topscore) .matchbar:has(.rolestool) .mini {
+  right: 174px;
+}
+/* The name of a shot is wide: beside the score only on a large window. */
+.board:has(.topscore) .shoutzone {
+  top: max(18px, env(safe-area-inset-top));
+}
+@media (max-width: 1320px) {
+  .board:has(.topscore) .shoutzone {
+    top: calc(var(--under) + 6px);
+  }
 }
 /* What the mène would bring hangs outside, on white (Julian, 2026-12-26): the board keeps its width. */
 .topscore .held {
@@ -289,7 +317,7 @@
   color: var(--ink);
   background: var(--w);
 }
-.board.compact .attendance {
+.board .attendance {
   top: var(--under);
 }
 .board.compact .bursts {

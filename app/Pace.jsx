@@ -15,7 +15,7 @@ export default function Pace() {
       const past = now - from;
       if (past >= 1000) {
         // After a pause, like a hidden page, the figure would mean nothing.
-        if (past < 2000 && box.current) box.current.textContent = Math.round((count * 1000) / past) + " i/s";
+        if (past < 2000 && box.current) box.current.textContent = Math.round((count * 1000) / past) + " FPS";
         count = 0;
         from = now;
       }

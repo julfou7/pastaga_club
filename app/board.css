@@ -35,8 +35,6 @@
   cursor: grabbing;
 }
 .matchbar,
-.score,
-.scoreteam,
 .turnbar,
 .player,
 .activeinfo,
@@ -93,115 +91,6 @@
 .pace:empty {
   display: none;
 }
-/* Two equal halves: a longer name or a tag on one side never slides a score under the mène, which
-   covers the middle. */
-.score {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 54px;
-  padding: 8px 18px 10px;
-  border: var(--line);
-  border-radius: 24px;
-  position: relative;
-  background: linear-gradient(90deg, #0062b8 50%, #c33d0f 50%);
-  color: white;
-  box-shadow: var(--shadow);
-}
-/* On a computer too, the score tells whose turn it is (Julian, 2026-12-28): the side that waits steps back, and
-   the next boule or the jack is bigger. How they beat, and the seconds on them, are in topscore.css. */
-.score.live::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #071c4366;
-  border-radius: 20px;
-}
-.score.u0::before {
-  left: 50%;
-  border-radius: 0 20px 20px 0;
-}
-.score.u1::before {
-  right: 50%;
-  border-radius: 20px 0 0 20px;
-}
-.score > * {
-  position: relative;
-}
-.board .score .pips {
-  height: 19px;
-  align-items: center;
-}
-.board .score .pips :is(.next, .rolling) {
-  width: 26px;
-  height: 26px;
-  /* As tall as the others for the layout: nothing moves when it grows. */
-  margin: -3.5px;
-}
-.board .score .but:is(.next, .rolling) {
-  width: 22px;
-  height: 22px;
-  margin: -5px -5px -5px -1px;
-}
-/* Three players a side make a wide score: no logo beside it, then the tools on a line of their own above. */
-@media (max-width: 1280px) {
-  .board:not(.finale) .matchbar:has(.score .one:nth-child(3)) {
-    justify-content: start;
-  }
-  .board:not(.finale) .matchbar:has(.score .one:nth-child(3)) .mini {
-    display: none;
-  }
-}
-@media (max-width: 1090px) {
-  .board:not(.finale) .matchbar:has(.score .one:nth-child(3)) {
-    justify-content: center;
-  }
-  .board:not(.finale) .matchbar:has(.score .one:nth-child(3)) .mini {
-    display: none;
-  }
-  .board:not(.finale) .matchbar .score:has(.one:nth-child(3)) {
-    margin-top: 58px;
-  }
-  .board:not(.finale):has(.score .one:nth-child(3)) .shoutzone {
-    top: max(158px, calc(env(safe-area-inset-top) + 140px));
-  }
-}
-/* Two a side, on a narrower window. */
-@media (max-width: 1040px) {
-  .board:not(.finale) .matchbar:has(.score .one:nth-child(2)) {
-    justify-content: center;
-  }
-  .board:not(.finale) .matchbar:has(.score .one:nth-child(2)) .mini {
-    display: none;
-  }
-  .board:not(.finale) .matchbar .score:has(.one:nth-child(2)) {
-    margin-top: 58px;
-  }
-  .board:not(.finale):has(.score .one:nth-child(2)) .shoutzone {
-    top: max(158px, calc(env(safe-area-inset-top) + 140px));
-  }
-}
-/* Names the player's own team, or the player. */
-.mine {
-  font: 900 0.8rem/1 var(--font);
-  white-space: nowrap;
-  padding: 4px 9px;
-  border: 2px solid var(--ink);
-  border-radius: 12px;
-  color: var(--ink);
-  background: white;
-}
-.scoreteam {
-  gap: 15px;
-  text-align: center;
-  min-width: 125px;
-  justify-content: space-between;
-}
-.scoreteam.t1 {
-  flex-direction: row-reverse;
-}
-.scoreteam b,
-.scoreteam strong,
-.inning,
 .player b,
 .aimer .distance,
 .watch,
@@ -211,38 +100,10 @@
 .pickseat {
   font: 400 1.15rem/1.1 var(--display);
 }
-.scoreteam strong {
-  color: white;
-  font-size: 2.55rem;
-  min-width: 1em;
-}
-/* The score, then room for the provisional points, so that nothing moves when they show. */
-.scoreteam .mark {
-  display: grid;
-  grid-template-columns: auto 36px;
-  align-items: center;
-  gap: 8px;
-}
-.scoreteam.t1 .mark {
-  direction: rtl;
-}
-/* What the mène would bring if it stopped now: dashed, because it is not won yet. */
+/* What the mène would bring if it stopped now. */
 .held {
-  position: relative;
-  justify-self: start;
-  direction: ltr;
-  min-width: 27px;
-  height: 22px;
-  padding: 0 4px;
-  color: white;
-  border: 1.5px dashed #fffc;
   border-radius: 8px;
   font: 400 0.92rem/1 var(--display);
-}
-.scoreteam .held {
-  height: 26px;
-  min-width: 32px;
-  font-size: 1.08rem;
 }
 .held::after {
   content: "";
@@ -264,19 +125,6 @@
   padding: 0;
   color: white;
   text-align: left;
-}
-/* On a computer too, a player of the score is touched to see who they are, or to exchange roles. */
-.score button.one {
-  position: relative;
-  pointer-events: auto;
-}
-.score button.one:not(:disabled) {
-  cursor: pointer;
-}
-.score button.one::after {
-  content: "";
-  position: absolute;
-  inset: -6px -5px;
 }
 .crew .who > * {
   flex: none;
@@ -366,30 +214,6 @@
   display: block;
   width: 100%;
   height: 100%;
-}
-.inning {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  color: var(--w);
-  width: 88px;
-  height: 100%;
-  background: var(--ink);
-  font-size: 0.97rem;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 2px;
-}
-.inning small {
-  font: 900 0.76rem var(--font);
-  color: var(--sun);
-}
-.score .t0 {
-  padding-right: 25px;
-}
-.score .t1 {
-  padding-left: 25px;
 }
 .turnbar {
   position: absolute;
@@ -938,33 +762,9 @@
     right: 1px;
     top: 3px;
   }
-  .score {
-    gap: 35px;
-    padding: 3px 11px 4px;
-    border-radius: 17px;
-    border-width: 2px;
-    box-shadow: 0 2px var(--ink);
-  }
-  .scoreteam {
-    min-width: 97px;
-    gap: 7px;
-  }
-  .scoreteam b {
-    font-size: 0.92rem;
-  }
-  .scoreteam strong {
-    font-size: 1.75rem;
-  }
   .pips i {
     width: 14px;
     height: 14px;
-  }
-  .inning {
-    font-size: 0.82rem;
-    width: 54px;
-  }
-  .inning small {
-    font-size: 0.65rem;
   }
   /* Whose turn it is and who holds the point share one line, under the score. */
   .turnbar {
@@ -1108,19 +908,6 @@
   .matchbar {
     justify-content: flex-start;
   }
-  .score {
-    width: calc(100% - 54px);
-    gap: 25px;
-    padding-inline: 9px;
-  }
-  .scoreteam {
-    min-width: 0;
-    flex: 1;
-    gap: 4px;
-  }
-  .scoreteam b {
-    font-size: 0.85rem;
-  }
   .activeinfo {
     font-size: 0.78rem;
   }
@@ -1141,10 +928,6 @@
   .matchbar .aud,
   .mini {
     display: none;
-  }
-  .board .score {
-    transform: scale(0.76);
-    transform-origin: top center;
   }
   .board .turnbar {
     left: max(10px, env(safe-area-inset-left));
@@ -1257,8 +1040,6 @@
   position: absolute;
   z-index: 4;
   left: max(2.4%, env(safe-area-inset-left));
-  /* Grows upwards, just above the team that has the point. */
-  bottom: calc(60% - 6px);
   display: grid;
   justify-items: start;
   gap: 5px;
@@ -1289,34 +1070,24 @@
   white-space: nowrap;
   font: 400 0.95rem/1.1 var(--display);
 }
-/* A computer has room for the whole list, except the player's own name. */
-.attendance .self {
+/* Under the score, only the team that was tapped there, and a player who is cut off. */
+.attendance .calm {
   display: none;
 }
 /* On a phone the list stays over the backdrop, and a tip opens under it. */
 @media (max-width: 705px) {
   .attendance {
     left: 3%;
-    top: max(113px, calc(env(safe-area-inset-top) + 105px));
-    bottom: auto;
   }
 }
 @media (max-height: 550px) and (min-aspect-ratio: 1/1) {
   .attendance {
     left: max(9px, env(safe-area-inset-left));
-    top: 101px;
-    bottom: auto;
   }
 }
 @media (max-width: 705px), (max-height: 550px) and (min-aspect-ratio: 1/1) {
   .attendance {
     gap: 3px;
-  }
-  .attendance .calm {
-    display: none;
-  }
-  .attendance .self:not(.calm) {
-    display: flex;
   }
   .attendance li {
     border-left-width: 6px;
@@ -1575,13 +1346,12 @@
 .board:has(.resultveil) .bursts {
   left: 2.4%;
 }
-/* On a computer, on the left edge like the chat, above the list of players. With a long list in a low
-   window, it covers its first names for a moment rather than the logo. */
+/* On a computer, on the left edge like the chat, above who has the point. */
 @media (min-width: 706px) and (min-height: 551px) {
   .bursts {
     left: max(2.4%, env(safe-area-inset-left));
     top: auto;
-    bottom: min(60% + var(--others) * 39px, 100% - 236px);
+    bottom: min(60%, 100% - 236px);
     grid-auto-flow: column;
     align-items: end;
   }
