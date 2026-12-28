@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { screenTime, throwTime } from "../lib/cameras.mjs";
 import { createCommentator, lines, strikeOf } from "../lib/commentary.mjs";
-import { dropsWaiting, lasting, playOf, reveal } from "../lib/commentary-live.mjs";
+import { dropsWaiting, lasting, playOf, reveal, ring } from "../lib/commentary-live.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import * as game from "../lib/game.mjs";
 import { dist, sweetSpot } from "../lib/physics.mjs";
@@ -198,7 +198,7 @@ test("Chaque raspaille est chambrée, même dans une fin serrée, et les phrases
   assert.ok(rolled > 30, `${rolled} raspailles`);
 });
 
-test("Un tir réussi se dit toujours au choc, même sur la dernière boule, et rien ne parle par-dessus", () => {
+test("Un tir réussi se dit toujours juste après le choc, même sur la dernière boule, et rien ne parle par-dessus", () => {
   let hits = 0, last = 0, crowns = 0;
   for (let seed = 1; seed <= 12; seed++) {
     const say = createCommentator();
@@ -211,11 +211,12 @@ test("Un tir réussi se dit toujours au choc, même sur la dernière boule, et r
       if (!strikeOf(g)) return;
       hits++;
       const first = cues.find(({ at }) => at >= play.touch);
-      assert.ok(first && first.at - play.touch <= 0.2, `${g.last.call} ${first?.at} ${play.touch}`);
+      assert.ok(first && first.at - play.touch >= ring - 1e-9 && first.at - play.touch <= ring + 0.2 + 1e-9, `${g.last.call} ${first?.at} ${play.touch}`);
       assert.ok(first.strong, "coupe la phrase en cours");
+      assert.ok(Math.abs(first.at - first.hush - play.touch) < 1e-9, "et la coupe au choc");
       if (g.last.call === "carreau") {
         crowns++;
-        assert.equal(first.at, play.touch);
+        assert.equal(first.at, play.touch + ring);
       }
       // La mène se termine : le choc d'abord, le résultat avec le score.
       if (g.result) {
@@ -235,7 +236,7 @@ test("Ce qu'un tir va faire dire est chargé pendant que le joueur vise", () => 
     let loaded = new Set();
     played(seed, (g) => {
       const play = playOf(g),
-        cue = say.live(g, play).find(({ at }) => at === play.touch);
+        cue = say.live(g, play).find(({ at }) => at === play.touch + ring);
       if (cue && strikeOf(g)) {
         shots++;
         if (cue.ids.every((id) => loaded.has(id))) ready++;

@@ -267,7 +267,7 @@ Le commentateur et les boules passent avant tout (Julian, 24 décembre 2026). Le
 | Boule qui prend le point | Rien tant que l'enjeu est sous 0,2, sauf au Pastaga Masters, puis des applaudissements de plus en plus forts |
 | Beau coup (carreau, palet, biberon, bec…) | Quelques mains à 0-0, une salle entière au Pastaga Masters (0,2 de plus). Au-dessus de 0,4 d'enjeu les bravos s'ajoutent, au-dessus de 0,75 ils durent |
 | Coup manqué (trou, nari, boule nulle…) | Pas d'applaudissements. [Le public peut parler ou rire](#les-voix-du-public) |
-| Carreau | Le premier choc d’acier est renforcé au ralenti et garde le grain du terrain. Le fond vise 5 % et commence à remonter après 0,7 s ([détail](GAMEPLAY.md#bruits-et-aspect-des-boules)) |
+| Carreau | Le premier choc d’acier est renforcé au ralenti et garde le grain du terrain. Le fond vise 5 % et commence à remonter après 0,7 s. Dédé attend 0,35 s après le choc ([détail](GAMEPLAY.md#bruits-et-aspect-des-boules)) |
 | Fin de mène | Applaudissements selon l'enjeu |
 | Victoire | Ovation |
 
