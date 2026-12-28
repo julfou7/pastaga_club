@@ -2076,7 +2076,7 @@ export default function Club() {
       )}
       {live && !drawn && (
         <Board
-          gestureId={gestureId}
+          gestureId={g.drill ? "aerien" : gestureId}
           room={room}
           send={send}
           busy={busy}

@@ -596,6 +596,8 @@ Comme le challenge au tennis (Julian, 27 décembre 2026), un joueur peut demande
 
 Demandé par Julian le 28 décembre 2026 : dans « Solo », **on enchaîne les boules, seul, sans adversaire, sans score et sans limite**. Tout se joue sur l'appareil, sans appel au serveur, avec les mêmes boules, jauges, sols et physique qu'en partie.
 
+Le lanceur utilise automatiquement le gaucher aérien pendant les exercices au point et au tir. Le choix enregistré dans « Mon profil » reste inchangé pour les parties.
+
 - **Avant de commencer**, on choisit le terrain (« Au hasard » au départ), l'exercice, la distance et les boules : **Pointeur**, **Milieu** ou **Tireur**. Au premier passage : Pointer, 8 m, et le rôle du profil. Ces choix, sauf le terrain, restent sur l'appareil (`pc-entrainement`).
 - **Distance** : 6, 7, 8, 9 ou 10 m, depuis le bord du rond, droit devant. « Varier » en tire une autre entre 6 et 10 m, jusqu'à 80 cm sur le côté, chaque fois que les boules sont remises en place.
 
