@@ -1437,21 +1437,42 @@ Les bruits du jeu et l'aspect des boules suivent de vrais modèles. Ils ne chang
 
 **Bruits**
 
-Tous les bruits sont dans `public/sons`. Les chocs, les chutes de haut sauf en salle, la planche et une partie des [fonds](MISE-EN-SCENE.md#fonds-des-terrains) sont générés avec ElevenLabs et choisis à l'écoute. Les autres, carreau, pointage, boutons et points marqués compris, partent de vrais enregistrements.
+Les prises sont dans `public/sons`. Les chocs propres aux terrains, les chutes de haut sauf en salle, la planche et une partie des [fonds](MISE-EN-SCENE.md#fonds-des-terrains) sont générés avec ElevenLabs et choisis à l'écoute. Le carreau, les boules en main, le pointage, les boutons et les points marqués partent de vrais enregistrements.
 
 | Bruit | Quand | Prises |
 | --- | --- | --- |
 | Choc (`gravier-choc`, `stabilise-choc`, `salle-choc`) | Boule contre boule. Sur gravier, les petits cailloux crissent après le coup. Sur terre, il est plus sec. En salle, il résonne | Quatre, trois et quatre prises générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)), dont une de Julian sur gravier |
 | Boules en main (`choc`) | Un joueur frappe ses deux boules avant de jouer | Cinq chocs de Paris, avec le poids d'une chute de Royan |
 | Carreau (`carreau`) | La boule prend la place de l'autre | Deux chocs de Paris et un de Royan au même instant, une chute de Royan jouée plus grave, une pierre de BigSoundBank dans le grave |
-| Portée (`gravier-chute`, `stabilise-chute`, `salle-portee`) | Une boule tombe de haut, ou un tir tombe à terre | Sur gravier et sur terre : quatre prises par sol, générées avec ElevenLabs. En salle : chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle |
-| Pointage (`…-pointage`) | Une boule se pose bas, rebondit ou retombe après un choc | Chutes légères de Paris, puis la boule qui frotte le sol |
+| Portée (`gravier-chute`, `stabilise-chute`, `salle-portee`) | En Portée, au fer ou à la raspaille, dès 4,5 m/s de chute verticale | Sur gravier et sur terre : quatre prises par sol, générées avec ElevenLabs. En salle : chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle |
+| Pointage (`…-pointage`) | En Pointer ou Rouler, pour toute autre chute sous 4,5 m/s et pour le but à toute vitesse audible | Chutes légères de Paris, puis la boule qui frotte le sol |
 | But, boutons, point marqué, [message ou réaction](#chat-et-réactions) d'un autre joueur (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
-| Planche (`planche`, `planche-salle`) | Une boule sortie, ou le but, tape la planche autour du terrain à plus de 0,5 m/s. Le bruit part quand elle touche la planche à l'image. Plus fort et plus clair avec la vitesse. En salle, le coup résonne | Générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)) |
+| Planche (`planche`, `planche-salle`) | Une boule sortie, ou le but, tape la planche autour du terrain à plus de 0,5 m/s. Le bruit part quand elle touche la planche à l'image. Plus fort et plus clair avec la vitesse. En salle, le coup résonne | Quatre prises dehors, une en salle, générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)) |
 | Geste du lanceur (`gravier-pas`, `stabilise-pas`, `polo`, `souffle`) | On le voit lancer [de près](#le-lanceur) : sa semelle quand il part, son polo et son bras qui passent, puis un souffle à peine audible | Trois semelles par sol, trois polos, deux souffles : de vrais enregistrements, joués entiers et jamais superposés. En salle, les semelles du stabilisé |
 | Fond de chaque terrain | Sous la partie, en boucle ([détail](MISE-EN-SCENE.md#fonds-des-terrains)) | Un public au loin et des cigales enregistrés, le reste généré avec ElevenLabs |
 
-**Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port et au terrain vague, stabilisé au parc du Candou et à La Ciotat, salle au Pastaga Masters. Le gravier du pointage vient de pas sur des graviers, le stabilisé et la salle de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
+**Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port et au terrain vague, stabilisé au parc du Candou et à La Ciotat, salle au Pastaga Masters. Pour le pointage, le crissement du gravier vient de pas sur des graviers. Celui du stabilisé et de la salle vient de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
+
+**Ce qui change avec le contact** (#74)
+
+Le jeu prend la vitesse `v` en m/s au contact, pas la position de la jauge. À vitesse égale, un choc ordinaire de biais a un gain inférieur à celui d’un choc de face, sauf si les deux atteignent le plafond. Pour deux boules ou une boule et le but, seule compte la vitesse à laquelle leurs centres se rapprochent. Au sol, c’est la vitesse de chute verticale. Sur une planche, c’est la vitesse vers la face heurtée.
+
+Les seuils ci-dessous sont stricts. Le gain est celui de la prise avant le [mixage du terrain](MISE-EN-SCENE.md#son). Dans les formules de `fx` (`lib/sound.mjs`), `f = min(1, v / 7)`. Dès **7 m/s**, aller plus vite ne change plus ce réglage.
+
+| Contact (`simulate`, `lib/physics.mjs`) | Seuil de son | Gain | Filtre passe-bas et vitesse de lecture |
+| --- | --- | --- | --- |
+| Boule contre boule | > 0,1 m/s | `0,85 × f^0,7` | `3 500 + 16 500 × f` Hz |
+| Premier choc entre boules marqué « carreau » | > 0,1 m/s | 1 | `carreau.wav` à la place du choc ordinaire, sur tous les terrains |
+| Boule contre but | > 0,1 m/s | `0,6 × √f` | `bois.wav` à × 1,9 |
+| Boule au sol sous 4,5 m/s | > 0,95 m/s | `0,7 × f^0,7` | Pointage |
+| Boule au sol dès 4,5 m/s | — | Pointer et Rouler : `0,8 × f^0,7`. Autres gestes : `f^0,6` | Pointage pour les deux premiers, portée pour les autres |
+| But au sol | > 0,95 m/s | `0,3 × f^0,7` | Pointage à × 1,45 |
+| Planche | > 0,5 m/s | Boule : `0,9 × f^0,6`. But : `0,35 × f^0,6` | `3 000 + 17 000 × f` Hz. But à × 1,6 |
+
+- Le geste est celui du lancer, même pour la retombée d’une autre boule. La vitesse horizontale à la chute ne règle pas le son. Le frottement fait partie de la prise de pointage. Il n’y a pas de piste qui suit le roulement jusqu’à l’arrêt.
+- Les trois pointages en salle sont ceux du stabilisé. Au terrain vague, plaque dure, terre molle et herbe gardent les prises du gravier. Ces zones et le rôle du joueur peuvent modifier les contacts par la physique. Ni la zone ni la finition de la boule ne choisissent de prise.
+- `play` tire au hasard parmi les prises déjà chargées, avec répétition possible. Pour un choc ordinaire, si aucune prise du sol n’est prête, il essaie les chocs en main. Sans prise disponible, le son est omis. Par défaut, le filtre est à 20 000 Hz et la vitesse à × 1. Chaque lecture multiplie la vitesse par un nombre aléatoire de 0,97 inclus à 1,03 exclu.
+- En main, deux chocs espacés de 0,35 s, de gains 0,16 puis 0,11, filtrés à 6 000 puis 5 000 Hz.
 
 **Sources**
 
@@ -1462,18 +1483,15 @@ Tous les bruits sont dans `public/sons`. Les chocs, les chutes de haut sauf en s
 | [Boulogne-sur-Mer](https://archive.org/details/aporee_67001_77525) | Jean-François Cavro | Domaine public | 5:35,4 |
 | [Cigales, Docks de Marseille](https://archive.org/details/aporee_73055_85286) | Jean-François Cavro | Domaine public | 4:22 à 4:59 |
 | BigSoundBank : [chute de pierres](https://bigsoundbank.com/fall-of-stone-s1022.html), [pas sur graviers](https://bigsoundbank.com/footsteps-on-gravels-2-s1117.html), [pelle](https://bigsoundbank.com/sound-1305-dig-with-a-shovel.html) | Joseph Sardin | CC0 | |
-
 | [Pas sur le gravier, parc d'Ueno](https://archive.org/details/aporee_71445_83354) | Flavien Gillié | Domaine public | Semelles sur gravier 0:14,7, 0:29,9, 1:23,3 |
 | [SSE Library: Footsteps](https://archive.org/details/SSE_Library_FOOTSTEPS), pas sur un chemin de terre | Bibliothèque SSE | CC0 | Semelles sur stabilisé 0:04,6, 0:11,5, 0:04,0 |
 | [The Designer's Choice, Swooshes](https://archive.org/details/Designers-Choice-Collection-Swooshes), tissu | Nicholas A. Judy | CC0 | Polo 0:00,3, 0:01,9, 0:04,3 |
 | [The Designer's Choice, Human](https://archive.org/details/Designers-Choice-Collection-Human), respiration et soupir | Nicholas A. Judy | CC0 | Souffles 0:01,8 et 0:00,2 |
 
-- Les prises des boules ont été débarrassées du bruit de fond, accordées entre elles (timbre et niveau) et superposées. Celles du geste sont seulement nettoyées, coupées et mises au même niveau.
-- Tous les sons passent par le même écho léger de plein air, plus marqué dans les grandes finales, et par un limiteur. C'est ce qui les place au même endroit.
-- Un choc lent est moins fort et plus sourd qu'un choc rapide.
-- **Un choc est sec et plein, il ne tinte pas** : 9/10 de son énergie passe dans les 15 premières millisecondes. Une version avec un tintement ajouté sonnait « casserole » (Julian, 23 décembre 2026). La vraie boule résonne vers 18 kHz, presque hors de portée de l'oreille.
-- **Sur gravier, garde les prises générées entières** : coupées ou superposées, elles sonnaient « pistolet » (Julian, 26 décembre 2026). Il les trouve bien meilleures que les anciennes, mais encore perfectibles (#302). Un gravier calculé sonnait faux aussi. Le frottement de la boule qui roule reste très discret.
-- **Image du carreau, sur toutes les maps** : ralenti bref, éclair, anneau au sol et étincelles en moins d'une demi-seconde, légère secousse de la caméra, ambiance qui se tait et vibration du téléphone s'il le permet. Pas de secousse ni d'étincelles si les animations sont réduites.
+- Les montages de prises réelles combinent plusieurs enregistrements pour le carreau et les chocs en main. Le geste du lanceur utilise des prises nettoyées, coupées et mises au même niveau.
+- **Choc sec et plein, sans tintement ajouté.** La version avec un tintement sonnait « casserole » (Julian, 23 décembre 2026). Plus de 90 % de l’énergie passe dans les 15 premières millisecondes du carreau et des cinq chocs en main. Cette proportion ne vaut pas pour les onze chocs propres aux terrains, qui contiennent aussi le bruit du sol ou de la salle.
+- **Sur gravier, garde les prises générées entières** : coupées ou superposées, elles sonnaient « pistolet » (Julian, 26 décembre 2026). Il les trouve bien meilleures que les anciennes, mais encore perfectibles (#32). Un gravier calculé sonnait faux aussi.
+- **Image du carreau, sur toutes les maps** : ralenti bref, éclair, anneau au sol et étincelles en moins d'une demi-seconde, légère secousse de la caméra, fond très atténué et vibration du téléphone s'il le permet. Pas de secousse ni d'étincelles si les animations sont réduites.
 - La foule et ses réactions sont décrites dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#son).
 - Une boule lancée tourne vers l'arrière jusqu'au sol, puis roule. Cet effet est seulement visuel.
 
@@ -2378,3 +2396,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Fanny et Nine ont un visage plus féminin, qui se lit aussi de face et de près : traits plus fins, yeux plus grands, lèvres plus pleines. La queue de cheval de Fanny est plus haute, Nine porte des créoles dorées (#38). |
 | 2026-12-28 | On entend le geste du joueur quand on le voit lancer de près : sa semelle sur le sol, son polo, puis un souffle à peine audible, toujours sous les boules et Dédé (#67). |
 | 2026-12-28 | Dédé ne dit plus qu'on vise le bouchon quand on tire une boule à côté, ni que le bouchon se colle à des boules dont il est loin (#72). |
+| 2026-12-28 | Précisions sur les bruits de boules déjà en jeu. Seuils, incidence du choc, gains, choix des prises et atténuation du fond (#74). |
