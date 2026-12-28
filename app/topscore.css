@@ -123,7 +123,7 @@
   height: 15px;
   align-items: center;
 }
-.topscore .next {
+:is(.topscore, .score) .next {
   position: relative;
   animation: beat 1.2s ease-in-out infinite;
 }
@@ -133,10 +133,10 @@
   /* As tall as the others for the layout: the names stay on one line. */
   margin: -4.5px 0;
 }
-.topscore.still .next {
+:is(.topscore, .score).still .next {
   animation: none;
 }
-.topscore time {
+:is(.topscore, .score) time {
   position: absolute;
   inset: 0;
   display: grid;
@@ -149,7 +149,7 @@
   font: 900 0.8rem/1 var(--font);
   font-variant-numeric: tabular-nums;
 }
-.topscore time.low {
+:is(.topscore, .score) time.low {
   background: #a3182b;
 }
 /* It shrinks rather than jumps: the name just above stays clear. */
@@ -159,7 +159,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .topscore .next {
+  :is(.topscore, .score) .next {
     animation: none;
   }
 }

@@ -11,6 +11,23 @@
   left: auto;
   right: 116px;
 }
+/* In teams, « Rôles » is a third button. */
+.board.finale .matchbar:has(.rolestool) .mini {
+  right: 174px;
+}
+/* Its lines have their own color: each steps back on its own. */
+.board.finale .score.live::before {
+  content: none;
+}
+.board.finale .score.live .scoreteam:not(.up)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #071c4366;
+}
+.board.finale .score.live .scoreteam > * {
+  position: relative;
+}
 /* One line per team in its color, then the mène. */
 .board.finale .score {
   padding: 0;
@@ -53,6 +70,9 @@
 }
 .board.finale .score .crew:not(:has(.one:nth-child(3))) .one {
   flex-basis: 0;
+}
+.board.finale .score .pips {
+  height: 17px;
 }
 .board.finale .score .pips i {
   width: 17px;
@@ -127,7 +147,12 @@
   }
 }
 @media (max-width: 1100px) {
-  .board.finale .turnbar,
+  .board.finale .turnbar {
+    top: max(136px, calc(env(safe-area-inset-top) + 130px));
+  }
+}
+/* The name of a shot is wider: beside the score only on a large window. */
+@media (max-width: 1320px) {
   .board.finale .shoutzone {
     top: max(136px, calc(env(safe-area-inset-top) + 130px));
   }
