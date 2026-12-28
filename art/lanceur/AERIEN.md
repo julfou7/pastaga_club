@@ -25,6 +25,8 @@ Dans scène famille, après le tour, les champs facultatifs sont le style, la te
 
 ## Voir le geste habillé
 
+- [Face en pied, 8 s](aerien-face.mp4). Même clip et même chronologie que le profil, avec `vues=pied`.
+
 - [Profil en pied, 8 s](aerien-profil.mp4). Clip de contrôle à 25 images/s. Le souffle et la réaction sont forcés pour la démonstration. Lâcher à 6,40 s. La boule de tir disparaît à cet instant dans la scène de contrôle.
 - [Tir en situation, 1,25 s](aerien-jeu.mp4). Capture de `scene/jeu.html` avec le moteur du jeu, en 78 pas de 16 ms, sans ralenti. Le rendu hors ligne n’est pas une mesure de performances. La caméra suit la boule après le lâcher.
 
