@@ -240,6 +240,7 @@ Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe fr
 - Ce qui dépasse 2,30 m du sol n'est pas dessiné (`planBase`, `lib/cameras.mjs`) : projecteurs, lampions, haut des troncs.
 - **Le feuillage reste autour du terrain, jamais au-dessus** : il est rabattu sous cette hauteur, dans le même ordre, et laisse libres au moins 2,90 m de chaque côté du milieu du terrain et 9 m vers chaque bout (`crown` et `clear`, `lib/scenery.js`).
 - Le public, l'ombre à ses pieds et les herbes hautes n'y sont pas : vus de là, ce sont des images couchées. Les sièges restent vides.
+- **Le mètre utilise cette vue**, cadrée au plus près entre le score et la liste des écarts, à droite ([détails](GAMEPLAY.md#voir-qui-a-le-point)). Le passage est immédiat, à l'ouverture comme à la fermeture.
 
 ## Affichage
 

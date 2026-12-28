@@ -60,7 +60,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - **Mon profil**, en haut à gauche de l’accueil, garde ton pseudo, ton niveau, tes stats, tes boules, ton rond et ton compte Google : tu n’as plus à les redonner avant chaque partie. En préparant une partie, touche la ligne à ton nom pour changer seulement de boule ou de rond.
 - À la fin d’une partie, **Partager** crée une image à envoyer aux copains : score, joueurs, plus beau coup, pire boule et une phrase de Dédé.
 - Une partie perdue à zéro, c’est une **Fanny** : les perdants vont l’embrasser, dans une petite scène qu’on peut passer.
-- Le mètre affiche les distances qui déterminent les points.
+- Le mètre montre le jeu du dessus, avec le cercle à battre et les distances qui déterminent les points.
 - Au Vieux-Port et au Pastaga Masters, un appareil puissant affiche une image plus travaillée. Le vent et la poussière sont là pour les yeux : ils ne dévient pas les boules. Le menu permet de cacher le compteur d’images par seconde.
 
 Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule et les collisions. Leur comportement est une simulation de jeu. En ligne, après une minute, l’ordinateur joue le coup en attente. Si un joueur a fermé son onglet, l’ordinateur joue plus vite à sa place ; il la retrouve en rouvrant le lien du salon dans le même navigateur, ou le jeu installé.

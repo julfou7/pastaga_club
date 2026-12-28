@@ -50,7 +50,6 @@
 .side,
 .watch,
 .board .pickseat,
-.measure > div,
 .styles button {
   display: flex;
   align-items: center;
@@ -839,8 +838,7 @@
   border: 2px solid var(--ink);
   box-shadow: 1px 1px 5px #182330a1;
 }
-.roster,
-.measure {
+.roster {
   display: grid;
   gap: 7px;
 }
@@ -860,25 +858,6 @@
 }
 .pickseat.spent {
   opacity: 0.54;
-}
-.measure > div {
-  justify-content: flex-start;
-  gap: 8px;
-  border-bottom: 1px solid #d5bb94;
-  padding: 6px;
-}
-.measure strong {
-  margin-left: auto;
-}
-.measure .dead > * {
-  opacity: 0.62;
-}
-.measure .dead .chip {
-  opacity: 0.4;
-}
-.measure .point {
-  color: #046d56;
-  font-weight: 1000;
 }
 .board .resultveil {
   z-index: 10;
