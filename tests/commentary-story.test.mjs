@@ -60,7 +60,9 @@ test("Un tir au bouchon est reconnu à sa cible et raconté selon ce qu'il donne
   assert.deepEqual(shot([jack, ...down]), { key: "petit-rate", takes: [1, 2, 3, 4] });
   assert.deepEqual(shot([{ ...jack, x: 0.05 }, ...down]), { key: "petit-bouge", takes: [1] });
   assert.deepEqual(shot([{ ...jack, x: 0.8 }, ...down]), { key: "petit-bouge", takes: [2, 4] });
-  assert.deepEqual(shot([{ ...jack, x: -2 }, ...down, boule(8, 0, -2.1)]), { key: "petit-bouge", takes: [3] });
+  assert.deepEqual(shot([{ ...jack, x: -2 }, ...down, boule(8, 0, -2.1)], { last: { before: [jack, ...down, boule(8, 0, -2.1)] } }), { key: "petit-bouge", takes: [3] });
+  // Il reprend le point, mais sa boule est à 3 m du bouchon : rien ne s'est collé.
+  assert.deepEqual(shot([{ ...jack, x: -2 }, ...down.map((b) => ({ ...b, x: 6 })), boule(8, 0, -5)], { last: { before: [jack, ...down, boule(8, 0, -5)] } }), { key: "petit-bouge", takes: [] });
   // Dehors : « la mène est sauvée » seulement si l'autre équipe avait le point et n'en marque pas.
   const out = { phase: "end", result: { reason: "But nul", team: -1, n: 0 } };
   assert.deepEqual(shot(down, out).takes, [1, 3, 4, 2, 5]);
@@ -68,6 +70,12 @@ test("Un tir au bouchon est reconnu à sa cible et raconté selon ce qu'il donne
   // Il visait une boule, ou il pointait : ce n'est pas un tir au bouchon.
   assert.equal(shot([jack, ...down], { last: { aim: { style: 2, x: 0.4, z: 8 } } }), null);
   assert.equal(shot([jack, ...down], { last: { aim: { ...aim, style: 1 } } }), null);
+  // Une boule d'en face près du bouchon : c'est elle qu'il tirait, même si le repère est plus près du bouchon.
+  const close = [jack, boule(2, 1, 0.1)];
+  for (const x of [0, 0.04, 0.09])
+    assert.equal(shot([{ ...jack, x: 2 }], { last: { aim: { style: 2, x, z: 8 }, before: close, hit: "jack" } }), null);
+  // La boule jouée a touché une boule en premier : le bouchon est parti par ricochet.
+  assert.equal(shot([{ ...jack, x: 2 }, ...down], { last: { hit: "hit" } }), null);
 });
 
 test("Une remontée se remarque quand elle est vraie", () => {
