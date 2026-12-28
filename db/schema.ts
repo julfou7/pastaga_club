@@ -64,6 +64,15 @@ export const parties = sqliteTable('parties', {
   day: integer('day').notNull(),
   data: text('data').notNull(),
 }, t => [index('parties_day').on(t.day)]);
+// Games against computers of the players with a Google account (lib/solos.mjs), to be resumed on another device.
+// data: the game, in JSON, or null once it is over.
+export const solos = sqliteTable('solos', {
+  player: integer('player').notNull(),
+  game: text('game').notNull(),
+  version: integer('version').notNull(),
+  data: text('data'),
+  at: integer('at').notNull(),
+}, t => [primaryKey({ columns: [t.player, t.game] })]);
 // Values the server makes for itself, such as the key that signs notifications.
 export const settings = sqliteTable('settings', {
   name: text('name').primaryKey(),

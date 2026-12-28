@@ -146,6 +146,13 @@ export function useCollection() {
       });
       return next > now.xp;
     },
+    // Finished or left on another device, whose figures are in the account: it brings nothing more here.
+    close(ids) {
+      const now = ledger(),
+        more = ids.filter((id) => !now.done.includes(id));
+      if (more.length) keep({ ...now, done: [...now.done, ...more].slice(-30) });
+    },
+    isDone: (id) => ledger().done.includes(id),
     // A game left for good, once a point is scored. It brings no experience. True if it counted.
     quit(g, i, away) {
       const now = ledger();
