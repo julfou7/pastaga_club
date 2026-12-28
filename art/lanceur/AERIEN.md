@@ -42,3 +42,5 @@ Dans scène famille, après le tour, les champs facultatifs sont le style, la te
 node art/lanceur/scene/serveur.mjs 'famille.html?gens=:tire:-6.4:1:0:aerien&seul=1&vues=profil&w=448&h=560&film=1' /tmp/controle-geste
 ffmpeg -framerate 25 -i /tmp/controle-geste/pose%d.jpg -frames:v 200 -pix_fmt yuv420p -crf 17 -movflags +faststart /tmp/controle-geste/profil.mp4
 ```
+
+[Vue joueur de dos, 6 s](aerien-joueur.mp4) — parcours moi, tir au fer sur le port, siège 0. Visée, direction, longueur, lâcher vers 4,34 s puis suivi de la boule. Les jauges de Board.jsx sont superposées aux images de jeu avec les valeurs enregistrées pendant la prise. Les autres commandes sont masquées. La loupe recouvre partiellement le bras pendant la visée.
