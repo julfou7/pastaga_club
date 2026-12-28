@@ -4,7 +4,7 @@ Essai local avec `?geste=aerien` sur la page du jeu. Sans ce paramètre, le gest
 
 ## Deuxième essai, préparation complète
 
-[Face, 3,52 s](preparation-face.mp4). La planche, le squelette et les fichiers nommés aerien-*.mp4 plus bas montrent le premier essai.
+[Face, 3,52 s](preparation-face.mp4) · [Dos en jeu, 4,20 s](preparation-dos.mp4). Sur le port, parcours moi, visée verrouillée puis deux jauges et lâcher vers 3,4 s. Le cadreur utilise ownView dès la première jauge. Les jauges de Board.jsx sont recomposées avec les valeurs de la capture. Le cartouche du point reste visible. La planche, le squelette et les fichiers nommés aerien-*.mp4 plus bas montrent le premier essai.
 
 Sur le plan de profil à 25 images/s, de 02:15,48 à 02:18,04, on distingue environ 1,4 s d’installation avec la main basse, puis le recul de la main. Le bras passe près de l’horizontale vers 02:17,28 et atteint son sommet vers 02:17,60, avant la descente rapide. La caméra coupe avant la séparation des doigts. Le zéro retenu vers 02:18,20 est estimé. La torsion exacte n’est pas mesurable sur ce seul profil.
 
