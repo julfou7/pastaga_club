@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { bankAt, reliefOf, soilOf } from "../lib/ground.mjs";
 import { maps } from "../lib/maps.mjs";
-import { dist, reread, simulate, sweetSpot, tuning } from "../lib/physics.mjs";
+import { dist, radius, reread, simulate, sweetSpot, tuning } from "../lib/physics.mjs";
 
 const { bank } = maps.vague.ground,
   origin = { x: 0, z: 1.05 },
@@ -49,6 +49,29 @@ test("Une boule qui roule dans la pente finit au fond, sans quitter le terrain. 
   const seeds = Array.from({ length: 40 }, (_, i) => i + 1),
     kept = seeds.map((seed) => play({ x: -1.1, set: maps.vague.ground, seed })).filter((r) => !r.out).length;
   assert.ok(kept >= 36, `${kept} sur 40`);
+});
+
+test("Dans la pente, une boule n'en touche une autre que si elles se touchent vraiment, plus haut ou plus bas", () => {
+  const soil = { seed: 5, side: 1, set: bare },
+    height = reliefOf(soil, origin, tuning.ground);
+  let hits = 0;
+  for (const style of [0, 2, 3, 4])
+    for (const x of [-0.7, -0.8, -0.9])
+      for (const [dx, dz] of [[-0.06, 0], [-0.04, 0.08], [0, 0.08], [0.04, 0.08], [0.06, 0]]) {
+        const aim = { x: x + dx, z: 6.42 + dz },
+          { frames, contacts, end } = simulate({
+            before: [{ id: 9, k: 1, player: 1, x, z: 6.42 }], actor: 0, k: 1, origin, id: 1, soil,
+            aim: { ...aim, style, line: 0, error: sweetSpot(1, style, dist(aim)) },
+          }, "fine"),
+          gap = Math.min(...frames.filter((list) => list.length === 2).map(([p, q]) =>
+            Math.hypot(p.x - q.x, p.y + height(p.x, p.z) - q.y - height(q.x, q.z), p.z - q.z) - 2 * radius(1)));
+        if (contacts.length) hits++;
+        // Un frôlement (moins de 10 cm/s) ne compte pas comme un contact.
+        assert.ok(contacts.length ? gap < 0.002 : gap > -0.002, `${style} ${x} ${dx} ${dz} : ${gap}`);
+        // Écrasée contre le sol, une boule reste enfoncée dans l'autre le temps d'une image, sur le plat aussi.
+        assert.ok(gap > -0.01 && end.every((p) => Number.isFinite(p.x + p.y + p.z)), `${gap}`);
+      }
+  assert.ok(hits > 10, `${hits}`);
 });
 
 test("Un cochonnet posé à la main reste où on le pose, dans la pente aussi", () => {

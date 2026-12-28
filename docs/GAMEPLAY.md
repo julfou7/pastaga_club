@@ -419,6 +419,7 @@ D'un seul côté, le sol est creusé pour de vrai : on le voit depuis le rond, e
 - Une boule qui roule n'y tient pas : elle descend jusqu'au fond. Elle ne quitte presque jamais le terrain, sauf en « Rouler ».
 - Le cochonnet s'y lance aussi, mais c'est un risque : il descend, et sort une fois sur quatre à une fois sur deux. Posé à la main, il reste où on le pose.
 - Une boule arrêtée ne repart pas toute seule.
+- Deux boules se touchent là où on le voit : le choc compte leur vraie hauteur, l'une plus haut dans la pente que l'autre (#157).
 - Le rond peut se trouver dans la pente. Les hauteurs se comptent alors depuis lui.
 - Le défi du jour, le tir de précision et les 100 défis n'ont pas cette pente : les défis du terrain vague gardent son sol d'avant (`first`).
 
@@ -426,10 +427,10 @@ Geste parfait du Milieu vers 7,5 m, 120 sols par case. « Visé » : à combien 
 
 | Visé, du côté creusé | Pointer | Portée | Rouler | Cochonnet lancé |
 | --- | --- | --- | --- | --- |
-| 30 cm (avant la pente) | 38 cm | 33 cm | 1,16 m | 41 cm, 24 % de sorties |
-| 70 cm (en haut) | **1,60 m** | **1,35 m** | 1,64 m | 1,70 m, 51 % de sorties |
-| 1,10 m (dans la pente) | **1,73 m** | **1,50 m** | 1,75 m, 28 % de sorties | 1,69 m, 22 % de sorties |
-| 1,50 m (au fond) | 1,63 m | 1,51 m | 1,65 m, 67 % de sorties | 1,68 m, 34 % de sorties |
+| 30 cm (avant la pente) | 38 cm | 33 cm | 1,16 m | 41 cm, 23 % de sorties |
+| 70 cm (en haut) | **1,60 m** | **1,35 m** | 1,65 m | 1,70 m, 47 % de sorties |
+| 1,10 m (dans la pente) | **1,73 m** | **1,50 m** | 1,75 m, 28 % de sorties | 1,69 m, 21 % de sorties |
+| 1,50 m (au fond) | 1,63 m | 1,51 m | 1,83 m, 57 % de sorties | 1,68 m, 34 % de sorties |
 
 « Pointer » et « Portée » : 1 % de sorties au plus. De l'autre côté, rien ne change.
 
@@ -1600,7 +1601,7 @@ Pendant le chargement ou si une prise manque, `fx` dans `lib/sound.mjs` garde le
   - **Tirer** : quand la meilleure boule est adverse, il compare ses chances de la chasser, multipliées par ce qui suit, à celles de reprendre le point en pointant. Ce qui suit vaut 1 si une boule à lui prend alors le point, sinon ses chances de le prendre avec la boule d'après, et 0 s'il n'en a plus. L'équipe annonce alors « on tire ». Le Pointeur ne tire jamais, et les autres se retiennent parfois, selon le tableau. Si une personne a choisi pour lui, l'ordi suit ce choix.
   - **Raspaille** : seulement si le passage est libre et si elle touche plus souvent que le fer, donc de loin et pour une main peu sûre. Même alors, il la choisit rarement, jamais au niveau National.
   - **Il se trompe parfois** (`misread`) : il prend le deuxième meilleur geste, tire ou se retient à tort, ou ne voit pas ce qui bloque une raspaille.
-- Il choisit sa donnée pour finir près du but sur un sol plat, à l'écart du tableau près, et ne tient pas compte des ondulations. Il corrige une part de la vitesse et de la pente du terrain, selon son niveau. Dans la pente du terrain vague, il cherche la meilleure donnée en neuf essais. Mesuré sur 50 parties en tête-à-tête par niveau, but dans la pente : la moitié de ses boules pointées finissent à 58 cm du but au plus à l'Apéro, 39 au Club, 35 au National, et 23, 14 et 14 % sortent. Son écart sur la jauge suit la vitesse de l'aiguille : plus petit à la raspaille (0,9 / 1,3), plus grand en portée (1,25 / 0,9). Il pose sa visée d'un coup.
+- Il choisit sa donnée pour finir près du but sur un sol plat, à l'écart du tableau près, et ne tient pas compte des ondulations. Il corrige une part de la vitesse et de la pente du terrain, selon son niveau. Dans la pente du terrain vague, il cherche la meilleure donnée en neuf essais. Mesuré sur 50 parties en tête-à-tête par niveau, but dans la pente : la moitié de ses boules pointées finissent à 55 cm du but au plus à l'Apéro, 38 au Club, 37 au National, et 21, 13 et 13 % sortent. Son écart sur la jauge suit la vitesse de l'aiguille : plus petit à la raspaille (0,9 / 1,3), plus grand en portée (1,25 / 0,9). Il pose sa visée d'un coup.
 
 | | Apéro | Club | National |
 | --- | --- | --- | --- |
