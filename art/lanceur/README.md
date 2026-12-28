@@ -39,7 +39,7 @@ Python 3.13 avec `numpy` et `pillow`. Les dossiers de travail sont hors du dép�
 | Le tissu | [`tissu.py`](tissu.py) | Le tombé, 60 images par seconde, avec les plis, les frottements et le poids |
 | La couture | [`couture.py`](couture.py) | Col, boutons, ourlets, piqûres, écussons, nom du club |
 | La version légère | [`alleger.py`](alleger.py) | Le tissu résumé en plis (24 pour le polo, 18 pour le bermuda), 30 images par seconde, des fichiers compressés |
-| Les autres joueurs : la tête | [`crane.py`](crane.py), [`coiffer.py`](coiffer.py), [`chapeaux.py`](chapeaux.py), [`pieces.py`](pieces.py) | Sur le crâne de chacun : où commencent les cheveux, puis cheveux, barbe, chapeau, bandeau et lunettes. Rien n'est planté sous un chapeau |
+| Les autres joueurs : la tête | [`crane.py`](crane.py), [`coiffer.py`](coiffer.py), [`chapeaux.py`](chapeaux.py), [`pieces.py`](pieces.py) | Sur le crâne de chacun : où commencent les cheveux, puis cheveux, barbe, chapeau, bandeau, lunettes et créoles. Rien n'est planté sous un chapeau |
 | Les autres joueurs : le paquet | [`joueurs.py`](joueurs.py) | De combien bougent la peau, les habits et les chaussures de base, puis les pièces et les images de la personne |
 | De loin | [`loin.mjs`](loin.mjs) | Une seconde liste de triangles, bien plus courte, sur les mêmes points : 11 700 au lieu de 48 400 pour la peau, les cheveux et les habits. Elle sert quand on le voit de dos ou de très loin |
 | L'écran | [`scene/`](scene) | Les essais, le film et les captures du jeu |
@@ -119,11 +119,11 @@ L'homme de base : 1,9 Mo pour les deux équipes (polo 537 Ko, bermuda 287 Ko, co
 | En plus, par joueur | Poids, images comprises | Triangles de près |
 | --- | --- | --- |
 | Marius | 389 Ko | 58 600 |
-| Fanny | 276 Ko | 55 700 |
+| Fanny | 281 Ko | 55 900 |
 | Jo le Bar | 314 Ko | 56 000 |
 | Zézette | 428 Ko | 59 100 |
 | Tonton Jo | 301 Ko | 58 200 |
-| Nine | 341 Ko | 58 600 |
+| Nine | 346 Ko | 59 100 |
 
 Le jeu ne télécharge que ceux de la partie. Chacun garde environ 14 Mo de mémoire graphique.
 

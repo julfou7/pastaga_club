@@ -81,7 +81,7 @@ C'est celui du lanceur actuel, lu par `lib/lanceur.js` et `lib/pack.mjs`, écrit
 | Chaussures et chaussettes | 9 512 | 85 Ko |
 | Gestes `tire`, `pointe`, `gagne` | | 157 Ko |
 | **Tout, images comprises** | **environ 59 000** | **1,9 Mo** |
-| Un autre joueur en plus, avec ses pièces et ses images | 55 700 à 59 100 en tout | 276 à 428 Ko |
+| Un autre joueur en plus, avec ses pièces et ses images | 55 900 à 59 100 en tout | 281 à 428 Ko |
 
 Vise ce total pour un personnage habillé. Mesure le poids et la fluidité sur un téléphone avant d'ouvrir aux joueurs.
 
@@ -112,18 +112,18 @@ Portées par les ordis, aux noms de `lib/perso.mjs`, et calculées par nos scrip
 | Emplacement | Variante | Sur qui | Triangles, de près puis de loin |
 | --- | --- | --- | --- |
 | `coupe` | `couronne` | Marius, Tonton Jo | 3 200 à 3 360, 800 à 840 |
-| `coupe` | `queue` | Fanny | 3 228, 1 198 |
+| `coupe` | `queue` | Fanny | 3 468, 1 459 |
 | `coupe` | `rase` | Jo le Bar | Peinte sur la peau |
 | `coupe` | `boucles` | Zézette | 5 900, 2 075 |
-| `coupe` | `chignon`, en tresses | Nine | 6 424, 1 619 |
+| `coupe` | `chignon`, en tresses | Nine | 6 424, 1 621 |
 | `barbe` | `moustache` | Marius, Tonton Jo | 1 840 à 2 400, 460 à 600 |
 | `barbe` | `longue` | Jo le Bar | 4 560, 1 528 |
 | `chapeau` | `beret` | Marius | 1 436, 405 |
-| `chapeau` | `visiere` | Fanny | 1 040, 202 |
+| `chapeau` | `visiere` | Fanny | 1 040, 203 |
 | `chapeau` | `bob` | Tonton Jo | 1 728, 371 |
 | `lunettes` | `rondes` | Zézette | 1 808, 1 004 |
 
-Le bandeau de Nine et les bermudas à carreaux et à fleurs ne sont pas dans la liste.
+Le bandeau et les créoles de Nine, et les bermudas à carreaux et à fleurs, ne sont pas dans la liste.
 
 ## Les règles
 

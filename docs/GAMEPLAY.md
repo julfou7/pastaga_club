@@ -1956,11 +1956,11 @@ Chaque ordi est une personne que l'on reconnaît au premier coup d'œil, toujour
 | Ordi | Taille | À quoi on le reconnaît |
 | --- | --- | --- |
 | **Marius** | 1,69 m | La soixantaine, le ventre rond. Moustache et couronne de cheveux blancs, béret noir, bermuda à carreaux |
-| **Fanny** | 1,68 m | La trentaine, sportive. Queue de cheval châtain, visière crème DÉCATHLONG, bermuda blanc |
+| **Fanny** | 1,68 m | La trentaine, sportive. Queue de cheval haute, châtain, une mèche devant chaque oreille, visière crème DÉCATHLONG, bermuda blanc |
 | **Jo le Bar** | 1,81 m | Une armoire. Crâne rasé, grosse barbe noire, nez cassé, bermuda noir |
 | **Zézette** | 1,58 m | La soixantaine, ronde. Boucles rousses, lunettes rondes vertes, bermuda à fleurs |
 | **Tonton Jo** | 1,85 m | Grand et sec, tanné. Moustache et cheveux gris, grandes oreilles, bob jaune OBTUS, bermuda bleu délavé |
-| **Nine** | 1,72 m | La benjamine, élancée, la peau brune. Tresses en chignon, bandeau lavande, bermuda noir |
+| **Nine** | 1,72 m | La benjamine, élancée, la peau brune. Tresses en chignon, bandeau lavande, créoles dorées, bermuda noir |
 
 - **Dans une partie, deux joueurs n'ont jamais la même tête, et tous les appareils voient la même chose.** La tête dépend de la place dans la partie (`personOf`, `lib/people.mjs`), rien ne passe par le réseau :
   - une personne à la première place a **le corps de base** : un homme d'une quarantaine d'années, tête nue ;
@@ -1970,7 +1970,7 @@ Chaque ordi est une personne que l'on reconnaît au premier coup d'œil, toujour
 - **Dédé, dans un [coup miroir](#indices-et-coup-miroir), a le corps de base.**
 - Tous portent le polo de leur équipe. Rien d'autre sur eux n'en a le bleu ni l'orange.
 - **Aucun effet sur le jeu** : mêmes gestes, même durée, même trajectoire. Seule la caméra qui les filme se règle sur leur taille. Celle de la visée ne bouge pas.
-- **Seuls les joueurs de la partie se téléchargent**, 276 à 428 Ko chacun, l'un après l'autre après le corps de base, celui qui joue d'abord. Dans un défi, l'adversaire qui n'a plus de boule n'est pas téléchargé. Tant que l'un d'eux n'est pas prêt, son tour garde les vues habituelles, avec un rond vide.
+- **Seuls les joueurs de la partie se téléchargent**, 281 à 428 Ko chacun, l'un après l'autre après le corps de base, celui qui joue d'abord. Dans un défi, l'adversaire qui n'a plus de boule n'est pas téléchargé. Tant que l'un d'eux n'est pas prêt, son tour garde les vues habituelles, avec un rond vide.
 
 ### Montrer un endroit à ses coéquipiers
 
@@ -2365,3 +2365,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Pendant qu'on vise, son joueur est dans le rond, de dos, au lieu d'un rond vide. On voit à travers lui dès qu'il cache le cochonnet, une boule ou le repère, et il ne bouge pas pendant les jauges. Au cochonnet, son bras suit le doigt. La vue, les jauges et la durée des tours ne changent pas. Après un lancer, une autre vue ne passe plus en un éclair avant celle du joueur suivant (#39). |
 | 2026-12-27 | Les douze cochonnets sont bien plus longs à gagner : de 3 à 15 parties pour OBTUS, de 30 à 100 victoires pour le coq, de 50 à 300 tirs réussis pour le marbré. Ceux déjà gagnés restent (#68). |
 | 2026-12-27 | Les six ordis ne se ressemblent plus : Marius, Fanny, Jo le Bar, Zézette, Tonton Jo et Nine ont chacun leur corps, leur visage, leurs cheveux et leur chapeau, toujours les mêmes. Une personne à une autre place que la première a la tête de l'ordi qu'elle remplace. Genoux plus propres quand un joueur est accroupi. La caméra laisse la place du bouton « Ralenti », qui cachait le haut des têtes (#38). |
+| 2026-12-28 | Fanny et Nine ont un visage plus féminin, qui se lit aussi de face et de près : traits plus fins, yeux plus grands, lèvres plus pleines. La queue de cheval de Fanny est plus haute, Nine porte des créoles dorées (#38). |
