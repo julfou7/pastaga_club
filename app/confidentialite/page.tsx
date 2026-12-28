@@ -56,7 +56,10 @@ export default function Privacy() {
           pseudo, le format, le terrain et les places libres, et peut le rejoindre, jusqu’au lancement. Une partie du mode enfant n’est jamais montrée au public. Quand un
           adulte indique qu’un enfant joue sur son appareil, les autres voient seulement « L’enfant », et ni prénom,
           ni niveau, ni statistiques ne sont envoyés.</p>
-        <p>Ta partie en ligne en cours t’est proposée sur chaque appareil relié à ton compte Google, et à
+        <p>Si tu as connecté ton compte Google, l’état de tes parties contre les ordis (boules, score, ton
+          pseudo, ton niveau et tes boules) est gardé avec ton compte pour les reprendre ailleurs. Il est effacé dès que
+          la partie est finie ou quittée ; le jeu ne retient alors que son numéro. Tout est supprimé au bout de 7 jours environ.</p>
+        <p>Ta partie en cours t’est proposée sur chaque appareil relié à ton compte Google, et à
           personne d’autre.</p>
         <p>Dans un salon ou une partie en ligne, les autres joueurs peuvent ouvrir ton profil : ton
           niveau, tes boules, ton rond et tes statistiques. Ils voient aussi le personnage que tu as composé.</p>
@@ -79,7 +82,7 @@ export default function Privacy() {
         <h2>Effacer tes données</h2>
         <p>
           Dans le jeu, ouvre <b>Mon profil</b>, puis touche <b>Supprimer mon compte</b> ou{" "}
-          <b>Supprimer mon pseudo</b>. Pseudo, amis, invitations, record, expérience, statistiques, défi, résultats en ligne et numéro de compte sont
+          <b>Supprimer mon pseudo</b>. Pseudo, amis, invitations, parties en cours, record, expérience, statistiques, défi, résultats en ligne et numéro de compte sont
           effacés tout de suite. Un pseudo inutilisé depuis un an peut aussi être effacé quand un
           autre joueur le demande.
         </p>

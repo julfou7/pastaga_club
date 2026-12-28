@@ -92,6 +92,13 @@
       "when": 1798385736961,
       "tag": "0012_defis",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1798481670760,
+      "tag": "0013_solos",
+      "breakpoints": true
     }
   ]
 }

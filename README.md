@@ -64,7 +64,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Le mètre montre le jeu du dessus, avec le cercle à battre et les distances qui déterminent les points.
 - Au Vieux-Port et au Pastaga Masters, un appareil puissant affiche une image plus travaillée. Le vent et la poussière sont là pour les yeux : ils ne dévient pas les boules. Le menu permet de cacher le compteur d’images par seconde.
 
-Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule et les collisions. Leur comportement est une simulation de jeu. En ligne, après une minute, l’ordinateur joue le coup en attente. Si un joueur a fermé son onglet, l’ordinateur joue plus vite à sa place ; il la retrouve en rouvrant le lien du salon dans le même navigateur, ou le jeu installé. Avec le même compte Google, **Reprendre** à l’accueil la rend aussi sur un autre appareil.
+Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule et les collisions. Leur comportement est une simulation de jeu. En ligne, après une minute, l’ordinateur joue le coup en attente. Si un joueur a fermé son onglet, l’ordinateur joue plus vite à sa place ; il la retrouve en rouvrant le lien du salon dans le même navigateur, ou le jeu installé. Avec le même compte Google, **Reprendre** à l’accueil la rend aussi sur un autre appareil, comme une partie contre les ordis.
 
 ## Où intervenir
 

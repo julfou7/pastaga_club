@@ -398,6 +398,49 @@ button:active:not(:disabled) {
   top: -15px;
   right: -5px;
 }
+.backlist {
+  flex: 1;
+  min-width: 0;
+  max-height: 38vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.backlist li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 4px 2px 8px;
+}
+.backlist li + li {
+  border-top: 2px solid #05143822;
+  padding-top: 8px;
+}
+.backlist span {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+.backlist b {
+  display: block;
+  font: 1.16rem/1.15 var(--display);
+}
+.backlist small {
+  display: block;
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
+.backlist .btn {
+  width: auto;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  font-size: 1.1rem;
+  border-radius: 15px;
+}
+.backcard {
+  padding-left: 18px;
+}
 .opencard {
   padding-left: 18px;
 }
@@ -649,7 +692,8 @@ button:active:not(:disabled) {
   }
 }
 @media (min-aspect-ratio: 5/4) {
-  .opencard {
+  .opencard,
+  .backcard {
     left: auto;
     right: max(2.5vw, env(safe-area-inset-right));
     translate: none;

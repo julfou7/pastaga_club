@@ -85,7 +85,7 @@ import { freshSession, isInstalled } from "../lib/install.mjs";
 import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
-import { BackCard, FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
+import { BackCard, BackList, FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
 import { ready as isPersoReady, lookOf, onTrial, shortLook } from "../lib/perso.mjs";
 import { Perso } from "./Perso";
 import { Gear, Profile, ProfileRow } from "./Profile";
@@ -114,6 +114,7 @@ import { CentMap, CentRules } from "./Cent";
 import { attemptOf, daysBefore, daysOf, isDone, joinDays, numberOf, scoreOf, startDefi, withDay } from "../lib/defi.mjs";
 import { DefiRules, DefiSetup } from "./Defi";
 import { kidMapOf } from "../lib/kid.mjs";
+import { isKept, momentOf, offersOf, worthAsking } from "../lib/solos.mjs";
 import { followView } from "../lib/view.mjs";
 import { KidExit, KidFace, KidHome, KidRoom, KidSwitch, KidWait } from "./Kid";
 const names = ["Marcel", "Fanette", "Jeannot", "Magali", "Loulou", "Mireille"];
@@ -670,8 +671,13 @@ export default function Club() {
     // The player whose role is to be exchanged, from their card: { id, i }.
     [swap, setSwap] = useState(null);
   const [resume, setResume] = useState(null),
-    // Rooms left or put aside since the game was opened: they are not offered again.
+    // Games left or put aside since the page was opened, by code or id: they are not offered again.
     [closed, setClosed] = useState([]),
+    // When this device last played the game on screen, and whether it asked about the others.
+    played = useRef(0),
+    asked = useRef(false),
+    // Latest state of the game against computers known by the account, and what is on its way there.
+    kept = useRef({ moment: null, version: 0, line: Promise.resolve() }),
     // The return to the online game of this device, while the page opens.
     returning = useRef(null);
   // The child mode closes everything else: online games, friends, invitations. It stays on after a reload, until
@@ -764,7 +770,8 @@ export default function Club() {
     days = useRef("");
   const friends = useFriends({
     pop,
-    playing: !!live,
+    // Against computers, coming back to the game may tell that it went on elsewhere.
+    playing: !!live && !local,
     record: best,
     campaign: climbed,
     foundCampaign: keepLevel,
@@ -784,7 +791,7 @@ export default function Club() {
     named,
     settled: () => Promise.race([returning.current, new Promise((done) => setTimeout(done, 5000))]),
   });
-  const kept = friends.game && !closed.includes(friends.game.code) ? friends.game : null;
+  const offers = offersOf(friends.me, [...closed, room?.code, g?.id]);
   // Screens opened from another one, which comes back when they close.
   const trail = useRef([]);
   const open = (d) => {
@@ -827,6 +834,7 @@ export default function Club() {
       setDrawn(after.map);
     // After a game, the home screen starts again from its first choice.
     if (value) setMenu(null);
+    if (value && (value.local || !old)) played.current = Date.now();
     current.current = value;
     setRoom(value);
     if (value && !child)
@@ -890,7 +898,10 @@ export default function Club() {
       .get("salon")
       ?.toUpperCase()
       .slice(0, 6);
-    let prior = getSession();
+    // `asked`: the page has just opened again on the game picked among several.
+    const { asked: picked, ...last } = getSession() ?? {};
+    let prior = last.at ? last : null;
+    asked.current = !!picked;
     const seat = invite && invite !== prior?.code && seats()[invite];
     if (seat) prior = { code: invite, token: seat.token };
     if (prior && (!invite || invite === prior.code)) {
@@ -899,6 +910,9 @@ export default function Club() {
         if (prior.game.phase === "lobby")
           prior.game.players = prior.game.players.map((p, i) => p && (i ? { ...bot(i), kit: p.kit } : { ...p, bot: false }));
         commit(prior);
+        played.current = prior.at;
+        kept.current.moment = isKept(prior.game) ? momentOf(prior.game) : null;
+        kept.current.version = prior.version;
       } else {
         returning.current = comeBack(prior, invite);
       }
@@ -1300,7 +1314,84 @@ export default function Club() {
       } else pop(e.message);
     }
   }
-  function exitRoom() {
+  // The state goes to the account after the boules of the player and when it is their turn, one at a time.
+  function keepSolo({ game, version }, options) {
+    const { id } = game,
+      line = kept.current;
+    line.version = version;
+    const work = line.line.then(async () => {
+      const known = await friends.solo("solo", { id, version, game }, options);
+      if (!known.saved) await catchUp(id, known);
+    });
+    // Without network, the next state replaces this one.
+    line.line = work.catch(() => {
+      line.moment = null;
+      line.version = 0;
+    });
+    return work;
+  }
+  // Over or left: no device offers it any more, and its experience is not counted again.
+  function endSolo(id) {
+    setClosed((ids) => [...ids, id]);
+    kept.current.line = kept.current.line.then(() => friends.solo("solo", { id, game: null })).catch(() => {});
+  }
+  // The game on screen went further on another device: `known` is what the account says.
+  async function catchUp(id, known) {
+    const here = () => current.current?.local && current.current.game.id === id && current.current;
+    if (!here() || here().game.phase === "won") return;
+    if (known.over) {
+      setClosed((ids) => [...ids, id]);
+      exitRoom(true);
+      return pop("Cette partie s’est terminée sur ton autre appareil.");
+    }
+    const { version, game } = await friends.solo("open", { id }),
+      now = here();
+    if (!game || !now || version < now.version || JSON.stringify(game) === JSON.stringify(now.game)) return;
+    kept.current.moment = momentOf(game);
+    kept.current.version = version;
+    commit({ ...now, game, version, called: false });
+    pop("La partie a continué sur ton autre appareil : la voici.");
+  }
+  // One of `offers`. The game on screen, if any, is first put safely on the account or stays in its room.
+  async function takeUp(one) {
+    if (lock.current) return;
+    const old = current.current;
+    lock.current = true;
+    setBusy(true);
+    try {
+      let next = one.code && { code: one.code, token: one.seat };
+      if (!next) {
+        const { game, version } = await friends.solo("open", { id: one.id });
+        if (!game) {
+          setClosed((ids) => [...ids, one.id]);
+          return pop("Cette partie est déjà terminée.");
+        }
+        next = { local: true, game, version, me: -1, skip: game.last?.id };
+      }
+      if (old) {
+        if (old.local && isKept(old.game) && friends.me?.google) await keepSolo(old);
+        // The page opens again on the other game, like after a reload.
+        putSession({ ...next, asked: true });
+        changeURL(next.code);
+        return location.reload();
+      }
+      if (next.local) {
+        kept.current.moment = momentOf(next.game);
+        kept.current.version = next.version;
+        commit(next);
+      } else {
+        lock.current = false;
+        await comeBack(next);
+      }
+    } catch {
+      pop("Connexion impossible. Réessaie.");
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  // `over`: the game already ended elsewhere, the account knows.
+  function exitRoom(over) {
     const old = current.current;
     sessionId.current++;
     setResume(null);
@@ -1312,6 +1403,7 @@ export default function Club() {
       request({ token: old.token, code: old.code, action: "leave" }).catch(
         () => {},
       );
+    if (over !== true && old?.local && isKept(old.game) && friends.me?.google) endSolo(old.game.id);
     commit(null);
     setDialog(null);
     setEdit(null);
@@ -1455,6 +1547,61 @@ export default function Club() {
     const state = collection.earned();
     return <GiftCard mode={mode} state={state} waiting={parcelsOf(mode, state, unwrapped).length} open={() => showParcel(mode)} />;
   };
+  // What the account just said about the games of the other devices.
+  function hearSolos() {
+    const { google, solos = [], ended = [] } = friends.me ?? {};
+    if (!google) return;
+    if (ended.length) collection.close(ended);
+    if (sealed.current) return;
+    const { local, game: g, version } = current.current ?? {};
+    for (const { id } of solos) if (id !== g?.id && collection.isDone(id)) endSolo(id);
+    if (!local || !isKept(g)) return;
+    const mine = solos.find((one) => one.id === g.id);
+    if (ended.includes(g.id)) catchUp(g.id, { over: true });
+    else if (mine?.version > version) catchUp(g.id, mine).catch(() => {});
+    // The latest save did not get there, or the account has just been connected.
+    else if (!(mine?.version >= version)) keepSolo(current.current).catch(() => {});
+  }
+  useEffect(() => {
+    // After the experience of a game that ends here is counted.
+    const soon = setTimeout(hearSolos);
+    return () => clearTimeout(soon);
+  }, [friends.me]);
+  useEffect(() => {
+    if (!local || !g || !friends.me?.google || sealed.current) return;
+    if (!isKept(g)) {
+      // The one of before a return game was ended with its result.
+      if (g.phase === "won" && isKept({ ...g, phase: "play" }) && !closed.includes(g.id)) queueMicrotask(() => endSolo(g.id));
+      return;
+    }
+    const moment = momentOf(g);
+    if (!moment || moment === kept.current.moment) return;
+    kept.current.moment = moment;
+    keepSolo(room).catch(() => {});
+  }, [room, !!friends.me?.google]);
+  // The page closes or goes to the background between two saves, while computers play.
+  useEffect(() => {
+    const hide = () => {
+      const now = current.current;
+      if (document.hidden && now?.local && friends.me?.google && !sealed.current && isKept(now.game) && now.version > kept.current.version)
+        keepSolo(now, { keepalive: true }).catch(() => {});
+    };
+    document.addEventListener("visibilitychange", hide);
+    return () => document.removeEventListener("visibilitychange", hide);
+  });
+  // This device opens on its own game, while another one was played elsewhere.
+  useEffect(() => {
+    // At home, the card has said it.
+    if (friends.me && !room && !resume) asked.current = true;
+    if (asked.current || !friends.me || !room || dialog || resume || childish !== false || drawn) return;
+    if (g.phase === "won" || (local && !isKept(g) && g.phase !== "lobby") || g.tir || isLaidOut(g)) return;
+    if (!worthAsking(offers, { local, played: played.current })) return;
+    const soon = setTimeout(() => {
+      asked.current = true;
+      setDialog("others");
+    });
+    return () => clearTimeout(soon);
+  }, [friends.me, room?.code, g?.id, dialog, resume, drawn]);
   useEffect(() => {
     if (over && !g.kid && !g.players[seat]?.kid && seat >= 0 && g.players[seat] && !g.players[seat].bot && collection.count(g, seat, local))
       friends.keepRecord();
@@ -1772,15 +1919,15 @@ export default function Club() {
           )}
         </main>
       )}
-      {!room && !dialog && !resume && !childish && kept && (
+      {!room && !dialog && !resume && !childish && offers.length > 0 && (
         <BackCard
-          game={kept}
+          games={offers}
           busy={busy}
-          resume={() => comeBack({ code: kept.code, token: kept.seat })}
-          close={() => setClosed([...closed, kept.code])}
+          resume={takeUp}
+          close={() => setClosed([...closed, ...offers.map((one) => one.code ?? one.id)])}
         />
       )}
-      {!room && !dialog && !resume && !childish && !kept && friends.invite && (
+      {!room && !dialog && !resume && !childish && !offers.length && friends.invite && (
         <InviteCard
           invite={friends.invite}
           busy={busy}
@@ -1788,15 +1935,15 @@ export default function Club() {
           close={() => friends.seen(friends.invite.code)}
         />
       )}
-      {!room && !dialog && !resume && !childish && !kept && !friends.invite && update && (
+      {!room && !dialog && !resume && !childish && !offers.length && !friends.invite && update && (
         <div className="updatecard">
           <UpdateButton />
         </div>
       )}
-      {!room && !dialog && !resume && !childish && !menu && !kept && !friends.invite && !update && openGames.length > 0 && (
+      {!room && !dialog && !resume && !childish && !menu && !offers.length && !friends.invite && !update && openGames.length > 0 && (
         <OpenGameCard games={openGames} busy={busy} join={joinOpen} all={() => open("join")} />
       )}
-      {!room && !dialog && !resume && !childish && !menu && !kept && !friends.invite && !update && !openGames.length && app.suggest && (
+      {!room && !dialog && !resume && !childish && !menu && !offers.length && !friends.invite && !update && !openGames.length && app.suggest && (
         <InstallCard install={install} close={app.later} />
       )}
       {room && !live && !childish && small && (
@@ -2241,6 +2388,21 @@ export default function Club() {
           )}
         </Panel>
       )}
+      {dialog === "others" && room && (
+        <Panel title="Tu as une autre partie" small close={() => open(null)}>
+          <BackList games={offers} busy={busy} resume={takeUp} />
+          <p>
+            {local
+              ? friends.me?.google
+                ? "Celle-ci t’attendra à l’accueil."
+                : "Celle-ci sera perdue : elle n’est gardée qu’avec un compte Google."
+              : "Tu gardes ta place dans celle-ci."}
+          </p>
+          <button className="link" onClick={() => open(null)}>
+            Rester sur celle-ci
+          </button>
+        </Panel>
+      )}
       {dialog === "called" && (
         <Panel title="Un ami t’attend !" small close={() => open(null)}>
           <p>
@@ -2348,7 +2510,7 @@ export default function Club() {
                 ? "Ton record est gardé sur cet appareil."
                 : "Si tu quittes, cette série sera perdue. Ton record reste."
               : local
-              ? "Si tu quittes, cette partie sera perdue." + cost
+              ? "Si tu quittes, cette partie sera perdue, sur tous tes appareils." + cost
               : live
                 ? "L’ordi reprendra ta place si tes amis restent." + cost
                 : "Ta place dans le salon sera libérée."}
