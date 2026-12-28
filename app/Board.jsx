@@ -1770,8 +1770,11 @@ export default function Board({
       </div>
     );
   useKnock(reactions.log, me, !talks || !!charging);
-  // On a phone, the call of the team shares the line of the two throws: one line less over the ground.
-  const gathered = small && !tir,
+  // When pointing, the line stays in sight while the force runs: a very good force makes up for a part of it. Not for
+  // a shot: a player who saw it missed would throw softly, to point instead (Julian, 2026-12-28).
+  const recalled = charging === "force" && !shooting && zones,
+    // On a phone, the call of the team shares the line of the two throws: one line less over the ground.
+    gathered = small && !tir,
     choice = charging === "line" ? (
       <div className="call">
         <button type="button" className="cancel" onClick={cancel}>
@@ -1779,8 +1782,7 @@ export default function Board({
           <small>changer de lancer</small>
         </button>
       </div>
-    ) : charging === "force" && zones ? (
-      // The line stays in sight while the force runs: a very good force makes up for a part of it (Julian, 2026-12-28).
+    ) : recalled ? (
       <div className="first" role="status">
         <Stopped name="Direction" at={lined} zone={zones.line} ends={sides} />
       </div>
@@ -2211,7 +2213,7 @@ export default function Board({
           ) : (
             <div className={"console" + (tir ? " single" : "")}>
               {thumbs}
-              {!tir && <div className={"styles" + (charging === "force" ? " past" : "")}>
+              {!tir && <div className={"styles" + (recalled ? " past" : "")}>
                 {gathered && choice}
                 {(shooting ? shootingStyles : pointing).map((i) => [types[i], i]).map(([s, i]) => (
                   <button
