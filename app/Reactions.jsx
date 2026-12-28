@@ -19,7 +19,9 @@ import { fx } from "../lib/sound.mjs";
 
 // Chat of an online game: reactions and written messages. What each seat said last, for a few
 // seconds, the latest lines, and the wait before this player's next one. Nothing is stored.
-export function useReactions() {
+// `nameOf(seat)`: the name at that seat right now. Each line keeps the one of its author: the seat may go
+// to a computer, or to someone else in a return game.
+export function useReactions(nameOf) {
   const [shown, setShown] = useState({}),
     [log, setLog] = useState([]),
     [resting, setResting] = useState(false),
@@ -36,7 +38,7 @@ export function useReactions() {
     timers.current[key] = setTimeout(work, delay);
   }
   function add(seat, what, time) {
-    const one = { key: ++count.current, seat, ...what };
+    const one = { key: ++count.current, seat, name: nameOf(seat), ...what };
     setShown((s) => ({ ...s, [seat]: one }));
     setLog((l) => [...l, one].slice(-kept));
     later(seat, () => setShown((s) => ({ ...s, [seat]: null })), time);
@@ -91,21 +93,21 @@ export function useKnock(log, me, silent) {
 export function Bursts({ players, shown }) {
   return (
     <div className="bursts" aria-live="polite">
-      {players.map((p, i) => {
+      {players.map((_, i) => {
         if (!shown[i]) return null;
-        const { key, id, text } = shown[i],
+        const { key, id, text, name: author } = shown[i],
           team = " t" + (i % 2);
         if (text)
           return (
             <p key={key} className={"line" + team}>
-              <b>{p.name}</b> {text}
+              <b>{author}</b> {text}
             </p>
           );
         const { emoji, name, said } = reactions[id];
         return (
           <div key={key} className={"burst" + team}>
             <i role="img" aria-label={name}>{emoji}</i>
-            <b>{p.name}</b>
+            <b>{author}</b>
             {said && <small>{name}</small>}
           </div>
         );
@@ -143,7 +145,7 @@ export function Talk({ players, me, chat, busy, react, say, type, sent, closed, 
     lines = useRef(),
     form = useRef(),
     told = useRef(-Infinity), // when the others last heard that this player is writing
-    writers = busy ? [] : chat.typing.filter((seat) => seat !== me && players[seat]).map((seat) => players[seat].name),
+    writers = busy ? [] : chat.typing.filter((seat) => seat !== me && players[seat] && !players[seat].bot).map((seat) => players[seat].name),
     covered = closed && !text && writers.length > 0,
     last = log.at(-1)?.key;
   const latest = () => lines.current && (lines.current.scrollTop = lines.current.scrollHeight);
@@ -208,9 +210,9 @@ export function Talk({ players, me, chat, busy, react, say, type, sent, closed, 
     <section className="talk" aria-label="Chat">
       {log.length || writers.length ? (
         <ol ref={lines}>
-          {log.map(({ key, seat, id, text }) => (
+          {log.map(({ key, seat, name, id, text }) => (
             <li key={key} className={"t" + (seat % 2)}>
-              <b>{players[seat]?.name}</b>{" "}
+              <b>{name}</b>{" "}
               {text ?? (
                 <>
                   <i role="img" aria-label={reactions[id].name}>{reactions[id].emoji}</i>

@@ -705,7 +705,7 @@ export default function Club() {
   useScenery(room && !live && !local ? g.map : null);
   // Connection of an online game, and the chat that goes through it.
   const line = useRef(null),
-    reactions = useReactions();
+    reactions = useReactions((seat) => current.current?.game.players[seat]?.name);
   function react(id) {
     if (!line.current?.react(id)) return offline();
     reactions.show(me, id);
