@@ -117,7 +117,8 @@
   height: 15px;
 }
 /* Whose turn it is: their next boule is bigger, beats and carries the seconds left (Julian, 2026-12-26). It
-   stays still while a gauge runs or a boule rolls, so that nothing moves beside the needle. */
+   stays still while a gauge runs, so that nothing moves beside the needle. Once thrown, it keeps its size and
+   blinks (`rolling`, board.css). */
 .topscore .pips {
   height: 15px;
   align-items: center;
@@ -126,7 +127,7 @@
   position: relative;
   animation: beat 1.2s ease-in-out infinite;
 }
-.topscore .pips .next {
+.topscore .pips :is(.next, .rolling) {
   width: 24px;
   height: 24px;
   /* As tall as the others for the layout: the names stay on one line. */
@@ -163,12 +164,12 @@
   }
 }
 /* The jack keeps the same room when it grows, so that no name moves. */
-.topscore .but.next {
+.topscore .but:is(.next, .rolling) {
   width: 20px;
   height: 20px;
   margin: -4px -4px -4px 0;
 }
-.topscore .crew:has(.one:nth-child(3)) .but.next {
+.topscore .crew:has(.one:nth-child(3)) .but:is(.next, .rolling) {
   margin-left: -2px;
 }
 .topscore .presence {

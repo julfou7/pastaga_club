@@ -177,14 +177,15 @@ const Held = ({ g, t, p, busy, measure }) =>
   );
 // The boules a player has left, as they look on the ground, then the thrown ones, faded.
 // `next`: the one about to be thrown stands out, and carries the seconds left (`secs`), if any.
-function Boules({ g, i, next, secs }) {
+// `rolling`: the one just thrown, the first of the faded ones, blinks until the boules stop.
+function Boules({ g, i, next, rolling, secs }) {
   const p = g.players[i],
     left = g.left[i],
     set = seriesFor(g, i, p.kit);
   return (
-    <span className="pips" role="img" aria-label={`${left} boule${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""}, ${series[set].name}${secs == null ? "" : `, ${secs} s pour jouer`}`}>
+    <span className="pips" role="img" aria-label={`${left} boule${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""}, ${series[set].name}${rolling ? ", une en jeu" : ""}${secs == null ? "" : `, ${secs} s pour jouer`}`}>
       {Array.from({ length: boulesOf(g) / crewOf(g, i % 2) }, (_, n) => (
-        <i key={n} className={n >= left ? "spent" : next && n === left - 1 ? "next" : ""}>
+        <i key={n} className={rolling && n === left ? "rolling" : n >= left ? "spent" : next && n === left - 1 ? "next" : ""}>
           <Boule set={set} kit={p.kit} team={i % 2} />
           {next && n === left - 1 && secs != null && <time className={secs <= hurry(g) ? "low" : ""}>{secs}</time>}
         </i>
@@ -193,9 +194,9 @@ function Boules({ g, i, next, secs }) {
   );
 }
 // The jack, beside the name of who throws it, then of who threw it for the whole mène. `live`: about to be thrown. It
-// then beats, with the seconds left (`secs`), if any.
-const Jack = ({ g, live, secs }) => (
-  <i className={"but" + (live ? " next" : "")} role="img" aria-label={live ? "Lance le cochonnet" + (secs == null ? "" : `, ${secs} s`) : "A lancé le cochonnet"}>
+// then beats, with the seconds left (`secs`), if any. `rolling`: just thrown, it blinks until it stops.
+const Jack = ({ g, live, rolling, secs }) => (
+  <i className={"but" + (rolling ? " rolling" : live ? " next" : "")} role="img" aria-label={rolling ? "Cochonnet en jeu" : live ? "Lance le cochonnet" + (secs == null ? "" : `, ${secs} s`) : "A lancé le cochonnet"}>
     <img className="boule" src={`/boules/${faceOf(g).key}.webp`} width="200" height="200" alt="" />
     {live && secs != null && <time className={secs <= hurry(g) ? "low" : ""}>{secs}</time>}
   </i>
@@ -205,8 +206,9 @@ const Jack = ({ g, live, secs }) => (
 const tosserOf = (g, actor = g.turn) => (g.phase === "jack" ? actor : (g.tosser ?? -1));
 // The players of a side, each over their own boules. `extra`: what goes after the name of the player `i`, a computer
 // has its robot there. `toss`: who has the jack.
+// `flying`: the throw still on screen, or false: what was thrown blinks beside its player.
 // `tap`: what a press on them does, as [label, action], or nothing. The name of `you` has its own colour.
-const Side = ({ g, t, you, up, secs, busy, tap, extra, toss = tosserOf(g), tossing, live }) => (
+const Side = ({ g, t, you, up, secs, busy, tap, extra, toss = tosserOf(g), tossing, live, flying }) => (
   <div className="crew">
     {g.players.map((p, i) => {
       if (!p || i % 2 !== t) return null;
@@ -224,9 +226,9 @@ const Side = ({ g, t, you, up, secs, busy, tap, extra, toss = tosserOf(g), tossi
           <span className="who">
             <b>{p.name}</b>
             {p.bot ? <BotTag short /> : extra?.(i)}
-            {toss === i && <Jack g={g} live={live} secs={secs} />}
+            {toss === i && <Jack g={g} live={live} rolling={flying && flying.k === 3} secs={secs} />}
           </span>
-          <Boules g={g} i={i} next={up === i && !tossing} secs={up === i ? secs : null} />
+          <Boules g={g} i={i} next={up === i && !tossing && !flying} rolling={flying && flying.k !== 3 && flying.actor === i} secs={up === i ? secs : null} />
         </One>
       );
     })}
@@ -234,7 +236,7 @@ const Side = ({ g, t, you, up, secs, busy, tap, extra, toss = tosserOf(g), tossi
 );
 // Top of a phone, on all maps: the score also tells whose turn it is (`actor`, -1 between two mènes), the
 // time left, who is connected and what the mène would bring now (`p`, from `points`).
-function TopScore({ g, score, mine, me, seated, away, actor, tossing, live, secs, p, busy, crew, setCrew, order, measure, see }) {
+function TopScore({ g, score, mine, me, seated, away, actor, tossing, live, flying, secs, p, busy, crew, setCrew, order, measure, see }) {
   const duel = isDuel(g),
     up = actor < 0 ? -1 : actor % 2;
   return (
@@ -256,6 +258,7 @@ function TopScore({ g, score, mine, me, seated, away, actor, tossing, live, secs
             toss={tosserOf(g, actor)}
             tossing={tossing}
             live={live}
+            flying={flying}
             extra={(i) => seated && <Presence p={g.players[i]} away={away?.[i]} />}
           />
           {seated && !duel && (
@@ -282,12 +285,12 @@ function TopScore({ g, score, mine, me, seated, away, actor, tossing, live, secs
     </div>
   );
 }
-function PortScore({ g, score, mine, me, held }) {
+function PortScore({ g, score, mine, me, flying, held }) {
   return (
     <div className="score">
       {[0, 1].map((t) => (
         <div key={t} className={"scoreteam t" + t}>
-          <Side g={g} t={t} you={seatOf(g, me, mine)} />
+          <Side g={g} t={t} you={seatOf(g, me, mine)} toss={tosserOf(g, flying ? flying.actor : g.turn)} flying={flying} />
           <div className="mark">
             <strong>{score[t]}</strong>
             <Held g={g} t={t} {...held} />
@@ -302,12 +305,12 @@ function PortScore({ g, score, mine, me, held }) {
   );
 }
 // Score of a televised final: one line per team, boules left to play, then the mène.
-function FinaleScore({ g, score, mine, me, held }) {
+function FinaleScore({ g, score, mine, me, flying, held }) {
   return (
     <div className="score">
       {[0, 1].map((t) => (
         <div key={t} className={"scoreteam t" + t}>
-          <Side g={g} t={t} you={seatOf(g, me, mine)} />
+          <Side g={g} t={t} you={seatOf(g, me, mine)} toss={tosserOf(g, flying ? flying.actor : g.turn)} flying={flying} />
           <div className="mark">
             <strong>{score[t]}</strong>
             <Held g={g} t={t} {...held} />
@@ -1878,6 +1881,7 @@ export default function Board({
             actor={stopped ? -1 : actor}
             tossing={flying ? flying.k === 3 : g.phase === "jack"}
             live={!flying && g.phase === "jack"}
+            flying={flying}
             see={see}
             secs={timed ? Math.min(limit, secs) : null}
             {...held}
@@ -1886,9 +1890,9 @@ export default function Board({
             order={() => setPanel("turn")}
           />
         ) : finale ? (
-          <FinaleScore g={g} score={score} mine={mine} me={me} held={held} />
+          <FinaleScore g={g} score={score} mine={mine} me={me} flying={flying} held={held} />
         ) : (
-          <PortScore g={g} score={score} mine={mine} me={me} held={held} />
+          <PortScore g={g} score={score} mine={mine} me={me} flying={flying} held={held} />
         )}
         {!kid && <div className="toolset">
           <button
