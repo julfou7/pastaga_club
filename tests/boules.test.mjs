@@ -17,7 +17,7 @@ test("Les boules et le but respectent le règlement de la FIPJP", () => {
 test("Chaque bruit du jeu a son enregistrement", () => {
   const code = readFileSync(new URL("../lib/sound.mjs", import.meta.url), "utf8");
   const names = code.match(/"[a-z]+(-[a-z\d]+)*\.(wav|mp3)"/g).map((n) => n.slice(1, -1));
-  assert.equal(names.length, 89);
+  assert.equal(names.length, 103);
   for (const name of names)
     assert.ok(existsSync(new URL(`../public/sons/${name}`, import.meta.url)), name);
 });
@@ -25,6 +25,10 @@ test("Chaque bruit du jeu a son enregistrement", () => {
 test("Chaque map a les bruits de son sol : choc, portée et pointage", () => {
   for (const [id, { surface }] of Object.entries(maps))
     for (const kind of ["hit", "lob", "soft"]) assert.ok(grounds[surface]?.[kind].length > 1, `${id} ${kind}`);
+});
+
+test("Chaque map a les pas de son sol, pour le geste du lanceur", () => {
+  for (const [id, { surface }] of Object.entries(maps)) assert.ok(grounds[surface]?.step.length > 2, id);
 });
 
 test("Chaque contact simulé porte sa vitesse", () => {

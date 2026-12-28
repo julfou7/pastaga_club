@@ -1448,6 +1448,7 @@ Tous les bruits sont dans `public/sons`. Les chocs, les chutes de haut sauf en s
 | Pointage (`…-pointage`) | Une boule se pose bas, rebondit ou retombe après un choc | Chutes légères de Paris, puis la boule qui frotte le sol |
 | But, boutons, point marqué, [message ou réaction](#chat-et-réactions) d'un autre joueur (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
 | Planche (`planche`, `planche-salle`) | Une boule sortie, ou le but, tape la planche autour du terrain à plus de 0,5 m/s. Le bruit part quand elle touche la planche à l'image. Plus fort et plus clair avec la vitesse. En salle, le coup résonne | Générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)) |
+| Geste du lanceur (`gravier-pas`, `stabilise-pas`, `polo`, `souffle`) | On le voit lancer [de près](#le-lanceur) : sa semelle quand il part, son polo et son bras qui passent, puis un souffle à peine audible | Trois semelles par sol, trois polos, deux souffles : de vrais enregistrements, joués entiers et jamais superposés. En salle, les semelles du stabilisé |
 | Fond de chaque terrain | Sous la partie, en boucle ([détail](MISE-EN-SCENE.md#fonds-des-terrains)) | Un public au loin et des cigales enregistrés, le reste généré avec ElevenLabs |
 
 **Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port et au terrain vague, stabilisé au parc du Candou et à La Ciotat, salle au Pastaga Masters. Le gravier du pointage vient de pas sur des graviers, le stabilisé et la salle de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
@@ -1462,7 +1463,12 @@ Tous les bruits sont dans `public/sons`. Les chocs, les chutes de haut sauf en s
 | [Cigales, Docks de Marseille](https://archive.org/details/aporee_73055_85286) | Jean-François Cavro | Domaine public | 4:22 à 4:59 |
 | BigSoundBank : [chute de pierres](https://bigsoundbank.com/fall-of-stone-s1022.html), [pas sur graviers](https://bigsoundbank.com/footsteps-on-gravels-2-s1117.html), [pelle](https://bigsoundbank.com/sound-1305-dig-with-a-shovel.html) | Joseph Sardin | CC0 | |
 
-- Les prises ont été débarrassées du bruit de fond, accordées entre elles (timbre et niveau) et superposées.
+| [Pas sur le gravier, parc d'Ueno](https://archive.org/details/aporee_71445_83354) | Flavien Gillié | Domaine public | Semelles sur gravier 0:14,7, 0:29,9, 1:23,3 |
+| [SSE Library: Footsteps](https://archive.org/details/SSE_Library_FOOTSTEPS), pas sur un chemin de terre | Bibliothèque SSE | CC0 | Semelles sur stabilisé 0:04,6, 0:11,5, 0:04,0 |
+| [The Designer's Choice, Swooshes](https://archive.org/details/Designers-Choice-Collection-Swooshes), tissu | Nicholas A. Judy | CC0 | Polo 0:00,3, 0:01,9, 0:04,3 |
+| [The Designer's Choice, Human](https://archive.org/details/Designers-Choice-Collection-Human), respiration et soupir | Nicholas A. Judy | CC0 | Souffles 0:01,8 et 0:00,2 |
+
+- Les prises des boules ont été débarrassées du bruit de fond, accordées entre elles (timbre et niveau) et superposées. Celles du geste sont seulement nettoyées, coupées et mises au même niveau.
 - Tous les sons passent par le même écho léger de plein air, plus marqué dans les grandes finales, et par un limiteur. C'est ce qui les place au même endroit.
 - Un choc lent est moins fort et plus sourd qu'un choc rapide.
 - **Un choc est sec et plein, il ne tinte pas** : 9/10 de son énergie passe dans les 15 premières millisecondes. Une version avec un tintement ajouté sonnait « casserole » (Julian, 23 décembre 2026). La vraie boule résonne vers 18 kHz, presque hors de portée de l'oreille.
@@ -1941,6 +1947,10 @@ Un joueur de pétanque en 3D se tient dans le rond et lance (#396). On le voit *
   - **Elle quitte la main à la vitesse du bras** : le geste accélère ou ralentit, de 0,7 à 1,8 fois, pour donner à la boule celle qu'il lui faut. Une « Raspaille » part 0,045 s plus tôt dans le geste, un « Rouler » 0,035 s : la main est plus basse et va plus vers l'avant.
   - **Rien ne la freine ni ne la porte en l'air.** Le jeu calcule tous les lancers depuis le centre du rond, à 87 cm du sol (40 cm pour « Rouler »), alors que la main est plus en avant, et plus basse quand il est accroupi. Cet écart s'efface régulièrement jusqu'au premier contact, au sol ou contre une boule. Le point de chute, son instant et toute la suite sont exactement ceux du jeu.
   - C'est pareil dans toutes les vues, au ralenti d'un carreau et pour le trait qui suit la boule vue du dessus. Si on touche le terrain pendant que son bras avance, la boule n'apparaît qu'au moment du lâcher. Code : `releaseOf`, `throwingAt`, `inHand` et `fromHand` (`lib/gesture.mjs`).
+- **On entend son geste quand on le voit de près** (#67) : sa semelle sur le sol du terrain 0,43 s avant le lâcher, son polo et son bras 0,1 s avant, puis son souffle quand la boule part. Au cochonnet, seulement le polo. Code : `rustlesOf` (`lib/gesture.mjs`), `rustle` (`lib/court.js`).
+  - **Très discret** : à peine plus fort que le fond du terrain pendant un lancer, et une dizaine de décibels au moins sous une boule qui tombe ou Dédé. Le souffle se devine : à la pétanque, personne ne souffle fort (Julian, 27 décembre 2026). Un pointage s'entend un peu moins qu'un tir.
+  - **Plus il est petit à l'image, moins on l'entend** : tout quand il prendrait, debout, au moins 35 % de la hauteur de l'écran, rien à moins de 10 %. Rien non plus quand il n'est pas à l'image, pendant qu'on vise, pendant les jauges ni au ralenti.
+  - Ces bruits ne préviennent de rien : ils partent avec son geste, une fois le lancer joué. Le bouton qui coupe le son les coupe aussi.
 - **Trois moments forts** (`moments`), où l'on voit aussi son propre joueur :
   - **l'entrée du Pastaga Masters**, avant le premier cochonnet ;
   - **un carreau** : une fois la boule en place, il serre le poing jusqu'à la fin du lancer (1,15 s au plus). S'il reste moins de 0,8 s, l'image reste sur les boules : presque jamais quand on tire soi-même, environ une fois sur trois quand c'est un autre ;
@@ -2366,3 +2376,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-27 | Les douze cochonnets sont bien plus longs à gagner : de 3 à 15 parties pour OBTUS, de 30 à 100 victoires pour le coq, de 50 à 300 tirs réussis pour le marbré. Ceux déjà gagnés restent (#68). |
 | 2026-12-27 | Les six ordis ne se ressemblent plus : Marius, Fanny, Jo le Bar, Zézette, Tonton Jo et Nine ont chacun leur corps, leur visage, leurs cheveux et leur chapeau, toujours les mêmes. Une personne à une autre place que la première a la tête de l'ordi qu'elle remplace. Genoux plus propres quand un joueur est accroupi. La caméra laisse la place du bouton « Ralenti », qui cachait le haut des têtes (#38). |
 | 2026-12-28 | Fanny et Nine ont un visage plus féminin, qui se lit aussi de face et de près : traits plus fins, yeux plus grands, lèvres plus pleines. La queue de cheval de Fanny est plus haute, Nine porte des créoles dorées (#38). |
+| 2026-12-28 | On entend le geste du joueur quand on le voit lancer de près : sa semelle sur le sol, son polo, puis un souffle à peine audible, toujours sous les boules et Dédé (#67). |

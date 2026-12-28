@@ -250,6 +250,7 @@ Le commentateur et les boules passent avant tout (Julian, 24 décembre 2026). Le
 | Entre deux mènes, jusqu'au lancer du but, et à la fin de la partie | Au Vieux-Port, l'ambiance complète : huit passages de partie de pétanque de 17 ou 18 s, à 0,42, fondus l'un dans l'autre et tous entendus avant qu'un seul revienne. Le fond léger monte à 0,26. Au Pastaga Masters, [la musique](#musique-et-airs-du-pastaga-masters) |
 | Une boule vient de s'arrêter, au Vieux-Port | Les mêmes passages, à 0,2, s'effacent après 5 s |
 | Un joueur dose ou lance | Seul le fond léger reste, au plus bas : le règlement demande le silence pendant un lancer. Au Masters, musique et airs s'arrêtent en moins d'une seconde |
+| On voit de près un joueur lancer | Sa semelle, son polo et un souffle à peine audible, juste au-dessus du fond ([détail](GAMEPLAY.md#le-lanceur)) |
 | Une [boule décisive](GAMEPLAY.md#la-boule-décisive) va se jouer | Déjà le niveau d'un lancer, sans attendre le geste, et sans les passages d'ambiance après la boule d'avant |
 | Une boule touche le sol ou une autre boule | Le fond descend à 30 % pendant 0,6 s |
 | Le commentateur parle | Le fond et le public descendent à 35 % |

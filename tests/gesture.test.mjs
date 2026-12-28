@@ -23,6 +23,7 @@ import {
   moments,
   nextGesture,
   releaseOf,
+  rustlesOf,
   shownAim,
   swingOf,
   throwingAt,
@@ -132,6 +133,23 @@ test("Son bras part de l’arrière et accélère jusqu’au lâcher, sans jamai
     }
 });
 
+test("On entend sa semelle, son polo puis son souffle, dans l’ordre du geste", () => {
+  for (const style of [0, 1, 2, 3, 4]) {
+    const list = rustlesOf({ k: 0, aim: { style } });
+    assert.deepEqual(list.map((r) => r.what), ["step", "cloth", "breath"]);
+    for (const [i, { t, force }] of list.entries()) {
+      // Jamais avant le début du geste : l’ordi ne prévient pas de son lancer.
+      assert.ok(t >= -lead / 1000 && t < 0.1, `${style} ${t}`);
+      assert.ok(force > 0 && force <= 1);
+      if (i) assert.ok(t > list[i - 1].t);
+    }
+  }
+  // Un tir se donne plus qu’un pointage.
+  const [shoots, points] = [2, 0].map((style) => rustlesOf({ k: 0, aim: { style } }));
+  shoots.forEach((r, i) => assert.ok(r.force > points[i].force));
+  // Le cochonnet part du poignet.
+  assert.deepEqual(rustlesOf({ k: 3 }).map((r) => r.what), ["cloth"]);
+});
 test("Son bras recule avec le doigt qui tire le cochonnet, puis revient par le même chemin", async () => {
   const pack = tablesOf(await read("gestes"), async () => {}),
     { debut, ips } = pack.head.gestes.tire,
