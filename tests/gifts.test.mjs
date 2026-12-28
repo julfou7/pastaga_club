@@ -6,15 +6,15 @@ import { campaign } from "../lib/campagne.mjs";
 import { situations } from "../lib/defi.mjs";
 
 const state = (what, kept = []) => ({ numbers: numbersOf(what), kept }),
-  modes = ["defi", "tir", "cent"],
+  modes = ["defi", "tir", "cent", "tournoi"],
   // As once every boule is drawn.
   all = Object.fromEntries(Object.entries(skins).map(([id, one]) => [id, { ...one, soon: undefined }]));
 
 test("Chaque cadeau exclusif se gagne dans un seul mode, et reste possible", () => {
   const list = modes.flatMap((mode) => giftsOf(mode, all));
-  assert.equal(list.length, 12);
+  assert.equal(list.length, 14);
   assert.deepEqual(new Set(list.map((s) => s.id)), new Set(Object.values(skins).filter((s) => s.exclusive).map((s) => s.id)));
-  const most = { campagne: campaign.length, cent: 100, stars: 200, situations: situations.length, defi: 365 };
+  const most = { campagne: campaign.length, cent: 100, stars: 200, situations: situations.length, defi: 365, finales: 1, titres: 1 };
   for (const one of list) {
     assert.ok(one.how.n <= most[one.how.kind], one.id);
     assert.ok(wonText(one) && one.note, one.id);

@@ -49,5 +49,5 @@ test("une boule va plus loin sur le dur que dans le mou", () => {
 test("les autres terrains n'ont pas de zone", () => {
   for (const [id, { ground }] of Object.entries(maps))
     if (id !== "vague") assert.equal(terrain({ seed: 5, side: 1, set: ground }, origin, [], tuning.ground).zone, null);
-  assert.equal(feelOf({ ...tuning.ground, ...set }), "Une vraie pente d'un côté, dur par endroits, mou à d'autres, plein de cailloux");
+  assert.equal(feelOf({ ...tuning.ground, ...set }), "Un creux d'un côté, dur par endroits, mou à d'autres, plein de cailloux");
 });

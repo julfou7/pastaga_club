@@ -1,7 +1,7 @@
 "use client";
 // The end of a game: won or lost, the two sides on a podium, and the way to play again. Each player is there
 // with their own boule, which laughs or sees stars. The words: lib/final.mjs. Styles: final.css.
-import { LogOut, RotateCcw, Ruler, Share2 } from "lucide-react";
+import { LogOut, RotateCcw, Ruler, Share2, Trophy } from "lucide-react";
 import { cloneElement } from "react";
 import { seriesFor } from "../lib/collection.mjs";
 import { faces, glass } from "../lib/fanny.mjs";
@@ -49,8 +49,8 @@ const Kiss = () => (
 );
 
 // `you`: seat of the person holding the device, whose name has its own colour. `vote`: who plays again, online.
-// `roles`: to change before playing again. `again`, `fanny`, `measure`: absent when they do not apply.
-export function Final({ g, mine, you, gain, rivals, vote, roles, again, busy, fanny, measure, share, exit, children }) {
+// `roles`: to change before playing again. `again`, `fanny`, `measure`, `bracket`, of a tournament: absent when they do not apply.
+export function Final({ g, mine, you, gain, rivals, vote, roles, again, busy, fanny, measure, bracket, share, exit, children }) {
   const { mood, title, quip } = finalOf(g, mine),
     crews = [0, 1].map((t) => g.players.flatMap((p, i) => (p && i % 2 === t ? [i] : [])));
   return (
@@ -62,6 +62,11 @@ export function Final({ g, mine, you, gain, rivals, vote, roles, again, busy, fa
           {measure && (
             <button type="button" className="round spot tape" aria-label="Voir les mesures" title="Mesures" onClick={measure}>
               <Ruler />
+            </button>
+          )}
+          {bracket && (
+            <button type="button" className="round spot standings" aria-label="Voir le tableau" title="Le tableau" onClick={bracket}>
+              <Trophy />
             </button>
           )}
           <h2>{title}</h2>

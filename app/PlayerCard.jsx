@@ -8,6 +8,9 @@ import { Boule } from "./Collection";
 import { Stats, Tiles } from "./Profile";
 import { Presence } from "./Presence";
 import { Ring } from "./Rings";
+import { Portrait, Stars } from "./Cup";
+import { players } from "../lib/joueurs.mjs";
+import { isCup } from "../lib/tournoi.mjs";
 import { Rivalry } from "./Rivals";
 
 function Rank({ level }) {
@@ -74,6 +77,22 @@ export function PlayerCard({ g, i, local, away, own, rival, roles }) {
       )}
     </div>
   );
+  if (p.bot && isCup(g)) {
+    const { stars, note } = players[p.name];
+    return (
+      <div className="profile playercard">
+        <div className="botnote">
+          <Portrait name={p.name} />
+          <p>
+            <b>{note}</b>
+            <Stars n={stars} /> Joueur du tournoi. C’est un ordi.
+          </p>
+        </div>
+        {gear}
+        {playing && <Now g={g} i={i} />}
+      </div>
+    );
+  }
   if (p.bot) {
     // The computer in the place of someone who left always plays at the usual level.
     const { name, note } = levels[p.standIn ? "club" : levelOf(g.level)];

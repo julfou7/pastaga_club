@@ -7,6 +7,7 @@ import { isInstalled, platform } from "../lib/install.mjs";
 import { daysOf, joinDays } from "../lib/defi.mjs";
 import { isAhead } from "../lib/stats.mjs";
 import { isRicher } from "../lib/skins.mjs";
+import { cupText } from "../lib/tournoi.mjs";
 import { Balance } from "./Presence";
 import { InstallSteps } from "./Install";
 
@@ -259,6 +260,11 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
       } catch {}
     },
     refresh,
+    // Right after something changed on the server.
+    renew() {
+      last.current = 0;
+      return refresh();
+    },
     // The attempt of the day is over: the friends may know, and their points can show.
     async keepDefi(result) {
       if (!me) return;
@@ -267,11 +273,11 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
       } catch {}
     },
     // From a notification, the game has just opened and may not know it yet.
-    async nickname() {
+    async known() {
       const token = read(secretKey);
-      if (me || !token) return me?.name;
+      if (me || !token) return me;
       try {
-        return (await ask(token, "list")).name;
+        return await ask(token, "list");
       } catch {}
     },
     invite: me?.invites[0],
@@ -350,7 +356,7 @@ export function BackList({ games, busy, resume }) {
       {games.map((one) => (
         <li key={one.code ?? one.id}>
           <span>
-            <b>{one.waiting ? "Ton salon t’attend !" : one.code ? "Ta partie en ligne t’attend !" : "Ta partie t’attend !"}</b>
+            <b>{one.cup !== undefined ? (one.waiting ? "Ton tournoi t’attend !" : `${cupText(one.cup)} du tournoi`) : one.waiting ? "Ton salon t’attend !" : one.code ? "Ta partie en ligne t’attend !" : "Ta partie t’attend !"}</b>
             <small>{one.game}</small>
           </span>
           <button type="button" className="btn gold" disabled={busy} onClick={() => resume(one)}>
