@@ -1,0 +1,219 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { serve, ttl } from "../lib/service.mjs";
+import { serveFriends } from "../lib/friends.mjs";
+import { listing } from "../lib/hall.mjs";
+import { isHalted } from "../lib/halt.mjs";
+import { Salon } from "../lib/salon.mjs";
+import { offersOf, worthAsking } from "../lib/solos.mjs";
+import { closeRound, cupLife } from "../lib/tournoi.mjs";
+import { database } from "./helpers.mjs";
+
+globalThis.WebSocketRequestResponsePair ??= class {};
+const ana = "a".repeat(32), ben = "b".repeat(32), cleo = "c".repeat(32),
+  secrets = { [ana]: "1".repeat(64), [ben]: "2".repeat(64), [cleo]: "3".repeat(64) },
+  names = { [ana]: "Ana", [ben]: "Ben", [cleo]: "Cléo" };
+
+// A tournament on a fake Durable Object. `start`: false to stay in the room before the first round.
+async function cup(t, { start = true } = {}) {
+  t.mock.timers.enable({ apis: ["Date"], now: 1_800_000_000_000 });
+  const db = database(), sockets = new Set(), sent = [];
+  let alarm = null;
+  const salon = new Salon({
+    setWebSocketAutoResponse() {},
+    getWebSockets: () => [...sockets],
+    getWebSocketAutoResponseTimestamp: (ws) => ws.ping,
+    storage: { setAlarm: async (at) => { alarm = at; }, deleteAlarm: async () => { alarm = null; } },
+  }, { DB: db });
+  const post = (path, body) => new Request("http://localhost/api/" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+    read = async (res) => ({ status: res.status, ...(await res.json()) }),
+    amis = async (who, action, more) => read(await serveFriends(post("amis", { token: secrets[who], action, ...more }), db, { contact: "http://localhost", send: async (...args) => { sent.push(args); return new Response(null, { status: 201 }); } })),
+    open = async (who, more) => read(await serve(post("club", { token: who, action: "create", cup: true, name: names[who], kit: 0, friend: secrets[who], ...more }), db));
+  for (const who of [ana, ben, cleo]) await amis(who, "create", { name: names[who] });
+  await amis(ana, "add", { name: "Ben" });
+  await amis(ben, "accept", { name: "Ana" });
+  const first = await open(ana),
+    { code } = first;
+  const call = async (who, op) => read(await salon.fetch(post("club", { token: who, code, ...op })));
+  const join = (who, more) => call(who, { action: "join", name: names[who], kit: 0, friend: secrets[who], ...more });
+  const room = async () => JSON.parse((await db.prepare("SELECT data FROM rooms WHERE code = ?").bind(code).first())?.data ?? "null");
+  const edit = async (change) => {
+    const now = await room();
+    change(now);
+    await db.prepare("UPDATE rooms SET data = ?, version = version + 1 WHERE code = ?").bind(JSON.stringify(now), code).run();
+  };
+  const connect = async (token) => {
+    let note = { code };
+    const ws = {
+      ping: new Date(), state: {}, alive: true,
+      serializeAttachment: (v) => { note = structuredClone(v); },
+      deserializeAttachment: () => structuredClone(note),
+      send: (text) => { ws.state = { ...ws.state, ...JSON.parse(text) }; },
+      close: () => sockets.delete(ws),
+    };
+    sockets.add(ws);
+    await salon.webSocketMessage(ws, JSON.stringify({ token }));
+    return ws;
+  };
+  const cut = async (ws) => { sockets.delete(ws); await salon.webSocketClose(ws); };
+  let ticks = 0;
+  const wait = async (seconds) => {
+    for (let i = 0; i < seconds * 10; i++) {
+      t.mock.timers.tick(100);
+      if (++ticks % 100 === 0) for (const ws of sockets) ws.ping = new Date();
+      if (alarm && Date.now() >= alarm) {
+        alarm = null;
+        await salon.alarm();
+      }
+    }
+  };
+  const table = { db, first, code, call, join, open, amis, room, edit, connect, cut, wait, sent, tick: (ms) => t.mock.timers.tick(ms) };
+  if (!start) return table;
+  await join(ben);
+  const { version } = await call(ana, { action: "poll" });
+  assert.equal((await call(ana, { action: "start", version })).status, 200);
+  // Ana is about to play.
+  await edit((r) => {
+    delete r.curtain;
+    Object.assign(r.game, { turn: 0, lead: 0, tracing: false });
+    r.ready = Date.now();
+    r.deadline = Date.now() + 60000;
+  });
+  return Object.assign(table, { a: await connect(ana), b: await connect(ben) });
+}
+// Their game ends now, `won` or not.
+const finish = (won) => (room) => {
+  const g = room.game;
+  g.score = won ? [g.goal, 2] : [2, g.goal];
+  g.lead = won ? 0 : 1;
+  g.phase = "won";
+  closeRound(g.cup, won);
+};
+
+test("On forme l’équipe à deux, sans inconnu, sans enfant et avec un pseudo", async (t) => {
+  const { first, call, join, open, room } = await cup(t, { start: false });
+  assert.equal(first.status, 200);
+  assert.deepEqual(first.game.players.map((p) => p?.bot ?? null), [false, true, null, true]);
+  assert.equal(first.game.cup.teams.length, 16);
+  assert.equal(listing(await room(), Date.now(), 1e9), null);
+  assert.equal((await open(ana, { friend: undefined })).status, 403);
+  assert.equal((await join(ben, { friend: undefined })).status, 403);
+  assert.match((await join(ben, { friend: secrets[ana] })).error, /équipier/);
+  assert.equal((await join(ben, { kid: true })).status, 400);
+  const { version } = await call(ana, { action: "poll" });
+  for (const op of [{ fill: true }, { gaps: true }, {}]) assert.match((await call(ana, { action: "start", version, ...op })).error, /équipier/);
+  const joined = await join(ben);
+  assert.equal(joined.me, 2);
+  // One points, the other shoots.
+  assert.deepEqual([0, 2].map((i) => joined.game.players[i].kit).sort(), [0, 2]);
+  for (const action of ["teams", "swap", "seat"]) assert.equal((await call(ana, { action, version: joined.version, from: 0, to: 1, index: 1 })).status, 400);
+  assert.equal((await call(ana, { action: "remove", index: 1, version: joined.version })).status, 400);
+  assert.equal((await join(cleo)).error, "Le salon est complet.");
+  const { game } = await call(ana, { action: "start", version: joined.version });
+  assert.equal(game.phase, "jack");
+  assert.notEqual(game.map, "masters");
+});
+
+test("Un joueur s’en va : la partie s’arrête d’elle-même, et repart quand les deux sont prêts", async (t) => {
+  const { a, b, call, cut, connect, wait, room } = await cup(t);
+  await cut(b);
+  await wait(30);
+  assert.ok(isHalted(a.state.game));
+  const { seq } = a.state.game;
+  await call(ana, { action: "halt", at: a.state.game.halt.at, yes: true });
+  // Nobody can go on without the other, whatever the time.
+  await wait(400);
+  assert.equal(a.state.haltIn, null);
+  assert.equal((await call(ana, { action: "halt", at: a.state.game.halt.at, yes: true, force: true })).status, 400);
+  assert.equal((await room()).game.seq, seq);
+  const back = await connect(ben);
+  assert.ok(isHalted(back.state.game));
+  await call(ben, { action: "halt", at: back.state.game.halt.at, yes: true });
+  assert.ok(!isHalted(back.state.game));
+  assert.ok(a.state.timeLeft > 55000);
+});
+
+test("Les deux ferment le jeu : trois semaines après, le tournoi les attend au même point", async (t) => {
+  const { a, b, amis, cut, tick, connect, room, open } = await cup(t);
+  const { seq, cup: before } = (await room()).game;
+  await cut(a);
+  await cut(b);
+  tick(21 * 24 * 3600000);
+  // Someone opens another room, which clears those that are too old.
+  await open(cleo);
+  const mine = await amis(ben, "list");
+  assert.equal(mine.partie, null);
+  assert.deepEqual(mine.tournois.map(({ cup, game, waiting, seat }) => [cup, game.replaceAll("\u00a0", " "), waiting, seat]), [[0, "Avec Ana · 0 à 0", false, ben]]);
+  assert.deepEqual(offersOf(mine, []).length, 1);
+  assert.equal(worthAsking(offersOf(mine, []), { local: true, played: 0 }), false);
+  const back = await connect(ben);
+  assert.equal(back.state.game.seq, seq);
+  assert.ok(isHalted(back.state.game));
+  assert.deepEqual(back.state.game.cup, before);
+  back.close();
+  tick(cupLife + 1000);
+  assert.deepEqual((await amis(ben, "list")).tournois, []);
+  await open(cleo);
+  assert.equal(await room(), null);
+});
+
+test("Un tour gagné attend les deux joueurs, puis le suivant commence", async (t) => {
+  const { a, b, call, cut, connect, edit, amis, wait } = await cup(t);
+  await edit(finish(true));
+  await cut(b);
+  await wait(30);
+  await call(ana, { action: "again" });
+  await wait(60);
+  assert.equal(a.state.game.phase, "won");
+  assert.deepEqual((await amis(ana, "list")).tournois.map((one) => [one.cup, one.game]), [[1, "Avec Ben · Premier à 7"]]);
+  await connect(ben);
+  await call(ben, { action: "again" });
+  await wait(1);
+  assert.equal(a.state.game.phase, "jack");
+  assert.equal(a.state.game.cup.round, 1);
+  assert.deepEqual([0, 2].map((i) => a.state.game.players[i].name), ["Ana", "Ben"]);
+});
+
+test("Abandonner met fin au tournoi pour les deux, et l’autre l’apprend", async (t) => {
+  const { a, b, call, room, amis } = await cup(t);
+  assert.deepEqual(await call(ana, { action: "leave" }), { status: 200, left: true });
+  assert.equal(await room(), null);
+  assert.equal(b.state.error, "Ana a abandonné le tournoi.");
+  assert.equal(a.state.error, undefined);
+  assert.deepEqual((await amis(ben, "list")).tournois, []);
+});
+
+test("Perdu : le tournoi n’est plus proposé, et la même équipe peut en refaire un", async (t) => {
+  const { a, call, edit, amis, room, db, code, wait } = await cup(t);
+  await edit(finish(false));
+  assert.deepEqual((await amis(ana, "list")).tournois, []);
+  await call(ana, { action: "again" });
+  await call(ben, { action: "again" });
+  await wait(1);
+  assert.deepEqual([a.state.game.cup.round, a.state.game.cup.over, a.state.game.phase], [0, undefined, "jack"]);
+  // Once lost, the room lives as long as any other.
+  await edit(finish(false));
+  await db.prepare("UPDATE rooms SET updated = ? WHERE code = ?").bind(Date.now() - ttl - 1, code).run();
+  assert.equal((await call(ana, { action: "poll" })).status, 404);
+  assert.ok(await room());
+});
+
+test("On prévient son équipier en cours de tournoi, et personne d’autre", async (t) => {
+  const { amis, code } = await cup(t);
+  await amis(ana, "add", { name: "Cléo" });
+  await amis(cleo, "accept", { name: "Ana" });
+  assert.equal((await amis(ana, "invite", { name: "Ben", code, seat: ana })).status, 200);
+  assert.match((await amis(ana, "invite", { name: "Cléo", code, seat: ana })).error, /ne joue pas ce tournoi/);
+});
+
+test("Supprimer son pseudo efface aussi ses tournois", async (t) => {
+  const { amis, room } = await cup(t);
+  await amis(ben, "delete");
+  assert.equal(await room(), null);
+});
+
+test("Cinq tournois en cours au plus", async (t) => {
+  const { open } = await cup(t, { start: false });
+  for (let i = 1; i < 5; i++) assert.equal((await open("abcdef"[i] + "0".repeat(31), { friend: secrets[ana] })).status, 200);
+  assert.equal((await open("f".repeat(32), { friend: secrets[ana] })).status, 409);
+});
