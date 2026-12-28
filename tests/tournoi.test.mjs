@@ -1,9 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { begin, automatic, autoplay, levelName, lobby, perform, skillOf, start, throwBall } from "../lib/game.mjs";
+import { finalOf } from "../lib/final.mjs";
+import { posterOf } from "../lib/intro.mjs";
 import { moodOf, players, playersOf, skillFor } from "../lib/joueurs.mjs";
 import { maps } from "../lib/maps.mjs";
-import { people } from "../lib/people.mjs";
+import { dressOf, people, personsOf, printsOf } from "../lib/people.mjs";
+import { statsOf, withGame } from "../lib/stats.mjs";
+import { keptWith, numbersOf, skins } from "../lib/skins.mjs";
 import { tuning } from "../lib/physics.mjs";
 import { championOf, closeRound, drawCup, isThrough, matchesOf, rivalOf, rounds, seatRivals, starsOf } from "../lib/tournoi.mjs";
 import { tracing } from "../lib/circle.mjs";
@@ -167,4 +171,56 @@ test("On ne change pas la règle de mise hors du tournoi : un ordi du même nom 
   assert.equal(skillOf(g, 1), tuning.bots.apero);
   if (tracing(g)) perform(g, { action: "circle", spot: { x: 0, z: 1 } }, g.turn);
   throwBall(g, { x: 0, z: 8, style: 0, error: 0 });
+});
+
+// Up to the end of `round`, won, or lost for the last one.
+function upTo(round, won) {
+  const g = table(dice(5));
+  start(g);
+  for (let r = 0; r < round; r++) {
+    finish(g, true);
+    start(g);
+  }
+  finish(g, won);
+  g.deeds = g.players.map((p) => (p.bot ? null : { boules: 9, calls: {} }));
+  return g;
+}
+test("La finale donne le rond, le titre donne le maillot, et une demi-finale ne donne rien", () => {
+  const wonWith = (g) => keptWith([], numbersOf({ xp: 0, stats: withGame(statsOf(), g, 2, 1000) }), Object.values(skins));
+  for (const [round, won, gifts] of [[2, true, []], [2, false, []], [3, false, ["finaliste"]], [3, true, ["finaliste", "maillot-prenom"]]]) {
+    const kept = wonWith(upTo(round, won));
+    assert.deepEqual(["finaliste", "maillot-prenom"].filter((id) => kept.includes(id)), gifts, `tour ${round} ${won}`);
+  }
+});
+
+test("L’écran de fin dit où en est le tournoi", () => {
+  const title = (round, won) => finalOf(upTo(round, won), 0).title;
+  assert.deepEqual([0, 1, 2, 3].map((r) => title(r, true)), ["En quart !", "En demie !", "En finale !", "Champions !"]);
+  assert.deepEqual([0, 1, 2, 3].map((r) => title(r, false)), ["Éliminés…", "Éliminés…", "Éliminés…", "Finalistes !"]);
+});
+
+test("À chaque tour, quatre personnes différentes dans le rond, et le nom du champion dans son dos", () => {
+  const random = dice(11);
+  for (let n = 0; n < 40; n++) {
+    const g = table(random);
+    start(g);
+    g.players[2].maillot = "maillot-prenom";
+    for (let r = 0; ; r++) {
+      const looks = g.players.map((_, i) => dressOf(g, i));
+      assert.equal(new Set(looks.map((l) => l.name)).size, 4);
+      assert.equal(personsOf(g).length, 4);
+      assert.deepEqual(looks.map((l) => l.text), ["", "", "Ben", ""]);
+      assert.deepEqual(printsOf(g), [{ team: 0, text: "Ben" }]);
+      if (r === 3) break;
+      finish(g, true);
+      start(g);
+    }
+  }
+});
+
+test("L’affiche présente chaque adversaire avec ses étoiles et sa façon de jouer", () => {
+  const g = table(dice(3));
+  start(g);
+  const shown = JSON.stringify(posterOf(g, 0));
+  for (const i of [1, 3]) assert.ok(shown.includes(JSON.stringify(players[g.players[i].name].note)));
 });

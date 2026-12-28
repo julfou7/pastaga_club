@@ -13,7 +13,7 @@ export default function Privacy() {
         <h1>Confidentialité</h1>
         <p>
           Pastaga Club est un jeu entre amis, gratuit, sans publicité et sans outil de mesure d’audience extérieur.
-          On y joue sans compte. Mis à jour le 26 décembre 2026.
+          On y joue sans compte. Mis à jour le 28 décembre 2026.
         </p>
         <h2>Si tu connectes ton compte Google</h2>
         <p>
@@ -35,8 +35,9 @@ export default function Privacy() {
             recevoir.
           </li>
           <li>Pour chaque appareil connecté : l’empreinte d’un code secret qui te reconnaît.</li>
-          <li>Pour une partie en ligne : les prénoms des joueurs, leur niveau, leurs statistiques, leurs boules, leur personnage et le jeu,
-            environ 8 heures. Les messages du chat ne sont pas enregistrés : ils passent d’un joueur à
+          <li>Pour une partie en ligne : les prénoms des joueurs, leur niveau, leurs statistiques, leurs boules, leur maillot, leur personnage et le jeu,
+            environ 8 heures. Un tournoi à deux en cours est gardé 30 jours après le dernier coup, puis effacé. Il l’est aussi
+            quand un des deux joueurs l’abandonne ou supprime son pseudo. Les messages du chat ne sont pas enregistrés : ils passent d’un joueur à
             l’autre. Les endroits montrés sur le terrain à ses coéquipiers non plus.</li>
           <li>Pour régler le commentateur : combien de fois il a dit chaque phrase dans une partie, avec le jour et le
             type de partie. Ni prénom, ni pseudo, ni appareil, ni adresse : ces totaux ne disent pas qui jouait. Ils sont
@@ -70,7 +71,7 @@ export default function Privacy() {
           l’un contre l’autre et ensemble. Les autres ne voient pas ce bilan.</p>
         <h2>Ce qui reste sur ton appareil</h2>
         <p>
-          Ton prénom, tes réglages, tes records, ta progression au tir de précision, ta progression, tes étoiles et tes essais aux 100 défis, ton expérience, tes statistiques, les objets gagnés, tes boules, ton rond, ton personnage, le défi du jour, ceux que tu as déjà joués, ce que le commentateur retient de tes dernières parties et le code secret de ton pseudo
+          Ton prénom, tes réglages, tes records, ta progression au tir de précision, ta progression, tes étoiles et tes essais aux 100 défis, ton expérience, tes statistiques, les objets gagnés, tes boules, ton rond, ton maillot, ton personnage, le défi du jour, ceux que tu as déjà joués, ce que le commentateur retient de tes dernières parties et le code secret de ton pseudo
           sont dans le stockage du navigateur. Le jeu ne pose pas de cookie publicitaire.
         </p>
         <h2>Qui traite ces données</h2>

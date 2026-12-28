@@ -217,3 +217,10 @@ test("Cinq tournois en cours au plus", async (t) => {
   for (let i = 1; i < 5; i++) assert.equal((await open("abcdef"[i] + "0".repeat(31), { friend: secrets[ana] })).status, 200);
   assert.equal((await open("f".repeat(32), { friend: secrets[ana] })).status, 409);
 });
+
+for (const [maillot, kept] of [["maillot-prenom", true], ["maillot-de-foot", false]])
+  test(`Le maillot voyage avec son joueur : ${maillot}`, async (t) => {
+    const { join, room } = await cup(t, { start: false });
+    await join(ben, { level: 1, maillot });
+    assert.equal((await room()).game.players[2].maillot, kept ? maillot : undefined);
+  });
