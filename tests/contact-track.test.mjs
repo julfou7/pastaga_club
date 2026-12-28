@@ -56,7 +56,7 @@ test("Au terrain vague, les quatre pointages reprennent la chute B, sans claquem
 
 test("Le choc doux, le carreau et le tir oblique se distinguent même sur le même sol", () => {
   const soft = shot("port", 0, 5.32, 2, {
-    before: [{ ...target[0], x: -0.038083466756730196, z: 7.4634984123458645 }],
+    before: [{ ...target[0], x: -0.042, z: 6.635 }],
   });
   const hit = soft.track().find((s) => s.type === "hit");
   assert.ok(hit.v < 0.36 && hit.layers[0].id.startsWith("doux"));
@@ -79,8 +79,8 @@ test("Au Vieux-Port, un même lancer passe de la terre au gravier puis à la ter
 
 test("Un caillou arrête ou dévie la boule sans intervenir dans le score ou les contacts des caméras", () => {
   for (const [seed, z, stop] of [
-    [63, 6.31, true],
-    [1, 5.21, false],
+    [20, 6.31, true],
+    [11, 5.21, false],
   ]) {
     const { move, sim, track } = shot("port", 0, z, seed);
     const rock = track().findLast((s) => s.type === "rock");
