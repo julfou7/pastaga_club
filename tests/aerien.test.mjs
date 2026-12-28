@@ -50,3 +50,17 @@ test("L’armé progressif se termine avant la libération de la boule", async (
   assert.ok(preparationAt(preparation, -1.4)[1] > preparationAt(preparation, prepareFrom)[1]);
   for (const t of [-4, -0.01, 0, 0.01]) assert.deepEqual(preparationAt(preparation, t), [0, 0, 0]);
 });
+
+test("Le bras conserve ses repères et sa vitesse entre les poses d’armé", async () => {
+  const { profiles, preparationAt } = await import("../lib/gesture-profiles.mjs");
+  const rows = profiles.aerien.preparation;
+  for (const [t, ...angles] of rows) assert.deepEqual(preparationAt(rows, t), angles);
+  const sample = t => preparationAt(rows, t)[2];
+  const h = 1e-6;
+  for (const t of [-1.75, -1.55, -1.4]) {
+    const before = (sample(t) - sample(t - h)) / h;
+    const after = (sample(t + h) - sample(t)) / h;
+    assert.ok(Math.abs(before - after) < 0.01);
+    assert.ok(before < 0 && after < 0);
+  }
+});

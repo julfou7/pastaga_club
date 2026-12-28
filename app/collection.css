@@ -236,6 +236,15 @@
 .profile .prep-section + .prep-section {
   margin-top: 0;
 }
+.gesturepick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gesturepick .btn {
+  flex: 1 0 auto;
+  width: auto;
+}
 .profile .seriespick {
   margin-top: 0;
 }

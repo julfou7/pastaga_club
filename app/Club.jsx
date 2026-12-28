@@ -88,6 +88,7 @@ import { UpdateButton, useUpdate } from "./Update";
 import { BackCard, BackList, FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
 import { ready as isPersoReady, lookOf, onTrial, shortLook } from "../lib/perso.mjs";
 import { Perso } from "./Perso";
+import { profileOf } from "../lib/gesture-profiles.mjs";
 import { Gear, Profile, ProfileRow } from "./Profile";
 import { BouleSkins } from "./Skins";
 import { GiftBox, GiftCard } from "./Gift";
@@ -647,6 +648,7 @@ export default function Club() {
     [ring, setRing] = useState(null),
     [jacket, setJacket] = useState(null),
     [perso, setPerso] = useState(null),
+    [gestureId, setGestureId] = useState(""),
     [persoTrial, setPersoTrial] = useState(false),
     [code, setCode] = useState(""),
     [record, setRecord] = useState(0),
@@ -860,6 +862,8 @@ export default function Club() {
     setRing(prefs("rond", null));
     setJacket(prefs("but", null));
     setPerso(prefs("perso", null));
+    const gesture = new URLSearchParams(location.search).get("geste") ?? prefs("geste", "");
+    setGestureId(profileOf(gesture) ? gesture : "");
     setPersoTrial(onTrial(location.search, localStorage));
     best.current = Number(prefs("tir", 0)) || 0;
     setRecord(best.current);
@@ -2072,6 +2076,7 @@ export default function Club() {
       )}
       {live && !drawn && (
         <Board
+          gestureId={gestureId}
           room={room}
           send={send}
           busy={busy}
@@ -2321,6 +2326,16 @@ export default function Club() {
       {dialog === "profile" && (
         <Panel title="Mon profil" close={leave}>
           <Profile
+            gestureId={gestureId}
+            chooseGesture={(id) => {
+              setGestureId(id);
+              save("geste", id);
+              const url = new URL(location.href);
+              if (url.searchParams.has("geste")) {
+                url.searchParams.delete("geste");
+                history.replaceState(history.state, "", url);
+              }
+            }}
             name={user.name}
             rename={rename}
             collection={collection}
