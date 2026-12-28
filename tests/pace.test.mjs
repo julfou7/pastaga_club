@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createGuest, createPace, lighter, powerful, rested, visit, watch } from "../lib/pace.mjs";
+import { createGuest, createLimit, createPace, enough, lighter, powerful, rested, visit, watch } from "../lib/pace.mjs";
 
 // Time before the device is found slow, or null after 10 s.
 function found(gaps, span) {
@@ -119,4 +119,19 @@ test("l'appareil a de nouveau la place : le joueur revient et reste", () => {
     back = list.lastIndexOf("never") + 1;
   assert.ok(back > 20 && back <= 20 + 1 + Math.max(...visit.misses));
   assert.deepEqual(list.slice(back), everywhere(80 - back));
+});
+
+test("sur ordinateur, un écran très rapide ne fait pas dessiner plus que nécessaire", () => {
+  const shown = (hertz, most) => {
+    const skips = createLimit();
+    let n = 0;
+    // The screen is never quite regular.
+    for (let i = 1; i <= 5 * hertz; i++) if (!skips(5000 + (i * 1000) / hertz + 0.1 * Math.sin(i), most)) n++;
+    return Math.round(n / 5);
+  };
+  const near = (value, wanted) => assert.ok(Math.abs(value - wanted) <= 1, `${value} au lieu de ${wanted}`);
+  for (const [hertz, moving, calm] of [[60, 60, 60], [75, 75, 75], [120, 120, 60], [144, 144, 72], [165, 165, 82], [240, 120, 60], [360, 120, 60]]) {
+    near(shown(hertz, enough.moving), moving);
+    near(shown(hertz, enough.calm), calm);
+  }
 });
