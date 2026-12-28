@@ -762,15 +762,29 @@ def simple(P, dossiers, nom, retrait=None):
     return len(d["f"])
 
 
-def image(dossiers, nom, sortie, cote, qualite=82, exact=False):
+def image(dossiers, nom, sortie, cote, qualite=82, exact=False, sous=None):
+    fini = f"{sortie}/{sous or nom}.webp"
     for d in dossiers:
         if os.path.exists(f"{d}/{nom}.png"):
             im = Image.open(f"{d}/{nom}.png")
             if im.size[0] != cote:
                 im = im.resize((cote, cote * im.size[1] // im.size[0]), Image.LANCZOS)
-            im.save(f"{sortie}/{nom}.webp", quality=qualite, method=6, lossless=exact, exact=True, alpha_quality=90)
-            return os.path.getsize(f"{sortie}/{nom}.webp")
+            im.save(fini, quality=qualite, method=6, lossless=exact, exact=True, alpha_quality=90)
+            return os.path.getsize(fini)
     raise FileNotFoundError(nom)
+
+
+def sous_les_habits(v, J):
+    """La peau s'amincit là où un habit la couvre : elle ne perce jamais."""
+    s = np.where(v[:, 0] > 0, 1, -1)
+    out = np.zeros(len(v))
+    for k, c in (("l", 1), ("r", -1)):
+        a, b = J["upperarm_" + k], J["lowerarm_" + k]
+        t = (v - a) @ (b - a) / ((b - a) @ (b - a))
+        out = np.maximum(out, 0.009 * lisse(0.67, 0.55, t) * (s == c) * (np.abs(v[:, 0]) > abs(a[0])) * (v[:, 2] > J["thigh_l"][2]))
+    cuisse = v[:, 2] < J["thigh_l"][2]
+    out = np.maximum(out, 0.007 * lisse(J["calf_l"][2] + 0.075, J["calf_l"][2] + 0.115, v[:, 2]) * cuisse)
+    return np.maximum(out, 0.0035 * lisse(0.160, 0.150, v[:, 2]) * cuisse)
 
 
 def fixe(dossiers, sortie):
@@ -780,23 +794,10 @@ def fixe(dossiers, sortie):
     J = sq.J
     tri = 0
 
-    def sous_les_habits(d):
-        """La peau s'amincit là où un habit la couvre : elle ne perce jamais."""
-        v = d["v"]
-        s = np.where(v[:, 0] > 0, 1, -1)
-        out = np.zeros(len(v))
-        for k, c in (("l", 1), ("r", -1)):
-            a, b = J["upperarm_" + k], J["lowerarm_" + k]
-            t = (v - a) @ (b - a) / ((b - a) @ (b - a))
-            out = np.maximum(out, 0.009 * lisse(0.67, 0.55, t) * (s == c) * (np.abs(v[:, 0]) > abs(a[0])) * (v[:, 2] > J["thigh_l"][2]))
-        cuisse = v[:, 2] < J["thigh_l"][2]
-        out = np.maximum(out, 0.007 * lisse(J["calf_l"][2] + 0.075, J["calf_l"][2] + 0.115, v[:, 2]) * cuisse)
-        return np.maximum(out, 0.0035 * lisse(0.160, 0.150, v[:, 2]) * cuisse)
-
     P = Paquet()
     P.tete["noms"], P.tete["parents"] = OS, [OS.index(PARENT[o]) if PARENT[o] else -1 for o in OS]
     P.reels("repos", np.array([J[o] for o in OS]) @ C.T, "u2")
-    tri += simple(P, dossiers, "peau", sous_les_habits)
+    tri += simple(P, dossiers, "peau", lambda d: sous_les_habits(d["v"], J))
     for nom in ("yeux", "dents", "ombre_yeux", "cils", "sourcils"):
         tri += simple(P, dossiers, nom)
     P.ecrire(sortie + "/corps.bin")

@@ -2,7 +2,7 @@
 
 Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. Le suivi, étape par étape, est dans l'issue [#49](https://github.com/julfou7/pastaga_club/issues/49).
 
-- **Ce qui existe** : le menu « Mon perso » ([`app/Perso.jsx`](../app/Perso.jsx)), publié mais caché aux joueurs, avec une silhouette en pointillés à la place du personnage. Et un joueur en 3D dans le rond, le même pour tous ([`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)).
+- **Ce qui existe** : le menu « Mon perso » ([`app/Perso.jsx`](../app/Perso.jsx)), publié mais caché aux joueurs, avec une silhouette en pointillés à la place du personnage. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces ci-dessous en 3D, dans le menu puis en partie.
 - **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 150 variantes et 86 couleurs. Un test vérifie que ce document les nomme toutes.
 
@@ -47,12 +47,12 @@ Un nom de variante par emplacement, toujours complet dans le menu :
 
 ### En partie
 
-- `createThrower` (`lib/lanceur.js`) fabrique un seul corps. `dress(team)` ne change que la couleur de l'équipe : c'est là que le `look` doit arriver.
-- Dans `lib/court.js`, `render.pose({ gesture, t, yaw, team })` est appelé trois fois, dans `celebrate`, `cast` et `tossed`. `who` y est le numéro du joueur : `state.g.players[who].perso`.
-- Seules les pièces portées dans la partie se téléchargent. Aujourd'hui, `packs`, `colours` et `reliefs` chargent tout.
+- `createThrower` (`lib/lanceur.js`) dessine un seul joueur à la fois. `dress(team, name)` lui donne la couleur de son équipe et le corps de `name`, l'un de ceux de `lib/people.mjs`, ou de l'homme de base si `name` est vide : c'est là que le `look` doit arriver. `invite(names)` télécharge des joueurs, `has(name)` dit si l'un d'eux est prêt.
+- Dans `lib/court.js`, `render.pose({ gesture, t, yaw, team, name })` est appelé quatre fois, dans `celebrate`, `cast`, `ready` et `tossed`. `who` y est le numéro du joueur : `state.g.players[who].perso`.
+- Seules les pièces portées dans la partie se téléchargent. Aujourd'hui, `packs`, `colours` et `reliefs` chargent l'homme de base en entier, puis chaque autre joueur de la partie (`personsOf`) a un seul paquet, qui dit aussi ce qu'il ne porte pas (`sans`).
 - **Il n'arrête jamais l'image** : il se prépare par petits morceaux (`breathe`, `prepare`), jamais pendant une jauge ni un lancer.
 - Une pièce pas encore arrivée ne retarde personne : montre celle de départ.
-- Les ordis n'ont pas de `perso`. Leur donner chacun une tête est l'issue [#38](https://github.com/julfou7/pastaga_club/issues/38) : un `look` écrit pour chaque nom suffirait.
+- Les ordis n'ont pas de `perso` : chacun a [sa tête à lui](GAMEPLAY.md#chacun-sa-tête), fabriquée d'avance ([#38](https://github.com/julfou7/pastaga_club/issues/38)). Une personne sans `perso` a l'homme de base à la première place, ou la tête de l'ordi qu'elle remplace : le `look` remplacera les deux.
 
 ### Ouvrir aux joueurs
 
@@ -69,18 +69,19 @@ C'est celui du lanceur actuel, lu par `lib/lanceur.js` et `lib/pack.mjs`, écrit
 
 - **Un fichier `.bin` par pièce**, compressé en gzip : la taille de l'en-tête (4 octets), l'en-tête en JSON, puis les nombres. Pour chaque maillage `nom` : `nom.points`, `nom.normales`, `nom.uv`, `nom.os` (4 os par point), `nom.poids`, `nom.faces`. Au plus 65 535 points par maillage. En option, `nom.mine_*` (expressions du visage) et `nom.plis_p`, `nom.plis_n`, `nom.zones` (plis du tissu).
 - **Des images `.webp`** : `*_couleur`, `*_relief` (normales) et `*_matiere` (rugosité, ombre).
-- **La teinte est un réglage, pas une image.** Sur les habits, la couleur (`dye`) se multiplie à l'image. Là où l'image est opaque, elle garde ses propres couleurs (écusson, motif) ; à moitié transparente ou plus, elle prend la teinte.
+- **La teinte est un réglage, pas une image.** Sur les cheveux et les barbes, l'image a une clarté d'un demi environ : pour un `noir` ou un `sel` qui se lit au soleil, pars d'une teinte plus claire que celle du menu (`#332a25` pour la barbe noire de Jo le Bar, `#4d423c` pour les tresses de Nine, `#a8a4a1` pour les cheveux `sel` de Tonton Jo). Sur les habits, la couleur (`dye`) se multiplie à l'image. Là où l'image est opaque, elle garde ses propres couleurs (écusson, motif) ; à moitié transparente ou plus, elle prend la teinte.
 - **Où les ranger** : `public/lanceur`. À chaque changement d'un fichier, augmente le numéro de `files` dans `lib/lanceur.js` : les téléphones le gardent un an.
 
 | Aujourd'hui, pour repère | Triangles | Poids du `.bin` |
 | --- | --- | --- |
-| Corps, yeux, dents, cils, sourcils | 23 496 | 229 Ko |
-| Cheveux et mèches | 7 966 | 121 Ko |
-| Polo, avec ses plis | 12 257 | 539 Ko |
-| Bermuda, avec ses plis | 5 942 | 289 Ko |
-| Chaussures et chaussettes | 9 512 | 80 Ko |
+| Corps, yeux, dents, cils, sourcils | 23 696 | 240 Ko |
+| Cheveux et mèches | 7 966 | 123 Ko |
+| Polo, avec ses plis | 12 257 | 537 Ko |
+| Bermuda, avec ses plis | 5 942 | 287 Ko |
+| Chaussures et chaussettes | 9 512 | 85 Ko |
 | Gestes `tire`, `pointe`, `gagne` | | 157 Ko |
 | **Tout, images comprises** | **environ 59 000** | **1,9 Mo** |
+| Un autre joueur en plus, avec ses pièces et ses images | 55 900 à 59 100 en tout | 281 à 428 Ko |
 
 Vise ce total pour un personnage habillé. Mesure le poids et la fluidité sur un téléphone avant d'ouvrir aux joueurs.
 
@@ -104,6 +105,26 @@ Mètres, les pieds au sol, `y` vers le haut, `z` vers l'avant, `x` vers **sa gau
 - Il s'accroupit pour pointer et lève les bras pour gagner : vérifie chaque pièce dans `tire`, `pointe` et `gagne`, surtout la ceinture et les jupes.
 - Les mains tiennent les vraies boules du jeu : ne change pas la place des mains dans les gestes.
 
+## Les pièces qui existent déjà
+
+Portées par les ordis, aux noms de `lib/perso.mjs`, et calculées par nos scripts sur le crâne de chacun. Les refaire pour une autre tête, c'est relancer [`coiffer.py`](../art/lanceur/coiffer.py) avec un autre corps de `GENS`. Il reste à les rendre portables par n'importe qui, dans le jeu.
+
+| Emplacement | Variante | Sur qui | Triangles, de près puis de loin |
+| --- | --- | --- | --- |
+| `coupe` | `couronne` | Marius, Tonton Jo | 3 200 à 3 360, 800 à 840 |
+| `coupe` | `queue` | Fanny | 3 468, 1 459 |
+| `coupe` | `rase` | Jo le Bar | Peinte sur la peau |
+| `coupe` | `boucles` | Zézette | 5 900, 2 075 |
+| `coupe` | `chignon`, en tresses | Nine | 6 424, 1 621 |
+| `barbe` | `moustache` | Marius, Tonton Jo | 1 840 à 2 400, 460 à 600 |
+| `barbe` | `longue` | Jo le Bar | 4 560, 1 528 |
+| `chapeau` | `beret` | Marius | 1 436, 405 |
+| `chapeau` | `visiere` | Fanny | 1 040, 203 |
+| `chapeau` | `bob` | Tonton Jo | 1 728, 371 |
+| `lunettes` | `rondes` | Zézette | 1 808, 1 004 |
+
+Le bandeau et les créoles de Nine, et les bermudas à carreaux et à fleurs, ne sont pas dans la liste.
+
 ## Les règles
 
 - **La couleur de l'équipe se lit au premier regard.** Tous les hauts sont à la couleur de l'équipe : `#0d62bf` pour Les Cigales, `#d8431a` pour Les Fadas (`teams`, `lib/lanceur.js`). Les autres pièces n'ont ni ce bleu ni cet orange. Les rayures des chaussettes prennent aujourd'hui la couleur de l'équipe : elles prendront `chausscol`.
@@ -117,7 +138,7 @@ Mètres, les pieds au sol, `y` vers le haut, `z` vers l'avant, `x` vers **sa gau
 ## Par quoi commencer
 
 1. Le personnage actuel dans le menu, à la place de `Stage`.
-2. `base`, `peau`, `carrure`, `age`, puis `coupe` et `barbe` : ce sont elles qui rendent chacun reconnaissable. `GENS`, dans [`art/lanceur/perso.py`](../art/lanceur/perso.py), décrit déjà un corps par des nombres, avec un « papé » prêt.
+2. `base`, `peau`, `carrure`, `age`, puis `coupe` et `barbe` : ce sont elles qui rendent chacun reconnaissable. `GENS`, dans [`art/lanceur/perso.py`](../art/lanceur/perso.py), décrit déjà sept corps par des nombres : trois femmes et quatre hommes, de 23 à 62 ans, de 1,58 à 1,85 m.
 3. Les pièces libres : trois hauts, quatre bas, deux paires de chaussures, trois sortes de chaussettes avec « sans », la casquette, le bob, les lunettes de vue, le bracelet, la chiffonnette.
 4. Le `look` en partie.
 5. Les pièces à gagner, celles des niveaux 2 à 5 d'abord.

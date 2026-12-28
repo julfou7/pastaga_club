@@ -7,6 +7,7 @@ import perso
 import corps
 import sculpte
 import visage
+from crane import Crane
 from geste import piste
 from sculpte import Reperes, Sculpture, bruit, courbe, lisse
 from squelette import NUM, OS, Squelette, unit
@@ -20,7 +21,7 @@ PLACES = {
     "tete": ((0.149, 0.994), 1.46, (0.010, 0.405)),
     "main": ((0.361, 0.012), 2.0, (0.008, 0.014)),
     "bras": ((0.009, 0.752), 1.85, (0.405, 0.172)),
-    "jambe": ((0.120, 0.138), 0.8, (0.405, 0.008)),
+    "jambe": ((0.120, 0.138), 0.8, (0.396, 0.008)),
     "cou": ((0.237, 0.695), 0.57, (0.560, 0.010)),
     "bouche": ((0.758, 0.012), 0.5, (0.905, 0.325)),
     "orbite_r": ((0.012, 0.547), 0.55, (0.905, 0.265)),
@@ -62,7 +63,7 @@ def morceaux(sq):
                 out["orbite_" + s].append(f)
         elif bras[i].min() > 0.45 and long[s][i].min() > 0.4 and t[1] > 0.7:
             out["bras" + g].append(f)
-        elif jambe[i].min() > 0.5 and J["calf_" + s][2] + 0.13 > v[i, 2].mean() and v[i, 2].mean() > 0.12 and t[1] > 0.13:
+        elif jambe[i].min() > 0.5 and J["calf_" + s][2] + 0.22 > v[i, 2].mean() and v[i, 2].mean() > 0.12 and t[1] > 0.13:  # accroupi, on voit loin dans le bermuda
             out["jambe" + g].append(f)
         elif 0.23 < t[0] < 0.53 and t[1] > 0.70 and (tete[i].min() > 0 and cou[i].max() < 0.17 or (np.abs(v[i, 0]).max() < 0.07 and v[i, 1].max() < -0.05 and cou[i].max() < 0.215)):  # le cou, et ce que montre le V du col
             out["cou"].append(f)
@@ -115,10 +116,30 @@ def maillage(sq):
     return {"src": np.array(src), "uv": np.array(uv, float), "uv0": np.array(vieux, float), "f": np.array(tris, np.int32), "reg": np.array(reg), "noms": list(M)}
 
 
+def pli_du_genou(sq, m, w, tours=8):
+    """Des poids plus doux derrière le genou : accroupi, la cuisse et le mollet se touchent sans que leurs triangles se croisent."""
+    ids, u = np.unique(m["src"], return_inverse=True)
+    W, f = np.zeros((len(ids), w.shape[1])), u[m["f"]]
+    W[u] = w
+    e = np.unique(np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1), axis=0)
+    combien = np.bincount(e.ravel(), minlength=len(ids))[:, None]
+    fort = np.zeros(len(ids))
+    for s in "lr":
+        J = sq.J["calf_" + s]
+        q = sq.v[ids] - J
+        fort = np.maximum(fort, lisse(0.12, 0.054, np.abs(q[:, 2])) * lisse(-0.05, -0.01, q[:, 1]) * (sq.v[ids, 0] * J[0] > 0))
+    for _ in range(tours):
+        voisins = np.zeros_like(W)
+        np.add.at(voisins, e[:, 0], W[e[:, 1]])
+        np.add.at(voisins, e[:, 1], W[e[:, 0]])
+        W += 0.6 * fort[:, None] * (voisins / combien - W)
+    return W[u]
+
+
 class Peintre:
     def __init__(self, sq, dossier):
         self.sq, self.dossier, self.t0 = sq, dossier, time.time()
-        self.m = m = maillage(sq)
+        self.m = m = maillage(Squelette(perso.points(perso.GENS["base"])))  # le maillage de la base, pour tous
         self.r = Reperes(sq.v)
         self.v = sq.v[m["src"]].copy()
         self.n = normales(self.v, m["f"], m["src"])
@@ -218,6 +239,8 @@ class Peintre:
     def poils(self, densite, combien, direction, longueur, teintes, graine, epais=1.0, courbure=0.3):
         """Des poils peints un à un : rend leur couleur et leur place (0 à 1)."""
         T, rng = self.toile, np.random.default_rng(graine)
+        if not combien:
+            return np.zeros((len(self.P), 3)), np.zeros(len(self.P))
         Z = 2
         a = Image.new("L", (N * Z, N * Z), 0)
         c = Image.new("RGB", (N * Z, N * Z), tuple(int(255 * x) for x in np.mean(teintes, 0)))
@@ -254,6 +277,18 @@ class Peintre:
         doux = cueillir(flou(photo, 34), uv0)
         detail = np.clip(brut / np.maximum(doux, 0.05), 0.55, 1.35)
         tete, cou_ = self.dans("tete"), self.dans("cou")
+        # Sous les cheveux et sous la barbe qu'il porte : la photo n'y compte plus, la peau y prend leur teinte
+        dessous = []
+        if "crane" in GRAIN or "sous_barbe" in GRAIN:
+            c, flou_ = Crane(sq), 0.0016 * bruit(P, 420, 81, 2) + 0.0012 * bruit(P, 1500, 82, 1)
+            if "crane" in GRAIN:
+                k = GRAIN["crane"]
+                dessous.append((lisse(-0.001, 0.006, c.dedans(P, k["genre"], k.get("couronne", False)) + flou_) * (tete | cou_), k))
+                detail = 1 + (detail - 1) * (1 - lisse(-0.012, 0.002, c.dedans(P, k["genre"])) * (tete | cou_))[:, None]
+            if "sous_barbe" in GRAIN:
+                k = GRAIN["sous_barbe"]
+                m = np.maximum(c.barbe(P) * k.get("barbe", 1), c.moustache(P, k["moustache"]))
+                dessous.append((np.clip(m * 1.3 - 0.25 + 60 * flou_, 0, 1) * (1 - c.levres(P, 0.0006)) * (tete | cou_), k))
         x, y, z = P.T
         e = (r.oeil["l"] + r.oeil["r"]) / 2
         # Le hâle : le visage et les avant-bras vivent dehors, le reste sous le polo et le bermuda
@@ -326,6 +361,9 @@ class Peintre:
         ourlet = np.sqrt(np.clip(1 - (x / (demi * 1.02)) ** 2, 0, 1))
         levre = lisse(1.15, 0.8, np.abs(z - L_[2] + 0.0008) / np.maximum(0.0072 * ourlet, 1e-4)) * (y < r.bouche["l"][1] + 0.004) * tete
         base = base * (1 - levre[:, None] * [0.10, 0.22, 0.20])
+        if "levres" in GRAIN:  # la couleur de ses lèvres, ou de son rouge à lèvres, et combien il couvre
+            teinte, k = np.array(GRAIN["levres"][:3]), GRAIN["levres"][3] * levre[:, None]
+            base = base * (1 - k) + teinte * (base / np.maximum(base.mean(1, keepdims=True), 0.05) ** 0.7).mean(1, keepdims=True) ** 0.6 * k
         self.h = self.h + levre * 0.00005 * np.sin(x * 4400 + 2.5 * bruit(P, 260, 41, 2))  # les petits plis des lèvres
         # Dans les rides : plus sombre, sauf la patte-d'oie, restée blanche à force de plisser les yeux
         c = np.clip(self.cavite, 0, 1)
@@ -354,6 +392,12 @@ class Peintre:
         self.cheveux = cheveux
         base = base * (1 - cheveux[:, None] * [0.25, 0.2, 0.12]) + cheveux[:, None] * [0.05, 0.055, 0.06]
         c2, a2 = (base * 0, np.zeros(len(P))) if not GRAIN["cheveux"] else self.poils(cheveux, 26000, lambda p, n: np.repeat([[0, 0.55, -1.0]], len(p), 0), (1.6, 3.4), gris + gris[:2], 52, 0.9)
+        for m, k in dessous:
+            # points : des poils coupés ras, qui laissent voir la peau entre eux
+            grain = 1 - k.get("points", 0) * lisse(-0.4, 0.9, bruit_blanc(N, 83, 0.8, 2.2).ravel()[T.ou])
+            m = (m * k["force"] * grain)[:, None]
+            base = base * (1 - m) + np.array(k["teinte"]) * (1 + 0.12 * nuance[:, :1] / 0.02 * 0.3) * m
+            self.cheveux = np.maximum(self.cheveux, m[:, 0])
         # Les poils des bras et des jambes, blondis par le soleil
         dos_bras = lisse(-0.35, 0.5, self.N @ unit(-sq.main["r"][1] + np.array([0, 0.5, 0])))
         axe = unit(J["hand_r"] - J["lowerarm_r"])
@@ -402,7 +446,7 @@ class Peintre:
         visage.poser_dents(*images)
         for nom, im in zip(("couleur", "relief", "matiere"), images):
             ecrire(f"{d}/peau_{nom}.png", im)
-        w = self.sq.peau(m["src"])
+        w = pli_du_genou(self.sq, m, self.sq.peau(m["src"]))
         mines = {"mine_" + k: visage.mine(k)[m["src"]] for k in visage.MINES}
         mines = {k: v for k, v in mines.items() if np.abs(v).max() > 1e-5}
         np.savez(d + "/peau.npz", v=self.v, n=self.n, f=m["f"], uv=m["uv"], w=w, src=m["src"], reg=m["reg"], noms=np.array(self.noms), **mines)

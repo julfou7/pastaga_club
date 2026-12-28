@@ -581,7 +581,62 @@ def peindre_polo(h, N, dossier, equipes):
         Image.fromarray((np.clip(np.dstack([c, 0.5 + 0.5 * a]), 0, 1) * 255 + 0.5).astype(np.uint8)).save(f"{dossier}/polo_couleur_{nom}.png")
 
 
-def peindre_bermuda(h, N, dossier):
+# ---- Les tissus imprimés : leur couleur en chaque point du patron, à plat (en mètres)
+
+def teinte(c):
+    return np.array([int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)])
+
+
+def carreaux(x, y, pas=0.058):
+    """De grands carreaux tissés : une bande brune et deux filets, en long comme en travers."""
+    def bandes(u):
+        u = np.abs((u / pas) % 1 - 0.5)
+        bord = 0.0009 / pas
+        return lisse(0.19 + bord, 0.19 - bord, u), lisse(0.030, 0.030 - bord, np.abs(u - 0.30)), lisse(0.022, 0.022 - bord, np.abs(u - 0.5))
+    c = np.broadcast_to(teinte("#c8b48a"), x.shape + (3,)).copy()
+    for u in (x, y):  # la bande se croise avec elle-même : deux fois plus foncée là où les fils se rencontrent
+        for m, couleur, force in zip(bandes(u), ("#6d5238", "#efe6cf", "#8f4436"), (0.50, 0.55, 0.55)):
+            c = c * (1 - force * m[:, None]) + teinte(couleur) * force * m[:, None]
+    return c
+
+
+def fleurs(x, y, points=1400):
+    """Un semis de marguerites et de feuilles sur fond marine."""
+    rng, Z = np.random.default_rng(5), 3
+    a, b = np.array([x.min(), y.min()]) - 0.02, np.array([x.max(), y.max()]) + 0.02
+    m = points * Z / (b - a).max()
+    toile = Image.new("RGB", tuple(int(k) for k in (b - a) * m), "#25304f")
+    d = ImageDraw.Draw(toile)
+
+    def petale(cx, cy, ang, loin, long, large, couleur):
+        t = np.linspace(0, 2 * np.pi, 20)
+        u, v = loin + long * np.cos(t), large * np.sin(t) * (1 + 0.35 * np.cos(t))
+        d.polygon([((cx + p * np.cos(ang) - q * np.sin(ang)) * m, (cy + p * np.sin(ang) + q * np.cos(ang)) * m) for p, q in zip(u, v)], fill=couleur)
+    places = []
+    for _ in range(9000):
+        p, r = rng.random(2) * (b - a), rng.choice([0.0165, 0.0115, 0.0060], p=[0.35, 0.35, 0.30])
+        if all(np.hypot(*(p - q)) > (r + s) * 1.12 for q, s in places):
+            places.append((p, r))
+    for (cx, cy), r in places:
+        ang = rng.uniform(0, 6.3)
+        if r < 0.008:  # une feuille
+            petale(cx, cy, ang, 0, r, r * 0.42, "#5db58d")
+            continue
+        n, couleur = (8, "#efe6cf") if r > 0.014 else (5, rng.choice(["#9a86c0", "#e9c93a"]))
+        for i in range(n):
+            petale(cx, cy, ang + 2 * np.pi * i / n, r * 0.62, r * 0.40, r * (0.24 if n == 8 else 0.36), couleur)
+        k = r * 0.30
+        d.ellipse([(cx - k) * m, (cy - k) * m, (cx + k) * m, (cy + k) * m], fill="#e9c93a" if couleur != "#e9c93a" else "#8f4436")
+    toile = np.asarray(toile.resize([k // Z for k in toile.size], Image.BOX), np.float32) / 255
+    i, j = ((np.stack([y - a[1], x - a[0]]) * m / Z).astype(int))
+    return toile[np.clip(i, 0, toile.shape[0] - 1), np.clip(j, 0, toile.shape[1] - 1)]
+
+
+IMPRIMES = {"carreaux": carreaux, "fleurs": fleurs}
+
+
+def peindre_bermuda(h, N, dossier, imprime=None):
+    """`imprime` : un tissu à motifs. Il garde ses couleurs ; l'uni, lui, est blanc et le jeu le teint."""
     F = Feuille(h, N)
     P, v, J = F.P, h.v, h.sq.J
     x, y, z = P.T
@@ -620,7 +675,11 @@ def peindre_bermuda(h, N, dossier):
     usure = np.clip(0.5 * froisse + 0.6 * plis - 0.2, 0, 1)
     c = np.array([1.0, 1.0, 1.0]) * (F.clair * (1 + 0.035 * froisse + 0.05 * fibre + 0.05 * usure))[:, None]
     T = F.T
+    if imprime:
+        c = c * IMPRIMES[imprime](F.x, F.y)
     Image.fromarray((np.clip(T.pleine(c * 0.93), 0, 1) * 255 + 0.5).astype(np.uint8)).save(dossier + "/bermuda_couleur.png")
+    if imprime:
+        return
     ecrire(dossier + "/bermuda_relief.png", T.pleine(T.relief(F.H)) * 0.5 + 0.5)
 
 
@@ -643,6 +702,9 @@ if __name__ == "__main__":
         h = Polo(np.load(habits + "/polo.npz"), sq)
         print("polo : %d points, %d triangles" % (len(h.pres), len(h.faces)))
         peindre_polo(h, N, dossier, {"cigales": ("LES CIGALES", cigale), "fadas": ("LES FADAS", fada)})
+    for x in quoi:  # couture.py habits dossier_de_la_personne imprime:carreaux
+        if x.startswith("imprime:"):
+            peindre_bermuda(Bermuda(np.load(habits + "/bermuda.npz"), sq), N, dossier, x[8:])
     if "bermuda" in quoi:
         h = Bermuda(np.load(habits + "/bermuda.npz"), sq)
         print("bermuda : %d points, %d triangles" % (len(h.pres), len(h.faces)))

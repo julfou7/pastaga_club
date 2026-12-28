@@ -25,6 +25,8 @@ Images de 1 000 points de large, sur fond transparent, dans [marques](marques). 
 
 Sur les terrains, ils sont posés par `sponsor` (`lib/scenery.js`) : la liste des places est dans [GAMEPLAY.md](GAMEPLAY.md#marques-inventées), leur règle dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md).
 
+**Sur les [joueurs](GAMEPLAY.md#chacun-sa-tête)**, brodées ou imprimées par [`art/lanceur`](../art/lanceur/README.md) à partir de ces images : OBTUS, en encre `#25304f`, sur le bob de Tonton Jo, et DÉCATHLONG sur la visière de Fanny. N'y mets ni RICARREAU, à cause de sa règle ci-dessus, ni une grande surface du rouge de COCHONNOU ou de l'orange d'ORANGINETTE : c'est presque la couleur des Fadas.
+
 ## Les enseignes des décors
 
 Sans logo : un nom et un slogan, peints dans l'image du décor par le fichier indiqué. Pour les changer, il faut refaire l'image dans Blender.

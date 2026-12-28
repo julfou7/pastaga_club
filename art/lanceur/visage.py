@@ -172,7 +172,8 @@ def image_oeil(n, teinte="noisette", graine=3):
     fl = np.asarray(Image.fromarray((np.clip(vaisseaux, 0, 1) * 255).astype(np.uint8)).resize((n // 2, n // 2), Image.BOX).resize((n, n), Image.BICUBIC), np.float32) / 255
     blanc = blanc * (1 - np.clip(fl * 1.5, 0, 0.6)[..., None] * [0.10, 0.62, 0.62])
     # L'iris : des fibres, plus claires près de la pupille, un bord sombre
-    tons = {"noisette": ((0.46, 0.29, 0.13), (0.34, 0.235, 0.125), (0.215, 0.185, 0.115)), "bleu": ((0.42, 0.50, 0.55), (0.30, 0.42, 0.52), (0.16, 0.25, 0.36))}[teinte]
+    tons = {"noisette": ((0.46, 0.29, 0.13), (0.34, 0.235, 0.125), (0.215, 0.185, 0.115)), "bleu": ((0.42, 0.50, 0.55), (0.30, 0.42, 0.52), (0.16, 0.25, 0.36)),
+            "vert": ((0.42, 0.36, 0.16), (0.30, 0.36, 0.20), (0.15, 0.21, 0.13)), "brun": ((0.27, 0.145, 0.07), (0.19, 0.105, 0.055), (0.10, 0.06, 0.035))}[teinte]
     k = sm(0.30, 0.62, t)[..., None]
     iris = np.array(tons[0]) * (1 - k) + np.array(tons[1]) * k
     k = sm(0.62, 1.0, t)[..., None]
@@ -253,7 +254,7 @@ def dents(sq):
     p = poser("tongue_tongue01", sq.v)
     X, Y = np.meshgrid(np.linspace(-1, 1, 5), np.linspace(0, 1, 6))
     y = p[:, 1].min() + 0.004 + Y * 0.045
-    pres = [np.abs(p[:, 1] - a) < 0.005 for a in y[:, 0]]
+    pres = [np.abs(p[:, 1] - a) < max(0.005, np.abs(p[:, 1] - a).min() + 0.002) for a in y[:, 0]]
     large, haut = np.array([np.abs(p[k, 0]).max() for k in pres]), np.array([p[k, 2].max() for k in pres])
     v = np.stack([X * large[:, None] * 0.9, y, haut[:, None] - 0.004 * X ** 2 - 0.0012 * np.exp(-(X / 0.3) ** 2) - 0.003 * (Y == 0)], -1).reshape(-1, 3)
     F.append(oriente(v, grille(6, 5, False), np.repeat([[0, 0, 1.0]], len(v), 0)) + sum(map(len, V)))
@@ -329,6 +330,33 @@ def cils_courts(c, sq, P, bas=0.55):
     return c
 
 
+def cils_longs(c, sq, P, plus):
+    """Les cils du haut, allongés : chaque point s'éloigne de sa racine."""
+    for s in "lr":
+        h, b = paupieres(P, s)
+        k = np.sign(c["v"][:, 0]) == np.sign(sq.J["eye_" + s][0])
+        dh, db = loin(c["v"], h), loin(c["v"], b)
+        dessus = np.flatnonzero(k & (dh <= db))
+        racine = dessus[dh[dessus] < np.percentile(dh[dessus], 35)]
+        r = racine[np.linalg.norm(c["v"][dessus][:, None] - c["v"][racine][None], axis=-1).argmin(1)]
+        for q in ["v"] + [m for m in c if m.startswith("mine_")]:
+            c[q] = c[q].copy()
+            c[q][dessus] += (c[q][dessus] - c[q][r]) * plus
+    return c
+
+
+def affiner(c, epais, arc):
+    """Des sourcils plus fins, chacun resserré autour de sa ligne, et arqués aux deux tiers."""
+    v = c["v"] = c["v"].copy()
+    for s in (-1, 1):
+        k = np.flatnonzero(np.sign(v[:, 0]) == s)
+        x = np.abs(v[k, 0])
+        t = (x - x.min()) / np.ptp(x)
+        ligne = np.polyval(np.polyfit(t, v[k, 2], 3), t)
+        v[k, 2] = ligne + (v[k, 2] - ligne) * epais + arc * np.sin(np.pi * t ** 1.4)
+    return c
+
+
 def image_libre(nom, sortie, taille=512, boite=None):
     """Son image : on n'en garde que l'opacité et les clairs-obscurs, la teinte vient du jeu."""
     im = Image.open(corps.PACKS + "textures/" + nom + ".png").convert("RGBA")
@@ -355,6 +383,10 @@ if __name__ == "__main__":
     image_libre(traits.get("cils", "eyelashes_eyelashes01"), dossier + "/cils.png")
     pieces["sourcils"] = libre(traits.get("sourcils", "eyebrows_eyebrow012"), sq, 0.0009, ("sourcils_haut", "sourcils_bas", "plisse"))
     image_libre(traits.get("sourcils", "eyebrows_eyebrow012"), dossier + "/sourcils.png")
+    if "cils" in perso.LANCEUR:
+        cils_longs(pieces["cils"], sq, P, perso.LANCEUR["cils"])
+    if "sourcils" in perso.LANCEUR:
+        affiner(pieces["sourcils"], *perso.LANCEUR["sourcils"])
     for nom, d in pieces.items():
         np.savez(f"{dossier}/{nom}.npz", **d)
         print("%-12s %5d points %5d triangles" % (nom, len(d["v"]), len(d["f"])))

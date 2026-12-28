@@ -1,10 +1,11 @@
 # Le lanceur
 
-Un joueur de pétanque en 3D : un corps neutre, une tenue faite de pièces séparées et des gestes calculés. Ce dossier le fabrique et range dans `public/lanceur` les seuls fichiers que le jeu lit. Dans le jeu, il est dessiné par [`lib/lanceur.js`](../../lib/lanceur.js). Quand on le voit : [GAMEPLAY.md](../../docs/GAMEPLAY.md#le-lanceur) et [MISE-EN-SCENE.md](../../docs/MISE-EN-SCENE.md#lanceur). Le suivi est dans l'issue #396 de l'ancien dépôt, les idées pour plus tard dans l'issue [#22](https://github.com/julfou7/pastaga_club/issues/22). **Les pièces à faire pour « Mon perso »** : [PERSO-3D.md](../../docs/PERSO-3D.md).
+Les joueurs de pétanque en 3D : un homme de base et les six ordis du jeu, une tenue faite de pièces séparées et des gestes calculés. Ce dossier le fabrique et range dans `public/lanceur` les seuls fichiers que le jeu lit. Dans le jeu, il est dessiné par [`lib/lanceur.js`](../../lib/lanceur.js). Quand on le voit : [GAMEPLAY.md](../../docs/GAMEPLAY.md#le-lanceur) et [MISE-EN-SCENE.md](../../docs/MISE-EN-SCENE.md#lanceur). Le suivi est dans l'issue #396 de l'ancien dépôt, les idées pour plus tard dans l'issue [#22](https://github.com/julfou7/pastaga_club/issues/22). **Les pièces à faire pour « Mon perso »** : [PERSO-3D.md](../../docs/PERSO-3D.md).
 
 ## Ce qui est pensé pour la suite
 
-- **Le corps est un modèle de base** : un homme d'une quarantaine d'années, de corpulence moyenne. `GENS` dans [`perso.py`](perso.py) décrit une personne avec quelques réglages (âge, poids, muscles, taille). Un « papé » y est déjà. La variable `LANCEUR_FORME` choisit la personne.
+- **Le corps est un modèle de base** : un homme d'une quarantaine d'années, de corpulence moyenne. `GENS` dans [`perso.py`](perso.py) décrit une personne par des nombres (âge, poids, muscles, taille, traits du visage, peau, couleurs de sa tenue). Les six ordis y sont ([qui est qui](../../docs/GAMEPLAY.md#chacun-sa-tête)). La variable `LANCEUR_FORME` choisit la personne, sans elle c'est l'homme de base.
+- **Un autre joueur ne coûte que ce qui change** : le même maillage, donc un seul paquet qui dit de combien chaque point bouge, puis ses pièces à lui. Le tissu n'est pas simulé une seconde fois : [`joueurs.py`](joueurs.py) l'écarte là où ce corps est plus fort, le resserre un peu où il est plus fin et le laisse tomber droit sous un ventre.
 - **Tout le monde partage les mêmes os et les mêmes gestes.** Un geste est écrit avec des angles, des appuis et un regard, jamais avec des positions : il s'adapte à une autre corpulence sans être refait.
 - **Chaque pièce est à part** : peau, yeux, dents, cils, sourcils, cheveux, chaussures, chaussettes, polo, bermuda. Une casquette ou une autre tenue s'ajoute sans toucher au corps.
 - **La couleur de l'équipe est un réglage**, pas une image. Seuls le nom et l'écusson du club ont leur image.
@@ -22,7 +23,7 @@ Tout est libre et sans obligation. Les fichiers d'origine ne sont pas dans le d�
 
 **À ne pas utiliser** : ces fichiers des paquets ci-dessus portent une licence AGPL dans leur en-tête. Ce sont les barbes et moustaches de `bodyparts05` (`faun_beard`, `beard_sigmund`, `beardviking`, `moustacheviking`, `scruffy_beard`), `nose01/jujube_greek_statue_nose.target` et `skins02/rehmanpolanski_skin_viking_tattoos`.
 
-Les gestes sont mesurés sur des vidéos de joueurs, sans rien en copier : voir [GESTE.md](GESTE.md). Les habits, les chaussures, les cheveux, les écussons et les motifs du tissu sont dessinés ici. Le personnage ne ressemble à personne en particulier et ne porte aucune vraie marque.
+Les gestes sont mesurés sur des vidéos de joueurs, sans rien en copier : voir [GESTE.md](GESTE.md). Les habits, les chaussures, les cheveux, les barbes, les chapeaux, les lunettes, les écussons et les motifs du tissu sont calculés ou dessinés ici, sans aucun modèle d'ailleurs. Les logos du bob et de la visière sont [ceux du jeu](../../docs/MARQUES.md). Les joueurs ne ressemblent à personne en particulier et ne portent aucune vraie marque.
 
 ## La fabrication
 
@@ -31,13 +32,15 @@ Python 3.13 avec `numpy` et `pillow`. Les dossiers de travail sont hors du dép�
 | Étape | Fichier | Ce qu'elle fait |
 | --- | --- | --- |
 | Le corps | [`corps.py`](corps.py), [`squelette.py`](squelette.py), [`sculpte.py`](sculpte.py) | La forme choisie dans `GENS`, 61 os, des articulations qui ne s'écrasent pas |
-| La peau | [`peau.py`](peau.py), [`texture.py`](texture.py), [`visage.py`](visage.py) | Le maillage allégé, une seule image pour tout le corps, le relief, les dents, les mimiques |
+| La peau | [`peau.py`](peau.py), [`texture.py`](texture.py), [`visage.py`](visage.py) | Le maillage allégé, une seule image pour tout le corps, le relief, les dents, les mimiques. La cuisse monte 22 cm au-dessus du genou, sous le bermuda, et ses os se partagent en douceur derrière le genou (`pli_du_genou`) : accroupi, rien ne se troue |
 | Les cheveux, les chaussures | [`cheveux.py`](cheveux.py), [`chaussures.py`](chaussures.py) | Une calotte et des mèches ; chaussures à lacets et chaussettes |
 | Les gestes | [`geste.py`](geste.py) | 120 images par seconde : `tire` (debout), `pointe` (accroupi), `gagne` (poings levés, baiser au public, clin d'œil), et `releve` (il se relève, la main dans le dos), qui ne sert qu'au film |
 | La coupe | [`habits.py`](habits.py) | Le polo et le bermuda, taillés sur le corps |
 | Le tissu | [`tissu.py`](tissu.py) | Le tombé, 60 images par seconde, avec les plis, les frottements et le poids |
 | La couture | [`couture.py`](couture.py) | Col, boutons, ourlets, piqûres, écussons, nom du club |
 | La version légère | [`alleger.py`](alleger.py) | Le tissu résumé en plis (24 pour le polo, 18 pour le bermuda), 30 images par seconde, des fichiers compressés |
+| Les autres joueurs : la tête | [`crane.py`](crane.py), [`coiffer.py`](coiffer.py), [`chapeaux.py`](chapeaux.py), [`pieces.py`](pieces.py) | Sur le crâne de chacun : où commencent les cheveux, puis cheveux, barbe, chapeau, bandeau, lunettes et créoles. Rien n'est planté sous un chapeau |
+| Les autres joueurs : le paquet | [`joueurs.py`](joueurs.py) | De combien bougent la peau, les habits et les chaussures de base, puis les pièces et les images de la personne |
 | De loin | [`loin.mjs`](loin.mjs) | Une seconde liste de triangles, bien plus courte, sur les mêmes points : 11 700 au lieu de 48 400 pour la peau, les cheveux et les habits. Elle sert quand on le voit de dos ou de très loin |
 | L'écran | [`scene/`](scene) | Les essais, le film et les captures du jeu |
 
@@ -50,6 +53,20 @@ python alleger.py images peau,pieces leger
 python alleger.py paquet habits travail leger
 python alleger.py jeu leger ../../public/lanceur    # ce que le jeu lit
 node loin.mjs                                       # en tout dernier : le complète sur place
+```
+
+Un autre joueur, une fois le corps de base fait (une minute environ) :
+
+```sh
+HABITS_N=1024 python couture.py habits gens/marius imprime:carreaux    # Marius seulement, et « fleurs » pour Zézette : leur bermuda à motif
+export LANCEUR_FORME=marius PEAU_N=1024             # un nom de GENS ; le côté de l'image de sa peau
+python peau.py gens/marius
+python visage.py gens/marius
+python coiffer.py gens/marius                       # cheveux, barbe, chapeau, lunettes
+python joueurs.py peau leger gens/marius leger_gens # « peau » et « leger » : ceux de l'homme de base
+unset LANCEUR_FORME
+python alleger.py jeu leger_gens ../../public/lanceur
+node loin.mjs ../../public/lanceur marius           # en tout dernier ; sans nom, tous les paquets
 ```
 
 Après un changement, augmente le numéro de `files` dans `lib/lanceur.js` : les téléphones gardent ces fichiers un an.
@@ -68,7 +85,14 @@ blender -b -P scene/monter.py -- film ../../public/sons film.mp4
 node scene/serveur.mjs 'cout.html' images 1440 3120           # ce qu'il coûte à l'image
 ```
 
-Deux outils montrent le jeu lui-même. Leur en-tête liste les réglages.
+Les joueurs côte à côte, dessinés par le code du jeu avec les fichiers de `public/lanceur` : `scene/famille.html`, dont les réglages sont en tête de [`famille.mjs`](scene/famille.mjs).
+
+```sh
+node scene/serveur.mjs 'famille.html?vues=pied,dos,tete&nom=famille.jpg' images 1800 1400
+node scene/serveur.mjs 'famille.html?vues=bas&gens=:pointe:-1.9,marius:pointe:-1.9&nom=genoux.jpg' images 1800 700
+```
+
+Deux autres outils montrent le jeu lui-même. Leur en-tête liste les réglages.
 
 ```sh
 # Le vrai terrain du jeu, à la seconde voulue : chaque caméra, chaque écran, chaque moment fort, son propre lancer (moi)
@@ -77,6 +101,8 @@ node scene/serveur.mjs 'jeu.html?terrain=port&prises=tire:0:-0.7,pointe:1:0.1,vi
 node scene/partie.mjs images essai terrain=masters ecran=390x844x2 duree=16 pas=0.5
 # La même, où une personne vise et arrête ses deux jauges au bon moment
 node scene/partie.mjs images essai terrain=port moi=pointer duree=4 pas=0.1 attente=8 rendu=haute
+# La même en triplette, où les cinq ordis passent ensuite dans le rond, chacun une fois
+node scene/partie.mjs images essai terrain=port taille=3 moi=pointer tous=1 coups=2 duree=46 pas=1 attente=8 rendu=haute
 # La même en vidéo, avec le son du jeu
 node scene/partie.mjs images essai terrain=port moi=pointer duree=4 attente=8 rendu=haute ecran=400x864x1.5 film=1
 blender -b --factory-startup -P scene/monter_jeu.py -- essai.mp4 6000 images/essai.film:0.1:5
@@ -88,11 +114,22 @@ node scene/partie.mjs images essai terrain=port moi=pointer duree=3 attente=8 re
 
 ## Ce qu'il pèse
 
-1,87 Mo pour une équipe, 1,90 Mo pour les deux (polo 537 Ko, bermuda 287 Ko, corps 238 Ko, gestes 157 Ko). 59 000 triangles de près, dont 18 000 pour les habits. 16 700 de dos.
+L'homme de base : 1,9 Mo pour les deux équipes (polo 537 Ko, bermuda 287 Ko, corps 240 Ko, gestes 157 Ko). 59 400 triangles de près, dont 18 200 pour les habits. 16 800 de dos.
+
+| En plus, par joueur | Poids, images comprises | Triangles de près |
+| --- | --- | --- |
+| Marius | 389 Ko | 58 600 |
+| Fanny | 281 Ko | 55 900 |
+| Jo le Bar | 314 Ko | 56 000 |
+| Zézette | 428 Ko | 59 100 |
+| Tonton Jo | 301 Ko | 58 200 |
+| Nine | 346 Ko | 59 100 |
+
+Le jeu ne télécharge que ceux de la partie. Chacun garde environ 14 Mo de mémoire graphique.
 
 Coût mesuré sur un PC portable, pas encore sur un téléphone :
 
 - Le 26/12/2026, un autre joueur en grand à l'écran, sur la RTX 4070 (1440 × 3120) : 2,2 ms par image sans lui, 2,6 ms avec lui.
-- Le 27/12/2026, le sien de dos pendant qu'on vise, sur la carte AMD intégrée (824 × 1830), bien plus lente : 23 à 24 ms au Vieux-Port, 28 ms au Pastaga Masters. Le jeu sans lui, avant d'être allégé en même temps, en prenait 27 et 27 à 30.
+- Le 27/12/2026, le sien de dos pendant qu'on vise, sur la carte AMD intégrée (824 × 1830), bien plus lente : 23 à 24 ms au Vieux-Port, 28 ms au Pastaga Masters. Le jeu sans lui, avant d'être allégé en même temps, en prenait 27 et 27 à 30. Les autres joueurs, mesurés à la suite au Vieux-Port : 23,1 à 23,3 ms, contre 23,1 à 23,4 pour l'homme de base. Marius n'y est pas : un ordi ne vise jamais de dos.
 
 Pour refaire la seconde mesure, ouvre `jeu.html` avec `cout=1`, puis avec `sans=1` en plus. Une seule à la fois, sinon les deux se ralentissent.

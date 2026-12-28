@@ -5,12 +5,15 @@
 //   pas=0.4 (secondes entre deux vignettes)  colonnes=8  attente=6 (secondes avant de filmer)  rendu=haute|normale
 //   garde=1 (écrit aussi chaque vignette en entier)  adresse=http://127.0.0.1:5190  ralenti=1 (processeur n fois plus lent)  journal=1 (heures de ses fichiers)
 //   chaud=1 (ouvre la partie une première fois : ses fichiers sont alors déjà là, comme après un passage par le menu)
-//   lire=fichier.js (du code à lire dans la page à la fin, dont la réponse est écrite ici)  touche=8.5 (un appui au milieu de l'écran, à cette seconde du film)
+//   avant=fichier.js (du code à lire dans la page avant qu'elle ne s'ouvre)  lire=fichier.js (à lire une fois la partie ouverte, dont la réponse est écrite ici)  touche=8.5 (un appui au milieu de l'écran, à cette seconde du film)
 //   moi=pointer|portee|fer|raspaille|rouler (la première place est à une personne, qui fait ce lancer comme au doigt : le repère, puis ses deux jauges.
 //     Le film commence juste avant l'arrêt de la seconde)  ecart=0,0 (ce qu'elle rate, de -1 à 1, sur la ligne puis sur la force)  humains=2 (personnes sur cet appareil)
 //   visee=fer (avec « moi » : le film commence dès la visée. Elle choisit d'abord ce lancer-là, puis le sien, et fait glisser son repère ; le même que « moi » : elle n'hésite pas)
 //   cochonnet=8 (avec « moi » : elle lance d'abord le cochonnet au doigt, à cette distance en mètres, et le film commence là)
 //   revoir=1 (avec « moi » qui tire : elle demande ensuite le ralenti de son tir)
+//   tous=1 (avec « moi » et taille=3 : après son lancer, les cinq ordis passent dans le rond l'un après l'autre, chacun une fois)
+//   personne=1 (sans « moi » : la première place est à une personne, et le film commence quand un ordi a une boule à tirer. « Ralenti » est donc proposé ensuite)
+//   place=0 (sans « moi » : le second lancer du film est celui de cette place, de 0 à 5, que l'on voit de près)
 //   profil=1 (écrit les plus longs travaux de la page pendant le film, et ce qui les occupe)
 //   film=1 (écrit toutes les images et le son dans <nom>.film, que monter_jeu.py assemble ; avec « moi », dès la visée)  qualite=88 (celle des images)
 //   mesure=1 (sans rien filmer, ce qui ralentirait : l'heure de chaque image du terrain, et les plus longues attentes, avant et après l'arrêt de la seconde jauge)
@@ -21,20 +24,20 @@ import { join, resolve } from 'node:path'
 import { browser } from './serveur.mjs'
 import * as jeu from '../../../lib/game.mjs'
 import { startCent } from '../../../lib/cent.mjs'
-import { playView } from '../../../lib/cameras.mjs'
+import { playView, watchShot } from '../../../lib/cameras.mjs'
 import { sweepOf, sweetSpot } from '../../../lib/physics.mjs'
 
 const [out, nom, ...reste] = process.argv.slice(2),
-  o = { terrain: 'port', taille: 2, coups: 2, mene: 1, ecran: '390x844x2', duree: 12, pas: 0.4, colonnes: 8, attente: 6, rendu: 'haute', garde: 0, adresse: 'http://127.0.0.1:5190', ralenti: 1, journal: 0, chaud: 0, defi: 0, coup: '', score: '', touche: 0, moi: '', visee: '', cochonnet: 0, ecart: '0,0', humains: 1, profil: 0, film: 0, qualite: 88, mesure: 0, sons: 0, sobre: 0, habitue: '', revoir: 0, ...Object.fromEntries(reste.map((r) => [r.slice(0, r.indexOf('=')), r.slice(r.indexOf('=') + 1)])) },
+  o = { terrain: 'port', taille: 2, coups: 2, mene: 1, ecran: '390x844x2', duree: 12, pas: 0.4, colonnes: 8, attente: 6, rendu: 'haute', garde: 0, adresse: 'http://127.0.0.1:5190', ralenti: 1, journal: 0, chaud: 0, defi: 0, coup: '', score: '', touche: 0, moi: '', visee: '', cochonnet: 0, ecart: '0,0', humains: 1, profil: 0, film: 0, qualite: 88, mesure: 0, sons: 0, sobre: 0, habitue: '', revoir: 0, tous: 0, personne: 0, place: '', ...Object.fromEntries(reste.map((r) => [r.slice(0, r.indexOf('=')), r.slice(r.indexOf('=') + 1)])) },
   [W, H, D = 1] = o.ecran.split('x').map(Number)
 
 // Les lancers dans l'ordre de lib/physics.mjs, la touche de chacun, et la part du chemin où la boule doit tomber.
 const lancers = ['pointer', 'portee', 'fer', 'raspaille', 'rouler'], touches = [2, 3, 4, 5, 1], chutes = [0.72, 0.95, 1, 1, 0.53]
 // Une partie entre ordis, déjà commencée. Avec « moi », elle s'arrête au tour de la première place.
-export function partie({ terrain, taille, coups, mene, score, coup, defi, moi, humains, cochonnet }) {
+export function partie({ terrain, taille, coups, mene, score, coup, defi, moi, humains, cochonnet, tous, personne, place }) {
   if (+defi) return { g: startCent('Nora', +defi, 0, { mirror: !moi }) }
   const g = jeu.lobby(+taille, terrain, 13, 'national')
-  g.players = g.players.map((_, i) => (moi && i < +humains ? { ...jeu.bot(i), name: ['Nora', 'Karim', 'Lou'][i], bot: false } : jeu.bot(i)))
+  g.players = g.players.map((_, i) => ((moi || +personne) && i < +humains ? { ...jeu.bot(i), name: ['Nora', 'Karim', 'Lou'][i], bot: false } : jeu.bot(i)))
   jeu.start(g)
   const tour = () => {
     if (g.tracing) jeu.perform(g, { action: 'circle', spot: jeu.automaticCircle() }, g.turn)
@@ -59,10 +62,38 @@ export function partie({ terrain, taille, coups, mene, score, coup, defi, moi, h
     prete = () => (+cochonnet ? g.phase === 'jack' && g.turn === 0 && !g.tracing && g.round > 1 : g.phase === 'play' && g.last && (moi ? g.turn === 0 && g.seq > +coups && (!tire || jeu.foe(g)) : g.last.style !== 3))
   // Avec un hasard toujours égal, dans la page comme ici, l'ordi lance la boule essayée ici.
   const hasard = Math.random
+  for (let i = 0; (+personne || place) && i < 3000; i++) {
+    // Deux joueurs de cette équipe ont encore une boule : après le tir de l'un, l'autre ordi joue.
+    const suite = g.left.filter((n, i) => i && i % 2 === g.turn % 2 && n > 0).length
+    if (place && g.phase === 'play' && g.last) {
+      const essai = structuredClone(g)
+      Math.random = () => 0.5
+      jeu.perform(essai, { action: 'throw', aim: jeu.automatic(essai) }, essai.turn)
+      Math.random = hasard
+      if (essai.phase === 'play' && essai.turn === +place && watchShot(essai.seq + 1, 0, false, true).name === 'player') return { g, fixe: 0.5 }
+    }
+    if (+personne && g.phase === 'play' && g.turn && g.last && suite > 1 && jeu.foe(g) && jeu.ranking(g)[0]?.d < 0.15) return { g }
+    if (g.phase === 'jack' || g.phase === 'play') tour()
+    else jeu.perform(g, { action: g.phase === 'won' ? 'again' : 'next' }, 0)
+  }
+  const seront = (c, [ligne, force]) => {
+    const essai = structuredClone(g), aim = mienne(essai, moi), vus = []
+    Math.random = () => c
+    jeu.perform(essai, { action: 'throw', aim: { ...aim, x: aim.x + ligne / 3, line: ligne, error: aim.error + force } }, 0)
+    while (essai.phase === 'play' && essai.turn && vus.length < 5) {
+      vus.push(essai.turn)
+      jeu.perform(essai, { action: 'throw', aim: jeu.automatic(essai) }, essai.turn)
+    }
+    Math.random = hasard
+    return new Set(vus).size === 5
+  }
   for (let i = 0; (moi || coup) && i < 3000; i++) {
     if (prete()) {
-      if (!coup) return { g }
-      for (const c of [0.5, 0.45, 0.55, 0.4, 0.6]) {
+      if (+tous) {
+        const fixe = [0.5, 0.45, 0.55, 0.4, 0.6].find((c) => [[0, 0], [0.03, 0], [-0.03, 0], [0, 0.03], [0, -0.03]].every((e) => seront(c, e)))
+        if (fixe) return { g, fixe }
+      } else if (!coup) return { g }
+      for (const c of coup ? [0.5, 0.45, 0.55, 0.4, 0.6] : []) {
         // Un vrai geste ne tombe jamais au même endroit : son coup doit réussir aussi un peu à côté.
         const reussit = ([ligne, force]) => {
           const essai = structuredClone(g)
@@ -257,6 +288,7 @@ try {
   if (+o.film) await b.page('Page.addScriptToEvaluateOnNewDocument', { source: ecoute })
   if (+o.mesure) await b.page('Page.addScriptToEvaluateOnNewDocument', { source: compteur })
   if (+o.sons) await b.page('Page.addScriptToEvaluateOnNewDocument', { source: oreille })
+  if (o.avant) await b.page('Page.addScriptToEvaluateOnNewDocument', { source: readFileSync(o.avant, 'utf8') })
   if (+o.sobre) await b.page('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
   await b.go(o.adresse + '/logo.svg')
   await pause(300)

@@ -8,6 +8,8 @@
 //     un autre lancer choisi il y a tant de ms.
 //     Le cochonnet : cochonnet:<force, de 0 à 1, ou rien>:<direction x> tant que tu le tires, puis jet:<force, ou « ordi »>:<seconde, 0 au lâcher>.
 //     Le sol du Pastaga Masters : sol:<carreau, tir ou point>:<lancer> au début de ton tour, ou sol:fin:<seconde> après la mène.
+//     À la fin d'une prise, un numéro de siège, de 0 à 5 : qui lance (lib/people.mjs), comme tire:0:-0.7:3 ou victoire:1::4.
+//   taille : 1, 2 ou 3 joueurs par équipe, 2 d'habitude.
 //   but=x,z : la place du cochonnet pendant que tu vises, et des boules autour de lui avec lui. court=1 : une boule courte dans l'axe.
 //   mene : 1 ou 2, un bout ou l'autre. rond=x,z : la place du rond. cadres=1 : la place des bandeaux.
 //   cout=1 : ce que coûte une image tant que l'on vise, au lieu d'une planche. sans=1 : le jeu sans le lanceur.
@@ -35,9 +37,16 @@ const passe = (ms) => { while (ms > 1700) { avance(1200); ms -= 1200 } while (ms
 const souffle = (ms = 0) => new Promise((ok) => setTimeout(ok, ms))
 
 // ---- Une partie déjà commencée
-const terrain = get('terrain', 'port'), mene = +get('mene', 1), rond = get('rond', '')
+const terrain = get('terrain', 'port'), mene = +get('mene', 1), rond = get('rond', ''), taille = +get('taille', 2)
+// Le siège de celui qui lance, quand la prise le dit.
+let siege = null
+const lanceur = (g, tir, equipe) => {
+  if (siege === null) return jeu.caller(g, tir, equipe)
+  g.left[siege] ||= 1
+  return siege
+}, equipe_de = (g) => (siege !== null ? siege % 2 : [0, 1].find((e) => jeu.foe(g, e) && g.players.some((_, i) => i % 2 === e && g.left[i] > 0)) ?? 0)
 function partie(coups) {
-  const g = jeu.lobby(2, terrain, 13, 'national')
+  const g = jeu.lobby(taille, terrain, 13, 'national')
   g.players = g.players.map((_, i) => jeu.bot(i))
   jeu.start(g)
   const tour = () => (g.tracing ? jeu.perform(g, { action: 'circle', spot: rond ? { x: +rond.split(',')[0], z: +rond.split(',')[1] } : jeu.automaticCircle() }, g.turn) : jeu.perform(g, { action: 'throw', aim: jeu.automatic(g) }, g.turn))
@@ -65,14 +74,18 @@ const montre = (g, plus) => court.update({ pings: [], foot: 0, g, aim: jeu.start
 const ecrans = get('ecrans', '390x844x2').split(',').map((e) => e.split('x').map(Number)), prises = get('prises', 'tire:0:-0.7').split(',').map((p) => p.split(':'))
 await pose_ecran(ecrans[0])
 montre(base)
-// Le décor, puis le lanceur : ses fichiers, leur lecture, ses programmes.
-for (const fin = Date.now() + (sans ? 5000 : 40000); !court.present(); ) {
-  avance(8)
-  await souffle(2)
-  if (Date.now() < fin) continue
-  if (sans) break
-  throw new Error('le lanceur ne vient pas')
+// Le décor, puis tous ceux de la partie : leurs fichiers, leur lecture, leurs programmes.
+for (const i of base.players.keys()) {
+  montre({ ...base, last: { ...base.last, actor: i }, lead: i % 2 })
+  for (const fin = Date.now() + (sans ? 5000 : 40000); !court.present(); ) {
+    avance(8)
+    await souffle(2)
+    if (Date.now() < fin) continue
+    if (sans) break
+    throw new Error(`le lanceur ${i} ne vient pas`)
+  }
 }
+montre(base)
 // Dans le jeu, l'écran qui présente les joueurs s'ouvre ici (app/Intro.jsx).
 court.reveal()
 
@@ -110,6 +123,7 @@ function moment(quoi, t, moi) {
     t += Math.max(0, jeu.durationFor(g) - 1150) / 1000
   } else {
     const g = structuredClone(base)
+    if (siege !== null) g.last.actor = siege
     g.phase = 'won'; g.lead = g.last.actor % 2; g.score[g.lead] = 13; g.result = { team: g.lead, n: 2, reason: 'Boules épuisées' }
     montre(g, tour)
     passe(400)
@@ -124,10 +138,10 @@ let rang = 0
 // Ton propre lancer : la partie quand tu vises, ce que tu vises, et la partie d'après. `style` : le numéro du lancer (lib/physics.mjs).
 function lancer(depart, style, ligne = 0.02) {
   const g = structuredClone(depart), tir = style === 2 || style === 3
-  const equipe = [0, 1].find((e) => jeu.foe(g, e) && g.players.some((_, i) => i % 2 === e && g.left[i] > 0)) ?? 0
+  const equipe = equipe_de(g)
   g.phase = 'play'
   g.call = tir
-  g.turn = jeu.caller(g, tir, equipe)
+  g.turn = lanceur(g, tir, equipe)
   g.players[g.turn] = { ...g.players[g.turn], bot: false }
   g.seq = 200 + rang
   const but = jeu.jack(g), cible = jeu.foe(g), part = [0.72, 0.95, 1, 1, 0.53][style], ou = tir ? cible : { x: but.x * part, z: but.z * part },
@@ -187,6 +201,7 @@ function cochonnet(force, x, ordi) {
   rang += 40
   const g = partie(0)
   while (g.tracing) jeu.perform(g, { action: 'circle', spot: jeu.automaticCircle() }, g.turn)
+  if (siege !== null) g.turn = siege
   if (!ordi) g.players[g.turn] = { ...g.players[g.turn], bot: false }
   g.round = 3
   g.seq = 200 + rang
@@ -225,7 +240,8 @@ function sol(quoi, style = 0) {
   montre(g, { canPlay: true, rival: false, aim: { ...aim, idle: true } })
   passe(1600)
 }
-async function prise([quoi, n, t]) {
+async function prise([quoi, n, t, qui]) {
+  siege = qui ? +qui : null
   // Le cochonnet de la prise d'avant n'est plus dans la main.
   court.run(null)
   if (quoi === 'vise') { pendant(n, t); return (['Pointer', 'Portée', 'Au fer', 'Raspaille', 'Rouler'][n] ?? n) + ' ' + (t ?? '') }
@@ -245,10 +261,10 @@ async function prise([quoi, n, t]) {
   const personne = /p$/.test(n), vue = ['low', 'wide', 'hall'].includes(quoi) ? quoi : 'player', geste = vue === 'player' ? quoi : n === 'pointe' ? 'pointe' : 'tire', tir = geste === 'tire'
   const g = structuredClone(base)
   // Une équipe qui a encore des boules, et une boule à tirer en face.
-  const equipe = [0, 1].find((e) => jeu.foe(g, e) && g.players.some((_, i) => i % 2 === e && g.left[i] > 0)) ?? 0
+  const equipe = equipe_de(g)
   g.phase = 'play'
   g.call = tir
-  g.turn = jeu.caller(g, tir, equipe)
+  g.turn = lanceur(g, tir, equipe)
   if (personne) g.players[g.turn] = { ...g.players[g.turn], bot: false }
   t = +t
   const num = parseInt(n), pret = personne && t < -0.46
@@ -281,13 +297,13 @@ window.prises = async () => {
     await pose_ecran(e)
     const [W, H] = e, l = Math.round(large * Math.sqrt((W * H) / (390 * 844)) * (W / H > 1 ? 1.25 : 1)), h = Math.round((l * H) / W), ligne = []
     for (const p of prises) {
-      const titre = await prise([...p]), c = document.createElement('canvas')
+      const titre = (await prise([...p])) + (siege === null ? '' : ' ' + base.players[siege].name), c = document.createElement('canvas')
       c.width = l; c.height = h
       const x = c.getContext('2d')
       x.imageSmoothingQuality = 'high'
       for (const id of ['terrain', 'hud']) x.drawImage($(id), 0, 0, l, h)
       if (cadres) { const k = l / W, haut = W / H < 0.83 ? 110 : H <= 550 ? 56 : 84, bas = W / H < 0.83 ? 70 : H <= 550 ? 64 : 70; x.fillStyle = '#0a2a5c99'; x.fillRect(6 * k, 6 * k, (W / H < 0.83 ? 270 : 250) * k, haut * k); x.fillRect(W / 2 * k - 150 * k, (H - bas) * k, 300 * k, 50 * k) }
-      x.fillStyle = '#000a'; x.fillRect(0, 0, 118, 18); x.fillStyle = '#fff'; x.font = '700 13px sans-serif'; x.fillText(titre, 4, 13)
+      x.fillStyle = '#000a'; x.fillRect(0, 0, siege === null ? 118 : 190, 18); x.fillStyle = '#fff'; x.font = '700 13px sans-serif'; x.fillText(titre, 4, 13)
       ligne.push(c)
       await souffle()
     }
