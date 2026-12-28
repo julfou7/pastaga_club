@@ -81,7 +81,7 @@ async function table(t, { size = 1, people = [ana, ben], chrono, edit } = {}) {
 }
 
 test("La partie s’arrête quand les deux joueurs sont d’accord, et repart de même", async (t) => {
-  const { a, b, call, wait, stop } = await table(t);
+  const { a, b, call, wait } = await table(t);
   await wait(50);
   await call(ana, { action: "halt" });
   assert.ok(isAsked(b.state.game) && !isHalted(b.state.game));
@@ -148,7 +148,7 @@ test("La question ne gêne pas un lancer envoyé au même moment", async (t) => 
 });
 
 test("Un absent n’empêche pas la pause, mais il est attendu à la reprise, 5 min au plus", async (t) => {
-  const { a, b, call, wait, cut, connect, stop } = await table(t, { edit: (room) => { room.deadline += 60000; } });
+  const { a, b, call, wait, cut, connect } = await table(t, { edit: (room) => { room.deadline += 60000; } });
   await cut(b);
   await wait(27);
   assert.equal(a.state.away[a.state.game.players.findIndex((p) => p.name === "Ben")], true);
@@ -208,7 +208,7 @@ test("Entre deux mènes, la pause retient aussi « Continuer »", async (t) => {
 });
 
 test("Avec le chrono, le tour repart à 20 s", async (t) => {
-  const { a, b, call, wait, stop } = await table(t, {
+  const { b, call, wait, stop } = await table(t, {
     chrono: 20,
     edit: (room) => { Object.assign(room.game, { phase: "play", balls: [{ id: 1, k: 3, player: 0, x: 0, z: 4 }] }); room.deadline = Date.now() + 20000; },
   });
