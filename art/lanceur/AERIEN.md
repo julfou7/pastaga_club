@@ -2,6 +2,16 @@
 
 Essai local avec `?geste=aerien` sur la page du jeu. Sans ce paramètre, le geste actuel reste actif. Cette option de comparaison s’applique à tous les avatars de la page. Pour garder la même main entre deux actions, le point et le but sont également en miroir. Seul le clip debout reçoit le balancier modifié. Le matériau du polo remet les inscriptions et les écussons à l’endroit dans les zones imprimées de la texture, sans modifier le squelette ni la prise de la boule.
 
+## Deuxième essai, préparation complète
+
+[Face, 3,52 s](preparation-face.mp4). La planche, le squelette et les fichiers nommés aerien-*.mp4 plus bas montrent le premier essai.
+
+Sur le plan de profil à 25 images/s, de 02:15,48 à 02:18,04, on distingue environ 1,4 s d’installation avec la main basse, puis le recul de la main. Le bras passe près de l’horizontale vers 02:17,28 et atteint son sommet vers 02:17,60, avant la descente rapide. La caméra coupe avant la séparation des doigts. Le zéro retenu vers 02:18,20 est estimé. La torsion exacte n’est pas mesurable sur ce seul profil.
+
+Dans le prototype, les angles bassin–cou mesurés sur le squelette sont d’environ 15° au début, 31° quand la main descend à la verticale et 48° en fin d’armé. La correction asymétrique du haut du tronc atteint 13° et le regard compense la rotation. Ces réglages dans `lib/gesture-profiles.mjs` sont des choix d’animation. Ils s’effacent avant le lâcher.
+
+Sur le tir du joueur, le premier appui lance la préparation dès le début des jauges. La caméra passe derrière l’épaule et la loupe se retire pendant le réglage. L’armé dure jusqu’à 2,26 s et peut attendre la deuxième validation. Une validation rapide raccourcit cette phase. Les 460 dernières millisecondes et la simulation restent sur l’horloge du jeu. En mouvement réduit, la préparation pendant les jauges est désactivée.
+
 ## Lecture des images
 
 Fichier fourni, 25 images/s. Mesures visuelles approximatives dans le plan de l’image, angles du bras depuis la verticale descendante. Aucun extrait ni son de la référence dans les fichiers.
@@ -11,7 +21,7 @@ Fichier fourni, 25 images/s. Mesures visuelles approximatives dans le plan de l�
 - 13:23,4 à 13:23,64 et 13:43,92 à 13:44,16, profil opposé. Sur ces deux passages, le bras lanceur passe sous l’épaule vers 13:23,48 et 13:44,00 puis remonte devant en environ quatre images. Le bras libre remonte derrière. La main est floue ou masquée, la séparation exacte de la boule reste incertaine.
 - 00:37, de face, retour de la main vers l’intérieur. Vers 13:26, expiration visible après le tir. Les mimiques de tension et le souffle avant la visée restent des propositions d’animation.
 
-## Réglages pour validation
+## Réglages du premier essai
 
 Sur le squelette de base à -0,55 s, environ 113° en arrière, contre 83° pour le tir existant. Pied lanceur avancé de 8 cm environ. À 0 s, 47° vers l’avant, puis 106° à +0,31 s. Le temps est celui du clip. Le jeu conserve ses corrections de vitesse, son instant de lâcher par type de tir et sa simulation. Les appuis et le transfert du bassin viennent du clip partagé. Les clés right et left désignent toujours les rôles du clip avant réflexion.
 

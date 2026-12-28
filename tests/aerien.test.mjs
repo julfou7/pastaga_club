@@ -41,3 +41,12 @@ test("Un profil inconnu conserve le geste classique et les variantes gardent le 
     assert.equal(pulseAt(0, clip.stance.transfer), 1);
   }
 });
+
+test("L’armé progressif se termine avant la libération de la boule", async () => {
+  const { profiles, preparationAt } = await import("../lib/gesture-profiles.mjs");
+  const { preparation, prepareFrom } = profiles.aerien;
+  assert.ok(prepareFrom < -2);
+  assert.ok(preparation.every(([t], i) => !i || t > preparation[i - 1][0]));
+  assert.ok(preparationAt(preparation, -1.4)[1] > preparationAt(preparation, prepareFrom)[1]);
+  for (const t of [-4, -0.01, 0, 0.01]) assert.deepEqual(preparationAt(preparation, t), [0, 0, 0]);
+});
