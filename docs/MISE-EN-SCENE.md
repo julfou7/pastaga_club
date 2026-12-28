@@ -263,14 +263,21 @@ Le commentateur et les boules passent avant tout (Julian, 24 décembre 2026). Le
 | Un joueur dose ou lance | Seul le fond léger reste, au plus bas : le règlement demande le silence pendant un lancer. Au Masters, musique et airs s'arrêtent en moins d'une seconde |
 | On voit de près un joueur lancer | Sa semelle, son polo et un souffle à peine audible, juste au-dessus du fond ([détail](GAMEPLAY.md#le-lanceur)) |
 | Une [boule décisive](GAMEPLAY.md#la-boule-décisive) va se jouer | Déjà le niveau d'un lancer, sans attendre le geste, et sans les passages d'ambiance après la boule d'avant |
-| Une boule touche le sol ou une autre boule | Le fond descend à 30 % pendant 0,6 s |
+| Contact sonore au sol (but compris) ou entre boules, hors carreau | Le fond vise 30 % de son niveau. Il commence à remonter après 0,6 s |
 | Le commentateur parle | Le fond et le public descendent à 35 % |
 | Boule qui prend le point | Rien tant que l'enjeu est sous 0,2, sauf au Pastaga Masters, puis des applaudissements de plus en plus forts |
 | Beau coup (carreau, palet, biberon, bec…) | Quelques mains à 0-0, une salle entière au Pastaga Masters (0,2 de plus). Au-dessus de 0,4 d'enjeu les bravos s'ajoutent, au-dessus de 0,75 ils durent |
 | Coup manqué (trou, nari, boule nulle…) | Pas d'applaudissements. [Le public peut parler ou rire](#les-voix-du-public) |
-| Carreau | Un claquement à part, au moment du ralenti ([détail](GAMEPLAY.md#bruits-et-aspect-des-boules)) |
+| Carreau | Le premier choc d’acier est renforcé au ralenti et garde le grain du terrain. Le fond vise 5 % et commence à remonter après 0,7 s. Dédé attend 0,35 s après le choc ([détail](GAMEPLAY.md#bruits-et-aspect-des-boules)) |
 | Fin de mène | Applaudissements selon l'enjeu |
 | Victoire | Ovation |
+
+**Au moment du contact**
+
+- Les 71 prises du lancer arrivent ensemble dans `contacts-1.wav` (mono, 48 kHz, 16 bits, 5 ms de silence entre deux prises). Le navigateur les sépare au décodage. La position stéréo suit l’abscisse dans le repère du rond, à raison de 0,24 par mètre, limitée à ±0,69, avec un léger décalage sur le grain du choc. Au Masters, l’attaque forte utilise les prises de salle. Au Vieux-Port, jour et nuit, le roulement change sur les mêmes taches grises que le décor (`heapsOf`).
+- `contacts` (`lib/court.js`) cale le départ du fichier sur l’image, ralenti compris. Il programme la lecture quand il reste moins de 0,1 s après compensation du retard audio. `lag` retire la latence de sortie et la latence de base, au maximum 0,3 s, ou rien si le navigateur ne fournit pas de latence de sortie. Une lecture en retard démarre aussitôt. Le ralenti demandé après un tir ne joue que les événements du plan visible. Les bruits de roule et de caillou restent séparés de la liste qui commande la poussière, les étincelles et les caméras.
+- Seuls les fonds en boucle et les passages d’ambiance baissent au contact. Les chocs contre la planche, le but ou un caillou et les frottements ne déclenchent pas cette baisse. Chaque nouveau contact qui la déclenche remplace la consigne précédente. La transition est progressive (`stepBack` dans `lib/sound.mjs`, constante de temps de 0,06 s à la baisse, 0,4 s au retour ou 0,5 s pour le carreau).
+- Les [bruits de boules](GAMEPLAY.md#bruits-et-aspect-des-boules) vont directement au mixage général et en parallèle vers un écho de 0,45 s qui commence à 11 ms. Gain de cet envoi : 0,12 au Candou, à La Ciotat et au terrain vague, 0,2 au Vieux-Port de jour comme de nuit, 0,3 au Masters. Le bouton **Public** laisse les boules audibles. Le volume général actif est de 0,75 avant le compresseur (seuil −5 dB, coude 4 dB, rapport 12:1, attaque 2 ms, relâchement 120 ms).
 
 **À La Ciotat, au parc du Candou et au terrain vague**, pas de foule : les mêmes moments, aux mêmes volumes, avec quelques personnes qui applaudissent dehors (`mains-1` à `mains-3`), par-dessus le petit air de fin de mène ou de victoire. Pas d'ovation : 0,5 pour une victoire. Un « Bravo ! » lointain et sourd (`yonder`, coupé au-dessus de 2 200 Hz, à 0,1 plus 0,2 fois l'enjeu, 0,3 pour une victoire) suit un beau coup sur deux et chaque victoire. Il vient des voix du public. Réglages : `villagers` et `applaud`, dans `lib/sound.mjs`.
 
@@ -348,7 +355,9 @@ Deux boucles de longueurs différentes tournent ensemble (23 et 26 s, 26 et 36 s
 
 ### Sons générés
 
-Les fonds sauf `public-loin` et `cigales`, la musique, les airs, les bruitages, les planches, les chocs et, sauf en salle, les chutes des boules ont été générés avec ElevenLabs le 26 décembre 2026, depuis l'abonnement Starter de Julian (Sound Effects v3, Music v2.5). [Conditions de la musique](https://elevenlabs.io/music-terms).
+Les fonds sauf `public-loin` et `cigales`, la musique, les airs, les bruitages du spectacle, les planches, les anciens chocs par surface et les fichiers de chute sur gravier et stabilisé ont été générés avec ElevenLabs le 26 décembre 2026, depuis l'abonnement Starter de Julian (Sound Effects v3, Music v2.5). [Conditions de la musique](https://elevenlabs.io/music-terms).
+
+La banque des [bruits de boules](GAMEPLAY.md#bruits-et-aspect-des-boules) utilise aussi des prises réelles. Les coups au fer et les raspailles qui tombent à 4,5 m/s ou plus sur gravier gardent les chutes générées entières.
 
 ## À faire
 

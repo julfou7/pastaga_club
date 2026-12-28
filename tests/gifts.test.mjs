@@ -12,7 +12,7 @@ const state = (what, kept = []) => ({ numbers: numbersOf(what), kept }),
 
 test("Chaque cadeau exclusif se gagne dans un seul mode, et reste possible", () => {
   const list = modes.flatMap((mode) => giftsOf(mode, all));
-  assert.equal(list.length, 11);
+  assert.equal(list.length, 12);
   assert.deepEqual(new Set(list.map((s) => s.id)), new Set(Object.values(skins).filter((s) => s.exclusive).map((s) => s.id)));
   const most = { campagne: campaign.length, cent: 100, stars: 200, situations: situations.length, defi: 365 };
   for (const one of list) {
@@ -22,8 +22,10 @@ test("Chaque cadeau exclusif se gagne dans un seul mode, et reste possible", () 
 });
 
 test("Un cadeau dont le dessin manque ne se montre pas", () => {
-  assert.deepEqual(parcelsOf("tir", state({ campagne: 24 })).map((s) => s.id), ["cible"]);
-  assert.equal(nextGift("tir", state({ campagne: 8 })), null);
+  assert.deepEqual(parcelsOf("tir", state({ campagne: 24 })).map((s) => s.id), ["cible", "but-obtus-rouge"]);
+  // Not the boules of level 16, still to be drawn.
+  assert.equal(nextGift("tir", state({ campagne: 8 })).one.id, "but-obtus-rouge");
+  assert.equal(nextGift("tir", state({ campagne: 20 })), null);
 });
 
 test("Les niveaux déjà passés donnent leurs paquets, une seule fois", () => {

@@ -1,0 +1,46 @@
+name: Remarques de Codex
+
+# Codex relit chaque pull request et écrit ses remarques dedans. Chacune devient ici une issue, pour ne pas être oubliée.
+# Codex met à jour son commentaire de résumé à la fin d'une revue. La tâche ne tourne, une minute environ, que si ce résumé
+# annonce des remarques. Sinon (rien trouvé, limite atteinte, autre commentaire), elle est sautée sans consommer de minutes.
+on:
+  issue_comment:
+    types: [created, edited]
+  workflow_dispatch:
+    inputs:
+      pull:
+        description: Numéro de la pull request à relire
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+
+concurrency:
+  # L'auteur évite qu'un commentaire sans rapport annule une exécution en attente.
+  group: codex-${{ github.event.issue.number || inputs.pull }}-${{ github.event.sender.login }}
+
+jobs:
+  issues:
+    name: Créer les issues
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+      github.event.comment.user.login == 'chatgpt-codex-connector[bot]' &&
+      contains(github.event.comment.body, '"status":"completed"') &&
+      contains(github.event.comment.body, '"has_any_findings":true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Toujours le script de main, jamais celui de la pull request relue : il a le droit d'écrire des issues.
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          sparse-checkout: scripts/codex.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - run: node scripts/codex.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PULL: ${{ github.event.issue.number || inputs.pull }}

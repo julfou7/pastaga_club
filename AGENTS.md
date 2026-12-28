@@ -28,6 +28,8 @@ Jeu de pétanque 3D en ligne et hors ligne contre des ordis. Ce fichier s'adress
   - Décris le problème du point de vue du joueur et le résultat attendu. Mets le label `bug`, `enhancement` ou `documentation`.
   - Écris `Closes #N` dans la pull request : l'issue se ferme à la fusion. Si le travail est déjà fusionné sans issue, crée-la, cite la pull request, puis ferme-la.
   - Une retouche mineure (faute de frappe, lien) n'a pas besoin d'issue.
+- **Chaque remarque de Codex dans une pull request devient une issue**, label `revue-codex`, créée par [`.github/workflows/codex.yml`](.github/workflows/codex.yml). Vérifie la remarque avant de corriger, puis ferme l'issue avec `Closes #N`, ou en expliquant pourquoi elle ne tient pas. Si Codex n'a pas pu relire (limite d'utilisation atteinte), aucune issue n'est créée.
+- Revue de code (Codex) : écris les remarques en français, du point de vue du joueur quand il est touché.
 - Un changement de règle ou de geste touche aussi l'espace « Comment jouer » du jeu (`lib/howto.mjs`) et la partie « Jouer » du README.
 - L'interface, la documentation et les messages de commit sont en français.
 - Écris les textes du jeu avec des espaces simples : `scripts/vite/french-spaces.mjs` rend insécable celui d'avant « ! », « ? », « : » et « ; », pour qu'un signe ne passe jamais seul à la ligne. Une requête SQL dans `lib` reste intacte.

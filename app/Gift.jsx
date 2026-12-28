@@ -3,7 +3,7 @@
 // Styles: gift.css.
 import { useState } from "react";
 import { fromOf, nextGift, wonText } from "../lib/gifts.mjs";
-import { FlatBoule } from "./Skins";
+import { FlatBoule, Jacket } from "./Skins";
 import { Ring } from "./Rings";
 
 const Parcel = () => (
@@ -51,6 +51,7 @@ export function GiftCard({ mode, state, waiting, open }) {
   );
 }
 const scraps = [[2, 14, -20], [89, 10, 30], [-2, 71, 15], [92, 66, -35], [10, 86, 40], [82, 86, 10]];
+const fresh = { rond: "Nouveau rond", but: "Nouveau cochonnet" };
 const plain = { motif: "motif-aucun", encre: "encre-creux", stries: "stries-lisse" };
 // `opened`: called when the parcel is torn, `wear`: to play with it, `close`: when done with this one.
 export function GiftBox({ gift, mode, opened, wear, close }) {
@@ -63,7 +64,7 @@ export function GiftBox({ gift, mode, opened, wear, close }) {
   return (
     <div className="veil giftveil" role="dialog" aria-modal="true" aria-label={out ? gift.name : "Un paquet à ouvrir"}>
       <div className={"panel small gift" + (out ? " out" : "")} key={String(out)}>
-        <div className="eyebrow">{out ? (ring ? "Nouveau rond" : "Nouvelles boules") : wonText(gift)}</div>
+        <div className="eyebrow">{out ? (fresh[gift.slot] ?? "Nouvelles boules") : wonText(gift)}</div>
         <h2>{out ? gift.name : "Tu as un paquet !"}</h2>
         {out ? (
           <div className="giftstage">
@@ -72,7 +73,7 @@ export function GiftBox({ gift, mode, opened, wear, close }) {
               <i key={i} className="scrap" style={{ left: x + "%", top: y + "%", rotate: r + "deg", "--k": i }} />
             ))}
             <span className={"prize" + (ring ? " ring" : "")}>
-              {ring ? <Ring id={gift.id} /> : <FlatBoule look={{ ...plain, boules: gift.id }} name="" />}
+              {ring ? <Ring id={gift.id} /> : gift.slot === "but" ? <Jacket id={gift.id} /> : <FlatBoule look={{ ...plain, boules: gift.id }} name="" />}
             </span>
           </div>
         ) : (

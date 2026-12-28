@@ -1420,6 +1420,7 @@ export default function Club() {
   }
   function wearGift({ id, slot }) {
     if (slot === "rond") chooseRing(id);
+    else if (slot === "but") chooseJacket(id);
     else collection.choose(id);
     showParcel(parcel.mode);
   }
