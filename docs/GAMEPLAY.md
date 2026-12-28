@@ -374,8 +374,9 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 
 Une boule ne glisse pas sur le sol : elle sautille (Julian, 25 décembre 2026). C'est vrai pour toute boule qui roule, au point comme au tir, et pour celles qu'elle pousse ou qu'elle chasse. Réglages dans `tuning.ground.hop`, calcul dans `tumble` (`lib/physics.mjs`).
 
-- **Sur le gravier**, tous les 20 cm (`stride`), le grain la fait décoller à 25 % de sa vitesse au plus (`lift`) et ajoute un petit écart au hasard du terrain (`stray`), qui suit le carré de la vitesse. Une boule rapide, comme avec « Rouler », est donc bien plus secouée qu'une « Pointer ». Un gravier fin, comme à La Ciotat, secoue moins.
+- **Sur le gravier**, tous les 20 cm (`stride`), la vitesse verticale du saut vaut `0,25 × vitesse horizontale × |grit| × gravier / 0,02`. Le grain local `grit` va de −1 à 1. En partie ordinaire, le plafond vaut donc 12,5 % de la vitesse horizontale à La Ciotat, 18,75 % au Candou et 37,5 % au Vieux-Port, au terrain vague et au Pastaga Masters. Sur le sol de référence, il vaut 25 %. L'écart de direction (`stray`) dépend du carré de la vitesse et de la racine carrée du rapport `gravier / 0,02`.
 - **Sur un caillou**, le choc part du point où ils se touchent, vers l'arrière et vers le haut. La boule perd de la vitesse, saute, et s'écarte si elle l'a pris de côté. Plus le caillou dépasse, plus il freine. Autour d'un petit caillou, le sol cède un peu : il ne prend que 75 % du choc (`give`).
+- **Au Vieux-Port, jour et nuit**, 176 des 220 cailloux sont répartis dans les sept taches de gravier. La terre entre les taches et les taches elles-mêmes ont le même freinage et le même réglage de rebond. C'est la rencontre avec les cailloux qui change la trajectoire. Dans le jeu, un caillou n'a pas de son propre. Si la boule saute, on entend sa retombée au-delà de 0,95 m/s de vitesse verticale.
 - **Un gros caillou, dès 3 cm de large** (`big`), ne cède pas et dépasse plus que les autres, de 1,3 fois son rayon (`rise`). À l'écran, il est deux fois plus haut que les petits.
 - **Arrêt net** : si l'élan qui reste après le choc ne suffit pas pour monter sur le caillou, la boule s'arrête dessus. Un caillou de 3 cm arrête une boule prise en plein jusqu'à 1,2 m/s environ, un de 3,6 cm jusqu'à 1,8 m/s. Pris sur le bord, il l'arrête moins facilement.
 - En l'air pendant un saut, la boule ne freine pas : le sol reprend à la retombée ce qu'il n'a pas pu prendre.
@@ -1058,7 +1059,7 @@ Après une vanne de Dédé, seules une ou quelques personnes rient, partout. Cin
 | Type | Geste |
 | --- | --- |
 | **Pointer** | Une demi-portée : la boule tombe un peu avant les trois quarts du chemin et roule le reste. |
-| **Portée** | La boule monte haut et tombe près du but. Bien dosée, l'effet rétro l'arrête à moins de 50 cm de sa chute. |
+| **Portée** | La boule monte haut et tombe près du but. Bien dosée, elle freine grâce à l'effet rétro. Sur un [sol dur](#sol), les rebonds peuvent l'emporter à plus de 50 cm de sa chute. |
 | **Rouler** | La roulette : lancée bas, la boule tombe à mi-chemin et roule le reste, à la merci du terrain. [Détails](#rouler). |
 | **Au fer** | Un tir : la boule vole jusqu'à la boule visée. |
 | **Raspaille** | Un tir : la boule se pose tôt et roule vite, au ras du sol, jusqu'à la boule visée. |
@@ -1100,7 +1101,7 @@ Comme en vrai, on ne vise pas le cochonnet : on choisit la **donnée**, l'endroi
 - La roulade dépend du geste, de la distance, de la boule et du [sol](#sol). La boule du Pointeur accroche plus et roule moins loin. Plus on lance loin, plus elle roule.
 - Une erreur de force compte deux fois : la boule tombe plus loin et arrive plus vite, donc roule plus.
 - **L'effet rétro de la portée** (`retro`) n'a pas de réglage à lui : c'est la force qui le décide.
-  - **Dans le vert** : la boule mord et s'arrête environ 40 cm après sa chute, à 8 m.
+  - **Dans le vert**, la boule garde son effet rétro. À la première chute, elle conserve une fraction `0,24 / √grip` de sa vitesse horizontale, avant la déviation du sol. Sur une zone meuble, cette fraction est encore multipliée par `1 − sink`. Le freinage au sol est doublé. À 8 m sur sol plat de référence, elle s'arrête environ 40 cm après sa chute. Cette distance comprend les rebonds et la roulade. À La Ciotat, le rebond à 175 % peut suffire à dépasser 50 cm, même au centre du vert.
   - **Trop faible** : l'effet prend aussi, mais elle est tombée trop court et y reste.
   - **Trop forte** : l'effet se perd peu à peu au-delà du vert, en entier à 6 % de vitesse en trop. Elle rebondit et file : 80 cm trop loin à 4 %, 1,60 m à 6 %.
 
@@ -1200,7 +1201,7 @@ Mesure à 8 m par le même joueur simulé (35 ms sur chaque jauge), qui juge par
 
 - **Le choix compte** : aucun geste ne doit être le meilleur partout (Julian, 24 décembre 2026). Le jeu ne dit jamais lequel choisir.
   - **Pointer** : le geste tolérant. L'aiguille est plus lente et les verts plus larges. En échange, il faut juger environ deux mètres de roulade, et la boule s'expose à la pente, aux cailloux et aux boules sur son passage. C'est le bon choix sur un passage propre.
-  - **Portée** : le pari. L'aiguille est rapide et le vert de la force très étroit : trop forte, elle file derrière, trop faible, elle reste devant. En échange, la boule passe par-dessus les boules et les cailloux, et l'[effet rétro](#la-donnée-et-la-roulade) l'arrête sur place. C'est le bon choix quand le passage est bouché ou plein de cailloux.
+  - **Portée** : le pari. L'aiguille est rapide et le vert de la force très étroit : trop forte, elle file derrière, trop faible, elle reste devant. En échange, la boule passe par-dessus les boules et les cailloux, et l'[effet rétro](#la-donnée-et-la-roulade) raccourcit la roulade. C'est le bon choix quand le passage est bouché ou plein de cailloux.
   - La portée tombe plus loin que les autres : elle est abordable quand le but est à 6 m et très dure à 10 m, où « Pointer » reprend mieux le point. Avec un passage bouché de loin, tirer devient souvent la vraie réponse.
 
 | Par demi-jauge d'écart | Pointeur | Milieu | Tireur |
@@ -2436,3 +2437,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | En tête-à-tête sur ordinateur aussi, les boules sont à droite du prénom dans le tableau de score (#ISSUE). |
 | 2026-12-28 | Sur ordinateur, le tableau de score est celui du téléphone, en plus grand, sur tous les terrains : boules à droite du prénom en tête-à-tête, « +n » dehors sur fond blanc, joueurs en ligne en touchant leur équipe. « FPS » remplace « Images/s » et « i/s » (#115). |
 | 2026-12-28 | Le mètre montre le jeu vu du dessus, avec le cercle au ras de la boule qui a le point, les anneaux et les rangs aux couleurs des deux équipes, et la liste des écarts sur le côté. Avant, une fenêtre au milieu cachait le jeu (#114). |
+| 2026-12-28 | Précisions sur la distance parcourue après une portée et sur les sauts, les déviations et le bruit des cailloux selon le terrain (#118). |
