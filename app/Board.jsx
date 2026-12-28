@@ -618,6 +618,8 @@ export default function Board({
     [zoom, setZoom] = useState(false),
     // The picture is enlarged by the wheel or two fingers: see lib/closer.mjs.
     [near, setNear] = useState(false),
+    // The camera is over the words of the floor of a hall: a touch brings it back.
+    [showing, setShowing] = useState(false),
     [crew, setCrew] = useState(-1),
     [panel, setPanel] = useState(""),
     [charging, setCharging] = useState("");
@@ -861,6 +863,7 @@ export default function Board({
           },
           g.map,
           setNear,
+          setShowing,
         );
         setLoaded(true);
       })
@@ -2150,7 +2153,13 @@ export default function Board({
                 Glisse le rond où tu veux
               </span>
             )}
-            {(hint || aiming.idle) && !waiting && !fixed && !circling && !charging && !launching && (
+            {showing && !launching && !waiting && !charging && (
+              <span className="tips">
+                <Hand size={17} />
+                Touche pour jouer
+              </span>
+            )}
+            {!showing && (hint || aiming.idle) && !waiting && !fixed && !circling && !charging && !launching && (
               <span className="tips">
                 <Hand size={17} />
                 {aiming.idle
@@ -2158,7 +2167,7 @@ export default function Board({
                   : shooting ? "Glisse pour ajuster" : "Choisis où elle tombe"}
               </span>
             )}
-            {launching && !charging && (
+            {launching && !charging && !showing && (
               <span className="distance">
                 <Target size={17} />6 à 10 m<small>un seul essai</small>
               </span>
@@ -2190,7 +2199,7 @@ export default function Board({
                     ? "Tire vers toi, ou lâche pour annuler"
                     : charging
                       ? "Lâche !"
-                      : <><Hand size={22} />Tire en arrière et lâche</>}
+                      : <><Hand size={22} />{showing ? "Touche pour lancer" : "Tire en arrière et lâche"}</>}
               </p>
             )
           ) : stage === "jack" ? (
