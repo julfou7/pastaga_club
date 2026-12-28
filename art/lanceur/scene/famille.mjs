@@ -6,7 +6,7 @@ import { createThrower } from '/lib/lanceur.js'
 import { plateau } from './plateau.mjs'
 
 const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) ?? d, W = +get('w', 1800), H = +get('h', 700), ecart = +get('ecart', 0.8), out = get('nom', 'famille.jpg')
-const gens = get('gens', ',marius,fanny,jo,zezette,tonton,nine').split(',').map((x, i) => { const [nom, geste = 'tire', t = '-3', equipe = i % 2, tour = 0] = x.split(':'); return { nom, geste: geste || 'tire', t: +t, equipe: +equipe, tour: +tour } })
+const gens = get('gens', ',marius,fanny,jo,zezette,tonton,nine').split(',').map((x, i) => { const [nom, geste = 'tire', t = '-3', equipe = i % 2, tour = 0, style, lean = 0, breath = 0] = x.split(':'); return { nom, geste: geste || 'tire', t: +t, equipe: +equipe, tour: +tour, aerial: style === "aerien", lean: +lean, breath: +breath } })
 // Hauteur visée, distance, ouverture, hauteur de la caméra, tour de chacun
 const vues = { pied: [0.92, 7, 0, 1.25, 0], trois: [0.92, 7, 0, 1.25, 0.65], profil: [0.92, 7, 0, 1.25, 1.571], dos: [0.92, 7, 0, 1.5, 3.1416], buste: [1.42, 7, 0.62, 1.5, 0], busted: [1.42, 7, 0.62, 1.5, 0.75], buste3: [1.42, 7, 0.62, 1.5, -0.75], bustep: [1.42, 7, 0.62, 1.5, 1.571], tete: [1.56, 7, 0.34, 1.62, 0], tete3: [1.56, 7, 0.34, 1.62, 0.7], tetep: [1.56, 7, 0.34, 1.62, 1.571], teted: [1.56, 7, 0.34, 1.75, 2.6], bas: [0.55, 7, 1.15, 0.9, 0.5], basd: [0.55, 7, 1.15, 0.9, 2.6] }
 const rangees = get('vues', 'pied').split(',')
@@ -38,7 +38,7 @@ rangees.forEach((nom, j) => {
   viser(0)
   const poser = (g) => {
     thrower.dress(g.equipe, g.nom)
-    return thrower.pose(g.geste, g.t, g.tour + tour)
+    return thrower.pose(g.geste, g.t, g.tour + (g.aerial && nom === "profil" ? -tour : tour), 0, g.aerial, g.lean, g.breath)
   }
   for (const groupe of seul ? gens.map((g, i) => [i]) : [gens.map((g, i) => i)]) {
     if (seul && haut) viser((tailles[gens[groupe[0]].nom] ?? 1.75) - 1.75)

@@ -1,0 +1,26 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { breathAt, tensionAt } from "../lib/gesture.mjs";
+import { ownView } from "../lib/cameras.mjs";
+
+test("La réaction reste rare, après le lâcher, sur le dernier tir à score serré", () => {
+  const shot = { actor: 0, id: 3, k: 1, aim: { style: 2 } };
+  const lean = (t, changes = {}, left = [0], score = [6, 6]) => tensionAt(left, score, { ...shot, ...changes }, t);
+  for (const t of [-1, 0, 0.32, 1.22, 3]) assert.equal(lean(t), 0);
+  assert.equal(lean(0.77, { k: 3 }), 0);
+  assert.equal(lean(0.77, { aim: { style: 0 } }), 0);
+  assert.equal(lean(0.77, {}, [1]), 0);
+  assert.equal(lean(0.77, {}, [0], [1, 7]), 0);
+  assert.deepEqual([3, 4, 5, 6].map(id => lean(0.77, { id })), [-1, 0, 0, 1]);
+});
+
+test("La vue de dos passe au-dessus de l’autre épaule", () => {
+  const view = (aerial) => ownView("tire", { x: 0, z: 7, y: 0 }, [], { left: 0, right: 390, top: 0, bottom: 800 }, 390, 800, 1, aerial);
+  assert.equal(view(true).x, -view(false).x);
+  assert.ok(Number.isFinite(view(true).fov));
+});
+
+test("Le souffle se termine avant la visée et ne revient pas en boucle", () => {
+  assert.deepEqual([0, 100, 650, 800, 1350, 5000].map(t => breathAt(1, 0, t)), [0, 0, 1, 1, 0, 0]);
+  assert.equal(breathAt(2, 0, 700), 0);
+});
