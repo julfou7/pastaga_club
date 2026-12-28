@@ -234,7 +234,7 @@ Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe fr
 
 ## Affichage
 
-- **Score** en haut à gauche : une ligne par équipe avec sa couleur, ses joueurs et ses points, puis la mène. Chaque prénom est au-dessus de ses boules restantes, en miniature, ou à leur gauche en tête-à-tête sur téléphone. Le prénom du joueur est en vert clair, les autres en blanc. Le score est au milieu de sa case, le « +n » provisoire à sa droite. Sur téléphone, le même tableau sert sur tous les terrains et contient aussi le tour et le temps, sur la prochaine boule de celui qui joue ; le « +n » y est dehors, à droite, sur fond blanc ([détails](GAMEPLAY.md#reconnaître-son-équipe)). Aucun texte sous 12 px.
+- **Score** en haut à gauche : une ligne par équipe avec sa couleur, ses joueurs et ses points, puis la mène. Chaque prénom est au-dessus de ses boules restantes, en miniature, ou à leur gauche en tête-à-tête sur téléphone. La boule ou le cochonnet qui vient d'être lancé y clignote jusqu'à l'arrêt. Le prénom du joueur est en vert clair, les autres en blanc. Le score est au milieu de sa case, le « +n » provisoire à sa droite. Sur téléphone, le même tableau sert sur tous les terrains et contient aussi le tour et le temps, sur la prochaine boule de celui qui joue ; le « +n » y est dehors, à droite, sur fond blanc ([détails](GAMEPLAY.md#reconnaître-son-équipe)). Aucun texte sous 12 px.
 - **Bandeau de fin de mène** en bas, le même sur tous les terrains : prénoms, points marqués, score, numéro de la mène, bouton « Continuer » et qui a accepté. Les boules restent visibles au-dessus.
 - La fin de la partie garde son panneau, au centre.
 

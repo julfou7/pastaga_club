@@ -261,6 +261,22 @@
   box-shadow: none;
   filter: none;
 }
+/* Just thrown: it blinks until everything stops (Julian, 2026-12-28). Only the opacity changes, which costs no
+   drawing, and no gauge runs meanwhile. */
+.crew .rolling {
+  animation: rolling 0.9s ease-in-out infinite;
+}
+@keyframes rolling {
+  50% {
+    opacity: 0.15;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crew .rolling {
+    animation: none;
+    opacity: 0.6;
+  }
+}
 .pips .boule {
   display: block;
   width: 100%;
