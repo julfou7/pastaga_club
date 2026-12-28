@@ -107,6 +107,23 @@ test("a stranger starts from the usual figures, and leaves them little by little
   assert.ok(after(2) < after(6) && after(6) < after(20));
 });
 
+test("near the end only the score counts, and a clear lead is never given as lost", () => {
+  for (const size of [1, 2, 3]) {
+    const weak = people(size).map((p, i) => (i % 2 ? { ...p, bot: true } : p)),
+      deeds = weak.map((_, i) => (i % 2 ? null : did(20, 0, 40, 40 * 1800))),
+      at = (score, goal = 13) => chances(game(score, { size, goal, level: "national", players: weak, deeds }))[0];
+    assert.ok(at([0, 0]) < 0.3, "the level counts at the start");
+    assert.ok(Math.round(100 * at([11, 5])) >= 90, `11 to 5, ${size} a side`);
+    assert.ok(Math.abs(at([11, 5]) - chances(game([11, 5], { size }))[0]) < 1e-9);
+    for (const goal of [7, 13])
+      for (let b = 0; b < goal; b++)
+        for (let a = 0; a < goal; a++) {
+          assert.ok(at([a + 1, b], goal) >= at([a, b], goal), `${a} to ${b} in ${goal}`);
+          if (a - b >= 5) assert.ok(at([a, b], goal) > 0.5, `${a} to ${b} in ${goal}`);
+        }
+  }
+});
+
 test("nothing is certain before the last point", () => {
   const players = people(1).map((p, i) => ({ ...p, stats: i ? online(30, 0, 30, 45000) : online(30, 29, 30, 3000) }));
   assert.deepEqual(chances(game([12, 0], { size: 1, players })).map((v) => Math.round(100 * v)), [99, 1]);
