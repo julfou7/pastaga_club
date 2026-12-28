@@ -596,6 +596,8 @@ Comme le challenge au tennis (Julian, 27 décembre 2026), un joueur peut demande
 
 Demandé par Julian le 28 décembre 2026 : dans « Solo », **on enchaîne les boules, seul, sans adversaire, sans score et sans limite**. Tout se joue sur l'appareil, sans appel au serveur, avec les mêmes boules, jauges, sols et physique qu'en partie.
 
+Le lanceur utilise automatiquement le gaucher aérien pendant les exercices au point et au tir. Le choix enregistré dans « Mon profil » reste inchangé pour les parties.
+
 - **Avant de commencer**, on choisit le terrain (« Au hasard » au départ), l'exercice, la distance et les boules : **Pointeur**, **Milieu** ou **Tireur**. Au premier passage : Pointer, 8 m, et le rôle du profil. Ces choix, sauf le terrain, restent sur l'appareil (`pc-entrainement`).
 - **Distance** : 6, 7, 8, 9 ou 10 m, depuis le bord du rond, droit devant. « Varier » en tire une autre entre 6 et 10 m, jusqu'à 80 cm sur le côté, chaque fois que les boules sont remises en place.
 
@@ -2616,3 +2618,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | La jauge de la direction reste visible, aiguille arrêtée, pendant celle de la longueur (#149). |
 | 2026-12-28 | Au tir, la jauge de la direction disparaît de nouveau pendant celle de la longueur. Elle reste visible au point (#152). |
 | 2026-12-28 | Tournoi à deux : deux personnes dans la même équipe, seize équipes, quatre tours et la finale au Pastaga Masters. Cinquante ordis avec chacun leur niveau et leur façon de jouer. Le tournoi attend 30 jours. Rond « Finaliste » et maillot à son nom (#148). |
+| 2026-12-28 | Entraînement : le lanceur utilise automatiquement le gaucher aérien au point et au tir ; le geste choisi dans le profil est conservé en partie (#156). |
