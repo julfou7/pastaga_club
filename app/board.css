@@ -108,6 +108,79 @@
   color: white;
   box-shadow: var(--shadow);
 }
+/* On a computer too, the score tells whose turn it is (Julian, 2026-12-28): the side that waits steps back, and
+   the next boule or the jack is bigger. How they beat, and the seconds on them, are in topscore.css. */
+.score.live::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #071c4366;
+  border-radius: 20px;
+}
+.score.u0::before {
+  left: 50%;
+  border-radius: 0 20px 20px 0;
+}
+.score.u1::before {
+  right: 50%;
+  border-radius: 20px 0 0 20px;
+}
+.score > * {
+  position: relative;
+}
+.board .score .pips {
+  height: 19px;
+  align-items: center;
+}
+.board .score .pips :is(.next, .rolling) {
+  width: 26px;
+  height: 26px;
+  /* As tall as the others for the layout: nothing moves when it grows. */
+  margin: -3.5px;
+}
+.board .score .but:is(.next, .rolling) {
+  width: 22px;
+  height: 22px;
+  margin: -5px -5px -5px -1px;
+}
+/* Three players a side make a wide score: no logo beside it, then the tools on a line of their own above. */
+@media (max-width: 1280px) {
+  .board:not(.finale) .matchbar:has(.score .one:nth-child(3)) {
+    justify-content: start;
+  }
+  .board:not(.finale) .matchbar:has(.score .one:nth-child(3)) .mini {
+    display: none;
+  }
+}
+@media (max-width: 1090px) {
+  .board:not(.finale) .matchbar:has(.score .one:nth-child(3)) {
+    justify-content: center;
+  }
+  .board:not(.finale) .matchbar:has(.score .one:nth-child(3)) .mini {
+    display: none;
+  }
+  .board:not(.finale) .matchbar .score:has(.one:nth-child(3)) {
+    margin-top: 58px;
+  }
+  .board:not(.finale):has(.score .one:nth-child(3)) .shoutzone {
+    top: max(158px, calc(env(safe-area-inset-top) + 140px));
+  }
+}
+/* Two a side, on a narrower window. */
+@media (max-width: 1040px) {
+  .board:not(.finale) .matchbar:has(.score .one:nth-child(2)) {
+    justify-content: center;
+  }
+  .board:not(.finale) .matchbar:has(.score .one:nth-child(2)) .mini {
+    display: none;
+  }
+  .board:not(.finale) .matchbar .score:has(.one:nth-child(2)) {
+    margin-top: 58px;
+  }
+  .board:not(.finale):has(.score .one:nth-child(2)) .shoutzone {
+    top: max(158px, calc(env(safe-area-inset-top) + 140px));
+  }
+}
 /* Names the player's own team, or the player. */
 .mine {
   font: 900 0.8rem/1 var(--font);

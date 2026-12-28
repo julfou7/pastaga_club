@@ -322,7 +322,7 @@ Sur l'affiche des joueurs, une pièce désigne l'équipe qui ouvre la partie ([r
 - **À zéro, l'ordi lance à la place du joueur**, même si une jauge est en cours. Sa boule est **moyenne, ni excellente ni ratée exprès** (Julian, 25 décembre 2026) : niveau Club, mais avec un écart toujours pris entre 35 et 65 % du maximum de ce niveau, et sans se tromper de geste. Il respecte « on tire » si la boule adverse est assez près pour que ça vaille le coup, sinon il pointe. Au Vieux-Port, elle finit le plus souvent vers 30 cm du but (la moitié à moins de 29 cm, neuf sur dix à moins de 66 cm), et un tir touche une fois sur deux, sans carreau sur 364 essais.
 - **Tout le monde est prévenu**, adversaires compris : pendant le lancer, « Temps écoulé, l'ordi joue pour Ludo » avec l'étiquette « Ordi », puis « L'ordi a joué » une fois les boules arrêtées, sauf si la mène est finie. Si le joueur est absent, le message dit « Déconnecté ». Cela vaut aussi sans le chrono.
 - **Avertissement sonore** : à **5 s** de la fin, trois notes aiguës rapides, puis un petit coup sec à chaque seconde. Seul celui qui joue les entend, chaque fois que son temps est limité, sauf si le son est coupé.
-- Le temps restant est sur la prochaine boule de celui qui joue sur téléphone, dans le bandeau du tour sur ordinateur. Il passe au rouge à 10 s, ou à 5 s avec le chrono.
+- Le temps restant est sur la prochaine boule de celui qui joue, dans le tableau de score, sur téléphone comme sur ordinateur. Au lancer du cochonnet, il est sur le cochonnet. Dans le défi du jour et les 100 défis, il est dans le bandeau du tour. Il passe au rouge à 10 s, ou à 5 s avec le chrono.
 - Changer entre « on pointe » et « on tire » ne rend du temps que si un autre joueur prend la main, une fois par boule : au moins 30 s, ou 10 s avec le chrono.
 - **Hors ligne**, le menu, les fenêtres ouvertes par-dessus la partie et un téléphone mis en veille arrêtent le temps. Les mesures, les stats et l'ordre de jeu ne l'arrêtent pas.
 - Cette boule ne compte ni dans les stats ni dans l'expérience du joueur.
@@ -521,7 +521,7 @@ Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tenn
   - Pour une boule et en fin de mène, le panneau va de 0,9 à 5,5 m devant le rond, sur 3,50 m de large. Pour le cochonnet, il va de 4,70 à 10,70 m, sur 4,56 m de large : il déborde sur les lignes de 6 et 10 m, où rien n'est encore posé (Julian, 28 décembre 2026).
   - **La caméra va le lire** (Julian, 28 décembre 2026) : quand c'est à soi de jouer, elle passe au-dessus du joueur en 0,75 s, cadre tout le panneau, puis revient derrière le rond (`floorView`, `lib/cameras.mjs`, et `read`, `lib/court.js`). Le retour commence 4 s après l'allumage pour les chances de gagner, 2,6 s après pour le reste. Le joueur peut donc cacher une partie du panneau avant et après.
   - **Rien ne retient celui qui veut jouer** : toucher le terrain, changer de lancer ou armer le cochonnet ramène la caméra en 0,22 s. Le premier toucher sur le terrain ne place pas le repère. Lancer une jauge la ramène d'un coup.
-  - Pendant la lecture, l'écran dit seulement « Touche pour lancer » au cochonnet, « Touche pour jouer » pour une boule (Julian, 28 décembre 2026). La consigne habituelle revient dès que la caméra repart.
+  - Pendant la lecture, l'écran dit seulement « Touche pour lancer » au cochonnet, « Touche pour jouer » pour une boule, avec le prénom devant sur ordinateur, « Ludo, touche pour lancer » (Julian, 28 décembre 2026). La consigne habituelle revient dès que la caméra repart.
   - Le cochonnet ou la boule en main, en bas de l'écran d'un ordinateur, la loupe et les traits de 6 et 10 m sont cachés, et les 3 s des aides ne partent qu'au retour. La loupe ne montre jamais ces mots.
   - **Les chances de gagner partent de 50 / 50** et montent ou descendent vers le vrai résultat en 1,7 s, chiffres et barres ensemble, une fois la caméra en place (`counted`, `lib/show.js`).
 - **Personne ne voit le sol vidéo à l'envers** (Julian, 26 décembre 2026) : il est écrit pour être lu depuis le rond. Il disparaît dans les vues qui regardent vers le joueur ou en travers du terrain, à plus de 60° du sens du lancer (`readable`, `lib/cameras.mjs`), quand un autre joue comme en fin de mène. Dans les autres vues, tout le monde le voit à l'endroit, sauf dans la vue du dessus, où il n'est jamais affiché.
@@ -553,7 +553,7 @@ Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tenn
 
 ## Beaux coups
 
-Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène est finie, le nom s'affiche dans le panneau du résultat. Un coup ordinaire ne déclenche rien. L'annonce ne change ni les points ni le tour, et n'empêche pas de jouer. Elle reste **1,8 s** à l'écran, 3 s pour un cochonnet raté. Sur ordinateur, elle prend la place du bandeau du tour. Sur téléphone, elle est en bas : à la place de « Ludo prépare son coup… », ou juste au-dessus des commandes quand c'est à soi de jouer. Dans ce cas, avant une boule, seul le nom du coup s'affiche, sur une ligne, pour laisser voir le rond. Elle ne couvre pas la visée. Elle s'efface dès que le joueur déplace sa visée ou commence son geste. Un seul nom par lancer, le premier qui convient dans l'ordre du tableau.
+Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène est finie, le nom s'affiche dans le panneau du résultat. Un coup ordinaire ne déclenche rien. L'annonce ne change ni les points ni le tour, et n'empêche pas de jouer. Elle reste **1,8 s** à l'écran, 3 s pour un cochonnet raté. Sur ordinateur, elle est en haut, au milieu, sous le tableau de score quand la fenêtre est étroite. Sur téléphone, elle est en bas : à la place de « Ludo prépare son coup… », ou juste au-dessus des commandes quand c'est à soi de jouer. Dans ce cas, avant une boule, seul le nom du coup s'affiche, sur une ligne, pour laisser voir le rond. Elle ne couvre pas la visée. Elle s'efface dès que le joueur déplace sa visée ou commence son geste. Un seul nom par lancer, le premier qui convient dans l'ordre du tableau.
 
 | Coup | Condition |
 | --- | --- |
@@ -1802,7 +1802,7 @@ L'écran où le joueur compose son personnage (Julian, 27 décembre 2026). **Cac
 ### Reconnaître un ordi
 
 - Les ordis portent des prénoms : Marius, Fanny, Jo le Bar, Zézette, Tonton Jo et Nine, et ont chacun [leur tête](#chacun-sa-tête). Une personne peut choisir le même prénom.
-- **Une étiquette crème avec un robot suit donc leur prénom** : dans le salon, le score, la liste des joueurs, le bandeau du tour, l'ordre de jeu, les mesures et la fin de mène. Elle dit « Ordi », ou montre le robot seul là où la place manque. Hors ligne comme en ligne, sur téléphone comme sur ordinateur.
+- **Une étiquette crème avec un robot suit donc leur prénom** : dans le salon, le score, la liste des joueurs, l'ordre de jeu, les mesures et la fin de mène. Elle dit « Ordi », ou montre le robot seul là où la place manque. Hors ligne comme en ligne, sur téléphone comme sur ordinateur.
 
 ## La Fanny
 
@@ -1830,7 +1830,7 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
 
 ## Reconnaître son équipe
 
-- Les Cigales sont en **bleu**, Les Fadas en **orange**. Le score, le bandeau du tour, le bouton de lancer et l'anneau des boules, visible [image rapprochée](#voir-qui-a-le-point), prennent la couleur de l'équipe. Le jaune, le crème et le blanc n'appartiennent à personne.
+- Les Cigales sont en **bleu**, Les Fadas en **orange**. Le score, le bouton de lancer et l'anneau des boules, visible [image rapprochée](#voir-qui-a-le-point), prennent la couleur de l'équipe. Le jaune, le crème et le blanc n'appartiennent à personne.
 - **Le score montre les prénoms des joueurs, pas le nom de l'équipe** (Julian, 26 décembre 2026), sur téléphone et sur ordinateur. « Les Cigales » et « Les Fadas » restent dans les bandeaux, les annonces, le résultat et la bouche de Dédé.
   - **Sous chaque prénom, ses boules restantes en miniature**, avec leur vrai aspect ([série](#niveaux-et-collection-de-boules) et rôle), pour les reconnaître au sol. Elles n'ont aucun contour (Julian, 26 décembre 2026). Une boule jouée reste à sa place, très estompée. Deux joueurs aux mêmes boules se distinguent par la place de leur prénom et la couleur de l'équipe.
   - **En tête-à-tête sur téléphone, les boules sont à droite du prénom** (Julian, 27 décembre 2026) : une seule ligne par joueur.
@@ -1846,7 +1846,11 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
   - **Toucher** le joueur dont c'est le tour affiche l'ordre de jeu, le rôle de chacun et le poids des boules. Toucher un autre prénom ouvre son profil. En ligne et en équipe, toucher la petite flèche blanche ou le vide autour montre qui est connecté. En ligne, un point gris marque un joueur déconnecté, et en tête-à-tête un point vert un adversaire connecté.
   - **Sous les deux lignes**, une ligne fine reste toute la partie : « Premier à 13 » ou « Premier à 7 », et la mène (Julian, 26 décembre 2026).
   - Le tir de précision, le défi du jour et les 100 défis gardent leur affichage.
-- **Sur ordinateur**, le même « **+n** » en pointillés est juste à côté du score de l'équipe qui a le point (Julian, 26 décembre 2026), avec les mêmes règles : inchangé jusqu'à l'arrêt des boules, et le toucher ouvre les mesures. Le bandeau du tour reste, et celui de gauche dit qui a le point et à quelle distance.
+- **Sur ordinateur**, le même « **+n** » en pointillés est juste à côté du score de l'équipe qui a le point (Julian, 26 décembre 2026), avec les mêmes règles : inchangé jusqu'à l'arrêt des boules, et le toucher ouvre les mesures. Le bandeau de gauche dit qui a le point et à quelle distance.
+  - **Un seul message dit à qui c'est de jouer et quoi faire**, en bas (Julian, 28 décembre 2026) : « Ludo, touche pour lancer », « Ludo, tire en arrière et lâche », « Ludo, touche où elle tombe ». Il n'y a plus de bandeau du tour en haut. Au tour d'un autre, le message du bas le nomme déjà : « Fanny prépare son coup… ».
+  - **Le tour se lit aussi dans le tableau de score**, comme sur téléphone : la prochaine boule, ou le cochonnet, est plus grosse, bat et porte les secondes restantes, et l'autre côté est assombri. En équipe, toucher le joueur dont c'est le tour affiche l'ordre de jeu.
+  - **Rien ne passe sur le tableau de score**, à toutes les largeurs de fenêtre. Hors des terrains télévisés, en équipe, il descend sous les boutons du haut et le logo disparaît quand la fenêtre est étroite : à partir de 1040 points à deux, 1090 à trois (à trois, le logo disparaît dès 1280).
+  - Le tir de précision, le défi du jour et les 100 défis gardent leur bandeau.
 
 ## Voir qui a le point
 
@@ -2424,4 +2428,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Le paquet d'un cadeau attend que la dernière boule soit arrêtée et l'écran de fin affiché. Avant, il cachait le terrain à peine la boule lancée (#98). |
 | 2026-12-28 | Sur téléphone, une seule icône déplie toutes les actions : Stats, Mètre, Loupe, Rôles et Menu. Les messages courts passent en haut, sous le score, et la demande de rôle ne touche plus les commandes. Sur une fenêtre d'ordinateur étroite, le bandeau du tour ne touche plus le score des terrains télévisés (#106). |
 | 2026-12-28 | Pastaga Masters : pendant que la caméra lit le panneau au sol, le cochonnet ou la boule en main est caché, et l'écran dit « Touche pour lancer » ou « Touche pour jouer » (#107). |
+| 2026-12-28 | Sur ordinateur, un seul message, en bas, dit à qui c'est de jouer et quoi faire : « Ludo, touche pour lancer ». Le bandeau du tour disparaît, le tour et le temps se lisent dans le tableau de score, et plus rien ne passe dessus (#111). |
 | 2026-12-28 | Au lancer du cochonnet, la caméra se met dans le dos du joueur dès qu'on lâche, et le cochonnet file tout droit de sa main jusqu'à son arrêt. Avant, un lancer de côté semblait partir de travers. Le résultat d'un lancer ne change pas (#110). |

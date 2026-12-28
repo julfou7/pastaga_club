@@ -236,11 +236,18 @@ const Side = ({ g, t, you, up, secs, busy, tap, extra, toss = tosserOf(g), tossi
     })}
   </div>
 );
+// What a press on a player of the score does. `now`: whose turn it is (`up`, -1 between two mènes), the time left
+// (`secs`), and what opens the order of play (`order`). One against one, there is no order to show.
+const tapOf = (g, { up, order }, see) => (i) =>
+  !isDuel(g) && i === up ? [g.players[i].name + ". Voir l’ordre de jeu", order] : ["Voir le profil de " + g.players[i].name, () => see(i)];
+// On a computer, the score tells whose turn it is too: there is no banner for it (Julian, 2026-12-28).
+const liveOf = ({ up, still }) => (up < 0 ? "" : " live u" + (up % 2)) + (still ? " still" : "");
 // Top of a phone, on all maps: the score also tells whose turn it is (`actor`, -1 between two mènes), the
 // time left, who is connected and what the mène would bring now (`p`, from `points`).
 function TopScore({ g, score, mine, me, seated, away, actor, tossing, live, flying, secs, p, busy, crew, setCrew, order, measure, see }) {
   const duel = isDuel(g),
-    up = actor < 0 ? -1 : actor % 2;
+    up = actor < 0 ? -1 : actor % 2,
+    tap = tapOf(g, { up: actor, order }, see);
   return (
     <div className={"topscore" + (up < 0 ? "" : " live") + (busy ? " still" : "")}>
       {[0, 1].map((t) => (
@@ -252,9 +259,7 @@ function TopScore({ g, score, mine, me, seated, away, actor, tossing, live, flyi
             up={actor}
             secs={secs}
             busy={busy}
-            tap={(i) =>
-              !duel && i === actor ? [g.players[i].name + ". Voir l’ordre de jeu", order] : ["Voir le profil de " + g.players[i].name, () => see(i)]
-            }
+            tap={tap}
             toss={tosserOf(g, actor)}
             tossing={tossing}
             live={live}
@@ -285,12 +290,12 @@ function TopScore({ g, score, mine, me, seated, away, actor, tossing, live, flyi
     </div>
   );
 }
-function PortScore({ g, score, mine, me, flying, held, see }) {
+function PortScore({ g, score, mine, me, flying, held, see, now }) {
   return (
-    <div className="score">
+    <div className={"score" + liveOf(now)}>
       {[0, 1].map((t) => (
-        <div key={t} className={"scoreteam t" + t}>
-          <Side g={g} t={t} you={seatOf(g, me, mine)} toss={tosserOf(g, flying ? flying.actor : g.turn)} flying={flying} busy={held.busy} tap={(i) => ["Voir le profil de " + g.players[i].name, () => see(i)]} />
+        <div key={t} className={"scoreteam t" + t + (now.up >= 0 && now.up % 2 === t ? " up" : "")}>
+          <Side g={g} t={t} you={seatOf(g, me, mine)} toss={tosserOf(g, flying ? flying.actor : g.turn)} flying={flying} busy={held.busy} tap={tapOf(g, now, see)} up={now.up} secs={now.secs} tossing={now.tossing} live={now.live} />
           <div className="mark">
             <strong>{score[t]}</strong>
             <Held g={g} t={t} {...held} />
@@ -305,12 +310,12 @@ function PortScore({ g, score, mine, me, flying, held, see }) {
   );
 }
 // Score of a televised final: one line per team, boules left to play, then the mène.
-function FinaleScore({ g, score, mine, me, flying, held, see }) {
+function FinaleScore({ g, score, mine, me, flying, held, see, now }) {
   return (
-    <div className="score">
+    <div className={"score" + liveOf(now)}>
       {[0, 1].map((t) => (
-        <div key={t} className={"scoreteam t" + t}>
-          <Side g={g} t={t} you={seatOf(g, me, mine)} toss={tosserOf(g, flying ? flying.actor : g.turn)} flying={flying} busy={held.busy} tap={(i) => ["Voir le profil de " + g.players[i].name, () => see(i)]} />
+        <div key={t} className={"scoreteam t" + t + (now.up >= 0 && now.up % 2 === t ? " up" : "")}>
+          <Side g={g} t={t} you={seatOf(g, me, mine)} toss={tosserOf(g, flying ? flying.actor : g.turn)} flying={flying} busy={held.busy} tap={tapOf(g, now, see)} up={now.up} secs={now.secs} tossing={now.tossing} live={now.live} />
           <div className="mark">
             <strong>{score[t]}</strong>
             <Held g={g} t={t} {...held} />
@@ -1756,14 +1761,25 @@ export default function Board({
     </button>
   );
   const held = { p: active || anim ? p : null, busy: !active || !!charging, measure: () => setPanel("measure") };
+  const now = {
+    up: stopped || kid ? -1 : actor,
+    secs: timed ? Math.min(limit, secs) : null,
+    tossing: flying ? flying.k === 3 : g.phase === "jack",
+    live: !flying && g.phase === "jack",
+    still: held.busy,
+    order: () => setPanel("turn"),
+  };
   // A phone has one scoreboard and one bar of tools. The two solo modes have their own display.
   const compact = small && !tir && !laid,
     // Lines of the list on a phone. A tip opens under them.
     listed = seated
       ? g.players.filter((p, i) => p && (crew === i % 2 || isCut(p, room.away?.[i]))).length
       : 0;
+  // One message says whose turn it is and what to do: « Ludo, touche pour lancer » (Julian, 2026-12-28). The score of a
+  // phone already names the player just above, and the solo modes have only one.
+  const call = (text) => (compact || tir || laid ? text : `${player.name}, ${text[0].toLowerCase()}${text.slice(1)}`);
   // On a phone, what is said about a throw takes the place of the line under the ground, or of the
-  // labels over the commands. Elsewhere, of the banner of the turn.
+  // labels over the commands. Elsewhere, it shows at the top.
   const said = shout && !stopped && !moved && shout,
     // Over the commands of a boule, only its name: the ring stays in sight for the next throw.
     brief = said && (
@@ -1920,21 +1936,21 @@ export default function Board({
             me={me}
             seated={seated}
             away={room.away}
-            actor={stopped ? -1 : actor}
-            tossing={flying ? flying.k === 3 : g.phase === "jack"}
-            live={!flying && g.phase === "jack"}
+            actor={now.up}
+            tossing={now.tossing}
+            live={now.live}
             flying={flying}
             see={see}
-            secs={timed ? Math.min(limit, secs) : null}
+            secs={now.secs}
             {...held}
             crew={crew}
             setCrew={setCrew}
-            order={() => setPanel("turn")}
+            order={now.order}
           />
         ) : finale ? (
-          <FinaleScore g={g} score={score} mine={mine} me={me} flying={flying} held={held} see={see} />
+          <FinaleScore g={g} score={score} mine={mine} me={me} flying={flying} held={held} see={see} now={now} />
         ) : (
-          <PortScore g={g} score={score} mine={mine} me={me} flying={flying} held={held} see={see} />
+          <PortScore g={g} score={score} mine={mine} me={me} flying={flying} held={held} see={see} now={now} />
         )}
         {!kid && <div className={"toolset" + (single ? " bare" : "")}>
           {!single && <button
@@ -1988,8 +2004,8 @@ export default function Board({
       {tir && stage !== "won" && (
         <TirBar g={g} disabled={!!charging} open={() => setPanel("turn")} />
       )}
-      {!stopped && !replaying && !tir && !compact && !kid && (
-        <div className={"turnbar t" + (actor % 2) + (laid ? " laid" : "")}>
+      {!stopped && !replaying && laid && (
+        <div className={"turnbar t" + (actor % 2) + " laid"}>
           <button
             className="player"
             aria-label="Voir l’ordre de jeu"
@@ -2158,21 +2174,21 @@ export default function Board({
             {circling && (
               <span className="tips">
                 <Hand size={17} />
-                Glisse le rond où tu veux
+                {call("Glisse le rond où tu veux")}
               </span>
             )}
             {showing && !launching && !waiting && !charging && (
               <span className="tips">
                 <Hand size={17} />
-                Touche pour jouer
+                {call("Touche pour jouer")}
               </span>
             )}
             {!showing && (hint || aiming.idle) && !waiting && !fixed && !circling && !charging && !launching && (
               <span className="tips">
                 <Hand size={17} />
-                {aiming.idle
+                {call(aiming.idle
                   ? shooting ? "Touche pour viser" : "Touche où elle tombe"
-                  : shooting ? "Glisse pour ajuster" : "Choisis où elle tombe"}
+                  : shooting ? "Glisse pour ajuster" : "Choisis où elle tombe")}
               </span>
             )}
             {launching && !charging && !showing && (
@@ -2207,7 +2223,7 @@ export default function Board({
                     ? "Tire vers toi, ou lâche pour annuler"
                     : charging
                       ? "Lâche !"
-                      : <><Hand size={22} />{showing ? "Touche pour lancer" : "Tire en arrière et lâche"}</>}
+                      : <><Hand size={22} />{call(showing ? "Touche pour lancer" : "Tire en arrière et lâche")}</>}
               </p>
             )
           ) : stage === "jack" ? (
