@@ -512,7 +512,10 @@ Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tenn
   - un carreau qui reprend le point a les mêmes lumières, avec « CARREAU ! » à la place ;
   - tout s'éteint dès qu'on vise. Un ordi attend 2,9 s avant de jouer, hors ligne comme en ligne. Un joueur peut jouer tout de suite ;
   - rien si le tir touche sans reprendre le point, si la mène est finie, ni en mode enfant.
-- **Sol vidéo** : un message sur le gravier, au milieu de la largeur du terrain, de 0,9 à 5,5 m devant le rond. Il s'affiche une fois les boules arrêtées, 5 s au plus pendant la mène. Il s'éteint dès qu'on vise. Pendant un tour, les noms et les chiffres sont écrits juste à côté de [celui qui joue](#le-lanceur), du côté où il laisse le plus de place, pour qu'il ne les cache pas (`carpet`, `lib/masters.js`). Les mots, comme « CARREAU ! », restent en travers du panneau, plus haut : on les lit au-dessus de la tête du joueur accroupi. S'il est debout, ils passent à côté de lui quand ils y tiennent.
+- **Sol vidéo** : un message sur le gravier, de 0,9 à 5,5 m devant le rond au plus. Il s'affiche une fois les boules arrêtées, 5 s au plus pendant la mène. Il s'éteint dès qu'on vise. **Le panneau prend la taille de son message, qui y est toujours centré**, et il laisse sa place à [celui qui joue](#le-lanceur) (`plateFor`, `lib/show.js`, et `carpet`, `lib/masters.js`) :
+  - personne dans le rond (fin de mène, choix de la place du rond, appareil trop lent pour le lanceur) : tout le panneau, au milieu du terrain ;
+  - joueur accroupi, sur ordinateur ou téléphone couché : un bandeau au-dessus de sa tête, au milieu du terrain ;
+  - joueur debout, ou téléphone droit : une carte juste à côté de lui, à droite, car la loupe du téléphone couvre la gauche. Rond trop près du bord droit : la carte passe à gauche s'il est debout. S'il est accroupi sur un téléphone droit, elle serait sous la loupe : rien ne s'affiche.
 - **Personne ne voit le sol vidéo à l'envers** (Julian, 26 décembre 2026) : il est écrit pour être lu depuis le rond. Il disparaît dans les vues qui regardent vers le joueur ou en travers du terrain, à plus de 60° du sens du lancer (`readable`, `lib/cameras.mjs`), quand un autre joue comme en fin de mène. Dans les autres vues, tout le monde le voit à l'endroit, sauf dans la vue du dessus, où il n'est jamais affiché.
 
 | Quand | Ce que dit le sol |
@@ -537,7 +540,7 @@ Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tenn
 - **La musique et des airs courts suivent ces lumières** : l'entrée, la fin de mène, un tir qui reprend le point et la victoire ([détail](MISE-EN-SCENE.md#musique-et-airs-du-pastaga-masters)). Tout se tait dès qu'un joueur dose ou lance.
 - Ni sol vidéo, ni annonces, ni lumières de fin de mène au tir de précision, au défi du jour et aux 100 défis.
 - Si l'appareil demande de réduire les animations, il n'y a ni entrée dans le noir ni jeu de lumières. Le sol vidéo reste. Les panneaux gardent les marques et les moments forts, sans mouvement ni autre message. Sans WebGL, rien de tout cela ne s'affiche.
-- Sur téléphone droit, la loupe et les astuces cachent une partie du sol vidéo.
+- Sur téléphone droit, les astuces peuvent cacher une partie du sol vidéo.
 
 ## Beaux coups
 
@@ -2390,3 +2393,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Dédé ne dit plus qu'on vise le bouchon quand on tire une boule à côté, ni que le bouchon se colle à des boules dont il est loin (#72). |
 | 2026-12-28 | Mode enfant un peu plus dur : l'enfant choisit « Pointer » ou « Tirer », vise lui-même et le jeu finit son geste, puis règle les deux jauges, plus rapides. Viseur plus petit, flèche sur la boule à tirer, zone où l'on marque le point toujours visible (#76). |
 | 2026-12-28 | Dans le tableau de score, la boule qui roule clignote jusqu'à l'arrêt, et le cochonnet aussi quand on le lance (#78). |
+| 2026-12-28 | Pastaga Masters : les messages au sol sont toujours centrés dans un panneau à leur taille, au-dessus du joueur accroupi, ou sur une carte à côté de lui sur téléphone droit et quand il est debout (#81). |
