@@ -33,7 +33,7 @@ import {
 import { Final } from "./Final";
 import { MeneEnd } from "./Mene";
 import { Replay, ReplayButton } from "./Replay";
-import { RoleCall, roleNews, RolesDoor, RolesPanel, RolesTool } from "./Roles";
+import { RoleCall, roleNews, RolesAgain, RolesDoor, RolesPanel, RolesTool, RoleStill } from "./Roles";
 import { Countdown, Forced, Vote, waitText } from "./Vote";
 import {
   teams,
@@ -76,6 +76,7 @@ import {
   startAim,
   isLive,
   myTeam,
+  roleOf,
 } from "../lib/game.mjs";
 import {
   dist,
@@ -251,9 +252,7 @@ function TopScore({ g, score, mine, me, seated, away, actor, tossing, live, flyi
             secs={secs}
             busy={busy}
             tap={(i) =>
-              duel
-                ? ["Voir le profil de " + g.players[i].name, () => see(i)]
-                : i === actor && [g.players[i].name + ". Voir l’ordre de jeu", order]
+              !duel && i === actor ? [g.players[i].name + ". Voir l’ordre de jeu", order] : ["Voir le profil de " + g.players[i].name, () => see(i)]
             }
             toss={tosserOf(g, actor)}
             tossing={tossing}
@@ -285,12 +284,12 @@ function TopScore({ g, score, mine, me, seated, away, actor, tossing, live, flyi
     </div>
   );
 }
-function PortScore({ g, score, mine, me, flying, held }) {
+function PortScore({ g, score, mine, me, flying, held, see }) {
   return (
     <div className="score">
       {[0, 1].map((t) => (
         <div key={t} className={"scoreteam t" + t}>
-          <Side g={g} t={t} you={seatOf(g, me, mine)} toss={tosserOf(g, flying ? flying.actor : g.turn)} flying={flying} />
+          <Side g={g} t={t} you={seatOf(g, me, mine)} toss={tosserOf(g, flying ? flying.actor : g.turn)} flying={flying} busy={held.busy} tap={(i) => ["Voir le profil de " + g.players[i].name, () => see(i)]} />
           <div className="mark">
             <strong>{score[t]}</strong>
             <Held g={g} t={t} {...held} />
@@ -305,12 +304,12 @@ function PortScore({ g, score, mine, me, flying, held }) {
   );
 }
 // Score of a televised final: one line per team, boules left to play, then the mène.
-function FinaleScore({ g, score, mine, me, flying, held }) {
+function FinaleScore({ g, score, mine, me, flying, held, see }) {
   return (
     <div className="score">
       {[0, 1].map((t) => (
         <div key={t} className={"scoreteam t" + t}>
-          <Side g={g} t={t} you={seatOf(g, me, mine)} toss={tosserOf(g, flying ? flying.actor : g.turn)} flying={flying} />
+          <Side g={g} t={t} you={seatOf(g, me, mine)} toss={tosserOf(g, flying ? flying.actor : g.turn)} flying={flying} busy={held.busy} tap={(i) => ["Voir le profil de " + g.players[i].name, () => see(i)]} />
           <div className="mark">
             <strong>{score[t]}</strong>
             <Held g={g} t={t} {...held} />
@@ -403,7 +402,7 @@ function Switch({ icon: Icon, on, flip, label, disabled, children }) {
     </button>
   );
 }
-function LineupPopup({ g, shoot, close, see }) {
+function LineupPopup({ g, shoot, close, see, roles }) {
   const t = g.turn % 2,
     order = lineup(g, t);
   if (shoot) order.reverse();
@@ -431,7 +430,7 @@ function LineupPopup({ g, shoot, close, see }) {
                 }
               >
                 <span>
-                  {hasRole(g, i) ? kits[p.kit].role : isDuel(g) ? formats[1].name : "Polyvalent"}
+                  {hasRole(g, i) ? kits[roleOf(p)].role : isDuel(g) ? formats[1].name : "Polyvalent"}
                   <small>
                     <Named p={p} />
                     {!p.bot && levelTag(p.level) ? " · " + levelTag(p.level) : ""} · {kits[p.kit].gram} g
@@ -455,6 +454,12 @@ function LineupPopup({ g, shoot, close, see }) {
               ? "Pour pointer, c’est l’ordre inverse."
               : "Pour tirer, c’est l’ordre inverse."}
         </p>
+        {roles && (
+          <button type="button" className="btn cream roleswap" onClick={roles}>
+            <Repeat2 />
+            Changer les rôles
+          </button>
+        )}
       </div>
     </div>
   );
@@ -576,6 +581,7 @@ export default function Board({
   stats,
   friends,
   see,
+  swap,
   onStage,
   onReview,
 }) {
@@ -1160,7 +1166,15 @@ export default function Board({
     changes = mayChangeRole(g, roleSeat),
     asker = planFor(g, roleSeat),
     lastRole = useRef({}),
-    openRoles = () => setPanel("roles");
+    [swapWith, setSwapWith] = useState(-1),
+    openRoles = (_, i = -1) => {
+      setSwapWith(i);
+      setPanel("roles");
+    };
+  // From the card of a player.
+  useEffect(() => {
+    if (swap && changes) setTimeout(() => openRoles(null, swap.i));
+  }, [swap]);
   const answerRoles = (plan, yes) => send({ action: "role", plan: plan.id, yes });
   const proposeRoles = (kits, plan, names) => {
     if (names) pop(`On demande à ${names}.`);
@@ -1169,7 +1183,7 @@ export default function Board({
   useEffect(() => {
     const was = lastRole.current,
       plan = planOf(g, roleSeat);
-    lastRole.current = { id: g.id, kit: g.players[roleSeat]?.kit, plan, agreed: !!plan && isPlanAgreed(g, plan) };
+    lastRole.current = { id: g.id, kit: g.players[roleSeat] && roleOf(g.players[roleSeat]), plan, agreed: !!plan && isPlanAgreed(g, plan) };
     // Between two mènes, only an icon tells that a teammate asks: it is said too.
     const words = changes && was.id === g.id &&
       (roleNews(g, roleSeat, was) || (g.phase === "end" && asker && was.plan?.id !== asker.id && `${g.players[asker.by].name} te propose d’être ${kits[asker.kits[roleSeat]].role.toLowerCase()}.`));
@@ -1890,9 +1904,9 @@ export default function Board({
             order={() => setPanel("turn")}
           />
         ) : finale ? (
-          <FinaleScore g={g} score={score} mine={mine} me={me} flying={flying} held={held} />
+          <FinaleScore g={g} score={score} mine={mine} me={me} flying={flying} held={held} see={see} />
         ) : (
-          <PortScore g={g} score={score} mine={mine} me={me} flying={flying} held={held} />
+          <PortScore g={g} score={score} mine={mine} me={me} flying={flying} held={held} see={see} />
         )}
         {!kid && <div className="toolset">
           <button
@@ -1914,6 +1928,7 @@ export default function Board({
             {compact && <span aria-hidden>Menu</span>}
           </button>
           {changes && !stopped && <RolesTool g={g} seat={roleSeat} disabled={!!charging} open={openRoles} />}
+          {changes && !stopped && <RoleStill g={g} seat={roleSeat} />}
           {paced && <Pace />}
         </div>}
       </div>
@@ -1969,7 +1984,7 @@ export default function Board({
             <span className="playerkit">
               {(flying ? g.last.k : kit) === 3
                 ? tracing(g) ? "Rond" : "Cochonnet"
-                : (hasRole(g, actor) ? kits[g.players[actor].kit].role + " · " : "") +
+                : (hasRole(g, actor) ? kits[roleOf(g.players[actor])].role + " · " : "") +
                   kits[g.players[actor].kit].gram +
                   " g"}
             </span>
@@ -2282,6 +2297,7 @@ export default function Board({
           gain={gain}
           rivals={duel && !local && <FaceOff g={g} me={me} rivals={room.rivals} />}
           vote={voting && <Rematch g={g} me={me} away={room.away} busy={busy} send={send} leave={leave} held={!!panel || blocked} see={see} share={() => setPanel("recap")} />}
+          roles={changes && <RolesAgain g={g} seat={roleSeat} busy={busy} answer={answerRoles} open={openRoles} />}
           again={host && (() => send({ action: "again" }))}
           busy={busy}
           fanny={fanny && (() => setFeted(""))}
@@ -2303,10 +2319,11 @@ export default function Board({
           g={g}
           shoot={isShot(aiming.style)}
           see={see}
+          roles={changes && turn % 2 === roleSeat % 2 && openRoles}
           close={() => setPanel("")} />
       )}
       {panel === "roles" && changes && (
-        <RolesPanel g={g} seat={roleSeat} busy={busy} propose={proposeRoles} answer={answerRoles} close={() => setPanel("")} />
+        <RolesPanel g={g} seat={roleSeat} swap={swapWith} busy={busy} propose={proposeRoles} answer={answerRoles} close={() => setPanel("")} />
       )}
       {panel === "menu" && (
         <div className="veil">

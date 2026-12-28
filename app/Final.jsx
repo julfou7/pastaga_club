@@ -49,8 +49,8 @@ const Kiss = () => (
 );
 
 // `you`: seat of the person holding the device, whose name has its own colour. `vote`: who plays again, online.
-// `again`, `fanny`, `measure`: absent when they do not apply.
-export function Final({ g, mine, you, gain, rivals, vote, again, busy, fanny, measure, share, exit, children }) {
+// `roles`: to change before playing again. `again`, `fanny`, `measure`: absent when they do not apply.
+export function Final({ g, mine, you, gain, rivals, vote, roles, again, busy, fanny, measure, share, exit, children }) {
   const { mood, title, quip } = finalOf(g, mine),
     crews = [0, 1].map((t) => g.players.flatMap((p, i) => (p && i % 2 === t ? [i] : [])));
   return (
@@ -96,6 +96,7 @@ export function Final({ g, mine, you, gain, rivals, vote, again, busy, fanny, me
         </div>
         <div className="after">
           {rivals}
+          {roles}
           {vote || (
             <>
               {again ? (

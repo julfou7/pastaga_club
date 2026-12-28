@@ -72,6 +72,69 @@
     flex-direction: column;
   }
 }
+/* The role still played while an exchange waits, under the tools. */
+.rolestill {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 9px);
+  margin: 0;
+  padding: 6px 10px 7px;
+  color: var(--w);
+  background: var(--hud);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  text-align: right;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.rolestill + .pace {
+  top: calc(100% + 68px);
+}
+/* Clear of the bottom of the score. */
+.board.compact .rolestill {
+  top: calc(100% + 20px);
+}
+.board.compact .rolestill + .pace {
+  top: calc(100% + 79px);
+}
+.rolestill b,
+.rolestill span {
+  display: block;
+}
+.rolestill b {
+  color: var(--sun);
+  font: 400 1.05rem/1.1 var(--display);
+}
+.rolestill span {
+  margin-top: 2px;
+  font: 700 0.85rem/1.15 var(--font);
+}
+/* What becomes of the boules, before anyone agrees. */
+.board .rolesplan .rolekeep {
+  margin: -6px 0 0;
+  font: 700 0.92rem/1.25 var(--font);
+  text-wrap: balance;
+}
+/* From the card of a player, or the order of play. */
+.roleswap {
+  width: 100%;
+  margin: 12px 0 0;
+  gap: 0.45em;
+}
+/* On the result, before playing again. */
+.final .roleagain {
+  width: 100%;
+}
+.board .rolecall.again {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  color: var(--ink);
+  background: white;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+}
 /* A teammate asks: one line. */
 .board .tip.rolecall {
   align-items: center;
@@ -89,6 +152,10 @@
 }
 .board .rolecall button::after {
   content: none;
+}
+/* The vote is higher than that line. */
+.board.compact:has(.watch .vote) .tip.rolecall {
+  margin-bottom: 28px;
 }
 .rolewhat {
   flex: 1;

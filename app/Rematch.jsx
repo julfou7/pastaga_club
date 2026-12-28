@@ -1,6 +1,7 @@
 "use client";
 import { Check, LogOut, RotateCcw, Share2, WifiOff, X } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { planFor } from "../lib/game.mjs";
 import { answerOf, asked, isRefused, refusalFor, waitedFor } from "../lib/rematch.mjs";
 import { fx } from "../lib/sound.mjs";
 import { Second } from "./Second";
@@ -34,6 +35,8 @@ export function Rematch({ g, me, away, busy, send, leave, held, see, share }) {
   }, [keen.length]);
   const title = refused
     ? `${listed(gone.map(name))} ${gone.length > 1 ? "ont" : "a"} dit non`
+    : mine && planFor(g, me)
+      ? "Et ton rôle ?"
     : mine
       ? late.length
         ? `On attend ${listed(late.map(name))}`

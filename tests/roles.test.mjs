@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { begin, isPlanAgreed, lobby, mayChangeRole, perform, planFor, planOf, refusedPlan, start } from "../lib/game.mjs";
+import { begin, isPlanAgreed, lobby, mayChangeRole, perform, planFor, planOf, refusedPlan, roleOf, start, throwBall } from "../lib/game.mjs";
+import { isAgreed, waitedFor } from "../lib/rematch.mjs";
 import { serve, view } from "../lib/service.mjs";
 import { database } from "./helpers.mjs";
 
@@ -11,7 +12,8 @@ function game(...players) {
   g.players = players;
   return start(g, 0);
 }
-const kitsOf = (g) => g.players.map((p) => p.kit);
+const kitsOf = (g) => g.players.map(roleOf),
+  boulesOf = (g) => g.players.map((p) => p.kit);
 const propose = (g, i, kits) => perform(g, { action: "role", kits, over: planOf(g, i)?.id }, i),
   answer = (g, i, yes) => perform(g, { action: "role", plan: planOf(g, i).id, yes }, i);
 const duo = () => game(person("Ana", 0), robot("Fanny", 0), person("Ben", 2), robot("Nine", 2)),
@@ -35,9 +37,50 @@ test("Entre deux mènes, il se fait tout de suite, et la revanche le garde", () 
   propose(g, 0, { 0: 2, 2: 0 });
   assert.deepEqual(kitsOf(g), [2, 0, 0, 2]);
   g.phase = "won";
-  assert.throws(() => propose(g, 0, { 0: 0, 2: 2 }), /changer de rôle/);
   start(g, 0);
   assert.deepEqual(kitsOf(g), [2, 0, 0, 2]);
+});
+
+test("Pendant la partie, chacun garde ses boules ; à la revanche, chacun prend celles de son rôle", () => {
+  const g = game(person("Ana", 0), robot("Fanny", 0), robot("Jo", 2), robot("Nine", 2));
+  g.phase = "end";
+  propose(g, 0, { 0: 2, 2: 0 });
+  begin(g);
+  assert.deepEqual(kitsOf(g), [2, 0, 0, 2]);
+  assert.deepEqual(boulesOf(g), [0, 0, 2, 2]);
+  // Jo points first now, with the boules of a tireur.
+  assert.equal(g.turn, 2);
+  throwBall(g, { x: 0, z: 8, style: 0, error: 0 }, () => 0.5);
+  g.turn = 2;
+  throwBall(g, { x: 0, z: 6, style: 0, error: 0 }, () => 0.5);
+  assert.equal(g.last.k, 2);
+  g.phase = "won";
+  start(g, 0);
+  assert.deepEqual(boulesOf(g), [2, 0, 0, 2]);
+  assert.ok(g.players.every((p) => !("role" in p)));
+});
+
+test("Revenir à son premier rôle ne laisse pas de trace", () => {
+  const g = game(person("Ana", 0), robot("Fanny", 0), robot("Jo", 2), robot("Nine", 2));
+  g.phase = "end";
+  propose(g, 0, { 0: 2, 2: 0 });
+  propose(g, 0, { 0: 0, 2: 2 });
+  assert.ok(g.players.every((p) => !("role" in p)));
+});
+
+test("Avant la revanche, on attend la réponse sur le rôle, et les boules suivent", () => {
+  const g = duo();
+  g.phase = "won";
+  g.answers = [true, null, true, null];
+  propose(g, 0, { 0: 2, 2: 0 });
+  assert.deepEqual(waitedFor(g), [2]);
+  assert.equal(isAgreed(g), false);
+  assert.equal(isAgreed(g, [false, false, true, false]), false, "à une seule personne présente, on ne part pas");
+  answer(g, 2, true);
+  assert.deepEqual(kitsOf(g), [2, 0, 0, 2]);
+  assert.ok(isAgreed(g));
+  start(g, 0);
+  assert.deepEqual(boulesOf(g), [2, 0, 0, 2]);
 });
 
 test("Sans réponse, rien ne change et la proposition reste ; un non la ferme", () => {
@@ -144,6 +187,34 @@ test("En ligne, une demande n’empêche pas le lancer en cours, et un départ l
   await call(ana, { action: "leave", code });
   const { game: g } = await call(ben, { action: "poll", code });
   assert.ok(g.players[0].bot && isPlanAgreed(g, planOf(g, 2)));
+});
+
+test("En ligne, après la partie, la revanche attend la réponse sur le rôle puis part toute seule", async () => {
+  const db = database(),
+    [ana, ben] = ["a".repeat(32), "b".repeat(32)],
+    call = async (token, op) => {
+      const res = await serve(new Request("http://localhost/api/club", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, ...op }),
+      }), db);
+      return { status: res.status, ...(await res.json()) };
+    },
+    { code } = await call(ana, { action: "create", size: 2, name: "Ana", kit: 0 });
+  await call(ben, { action: "join", code, name: "Ben", kit: 2 });
+  let s = await call(ben, { action: "poll", code });
+  s = await call(ben, { action: "seat", index: 2, code, version: s.version });
+  await call(ana, { action: "start", fill: true, code, version: s.version });
+  const { data } = await db.prepare("SELECT data FROM rooms WHERE code=?").bind(code).first(),
+    room = JSON.parse(data);
+  room.game.phase = "won";
+  await db.prepare("UPDATE rooms SET data=? WHERE code=?").bind(JSON.stringify(room), code).run();
+  await call(ben, { action: "again", code });
+  s = await call(ana, { action: "role", kits: { 0: 2, 2: 0 }, code });
+  assert.equal(s.status, 200);
+  s = await call(ana, { action: "again", code });
+  assert.equal(s.game.phase, "won", "Ben n’a pas répondu");
+  s = await call(ben, { action: "role", plan: s.game.plans[0].id, yes: true, code });
+  assert.equal(s.game.phase, "jack");
+  assert.deepEqual(boulesOf(s.game), [2, 0, 0, 2]);
 });
 
 test("L’autre équipe ne voit pas ce qui se propose", () => {
