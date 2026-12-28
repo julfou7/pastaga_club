@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createPace, lighter, powerful, rested, watch } from "../lib/pace.mjs";
+import { createGuest, createPace, lighter, powerful, rested, visit, watch } from "../lib/pace.mjs";
 
 // Time before the device is found slow, or null after 10 s.
 function found(gaps, span) {
@@ -57,4 +57,66 @@ test("un appareil trouvé trop lent réessaie la belle image après une semaine"
   assert.ok(!rested(String(now - 6 * day), now));
   assert.ok(rested(String(now - 8 * day), now));
   assert.ok(rested("abc", now));
+});
+
+// The player in the ring over `throws` throws: 8 s of aim, 2 s from close by, then 3 s without him. `gap(there, n, near)`: ms
+// between two pictures of the throw `n`, with him in them or not, from close by or not. Tells where he was: "always" in the
+// ring, "never", or "leaves" in the middle of the aim. He never goes in the middle of a view from close by.
+function visits(throws, gap) {
+  const guest = createGuest();
+  return Array.from({ length: throws }, (_, n) => {
+    const { here } = guest.watched,
+      comes = here && guest.aimed.here;
+    let stays = comes;
+    const pass = (time, there, place, near) => {
+      for (let at = 0; at < time; ) {
+        const seen = there(),
+          ms = gap(seen, n, near);
+        at += ms;
+        if (seen) place.saw(ms);
+        else guest.alone(ms);
+      }
+    };
+    pass(8000, () => (stays &&= guest.aimed.here), guest.aimed);
+    pass(2000, () => here, guest.watched, true);
+    assert.equal(guest.watched.here, here);
+    pass(3000, () => false);
+    guest.next();
+    return stays ? "always" : comes ? "leaves" : "never";
+  });
+}
+// How many throws in a row he misses, each time.
+const missed = (list) => list.join(" ").split(/always|leaves/).map((gone) => gone.split("never").length - 1).filter(Boolean);
+const everywhere = (n) => Array(n).fill("always");
+
+test("un ralenti passager ne fait pas disparaître le joueur du rond", () => {
+  // One slow throw out of twelve, whatever the frequency of the screen.
+  for (const hz of [60, 120, 240]) assert.deepEqual(visits(60, (_, n) => (n % 12 === 5 ? 45 : 1000 / hz)), everywhere(60));
+  // It only shows while he is there.
+  assert.deepEqual(visits(60, (there, n) => (there && n % 12 === 5 ? 45 : 8.3)), everywhere(60));
+  // From the throw 6 on, everything is slow: another program has started.
+  assert.deepEqual(visits(60, (_, n) => (n < 6 ? 8.3 : 45)), everywhere(60));
+});
+
+test("un appareil aussi lent sans lui le garde", () => {
+  // A phone or a browser that saves its battery shows 30 pictures a second, and misses some.
+  assert.deepEqual(visits(60, () => 33.3), everywhere(60));
+  assert.deepEqual(visits(60, (there, n) => (there && n % 2 ? 38 : 33.3)), everywhere(60));
+});
+
+test("trop lourd pour l'appareil, il laisse la place à la visée, mais il revient toujours", () => {
+  const list = visits(200, (there, _, near) => (there && !near ? 45 : 16.7));
+  // Nothing is known of the device before the end of the first throw, and the next one only makes him suspect.
+  assert.deepEqual(list.slice(0, 3), ["always", "always", "leaves"]);
+  assert.deepEqual(missed(list).slice(0, 5), [3, 9, 27, 27, 27]);
+  // From close by, he misses whole throws.
+  assert.deepEqual(missed(visits(200, (there, _, near) => (there && near ? 45 : 16.7))).slice(0, 5), [3, 9, 27, 27, 27]);
+});
+
+test("l'appareil a de nouveau la place : le joueur revient et reste", () => {
+  // Slow because of him until the throw 20.
+  const list = visits(80, (there, n) => (there && n < 20 ? 45 : 16.7)),
+    back = list.lastIndexOf("never") + 1;
+  assert.ok(back > 20 && back <= 20 + 1 + Math.max(...visit.misses));
+  assert.deepEqual(list.slice(back), everywhere(80 - back));
 });
