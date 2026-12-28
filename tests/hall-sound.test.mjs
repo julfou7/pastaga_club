@@ -23,8 +23,8 @@ test("La musique du Masters joue entre deux mènes et se tait dès qu'on joue", 
     createConvolver = node;
     createBiquadFilter = node;
     createDynamicsCompressor = () => ({ ...node(), threshold: {}, knee: {}, ratio: {}, attack: {}, release: {} });
-    createBuffer = () => ({ getChannelData: () => [] });
-    decodeAudioData = async (url) => ({ url, duration: 30 });
+    createBuffer = (_, length) => ({ getChannelData: () => new Float32Array(length) });
+    decodeAudioData = async (url) => ({ url, duration: 30, sampleRate: 100, getChannelData: () => new Float32Array(3000) });
   }
   globalThis.window = { AudioContext: Context };
   globalThis.document = { hidden: false, addEventListener() {} };
