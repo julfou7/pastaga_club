@@ -479,27 +479,35 @@ const zoneOf = ([lo, hi], best) => ({
 });
 // What each gauge sets. The second one is the length, except at the raspaille: there it is how hard the boule hits.
 const dose = (style) => (style === 3 ? "Force" : "Longueur");
-// Both gauges of the last throw, with the needles where the player stopped them.
+// A gauge that has run, with the needle where the player stopped it.
+function Stopped({ name, at, zone, best = 0, ends: [under, over] }) {
+  return (
+    <div className="power">
+      <div className="meterlabel">
+        <span>{name}</span>
+        <b>{at < zone[0] ? under : at > zone[1] ? over : "Dans le vert"}</b>
+      </div>
+      <div className="gauge">
+        <div style={zoneOf(zone, best)} className="perfect" />
+        <div className="needle" style={{ left: 50 * (1 + at) + "%" }} />
+      </div>
+    </div>
+  );
+}
+const sides = ["À gauche", "À droite"];
+// Both gauges of the last throw.
 function Stroke({ line, error, zones, ideal, style }) {
-  const gauges = [
-    ["Direction", line, zones.line, 0, ["À gauche", "À droite"]],
-    [dose(style), error, zones.force, ideal, style === 3 ? ["Trop faible", "Trop fort"] : ["Trop court", "Trop long"]],
-  ];
   return (
     <div className="controls">
       <div className="console kept" role="status">
-        {gauges.map(([name, at, zone, best, [under, over]]) => (
-          <div className="power" key={name}>
-            <div className="meterlabel">
-              <span>{name}</span>
-              <b>{at < zone[0] ? under : at > zone[1] ? over : "Dans le vert"}</b>
-            </div>
-            <div className="gauge">
-              <div style={zoneOf(zone, best)} className="perfect" />
-              <div className="needle" style={{ left: 50 * (1 + at) + "%" }} />
-            </div>
-          </div>
-        ))}
+        <Stopped name="Direction" at={line} zone={zones.line} ends={sides} />
+        <Stopped
+          name={dose(style)}
+          at={error}
+          zone={zones.force}
+          best={ideal}
+          ends={style === 3 ? ["Trop faible", "Trop fort"] : ["Trop court", "Trop long"]}
+        />
       </div>
     </div>
   );
@@ -591,6 +599,8 @@ export default function Board({
     [crew, setCrew] = useState(-1),
     [panel, setPanel] = useState(""),
     [charging, setCharging] = useState("");
+  // Where the needle of the line stopped, from -1 to 1.
+  const [lined, setLined] = useState(0);
   const [played, setPlayed] = useState(room.skip || -1),
     // Whether the player in the ring could show up when the boules of the last throw stopped. See lib/lanceur.js.
     [present, setPresent] = useState(false),
@@ -1369,6 +1379,7 @@ export default function Board({
     // First step: keep the line, then set the force.
     if (charge.current?.step === "line") {
       const line = pos * 2 - 1;
+      setLined(line);
       startGauge("force", line);
       return;
     }
@@ -1767,14 +1778,21 @@ export default function Board({
       </div>
     );
   useKnock(reactions.log, me, !talks || !!charging);
-  // On a phone, the call of the team shares the line of the two throws: one line less over the ground.
-  const gathered = small && !tir,
+  // When pointing, the line stays in sight while the force runs: a very good force makes up for a part of it. Not for
+  // a shot: a player who saw it missed would throw softly, to point instead (Julian, 2026-12-28).
+  const recalled = charging === "force" && !shooting && zones,
+    // On a phone, the call of the team shares the line of the two throws: one line less over the ground.
+    gathered = small && !tir,
     choice = charging === "line" ? (
       <div className="call">
         <button type="button" className="cancel" onClick={cancel}>
           Annuler
           <small>changer de lancer</small>
         </button>
+      </div>
+    ) : recalled ? (
+      <div className="first" role="status">
+        <Stopped name="Direction" at={lined} zone={zones.line} ends={sides} />
       </div>
     ) : (target || drill) && !tir && (
       <div className="call" role="group" aria-label="On pointe ou on tire ?">
@@ -2203,7 +2221,7 @@ export default function Board({
           ) : (
             <div className={"console" + (tir ? " single" : "")}>
               {thumbs}
-              {!tir && <div className="styles">
+              {!tir && <div className={"styles" + (recalled ? " past" : "")}>
                 {gathered && choice}
                 {(shooting ? shootingStyles : pointing).map((i) => [types[i], i]).map(([s, i]) => (
                   <button
