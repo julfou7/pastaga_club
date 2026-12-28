@@ -106,7 +106,7 @@ function Match({ g, me, own, rivals, coin }) {
         </ul>
       ))}
       <Coin g={g} state={coin} />
-      <Drawn g={g} state={coin} mine={me === g.startTurn} />
+      <Drawn g={g} state={coin} me={me} />
       {rows && <Tape rows={rows} record={record} />}
     </div>
   );
