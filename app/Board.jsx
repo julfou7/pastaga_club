@@ -584,6 +584,7 @@ export default function Board({
   swap,
   onStage,
   onReview,
+  onEnd,
 }) {
   const { game: g, me, local } = room,
     // Solo precision shooting. See lib/tir.mjs.
@@ -949,6 +950,12 @@ export default function Board({
     if (replaying) fx("tap");
     return () => onReview(false);
   }, [replaying]);
+  // The boules have stopped and nothing hides the end screen: the parcel of a gift can come over it.
+  const resting = stopped && !panel;
+  useEffect(() => {
+    onEnd(resting);
+    return () => onEnd(false);
+  }, [resting]);
   useEffect(() => {
     if (anim || !seen || !g.last || landed.current === g.last.id) return;
     landed.current = g.last.id;

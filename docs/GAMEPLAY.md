@@ -721,7 +721,7 @@ Demandés par Julian le 27 décembre 2026. Des boules et des ronds qui ne se gag
 
 - **Aucun cadeau n'expire**, et les jours de défi n'ont pas à se suivre.
 - **Le menu de chaque mode montre le prochain cadeau** : le plus avancé, sa barre et ce qu'il reste à faire. Il ne dit pas lequel c'est. Une fois tous les cadeaux gagnés, il n'y a plus rien.
-- **Un cadeau arrive dans un paquet.** Il s'affiche 1,5 s après l'écran de fin de l'épreuve. Le joueur l'ouvre, puis joue avec ou le garde pour plus tard. S'il ferme le jeu avant, le paquet attend dans le menu du mode.
+- **Un cadeau arrive dans un paquet.** Il s'affiche 1,5 s après l'écran de fin de l'épreuve, donc jamais avant que la dernière boule soit arrêtée. Si le joueur ouvre les mesures avant, le paquet attend qu'il les ferme. Le joueur l'ouvre, puis joue avec ou le garde pour plus tard. S'il ferme le jeu avant, le paquet attend dans le menu du mode.
 - **Les niveaux et défis déjà passés comptent** : leurs paquets attendent dans le menu.
 - Un paquet ouvert est noté sur l'appareil (`pc-cadeaux`). Sur un autre appareil du même compte, il se rouvre une fois. Le cadeau, lui, suit le compte.
 - Dédé ne dit rien du premier lancer avec un rond offert, et aucune carte ne l'annonce aux autres.
@@ -2413,3 +2413,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Vue du dessus : le décor se voit tout autour du terrain, arbres compris. Avant, un voile bleu nuit le cachait (#91). |
 | 2026-12-28 | Le joueur ne disparaît plus jusqu'à la fin de la partie après un court ralenti. Il ne laisse sa place que si l'appareil ralentit vraiment à cause de lui, pour 3 à 27 lancers, puis il revient (#84). |
 | 2026-12-28 | Au tirage au sort, l'affiche montre le cochonnet qui va être lancé, avec son nom : celui du pointeur de l'équipe gagnante. Le résultat reste 2 s au lieu de 1,4 (#99). |
+| 2026-12-28 | Le paquet d'un cadeau attend que la dernière boule soit arrêtée et l'écran de fin affiché. Avant, il cachait le terrain à peine la boule lancée (#98). |

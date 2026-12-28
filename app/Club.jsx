@@ -686,7 +686,9 @@ export default function Club() {
   // The terrain is on screen: until then, the players are introduced and no computer plays.
   const [staged, setStaged] = useState(false),
     // A shot is being seen again: see lib/replay.mjs.
-    [reviewing, setReviewing] = useState(false);
+    [reviewing, setReviewing] = useState(false),
+    // The last boule has stopped and the end screen shows.
+    [resting, setResting] = useState(false);
   // Part of the home menu: "solo", "multi", or null for the first choice.
   const [menu, setMenu] = useState(null);
   const current = useRef(null),
@@ -1398,8 +1400,9 @@ export default function Club() {
     // Said before leaving, when it would count.
     cost = g && !local && isQuit(g, seat, room.away) ? " Elle comptera comme une défaite." : "",
     over = g && (g.phase === "won" || (isLaidOut(g) && isDone(g)));
-  // A gift just earned: its parcel comes once the player has seen how the try ended.
-  const reward = over ? modeOf(g) : null;
+  // A gift just earned: its parcel comes once the player has seen how the try ended. The state is over as soon as the
+  // last boule leaves the hand, so the end screen gives the start.
+  const reward = over && resting ? modeOf(g) : null;
   useEffect(() => {
     if (!reward || !parcelsOf(reward, collection.earned(), unwrapped).length) return;
     const wait = setTimeout(() => showParcel(reward), 1500);
@@ -1930,6 +1933,7 @@ export default function Club() {
           swap={swap?.id === g.id ? swap : null}
           onStage={onStage}
           onReview={setReviewing}
+          onEnd={setResting}
           gain={<Gain gain={collection.gainOf(g)} open={() => open("collection")} rings={() => open("profile")} />}
         />
       )}
