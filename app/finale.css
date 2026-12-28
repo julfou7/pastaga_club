@@ -11,121 +11,6 @@
   left: auto;
   right: 116px;
 }
-/* In teams, « Rôles » is a third button. */
-.board.finale .matchbar:has(.rolestool) .mini {
-  right: 174px;
-}
-/* Its lines have their own color: each steps back on its own. */
-.board.finale .score.live::before {
-  content: none;
-}
-.board.finale .score.live .scoreteam:not(.up)::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #071c4366;
-}
-.board.finale .score.live .scoreteam > * {
-  position: relative;
-}
-/* One line per team in its color, then the mène. */
-.board.finale .score {
-  padding: 0;
-  transform: none;
-  display: block;
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 384px;
-  border: 2px solid var(--ink);
-  border-radius: 10px;
-  background: var(--ink);
-  box-shadow: 0 4px 14px #070d2166;
-}
-.board.finale .scoreteam {
-  min-width: 0;
-  text-align: left;
-  flex-direction: row;
-  position: relative;
-  gap: 10px;
-  height: 38px;
-  padding-left: 12px;
-  background: linear-gradient(90deg, var(--deep), var(--team));
-}
-.board.finale .scoreteam.t0 {
-  padding-right: 0;
-  border-radius: 8px 8px 0 0;
-}
-.board.finale .scoreteam.t1 {
-  flex-direction: row;
-  padding-left: 12px;
-  margin-top: 2px;
-}
-.board.finale .score .crew {
-  flex: 1;
-}
-.board.finale .score .one {
-  flex: 1 1 auto;
-  gap: 4px;
-}
-.board.finale .score .crew:not(:has(.one:nth-child(3))) .one {
-  flex-basis: 0;
-}
-.board.finale .score .pips {
-  height: 17px;
-}
-.board.finale .score .pips i {
-  width: 17px;
-  height: 17px;
-}
-.board.finale .score .who {
-  height: 0.74rem;
-}
-.board.finale .score .crew b {
-  padding-block: 0.3em;
-  font-size: 1.05rem;
-}
-.board.finale .score .crew:has(.one:nth-child(3)) b {
-  font-size: 0.95rem;
-}
-.board.finale .score .held {
-  justify-self: center;
-}
-.board.finale .scoreteam .mark {
-  direction: ltr;
-  align-self: stretch;
-  flex-shrink: 0;
-  grid-template-columns: 1fr auto 1fr;
-  width: 112px;
-  gap: 0;
-  background: #071c43d9;
-}
-.board.finale .scoreteam strong {
-  min-width: 0;
-  text-align: center;
-  font-size: 1.6rem;
-}
-.board.finale .scoreteam.t0 .mark {
-  border-top-right-radius: 7px;
-}
-.board.finale .mine {
-  border: 0;
-  border-radius: 8px;
-}
-.board.finale .inning {
-  position: static;
-  transform: none;
-  width: auto;
-  height: auto;
-  background: none;
-  display: flex;
-  justify-content: space-between;
-  padding: 4px 12px 5px;
-  font: 900 0.8rem/1.2 var(--font);
-}
-.board.finale .inning span:last-child {
-  color: var(--sun);
-}
 .board.finale .turnbar,
 .board.finale .shoutzone {
   top: max(18px, env(safe-area-inset-top));
@@ -158,25 +43,6 @@
   }
 }
 @media (max-width: 705px) {
-  .board.finale .score {
-    width: 216px;
-  }
-  .board.finale .scoreteam {
-    gap: 7px;
-    height: 31px;
-    padding-left: 9px;
-  }
-  .board.finale .scoreteam b {
-    font-size: 0.95rem;
-  }
-  .board.finale .scoreteam strong {
-    width: 36px;
-    font-size: 1.3rem;
-  }
-  .board.finale .inning {
-    padding: 2px 9px 3px;
-    font-size: 0.78rem;
-  }
   .board.finale .mini {
     display: none;
   }
@@ -193,34 +59,11 @@
     display: none;
   }
 }
-@media (max-width: 705px) {
-  .board.finale .scoreteam.t1 {
-    padding-left: 9px;
-  }
-}
 @media (max-height: 550px) and (min-aspect-ratio: 1/1) {
   .board.finale .turnbar {
     left: 50%;
     top: 12px;
     transform: translateX(-50%);
-  }
-  .board.finale .score {
-    width: 206px;
-  }
-  .board.finale .scoreteam {
-    height: 27px;
-    gap: 7px;
-  }
-  .board.finale .scoreteam b {
-    font-size: 0.9rem;
-  }
-  .board.finale .scoreteam strong {
-    width: 34px;
-    font-size: 1.2rem;
-  }
-  .board.finale .inning {
-    padding: 1px 9px 2px;
-    font-size: 0.76rem;
   }
   .board.finale .leading {
     top: 96px;
