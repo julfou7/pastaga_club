@@ -28,7 +28,8 @@
   font-weight: 800;
 }
 /* Way in during a mène, with a mark: "!" to answer, an hourglass, then a tick until the next mène. */
-.rolestool i {
+.rolestool i,
+.fold i {
   position: absolute;
   top: -5px;
   right: -5px;
@@ -42,35 +43,23 @@
   border-radius: 50%;
   font: 400 0.8rem/1 var(--display);
 }
-.board .rolestool i svg {
+.board .rolestool i svg,
+.board .thumbs .fold i svg {
   width: 11px;
   height: 11px;
   stroke-width: 3.5;
   filter: none;
 }
-.rolestool.ask i {
+.rolestool.ask i,
+.fold.ask i {
   background: var(--sun);
 }
-.rolestool.agreed i {
+.rolestool.agreed i,
+.fold.agreed i {
   background: var(--me);
 }
 .board:not(.compact) .rolestool span {
   display: none;
-}
-/* On a phone, it hangs under the menu, over the scenery. */
-.board.compact .toolset .rolestool {
-  overflow: visible;
-}
-.board.compact .toolset .rolestool i {
-  top: 0;
-  right: 2px;
-  width: 17px;
-  height: 17px;
-}
-@media (min-height: 551px), (max-aspect-ratio: 1/1) {
-  .board.compact .toolset {
-    flex-direction: column;
-  }
 }
 /* The role still played while an exchange waits, under the tools. */
 .rolestill {
@@ -89,13 +78,6 @@
 }
 .rolestill + .pace {
   top: calc(100% + 68px);
-}
-/* Clear of the bottom of the score. */
-.board.compact .rolestill {
-  top: calc(100% + 20px);
-}
-.board.compact .rolestill + .pace {
-  top: calc(100% + 79px);
 }
 .rolestill b,
 .rolestill span {
@@ -142,10 +124,13 @@
   padding: 6px 8px;
   pointer-events: auto;
 }
+.board.compact:not([data-lens="right"]) .tip.rolecall {
+  right: calc(3% + 59px);
+}
 /* On a phone, just over the line that says who plays: the boules stay in sight. */
 .board.compact .tip.rolecall {
   top: auto;
-  bottom: calc(max(19px, env(safe-area-inset-bottom)) + 56px + var(--foot));
+  bottom: calc(max(19px, env(safe-area-inset-bottom)) + 64px + var(--foot));
 }
 .board .rolecall button {
   padding: 0;
@@ -392,10 +377,6 @@
 @media (max-height: 550px) and (min-aspect-ratio: 1/1) {
   .board.compact .tip.rolecall {
     width: 292px;
-  }
-  /* The field of the chat leaves room for one more tool. */
-  .board.compact:has(.rolestool) .talkbar:not(.open) .talk {
-    right: calc(max(2.4%, env(safe-area-inset-right)) + 107px);
   }
   .board .rolesplan {
     gap: 9px;

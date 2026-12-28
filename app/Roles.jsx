@@ -27,13 +27,15 @@ export function roleNews(g, seat, was) {
   return "";
 }
 // Where the team stands: "ask" (this player must answer), "wait", "agreed" or "".
-const stateOf = (g, seat) => {
+export const stateOf = (g, seat) => {
   const plan = planOf(g, seat);
   return !plan ? "" : planFor(g, seat) ? "ask" : isPlanAgreed(g, plan) ? "agreed" : "wait";
 };
 const badges = { ask: null, wait: <Hourglass />, agreed: <Check /> };
 const told = { "": "", ask: ", on te propose un échange", wait: ", en attente d’une réponse", agreed: ", échange prévu à la prochaine mène" };
-// In sight during the whole mène, whoever plays.
+// The same mark, for the one button that holds every action on a phone.
+export const rolesMark = (state) => ({ badge: state && (badges[state] ?? "!"), told: told[state] });
+// In sight during the whole mène, whoever plays. On a phone, among the actions.
 export function RolesTool({ g, seat, disabled, open }) {
   const state = stateOf(g, seat);
   return (

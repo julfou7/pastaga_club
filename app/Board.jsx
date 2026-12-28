@@ -33,7 +33,8 @@ import {
 import { Final } from "./Final";
 import { MeneEnd } from "./Mene";
 import { Replay, ReplayButton } from "./Replay";
-import { RoleCall, roleNews, RolesAgain, RolesDoor, RolesPanel, RolesTool, RoleStill } from "./Roles";
+import { Actions } from "./Actions";
+import { RoleCall, roleNews, RolesAgain, RolesDoor, RolesPanel, RolesTool, RoleStill, stateOf } from "./Roles";
 import { Countdown, Forced, Vote, waitText } from "./Vote";
 import {
   teams,
@@ -1835,13 +1836,30 @@ export default function Board({
         <span aria-hidden>Mètre</span>
       </button>
     ),
-    // On a phone, the tools of a turn sit under the thumb, on the side that the magnifier leaves free.
+    menuButton = (
+      <button
+        className={"round" + (update ? " news" : "")}
+        disabled={!!charging}
+        onClick={() => setPanel("menu")}
+        aria-label={
+          "Menu de la partie" + (update ? ", nouvelle version du jeu" : "")
+        }
+      >
+        <Menu />
+        {compact && <span aria-hidden>Menu</span>}
+      </button>
+    ),
+    // On a phone, one button under the thumb, on the side that the magnifier leaves free, unfolds everything. Between
+    // two mènes, the menu alone stays at the top.
+    single = compact && !stopped && !replaying,
     thumbs = compact && active && !charging && (
-      <div className="thumbs" role="group" aria-label="Outils">
-        {!tir && !laid && !kid && statsTool}
+      <Actions key={g.seq} back={(zoom || near) && zoomTool} roles={changes ? stateOf(g, roleSeat) : ""} news={update}>
+        {!kid && statsTool}
         {!!rank.length && measureTool}
         {zoomTool}
-      </div>
+        {changes && <RolesTool g={g} seat={roleSeat} open={openRoles} />}
+        {!kid && menuButton}
+      </Actions>
     );
   const replayButton = (
     <ReplayButton key={g.last?.id} left={replaysLeft(g, viewer)} since={offered?.at} busy={busy} ask={askReplay} />
@@ -1915,26 +1933,16 @@ export default function Board({
         ) : (
           <PortScore g={g} score={score} mine={mine} me={me} flying={flying} held={held} see={see} />
         )}
-        {!kid && <div className="toolset">
-          <button
+        {!kid && <div className={"toolset" + (single ? " bare" : "")}>
+          {!single && <button
             className="round aud"
             onClick={toggle}
             aria-label={sound ? "Couper le son" : "Activer le son"}
           >
             {sound ? <Volume2 /> : <VolumeX />}
-          </button>
-          <button
-            className={"round" + (update ? " news" : "")}
-            disabled={!!charging}
-            onClick={() => setPanel("menu")}
-            aria-label={
-              "Menu de la partie" + (update ? ", nouvelle version du jeu" : "")
-            }
-          >
-            <Menu />
-            {compact && <span aria-hidden>Menu</span>}
-          </button>
-          {changes && !stopped && <RolesTool g={g} seat={roleSeat} disabled={!!charging} open={openRoles} />}
+          </button>}
+          {!single && menuButton}
+          {changes && !stopped && !single && <RolesTool g={g} seat={roleSeat} disabled={!!charging} open={openRoles} />}
           {changes && !stopped && <RoleStill g={g} seat={roleSeat} />}
           {paced && <Pace />}
         </div>}

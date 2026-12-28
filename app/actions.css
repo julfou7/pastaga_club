@@ -1,0 +1,161 @@
+/* The one button of a phone, and the actions it unfolds (app/Actions.jsx). */
+.board .thumbs .fold {
+  position: relative;
+  overflow: visible;
+}
+.board .thumbs .fold svg {
+  width: 24px;
+  height: 24px;
+}
+.board .thumbs.open .fold {
+  color: var(--ink);
+  background: var(--w);
+}
+.board .thumbs.open {
+  z-index: 8;
+}
+/* A press anywhere else folds them back, without aiming there. */
+.thumbs .away {
+  position: fixed;
+  inset: 0;
+}
+.actions {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  background: var(--hud);
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  transform-origin: 100% 100%;
+  animation: unfolds 0.14s ease-out;
+}
+.board[data-lens="right"] .actions {
+  transform-origin: 0 100%;
+}
+@keyframes unfolds {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+.thumbs.open {
+  align-items: flex-end;
+}
+.board[data-lens="right"] .thumbs.open {
+  align-items: flex-start;
+}
+.board .thumbs .actions .round {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-width: 132px;
+  height: 48px;
+  padding: 0 14px;
+  background: none;
+  border: 0;
+  border-radius: 13px;
+  box-shadow: none;
+}
+.board .thumbs .actions .round span {
+  display: block;
+  font: 850 1rem/1 var(--font);
+  white-space: nowrap;
+}
+.board .thumbs .actions .round:active {
+  background: #ffffff2b;
+  transform: none;
+}
+.board .thumbs .actions .round:disabled {
+  opacity: 0.5;
+}
+.board .thumbs .actions .rolestool i {
+  top: 50%;
+  right: 10px;
+  translate: 0 -50%;
+}
+/* Nothing else in that corner of the screen during a mène: only what is written there. */
+.board.compact .toolset.bare {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+.board.compact .toolset.bare > * {
+  position: static;
+}
+/* Clear of the score. */
+.board.compact .toolset.bare .rolestill {
+  position: absolute;
+  top: calc(2 * var(--row) + var(--goal) + 16px);
+}
+/* Short messages, at the top, under the score: the commands stay in sight (Julian, 2026-12-28). */
+@media (max-width: 705px), (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  body .toast {
+    top: calc(env(safe-area-inset-top) + 14px);
+    bottom: auto;
+    text-wrap: balance;
+    transform: translate(-50%, -20px);
+  }
+}
+@media (max-width: 705px) and (max-aspect-ratio: 1/1) {
+  body:has(.board.compact .topscore) .toast {
+    top: calc(max(28px, env(safe-area-inset-top) + 20px) + 116px);
+  }
+  body:has(.board .veil) .toast {
+    top: calc(env(safe-area-inset-top) + 14px);
+  }
+}
+/* The line that waits for the next mène says the same as the message that has just come. */
+body:has(.toast.show) .rolestill {
+  visibility: hidden;
+}
+@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  /* The score and the field of the chat fill the top: just under them. */
+  body:has(.board.compact .topscore) .toast {
+    top: 134px;
+  }
+  body:has(.board .veil) .toast {
+    top: calc(env(safe-area-inset-top) + 14px);
+  }
+  /* The score is on the other side, the field of the chat above. */
+  .board.compact .toolset.bare .rolestill {
+    top: 56px;
+  }
+  .actions {
+    flex-direction: row;
+  }
+  .thumbs.open {
+    align-items: center;
+  }
+  .board .thumbs .actions .round {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    width: auto;
+    min-width: 62px;
+    padding: 0 8px;
+  }
+  .board .thumbs .actions .round span {
+    font-size: 0.8rem;
+  }
+  .board .thumbs .actions .rolestool i {
+    top: 2px;
+    right: 8px;
+    translate: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .actions {
+    animation: none;
+  }
+}
+/* Its words are gone before it has faded. */
+.toast:empty {
+  visibility: hidden;
+}
