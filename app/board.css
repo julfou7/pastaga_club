@@ -1530,10 +1530,10 @@
     width: 52px;
   }
 }
-/* Wide enough for all the ready-made messages in sight, on two or three rows, and the reactions on a single one. */
+/* Wide enough for all the ready-made messages in sight, on three or four rows, and the reactions on a single one. */
 @media (min-width: 1400px) and (min-height: 700px) {
   .talk {
-    --rest: 242px;
+    --rest: 276px;
   }
   .talk .reactions {
     grid-template-columns: repeat(9, minmax(0, 1fr));
@@ -1550,6 +1550,12 @@
   }
   .talk .phrases {
     flex-wrap: wrap;
+  }
+}
+/* Not high enough for a tip above all the rows: they slide on a single one while it shows. */
+@media (min-width: 1400px) and (min-height: 700px) and (max-height: 829px) {
+  .board:has(.tip) .talk .phrases {
+    flex-wrap: nowrap;
   }
 }
 @media (min-width: 1000px) and (min-height: 551px) and (max-height: 860px) {
