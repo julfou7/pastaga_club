@@ -515,12 +515,12 @@ Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tenn
   - un carreau qui reprend le point a les mêmes lumières, avec « CARREAU ! » à la place ;
   - tout s'éteint dès qu'on vise. Un ordi attend 2,9 s avant de jouer, hors ligne comme en ligne. Un joueur peut jouer tout de suite ;
   - rien si le tir touche sans reprendre le point, si la mène est finie, ni en mode enfant.
-- **Sol vidéo** : un message sur le gravier, toujours centré sur la largeur du terrain. Il s'affiche une fois les boules arrêtées, 5 s au plus pendant la mène. **Il s'éteint dès qu'on vise ou qu'on commence à armer le cochonnet.** Il se place là où [celui qui joue](#le-lanceur) ne le cache pas (`plates` et `plateFor`, `lib/show.js`, et `carpet`, `lib/masters.js`) :
-  - personne dans le rond (fin de mène, choix de la place du rond, joueur absent parce que [l'appareil ralentit à cause de lui](#le-lanceur)) : un grand panneau de 0,9 à 5,5 m devant le rond ;
-  - joueur debout, pour lancer le cochonnet ou tirer : un bandeau large de 4,50 m entre les lignes de 6 et 10 m, de 6,20 à 9,80 m (Julian, 28 décembre 2026 : pas d'annonce coupée, plutôt en grand ailleurs) ;
-  - joueur accroupi, sur ordinateur ou téléphone couché : un bandeau au-dessus de sa tête, de 2,95 à 5,45 m ;
-  - joueur accroupi, sur téléphone droit : un bandeau large de 4 m juste au-dessus de la loupe, de 4,80 à 7 m.
-  - Les boules restent dessinées par-dessus, et la loupe ne montre jamais ces mots. L'étiquette « Le point » passe au-dessus des deux bandeaux larges.
+- **Sol vidéo** : un grand message sur le gravier, toujours centré sur la largeur du terrain (`plates`, `lib/show.js`, et `carpet`, `lib/masters.js`). Il s'affiche une fois les boules arrêtées, 5 s au plus pendant la mène. **Il s'éteint dès qu'on vise ou qu'on commence à armer le cochonnet.**
+  - Pour une boule et en fin de mène, le panneau va de 0,9 à 5,5 m devant le rond, sur 3,50 m de large. Pour le cochonnet, il va de 4,70 à 10,70 m, sur 4,56 m de large : il déborde sur les lignes de 6 et 10 m, où rien n'est encore posé (Julian, 28 décembre 2026).
+  - **La caméra va le lire** (Julian, 28 décembre 2026) : quand c'est à soi de jouer, elle passe au-dessus du joueur en 0,75 s, cadre tout le panneau, puis revient derrière le rond (`floorView`, `lib/cameras.mjs`, et `read`, `lib/court.js`). Le retour commence 4 s après l'allumage pour les chances de gagner, 2,6 s après pour le reste. Le joueur peut donc cacher une partie du panneau avant et après.
+  - **Rien ne retient celui qui veut jouer** : toucher le terrain, changer de lancer ou armer le cochonnet ramène la caméra en 0,22 s. Le premier toucher sur le terrain ne place pas le repère. Lancer une jauge la ramène d'un coup.
+  - Pendant ce temps, la loupe et les traits de 6 et 10 m sont cachés, et les 3 s des aides ne partent qu'au retour. La loupe ne montre jamais ces mots.
+  - **Les chances de gagner partent de 50 / 50** et montent ou descendent vers le vrai résultat en 1,7 s, chiffres et barres ensemble, une fois la caméra en place (`counted`, `lib/show.js`).
 - **Personne ne voit le sol vidéo à l'envers** (Julian, 26 décembre 2026) : il est écrit pour être lu depuis le rond. Il disparaît dans les vues qui regardent vers le joueur ou en travers du terrain, à plus de 60° du sens du lancer (`readable`, `lib/cameras.mjs`), quand un autre joue comme en fin de mène. Dans les autres vues, tout le monde le voit à l'endroit, sauf dans la vue du dessus, où il n'est jamais affiché.
 
 | Quand | Ce que dit le sol |
@@ -545,7 +545,7 @@ Le Pastaga Masters est une salle couverte, inspirée des grands tournois de tenn
 - **En tête-à-tête, c'est le pseudo du joueur qui s'affiche**, au lieu du nom de l'équipe (Julian, 25 décembre 2026).
 - **La musique et des airs courts suivent ces lumières** : l'entrée, la fin de mène, un tir qui reprend le point et la victoire ([détail](MISE-EN-SCENE.md#musique-et-airs-du-pastaga-masters)). Tout se tait dès qu'un joueur dose ou lance.
 - Ni sol vidéo, ni annonces, ni lumières de fin de mène au tir de précision, au défi du jour et aux 100 défis.
-- Si l'appareil demande de réduire les animations, il n'y a ni entrée dans le noir ni jeu de lumières. Le sol vidéo reste. Les panneaux gardent les marques et les moments forts, sans mouvement ni autre message. Sans WebGL, rien de tout cela ne s'affiche.
+- Si l'appareil demande de réduire les animations, il n'y a ni entrée dans le noir ni jeu de lumières. Le sol vidéo reste, avec le vrai résultat tout de suite, et la caméra change de vue sans glisser. Les panneaux gardent les marques et les moments forts, sans mouvement ni autre message. Sans WebGL, rien de tout cela ne s'affiche.
 - Sur téléphone droit, les astuces peuvent cacher une partie du sol vidéo.
 
 ## Beaux coups
@@ -2404,7 +2404,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Mode enfant un peu plus dur : l'enfant choisit « Pointer » ou « Tirer », vise lui-même et le jeu finit son geste, puis règle les deux jauges, plus rapides. Viseur plus petit, flèche sur la boule à tirer, zone où l'on marque le point toujours visible (#76). |
 | 2026-12-28 | Dans le tableau de score, la boule qui roule clignote jusqu'à l'arrêt, et le cochonnet aussi quand on le lance (#78). |
 | 2026-12-28 | Le repère « Tire là » est centré sur la boule dans la vue du dessus et dans la loupe, au lieu d'être décalé vers le haut ou vers le bas. Dans la loupe, il grandit avec la boule (#82). |
-| 2026-12-28 | Pastaga Masters : les messages au sol sont toujours centrés et entiers. Au lancer du cochonnet, ils s'affichent en grand entre 6 et 10 m et s'effacent dès qu'on arme (#81, #92). |
+| 2026-12-28 | Pastaga Masters : les messages au sol sont grands, centrés et entiers, et la caméra va les lire avant de revenir derrière le rond. Au lancer du cochonnet, le panneau déborde sur les lignes de 6 et 10 m. Les chances de gagner partent de 50 / 50 et s'animent jusqu'au vrai résultat (#81, #92, #101). |
 | 2026-12-28 | Chances de gagner : le score pèse plus, et seul le score compte dès 75 % du but. À 11 à 5, l'équipe de tête a 90 % ou plus, même face à plus fort (#80). |
 | 2026-12-28 | Dans le chat, les messages d'un joueur parti gardent son prénom au lieu de prendre celui de l'ordi qui le remplace (#86). |
 | 2026-12-28 | Vu du dessus, le cochonnet est la vraie bille de bois en 3D, éclairée comme les boules et à leur échelle, au lieu d'un rond plat trop gros. Au loin, son rayon passe de 5 à 3,5 points au moins (#85). |
