@@ -376,7 +376,7 @@ Une boule ne glisse pas sur le sol : elle sautille (Julian, 25 décembre 2026). 
 
 - **Sur le gravier**, tous les 20 cm (`stride`), la vitesse verticale du saut vaut `0,25 × vitesse horizontale × |grit| × gravier / 0,02`. Le grain local `grit` va de −1 à 1. En partie ordinaire, le plafond vaut donc 12,5 % de la vitesse horizontale à La Ciotat, 18,75 % au Candou et 37,5 % au Vieux-Port, au terrain vague et au Pastaga Masters. Sur le sol de référence, il vaut 25 %. L'écart de direction (`stray`) dépend du carré de la vitesse et de la racine carrée du rapport `gravier / 0,02`.
 - **Sur un caillou**, le choc part du point où ils se touchent, vers l'arrière et vers le haut. La boule perd de la vitesse, saute, et s'écarte si elle l'a pris de côté. Plus le caillou dépasse, plus il freine. Autour d'un petit caillou, le sol cède un peu : il ne prend que 75 % du choc (`give`).
-- **Au Vieux-Port, jour et nuit**, 176 des 220 cailloux sont répartis dans les sept taches de gravier. La terre entre les taches et les taches elles-mêmes ont le même freinage et le même réglage de rebond. C'est la rencontre avec les cailloux qui change la trajectoire. Dans le jeu, un caillou n'a pas de son propre. Si la boule saute, on entend sa retombée au-delà de 0,95 m/s de vitesse verticale.
+- **Au Vieux-Port, jour et nuit**, 176 des 220 cailloux sont répartis dans les sept taches de gravier. La terre entre les taches et les taches elles-mêmes ont le même freinage et le même réglage de rebond. C'est la rencontre avec les cailloux qui change la trajectoire. Le [bruit du caillou](#bruits-et-aspect-des-boules) est distinct de la retombée, audible au-delà de 0,95 m/s de vitesse verticale.
 - **Un gros caillou, dès 3 cm de large** (`big`), ne cède pas et dépasse plus que les autres, de 1,3 fois son rayon (`rise`). À l'écran, il est deux fois plus haut que les petits.
 - **Arrêt net** : si l'élan qui reste après le choc ne suffit pas pour monter sur le caillou, la boule s'arrête dessus. Un caillou de 3 cm arrête une boule prise en plein jusqu'à 1,2 m/s environ, un de 3,6 cm jusqu'à 1,8 m/s. Pris sur le bord, il l'arrête moins facilement.
 - En l'air pendant un saut, la boule ne freine pas : le sol reprend à la retombée ce qu'il n'a pas pu prendre.
@@ -1457,44 +1457,55 @@ Les bruits du jeu et l'aspect des boules suivent de vrais modèles. Ils ne chang
 - **Le cochonnet est une bille de hêtre peinte et mate** (`jackSkin`, `lib/jack-skin.js`), sans aucun reflet du soleil : veines du bois sous la peinture, poussière, quelques éclats où le bois apparaît. Le dessin est imprimé trois fois autour. Celui de départ est [tout pourri](#cochonnets-à-gagner) : sous ses plaques on voit sa première couche, claire, car le bois nu se confondrait avec le sol. De loin, on voit la couleur. Le dessin se lit de près, surtout sur le cochonnet en main, sur ordinateur. Sa taille et sa physique n'en dépendent pas.
 - Les vignettes de `public/boules`, boules et cochonnets, sont dessinées avec les mêmes textures. Après un changement d'aspect, relance `node scripts/vignettes.mjs`.
 
-**Bruits**
+**Bruits du lancer** (#71, #121)
 
-Les prises sont dans `public/sons`. Les chocs propres aux terrains, les chutes de haut sauf en salle, la planche et une partie des [fonds](MISE-EN-SCENE.md#fonds-des-terrains) sont générés avec ElevenLabs et choisis à l'écoute. Le carreau, les boules en main, le pointage, les boutons et les points marqués partent de vrais enregistrements.
+Les boules se font entendre au contact, puis en roulant. Une touche douce au point, un tir de biais et un carreau de face n’ont pas la même attaque. Le gravier réagit dès le choc entre boules. La bordure garde son propre bruit de planche.
 
-| Bruit | Quand | Prises |
-| --- | --- | --- |
-| Choc (`gravier-choc`, `stabilise-choc`, `salle-choc`) | Boule contre boule. Sur gravier, les petits cailloux crissent après le coup. Sur terre, il est plus sec. En salle, il résonne | Quatre, trois et quatre prises générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)), dont une de Julian sur gravier |
-| Boules en main (`choc`) | Un joueur frappe ses deux boules avant de jouer | Cinq chocs de Paris, avec le poids d'une chute de Royan |
-| Carreau (`carreau`) | La boule prend la place de l'autre | Deux chocs de Paris et un de Royan au même instant, une chute de Royan jouée plus grave, une pierre de BigSoundBank dans le grave |
-| Portée (`gravier-chute`, `stabilise-chute`, `salle-portee`) | En Portée, au fer ou à la raspaille, dès 4,5 m/s de chute verticale | Sur gravier et sur terre : quatre prises par sol, générées avec ElevenLabs. En salle : chutes de Royan et de Paris, une pierre dans le grave, puis le sol qui gicle |
-| Pointage (`…-pointage`) | En Pointer ou Rouler, pour toute autre chute sous 4,5 m/s et pour le but à toute vitesse audible | Chutes légères de Paris, puis la boule qui frotte le sol |
-| But, boutons, point marqué, [message ou réaction](#chat-et-réactions) d'un autre joueur (`bois`) | | Une boule sur un madrier à Boulogne-sur-Mer, jouée plus aigu. Pour le but, c'est une approximation |
-| Planche (`planche`, `planche-salle`) | Une boule sortie, ou le but, tape la planche autour du terrain à plus de 0,5 m/s. Le bruit part quand elle touche la planche à l'image. Plus fort et plus clair avec la vitesse. En salle, le coup résonne | Quatre prises dehors, une en salle, générées avec ElevenLabs ([détail](MISE-EN-SCENE.md#sons-générés)) |
-| Geste du lanceur (`gravier-pas`, `stabilise-pas`, `polo`, `souffle`) | On le voit lancer [de près](#le-lanceur) : sa semelle quand il part, son polo et son bras qui passent, puis un souffle à peine audible | Trois semelles par sol, trois polos, deux souffles : de vrais enregistrements, joués entiers et jamais superposés. En salle, les semelles du stabilisé |
-| Fond de chaque terrain | Sous la partie, en boucle ([détail](MISE-EN-SCENE.md#fonds-des-terrains)) | Un public au loin et des cigales enregistrés, le reste généré avec ElevenLabs |
+Le moteur (`simulate` dans `lib/physics.mjs`) mesure les vitesses en m/s. Le son suit l’action à l’écran, y compris le ralenti. `contactTrack` dans `lib/contact-track.mjs` prépare les prises à partir du film du lancer. Les contacts avec les cailloux et les frottements ne changent ni les trous, ni les caméras, ni le score.
 
-**Le sol change le bruit.** Chaque map a son sol (`surface` dans `lib/maps.mjs`) : gravier au Vieux-Port et au terrain vague, stabilisé au parc du Candou et à La Ciotat, salle au Pastaga Masters. Pour le pointage, le crissement du gravier vient de pas sur des graviers. Celui du stabilisé et de la salle vient de terre remuée à la pelle. Pour un nouveau sol, ajoute ses prises dans `grounds` (`lib/sound.mjs`).
+| Contact | Ce qu’on entend |
+| --- | --- |
+| Boule contre boule | La vitesse de rapprochement des centres doit dépasser 0,1. Sous 1,1, une touche douce suffit. À partir de 1,1, l’acier et le sol se mêlent. Plus le choc est oblique, plus le frottement prend de place. |
+| Carreau | Le premier choc entre boules bénéficie d’une attaque plus forte. La prise d’acier dépend du terrain et de la variante, comme pour un tir ordinaire. Le fond baisse davantage. |
+| Tir au bouchon | Au-delà de 0,1, le bois et l’acier claquent ensemble. Les contacts contre le but à moins de 19 ms du dernier bruit de buis ne le répètent pas. |
+| Bouchon lancé | Chute légère et grain du sol, puis petits frottements. Comme pour une boule, la vitesse verticale de chute doit dépasser 0,95 pour entendre la retombée. |
+| Boule au sol | En Pointer et Rouler, ou sous 4,5 m/s de vitesse verticale, chute courte. Dès 4,5 m/s, la Portée utilise une chute ou une portée plantée sur tous les sols. Les tirs sur stabilisé utilisent la chute. Pour un tir sur gravier ou en salle à partir de 4,5 m/s, le fichier de chute du sol est joué entier. |
+| Caillou | Quand le moteur calcule un choc sur un caillou dans `tumble`, on entend son impact. Le frottement est bref en cas d’arrêt net. Sur une déviation, la boule continue de rouler dans sa nouvelle direction. |
+| Planche | Au-delà de 0,5 vers la face heurtée, quatre prises dehors, une au Masters. Le but sonne plus haut que la boule. |
 
-**Ce qui change avec le contact** (#74)
+**Ce qui change avec le geste**
 
-Le jeu prend la vitesse `v` en m/s au contact, pas la position de la jauge. À vitesse égale, un choc ordinaire de biais a un gain inférieur à celui d’un choc de face, sauf si les deux atteignent le plafond. Pour deux boules ou une boule et le but, seule compte la vitesse à laquelle leurs centres se rapprochent. Au sol, c’est la vitesse de chute verticale. Sur une planche, c’est la vitesse vers la face heurtée.
+- **Acier.** L’angle est celui de la vitesse relative avant le choc avec la ligne des centres, 0° pour un choc de face. Pour la touche douce, le gain vaut `(0,12 + 0,20 × √(v / 1,1)) × (1 − 0,17 × sin(angle))`. Pour les autres chocs, on borne `p = v / 10,27` entre 0 et 1,25 et `b = (sin(angle) − 0,1) / 0,83` entre 0 et 1. Le gain de base vaut `1,19 × p^0,68 × (1 − 0,27 × b)` sur le carreau et `1,04 × p^0,68 × (1 − 0,27 × b)` sinon. L’attaque principale en prend une part `1 − 0,54 × b`, l’attaque fine une part `0,68 × b` avec 0,9 ms de retard. Le filtre monte de 2 950 à 18 350 Hz. La vitesse de lecture dépend aussi du jeu de boules lancé, avec un facteur 0,97 pour le Pointeur, 0,99 pour le Milieu, 1 pour le Tireur.
+- **Retombées.** La force du son dépend de la vitesse verticale et le timbre de la part de vitesse horizontale. Dans les 135 premières ms après le choc d’acier, le gain de la retombée d’une boule est multiplié par 0,37, puis par 0,68 jusqu’à 250 ms. Dans les 95 ms suivant une autre retombée de boule, il est multiplié par 0,54. Les facteurs après contact du but (0,52 pendant 40 ms) et sur caillou (0,53 pendant 50 ms) se cumulent avec les précédents.
+- **Portée plantée.** Le jeu additionne la distance horizontale de la boule lancée après la chute, par pas de 1/120 s dont les deux extrémités ont le centre sous 39 mm. En dessous de 37 cm de roulade et dès 4,5 m/s de chute, le son est plus mat (filtre à 4 100 Hz au lieu de 9 800). Le grain de la chute et le roulement passent de 10 % du gain jusqu’à 10 cm de roulade à 100 % dès 70 cm, progressivement entre les deux. Les rebonds réels restent audibles.
+- **Buis.** Le gain du choc vaut `0,84 × √min(1, v / 10)`. Pour le but qui tombe, il vaut `0,44 × min(1, v / 5,15)^0,96` multiplié par le niveau de chute du terrain. Le grain suit 4 ms plus tard.
+- **Planche.** Avec `f = min(1, v / 7)`, le gain vaut `0,9 × f^0,6` pour la boule et `0,35 × f^0,6` pour le but. Filtre à `3 000 + 17 000 × f` Hz et vitesse de lecture multipliée par 1,6 pour le but.
 
-Les seuils ci-dessous sont stricts. Le gain est celui de la prise avant le [mixage du terrain](MISE-EN-SCENE.md#son). Dans les formules de `fx` (`lib/sound.mjs`), `f = min(1, v / 7)`. Dès **7 m/s**, aller plus vite ne change plus ce réglage.
+**Roulement et terrains**
 
-| Contact (`simulate`, `lib/physics.mjs`) | Seuil de son | Gain | Filtre passe-bas et vitesse de lecture |
-| --- | --- | --- | --- |
-| Boule contre boule | > 0,1 m/s | `0,85 × f^0,7` | `3 500 + 16 500 × f` Hz |
-| Premier choc entre boules marqué « carreau » | > 0,1 m/s | 1 | `carreau.wav` à la place du choc ordinaire, sur tous les terrains |
-| Boule contre but | > 0,1 m/s | `0,6 × √f` | `bois.wav` à × 1,9 |
-| Boule au sol sous 4,5 m/s | > 0,95 m/s | `0,7 × f^0,7` | Pointage |
-| Boule au sol dès 4,5 m/s | — | Pointer et Rouler : `0,8 × f^0,7`. Autres gestes : `f^0,6` | Pointage pour les deux premiers, portée pour les autres |
-| But au sol | > 0,95 m/s | `0,3 × f^0,7` | Pointage à × 1,45 |
-| Planche | > 0,5 m/s | Boule : `0,9 × f^0,6`. But : `0,35 × f^0,6` | `3 000 + 17 000 × f` Hz. But à × 1,6 |
+Le frottement est échantillonné à partir de 80 ms après le premier contact sonore, toutes les 87 à moins de 115 ms sur gravier, 51 à moins de 79 ms ailleurs. Sur 18 ms à l’écran, le jeu retient la boule la plus rapide au-dessus de 0,36 m/s, avec le centre au plus à 42 mm du sol aux deux instants. Le but a son propre frottement au-dessus de 0,38 m/s, sous 17,5 mm. Un objet déjà sorti au début du pas ne frotte plus. Dans les 130 ms avant un arrêt net sur caillou, aucun nouveau frottement de boule ne démarre.
 
-- Le geste est celui du lancer, même pour la retombée d’une autre boule. La vitesse horizontale à la chute ne règle pas le son. Le frottement fait partie de la prise de pointage. Il n’y a pas de piste qui suit le roulement jusqu’à l’arrêt.
-- Les trois pointages en salle sont ceux du stabilisé. Au terrain vague, plaque dure, terre molle et herbe gardent les prises du gravier. Ces zones et le rôle du joueur peuvent modifier les contacts par la physique. Ni la zone ni la finition de la boule ne choisissent de prise.
-- `play` tire au hasard parmi les prises déjà chargées, avec répétition possible. Pour un choc ordinaire, si aucune prise du sol n’est prête, il essaie les chocs en main. Sans prise disponible, le son est omis. Par défaut, le filtre est à 20 000 Hz et la vitesse à × 1. Chaque lecture multiplie la vitesse par un nombre aléatoire de 0,97 inclus à 1,03 exclu.
-- En main, deux chocs espacés de 0,35 s, de gains 0,16 puis 0,11, filtrés à 6 000 puis 5 000 Hz.
+Les coefficients suivants modulent les prises avant le [mixage général](MISE-EN-SCENE.md#son). Les vitesses sont des facteurs de lecture.
+
+| Terrain | Grain | Niveau du grain | Vitesse du grain | Vitesse des retombées | Niveau de roule | Niveau des chutes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Vieux-Port | Quai | 0,34 | 1,04 | 1 | 0,089 | 0,95 |
+| Vieux-Port de nuit | Quai | 0,25 | 0,93 | 0,97 | 0,107 | 0,95 |
+| Candou | Terre | 0,305 | 0,77 | 0,86 | 0,064 | 0,85 |
+| Terrain vague | Quai | 0,42 | 0,78 | 0,92 | 0,126 | 1,10 |
+| La Ciotat | Terre | 0,14 | 1,23 | 1,16 | 0,057 | 1,19 |
+| Masters | Concassé | 0,32 | 0,84 | 0,83 | 0,073 | 0,78 |
+
+- Au Vieux-Port, le frottement passe de la terre au gravier sur les sept taches, avec une transition de 11,5 cm centrée sur leur bord. La même position sert au dessin et au son. À La Ciotat, le stabilisé est le même sur toute la piste.
+- Au terrain vague, le grain est multiplié par 1,18 sur plaque dure, 0,65 en zone meuble et 0,36 dans l’herbe. Pour le gain de chute d’une boule, les facteurs sont respectivement 1,19, 0,68 et 0,45. En Pointer, la première chute de boule à 4,5 m/s ou plus reprend l’attaque B (`gravier1`) dans les quatre variantes, avec des frottements différents.
+- Les cailloux dans un rayon de 31 cm renforcent le grain selon leur distance et leur rayon, jusqu’à +65 %. À moins de 10,8 cm d’un caillou, le gain de roule est multiplié par 1,67.
+- La variante de départ (A, B, C ou D) suit le reste de la division par quatre de la somme du numéro du lancer et de la graine du sol (0 sans graine). La visée latérale et l’écart de direction font aussi varier la lecture. Le même lancer retrouve ses variantes au ralenti. La planche garde son tirage indépendant.
+
+**Chargement et autres bruits**
+
+Les 71 prises de `public/sons/contacts-1.wav` sont indexées dans `lib/contact-takes.mjs`. Elles reprennent les chocs de Paris et de Royan, des chutes, des frottements, le bois de Boulogne et les prises de salle. Le buis est une approximation. Les boutons, les points et les [réactions](#chat-et-réactions) gardent `bois.wav`. En main, le joueur frappe deux fois ses boules à 0,35 s d’intervalle, gains 0,16 et 0,11, filtres à 6 000 et 5 000 Hz. Le [geste du lanceur](#le-lanceur) conserve ses trois semelles par sol, ses trois polos et ses deux souffles.
+
+Pendant le chargement ou si une prise manque, `fx` dans `lib/sound.mjs` garde les anciens sons pour les chocs, chutes et planches. Les cailloux et la roule séparée attendent la banque. Pour ce secours, `f = min(1, v / 7)`. Le choc ordinaire utilise `0,85 × f^0,7`, le carreau `carreau.wav` au gain 1 et le but touché `bois.wav` à × 1,9 au gain `0,6 × √f`. Le pointage vaut `0,7 × f^0,7` sous 4,5 m/s et `0,8 × f^0,7` à partir de 4,5 en Pointer et Rouler. Les autres chutes de boule dès 4,5 utilisent la portée à `f^0,6`. Le but qui tombe utilise le pointage à × 1,45 au gain `0,3 × f^0,7`. Les prises jouées par `play`, planches comprises, varient de × 0,97 inclus à × 1,03 exclu. Sans aucune prise prête, le bruit est omis.
 
 **Sources**
 
@@ -1510,8 +1521,8 @@ Les seuils ci-dessous sont stricts. Le gain est celui de la prise avant le [mixa
 | [The Designer's Choice, Swooshes](https://archive.org/details/Designers-Choice-Collection-Swooshes), tissu | Nicholas A. Judy | CC0 | Polo 0:00,3, 0:01,9, 0:04,3 |
 | [The Designer's Choice, Human](https://archive.org/details/Designers-Choice-Collection-Human), respiration et soupir | Nicholas A. Judy | CC0 | Souffles 0:01,8 et 0:00,2 |
 
-- Les montages de prises réelles combinent plusieurs enregistrements pour le carreau et les chocs en main. Le geste du lanceur utilise des prises nettoyées, coupées et mises au même niveau.
-- **Choc sec et plein, sans tintement ajouté.** La version avec un tintement sonnait « casserole » (Julian, 23 décembre 2026). Plus de 90 % de l’énergie passe dans les 15 premières millisecondes du carreau et des cinq chocs en main. Cette proportion ne vaut pas pour les onze chocs propres aux terrains, qui contiennent aussi le bruit du sol ou de la salle.
+- Les chocs en main combinent plusieurs enregistrements. Pour l’acier en jeu, la banque reprend ces chocs et les réflexions des prises de salle. Le geste du lanceur utilise des prises nettoyées, coupées et mises au même niveau.
+- **Choc sec et plein, sans tintement ajouté.** La version avec un tintement sonnait « casserole » (Julian, 23 décembre 2026). Plus de 90 % de l’énergie passe dans les 15 premières millisecondes du fichier de secours `carreau.wav` et des cinq chocs en main. Cette proportion ne vaut pas pour les onze chocs propres aux terrains, qui contiennent aussi le bruit du sol ou de la salle.
 - **Sur gravier, garde les prises générées entières** : coupées ou superposées, elles sonnaient « pistolet » (Julian, 26 décembre 2026). Il les trouve bien meilleures que les anciennes, mais encore perfectibles (#32). Un gravier calculé sonnait faux aussi.
 - **Image du carreau, sur toutes les maps** : ralenti bref, éclair, anneau au sol et étincelles en moins d'une demi-seconde, légère secousse de la caméra, fond très atténué et vibration du téléphone s'il le permet. Pas de secousse ni d'étincelles si les animations sont réduites.
 - La foule et ses réactions sont décrites dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#son).
@@ -2457,3 +2468,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Sur ordinateur, le tableau de score est celui du téléphone, en plus grand, sur tous les terrains : boules à droite du prénom en tête-à-tête, « +n » dehors sur fond blanc, joueurs en ligne en touchant leur équipe. « FPS » remplace « Images/s » et « i/s » (#115). |
 | 2026-12-28 | Le mètre montre le jeu vu du dessus, avec le cercle au ras de la boule qui a le point, les anneaux et les rangs aux couleurs des deux équipes, et la liste des écarts sur le côté. Avant, une fenêtre au milieu cachait le jeu (#114). |
 | 2026-12-28 | Précisions sur la distance parcourue après une portée et sur les sauts, les déviations et le bruit des cailloux selon le terrain (#118). |
+| 2026-12-28 | Les contacts, les rebonds et la roule suivent la vitesse, l’angle, le sol et les cailloux. Le pointage doux, le tir au but et la portée plantée ont leurs propres sons (#121). |
