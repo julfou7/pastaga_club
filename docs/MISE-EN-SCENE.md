@@ -177,7 +177,7 @@ Un joueur de pétanque en 3D, dans le rond, que l'on voit viser et lancer (#396)
 - **Devant celui qui vise, il ne gêne jamais** (Julian, 27 décembre 2026 : le rond vide est « trop bizarre », mais « sans que ça gène pour jouer ») (#39). S'il cache ce qui compte, on voit à travers lui comme à travers un verre : son contour reste, et rien de l'intérieur ne se voit. S'il gêne encore quelque part, change ce qui le rend transparent (`veil`, `lib/court.js`, et `sheer`, `lib/gesture.mjs`), jamais la caméra.
 - **Rien ne bouge d'un coup** : il se tourne, s'accroupit et se relève en douceur, et reprend sa pose là où elle était. Il n'arrive en une image que sur une coupe de caméra.
 
-- **Réaliste, avec de l'humour** : sept personnes inventées, l'homme de base et les six ordis. Leurs corps viennent de MakeHuman (CC0). Ne reproduis jamais le visage d'une vraie personne.
+- **Réaliste, avec de l'humour** : sept personnes inventées, l'homme de base et les six ordis. Les [cinquante joueurs du tournoi](GAMEPLAY.md#les-cinquante-joueurs) reprennent les six corps, chacun avec ses couleurs. Leurs corps viennent de MakeHuman (CC0). Ne reproduis jamais le visage d'une vraie personne.
 - **Chacun se reconnaît au premier coup d'œil, même de loin et de dos** (Julian, 27 décembre 2026 : « ils se ressemblent tous ») (#38) : d'abord à sa silhouette (taille, corpulence, chapeau, volume des cheveux), puis à ses couleurs, enfin à son visage. Qui est qui : [GAMEPLAY.md](GAMEPLAY.md#chacun-sa-tête). La couleur de l'équipe reste la première chose qu'on voit : le polo, et rien d'autre de ce bleu ni de cet orange.
 - **Le corps et la tenue sont des pièces séparées** : peau, yeux, dents, cheveux, polo, bermuda, chaussures, chaussettes. Une autre tenue ne touche pas au corps, et les gestes servent à toutes les tenues.
 - **Les gestes viennent de vrais lancers**, mesurés sur des vidéos : accroupi ou debout, paume vers le sol, la boule part avec un effet arrière. Il garde **les deux yeux ouverts** quand il vise (Julian, 26 décembre 2026 : personne ne ferme un œil à la pétanque).
@@ -325,6 +325,10 @@ Chaque terrain a son propre bruit de fond (Julian, 26 décembre 2026). Volumes :
 | Pastaga Masters | Murmure d'une salle assise (`salle-1`, `salle-2`) | 0,2 | 0,12 | 0,16, sous la musique |
 
 Deux boucles de longueurs différentes tournent ensemble (23 et 26 s, 26 et 36 s ou 26 et 47 s) : elles mettent plusieurs minutes à se retrouver au même point. Les graves sous 140 Hz sont coupés.
+
+### Les parties d'à côté
+
+Au [tournoi à deux](GAMEPLAY.md#tournoi-à-deux), on entend de temps en temps des boules d'autres parties (Julian, 28 décembre 2026) (`neighbours`, `lib/sound.mjs`). Toutes les 6 à 19 s, une boule tombe sur le même sol, et un choc la suit une fois sur deux environ. De 0,045 à 0,09, coupé au-dessus de 750 à 1 500 Hz selon la distance, à gauche ou à droite au hasard, avec l'écho du terrain. Jamais pendant un lancer ni par-dessus une voix. Le bouton **Public** les coupe.
 
 ### Musique du chargement
 

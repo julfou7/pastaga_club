@@ -30,8 +30,8 @@ function Choices({ title, back, children }) {
     </div>
   );
 }
-// `at`: "solo", "multi" or null. `waiting`: online rooms with a free seat. `news`: a friend asks something.
-export function HomeMenu({ at, go, waiting, news, local, drill, defi, cent, create, join, friends }) {
+// `at`: "solo", "multi" or null. `cup`: the co-op tournament. `waiting`: online rooms with a free seat. `news`: a friend asks something.
+export function HomeMenu({ at, go, waiting, news, local, drill, defi, cent, create, join, cup, friends }) {
   if (at === "solo")
     return (
       <Choices key="solo" title="Solo" back={() => go(null)}>
@@ -67,6 +67,10 @@ export function HomeMenu({ at, go, waiting, news, local, drill, defi, cent, crea
             <Count n={waiting} />
           </button>
         )}
+        <button className="btn red" onClick={cup}>
+          <Trophy />
+          Tournoi à deux
+        </button>
         <button className={"btn cream " + (news ? "news" : "")} aria-label={news ? "Amis, du nouveau" : undefined} onClick={friends}>
           <UserRoundPlus />
           Amis

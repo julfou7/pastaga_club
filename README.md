@@ -42,6 +42,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - À 3 ou à 5, joue sans ordis si tu veux : 2 contre 1 ou 3 contre 2, avec 6 boules par équipe. En ligne, lance la partie avec une place libre et choisis **Jouer sans ordis**. Hors ligne, retire un ordi avec la croix.
 - En ligne, les équipes sont tirées au sort. Le capitaine peut les composer lui-même avec **À la main**, dans le salon.
 - À la fin d’une partie en ligne, chacun dit s’il veut rejouer et tout le monde voit les réponses. La revanche part quand tous ont dit oui.
+- Dans **Multi**, le **Tournoi à deux** vous met, toi et un ami, dans la même équipe contre quinze équipes d’ordis. Quatre tours, une défaite et c’est fini, la finale au Pastaga Masters. Le tournoi vous attend 30 jours, et il y a deux cadeaux à gagner, dont un maillot à ton nom.
 - Une partie en ligne qui attend des joueurs se voit à l’accueil : touche **Rejoindre**, sans lien ni code. La liste complète est dans **Multi**, puis **Rejoindre**. Sans partie en attente, **J’ai un code** prend sa place.
 - Le terrain **Au hasard**, présélectionné, est tiré au sort au lancement de la partie : les terrains défilent comme une roulette pendant le chargement. Chaque revanche en tire un autre.
 - Avec des ordis, choisis leur niveau avant la partie, dans les réglages repliés sous les équipes : **Apéro** pour débuter, **Club** ou **National**. En ligne, le capitaine le choisit en complétant les places libres.
@@ -119,6 +120,9 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/lanceur.js](lib/lanceur.js) | Le lanceur dans le rond, fabriqué dans [art/lanceur](art/lanceur/README.md). Qui a quelle tête : [lib/people.mjs](lib/people.mjs). Ses gestes, seconde par seconde, dans [lib/gesture.mjs](lib/gesture.mjs) |
 | [lib/cameras.mjs](lib/cameras.mjs) | Caméras, loupe et ralenti du carreau |
 | [lib/final.mjs](lib/final.mjs) | Écran de fin de partie : gagné ou perdu, et ses phrases, écran dans [app/Final.jsx](app/Final.jsx) |
+| [lib/tournoi.mjs](lib/tournoi.mjs) | Tournoi à deux : tours, tableau et force des équipes, écrans dans [app/Cup.jsx](app/Cup.jsx), retour au tournoi dans [lib/cups.mjs](lib/cups.mjs) |
+| [lib/joueurs.mjs](lib/joueurs.mjs) | Les cinquante joueurs du tournoi : niveau, façon de jouer et couleurs, portraits faits par [art/lanceur/portraits.mjs](art/lanceur/portraits.mjs) |
+| [lib/shirts.mjs](lib/shirts.mjs) | Maillots, dont celui à son nom |
 | [lib/halt.mjs](lib/halt.mjs) | Pause d’une partie en ligne, écrans dans [app/Halt.jsx](app/Halt.jsx) |
 | [lib/rematch.mjs](lib/rematch.mjs) | Réponses pour la revanche en ligne, écran dans [app/Rematch.jsx](app/Rematch.jsx) |
 | [lib/service.mjs](lib/service.mjs) | Validation et enregistrement des actions en ligne |

@@ -7,6 +7,7 @@ import { facesOf } from "../lib/jacks.mjs";
 import { Bag } from "./Bags";
 import { Boule, Showcase } from "./Collection";
 import { Ring } from "./Rings";
+import { ShirtBack } from "./Shirt";
 
 // Head, body and two long wings, folded back.
 function Cicada({ color, strokeWidth, ...box }) {
@@ -163,12 +164,12 @@ export function Wardrobe({ tabs, list, worn, numbers, kept, choose, stage, small
   );
 }
 
-export function BouleSkins({ collection, rond, chooseRing, but, chooseJacket, name, apply, later }) {
+export function BouleSkins({ collection, rond, chooseRing, but, chooseJacket, maillot, chooseShirt, name, apply, later }) {
   // Trial of what is not drawn in the game yet: localStorage "pc-bientot" to true.
   const [all] = useState(() => localStorage.getItem("pc-bientot") === "true"),
     [trial, setTrial] = useState({ ...bare, sac: "sac-chaussette" });
   const { numbers, kept } = collection.earned(),
-    worn = { ...trial, boules: trial.boules ?? collection.set, rond, but },
+    worn = { ...trial, boules: trial.boules ?? collection.set, rond, but, maillot },
     engraved = Object.entries(bare).some(([slot, id]) => worn[slot] !== id);
   const lookOf = (s) => ({ ...worn, ...(s.slot in bare || s.slot === "boules" ? { [s.slot]: s.id } : {}) });
   // An engraving needs an ink that shows, a colour something to colour.
@@ -187,6 +188,7 @@ export function BouleSkins({ collection, rond, chooseRing, but, chooseJacket, na
       choose={(slot, id) => {
         if (slot === "rond") return chooseRing(id);
         if (slot === "but") return chooseJacket(id);
+        if (slot === "maillot") return chooseShirt(id);
         if (slot !== "boules" || skins[id].soon) return setTrial({ ...trial, [slot]: id });
         setTrial({ ...trial, boules: undefined });
         collection.choose(id);
@@ -197,6 +199,8 @@ export function BouleSkins({ collection, rond, chooseRing, but, chooseJacket, na
           <span className="stagering"><Ring id={s.id} /></span>
         ) : s.slot === "but" ? (
           <Jacket id={s.id} />
+        ) : s.slot === "maillot" ? (
+          <ShirtBack id={s.id} name={name || "Marcel"} />
         ) : s.slot === "sac" ? (
           <Bag id={s.id} />
         ) : s.slot === "boules" && !s.soon && !engraved ? (
@@ -206,7 +210,7 @@ export function BouleSkins({ collection, rond, chooseRing, but, chooseJacket, na
         )
       }
       small={(s) =>
-        s.slot === "rond" ? <Ring id={s.id} /> : s.slot === "but" ? <Jacket id={s.id} /> : s.slot === "sac" ? <Bag id={s.id} /> : <FlatBoule look={s.slot === "boules" ? { ...bare, boules: s.id } : shown(s)} name={name || "Marcel"} />
+        s.slot === "rond" ? <Ring id={s.id} /> : s.slot === "but" ? <Jacket id={s.id} /> : s.slot === "maillot" ? <ShirtBack id={s.id} name={name || "Marcel"} /> : s.slot === "sac" ? <Bag id={s.id} /> : <FlatBoule look={s.slot === "boules" ? { ...bare, boules: s.id } : shown(s)} name={name || "Marcel"} />
       }
     >
       {later && <p className="skinlater">En ligne, tu les auras à la prochaine partie.</p>}

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { awaited, deciders, hasAsked, isAsked, isHalted } from "../lib/halt.mjs";
 import { listNames } from "../lib/reactions.mjs";
 import { fx } from "../lib/sound.mjs";
+import { isOpenCup } from "../lib/tournoi.mjs";
 
 // Time left until `ends`, in ms, or null. It comes from the server: `room.stamp` is when this device heard of it.
 function useLeft(ends) {
@@ -76,8 +77,8 @@ const clock = (ms) => {
   const s = Math.ceil(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
-// `child`: this screen is a child's, who has nothing to read.
-export function HaltScreen({ room, me, busy, child, send, leave }) {
+// `child`: this screen is a child's, who has nothing to read. `call`: to ring the teammate of a tournament.
+export function HaltScreen({ room, me, busy, child, send, leave, call }) {
   const { game: g, away } = room,
     seats = deciders(g),
     ready = g.halt.yes.includes(me),
@@ -123,12 +124,13 @@ export function HaltScreen({ room, me, busy, child, send, leave }) {
         </>
       ) : (
         <>
-          <p>{seats.length > 1 ? "On reprend quand tout le monde est prêt. " : ""}Tu peux fermer le jeu : ta place est gardée 8 h.</p>
+          <p>{seats.length > 1 ? "On reprend quand tout le monde est prêt. " : ""}Tu peux fermer le jeu : {isOpenCup(g) ? "le tournoi vous attend 30 jours" : "ta place est gardée 8 h"}.</p>
           <button className="btn gold" disabled={busy} onClick={() => go()}>
             <Play /> Reprendre
           </button>
         </>
       )}
+      {late.some((i) => away?.[i]) && call}
       <button type="button" className="link" onClick={leave}>
         <LogOut /> Quitter la partie
       </button>

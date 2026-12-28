@@ -30,6 +30,7 @@ import {
   Pause,
   ChartNoAxesColumn,
   Gauge,
+  Trophy,
 } from "lucide-react";
 import { Final } from "./Final";
 import { HaltCall, HaltScreen, useHalt, useHaltNews } from "./Halt";
@@ -103,6 +104,8 @@ import { askTime, replaysLeft, isReplayed, mayReplay, waitOf } from "../lib/repl
 import { helping, pingText } from "../lib/pings.mjs";
 import { FaceOff } from "./Rivals";
 import { Rematch } from "./Rematch";
+import { BracketPanel, CupNext } from "./Cup";
+import { isCup, isFinal, roundOf } from "../lib/tournoi.mjs";
 import { circleAt, tracing } from "../lib/circle.mjs";
 import { faults, headTo, placing, runAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt, slide } from "../lib/gauge.mjs";
@@ -110,7 +113,7 @@ import { gripOf, holdsFor, wheelTimes } from "../lib/closer.mjs";
 import { follow } from "../lib/drag.mjs";
 import { faceOf } from "../lib/jacks.mjs";
 import { entranceOf, mapOf, maps } from "../lib/maps.mjs";
-import { cancelPendingLine, fx, hushPublic, onLine, prepare, quiet, scene, setPlace, shout as shoutOut, speak } from "../lib/sound.mjs";
+import { cancelPendingLine, fx, hushPublic, neighbours, onLine, prepare, quiet, scene, setPlace, shout as shoutOut, speak } from "../lib/sound.mjs";
 import { createPublic } from "../lib/public.mjs";
 import { cheerOf, decisive, headline, stakes } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
@@ -541,6 +544,8 @@ export default function Board({
   point,
   expire,
   leave,
+  // In a tournament, the button that rings the teammate.
+  callMate,
   gain,
   playLevel,
   campaign,
@@ -1238,6 +1243,12 @@ export default function Board({
     setPlace(mapOf(g.map));
     return () => setPlace(null);
   }, [g.map]);
+  // Everyone watches the final.
+  const surrounded = isCup(g) && !isFinal(g.cup);
+  useEffect(() => {
+    neighbours(surrounded);
+    return () => neighbours(false);
+  }, [surrounded]);
   useEffect(() => {
     const now = charging || anim || tense ? "throw" : between ? "pause" : "play";
     // The music of a hall waits for its entrance, or for the air of the point.
@@ -1780,7 +1791,7 @@ export default function Board({
         </button>
       </div>
     ) : recalled ? (
-      <div className="first" role="status">
+      <div className="linegauge" role="status">
         <Stopped name="Direction" at={lined} zone={zones.line} ends={sides} />
       </div>
     ) : (target || drill) && !tir && (
@@ -2286,7 +2297,7 @@ export default function Board({
       {hailing && <Winner team={g.lead} words={sideName(g, g.lead) + (duel ? " gagne !" : " gagnent !")} close={() => setHailed(g.id)} />}
       {passing && <KidPass player={player} team={turn % 2} done={() => setHanded(hands)} />}
       {halt.asked && seen && !anim && !charging && <HaltCall g={g} busy={busy} send={send} />}
-      {still && seen && <HaltScreen room={room} me={me} busy={busy} child={kid} send={send} leave={() => open("exit")} />}
+      {still && seen && <HaltScreen room={room} me={me} busy={busy} child={kid} send={send} leave={() => open("exit")} call={callMate} />}
       {stopped && !halted && kid && (
         <KidEnd
           g={g}
@@ -2317,13 +2328,14 @@ export default function Board({
           mine={mine}
           you={seatOf(g, me, mine)}
           gain={gain}
-          rivals={duel && !local && <FaceOff g={g} me={me} rivals={room.rivals} />}
-          vote={voting && <Rematch g={g} me={me} away={room.away} busy={busy} send={send} leave={leave} held={!!panel || blocked} see={see} share={() => setPanel("recap")} />}
+          rivals={duel && !local ? <FaceOff g={g} me={me} rivals={room.rivals} /> : isCup(g) && <CupNext g={g} />}
+          vote={voting && <Rematch g={g} me={me} away={room.away} busy={busy} send={send} leave={leave} held={!!panel || blocked} see={see} share={() => setPanel("recap")} call={callMate} />}
           roles={changes && <RolesAgain g={g} seat={roleSeat} busy={busy} answer={answerRoles} open={openRoles} />}
           again={host && (() => send({ action: "again" }))}
           busy={busy}
           fanny={fanny && (() => setFeted(""))}
           measure={rank.length > 0 && (() => setPanel("measure"))}
+          bracket={isCup(g) && (() => setPanel("cup"))}
           share={() => setPanel("recap")}
           exit={() => open("exit")}
         >
@@ -2333,6 +2345,7 @@ export default function Board({
       {panel === "stats" && (
         <LiveStats g={g} score={score} close={() => setPanel("")} measure={() => setPanel("measure")} see={see} own={{ seat: local ? 0 : me, stats }} />
       )}
+      {panel === "cup" && <BracketPanel g={g} close={() => setPanel("")} />}
       {panel === "recap" && <Recap g={g} close={() => setPanel("")} />}
       {panel === "measure" && <Measure g={g} close={() => setPanel("")} />}
       {panel === "turn" && tir && <TirSheet g={g} close={() => setPanel("")} />}
@@ -2359,12 +2372,12 @@ export default function Board({
               <X />
             </button>
             <div className="eyebrow">
-              {tir || laid ? "En solo" : local ? "Contre les ordis" : "Salon " + room.code}
+              {tir || laid ? "En solo" : local ? "Contre les ordis" : isCup(g) ? "Tournoi à deux" : "Salon " + room.code}
               {!tir && !laid && levelName(g) && (local ? " · " : " · Ordis ") + levelName(g)}
               {chronoOf(g.chrono) && <span>{g.chrono} s par boule</span>}
             </div>
             <h2>
-              {tir ? (tir.level ? `Niveau ${tir.level} · ${levelIn(g).name}` : "Tir de précision") : defi ? "Défi du jour" : cent ? `Défi n° ${cent.no}` : drill ? "Entraînement" : `${formatName(g)}, premier à\u00a0${goalOf(g.goal)}`}
+              {tir ? (tir.level ? `Niveau ${tir.level} · ${levelIn(g).name}` : "Tir de précision") : defi ? "Défi du jour" : cent ? `Défi n° ${cent.no}` : drill ? "Entraînement" : `${isCup(g) ? roundOf(g.cup).name : formatName(g)}, premier à\u00a0${goalOf(g.goal)}`}
             </h2>
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre
@@ -2380,6 +2393,11 @@ export default function Board({
               >
                 <BookOpen /> Comment jouer
               </button>
+              {isCup(g) && (
+                <button type="button" onClick={() => setPanel("cup")}>
+                  <Trophy /> Le tableau
+                </button>
+              )}
               {expand && (
                 <button type="button" onClick={expand}>
                   {full ? <Minimize /> : <Maximize />}
