@@ -1,5 +1,5 @@
 import { Bot, Gamepad2 } from "lucide-react";
-import { hasRole, levelOf, levels } from "../lib/game.mjs";
+import { hasRole, levelOf, levels, roleOf } from "../lib/game.mjs";
 import { levelAt, levels as ranks, series, seriesFor } from "../lib/collection.mjs";
 import { kits } from "../lib/physics.mjs";
 import { ringOf, rings } from "../lib/rings.mjs";
@@ -46,8 +46,8 @@ function Now({ g, i }) {
   );
 }
 // Someone else, or oneself, seen by touching their name. `own`: figures kept on this device, for its
-// player. Those of the others came with them into the room.
-export function PlayerCard({ g, i, local, away, own, rival }) {
+// player. Those of the others came with them into the room. `roles`: a button to exchange roles with a teammate.
+export function PlayerCard({ g, i, local, away, own, rival, roles }) {
   const p = g.players[i],
     set = seriesFor(g, i, p.kit),
     playing = g.phase !== "lobby";
@@ -58,7 +58,7 @@ export function PlayerCard({ g, i, local, away, own, rival }) {
         <span>
           <b>{series[set].name}</b>
           <small>
-            {hasRole(g, i) ? kits[p.kit].role + " · " : ""}
+            {hasRole(g, i) ? kits[roleOf(p)].role + " · " : ""}
             {kits[p.kit].gram} g
           </small>
         </span>
@@ -87,6 +87,7 @@ export function PlayerCard({ g, i, local, away, own, rival }) {
           </p>
         </div>
         {gear}
+        {roles}
         {playing && <Now g={g} i={i} />}
       </div>
     );
@@ -96,6 +97,7 @@ export function PlayerCard({ g, i, local, away, own, rival }) {
       <div className="profile playercard">
         <div className="standing">{!local && <Presence p={p} away={away} />}</div>
         <p className="note">C’est un enfant. Le jeu vise pour lui et il n’a qu’une jauge. Il ne voit pas le chat, et cette partie ne compte dans les stats de personne.</p>
+        {roles}
         {playing && <Now g={g} i={i} />}
       </div>
     );
@@ -107,6 +109,7 @@ export function PlayerCard({ g, i, local, away, own, rival }) {
         {!local && <Presence p={p} away={away} />}
       </div>
       {gear}
+      {roles}
       {playing && <Now g={g} i={i} />}
       {!local && !own && <Rivalry rival={rival} name={p.name} />}
       {stats ? (

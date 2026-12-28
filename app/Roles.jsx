@@ -3,7 +3,7 @@
 // Styles: roles.css.
 import { Blend, Check, Crosshair, Hourglass, Repeat2, Target, X } from "lucide-react";
 import { useState } from "react";
-import { awaitedFor, formats, holderOf, isPlanAgreed, movedBy, planFor, planOf, refusedPlan } from "../lib/game.mjs";
+import { awaitedFor, formats, holderOf, isPlanAgreed, movedBy, plannedKit, planFor, planOf, refusedPlan, roleOf } from "../lib/game.mjs";
 import { kits } from "../lib/physics.mjs";
 
 const icons = [Target, Blend, Crosshair];
@@ -15,11 +15,11 @@ const lower = (kit) => kits[kit].role.toLowerCase();
 const namesOf = (g, seats) => seats.map((i) => g.players[i].name).join(" et ");
 // What just happened to the roles, said to the player at `seat`. `was`: the state before, `{ kit, plan }`.
 export function roleNews(g, seat, was) {
-  const { kit } = g.players[seat],
+  const kit = roleOf(g.players[seat]),
     plan = planOf(g, seat),
     no = refusedPlan(g, seat),
-    next = `à la mène ${g.round + 1}`;
-  if (was.kit !== kit) return `Tu es maintenant ${lower(kit)}.`;
+    next = `à la mène\u00a0${g.round + 1}`;
+  if (was.kit !== kit) return g.phase === "won" ? `C’est d’accord, tu seras ${lower(kit)}.` : `Tu es maintenant ${lower(kit)}.`;
   if (no && was.plan?.id === no.id && no.no !== seat && (no.by === seat || no.kits[seat] !== kit))
     return `${g.players[no.no].name} ${no.no === no.by ? "annule l’échange" : "préfère ne pas changer"}.`;
   if (plan && isPlanAgreed(g, plan) && !(was.plan?.id === plan.id && was.agreed))
@@ -44,6 +44,17 @@ export function RolesTool({ g, seat, disabled, open }) {
     </button>
   );
 }
+// An exchange waits for the next mène: until then, the role still played stays written, during the gauges too. A message
+// alone was gone too soon, and the gauges of the old role felt too hard (Julian, 2026-12-28).
+export function RoleStill({ g, seat }) {
+  const next = plannedKit(g, seat);
+  return next === null ? null : (
+    <p className="rolestill">
+      <b>Encore {lower(roleOf(g.players[seat]))}</b>
+      <span>{kits[next].role} à la mène {g.round + 1}</span>
+    </p>
+  );
+}
 // The same way in, between two mènes: an icon beside the names of the team.
 export function RolesDoor({ g, seat, open }) {
   const state = stateOf(g, seat);
@@ -53,6 +64,28 @@ export function RolesDoor({ g, seat, open }) {
     </button>
   );
 }
+// The same way in, once the game is over, for the return game: what a teammate asks, or the role of this player.
+export function RolesAgain({ g, seat, busy, answer, open }) {
+  const plan = planFor(g, seat),
+    waits = stateOf(g, seat) === "wait";
+  return plan ? (
+    <div className="rolecall again">
+      <RoleCall g={g} seat={seat} plan={plan} busy={busy} answer={answer} open={open} />
+    </div>
+  ) : (
+    <button type="button" className="btn cream roleagain" disabled={busy} onClick={open}>
+      {waits ? <Hourglass /> : <Repeat2 />}
+      {waits ? "Échange proposé" : `${kits[roleOf(g.players[seat])].role} · Changer de rôle`}
+    </button>
+  );
+}
+// On the card of a player: exchange with them, or choose for oneself.
+export const RolesSwap = ({ g, seat, other, open }) => (
+  <button type="button" className="btn cream roleswap" onClick={open}>
+    <Repeat2 />
+    {seat === other ? "Changer de rôle" : `Échanger nos rôles${g.phase === "won" ? " à la revanche" : ""}`}
+  </button>
+);
 // A teammate proposes another role: one line, while someone else plays.
 export function RoleCall({ g, seat, plan, busy, answer, open }) {
   return (
@@ -75,6 +108,7 @@ export function RoleCall({ g, seat, plan, busy, answer, open }) {
 }
 // The team organises itself: one place per role, and a press swaps two names. `propose` receives the roles and the
 // plan they replace, `answer` a plan and a yes or a no.
+// `swap`: a teammate touched on the score, whose role is already exchanged with the one of this player.
 export function RolesPanel({ g, close, ...rest }) {
   const crew = g.players.flatMap((p, i) => (p && i % 2 === rest.seat % 2 ? [i] : []));
   return (
@@ -84,21 +118,21 @@ export function RolesPanel({ g, close, ...rest }) {
           <X />
         </button>
         <h2>Les rôles</h2>
-        <p className="when">pour la mène {g.round + 1}</p>
+        <p className="when">{g.phase === "won" ? "pour la revanche" : `pour la mène ${g.round + 1}`}</p>
         {/* A teammate proposed something meanwhile, or the roles have changed: that takes the place of what was tried. */}
-        <Places key={[planOf(g, rest.seat)?.id, ...crew.map((i) => g.players[i].kit)].join()} g={g} crew={crew} close={close} {...rest} />
+        <Places key={[planOf(g, rest.seat)?.id, ...crew.map((i) => roleOf(g.players[i]))].join()} g={g} crew={crew} close={close} {...rest} />
       </div>
     </div>
   );
 }
-function Places({ g, crew, seat, busy, propose, answer, close }) {
+function Places({ g, crew, seat, swap, busy, propose, answer, close }) {
   const pair = crew.length === 2,
     plan = planOf(g, seat),
     no = refusedPlan(g, seat),
     state = stateOf(g, seat),
-    now = Object.fromEntries(crew.map((i) => [i, g.players[i].kit])),
+    now = Object.fromEntries(crew.map((i) => [i, roleOf(g.players[i])])),
     base = plan?.kits ?? now,
-    [draft, setDraft] = useState(null),
+    [draft, setDraft] = useState(() => (crew.includes(swap) && swap !== seat && !plan ? { ...now, [seat]: now[swap], [swap]: now[seat] } : null)),
     // Who moves at the next press. At first, the player themselves.
     [picked, setPicked] = useState(seat),
     changed = draft && crew.some((i) => draft[i] !== base[i]),
@@ -162,6 +196,7 @@ function Places({ g, crew, seat, busy, propose, answer, close }) {
         {pair && <Repeat2 className="swap" aria-hidden />}
       </div>
       {note && <p className="rolenote" role="status">{note}</p>}
+      {moved.length > 0 && <p className="rolekeep">{g.phase === "won" ? "Chacun prend les boules de son rôle." : "Chacun garde ses boules jusqu’à la fin de la partie."}</p>}
       {changed ? (
         moved.length > 0 && (
           <button
@@ -199,7 +234,7 @@ function Places({ g, crew, seat, busy, propose, answer, close }) {
 export function RolePick({ g, seat, busy, pick }) {
   const crew = g.players.filter((p, i) => p && i % 2 === seat % 2).length,
     { roles } = formats[g.gaps ? crew : g.size],
-    { kit } = g.players[seat];
+    kit = roleOf(g.players[seat]);
   return (
     <div className="rolepick">
       <h3>Ton rôle</h3>

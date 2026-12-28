@@ -193,6 +193,19 @@
   color: white;
   text-align: left;
 }
+/* On a computer too, a player of the score is touched to see who they are, or to exchange roles. */
+.score button.one {
+  position: relative;
+  pointer-events: auto;
+}
+.score button.one:not(:disabled) {
+  cursor: pointer;
+}
+.score button.one::after {
+  content: "";
+  position: absolute;
+  inset: -6px -5px;
+}
 .crew .who > * {
   flex: none;
 }

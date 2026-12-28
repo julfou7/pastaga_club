@@ -206,6 +206,8 @@
   position: absolute;
   inset: 0;
 }
+/* Over the press that unfolds the line. */
+.topscore button.one,
 .topscore .one.on {
   position: relative;
   z-index: 1;

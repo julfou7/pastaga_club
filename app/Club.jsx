@@ -72,6 +72,7 @@ import {
   durationFor,
   pauseOf,
   fmtM,
+  mayChangeRole,
 } from "../lib/game.mjs";
 import { tracing } from "../lib/circle.mjs";
 import { feelOf } from "../lib/ground.mjs";
@@ -98,7 +99,7 @@ import { OpenGameCard, OpenGameList, useOpenGames } from "./OpenGames";
 import { Balance, BotTag, Presence } from "./Presence";
 import { FriendCard, PlayerCard } from "./PlayerCard";
 import { FaceOff } from "./Rivals";
-import { RolePick } from "./Roles";
+import { RolePick, RolesSwap } from "./Roles";
 import { HomeMenu, KidMenu } from "./HomeMenu";
 import HowTo from "./HowTo";
 import { Boule, Gain, PlayerChip, useCollection } from "./Collection";
@@ -661,7 +662,9 @@ export default function Club() {
     [notice, noticeSet] = useState(""),
     [edit, setEdit] = useState(null),
     // Player whose profile is open: a seat and its name, or a friend.
-    [seen, setSeen] = useState(null);
+    [seen, setSeen] = useState(null),
+    // The player whose role is to be exchanged, from their card: { id, i }.
+    [swap, setSwap] = useState(null);
   const [resume, setResume] = useState(null);
   // The child mode closes everything else: online games, friends, invitations. It stays on after a reload, until
   // a parent leaves it. Null until the device has answered.
@@ -1924,6 +1927,7 @@ export default function Club() {
           stats={collection.stats}
           friends={friends}
           see={seePlayer}
+          swap={swap?.id === g.id ? swap : null}
           onStage={onStage}
           onReview={setReviewing}
           gain={<Gain gain={collection.gainOf(g)} open={() => open("collection")} rings={() => open("profile")} />}
@@ -2175,6 +2179,19 @@ export default function Club() {
               away={room.away?.[seenAt]}
               own={seenAt === seat ? collection.stats : null}
               rival={room.rivals?.[seenAt]}
+              roles={
+                g.phase !== "lobby" && seenAt % 2 === seat % 2 && mayChangeRole(g, seat) && (
+                  <RolesSwap
+                    g={g}
+                    seat={seat}
+                    other={seenAt}
+                    open={() => {
+                      leave();
+                      setSwap({ id: g.id, i: seenAt });
+                    }}
+                  />
+                )
+              }
             />
           )}
         </Panel>
