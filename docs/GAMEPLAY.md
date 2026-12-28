@@ -221,14 +221,15 @@ C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lanc
 - Les effets d'un caillou sont donnés pour un rayon de 1,8 cm : moins pour un plus petit, un peu plus pour les plus gros.
 - La masse et la taille viennent du règlement. Le freinage et les rebonds sont réglés à l'œil et par simulation, pas mesurés sur un vrai terrain. À confirmer en jouant.
 - **L'imprévu vient du sol, jamais d'un tirage pendant le lancer** : le même geste sur le même sol donne le même résultat, en ligne, au défi du jour et aux 100 défis. Sur un sol sans relief, comme au tir de précision, il n'y a pas d'imprévu.
-- **Au lancer**, il tombe aux deux tiers environ de la distance, rebondit de 20 à 30 cm, puis roule. Écart avec la distance donnée par la force, pour un lancer à 8 m (400 sols) :
+- **Au lancer, il part dans le prolongement du bras**, à 30° environ au-dessus du sol (26 à 31° selon la force), et monte à 1,30 m pour un lancer à 8 m (Julian, 28 décembre 2026 : « la trajectoire n'est pas naturelle ») (#103). Il reste 0,83 s en l'air à cette distance (`flight`, `tuning.jack`).
+- Il tombe à un peu plus de 60 % de la distance, rebondit d'une vingtaine de centimètres, puis roule. Écart avec la distance donnée par la force, pour un lancer à 8 m (1 200 sols) :
 
 | | Le Vieux-Port | Parc du Candou | Le terrain vague | La Ciotat | Pastaga Masters |
 | --- | --- | --- | --- | --- | --- |
-| Longueur, au milieu | +11 cm | **+45 cm** | -4 cm | +11 cm | **-13 cm** |
-| Longueur, neuf fois sur dix | de -49 à +95 cm | de +1 à +98 cm | **de -158 à +93 cm** | de -19 à +50 cm | de -67 à +47 cm |
-| Côté, un lancer sur deux / neuf sur dix | 19 / 46 cm | 11 / 25 cm | 26 / 69 cm | 6 / 15 cm | 16 / 39 cm |
-| Jets ratés, force à 6,5 m / 8 m / 9,5 m | 10 / 0 / 18 % | 1 / 0 / **43 %** | 28 / 3 / 15 % | 0 / 0 / 6 % | **24** / 0 / 7 % |
+| Longueur, au milieu | -19 cm | **+38 cm** | -29 cm | -9 cm | **-51 cm** |
+| Longueur, neuf fois sur dix | de -89 à +52 cm | de -14 à +91 cm | **de -220 à +64 cm** | de -46 à +26 cm | de -99 à +1 cm |
+| Côté, un lancer sur deux / neuf sur dix | 18 / 47 cm | 10 / 25 cm | 26 / 73 cm | 5 / 13 cm | 13 / 29 cm |
+| Jets ratés, force à 6,5 m / 8 m / 9,5 m | 14 / 0 / 7 % | 0 / 0 / **45 %** | 29 / 7 / 10 % | 1 / 0 / 1 % | **34** / 0 / 0 % |
 
   **Viser le milieu de la zone est donc le choix sûr.** Un cochonnet très court ou très long est un risque.
 - **Touché, il ne garde pas une grande vitesse** (Julian, 26 décembre 2026) : petit et léger, il est freiné par le gravier d'autant plus fort qu'il va vite. Sous 1 m/s, rien ne change : un but poussé doucement roule longtemps.
@@ -439,7 +440,7 @@ Pour un geste **sans erreur** du Milieu, à 8 m (500 sols) : où la boule s'arr�
 | Il s'adapte | 85 puis 90 % | 98 puis 92 % | 92 puis 92 % |
 | Il joue comme ailleurs, toute la partie | 75 puis 80 % | 18 puis 33 % | 92 puis **35 %** |
 
-Entre ordis du même niveau, les mènes finies en but nul restent entre 0 et 9 % sur ces trois terrains, comme avant (20 à 60 parties par niveau). À l'Apéro, le cochonnet est un peu plus souvent raté au parc du Candou (14 % au lieu de 10).
+Entre ordis du même niveau, les mènes finies en but nul restent entre 0 et 9 % sur ces trois terrains, comme avant (20 à 60 parties par niveau). À l'Apéro, le cochonnet est un peu plus souvent raté au parc du Candou (8 % au lieu de 6).
 
 ## Trous des boules
 
@@ -1539,7 +1540,7 @@ L'écart de jauge est une part de la demi-jauge. L'écart du point visé vaut à
 - **L'ordi choisit où lancer le cochonnet** (`jackWish`), à 40 cm près : 8,1 m au Club, 8,5 m au National. L'équipe qui ouvre la mène gagne à le lancer loin, car on lui répond par un tir ou une portée, durs de loin : entre ordis National, elle gagne 38 à 40 % des mènes à 6,6 m et 43 à 52 % à 9,6 m. Un Apéro n'en a pas idée : au hasard entre 6,7 et 9,3 m.
   - **Il s'adapte à ce qu'il a vu dans la partie**, comme tout le monde peut le voir dans les stats : 60 cm plus loin si l'équipe adverse réussit plus de 60 % de ses tirs (4 tirs au moins), 1,50 m plus près si la sienne pointe nettement moins bien, avec un écart moyen 1,3 fois plus grand (6 boules pointées au moins par équipe). Perdre de près coûte moins de points.
   - Le score ne change pas son choix. Il ne tient pas compte du sol, qui déplace encore le cochonnet.
-  - Il se trompe ensuite de 1,2 m au plus (Apéro), 0,7 m (Club) ou 0,35 m (National), et ne vise jamais assez loin pour dépasser 9,4 m avec cette erreur. Il rate environ 7, 1 et 1 % de ses jets au Vieux-Port, et le cochonnet change d'équipe comme pour une personne. Quand il le pose à la main, il suit le même choix, au plus loin 9,75 m.
+  - Il se trompe ensuite de 1,2 m au plus (Apéro), 0,7 m (Club) ou 0,35 m (National), et ne vise jamais assez loin pour dépasser 9,4 m avec cette erreur. Il rate environ 6 % de ses jets au Vieux-Port à l'Apéro, et moins de 1 % au Club et au National, et le cochonnet change d'équipe comme pour une personne. Quand il le pose à la main, il suit le même choix, au plus loin 9,75 m.
 
 ## Accueil
 
@@ -1954,7 +1955,7 @@ Un joueur de pétanque en 3D se tient dans le rond et lance (#396). On le voit *
 - **Pendant qu'on vise, il est dans le rond, de dos** (Julian, 27 décembre 2026 : « il doit être ici aussi ! C'est trop bizarre ce rond vide ») (#39). La caméra ne bouge pas pour lui : il est devant elle, sa boule dans la main droite. Il respire et se tourne vers l'endroit visé. Quand on change de lancer, il s'accroupit ou se relève en 0,52 s. Il ne donne aucun conseil : sa pose ne dit que le lancer choisi.
   - **Il ne cache rien de ce qui compte** (`veil`, `sheer`). Dès que le cochonnet, une boule en jeu, le repère posé ou un endroit montré par un coéquipier passe derrière lui, on voit à travers : il n'en reste que 40 % en moins de 0,1 s, puis il redevient plein en 0,16 s. Accroupi, il est toujours plus bas à l'écran que le cochonnet. Debout, sur un téléphone droit, sa tête atteint un cochonnet placé juste en face à moins de 7 à 8 m, ou même plus loin sur un petit écran, ou avec un joueur plus [grand](#chacun-sa-tête) que le corps de base. La loupe passe devant lui, et l'étiquette « Le point » évite sa tête.
   - **Pendant les deux jauges, il ne bouge plus du tout** : rien ne se redessine, l'aiguille garde toute la place.
-  - **Au lancer du cochonnet, il est debout et son bras suit le doigt** : plus on tire, plus sa main monte derrière lui, jusqu'à 1,30 m du sol. Quand on lâche, son bras revient vers l'avant et le cochonnet part de sa main, 0,22 s plus tard pour un geste court, 0,47 s pour un long (`armAt`, `swingOf`). Ce temps est pris sur la pause de fin de lancer. On garde la vue de derrière le rond. Le cochonnet d'un ordi ou d'un autre joueur part de la même façon, en 0,47 s.
+  - **Au lancer du cochonnet, il est debout et son bras suit le doigt** : plus on tire, plus sa main monte derrière lui, jusqu'à 1,30 m du sol. Quand on lâche, son bras revient vers l'avant et le cochonnet part de sa main, 0,22 s plus tard pour un geste court, 0,47 s pour un long (`armAt`, `swingOf`), [dans le prolongement du bras](#physique-du-cochonnet). Ce temps est pris sur la pause de fin de lancer. On garde la vue de derrière le rond. Le cochonnet d'un ordi ou d'un autre joueur part de la même façon, en 0,47 s.
   - **Il n'est pas là** quand on choisit la place du rond, ni quand on rapproche l'image avec le bouton loupe.
   - **Un ralenti passager ne le fait pas partir** (Julian, 28 décembre 2026 : « le joueur a disparu en pleine partie »). Il ne laisse sa place que si l'appareil ralentit à cause de lui, deux fois : 3 s regardées avec lui, dont plus de la moitié en images de plus de 20 ms, au moins 25 % plus longues que sans lui, et entre les deux une seconde complète sans lui. Pendant la visée, il s'efface alors en 0,14 s. Dans les autres vues, il reste jusqu'à la fin du lancer.
   - **Il revient toujours** : il manque 3 lancers, puis 9, puis 27 au plus si ça recommence. Il revient dès le lancer suivant si l'appareil est aussi lent sans lui. Dix lancers sans souci effacent tout, et une image allégée remet les compteurs à zéro. La visée et les autres vues sont comptées à part (`createGuest`, `lib/pace.mjs`).
@@ -2411,3 +2412,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Un échange de rôles en cours de partie ne change plus les boules ni les jauges : chacun garde les siennes jusqu'à la revanche. L'échange se propose aussi en touchant un équipier dans le tableau de score, et après la partie, avec les boules qui vont avec. En attendant l'échange, le rôle actuel reste écrit à l'écran (#94). |
 | 2026-12-28 | Vue du dessus : le décor se voit tout autour du terrain, arbres compris. Avant, un voile bleu nuit le cachait (#91). |
 | 2026-12-28 | Le joueur ne disparaît plus jusqu'à la fin de la partie après un court ralenti. Il ne laisse sa place que si l'appareil ralentit vraiment à cause de lui, pour 3 à 27 lancers, puis il revient (#84). |
+| 2026-12-28 | Le cochonnet part dans le prolongement du bras du joueur, tendu et vif, au lieu de monter en ballon à 2 m. Il s'arrête 10 à 40 cm plus court qu'avant pour la même force : un court est un peu plus risqué, un long un peu moins. Dédé ne commence plus son avis sur un coup avant la fin de sa phrase précédente (#103). |
