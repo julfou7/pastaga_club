@@ -15,6 +15,8 @@ import { faceOf } from "./Kid";
 import { Coin, Drawn } from "./Coin";
 import { BotTag } from "./Presence";
 import { Ring } from "./Rings";
+import { Portrait, Stars } from "./Cup";
+import { isCup, roundOf } from "../lib/tournoi.mjs";
 
 const opens = 650; // how long the two halves take to leave, in ms: see intro.css
 const results = { V: "gagnée", D: "perdue" };
@@ -36,11 +38,13 @@ function Fighter({ g, p, compared }) {
     sub = [p.role != null && kits[p.role].role, p.bot ? p.level : !compared && p.rank && "Niveau " + p.rank.n].filter(Boolean).join(" · ");
   return (
     <li>
-      <span className={"glove" + (player.boulesNew ? " shiny" : "")}>{p.kid ? faceOf(player) : <Boule set={seriesFor(g, p.i, player.kit)} kit={player.kit} team={p.i % 2} />}</span>
+      <span className={"glove" + (player.boulesNew ? " shiny" : "")}>{p.stars ? <Portrait name={p.name} /> : p.kid ? faceOf(player) : <Boule set={seriesFor(g, p.i, player.kit)} kit={player.kit} team={p.i % 2} />}</span>
       <div>
         <b>{p.name}</b>
         {p.bot && <BotTag />}
+        {p.stars && <Stars n={p.stars} />}
         {sub && <small>{sub}</small>}
+        {p.note && <small>{p.note}</small>}
         {player.boulesNew && (
           <small className="fresh">
             Nouvelles boules <i>{series[player.boules].name}</i>
@@ -188,8 +192,8 @@ export function Intro({ g, court, loaded, failed, child, local, me, own, rivals,
       <div className="poster">
         {kind !== "kid" && (
           <header>
-            <h2>{kind === "plain" ? titleOf(g) : mapName(map)}</h2>
-            <p>{kind === "plain" ? mapName(map) : [formatName(g), `Premier à ${goalOf(g.goal)}`, chronoOf(g.chrono) && "Chrono"].filter(Boolean).join(" · ")}</p>
+            <h2>{kind === "plain" ? titleOf(g) : isCup(g) ? roundOf(g.cup).name : mapName(map)}</h2>
+            <p>{kind === "plain" ? mapName(map) : [isCup(g) ? mapName(map) : formatName(g), `Premier à ${goalOf(g.goal)}`, chronoOf(g.chrono) && "Chrono"].filter(Boolean).join(" · ")}</p>
           </header>
         )}
         {kind === "match" ? (

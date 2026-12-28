@@ -1,15 +1,18 @@
 "use client";
-import { Check, LogOut, RotateCcw, Share2, WifiOff, X } from "lucide-react";
+import { Check, LogOut, Play, RotateCcw, Share2, WifiOff, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { planFor } from "../lib/game.mjs";
 import { answerOf, asked, isRefused, refusalFor, waitedFor } from "../lib/rematch.mjs";
 import { fx } from "../lib/sound.mjs";
+import { roundOf, isThrough } from "../lib/tournoi.mjs";
+import { comingOf } from "./Cup";
 import { Second } from "./Second";
 
 const listed = (names) => new Intl.ListFormat("fr", { type: "conjunction" }).format(names);
 // At the end of an online game: who wants to play again, live. `held`: a window is open over the result,
-// the menu waits for it to close.
-export function Rematch({ g, me, away, busy, send, leave, held, see, share }) {
+// the menu waits for it to close. In a tournament, the next round follows the same way, and nobody has to say no: `leave`
+// keeps it for later. `call`: to ring the teammate.
+export function Rematch({ g, me, away, busy, send, leave, held, see, share, call }) {
   const seats = asked(g),
     refused = isRefused(g),
     mine = answerOf(g, me),
@@ -18,6 +21,7 @@ export function Rematch({ g, me, away, busy, send, leave, held, see, share }) {
     keen = others.filter((i) => answerOf(g, i)),
     gone = others.filter((i) => answerOf(g, i) === false),
     late = waitedFor(g, away).filter((i) => i !== me),
+    next = isThrough(g) ? roundOf(comingOf(g)) : null,
     exit = useRef(leave);
   useEffect(() => {
     exit.current = leave;
@@ -42,8 +46,8 @@ export function Rematch({ g, me, away, busy, send, leave, held, see, share }) {
         ? `On attend ${listed(late.map(name))}`
         : "On attend un joueur déconnecté"
       : keen.length
-        ? `${listed(keen.map(name))} ${keen.length > 1 ? "veulent" : "veut"} rejouer !`
-        : "On rejoue ?";
+        ? `${listed(keen.map(name))} ${keen.length > 1 ? "veulent" : "veut"} ${next ? "continuer" : "rejouer"} !`
+        : next ? "Vous êtes prêts ?" : g.cup ? "Un autre tournoi ?" : "On rejoue ?";
   return (
     <div className="rematch">
       <h3 role="status">{title}</h3>
@@ -72,14 +76,15 @@ export function Rematch({ g, me, away, busy, send, leave, held, see, share }) {
       ) : (
         !mine && (
           <button className="btn gold" disabled={busy} onClick={() => send({ action: "again" })}>
-            <RotateCcw />
-            On rejoue !
+            {next ? <Play fill="currentColor" /> : <RotateCcw />}
+            {next ? next.play : g.cup ? "Nouveau tournoi" : "On rejoue !"}
           </button>
         )
       )}
+      {mine && late.length > 0 && call}
       <div className="seconds">
         <Second icon={Share2} go={share}>Partager</Second>
-        {!refused && <Second icon={LogOut} go={leave}>{mine ? "En fait, non" : "Non merci"}</Second>}
+        {!refused && <Second icon={LogOut} go={leave}>{next ? "Plus tard" : mine ? "En fait, non" : "Non merci"}</Second>}
       </div>
     </div>
   );
