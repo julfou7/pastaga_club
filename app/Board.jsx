@@ -1791,7 +1791,7 @@ export default function Board({
         </button>
       </div>
     ) : recalled ? (
-      <div className="first" role="status">
+      <div className="linegauge" role="status">
         <Stopped name="Direction" at={lined} zone={zones.line} ends={sides} />
       </div>
     ) : (target || drill) && !tir && (
