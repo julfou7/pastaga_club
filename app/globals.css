@@ -25,6 +25,7 @@
 @import "./replay.css";
 @import "./vote.css";
 @import "./playmenu.css";
+@import "./actions.css";
 @import "./perso.css";
 :root {
   --ink: #071c43;
