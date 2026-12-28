@@ -37,7 +37,7 @@ Sans logo : un nom et un slogan, peints dans l'image du décor par le fichier in
 | **ANIS MÉDISANT** | Il délie les langues | `#23689f`, `#fff4d8` | Vieux-Port : drapeau. Sa bâche est sous DÉCATHLONG | `art/port/signs.py` |
 | **LE GRAND CAGNARD** | Ici, on finit toujours à l'ombre | `#c5402c`, `#fbeecb` | Vieux-Port : bâches des deux bouts, drapeau. C'est le nom du concours | `art/port/signs.py` |
 | **SAVON LA GLISSADE** | Lave tout, sauf une Fanny | `#f4efe2`, `#2a6b50` | Vieux-Port : bâche du fond | `art/port/signs.py` |
-| **NAVETTES PEUT-ÊTRE** | Des biscuits, quand on arrive | `#1f5f94`, `#fff4d8` | Vieux-Port : bâche du fond, cachée par RICARREAU | `art/port/signs.py` |
+| **NAVETTES PEUT-ÊTRE** | Des biscuits, quand on arrive | `#1f5f94`, `#fff4d8` | Vieux-Port : bâche du fond, cachée par RICARREAU, et la navette à quai, LE PEUT-ÊTRE | `art/port/signs.py`, `art/port/boats.py` |
 | **BAR DES MAUVAIS PERDANTS** | | `#8e2f22`, `#f7e6bd` | Vieux-Port : enseigne du bar | `art/port/signs.py` |
 | **COUP D'GRISOU** | le biscuit qui pète sous la dent | `#5b2418`, `#ffd35c` | Parc du Candou : barrière | `art/candou/banners.py` |
 | **VERRES KASSÉ** | fragile depuis toujours | `#0b5d56`, `#f6fffb` | Parc du Candou : barrière | `art/candou/banners.py` |

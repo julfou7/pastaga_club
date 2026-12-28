@@ -102,13 +102,13 @@ wood2 = flat("blinds", "#a8693a", .7); wood3 = flat("blinds2", "#c08a52", .7)
 def long_block(w, floors=5):
     """The blocks rebuilt after the war: solid stone, a public gallery at the foot, deep loggias in regular order, a set-back floor under the tiles."""
     b = Build(); G, S, D = 4.6, 3.05, 13; H = G + floors * S; n = round(w / 3.5); p = w / n; b.box(w / 2, D / 2 + 1.7, 0, w - .3, D - 3.6, H - .1, block_)
-    for s in (0, w): b.box(s + (.45 if not s else -.45), D / 2, 0, .9, D, H, block_)
+    for s in (0, w): b.box(s + (.42 if not s else -.42), D / 2, 0, .96, D + .04, H + .02, block_)   # a little proud of what they hold, or they fight for the same plane
     for i in range(n + 1): b.box(min(w - .35, max(.35, i * p)), .4, 0, .7, .8, H, block_)
     b.box(w / 2, .5, G - .7, w, 1., .7, block_); b.box(w / 2, .35, H - .5, w + .5, 1.6, .5, slab_)
     for i in range(n):
         x = (i + .5) * p; b.box(x, 3.3, .1, p * .8, .1, 3.1, town.pane(.75)); b.box(x, 3.2, 3.0, p * .84, .3, .5, town.cloths[rng.choice((0, 2, 3, 4))])
         for f in range(floors):
-            z = G + f * S; b.box(x, .85, z - .12, p, 1.7, .26, slab_); b.box(x, 1.66, z + .1, p * .78, .08, 2.45, town.pane(.35)); b.box(x, .12, z + 1.08, p - .7, .06, .05, town.iron)
+            z = G + f * S; b.box(x, .88, z - .12, p, 1.68, .26, slab_); b.box(x, 1.66, z + .1, p * .78, .08, 2.45, town.pane(.35)); b.box(x, .12, z + 1.08, p - .7, .06, .05, town.iron)
             for q in np.linspace(-.5, .5, 9): b.box(x + q * (p - .8), .12, z + .14, .03, .03, .95, town.iron)
             k = rng.random()
             if k < .62: s = rng.choice((-1, 1)); b.box(x + s * p * .19, .62, z + .13, p * .36, .07, 2.62, rng.choice((wood2, wood3)))

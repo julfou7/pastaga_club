@@ -6,7 +6,7 @@ import { nuit, port } from "../lib/port.js";
 import { checkShapes } from "./shapes.mjs";
 
 const folder = new URL("../public/port/", import.meta.url),
-  sized = ["pins", "tribunes", "decor", "bout", "face", "ville"], // two sizes: computer and phone
+  sized = ["pins", "tribunes", "decor", "bateaux", "bout", "face", "ville", "large", "maisons"], // two sizes: computer and phone
   lit = ["piste", "ombre", "quai", "tour", "reflet"], // one for the day, one for the night
   shared = ["gravier.webp", "aiguilles.webp", "quai.bin"],
   weight = (names) => names.reduce((sum, n) => sum + statSync(new URL(n, folder)).size, 0);
@@ -20,7 +20,7 @@ test("Le Vieux-Port a toutes ses images, de jour et la nuit, et reste léger sur
 });
 
 test("Les formes du quai tiennent dans leur fichier et ne pointent que sur leurs propres points", () => {
-  checkShapes(new URL("quai.bin", folder), ["bout", "crown", "props", "stands", "trunks"]);
+  checkShapes(new URL("quai.bin", folder), ["boats", "bout", "crown", "props", "stands", "trunks"]);
 });
 
 test("La nuit, le Vieux-Port garde le même sol, les mêmes places et la grande finale", () => {
