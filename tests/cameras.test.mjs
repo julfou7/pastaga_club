@@ -526,6 +526,24 @@ test("Au tir, la loupe est un zoom de la vue de jeu, centré sur le repère", ()
       }
 });
 
+test("La loupe donne le milieu d'une boule, pas l'endroit où elle touche le sol", () => {
+  // Same picture as the camera that draws the magnifier.
+  for (const [x, z] of [[-1.5, 6.5], [0, 8], [1.6, 10]]) {
+    const at = { x: x + 0.1, y: 0.037, z: z + 0.1 };
+    for (const view of [zoomView(playView({ x, z }, true), at), lensView({ x, z }, [at])]) {
+      const box = { x: 8, y: 400, w: 200, h: 138, view },
+        lens = new PerspectiveCamera(view.fov, box.w / box.h, 0.05, 60);
+      lens.position.set(view.x, view.y, -view.z);
+      lens.rotation.set(-view.pitch, -view.yaw, 0, "YXZ");
+      lens.updateMatrixWorld();
+      const seen = new Vector3(at.x, at.y, -at.z).project(lens),
+        p = inLens(box, at);
+      assert.ok(Math.abs(p.x - (box.x + ((seen.x + 1) * box.w) / 2)) < 0.01, JSON.stringify([at, p]));
+      assert.ok(Math.abs(p.y - (box.y + ((1 - seen.y) * box.h) / 2)) < 0.01, JSON.stringify([at, p]));
+    }
+  }
+});
+
 test("Au tir, la loupe ne zoome que si une boule est dans l'image", () => {
   // As wide as on screen: 1.45 times its height. A boule is 37 mm in radius.
   assert.ok(zoomReach - 0.037 <= (zoomTall * 1.45) / 2 + 0.002);
