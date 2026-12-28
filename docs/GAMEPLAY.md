@@ -1614,7 +1614,7 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 - **« Rejoindre » n'apparaît que si une partie attend des joueurs**, avec leur nombre. Sinon, « J'ai un code » le remplace et ouvre le même écran. L'accueil reçoit déjà la [liste](#parties-en-attente) : cela ne demande rien de plus au serveur.
 - **Un chiffre sur « Multi »** compte les parties en attente. Sans partie, un point jaune y signale une demande d'ami.
 - **Dans les coins** (Julian, 26 décembre 2026) : à gauche, le profil et l'interrupteur « Enfant », qui ouvre le [mode enfant](#mode-enfant) ; à droite, « Comment jouer », réduit à un point d'interrogation, le son et le plein écran.
-- La carte d'une partie en attente et celle de l'installation se montrent seulement sur le premier menu. Une invitation d'ami et une nouvelle version se montrent sur les trois.
+- La carte d'une partie en attente et celle de l'installation se montrent seulement sur le premier menu. [Sa propre partie en cours](#reprendre-sa-partie-sur-un-autre-appareil), une invitation d'ami et une nouvelle version se montrent sur les trois, une à la fois, dans cet ordre.
 - Après une partie, l'accueil revient au premier menu.
 
 ## Hors ligne et en ligne
@@ -1642,6 +1642,17 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 - Si plus personne n'est présent dans le salon, la partie se fige et reprend au premier retour.
 - Tous les joueurs d'un salon voient les mêmes positions et le même score : c'est le serveur qui simule.
 
+### Reprendre sa partie sur un autre appareil
+
+**Une partie en ligne suit le compte Google** (Julian, 28 décembre 2026) : si l'ordinateur s'éteint, on continue sur le téléphone, et inversement.
+
+- **À l'accueil**, une carte « Ta partie t'attend ! » montre le format, le terrain et le score, le sien en premier. « Reprendre » rend la même place, avec ses boules, son rôle et son score. Avant le lancement, la carte dit « Ton salon t'attend ! ». Elle passe avant toutes les autres cartes et se montre sur les trois menus.
+- **Il faut un pseudo relié au même compte Google sur les deux appareils**, avant d'entrer dans le salon. Sans compte, la carte retrouve seulement une partie du même appareil, après un onglet fermé par exemple.
+- **Entre-temps, rien ne change pour les autres** : après 25 s sans signe de vie, le joueur est absent et l'ordi joue ses tours au bout de 6 s. Il reprend la main dès son retour. Sa place reste à lui jusqu'à la fin de la partie, et 8 h au plus après le dernier coup.
+- **Les deux appareils peuvent rester ouverts** : ils sont le même joueur, comme deux onglets. Chacun montre la partie et peut lancer, et le premier lancer compte. Quitter la partie sur l'un la quitte sur l'autre.
+- **Quand la carte apparaît** : à l'ouverture du jeu, au retour dessus ou en touchant « Multi », avec une minute au moins entre deux vérifications. La croix la cache jusqu'à la prochaine ouverture du jeu, sans quitter la partie.
+- **Jamais proposées** : une partie finie, quittée ou hors ligne, celles du [mode enfant](#mode-enfant), et la place d'un enfant dans une partie normale.
+
 ### Fin de partie et revanche
 
 - **La victoire se fête dans le rond, avant le résultat** : [le lanceur](#le-lanceur) de l'équipe gagnante lève les poings, puis envoie un baiser au public. 4,5 s, que l'on passe d'un appui.
@@ -1668,7 +1679,7 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 **Tout salon ouvert se voit à l'accueil du jeu**, chez toutes les personnes présentes sur le site, sans lien ni code. Une seule exception : une partie du [mode enfant](#sur-deux-appareils) n'y est jamais.
 
 - **Ce qu'on voit** : le pseudo du capitaine, le format, le terrain et le nombre de places libres. Le code du salon n'est pas affiché, mais le jeu le reçoit pour pouvoir rejoindre.
-- **À l'accueil**, une carte montre la partie ouverte le plus récemment, et un chiffre sur « Multi » compte les parties. La carte laisse sa place à une invitation d'ami ou à une nouvelle version du jeu. « Multi », puis « Rejoindre » ouvre la liste, de la plus récente à la plus ancienne, 30 au plus, puis le champ du code.
+- **À l'accueil**, une carte montre la partie ouverte le plus récemment, et un chiffre sur « Multi » compte les parties. La carte laisse sa place à la partie en cours du joueur, à une invitation d'ami ou à une nouvelle version du jeu. « Multi », puis « Rejoindre » ouvre la liste, de la plus récente à la plus ancienne, 30 au plus, puis le champ du code.
 - **« Rejoindre »** installe le joueur avec son pseudo et son dernier rôle. S'il n'a pas de nom, la carte ouvre d'abord l'écran où le taper.
 - **La liste se met à jour toute seule**, dès qu'une partie s'ouvre, se remplit ou disparaît.
 - **Une partie quitte la liste** dès qu'elle est complète, lancée ou que son dernier joueur la quitte. Elle y revient si une place se libère avant le lancement. Si le capitaine quitte le salon et qu'il reste un joueur, elle continue sous le nom du nouveau capitaine.
@@ -1701,7 +1712,7 @@ En ligne, pendant la partie, un joueur écrit un message ou envoie une réaction
 - **Un pseudo, facultatif.** On joue toujours sans. Pour avoir des amis, on choisit un pseudo de 2 à 16 caractères, sans e-mail ni mot de passe. Les accents, les majuscules, les espaces et la ponctuation ne comptent pas : « Théo » et « T-H-E-O » sont le même pseudo, et il n'appartient qu'à un joueur.
 - **Le compte Google est le joueur.** La connexion est facultative et se trouve dans [« Mon profil »](#mon-profil), et dans « Amis » tant qu'on n'a pas de pseudo. Le même pseudo, les mêmes amis et le même record de tir de précision se retrouvent alors sur tous les appareils connectés (10 au plus). Le jeu ne demande à Google ni e-mail, ni nom, ni photo.
   - Un pseudo déjà choisi sur l'appareil rejoint le compte. Si le compte a déjà le sien, le jeu demande l'accord du joueur : le pseudo du compte reste, l'autre est supprimé et ses amis suivent.
-  - Le meilleur record, la plus haute [expérience](#niveaux-et-collection-de-boules) et les [stats](#mon-profil) qui comptent le plus de boules gagnent. Le défi du jour, les réglages et une partie en cours restent sur l'appareil.
+  - Le meilleur record, la plus haute [expérience](#niveaux-et-collection-de-boules) et les [stats](#mon-profil) qui comptent le plus de boules gagnent. Le défi du jour, les réglages et une partie hors ligne restent sur l'appareil. Une partie en ligne se [reprend sur un autre appareil](#reprendre-sa-partie-sur-un-autre-appareil).
   - « Se déconnecter » ne concerne que l'appareil, qui garde le nom, le niveau et les stats déjà là. « Supprimer mon compte » efface tout ce qui est en ligne.
 - **Le pseudo est aussi le nom en jeu.** Il remplace le nom du joueur dès qu'il le choisit, le change ou connecte son compte Google, et à chaque ouverture du jeu. On ne tape plus un autre nom pour une seule partie.
 - **Changer de pseudo** se fait dans « Mon profil ». Le nouveau doit être libre. Les amis restent, l'ancien pseudo redevient libre aussitôt.
@@ -2503,4 +2514,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | « Pointer » roule 60 cm de moins à 8 m : une boule bien jouée finit plus souvent près du but, sur tous les terrains. La portée récupère la moitié de ce qu'elle avait perdu le 25 décembre. Elle sert surtout à passer par-dessus une boule. Tir et « Rouler » ne changent pas. Les 100 défis sont remesurés, trois situations retouchées (n° 5, 57 et 59) (#132). |
 | 2026-12-28 | Entraînement en solo : boules sans limite au point ou au tir, distance, boules et terrain au choix, sans rien gagner (#134). |
 | 2026-12-28 | Pastaga Masters : l'écran rond suspendu ne passe plus devant la caméra quand elle va lire le panneau au sol, ni avec la loupe au lancer du cochonnet (#135). |
+| 2026-12-28 | Une partie en ligne se reprend sur un autre appareil avec le même compte Google, par la carte « Ta partie t'attend ! » de l'accueil (#140). |
 | 2026-12-28 | Deux phrases toutes faites de plus dans le chat : « Oui, on pointe » et « Oui » (#138). |

@@ -78,8 +78,8 @@ const isFurther = ({ cent, etoiles }, { passed, stars }) => (cent ?? 0) > (passe
 // comes back from Google, with the screen they left, `found(record)` when the account knows a better
 // one. `campaign` and `foundCampaign`: same thing for the levels passed, `hundred` and `foundHundred` for « Les 100 défis ». `days` and `foundDays`: same thing for the daily challenges played. `daily()` gives the finished challenge of the day, { n, points }, or null. `book` and
 // `foundBook`: same as `record` and `found`, for the experience and the figures. `named(name)`
-// gives the nickname.
-export function useFriends({ pop, playing, record, campaign, foundCampaign, hundred, foundHundred, days, foundDays, book, daily, back, found, foundBook, named }) {
+// gives the nickname. `settled()`: ends once the online game of this device is back on screen.
+export function useFriends({ pop, playing, record, campaign, foundCampaign, hundred, foundHundred, days, foundDays, book, daily, back, found, foundBook, named, settled }) {
   const [me, setMe] = useState(null),
     [bell, setBell] = useState(""),
     [busy, setBusy] = useState(false),
@@ -148,6 +148,9 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
   }
   // Google sent the player back to the game, with its answer in the address.
   async function comeBack() {
+    // A game finished meanwhile on another device is already in the figures of the account. Counted here
+    // first, it gives the same total. After them, it would count twice.
+    await settled();
     const answer = answerOf(location.hash);
     if (!answer) return refresh();
     history.replaceState(null, "", location.pathname + location.search);
@@ -271,6 +274,8 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
       } catch {}
     },
     invite: me?.invites[0],
+    // An online game this player is still in, maybe from another device.
+    game: me?.partie,
     news: !!me && me.requests.length > 0,
     create: (name) =>
       run(async () => {
@@ -331,6 +336,24 @@ export function InviteCard({ invite, busy, join, close }) {
         Rejoindre
       </button>
       <button className="round close" aria-label="Ignorer l’invitation" onClick={close}>
+        <X />
+      </button>
+    </aside>
+  );
+}
+// The online game of this player, left on another device or in a closed tab.
+export function BackCard({ game, busy, resume, close }) {
+  return (
+    <aside className="installcard" aria-label="Ta partie en cours">
+      <img src="/icon-192.png" width="52" height="52" alt="" />
+      <div>
+        <b>{game.waiting ? "Ton salon t’attend !" : "Ta partie t’attend !"}</b>
+        <small>{game.game}</small>
+      </div>
+      <button className="btn gold" disabled={busy} onClick={resume}>
+        Reprendre
+      </button>
+      <button className="round close" aria-label="Masquer ta partie en cours" onClick={close}>
         <X />
       </button>
     </aside>
