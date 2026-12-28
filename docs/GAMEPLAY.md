@@ -147,13 +147,14 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 
 ### Cochonnets à gagner
 
-- **Treize cochonnets** (`lib/jacks.mjs`), dans l'onglet « Cochonnet » de [« Mes boules »](#niveaux-et-collection-de-boules). Tout le monde commence avec **le tout pourri**. Les douze autres se gagnent et sont presque neufs :
+- **Quatorze cochonnets** (`lib/jacks.mjs`), dans l'onglet « Cochonnet » de [« Mes boules »](#niveaux-et-collection-de-boules). Tout le monde commence avec **le tout pourri**. Les treize autres se gagnent et sont presque neufs :
 
 | Cochonnet | À quoi il ressemble | Condition |
 | --- | --- | --- |
 | **Le tout pourri** | Couleur du terrain, peinture partie par plaques, marques de dents, « Dédé » écrit sur un bout de ruban | Aucune |
 | **DÉCATHLONG premier prix** | Vert citron, logo bleu, étiquette à 0.99 | Niveau 3 |
-| **OBTUS réglementaire** | Couleur du terrain, bague et logo OBTUS | 15 parties finies en multi |
+| **OBTUS réglementaire** | Jaune citron à bague noire sur tous les terrains, logo OBTUS | 15 parties finies en multi |
+| **OBTUS rouge** | Rouge à bague crème sur tous les terrains, logo OBTUS | [Cadeau](#cadeaux-exclusifs) : niveau 20 du tir de précision |
 | **COCHONNOU** | Couleur du terrain, saucisson, sur un ruban de nappe à carreaux quand il est rouge | 30 parties finies en multi |
 | **ORANGINETTE** | Couleur du terrain, logo | Niveau 5 |
 | **La Fanny** | Violet, « Fanny 13-0 » | 3 Fannys reçues en multi |
@@ -169,6 +170,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 - **Repères**, mesurés en faisant jouer l'ordi Club à toutes les places, en tête-à-tête et en doublette (724 parties) : un carreau toutes les 6 à 23 parties par joueur, un biberon toutes les 6 à 23, 1,4 à 4,5 tirs réussis par partie. Une Fanny tombe surtout en 7 points. Un bon joueur va plus vite.
 - **Un cochonnet déjà gagné le reste**, même gagné avec les conditions d'avant.
 
+- **OBTUS est jaune sur tous les terrains, OBTUS rouge est rouge partout** (Julian, 28 décembre 2026). Ce sont deux cochonnets différents, et le rouge ne se gagne que dans la campagne de tir.
 - **Seul le dessin change** : ni la taille, ni la masse, ni la roule.
 - **Il doit se voir du rond, sur tous les terrains** (Julian, 27 décembre 2026). La couleur du terrain est rouge, ou jaune citron au Vieux-Port, de jour et de nuit (`jack`, `lib/maps.mjs`). Un cochonnet n'a sa propre couleur que là où elle se voit aussi bien. Ailleurs (`dull`), il prend celle du terrain et garde son dessin. Tous ont été comparés au sol sur des images du jeu, sur les six terrains.
 - **Le cochonnet d'une mène est celui du joueur qui l'ouvre**, donc du pointeur de l'équipe qui la lance, et tout le monde voit le même (`g.but`), même si l'adversaire le pose après un jet raté. L'affiche du [tirage au sort](#tirage-au-sort) le montre au début de la partie. Un ordi prend celui d'un coéquipier, sinon celui d'un autre joueur.
@@ -712,13 +714,14 @@ Un genre de situation par jour, toujours dans le même ordre. La place des boule
 
 ## Cadeaux exclusifs
 
-Demandés par Julian le 27 décembre 2026. Des boules et des ronds qui ne se gagnent qu'au défi du jour, au tir de précision ou aux 100 défis. **Ils ne se vendent pas et ne changent aucun lancer.** Dans le catalogue `lib/skins.mjs`, ils portent `exclusive`. Règles dans `lib/gifts.mjs`, écrans dans `app/Gift.jsx`.
+Demandés par Julian le 27 décembre 2026. Des boules, des ronds et un cochonnet qui ne se gagnent qu'au défi du jour, au tir de précision ou aux 100 défis. **Ils ne se vendent pas et ne changent aucun lancer.** Dans le catalogue `lib/skins.mjs`, ils portent `exclusive`. Règles dans `lib/gifts.mjs`, écrans dans `app/Gift.jsx`.
 
 | Où | À faire | Cadeau |
 | --- | --- | --- |
 | Défi du jour | 3 défis joués, même sans marquer | Rond « Menthe à l'eau » |
 | Défi du jour | Marquer au moins un point dans chacune des 7 situations | Rond « Cadran solaire » |
 | Tir de précision | Niveau 8 réussi | Rond « La cible » |
+| Tir de précision | Niveau 20 réussi, le dernier de l'étape « But seul » | Cochonnet « OBTUS rouge » |
 | Les 100 défis | 20 réussis | Rond « Lavande » |
 | Les 100 défis | Les 200 étoiles | Rond « Couronne de laurier » |
 
@@ -2472,3 +2475,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Les contacts, les rebonds et la roule suivent la vitesse, l’angle, le sol et les cailloux. Le pointage doux, le tir au but et la portée plantée ont leurs propres sons (#121). |
 | 2026-12-28 | Dédé n'appelle plus un joueur qui n'a pas encore joué, ni quand l'ordi joue à sa place. Au premier bouchon, le souvenir de la partie d'avant ne vise que celui qui le lance, sans prénom (#124). |
 | 2026-12-28 | Sur un tir, on entend d'abord le choc seul pendant 0,35 s, puis Dédé réagit. Avant, sa voix couvrait le bruit du carreau (#123). |
+| 2026-12-28 | Le cochonnet OBTUS réglementaire est jaune sur tous les terrains. Avant, il était rouge partout sauf au Vieux-Port. Le rouge devient un quatorzième cochonnet, cadeau du niveau 20 du tir de précision (#129). |
