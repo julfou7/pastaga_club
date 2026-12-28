@@ -129,6 +129,7 @@ const titleOf = (g) =>
   : g.cent ? `Défi ${g.cent.no} · ${challengeOf(g.cent.no).name}`
   : g.tir?.level ? "Niveau " + g.tir.level
   : g.tir ? "Tir de précision"
+  : g.drill ? "Entraînement"
   : "On reprend la partie";
 
 // `court`: ref to the terrain, once it exists (`loaded`). `me`: seat of the player of this device, `own` their figures.

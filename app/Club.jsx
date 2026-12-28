@@ -107,6 +107,8 @@ import { standingOf, startTir, total } from "../lib/tir.mjs";
 import { passedOf } from "../lib/campagne.mjs";
 import { Campaign, TirRules, TirSetup } from "./Tir";
 import { botAim, joinStars, outcomeOf, passedOf as centOf, performCent, lossesOf, reopen, startCent, starsOf, triesOf, wise, withStar } from "../lib/cent.mjs";
+import { choiceOf as drillOf, keptOf, startDrill } from "../lib/drill.mjs";
+import { DrillChoices, DrillRules } from "./Drill";
 import { isLaidOut } from "../lib/solo.mjs";
 import { CentMap, CentRules } from "./Cent";
 import { attemptOf, daysBefore, daysOf, isDone, joinDays, numberOf, scoreOf, startDefi, withDay } from "../lib/defi.mjs";
@@ -651,7 +653,9 @@ export default function Club() {
     // « Les 100 défis »: how many are passed, and where every choice was right.
     [cent, setCent] = useState({ passed: 0, stars: starsOf() }),
     // Attempt at the daily challenge kept on this device, maybe from another day.
-    [defi, setDefi] = useState(null);
+    [defi, setDefi] = useState(null),
+    // What the player trains at: { shoot, metres, kit }.
+    [drill, setDrill] = useState(drillOf());
   // Gifts already unwrapped on this device, and the mode whose parcels are on screen.
   const [unwrapped, setUnwrapped] = useState([]),
     [parcel, setParcel] = useState(null);
@@ -846,6 +850,7 @@ export default function Club() {
     descended.current = { passed: centOf(prefs("cent", 0)), stars: starsOf(prefs("cent-etoiles", "")) };
     setCent(descended.current);
     setDefi(prefs("defi", null));
+    setDrill(drillOf(prefs("entrainement", null), prefs("user", {}).kit));
     setUnwrapped([prefs("cadeaux", [])].flat());
     // The first time, what this device still knows of the days before the count.
     days.current = daysOf(prefs("defis", ""));
@@ -1114,6 +1119,17 @@ export default function Club() {
     commit({ local: true, game: { ...dressed(game), rond, but }, me: -1, version: 1 });
     setDialog(null);
   }
+  function chooseDrill(change) {
+    const next = { ...drill, ...change };
+    setDrill(next);
+    save("entrainement", next);
+  }
+  function playDrill() {
+    const game = startDrill(user.name.trim() || names[0], drawMap(map), drill);
+    commit({ local: true, game: { ...dressed(game), rond, but }, me: -1, version: 1 });
+    if (map === anyMap) setDrawn(game.map);
+    setDialog(null);
+  }
   // Tries lost on each challenge. `cent-essais`: by the numbers used until 27 December 2026.
   const losses = () => lossesOf(prefs("cent-pertes", null), prefs("cent-essais", null));
   // The end of a try: what it brings, and how many were lost on this one, for the clues.
@@ -1348,6 +1364,7 @@ export default function Club() {
           keepRecord(total(game));
           friends.keepRecord();
         }
+        if (game.drill) chooseDrill(keptOf(game));
         if (game.cent && game.phase !== "play" && g.phase === "play") closeCent(game);
         if (game.defi) {
           keepDefi(game);
@@ -1399,7 +1416,8 @@ export default function Club() {
   const seat = local ? 0 : me,
     // Said before leaving, when it would count.
     cost = g && !local && isQuit(g, seat, room.away) ? " Elle comptera comme une défaite." : "",
-    over = g && (g.phase === "won" || (isLaidOut(g) && isDone(g)));
+    // Training never ends, and brings nothing.
+    over = g && !g.drill && (g.phase === "won" || (isLaidOut(g) && isDone(g)));
   // A gift just earned: its parcel comes once the player has seen how the try ended. The state is over as soon as the
   // last boule leaves the hand, so the end screen gives the start.
   const reward = over && resting ? modeOf(g) : null;
@@ -1728,6 +1746,7 @@ export default function Club() {
             waiting={openGames.length}
             news={friends.news}
             local={() => localSetup(size, anyMap)}
+            drill={() => prepare("drill")}
             defi={() => prepare("defi")}
             cent={() => prepare("cent")}
             create={() => prepare("create")}
@@ -1891,8 +1910,8 @@ export default function Club() {
           open={open}
           sound={sound}
           toggle={toggle}
-          // He teases, and he talks about pastis: not for children.
-          comments={comments && !small}
+          // He teases, and he talks about pastis: not for children. Nor over someone who trains.
+          comments={comments && !small && !g.drill}
           toggleComments={() => toggleMute("comments")}
           crowd={crowd}
           toggleCrowd={() => toggleMute("crowd")}
@@ -2244,6 +2263,24 @@ export default function Club() {
           </TirSetup>
         </Panel>
       )}
+      {dialog === "drill" && (
+        <Panel title="Entraînement" kicker="En solo" className="match-prep" close={() => open(null)}>
+          <DrillChoices {...drill} change={chooseDrill}>
+            <PlaceCard map={map} open={() => visit("maps")} />
+          </DrillChoices>
+          <div className="playbar">
+            <button className="btn gold" onClick={playDrill}>
+              <Play fill="currentColor" />
+              S’entraîner
+            </button>
+          </div>
+        </Panel>
+      )}
+      {dialog === "rules" && g?.drill && (
+        <Panel title="L’entraînement" kicker="Comment ça marche" close={() => open(null)}>
+          <DrillRules close={() => open(null)} />
+        </Panel>
+      )}
       {dialog === "defi" && (
         <Panel title="Défi du jour" kicker={"N° " + numberOf()} close={() => open(null)} small>
           <DefiSetup n={numberOf()} saved={attemptOf(defi)} play={playDefi} pop={pop} friends={friends} open={() => open("friends")} gift={giftCard("defi")} />
@@ -2279,6 +2316,8 @@ export default function Club() {
               ? isDone(g)
                 ? "Ton résultat est gardé sur cet appareil."
                 : "Ton essai t’attend à l’accueil jusqu’à minuit, heure de Paris."
+              : g?.drill
+              ? "Tes réglages sont gardés pour la prochaine fois."
               : g?.cent
               ? "Cet essai sera perdu. Tes défis réussis et tes étoiles restent."
               : g?.tir
@@ -2294,7 +2333,7 @@ export default function Club() {
                 : "Ta place dans le salon sera libérée."}
           </p>
           <button className="btn gold" onClick={exitRoom}>
-            {g?.tir ? (g.tir.level ? "Quitter le niveau" : "Quitter l’épreuve") : g && isLaidOut(g) ? "Quitter le défi" : "Quitter la partie"}
+            {g?.tir ? (g.tir.level ? "Quitter le niveau" : "Quitter l’épreuve") : g?.drill ? "Quitter l’entraînement" : g && isLaidOut(g) ? "Quitter le défi" : "Quitter la partie"}
           </button>
           <button className="link" onClick={() => open(null)}>
             Rester
