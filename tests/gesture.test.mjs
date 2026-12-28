@@ -438,3 +438,24 @@ test("Sur un carreau, il serre le poing après le ralenti et avant la fin du lan
     }
   assert.ok(shows > 250, String(shows));
 });
+
+test("Le cochonnet part dans le prolongement du bras, à toutes les forces", async () => {
+  const pack = tablesOf(await read("gestes"), async () => {}),
+    { debut, ips } = pack.head.gestes.tire,
+    list = await pack.real("tire.boule"),
+    at = (t) => list.slice(3 * Math.round((t - debut) * ips)).slice(0, 3),
+    [before, after] = [-0.034, 0.034].map(at),
+    up = (y, z) => (Math.atan2(y, z) * 180) / Math.PI,
+    // His hand when he lets go, and the way it goes.
+    [, y, z] = at(0),
+    arm = up(after[1] - before[1], after[2] - before[2]);
+  for (const d of [4, 6, 8, 10, 12]) {
+    const move = { id: 7, k: 3, actor: 0, origin: { x: 0, z: 1 }, before: [], aim: { x: 0, z: d + 0.25, style: 0, error: 0 }, rolls: true },
+      { frames, duration, firstDrop } = simulate(move, true),
+      [a, b] = frames.map((balls) => balls.find((p) => p.id === 7)),
+      step = duration / (frames.length - 1),
+      // What is left of the way from the hand goes away until it lands: see `fromHand`.
+      way = up((b.y - a.y) / step - (y - a.y) / firstDrop.t, (b.z - a.z) / step - (z - a.z) / firstDrop.t);
+    assert.ok(Math.abs(way - arm) < 7, `${d} m : ${way}° pour un bras à ${arm}°`);
+  }
+});

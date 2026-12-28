@@ -46,6 +46,7 @@ for (const size of [1, 2, 3])
 test("Raté par les deux équipes, il est posé par la première, toujours à une place valable", () => {
   for (const z of [1, 8, 15]) {
     const g = match();
+    delete g.soil;
     throwBall(g, at(5.4));
     throwBall(g, at(11));
     assert.equal(g.last.fault, "long");
