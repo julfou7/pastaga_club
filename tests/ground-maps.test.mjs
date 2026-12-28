@@ -52,7 +52,7 @@ test("La Ciotat est lisse, dure et rapide, le Vieux-Port plus accidenté, et l�
     return { stop, off: middle(ends.map((p) => dist(p, { x: 0, z: stop }))) };
   };
   const [port, finale] = ["port", "finale"].map(played);
-  assert.ok(finale.stop > port.stop + 0.5 && finale.stop < port.stop + 0.9);
+  assert.ok(finale.stop > port.stop + 0.3 && finale.stop < port.stop + 0.6);
   assert.ok(port.off > 2 * finale.off);
   // A perfect gesture still brings the boule close to the jack, even on the bumps.
   assert.ok(port.off < 0.18, `écart médian ${port.off}`);

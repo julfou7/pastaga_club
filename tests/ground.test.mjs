@@ -108,7 +108,7 @@ test("Poussé par la même boule, le cochonnet part bien plus loin qu’une boul
   const run = (k) => {
     const { end } = simulate({
       k: 1, actor: 0, id: 9, origin, before: [{ id: 0, k, player: 0, x: 0, z: 6 }],
-      aim: { x: 0, z: 4.6, style: 0, line: 0, error: 0 },
+      aim: { x: 0, z: 5, style: 0, line: 0, error: 0 },
     });
     return end.find((p) => p.id === 0).z - 6;
   };

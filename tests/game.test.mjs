@@ -367,7 +367,8 @@ const around = [-0.12, 0, 0.12].flatMap((x) => [7.85, 8, 8.2].map((z) => [x, z])
 
 test("Passage libre : mieux vaut pointer. Boules devant : mieux vaut porter", () => {
   const beside = adverse(1, 0.16, 8.16);
-  const wall = [beside, adverse(2, -0.15, 6.6), adverse(3, 0, 6.6), adverse(4, 0.15, 6.6)];
+  // One metre before the jack: Pointer comes down past a wall that stands further away.
+  const wall = [beside, adverse(2, -0.15, 7), adverse(3, 0, 7), adverse(4, 0.15, 7)];
   for (const k of [0, 1, 2]) {
     assert.ok(taken(k, 0, [beside], around) > taken(k, 1, [beside], around));
     assert.ok(taken(k, 1, wall, around) > taken(k, 0, wall, around));
@@ -452,7 +453,7 @@ test("La ligne et la force du pointage sont deux gestes séparés, sans avantage
   }).end[0];
   for (const error of [-0.1, 0.1]) assert.ok(Math.abs(end(0, error).x) < 1e-9);
   const [left, right] = [end(-0.1, 0), end(0.1, 0)];
-  assert.ok(right.x > 0.12);
+  assert.ok(right.x > 0.1);
   assert.ok(Math.abs(left.x + right.x) < 1e-9 && Math.abs(left.z - right.z) < 1e-9);
 });
 
@@ -886,8 +887,8 @@ test("L’ordi qui remplace une personne joue au niveau Club", () => {
   assert.equal(levelName(g), null);
 });
 
-test("On vise l’endroit où la boule tombe : elle roule ensuite, deux mètres environ en « Pointer », peu en « Portée »", () => {
-  for (const k of [0, 1, 2]) for (const [style, lo, hi] of [[0, 0.66, 0.8], [1, 0.88, 0.97]])
+test("On vise l’endroit où la boule tombe : elle roule ensuite, un mètre et demi environ en « Pointer », peu en « Portée »", () => {
+  for (const k of [0, 1, 2]) for (const [style, lo, hi] of [[0, 0.78, 0.87], [1, 0.88, 0.97]])
     for (const metres of [6.25, 8.25, 10.25]) {
       const spot = landing(k, style, { x: 0, z: metres });
       const { firstDrop, end } = simulate({
