@@ -88,6 +88,13 @@ test("Une annonce en retard, masquée ou coupée ne repart pas au coup suivant",
   quiet();
   quiet();
   assert.equal(stops.length, 2, "les fins de phrase ne se coupent qu'une fois");
+  // Après un choc, la phrase en cours s'arrête au choc et la suivante lui laisse le temps de sonner.
+  starts.length = stops.length = 0;
+  clock = 25;
+  await speak([say("reprise", 0), say("carreau", 0.75, { strong: true, hush: 0.35 })]);
+  assert.deepEqual(starts, [25, 25.75]);
+  assert.ok(Math.abs(stops[0] - (25.4 + 0.15)) < 1e-9);
+  quiet();
   // La marque suit la phrase. Relancer entre les deux la retire, sans couper la phrase.
   starts.length = stops.length = 0;
   clock = 30;
