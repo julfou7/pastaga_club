@@ -255,7 +255,7 @@ Le terrain ne se montre qu'une fois prêt. Tant qu'il charge, un écran présent
 - **En ligne, une affiche de match de boxe** : le terrain, le format, les deux camps face à face, et pour chaque joueur ses **5 derniers résultats** (V ou D, le plus récent à droite), tous adversaires confondus. Comme les autres [stats](#mon-profil), ils ne comptent que les parties en ligne finies.
   - **En tête-à-tête entre deux personnes** : le bilan [entre elles](#bilan-entre-deux-joueurs), puis un comparatif : niveau, parties gagnées, tirs réussis, écart au but. Le meilleur des deux est en jaune. Sans pseudo d'un côté, pas de bilan. Un joueur sans partie finie a des tirets.
   - **En équipe** : pour chacun, son rôle, son niveau, ses 5 résultats et une seule stat : l'écart au but pour le pointeur, les tirs réussis pour le tireur, les parties gagnées pour le milieu. S'y ajoute son bilan avec le joueur de l'appareil, contre lui ou ensemble.
-- **Contre les ordis**, la même affiche sans comparatif. D'un ordi, elle dit seulement l'étiquette « Ordi » et son niveau.
+- **Contre les ordis**, la même affiche sans comparatif. D'un ordi, elle dit seulement l'étiquette « Ordi » et son niveau. Au [tournoi à deux](#tournoi-à-deux), elle dit le tour, et montre pour chaque adversaire son portrait, ses étoiles et sa façon de jouer.
 - **Un enfant** apparaît sans niveau ni chiffre. Sur son écran, il ne voit que des visages, sans texte ni pseudo.
 - **Tir de précision, défi du jour, 100 défis, et retour dans une partie commencée** : personne à présenter. L'écran montre la photo du terrain et le nom de l'épreuve. La mène suivante n'a pas d'écran. Une revanche sur le même terrain non plus au mode enfant et dans les épreuves ; ailleurs, l'affiche revient pour le tirage.
 - **Quand il s'ouvre** : dès que tous les fichiers du terrain et du public sont arrivés et dessinés, mais pas avant 5,5 s en ligne, 4,2 s contre les ordis, 4 s à la revanche sur le même terrain, 1,2 s pour un enfant et 0,5 s pour une épreuve. Une fois le terrain prêt, un appui passe tout de suite.
@@ -736,7 +736,7 @@ Un genre de situation par jour, toujours dans le même ordre. La place des boule
 
 ## Cadeaux exclusifs
 
-Demandés par Julian le 27 décembre 2026. Des boules, des ronds et un cochonnet qui ne se gagnent qu'au défi du jour, au tir de précision ou aux 100 défis. **Ils ne se vendent pas et ne changent aucun lancer.** Dans le catalogue `lib/skins.mjs`, ils portent `exclusive`. Règles dans `lib/gifts.mjs`, écrans dans `app/Gift.jsx`.
+Demandés par Julian le 27 décembre 2026. Des boules, des ronds, un cochonnet et un maillot qui ne se gagnent qu'au défi du jour, au tir de précision, aux 100 défis ou au tournoi à deux. **Ils ne se vendent pas et ne changent aucun lancer.** Dans le catalogue `lib/skins.mjs`, ils portent `exclusive`. Règles dans `lib/gifts.mjs`, écrans dans `app/Gift.jsx`.
 
 | Où | À faire | Cadeau |
 | --- | --- | --- |
@@ -746,6 +746,8 @@ Demandés par Julian le 27 décembre 2026. Des boules, des ronds et un cochonnet
 | Tir de précision | Niveau 20 réussi, le dernier de l'étape « But seul » | Cochonnet « OBTUS rouge » |
 | Les 100 défis | 20 réussis | Rond « Lavande » |
 | Les 100 défis | Les 200 étoiles | Rond « Couronne de laurier » |
+| [Tournoi à deux](#tournoi-à-deux) | 1 finale jouée, gagnée ou perdue | Rond « Finaliste » |
+| Tournoi à deux | 1 tournoi gagné | « Maillot de champion » |
 
 - **Aucun cadeau n'expire**, et les jours de défi n'ont pas à se suivre.
 - **Le menu de chaque mode montre le prochain cadeau** : le plus avancé, sa barre et ce qu'il reste à faire. Il ne dit pas lequel c'est. Une fois tous les cadeaux gagnés, il n'y a plus rien.
@@ -842,6 +844,62 @@ Un défi n'entre dans le jeu que si son bon choix est, en simulation, le meilleu
 | **Légende** | 40 % (19 à 59) | 24 % (11 à 41) | 18 % (9 à 33) |
 
 - **Après un changement de physique, de jauge ou de situation**, relancer `node scripts/defis.mjs` (environ 10 minutes, ou `node scripts/defis.mjs 11 20 --ecrire` pour quelques défis) : il mesure tout, retrouve un bon coup pour le miroir et réécrit `lib/cent-mesures.mjs`. `npm test` échoue si un défi n'est plus faisable avec son bon coup.
+
+## Tournoi à deux
+
+Deux vraies personnes, en ligne, **toujours dans la même équipe**, contre quinze équipes d'ordis (Julian, 28 décembre 2026, #148). Règles dans `lib/tournoi.mjs`, joueurs dans `lib/joueurs.mjs`, écrans dans `app/Cup.jsx`.
+
+- **Quatre tours, une défaite élimine** :
+
+| Tour | Score | Équipe d'en face | Terrain |
+| --- | --- | --- | --- |
+| Huitième de finale | 7 | ★ | Au hasard, jamais le Pastaga Masters, jamais deux fois de suite le même lieu |
+| Quart de finale | 7 | ★★ | Pareil |
+| Demi-finale | 13 | ★★★ | Pareil |
+| Finale | 13 | ★★★★ | Le Pastaga Masters, sans roulette |
+
+- **Former l'équipe** : « Multi », puis « Tournoi à deux ». Il faut un [pseudo](#amis-et-invitations) chacun, avec ou sans compte Google : c'est lui qui rend le tournoi à celui qui revient. L'équipier arrive par une invitation d'ami, le lien ou le code. Le salon n'est jamais dans la [liste publique](#parties-en-attente). Jamais d'ordi à la place de l'équipier, jamais d'enfant, et l'équipe ne change plus une fois le tournoi lancé. Les rôles s'échangent comme d'habitude.
+- **Le tableau** : seize équipes, tirées au sort à l'ouverture du salon parmi les [cinquante joueurs](#les-cinquante-joueurs). On le voit avant de jouer, dans le menu de la partie (« Le tableau ») et sur l'écran de fin. Chaque équipe garde son numéro, de 1 à 16. Toucher une équipe montre ses deux joueurs, leurs étoiles et leur façon de jouer.
+  - **L'adversaire suivant est toujours plus fort que le précédent.** Les autres rencontres se jouent en même temps que la nôtre : l'équipe la plus étoilée gagne, une chance sur deux à égalité. Dans l'autre moitié du tableau, une équipe ★★★★ tombe en quart dans 40 % des tournois environ (`upset`).
+  - Quand on est éliminé, le tournoi se finit sans nous et l'écran montre les champions.
+- **Personne ne joue à la place d'un équipier.** S'il ne répond plus depuis 25 s, la partie se met d'elle-même [en pause](#mettre-une-partie-en-ligne-en-pause), et ne repart que quand les deux ont touché « Reprendre ». Une boule jouée faute de temps part avec la précision de l'Apéro : laisser filer le temps ne fait pas gagner.
+- **On ne joue pas tout d'une traite.** Le tournoi attend **30 jours** (`cupLife`) après le dernier coup, au milieu d'une mène comme entre deux tours. Quitter propose d'abord « Continuer plus tard ». Une carte à l'accueil, « Demi-finale du tournoi », le rend sur le même appareil et sur tous ceux du compte. « Prévenir Ludo » envoie une notification à l'équipier, s'il est dans les amis. Cinq tournois en cours au plus (`mostCups`).
+- **Le tour suivant** commence quand les deux l'ont demandé, comme une [revanche](#fin-de-partie-et-revanche). « Plus tard » ramène à l'accueil sans rien perdre.
+- **Abandonner** arrête le tournoi pour les deux, qui peuvent en recommencer un aussitôt. L'autre lit « Ludo a abandonné le tournoi. » Quitter en cours de partie avec un point marqué compte comme une défaite, comme ailleurs.
+- **Cadeaux, pour les deux** : le rond « Finaliste » pour une finale jouée, gagnée ou perdue, et le « Maillot de champion » pour un titre ([cadeaux exclusifs](#cadeaux-exclusifs)). Chaque partie rapporte aussi l'expérience et les stats d'une partie en ligne.
+- **Au loin, d'autres parties se jouent**, sauf en finale, que tout le monde regarde : une boule qui tombe, parfois un choc, toutes les 6 à 19 s ([son](MISE-EN-SCENE.md#les-parties-dà-côté)).
+
+### Les cinquante joueurs
+
+Tous inventés. Chacun a un rôle, une à quatre étoiles, une façon de jouer que l'on voit sur le terrain, un visage et ses couleurs. Les six [ordis](#ordis) de toujours en font partie, avec le même visage ; hors du tournoi, leur niveau reste celui choisi avant la partie.
+
+| | Pointeurs |
+| --- | --- |
+| ★ | **Mamie Simone** (roule tout doucement, cochonnet tout près) ; **Papi Gaston** (roule, et s’endort en fin de partie) ; **Ginette** (pointe droit devant, même quand c’est bouché) ; **Bébert** (tremble dès que le score monte) ; **Nénette** (change d’idée à chaque boule) ; **Titin** (pointe fort au début, puis plus rien) |
+| ★★ | **Zézette** (fait tout rouler) ; **Suzette** (roule au début, porte quand ça se corse) ; **Riton** (commence mal, finit très fort) ; **Raymonde** (démarre comme une fusée, puis se fatigue) ; **Josiane** (porte de près, roule de loin) ; **Fernand** (une boule superbe, une boule perdue) ; **La Tortue** (cochonnet à 6 m, tout au ras du sol) ; **Marinette** (pointe et refuse tous les risques) |
+| ★★★ | **Le Facteur** (roule de loin, il aime les longues distances) ; **Marius** (pointe toujours pareil, presque jamais une erreur) ; **Le Notaire** (tout est calculé, aucun risque) ; **La Cigogne** (porte presque tout, très haut) ; **Balthazar** (le coup que personne n’attend) ; **Loulou** (porte quand il mène, roule quand il est mené) |
+| ★★★★ | **Le Curé** (plus c’est serré, plus il est calme) ; **Fanny** (porte une boule sur deux) ; **La Fourmi** (régulière, toujours à la même distance) ; **Odette** (cochonnet au plus loin, elle y est chez elle) ; **Monsieur Paul** (sait tout faire et choisit bien) |
+
+| | Tireurs |
+| --- | --- |
+| ★ | **Tonton Jo** (la raspaille plutôt que le fer) ; **Toine** (tire souvent, touche parfois) ; **Tatie Colette** (préfère pointer, tire en dernier recours) ; **Le Minot** (fonceur, il apprend) ; **Nanar** (à la raspe, et de bonne humeur) ; **Dylan du Camping** (tire de loin, pour la photo) |
+| ★★ | **Gégé la Gâchette** (tire avant de réfléchir) ; **Lulu la Frappe** (tire fort, rate en fin de partie) ; **Momo** (attend la dernière boule pour tirer) ; **Le Cow-boy** (un tir superbe, un tir au bar) ; **Coco** (chauffe doucement, brûlant à la fin) ; **Le Plombier** (porte au point, tire de temps en temps) |
+| ★★★ | **Jo le Bar** (tire sur tout ce qui approche) ; **Mireille** (choisit bien ses tirs) ; **Le Boucher** (raspaille puissante, sans finesse) ; **Paulette** (tir militaire, aucune fantaisie) ; **La Comtesse** (ne tire que si c’est beau à voir) ; **Marcello** (fer, raspaille ou portée, au feeling) ; **Yvonne** (redoutable au début, moins après) |
+| ★★★★ | **Nine** (tir au fer propre et sec) ; **Féfé** (le champion de tir de la campagne) ; **La Foudre** (carreaux ou catastrophes) ; **Rosalie** (meilleure quand la partie se joue) ; **L’Huissier** (ne laisse jamais le point tranquille) ; **Capitaine Roger** (cochonnet au loin, puis il nettoie) |
+
+- **Les étoiles donnent la précision** : 40 %, 52 %, 62 % et 95 % du chemin de l'Apéro au National en passant par le Club (Apéro à 0, Club à 100 % ; `precision`). Le ★★★★ approche donc un Club, avec un choix de lancer bien à lui.
+- **Une façon de jouer coûte des points** : porter toutes ses boules ou tirer sur tout est un mauvais calcul. 27 joueurs ont donc un peu de précision en plus ou en moins (`plus`), réglée par simulation, pour rester proches de leurs étoiles.
+- **Ce qui les distingue** (`way`) : le lancer préféré au point (`taste`), la part de raspailles (`rasp`), l'envie de tirer sur toute boule adverse près du but (`keen`), ou de se retenir (`dares`), les erreurs de choix (`misread`), la distance voulue du cochonnet (`long`), la forme au début et à la fin de la partie (`early`, `late`), et les fantasques, une boule superbe ou une boule perdue (`streaky`). Toujours des lancers permis, avec les mêmes règles et la même physique que tout le monde.
+- **Difficulté mesurée**, équipes simulées, 160 parties par case (à 8 points près). Le titre est le produit des quatre tours. À confirmer en jouant.
+
+| Équipe simulée | Huitième | Quart | Demie | Finale | Titre |
+| --- | --- | --- | --- | --- | --- |
+| Moyenne | 67 % | 63 % | 39 % | 29 % | 5 %, 1 fois sur 21 |
+| Solide | 97 % | 76 % | 66 % | 59 % | 29 %, 1 fois sur 3 ou 4 |
+| Très bonne | 100 % | 93 % | 95 % | 91 % | 80 % |
+| Qui laisse filer tous ses tours | 76 % | 64 % | 42 % | 9 % | 2 % |
+
+Moyenne, solide, très bonne : l'écart maximal sur chaque jauge vaut 21, 17,5 et 14 % au point, 8,5, 7,75 et 7 % au tir.
 
 ## Mode enfant
 
@@ -1563,6 +1621,7 @@ Pendant le chargement ou si une prise manque, `fx` dans `lib/sound.mjs` garde le
 
 - Un ordi suit les mêmes règles et la même physique qu'un joueur, avec une erreur aléatoire de visée et sur chaque jauge.
 - Chacun a [sa tête](#chacun-sa-tête), toujours la même. Elle ne change rien à son jeu.
+- **Au [tournoi à deux](#tournoi-à-deux)**, cinquante ordis ont chacun leur niveau et leur façon de jouer. Tout ce qui suit décrit les autres parties.
 - **Trois niveaux** : **Apéro** pour débuter, **Club** par défaut, **National** pour les bons joueurs. Tous les ordis d'une partie ont le même. Le niveau change leur précision et la qualité de leurs choix, jamais les règles, la physique ni leurs boules.
 - Le niveau se choisit avant la partie : hors ligne, dans les réglages repliés sous les équipes, ou en ligne par le capitaine quand il complète les places libres. Il tient jusqu'à la fin, revanche comprise. L'appareil retient le dernier choisi. Le menu de la partie le rappelle.
 - **L'ordi qui remplace une personne** (absente, partie ou hors temps) joue toujours au niveau Club, quel que soit le niveau choisi, sauf en [mode enfant](#ladversaire), qui a son propre ordi. Pour une personne absente ou hors temps, c'est une boule [moyenne](#temps-pour-jouer), sans coup d'éclat. Une partie commencée avant ce choix continue au niveau Club.
@@ -1613,7 +1672,7 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 | --- | --- |
 | **Accueil** | Solo et Multi, rien d'autre dessous. |
 | **Solo** | Contre les ordis (la partie [hors ligne](#hors-ligne-et-en-ligne)), [Entraînement](#entraînement), [Défi du jour](#défi-du-jour), [Les 100 défis](#les-100-défis), d'où s'ouvre le [tir de précision](#tir-de-précision). |
-| **Multi** | Créer un salon, Rejoindre, [Amis](#amis-et-invitations). |
+| **Multi** | Créer un salon, Rejoindre, [Tournoi à deux](#tournoi-à-deux), [Amis](#amis-et-invitations). |
 
 - **« Rejoindre » n'apparaît que si une partie attend des joueurs**, avec leur nombre. Sinon, « J'ai un code » le remplace et ouvre le même écran. L'accueil reçoit déjà la [liste](#parties-en-attente) : cela ne demande rien de plus au serveur.
 - **Un chiffre sur « Multi »** compte les parties en attente. Sans partie, un point jaune y signale une demande d'ami.
@@ -1640,7 +1699,7 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 - **Qui est vraiment là** : en ligne, chaque joueur peut voir l'état de tous les autres, adversaires en premier. **En ligne** (point vert) : son jeu est connecté. **Déco** : il est absent et l'ordi joue à sa place jusqu'à son retour. **Ordi** (étiquette avec un robot) : aucune personne ne tient cette place. L'état est à côté du prénom. Le salon l'affiche aussi avant la partie. Sur téléphone, les mots « En ligne » sont remplacés par le seul point vert.
 - **Pendant la partie, sur téléphone**, la liste est cachée. En équipe, toucher une équipe dans le score montre ses joueurs, un second appui les cache, une équipe à la fois. En tête-à-tête, un point à côté du prénom de l'adversaire suffit : vert en ligne, gris déconnecté. **Un joueur déconnecté s'affiche toujours**, avec « Déco, en attente de reco », jusqu'à son retour. **Sur un grand écran**, la liste reste visible.
 - L'état suit la connexion, pas l'attention : un joueur connecté qui ne joue pas reste « En ligne », même si l'ordi joue son coup à la fin de son temps. Le jeu donne un signe de vie toutes les 10 s et l'absence compte 25 s après le dernier : elle s'affiche donc 15 à 25 s après la coupure, même hors du tour de l'absent. Dans le salon, et entre deux mènes tant que personne n'a touché « Continuer », le serveur ne cherche un joueur silencieux qu'une fois par minute : un onglet fermé s'affiche dans le même délai, un téléphone endormi en 85 s au plus. Un retour s'affiche aussitôt.
-- **Retour** : rouvrir le lien ou retaper le code dans le même navigateur rend la même place, jusqu'à 8 h après. Deux onglets du même navigateur sont le même joueur.
+- **Retour** : rouvrir le lien ou retaper le code dans le même navigateur rend la même place, jusqu'à 8 h après, 30 jours pour un [tournoi à deux](#tournoi-à-deux) en cours. Deux onglets du même navigateur sont le même joueur.
 - Un joueur qui quitte la partie avec le bouton libère sa place et est remplacé par un ordi. Si c'est le capitaine, un autre joueur le devient.
 - Un coup, une annonce ou une arrivée s'affiche chez les autres dès que le serveur l'a validé.
 - Si plus personne n'est présent dans le salon, la partie se fige et reprend au premier retour.
@@ -1661,6 +1720,7 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 - **Reprendre** : la partie repart quand toutes les personnes ont touché « Reprendre » et sont connectées. Celui qui doit jouer a un tour entier, 60 s ou 20 s, et un vote en cours 5 s de nouveau.
 - **Personne ne bloque les autres** : **5 min** (`waitFor`) après le dernier « Reprendre », ceux qui sont prêts peuvent toucher « Reprendre sans attendre ». Le temps restant est dans le bouton. L'ordi joue alors pour les absents, comme d'habitude, et chacun reprend la main à son retour. Sans cet appui, la pause continue.
 - **Quitter la partie pendant la pause** compte comme d'habitude, avec une défaite si un point est marqué, **même si les adversaires sont déconnectés** : ils ont fermé le jeu parce que tout le monde était d'accord. Celui qui part n'est plus attendu.
+- **Au [tournoi à deux](#tournoi-à-deux)**, la pause vient aussi toute seule dès qu'un des deux est absent, elle dure jusqu'à 30 jours, et « Reprendre sans attendre » n'existe pas. L'écran propose de prévenir l'équipier.
 - **Un [enfant dans une partie normale](#un-enfant-dans-une-partie-normale)** n'est pas interrogé : il suit les autres et voit seulement le signe pause. S'il ne reste que lui, un gros bouton lui permet de reprendre. Le [mode enfant](#sur-deux-appareils) n'a pas de pause : rien n'y presse.
 
 ### Reprendre sa partie sur un autre appareil
@@ -1669,7 +1729,7 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 
 - **À l'accueil**, une carte montre toutes les parties en cours, avec le format, le terrain et le score, le sien en premier. « Reprendre » rend la place, avec ses boules et son rôle. **D'abord la partie en ligne**, où d'autres joueurs attendent, puis les parties contre les ordis, la dernière jouée en premier. Un salon pas encore lancé est annoncé par « Ton salon t'attend ! ». La carte passe avant toutes les autres et se montre sur les trois menus.
 - **L'appareil rouvre sur sa propre partie ?** Une fenêtre « Tu as une autre partie » demande laquelle jouer, si l'autre est en ligne ou si on y a joué plus récemment (d'une minute au moins). Celle qu'on laisse attend à l'accueil : aucune n'est effacée. La question n'est posée qu'une fois par ouverture du jeu, jamais pendant une épreuve ou un entraînement.
-- **Il faut le même compte Google sur les deux appareils**, avant d'entrer dans le salon pour une partie en ligne. Sans compte, seule une partie en ligne se retrouve, sur le même appareil, après un onglet fermé par exemple.
+- **Il faut le même compte Google sur les deux appareils**, avant d'entrer dans le salon pour une partie en ligne. Un [tournoi à deux](#tournoi-à-deux) suit le pseudo, même sans compte Google. Sans compte, seule une partie en ligne se retrouve, sur le même appareil, après un onglet fermé par exemple.
 - **Quand la carte apparaît** : à l'ouverture du jeu, au retour dessus ou en touchant « Multi », avec une minute au moins entre deux vérifications. La croix la cache jusqu'à la prochaine ouverture du jeu, sans quitter les parties.
 - **Jamais proposées** : une partie finie ou quittée, celles du [mode enfant](#mode-enfant), la place d'un enfant dans une partie normale, l'entraînement, le tir de précision et les défis.
 
@@ -1677,7 +1737,7 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 | --- | --- | --- |
 | **Enregistrée** | À chaque coup, par le serveur | Au début de chaque mène, juste après chaque boule du joueur, quand vient son tour, à la fin de la mène et quand le jeu passe en arrière-plan |
 | **Entre-temps** | Après 25 s sans signe de vie, l'ordi joue ses tours au bout de 6 s, sauf [pendant une pause](#mettre-une-partie-en-ligne-en-pause). Il reprend la main dès son retour | Rien ne bouge |
-| **Gardée** | Jusqu'à la fin, 8 h au plus après le dernier coup ou le début d'une pause | Jusqu'à la fin, 7 jours au plus après la dernière boule. 10 parties au plus : la plus ancienne laisse sa place |
+| **Gardée** | Jusqu'à la fin, 8 h au plus après le dernier coup ou le début d'une pause, 30 jours pour un [tournoi à deux](#tournoi-à-deux) | Jusqu'à la fin, 7 jours au plus après la dernière boule. 10 parties au plus : la plus ancienne laisse sa place |
 | **Les deux appareils ouverts** | Le même joueur, comme deux onglets : le premier lancer compte | La partie la plus avancée l'emporte. L'autre appareil la rejoint à sa boule suivante ou quand on y revient, avec un message |
 | **Quitter sur l'un** | La quitte sur l'autre | La quitte sur l'autre |
 
@@ -1698,6 +1758,7 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 - **Hors ligne, ou seul en ligne avec des ordis** : « On remet ça ! » après une victoire, « La revanche ! » après une défaite. Elle part aussitôt.
 - **En ligne, dès qu'il y a au moins deux personnes, chacun répond** : « On rejoue ! » ou « Non merci ». Le capitaine n'a pas de rôle particulier.
 - **Tout le monde voit les réponses en direct**, dans un rond devant chaque prénom : trois points tant qu'il réfléchit, une coche verte pour oui, une croix pour non et un signal barré s'il est déconnecté. Les ordis ne sont pas dans la liste. Au-dessus, une phrase dit où on en est : « Ludo veut rejouer ! », « On attend Ludo », « Ludo a dit non ». Un oui d'un autre joueur s'entend aussi.
+- **Au [tournoi à deux](#tournoi-à-deux)**, le titre dit le chemin (« En demie ! », « Champions ! », « Finalistes ! », « Éliminés… »), l'écran montre la prochaine équipe, un trophée dans le coin ouvre le tableau, et le bouton lance le tour suivant, puis « Nouveau tournoi » une fois fini.
 - **La revanche part toute seule** dès que toutes les personnes présentes ont dit oui, à deux au moins. Mêmes équipes, mêmes rôles, sauf [échange](#rôles) demandé avant de rejouer, même score à atteindre. Le terrain est le même s'il a été choisi à la main, un autre après [« Au hasard »](#partie).
 - **Dire non, c'est partir** : le joueur revient tout de suite à l'accueil. Quitter ou fermer sa partie avec le bouton après la fin compte aussi comme un non. On peut encore dire non après un oui (« En fait, non »), tant que la revanche n'est pas partie.
 - **S'il ne reste personne contre qui jouer**, comme en tête-à-tête, le refus s'affiche 5 s, puis le jeu revient à l'accueil. « Retour au menu » y va sans attendre. Tant que le résumé, les mesures ou une autre fenêtre est ouverte, le jeu attend : les 5 s repartent à sa fermeture. La partie ne repart jamais contre un ordi à la place de celui qui a refusé.
@@ -1707,7 +1768,7 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 
 ### Parties en attente
 
-**Tout salon ouvert se voit à l'accueil du jeu**, chez toutes les personnes présentes sur le site, sans lien ni code. Une seule exception : une partie du [mode enfant](#sur-deux-appareils) n'y est jamais.
+**Tout salon ouvert se voit à l'accueil du jeu**, chez toutes les personnes présentes sur le site, sans lien ni code. Deux exceptions : une partie du [mode enfant](#sur-deux-appareils) et un [tournoi à deux](#tournoi-à-deux) n'y sont jamais.
 
 - **Ce qu'on voit** : le pseudo du capitaine, le format, le terrain et le nombre de places libres. Le code du salon n'est pas affiché, mais le jeu le reçoit pour pouvoir rejoindre.
 - **À l'accueil**, une carte montre la partie ouverte le plus récemment, et un chiffre sur « Multi » compte les parties. La carte laisse sa place aux parties en cours du joueur, à une invitation d'ami ou à une nouvelle version du jeu. « Multi », puis « Rejoindre » ouvre la liste, de la plus récente à la plus ancienne, 30 au plus, puis le champ du code.
@@ -1749,7 +1810,7 @@ En ligne, pendant la partie, un joueur écrit un message ou envoie une réaction
 - **Changer de pseudo** se fait dans « Mon profil ». Le nouveau doit être libre. Les amis restent, l'ancien pseudo redevient libre aussitôt.
 - **Sans compte, le pseudo est lié à l'appareil.** Il est perdu si le joueur change d'appareil ou efface les données du navigateur. Un pseudo inutilisé depuis un an redevient libre. Le joueur peut supprimer le sien dans « Mon profil », avec sa liste d'amis.
 - **Amis d'un commun accord.** On ajoute un ami avec son pseudo ou son lien. Il accepte ou refuse, sans que le refus soit annoncé. Une demande ne déclenche aucune notification : un point jaune sur « Amis » la signale, dans « Multi » et dans le salon. À l'accueil, il est sur « Multi » si aucune partie n'attend. 50 amis au plus.
-- **Inviter** : dans un salon où il reste une place, avant la partie, toucher un ami lui envoie une notification sur tous ses appareils qui les acceptent, au plus une par minute. Seul un joueur assis dans le salon peut inviter, et seulement un ami qui a accepté.
+- **Inviter** : dans un salon où il reste une place, avant la partie, toucher un ami lui envoie une notification sur tous ses appareils qui les acceptent, au plus une par minute. Seul un joueur assis dans le salon peut inviter, et seulement un ami qui a accepté. Au milieu d'un [tournoi à deux](#tournoi-à-deux), on peut aussi prévenir son équipier, et personne d'autre.
 - **Répondre** : toucher la notification installe le joueur dans le salon, avec son pseudo et son dernier rôle, même s'il a joué sous un autre nom. S'il joue déjà, le jeu demande avant de quitter sa partie.
 - L'invitation s'affiche aussi à l'accueil pendant 30 minutes, tant que la partie n'a pas commencé. Un ami sans notifications la voit donc en ouvrant le jeu.
 - **iPhone et iPad** : les notifications ne marchent que dans le jeu installé sur l'écran d'accueil (iOS 16.4 ou plus). Safari et le jeu installé ne partagent pas leurs données : hors du jeu installé, le jeu l'explique et propose seulement la connexion Google, pas de pseudo sans compte.
@@ -1812,7 +1873,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 **Avant une partie, seulement la boule et le rond** (Julian, 25 décembre 2026 : « Pas tout mélanger »). La ligne à son nom, quand on crée ou rejoint un salon et au vestiaire, ouvre « Ma boule et mon rond » : toutes les séries et tous les ronds, ceux à débloquer en pâle avec leur niveau. En tête-à-tête, dans un salon comme hors ligne, toucher sa propre place ouvre la même fenêtre. Le choix est gardé sur l'appareil, comme depuis le profil. Ni pseudo, ni stats, ni compte ici. Fermer ramène à l'écran d'où l'on vient.
 
-- **On y trouve** : pseudo, niveau et expérience, stats, boules, rond de lancer, et compte Google (connexion, déconnexion, suppression).
+- **On y trouve** : pseudo, niveau et expérience, stats, boules, rond de lancer, maillot, et compte Google (connexion, déconnexion, suppression).
 - **« Mon perso » est prêt mais caché aux joueurs**, tant que son personnage en 3D n'est pas fait (`ready`, `lib/perso.mjs`). Voir [Mon perso](#mon-perso).
 - Le trophée « Champion de tir » s'y ajoute quand les 24 niveaux de la [campagne](#campagne-de-tir) sont passés.
 - Le compte des [100 défis](#les-100-défis) réussis s'y affiche dès le premier : « 30 sur 100 ».
@@ -1869,7 +1930,7 @@ L'écran où le joueur compose son personnage (Julian, 27 décembre 2026). **Cac
   - dans « Mes amis », le nom d'un ami.
 - **En équipe, le profil d'un coéquipier porte « Échanger nos rôles », le sien « Changer de rôle »** : ils ouvrent l'écran des [rôles](#rôles), l'échange avec ce coéquipier déjà posé. L'ordre de jeu de son équipe a aussi « Changer les rôles ». Rien de tout cela sur le profil d'un adversaire.
 - **Une personne** : niveau, connexion en ligne, boules, rôle, rond, ses chiffres dans la partie en cours, puis les mêmes [stats](#mon-profil) que dans « Mon profil ». Elles arrivent avec elle dans le salon, avec ou sans compte Google, et comptent aussi les parties finies dans ce salon.
-- **Un ordi** : « C'est un ordi », son [niveau](#ordis), ses boules, son rôle et ses chiffres dans la partie. L'ordi qui remplace un joueur parti le dit, et joue au niveau Club.
+- **Un ordi** : « C'est un ordi », son [niveau](#ordis) (au [tournoi à deux](#tournoi-à-deux), son portrait, ses étoiles et sa façon de jouer), ses boules, son rôle et ses chiffres dans la partie. L'ordi qui remplace un joueur parti le dit, et joue au niveau Club.
 - **Hors ligne**, seul le joueur a un niveau et des stats. Les ordis n'ont que leurs boules et leurs chiffres de la partie.
 - **Un ami hors d'un salon** : niveau et stats s'il a connecté son compte Google. Sinon ils sont restés sur son appareil, et le jeu le dit.
 - Pendant une partie en ligne, le temps du tour continue. Hors ligne, les ordis attendent la fermeture du profil.
@@ -1900,7 +1961,7 @@ L'écran où le joueur compose son personnage (Julian, 27 décembre 2026). **Cac
 
 ### Reconnaître un ordi
 
-- Les ordis portent des prénoms : Marius, Fanny, Jo le Bar, Zézette, Tonton Jo et Nine, et ont chacun [leur tête](#chacun-sa-tête). Une personne peut choisir le même prénom.
+- Les ordis portent des prénoms : Marius, Fanny, Jo le Bar, Zézette, Tonton Jo et Nine, plus ceux du [tournoi à deux](#les-cinquante-joueurs), et ont chacun [leur tête](#chacun-sa-tête). Une personne peut choisir le même prénom.
 - **Une étiquette crème avec un robot suit donc leur prénom** : dans le salon, le score, la liste des joueurs, l'ordre de jeu, les mesures et la fin de mène. Elle dit « Ordi », ou montre le robot seul là où la place manque. Hors ligne comme en ligne, sur téléphone comme sur ordinateur.
 
 ## La Fanny
@@ -2110,8 +2171,10 @@ Chaque ordi est une personne que l'on reconnaît au premier coup d'œil, toujour
   - à une autre place, une personne a la tête de l'ordi qu'elle remplace, qui n'est donc pas dans la partie. En attendant [Mon perso](#mon-perso) ;
   - l'ordi qui prend la place d'une personne partie a sa tête à lui. Au résultat, celle de la personne revient, avec son prénom.
 - **Marius est l'ordi de la première place** : on ne le voit donc qu'en ligne, quand une personne l'a laissée libre ou a quitté la partie.
+- **Au [tournoi à deux](#tournoi-à-deux)**, les cinquante joueurs se partagent les six corps, avec leurs propres couleurs de cheveux, de chapeau, de bermuda, de chaussures et de lunettes. Deux joueurs d'une même équipe n'ont jamais le même corps. Le pointeur de notre équipe a le corps de base, et l'autre place celui de Jo le Bar, Tonton Jo ou Marius, le premier que l'équipe d'en face n'a pas.
 - **Dédé, dans un [coup miroir](#indices-et-coup-miroir), a le corps de base.**
 - Tous portent le polo de leur équipe. Rien d'autre sur eux n'en a le bleu ni l'orange.
+- **Le [Maillot de champion](#cadeaux-exclusifs)** écrit dans le dos « CHAMPION DU PASTAGA » et le nom du joueur, à la place du nom de l'équipe. La couleur reste celle de l'équipe. Il se met dans l'onglet « Maillot » du choix des boules, se voit dans toutes les parties, et tout le monde le voit en ligne.
 - **Aucun effet sur le jeu** : mêmes gestes, même durée, même trajectoire. Seule la caméra qui les filme se règle sur leur taille. Celle de la visée ne bouge pas.
 - **Seuls les joueurs de la partie se téléchargent**, 281 à 428 Ko chacun, l'un après l'autre après le corps de base, celui qui joue d'abord. Dans un défi, l'adversaire qui n'a plus de boule n'est pas téléchargé. Tant que l'un d'eux n'est pas prêt, son tour garde les vues habituelles, avec un rond vide.
 
@@ -2185,6 +2248,8 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Tir de précision : ateliers, distances, barème | `lib/tir.mjs`, écrans dans `app/Tir.jsx` |
 | Les 100 défis : situations, objectifs, bons choix, indices, étoiles | `lib/cent.mjs`, chances et bons coups mesurés dans `lib/cent-mesures.mjs`, écrit par `scripts/defis.mjs`, écrans dans `app/Cent.jsx` |
 | Défi du jour : situations, tirage, texte à partager | `lib/defi.mjs`, écrans dans `app/Defi.jsx` |
+| Tournoi à deux : tours, scores, tirage du tableau, force des équipes (`strength`), surprises (`upset`), durée (`cupLife`) ; les cinquante joueurs, leur précision (`precision`) et leur façon de jouer (`way`) | `lib/tournoi.mjs` ; `lib/joueurs.mjs`. Écrans dans `app/Cup.jsx`, retour au tournoi dans `lib/cups.mjs`, pause automatique dans `isDeserted` (`lib/halt.mjs`) |
+| Maillots | `lib/shirts.mjs`, dessin dans `app/Shirt.jsx`, nom sur le polo dans `letter` (`lib/lanceur.js`) |
 | Cadeaux exclusifs : prochain cadeau, paquets | `lib/gifts.mjs`, écrans dans `app/Gift.jsx`, conditions dans `lib/skins.mjs` et `lib/rings.mjs` |
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, ce qu'un tir change dans la mène dans `lib/verdict.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, ce que Dédé remarque entre deux lancers dans `lib/commentary-story.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
@@ -2552,3 +2617,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Une partie en ligne se met en pause si toutes les personnes sont d'accord, et reprend quand toutes sont prêtes. Après 5 min, on peut reprendre sans attendre un absent (#144). |
 | 2026-12-28 | La jauge de la direction reste visible, aiguille arrêtée, pendant celle de la longueur (#149). |
 | 2026-12-28 | Au tir, la jauge de la direction disparaît de nouveau pendant celle de la longueur. Elle reste visible au point (#152). |
+| 2026-12-28 | Tournoi à deux : deux personnes dans la même équipe, seize équipes, quatre tours et la finale au Pastaga Masters. Cinquante ordis avec chacun leur niveau et leur façon de jouer. Le tournoi attend 30 jours. Rond « Finaliste » et maillot à son nom (#148). |
+| 2026-12-28 | Entraînement : le lanceur utilise automatiquement le gaucher aérien au point et au tir ; le geste choisi dans le profil est conservé en partie (#156). |

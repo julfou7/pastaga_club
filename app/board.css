@@ -560,7 +560,7 @@
   box-shadow: inset 0 0 0 2px var(--shine);
 }
 /* The gauge of the line, once stopped, in the place of « Annuler »: nothing else moves. */
-.first {
+.linegauge {
   display: flex;
   width: min(100%, 420px);
   padding: 9px 18px 14px;
@@ -568,10 +568,10 @@
   background: var(--hud);
   box-shadow: var(--shadow);
 }
-.first .gauge {
+.linegauge .gauge {
   height: 13px;
 }
-.first .needle {
+.linegauge .needle {
   top: -5px;
   bottom: -5px;
 }
@@ -1926,19 +1926,19 @@
   .styles.past > button {
     display: none;
   }
-  .styles .first {
+  .styles .linegauge {
     width: 100%;
     padding: 0 4px;
     background: none;
     border-radius: 0;
     box-shadow: none;
   }
-  .styles .first .power {
+  .styles .linegauge .power {
     gap: 6px;
   }
 }
 @media (max-height: 550px) and (min-aspect-ratio: 1/1) {
-  .styles .first {
+  .styles .linegauge {
     width: 215px;
   }
 }

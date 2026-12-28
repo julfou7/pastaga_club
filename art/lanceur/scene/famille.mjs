@@ -1,15 +1,17 @@
 // Les joueurs côte à côte dans le vrai décor, dessinés par le code du jeu (lib/lanceur.js) avec les fichiers de public/lanceur.
 // ?gens=:tire:-3:0,marius:pointe:-2:1:0.3&vues=pied,buste&lieu=port&ecart=0.8&w=1800&h=700&nom=x.jpg
+// Un nom de lib/joueurs.mjs marche aussi : c’est la tête et les couleurs de ce joueur du tournoi. &dos=ANA écrit un prénom au dos.
 // Chacun : nom (vide pour l'homme de base) : geste : instant : équipe : de combien il tourne. Une rangée par vue.
 import { profileOf } from '/lib/gesture-profiles.mjs'
 import * as T from 'three'
 import { createThrower } from '/lib/lanceur.js'
+import { players } from '/lib/joueurs.mjs'
 import { plateau } from './plateau.mjs'
 
 const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) ?? d, W = +get('w', 1800), H = +get('h', 700), ecart = +get('ecart', 0.8), out = get('nom', 'famille.jpg')
-const gens = get('gens', ',marius,fanny,jo,zezette,tonton,nine').split(',').map((x, i) => { const [nom, geste = 'tire', t = '-3', equipe = i % 2, tour = 0, style, lean = 0, breath = 0] = x.split(':'); return { nom, geste: geste || 'tire', t: +t, equipe: +equipe, tour: +tour, profile: profileOf(style), lean: +lean, breath: +breath } })
+const gens = get('gens', ',marius,fanny,jo,zezette,tonton,nine').split(',').map((x, i) => { const [nom, geste = 'tire', t = '-3', equipe = i % 2, tour = 0, style, lean = 0, breath = 0] = x.split(':'); const joueur = players[nom]; return { nom: joueur ? joueur.body : nom, teinte: joueur?.tint ?? null, geste: geste || 'tire', t: +t, equipe: +equipe, tour: +tour, profile: profileOf(style), lean: +lean, breath: +breath } })
 // Hauteur visée, distance, ouverture, hauteur de la caméra, tour de chacun
-const vues = { pied: [0.92, 7, 0, 1.25, 0], trois: [0.92, 7, 0, 1.25, 0.65], profil: [0.92, 7, 0, 1.25, 1.571], dos: [0.92, 7, 0, 1.5, 3.1416], buste: [1.42, 7, 0.62, 1.5, 0], busted: [1.42, 7, 0.62, 1.5, 0.75], buste3: [1.42, 7, 0.62, 1.5, -0.75], bustep: [1.42, 7, 0.62, 1.5, 1.571], tete: [1.56, 7, 0.34, 1.62, 0], tete3: [1.56, 7, 0.34, 1.62, 0.7], tetep: [1.56, 7, 0.34, 1.62, 1.571], teted: [1.56, 7, 0.34, 1.75, 2.6], bas: [0.55, 7, 1.15, 0.9, 0.5], basd: [0.55, 7, 1.15, 0.9, 2.6] }
+const vues = { portrait: [1.6, 7, 0.37, 1.6, 0.3], pied: [0.92, 7, 0, 1.25, 0], trois: [0.92, 7, 0, 1.25, 0.65], profil: [0.92, 7, 0, 1.25, 1.571], dos: [0.92, 7, 0, 1.5, 3.1416], buste: [1.42, 7, 0.62, 1.5, 0], busted: [1.42, 7, 0.62, 1.5, 0.75], buste3: [1.42, 7, 0.62, 1.5, -0.75], bustep: [1.42, 7, 0.62, 1.5, 1.571], tete: [1.56, 7, 0.34, 1.62, 0], tete3: [1.56, 7, 0.34, 1.62, 0.7], tetep: [1.56, 7, 0.34, 1.62, 1.571], teted: [1.56, 7, 0.34, 1.75, 2.6], bas: [0.55, 7, 1.15, 0.9, 0.5], basd: [0.55, 7, 1.15, 0.9, 2.6] }
 const rangees = get('vues', 'pied').split(',')
 const tailles = { '': 1.75, marius: 1.69, fanny: 1.68, jo: 1.81, zezette: 1.58, tonton: 1.85, nine: 1.72 } // les vues serrées visent chacun à sa hauteur
 const canvas = document.createElement('canvas'), planche = document.createElement('canvas')
@@ -21,8 +23,10 @@ const p = await plateau({ canvas, lieu: get('lieu', 'port'), W: large, H, tourne
 const thrower = createThrower({ engine: p.engine, site: p.site, env: p.env, daylight: p.daylight, lite: get('lite', '') === '1', next: (run) => setTimeout(run), spare: () => 40 })
 const cam = new T.PerspectiveCamera(30, large / H, 0.05, 160), autre = new T.PerspectiveCamera(30, large / H, 0.05, 160)
 const noms = [...new Set(gens.map((g) => g.nom))], t0 = performance.now()
+const dos = get('dos', '')
 await thrower.load()
 thrower.invite(noms)
+if (dos) for (const equipe of [0, 1]) thrower.print(equipe, dos)
 while (!noms.every((n) => thrower.has(n)) || !p.ready()) {
   if (performance.now() - t0 > 40000) throw new Error('pas prêts : ' + noms.filter((n) => !thrower.has(n)))
   p.dessiner(cam, 1, { avant: () => { for (let i = 0; i < 12; i++) thrower.prepare(cam, false) } })
@@ -38,7 +42,7 @@ const dessiner = () => rangees.forEach((nom, j) => {
   const cote = +get('cote', 0), viser = (plus) => { cam.position.set(cote, oeil + plus, -recul); cam.lookAt(cote, vise + monte + plus, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld() }
   viser(0)
   const poser = (g) => {
-    thrower.dress(g.equipe, g.nom)
+    thrower.dress(g.equipe, g.nom, g.teinte, dos)
     return thrower.pose(g.geste, g.t, g.tour + (g.profile?.hand === "left" && nom === "profil" ? -tour : tour), 0, g.profile, g.lean, g.breath)
   }
   for (const groupe of seul ? gens.map((g, i) => [i]) : [gens.map((g, i) => i)]) {

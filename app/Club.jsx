@@ -118,6 +118,8 @@ import { DefiRules, DefiSetup } from "./Defi";
 import { kidMapOf } from "../lib/kid.mjs";
 import { isKept, momentOf, offersOf, worthAsking } from "../lib/solos.mjs";
 import { followView } from "../lib/view.mjs";
+import { cupLife, isCup, isFinal, isOpenCup } from "../lib/tournoi.mjs";
+import { CallMate, CupIntro, CupLobby } from "./Cup";
 import { KidExit, KidFace, KidHome, KidRoom, KidSwitch, KidWait } from "./Kid";
 const names = ["Marcel", "Fanette", "Jeannot", "Magali", "Loulou", "Mireille"];
 const titles = ["Pointeur", "Milieu", "Tireur"];
@@ -598,16 +600,16 @@ function putMutes(value) {
     store().setItem("pastaga-mutes", JSON.stringify(value));
   } catch {}
 }
-// Seats survive a closed tab, so that the invitation link gives the place back.
+// Seats survive a closed tab, so that the invitation link gives the place back. As long as the rooms on the server.
 const seatLife = 8 * 3600000;
 const seats = () =>
   Object.fromEntries(
     Object.entries(prefs("seats", {})).filter(
-      ([, s]) => Date.now() - s.at < seatLife,
+      ([, s]) => Date.now() - s.at < (s.cup ? cupLife : seatLife),
     ),
   );
-const keepSeat = (code, token) =>
-  save("seats", { ...seats(), [code]: { token, at: Date.now() } });
+const keepSeat = (code, token, cup) =>
+  save("seats", { ...seats(), [code]: { token, at: Date.now(), ...(cup && { cup }) } });
 function dropSeat(code) {
   const rest = seats();
   delete rest[code];
@@ -647,6 +649,7 @@ export default function Club() {
     // Throwing ring this player picked, maybe not unlocked: `rond` is the one they play with.
     [ring, setRing] = useState(null),
     [jacket, setJacket] = useState(null),
+    [shirt, setShirt] = useState(null),
     [perso, setPerso] = useState(null),
     [gestureId, setGestureId] = useState(""),
     [persoTrial, setPersoTrial] = useState(false),
@@ -664,7 +667,8 @@ export default function Club() {
   const [unwrapped, setUnwrapped] = useState([]),
     [parcel, setParcel] = useState(null);
   const rond = collection.ring(ring),
-    but = collection.jacket(jacket);
+    but = collection.jacket(jacket),
+    maillot = collection.shirt(shirt);
   const [room, setRoom] = useState(null),
     [busy, setBusy] = useState(false),
     [notice, noticeSet] = useState(""),
@@ -824,7 +828,7 @@ export default function Club() {
     // A child who closes the game finds it again, and no invitation leads there.
     if (sealed.current) save("salon-enfant", child ? { code: value.code, token: value.token } : null);
     if (child);
-    else if (value && !value.local) keepSeat(value.code, value.token);
+    else if (value && !value.local) keepSeat(value.code, value.token, isOpenCup(value.game));
     else if (!value && old && !old.local) {
       dropSeat(old.code);
       setClosed((codes) => [...codes, old.code]);
@@ -832,8 +836,8 @@ export default function Club() {
     const before = old?.game,
       after = value?.game;
     if (!value) setDrawn(null);
-    // A map was drawn, for a first game or for a return game.
-    else if (before && before.map !== after.map && after.phase !== "lobby" && old.code === value.code)
+    // A map was drawn, for a first game or for a return game. The final of a tournament is always at the same place.
+    else if (before && before.map !== after.map && after.phase !== "lobby" && old.code === value.code && !(isCup(after) && isFinal(after.cup)))
       setDrawn(after.map);
     // After a game, the home screen starts again from its first choice.
     if (value) setMenu(null);
@@ -861,6 +865,7 @@ export default function Club() {
     setChrono(chronoOf(prefs("chrono")));
     setRing(prefs("rond", null));
     setJacket(prefs("but", null));
+    setShirt(prefs("maillot", null));
     setPerso(prefs("perso", null));
     const gesture = new URLSearchParams(location.search).get("geste") ?? prefs("geste", "");
     setGestureId(profileOf(gesture) ? gesture : "");
@@ -1007,6 +1012,11 @@ export default function Club() {
     setJacket(id);
     save("but", id);
   }
+  function chooseShirt(id) {
+    collection.refresh();
+    setShirt(id);
+    save("maillot", id);
+  }
   // Someone new around this screen.
   // Offline, the player of this device has the first seat, and computers have all the others.
   const owner = () => ({
@@ -1017,6 +1027,7 @@ export default function Club() {
     level: collection.level,
     rond,
     but,
+    maillot,
     perso: shortLook(lookOf(perso, collection.earned())),
     ...collection.news({ boules: collection.set, rond }),
   });
@@ -1074,7 +1085,7 @@ export default function Club() {
     const [p, ...others] = game.players;
     return p.bot
       ? game
-      : { ...game, players: [{ ...p, level: collection.level, boules }, ...others] };
+      : { ...game, players: [{ ...p, level: collection.level, boules, maillot }, ...others] };
   }
   const worn = (boules) => pop(series[boules].name + " : c’est noté !");
   // Brings the profile to the seat of this player, once it is closed. On one device, the first seat:
@@ -1089,6 +1100,7 @@ export default function Club() {
       boules: collection.set,
       rond,
       but,
+      maillot,
       perso: shortLook(lookOf(perso, collection.earned())),
       ...collection.news({ boules: collection.set, rond }),
       // A ring already presented in this game stays so.
@@ -1166,7 +1178,7 @@ export default function Club() {
   }
   function connect(e) {
     e.preventDefault();
-    if (dialog === "join" && forChild) return enter("join", code, {}, true);
+    if (dialog === "join" && forChild) return enter("join", code, {}, { child: true });
     const who = { ...user, name: user.name.trim() || firstName.trim() };
     setUser(who);
     save("user", who);
@@ -1174,12 +1186,15 @@ export default function Club() {
   }
   // A friend called this player by nickname: that is the name to show in the room.
   async function joinFriend(code, who) {
-    const name = (await friends.nickname()) ?? who.name;
-    enter("join", code, { ...who, name });
+    const known = await friends.known(),
+      mine = known?.tournois?.find((one) => one.code === code);
+    // The teammate of a tournament calls: the place is already theirs.
+    if (mine) return comeBack({ code, token: mine.seat });
+    enter("join", code, { ...who, name: known?.name ?? who.name });
   }
   // From the list of open rooms. Someone without a name first gets the screen where to type it.
   function joinOpen(code) {
-    if (forChild) return enter("join", code, {}, true);
+    if (forChild) return enter("join", code, {}, { child: true });
     const who = { ...user, name: user.name.trim() || firstName.trim() };
     if (!who.name && dialog !== "join") {
       setCode(code);
@@ -1190,7 +1205,8 @@ export default function Club() {
     enter("join", code, who);
   }
   // `child`: a child holds this device. Nothing of the grown-up it belongs to goes with them.
-  async function enter(action, code, who, child = false) {
+  // `cup`: the room is a co-op tournament.
+  async function enter(action, code, who, { child = false, cup = false } = {}) {
     if (lock.current) return;
     const token =
       (action === "join" && seats()[code]?.token) || newToken();
@@ -1206,6 +1222,7 @@ export default function Club() {
         chrono,
         // The captain can then pick the teams in the room.
         draw: true,
+        cup,
         token,
         ...(child
           ? { kid: true }
@@ -1215,6 +1232,7 @@ export default function Club() {
       setDialog(null);
       changeURL(data.code);
       if (action === "join") friends.seen(data.code);
+      else if (cup) friends.renew();
     } catch (e) {
       pop(e.message);
       if (!dialog) changeURL(null);
@@ -1415,6 +1433,21 @@ export default function Club() {
     changeURL(null);
     setCode("");
   }
+  // Leaves a tournament for later: the place stays, on the account too. Only `exitRoom` gives it up.
+  function setAside() {
+    sessionId.current++;
+    setBusy(false);
+    lock.current = false;
+    putSession(null);
+    current.current = null;
+    setRoom(null);
+    setDrawn(null);
+    setDialog(null);
+    setEdit(null);
+    changeURL(null);
+    setCode("");
+    friends.renew();
+  }
   function updateNet(res, prev) {
     const c = current.current;
     if (
@@ -1545,6 +1578,7 @@ export default function Club() {
   function wearGift({ id, slot }) {
     if (slot === "rond") chooseRing(id);
     else if (slot === "but") chooseJacket(id);
+    else if (slot === "maillot") chooseShirt(id);
     else collection.choose(id);
     showParcel(parcel.mode);
   }
@@ -1708,6 +1742,7 @@ export default function Club() {
       level: collection.level,
       rond,
       but,
+      maillot,
       ...collection.news({ boules: collection.set, rond }),
     };
     if (local) {
@@ -1919,6 +1954,10 @@ export default function Club() {
               setCode("");
               open("join");
             }}
+            cup={() => {
+              friends.renew();
+              open("cup");
+            }}
             friends={() => open("friends")}
           />
           )}
@@ -1966,11 +2005,11 @@ export default function Club() {
             </button>
             {!local && (
               <div className="eyebrow">
-                Salon en ligne · {mapName(g.map)} · Premier à {goalOf(g.goal)}
+                {isCup(g) ? "Tournoi à deux" : `Salon en ligne · ${mapName(g.map)} · Premier à ${goalOf(g.goal)}`}
                 {chronoOf(g.chrono) && ` · ${chronoText(g.chrono)}`}
               </div>
             )}
-            <h2>{local ? "Préparer la partie" : formats[g.size].name + " entre amis"}</h2>
+            <h2>{local ? "Préparer la partie" : isCup(g) ? "Ton équipe" : formats[g.size].name + " entre amis"}</h2>
             {local ? (
               <MatchOptions
                 size={g.size}
@@ -1999,6 +2038,28 @@ export default function Club() {
               />
             )}
             {!local && g.size === 1 && <FaceOff g={g} me={me} rivals={room.rivals} />}
+            {isCup(g) ? (
+              <CupLobby g={g} busy={busy} host={host} start={() => send({ action: "start" })}>
+                <div className="teams">
+                  <section className="team t0 alone">
+                    {[0, 2].map((i) => (
+                      <Seat
+                        key={i}
+                        p={g.players[i]}
+                        look={g.players[i] && { set: seriesFor(g, i, g.players[i].kit), kit: g.players[i].kit, team: 0 }}
+                        host={g.host === i}
+                        me={me === i}
+                        away={room.away?.[i]}
+                        edit={me === i ? () => editSeat(i) : null}
+                        see={g.players[i] ? () => seePlayer(i) : null}
+                        remove={g.players[i] && host && i !== me ? () => send({ action: "remove", index: i }) : null}
+                      />
+                    ))}
+                  </section>
+                </div>
+                {hasRole(g, seat) && <RolePick g={g} seat={seat} busy={busy} pick={(kit) => dress(seat, kit)} />}
+              </CupLobby>
+            ) : (
             <div className={local ? "match-roster" : undefined}>
               {!local && g.size > 1 && <TeamsChoice draw={!!g.draw} host={host} busy={busy} send={send} />}
               <Teams
@@ -2067,6 +2128,7 @@ export default function Club() {
                 </div>
               )}
             </div>
+            )}
             {update && <UpdateButton />}
           </div>
         </main>
@@ -2108,7 +2170,8 @@ export default function Club() {
           pings={pings}
           point={point}
           expire={expire}
-          leave={exitRoom}
+          leave={isOpenCup(g) ? setAside : exitRoom}
+          callMate={!local && isCup(g) && <CallMate friends={friends} room={room} me={me} />}
           playLevel={playLevel}
           campaign={() => {
             exitRoom();
@@ -2312,6 +2375,8 @@ export default function Club() {
             chooseRing={chooseRing}
             but={but}
             chooseJacket={chooseJacket}
+            maillot={maillot}
+            chooseShirt={chooseShirt}
             name={user.name || g?.players[seat]?.name}
             apply={worn}
             later={live && !local}
@@ -2424,14 +2489,17 @@ export default function Club() {
           <p>
             {local || !live
               ? "Pour le rejoindre, tu quittes la partie en cours."
-              : "Pour le rejoindre, tu quittes la partie en cours. L’ordi reprendra ta place."}
-            {cost}
+              : isOpenCup(g)
+                ? "Ton tournoi t’attendra à l’accueil."
+                : "Pour le rejoindre, tu quittes la partie en cours. L’ordi reprendra ta place."}
+            {!isOpenCup(g) && cost}
           </p>
           <button
             className="btn gold"
             disabled={busy}
             onClick={() => {
-              exitRoom();
+              if (live && isOpenCup(g)) setAside();
+              else exitRoom();
               joinFriend(called, user);
             }}
           >
@@ -2443,7 +2511,7 @@ export default function Club() {
         </Panel>
       )}
       {parcel && (
-        <GiftBox key={parcel.gift.id} {...parcel} opened={unwrap} wear={wearGift} close={() => showParcel(parcel.mode)} />
+        <GiftBox key={parcel.gift.id} name={user.name} {...parcel} opened={unwrap} wear={wearGift} close={() => showParcel(parcel.mode)} />
       )}
       {dialog === "cent" && (
         <Panel title="Les 100 défis" kicker="Du n° 1 au n° 100" close={() => open(null)}>
@@ -2508,7 +2576,46 @@ export default function Club() {
         </Panel>
       )}
       {dialog === "exit" && small && <KidExit stay={() => open(null)} leave={exitRoom} />}
-      {dialog === "exit" && !small && (
+      {dialog === "cup" && (
+        <Panel title="Tournoi à deux" kicker="En coop, en ligne" close={() => open(null)}>
+          <CupIntro
+            ready={!!friends.me}
+            busy={busy}
+            name={() => open("friends")}
+            create={() => enter("create", null, { ...user, name: friends.me.name }, { cup: true })}
+          >
+            {offers.some((one) => one.cup !== undefined) && <BackList games={offers.filter((one) => one.cup !== undefined)} busy={busy} resume={takeUp} />}
+          </CupIntro>
+        </Panel>
+      )}
+      {dialog === "exit" && live && isOpenCup(g) && (
+        <Panel title="On s’arrête là ?" small close={() => open(null)}>
+          <p>Le tournoi vous attend 30 jours. Tu le retrouveras à l’accueil, sur tous tes appareils.</p>
+          <button className="btn gold" onClick={setAside}>
+            Continuer plus tard
+          </button>
+          <button className="link" onClick={() => open(null)}>
+            Rester
+          </button>
+          <button className="link" onClick={() => setDialog("giveup")}>
+            Abandonner le tournoi
+          </button>
+        </Panel>
+      )}
+      {dialog === "giveup" && live && isOpenCup(g) && (
+        <Panel title="Abandonner ?" small close={() => open(null)}>
+          <p>
+            Le tournoi s’arrête pour toi et pour {g.players[2 - me]?.name}. Vous pourrez en recommencer un autre.{cost}
+          </p>
+          <button className="btn red" onClick={exitRoom}>
+            Oui, on abandonne
+          </button>
+          <button className="link" onClick={() => open(null)}>
+            Non, on continue
+          </button>
+        </Panel>
+      )}
+      {dialog === "exit" && !small && !(live && isOpenCup(g)) && (
         <Panel title="Tu files déjà ?" small close={() => open(null)}>
           <p>
             {g?.defi
