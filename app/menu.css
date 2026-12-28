@@ -168,4 +168,8 @@
   .menutitle h2 {
     font-size: 1.5rem;
   }
+  /* Four games under « Solo » take the whole height. */
+  .landing:has(.choices) .logo {
+    display: none;
+  }
 }

@@ -141,6 +141,7 @@ import { LevelEnd, TirBar, TirEnd, TirNote, TirScore, TirSheet, TirShot } from "
 import { DefiEnd, DefiNote, DefiScore } from "./Defi";
 import { CentEnd, CentNote, CentScore } from "./Cent";
 import { outcomeOf } from "../lib/cent.mjs";
+import { DrillBar, DrillPanel, DrillScore, DrillShot } from "./Drill";
 import { isLaidOut } from "../lib/solo.mjs";
 import { UpdateButton } from "./Update";
 import { isKid, isTooClose, kidAim, kidNext, kidPick, kidWindow } from "../lib/kid.mjs";
@@ -550,6 +551,8 @@ export default function Board({
     defi = g.defi,
     // One of « Les 100 défis ». See lib/cent.mjs.
     cent = g.cent,
+    // Training. See lib/drill.mjs.
+    drill = g.drill,
     // The boules were laid out in advance: a mène on its own, not a game.
     laid = isLaidOut(g),
     // Child mode. See lib/kid.mjs.
@@ -722,7 +725,7 @@ export default function Board({
   // Between two mènes, until the jack is thrown, or once it is all over. Alone, one shot follows another.
   // This boule can end the game: the place goes quiet, and the phone of its player beats.
   const tense = active && decisive(g);
-  const between = tir ? stopped && isPlayed(g) : ended || (!laid && !jack(g));
+  const between = drill ? false : tir ? stopped && isPlayed(g) : ended || (!laid && !jack(g));
   // For a few seconds after a shot, unless the player gets on with the next one. A Fanny and the final result come first.
   const viewer = local ? 0 : me,
     offering = !!offered && offered.id === g.last?.id && !anim && !replaying && !charging && !panel && !blocked && !feting &&
@@ -780,6 +783,11 @@ export default function Board({
   function setType(i) {
     if (charging || !may || tir) return;
     const shoot = isShot(i);
+    // The other exercise: the boules are picked up.
+    if (drill && shoot !== drill.shoot) {
+      send({ action: "call", shoot });
+      return;
+    }
     if (shoot && !target) return;
     // A child only chooses to point or to shoot, then aims again.
     if (little) {
@@ -1030,7 +1038,7 @@ export default function Board({
     answered = useRef(),
     cheered = useRef();
   useEffect(() => {
-    if (!crowd || !seen || anim || charging || kid) {
+    if (!crowd || !seen || anim || charging || kid || drill) {
       hushPublic();
       return;
     }
@@ -1234,17 +1242,19 @@ export default function Board({
     // Not a second time after a slow motion.
     if (!stopped || praised.current === g.id + g.seq + stage) return;
     praised.current = g.id + g.seq + stage;
+    if (drill) return;
     // A lost level has nothing to celebrate.
     if (g.phase === "won") (!tir?.level || standingOf(g).passed) && fx("win");
     else if (cent ? !cent.mirror && outcomeOf(g) : !tir || g.result.points) fx("score", { heat: stakes(g) });
   }, [stopped, stage === "won"]);
-  // Twenty shots in a row: the next one comes by itself, unless a window is open.
-  const tirDone = tir && stopped && stage === "end";
+  // Twenty shots in a row: the next one comes by itself, unless a window is open. The same in training.
+  const tirDone = tir && stopped && stage === "end",
+    drillDone = drill && stopped;
   useEffect(() => {
-    if (!tirDone || blocked || panel) return;
-    const t = setTimeout(() => send({ action: "next" }), 2400);
+    if (!(tirDone || drillDone) || blocked || panel) return;
+    const t = setTimeout(() => send({ action: "next" }), drillDone ? 1800 : 2400);
     return () => clearTimeout(t);
-  }, [tirDone, blocked, panel]);
+  }, [tirDone, drillDone, blocked, panel]);
   useEffect(() => {
     if (local || !(isLive(g) || g.keen?.length)) return;
     const tick = () =>
@@ -1747,7 +1757,7 @@ export default function Board({
           <small>changer de lancer</small>
         </button>
       </div>
-    ) : target && !tir && (
+    ) : (target || drill) && !tir && (
       <div className="call" role="group" aria-label="On pointe ou on tire ?">
         {[false, true].map((shoot) => (
           <button
@@ -1872,6 +1882,8 @@ export default function Board({
           <DefiScore g={g} anim={anim} />
         ) : cent ? (
           <CentScore g={g} anim={anim} />
+        ) : drill ? (
+          <DrillScore g={g} anim={anim} />
         ) : (
           <TopScore
             g={g}
@@ -1944,7 +1956,8 @@ export default function Board({
       {tir && stage !== "won" && (
         <TirBar g={g} disabled={!!charging} open={() => setPanel("turn")} />
       )}
-      {!stopped && !replaying && laid && (
+      {drill && <DrillBar g={g} disabled={!active || !!charging} open={() => setPanel("turn")} pick={() => send({ action: "next" })} />}
+      {!stopped && !replaying && laid && !drill && (
         <div className={"turnbar t" + (actor % 2) + " laid"}>
           <button
             className="player"
@@ -1993,7 +2006,7 @@ export default function Board({
           {!!rank.length && measureTool}
         </div>
       )}
-      {(active || anim) && !compact && !kid && p.team >= 0 && (
+      {(active || anim) && !compact && !kid && !drill && p.team >= 0 && (
         <button
           className={"leading t" + p.team}
           aria-label={`${sideName(g, p.team)} ${duel ? "a" : "ont"} le point à ${fmtGap(rank[0].d)}. Voir les mesures`}
@@ -2210,6 +2223,7 @@ export default function Board({
       {offering && stage !== "end" && <div className={"offer" + (hailing ? " over" : "")}>{replayButton}</div>}
       {replaying && <Replay g={g} skip={local ? endReplay : null} />}
       {tirDone && <TirShot g={g} next={() => send({ action: "next" })} />}
+      {drillDone && <DrillShot g={g} next={() => send({ action: "next" })} />}
       {tir?.level && stage === "won" && (
         <LevelEnd g={g} again={() => send({ action: "again" })} play={playLevel} map={campaign}>
           {gain}
@@ -2294,7 +2308,8 @@ export default function Board({
       {panel === "recap" && <Recap g={g} close={() => setPanel("")} />}
       {panel === "measure" && <Measure g={g} close={() => setPanel("")} />}
       {panel === "turn" && tir && <TirSheet g={g} close={() => setPanel("")} />}
-      {panel === "turn" && !tir && (
+      {panel === "turn" && drill && <DrillPanel g={g} send={send} close={() => setPanel("")} />}
+      {panel === "turn" && !tir && !drill && (
         <LineupPopup
           g={g}
           shoot={isShot(aiming.style)}
@@ -2321,7 +2336,7 @@ export default function Board({
               {chronoOf(g.chrono) && <span>{g.chrono} s par boule</span>}
             </div>
             <h2>
-              {tir ? (tir.level ? `Niveau ${tir.level} · ${levelIn(g).name}` : "Tir de précision") : defi ? "Défi du jour" : cent ? `Défi n° ${cent.no}` : `${formatName(g)}, premier à\u00a0${goalOf(g.goal)}`}
+              {tir ? (tir.level ? `Niveau ${tir.level} · ${levelIn(g).name}` : "Tir de précision") : defi ? "Défi du jour" : cent ? `Défi n° ${cent.no}` : drill ? "Entraînement" : `${formatName(g)}, premier à\u00a0${goalOf(g.goal)}`}
             </h2>
             <button className="btn gold" onClick={() => setPanel("")}>
               Reprendre
@@ -2348,7 +2363,7 @@ export default function Board({
               <Switch icon={Volume2} on={sound} flip={toggle}>Son</Switch>
               {/* Without sound, neither can be heard: they stay in place, but cannot be pressed. */}
               <Switch icon={UsersRound} on={sound && crowd} flip={toggleCrowd} disabled={!sound} label="Public et ambiance">Public</Switch>
-              <Switch icon={Mic} on={sound && comments} flip={toggleComments} disabled={!sound} label="Dédé, le commentateur">Dédé</Switch>
+              {!drill && <Switch icon={Mic} on={sound && comments} flip={toggleComments} disabled={!sound} label="Dédé, le commentateur">Dédé</Switch>}
               {!tir && !laid && <Switch icon={Lightbulb} on={tips} flip={switchTips}>Astuces</Switch>}
               {seated && <Switch icon={MessageCircle} on={chat} flip={toggleChat}>Chat</Switch>}
               <Switch icon={Gauge} on={paced} flip={togglePaced} label="FPS, images par seconde">FPS</Switch>
@@ -2361,7 +2376,7 @@ export default function Board({
                 open("exit");
               }}
             >
-              <LogOut /> {tir ? (tir.level ? "Quitter le niveau" : "Quitter l’épreuve") : laid ? "Quitter le défi" : "Quitter la partie"}
+              <LogOut /> {tir ? (tir.level ? "Quitter le niveau" : "Quitter l’épreuve") : drill ? "Quitter l’entraînement" : laid ? "Quitter le défi" : "Quitter la partie"}
             </button>
           </div>
         </div>

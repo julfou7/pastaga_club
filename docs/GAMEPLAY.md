@@ -591,6 +591,26 @@ Comme le challenge au tennis (Julian, 27 décembre 2026), un joueur peut demande
 - **En ligne, tout le monde voit le même ralenti** et la partie s'arrête 9 s, sans pouvoir le passer. Celui qui joue a ensuite un tour entier. Un vote garde le temps qu'il lui restait, et l'attente entre deux mènes est allongée d'autant. C'est le serveur qui compte les ralentis et refuse une demande trop tardive, avec 1,5 s de marge pour le réseau.
 - Pas de ralenti en [mode enfant](#mode-enfant), pour un enfant dans une partie normale, ni dans les épreuves en solo.
 
+## Entraînement
+
+Demandé par Julian le 28 décembre 2026 : dans « Solo », **on enchaîne les boules, seul, sans adversaire, sans score et sans limite**. Tout se joue sur l'appareil, sans appel au serveur, avec les mêmes boules, jauges, sols et physique qu'en partie.
+
+- **Avant de commencer**, on choisit le terrain (« Au hasard » au départ), l'exercice, la distance et les boules : **Pointeur**, **Milieu** ou **Tireur**. Au premier passage : Pointer, 8 m, et le rôle du profil. Ces choix, sauf le terrain, restent sur l'appareil (`pc-entrainement`).
+- **Distance** : 6, 7, 8, 9 ou 10 m, depuis le bord du rond, droit devant. « Varier » en tire une autre entre 6 et 10 m, jusqu'à 80 cm sur le côté, chaque fois que les boules sont remises en place.
+
+| Exercice | En place | Réussi | Ensuite |
+| --- | --- | --- | --- |
+| **Pointer** | Le cochonnet, à la distance choisie | La boule finit à 50 cm du cochonnet ou moins | Les boules restent au sol, et gênent comme en partie. On les ramasse avec « Ramasser », ou toutes seules après la 6e, si le cochonnet sort ou s'il a été poussé de plus de 50 cm. |
+| **Tirer** | Une boule adverse à la distance choisie, le cochonnet derrière, sur le côté | La boule adverse recule de plus de 20 cm ou sort | Tout revient à sa place après chaque tir. |
+
+- Entre deux mises en place, le résultat s'affiche 1,8 s, ou moins avec « Continuer ».
+- **En haut**, le nombre de réussites sur le nombre de boules, ce qu'a donné la dernière et, au point, la meilleure distance. Au point : « Au cochonnet » (10 cm ou moins), « Trop courte », « Trop longue », « À gauche », « À droite », « Sortie du terrain » ou « Cochonnet sorti », avec l'écart au cochonnet. Au tir : « Boule chassée », « À peine touchée » ou « Manquée ».
+- **Le jeu ne donne aucune longueur de roulade**, ni avant ni après, comme en partie : on l'apprend en regardant la boule et son trou.
+- **Sans quitter** : « On pointe » et « On tire » changent d'exercice, et le nom de l'exercice, sous le compte, ouvre la distance et les boules. Changer de distance ou de boules remet les comptes à zéro. Chaque exercice garde le sien.
+- Le lancer de la dernière boule reste choisi pour la suivante, par exemple Portée. Le repère, lui, est à reposer à chaque fois. Le sol reste le même jusqu'à ce qu'on quitte.
+- Les [beaux coups](#beaux-coups) s'annoncent. Ni Dédé, ni remarque du public, ni astuce, ni ralenti, ni chrono.
+- **Il ne rapporte rien** : ni [expérience](#niveaux-et-collection-de-boules), ni cadeau, ni record. Ses boules ne comptent ni dans les stats du joueur ni dans les mesures des vraies parties.
+
 ## Tir de précision
 
 « Tir de précision », en bas de l'écran des [100 défis](#les-100-défis), ouvre la [campagne](#campagne-de-tir) : 24 niveaux à passer un par un. L'épreuve officielle de 20 tirs, décrite ici, reste ouverte à tous en bas de cet écran. La campagne en reprend les ateliers, le barème et les gestes.
@@ -1072,7 +1092,7 @@ Après une vanne de Dédé, seules une ou quelques personnes rient, partout. Cin
 - **Viser** : toucher un point du terrain, glisser, ou utiliser les flèches (Maj pour aller plus finement). **Le premier geste** pose le repère sous le doigt, qui l'emmène où il veut. **Les suivants** le déplacent depuis n'importe où sur l'écran : un geste vif l'emmène aussi loin que le doigt (dès 0,2 point par milliseconde), un geste lent trois fois moins (35 % sous 0,03), pour ajuster au centimètre. Même réglage au doigt et à la souris (`lib/drag.mjs`). Le repère ne se cale jamais tout seul sur une boule : la prendre plein fer, c'est au joueur de le faire. Les touches 1 à 5 choisissent le lancer, dans l'ordre des boutons (Rouler, Pointer, Portée, Au fer, Raspaille), la barre d'espace lance, Z rapproche la vue. On ne peut plus changer la visée ni le lancer quand la jauge tourne.
 - **Le vert est caché tant que le point n'est pas verrouillé** (Julian, 25 décembre 2026), au point comme au tir, dans tous les modes : il dirait d'avance si le lancer est facile. Pendant la visée, la jauge attend à sa place, pâlie, aiguille à gauche, toujours pareille : rien n'y indique la largeur du vert. Appuyer sur « Lancer » verrouille le repère, lance l'aiguille et fait apparaître le vert de la ligne. Celui de la force n'apparaît qu'une fois la ligne calée. « À sa main », « Se débrouille » ou « Pas son fort » reste écrit sous le lancer choisi : c'est le rôle, pas le point visé.
 - **Ce qu'on vise** : au point, l'endroit où la boule **tombe**, jamais celui où elle s'arrête ([la donnée](#la-donnée-et-la-roulade)). C'est la règle pour tous les coups au point (Julian, 25 décembre 2026). Au tir, la boule à toucher.
-- **Rien n'est visé au départ** (Julian, 24 décembre 2026) : ni repère, ni vert, au point comme au tir, en partie, au tir de précision, dans le défi du jour et aux 100 défis. Placer le repère fait partie du geste. Tant qu'il n'est pas posé, on ne peut pas lancer. Au clavier, les flèches partent d'un point à 3 m devant le rond, le même pour tous, loin de tout but.
+- **Rien n'est visé au départ** (Julian, 24 décembre 2026) : ni repère, ni vert, au point comme au tir, en partie, à l'entraînement, au tir de précision, dans le défi du jour et aux 100 défis. Placer le repère fait partie du geste. Tant qu'il n'est pas posé, on ne peut pas lancer. Au clavier, les flèches partent d'un point à 3 m devant le rond, le même pour tous, loin de tout but.
 - **Le repère reste où le joueur l'a mis**, sauf [tir verrouillé](#annuler-un-lancer), quand il change de lancer, entre Pointer, Portée, Rouler, Au fer et Raspaille. Il ne disparaît qu'une fois la boule jouée.
 - **Le geste compte là où l'aiguille se voyait** à l'écran au moment où le doigt ou la touche a bougé, pas au moment où l'appareil le traite. L'aiguille est déplacée par le navigateur lui-même : elle glisse sans à-coups même quand la page est occupée, et le geste compte alors à une image près (1/60 s au plus) (`lib/gauge.mjs`).
 - **L'aiguille passe avant le décor.** Sur un appareil trop lent, le décor et le public se figent pendant les deux jauges, puis reprennent là où ils en étaient. Le terrain se dessine aussi avec moins de points jusqu'à la fin de la partie. Un appareil est trop lent quand les images de plus de 20 ms prennent plus de la moitié du temps, pendant 1 s hors jauge ou 0,25 s pendant une jauge (`lib/pace.mjs`). Les autres ne changent rien à l'image. Avec l'[image télé](#image-télé), ou quand [son joueur](#le-lanceur) est dans le rond, le décor se fige aussi pendant les jauges, même sur un appareil rapide. La vitesse de l'aiguille et le vert sont les mêmes partout.
@@ -1588,7 +1608,7 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 | Menu | Entrées |
 | --- | --- |
 | **Accueil** | Solo et Multi, rien d'autre dessous. |
-| **Solo** | Contre les ordis (la partie [hors ligne](#hors-ligne-et-en-ligne)), [Défi du jour](#défi-du-jour), [Les 100 défis](#les-100-défis), d'où s'ouvre le [tir de précision](#tir-de-précision). |
+| **Solo** | Contre les ordis (la partie [hors ligne](#hors-ligne-et-en-ligne)), [Entraînement](#entraînement), [Défi du jour](#défi-du-jour), [Les 100 défis](#les-100-défis), d'où s'ouvre le [tir de précision](#tir-de-précision). |
 | **Multi** | Créer un salon, Rejoindre, [Amis](#amis-et-invitations). |
 
 - **« Rejoindre » n'apparaît que si une partie attend des joueurs**, avec leur nombre. Sinon, « J'ai un code » le remplace et ouvre le même écran. L'accueil reçoit déjà la [liste](#parties-en-attente) : cela ne demande rien de plus au serveur.
@@ -2118,6 +2138,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | **Difficulté** : vitesse des jauges, écarts entre rôles, effet de la distance (`reach`), rattrapage de la ligne (`rescue`), erreurs de lancer, vol et roulade au point (`flight`, `keep`), effet rétro (`retro`) et poids de la distance (`steady`) de la portée, taille du cercle de visée (`zone`), effet d'un tir raté, niveaux des ordis (`bots`) | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
 | Mode enfant sur deux appareils : réseau, dessins, erreurs permises | `lib/home.mjs`, liste du réseau dans `lib/hall.mjs` |
 | Mode enfant : visée, boule montrée, jauges, terrains | `lib/kid.mjs`, valeurs dans `tuning.kid` (`lib/physics.mjs`), partie dans `startKid` (`lib/game.mjs`), écrans dans `app/Kid.jsx` |
+| Entraînement : distances, réussite (`close`), ramassage (`crowd`) | `lib/drill.mjs`, écrans dans `app/Drill.jsx` |
 | Tir de précision : ateliers, distances, barème | `lib/tir.mjs`, écrans dans `app/Tir.jsx` |
 | Les 100 défis : situations, objectifs, bons choix, indices, étoiles | `lib/cent.mjs`, chances et bons coups mesurés dans `lib/cent-mesures.mjs`, écrit par `scripts/defis.mjs`, écrans dans `app/Cent.jsx` |
 | Défi du jour : situations, tirage, texte à partager | `lib/defi.mjs`, écrans dans `app/Defi.jsx` |
@@ -2480,4 +2501,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Sur un tir, on entend d'abord le choc seul pendant 0,35 s, puis Dédé réagit. Avant, sa voix couvrait le bruit du carreau (#123). |
 | 2026-12-28 | Le cochonnet OBTUS réglementaire est jaune sur tous les terrains. Avant, il était rouge partout sauf au Vieux-Port. Le rouge devient un quatorzième cochonnet, cadeau du niveau 20 du tir de précision (#129). |
 | 2026-12-28 | « Pointer » roule 60 cm de moins à 8 m : une boule bien jouée finit plus souvent près du but, sur tous les terrains. La portée récupère la moitié de ce qu'elle avait perdu le 25 décembre. Elle sert surtout à passer par-dessus une boule. Tir et « Rouler » ne changent pas. Les 100 défis sont remesurés, trois situations retouchées (n° 5, 57 et 59) (#132). |
+| 2026-12-28 | Entraînement en solo : boules sans limite au point ou au tir, distance, boules et terrain au choix, sans rien gagner (#134). |
 | 2026-12-28 | Pastaga Masters : l'écran rond suspendu ne passe plus devant la caméra quand elle va lire le panneau au sol, ni avec la loupe au lancer du cochonnet (#135). |
