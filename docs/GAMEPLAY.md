@@ -171,7 +171,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 
 - **Seul le dessin change** : ni la taille, ni la masse, ni la roule.
 - **Il doit se voir du rond, sur tous les terrains** (Julian, 27 décembre 2026). La couleur du terrain est rouge, ou jaune citron au Vieux-Port, de jour et de nuit (`jack`, `lib/maps.mjs`). Un cochonnet n'a sa propre couleur que là où elle se voit aussi bien. Ailleurs (`dull`), il prend celle du terrain et garde son dessin. Tous ont été comparés au sol sur des images du jeu, sur les six terrains.
-- **Le cochonnet d'une mène est celui du joueur qui l'ouvre**, et tout le monde voit le même (`g.but`), même si l'adversaire le pose après un jet raté. Un ordi prend celui d'un coéquipier, sinon celui d'un autre joueur.
+- **Le cochonnet d'une mène est celui du joueur qui l'ouvre**, donc du pointeur de l'équipe qui la lance, et tout le monde voit le même (`g.but`), même si l'adversaire le pose après un jet raté. L'affiche du [tirage au sort](#tirage-au-sort) le montre au début de la partie. Un ordi prend celui d'un coéquipier, sinon celui d'un autre joueur.
 - **RICARREAU, clin d'œil à un alcool, ne sort pas quand un enfant joue** (`grown`) : le tout pourri prend sa place.
 - Il sert aussi hors ligne, au tir de précision, au défi du jour et aux 100 défis. En mode enfant, on joue avec le tout pourri.
 - **Couleurs écartées** : le buis brut se perd dans le sol, le noir ressemble à un caillou, le blanc et le rose pâle s'effacent. Ni tout bleu ni tout orange, les couleurs des équipes.
@@ -255,7 +255,7 @@ Le terrain ne se montre qu'une fois prêt. Tant qu'il charge, un écran présent
 - **Contre les ordis**, la même affiche sans comparatif. D'un ordi, elle dit seulement l'étiquette « Ordi » et son niveau.
 - **Un enfant** apparaît sans niveau ni chiffre. Sur son écran, il ne voit que des visages, sans texte ni pseudo.
 - **Tir de précision, défi du jour, 100 défis, et retour dans une partie commencée** : personne à présenter. L'écran montre la photo du terrain et le nom de l'épreuve. La mène suivante n'a pas d'écran. Une revanche sur le même terrain non plus au mode enfant et dans les épreuves ; ailleurs, l'affiche revient pour le tirage.
-- **Quand il s'ouvre** : dès que tous les fichiers du terrain et du public sont arrivés et dessinés, mais pas avant 5,5 s en ligne, 3,6 s contre les ordis, 3,4 s à la revanche sur le même terrain, 1,2 s pour un enfant et 0,5 s pour une épreuve. Une fois le terrain prêt, un appui passe tout de suite.
+- **Quand il s'ouvre** : dès que tous les fichiers du terrain et du public sont arrivés et dessinés, mais pas avant 5,5 s en ligne, 4,2 s contre les ordis, 4 s à la revanche sur le même terrain, 1,2 s pour un enfant et 0,5 s pour une épreuve. Une fois le terrain prêt, un appui passe tout de suite.
 - **Si c'est long** : après 6 s, on peut « Entrer sans attendre » ou « Quitter ». Sans rien toucher, le jeu entre quand même après 12 s en ligne et 30 s hors ligne. Si le code du terrain lui-même n'arrive pas, l'écran reste avec « Quitter », ou « Recharger le terrain » en cas d'échec.
 - **Rien ne se joue devant l'écran.** Hors ligne, l'ordi et le chrono attendent. En ligne, au début d'une partie :
   - un ordi attend que tout le monde voie le terrain ;
@@ -272,7 +272,8 @@ Le terrain ne se montre qu'une fois prêt. Tant qu'il charge, un écran présent
 
 Sur l'affiche des joueurs, une pièce désigne l'équipe qui ouvre la partie ([règlement](REGLEMENT.md), art. 6). Code : `drawOf` et `coinAt` dans `lib/intro.mjs`, `app/Coin.jsx`.
 
-- **Le « VS » devient une pièce** : une cigale sur fond bleu, une tête de fada sur fond orange. Elle s'envole en tournant 1,5 s, retombe sur le camp gagnant, puis reste 1,4 s au moins. L'autre camp pâlit et le bandeau dit « Julian gagne le tirage et lance le cochonnet en premier ». C'est le prénom du pointeur, qui pose aussi le rond.
+- **Le « VS » devient une pièce** : une cigale sur fond bleu, une tête de fada sur fond orange. Elle s'envole en tournant 1,5 s, retombe sur le camp gagnant, puis reste 2 s au moins. L'autre camp pâlit et le bandeau dit « Julian gagne le tirage ». C'est le prénom du pointeur, qui pose aussi le rond et lance le cochonnet en premier.
+- **Le bandeau montre le cochonnet choisi** (Julian, 28 décembre 2026), en image et avec son nom : « et lance son cochonnet, Le marbré ». C'est [celui du pointeur](#cochonnets-à-gagner) de l'équipe qui gagne le tirage. Quand ce pointeur est un ordi, le bandeau dit à qui il est : « ton cochonnet » ou « le cochonnet d'Anaïs » (`jackOf`).
 - **Une chance sur deux pour chaque équipe**, quels que soient le format, le nombre de joueurs et le niveau. À la revanche, on retire au sort : ni le gagnant ni le perdant n'a d'avantage.
 - **En ligne, le serveur tire** et tout le monde voit le même résultat. Hors ligne, c'est l'appareil.
 - Un appui sur l'écran, une fois le terrain prêt, passe la pièce. Un appareil qui réduit les animations montre tout de suite le résultat.
@@ -2411,4 +2412,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Un échange de rôles en cours de partie ne change plus les boules ni les jauges : chacun garde les siennes jusqu'à la revanche. L'échange se propose aussi en touchant un équipier dans le tableau de score, et après la partie, avec les boules qui vont avec. En attendant l'échange, le rôle actuel reste écrit à l'écran (#94). |
 | 2026-12-28 | Vue du dessus : le décor se voit tout autour du terrain, arbres compris. Avant, un voile bleu nuit le cachait (#91). |
 | 2026-12-28 | Le joueur ne disparaît plus jusqu'à la fin de la partie après un court ralenti. Il ne laisse sa place que si l'appareil ralentit vraiment à cause de lui, pour 3 à 27 lancers, puis il revient (#84). |
+| 2026-12-28 | Au tirage au sort, l'affiche montre le cochonnet qui va être lancé, avec son nom : celui du pointeur de l'équipe gagnante. Le résultat reste 2 s au lieu de 1,4 (#99). |
 | 2026-12-28 | Le paquet d'un cadeau attend que la dernière boule soit arrêtée et l'écran de fin affiché. Avant, il cachait le terrain à peine la boule lancée (#98). |

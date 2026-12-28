@@ -3,7 +3,7 @@
 // side that throws the jack first. The result is already in the game (`startTurn`): online, everyone sees the same.
 // When it leaves: `coinAt` in lib/intro.mjs. Styles: coin.css.
 import { useEffect, useRef } from "react";
-import { coin, drawOf } from "../lib/intro.mjs";
+import { coin, drawOf, jackOf } from "../lib/intro.mjs";
 import { fx } from "../lib/sound.mjs";
 
 // A cicada for Les Cigales, a crazy face for Les Fadas.
@@ -62,18 +62,22 @@ export function Coin({ g, state }) {
     </strong>
   );
 }
-// Who won. Its place is kept from the start, so that nothing moves when it comes. `mine`: the player of this device.
-export function Drawn({ g, state, mine }) {
-  const { name } = drawOf(g);
+// Who won, and the jack it brings. Its place is kept from the start, so that nothing moves when it comes, and the
+// picture is already there. `me`: seat of the player of this device.
+export function Drawn({ g, state, me }) {
+  const { name } = drawOf(g),
+    jack = jackOf(g, me);
   return (
     <p className={"drawn" + (state === "landed" ? " shown" : "")} role="status">
+      <img src={`/boules/${jack.key}.webp`} width="200" height="200" alt="" />
       {state === "landed" && (
-        <>
+        <div>
           <strong>
-            <b className={mine ? "me" : ""}>{name}</b> gagne le tirage
+            <b className={me === g.startTurn ? "me" : ""}>{name}</b> gagne le tirage
           </strong>
-          <span>et lance le cochonnet en premier</span>
-        </>
+          <span>et lance {jack.whose}</span>
+          <em>{jack.name}</em>
+        </div>
       )}
     </p>
   );

@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { bot, lobby, perform, startKid } from "../lib/game.mjs";
-import { coin, coinAt, drawOf, formShown, isRedrawn, kindOf, longest, posterOf, rises, shortest, slowAfter } from "../lib/intro.mjs";
+import { coin, coinAt, drawOf, formShown, jackOf, isRedrawn, kindOf, longest, posterOf, rises, shortest, slowAfter } from "../lib/intro.mjs";
+import { jacketOf } from "../lib/jacks.mjs";
 import { startDefi } from "../lib/defi.mjs";
 import { era } from "../lib/stats.mjs";
 
@@ -86,6 +87,23 @@ test("La pièce tombe sur l’équipe qui lance le cochonnet, une fois sur deux 
     assert.equal(name, g.players[g.turn].name, "C’est le pointeur qui lance");
   }
   assert.ok(Math.min(...won) > 140, won.join(" / "));
+});
+test("Au tirage, l’affiche montre le cochonnet qui va être lancé, et dit à qui il est", () => {
+  const told = (players, startTurn, me) => {
+    const g = { ...match(players.length / 2, players), startTurn };
+    return Object.values(jackOf({ ...g, but: jacketOf(g) }, me));
+  };
+  const ana = person("Ana", { but: "but-fluo" }),
+    duo = [ana, person("Ben", { but: "but-rose" })];
+  assert.deepEqual(told(duo, 0, 0), ["but-fluo", "Vert fluo", "son cochonnet"]);
+  assert.deepEqual(told(duo, 1, 0), ["but-rose", "Rose fluo", "son cochonnet"]);
+  // A computer throws the one of a person.
+  assert.deepEqual(told([ana, bot(1)], 1, 0), ["but-fluo", "Vert fluo", "ton cochonnet"]);
+  assert.equal(told([ana, bot(1)], 1, -1)[2], "le cochonnet d’Ana");
+  assert.equal(told([bot(0), bot(1), duo[1], bot(3)], 0, -1)[2], "le cochonnet de Ben");
+  assert.deepEqual(told([bot(0), bot(1)], 0, -1).slice(1), ["Le tout pourri", "le cochonnet"]);
+  // A drink stays out of a game with a child: nobody brought the one that replaces it.
+  assert.deepEqual(told([person("Ana", { but: "but-ricarreau" }), person("Lou", { kid: true })], 0, 1).slice(1), ["Le tout pourri", "le cochonnet"]);
 });
 test("Une revanche refait un tirage, pas une épreuve, une mène suivante ni un enfant", () => {
   const g = match(1, [person("Ana"), person("Ben")]);
