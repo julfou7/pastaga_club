@@ -292,7 +292,7 @@ Des spectateurs parlent et rient, en plus des applaudissements (Julian, 26 et 27
 - **Trois voix**, générées avec ElevenLabs : un homme et une femme avec l'accent marseillais, un homme sans accent. Au Vieux-Port, de jour comme de nuit, seulement les deux Marseillais (Julian, 26 décembre 2026 : « de l'accent marseillais à gogo »). Au Candou et au terrain vague, la femme et l'homme sans accent. Au Pastaga Masters et à La Ciotat, les trois. Julian les trouvait trop jeunes (27 décembre 2026) : elles sont abaissées d'environ 2 demi-tons et ralenties de 7 à 9 %.
 - Une première série d'« allez » faite avec un générateur de bruits sonnait faux (Julian, 26 décembre 2026) : ils sont dits par des voix parlées, courts et adressés à quelqu'un.
 
-**L'enjeu** va de 0 à 1 (`stakes`, dans `lib/stakes.mjs`). Il suit le score de l'équipe en tête, et compte environ deux fois plus quand les deux équipes sont à égalité : 0 à 0-0, 0,5 à 6-6 en 13, 0,45 à 12-3, 1 à 12-12. Le tir de précision, le défi du jour et les 100 défis restent à 0,3, sauf les défis qui se jouent en fin de partie : leur score compte comme en partie. Les gestes le suivent aussi : à 0-0 environ une personne sur huit réagit, tout le public à partir de 0,88.
+**L'enjeu** va de 0 à 1 (`stakes`, dans `lib/stakes.mjs`). Il suit le score de l'équipe en tête, et compte environ deux fois plus quand les deux équipes sont à égalité : 0 à 0-0, 0,5 à 6-6 en 13, 0,45 à 12-3, 1 à 12-12. L'entraînement, le tir de précision, le défi du jour et les 100 défis restent à 0,3, sauf les défis qui se jouent en fin de partie : leur score compte comme en partie. Les gestes le suivent aussi : à 0-0 environ une personne sur huit réagit, tout le public à partir de 0,88.
 
 Dans le menu, le bouton **Public** les coupe pour la partie en cours, sans toucher aux boules ni au commentateur. Une fin de mène et une victoire prennent alors les petits airs des terrains calmes.
 
@@ -334,7 +334,7 @@ Deux boucles de longueurs différentes tournent ensemble (23 et 26 s, 26 et 36 s
 
 - **Entre deux mènes**, de l'électro qui fait danser : dix morceaux de 30 s, tous entendus avant qu'un seul revienne. La musique commence 2,6 s après la fin de la mène, ou 4,8 s après le début de la partie, une fois l'entrée finie. Elle joue pendant qu'on place le rond et qu'on vise, et s'arrête dès qu'on dose le but.
 - **Avant une [mène de match](GAMEPLAY.md#le-spectacle-du-pastaga-masters)**, un des deux morceaux de suspense la remplace.
-- **Jamais de musique pendant une mène**, ni au tir de précision, au défi du jour et aux 100 défis.
+- **Jamais de musique pendant une mène**, ni à l'entraînement, au tir de précision, au défi du jour et aux 100 défis.
 - **Des airs courts suivent les lumières**, un sur quatre au hasard :
 
 | Lumière | Air | Moment |

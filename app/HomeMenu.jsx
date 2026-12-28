@@ -1,7 +1,7 @@
 "use client";
 // Home menu: « Solo » and « Multi » first, then the games of each one, in the same place. Styles: menu.css.
 import { useEffect, useRef } from "react";
-import { ArrowLeft, CalendarDays, Gamepad2, KeyRound, Plus, Ticket, Trophy, UserRound, UserRoundPlus, UsersRound } from "lucide-react";
+import { ArrowLeft, CalendarDays, Gamepad2, KeyRound, Plus, Target, Ticket, Trophy, UserRound, UserRoundPlus, UsersRound } from "lucide-react";
 import { KidFaces } from "./Kid";
 import { useBack } from "./useBack";
 
@@ -31,13 +31,17 @@ function Choices({ title, back, children }) {
   );
 }
 // `at`: "solo", "multi" or null. `waiting`: online rooms with a free seat. `news`: a friend asks something.
-export function HomeMenu({ at, go, waiting, news, local, defi, cent, create, join, friends }) {
+export function HomeMenu({ at, go, waiting, news, local, drill, defi, cent, create, join, friends }) {
   if (at === "solo")
     return (
       <Choices key="solo" title="Solo" back={() => go(null)}>
         <button className="btn gold" onClick={local}>
           <Gamepad2 />
           Contre les ordis
+        </button>
+        <button className="btn blue" onClick={drill}>
+          <Target />
+          Entraînement
         </button>
         <button className="btn violet" onClick={defi}>
           <CalendarDays />

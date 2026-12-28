@@ -1,0 +1,39 @@
+/* Solo training. It shares the score and the bars of tir.css, and the settings of prep.css. */
+.drillset .match-options button {
+  padding-inline: 2px;
+  font-size: clamp(0.82rem, 3.7vw, 1.08rem);
+}
+.panel .drillset {
+  gap: 14px;
+  margin: 6px 0 8px;
+  text-align: left;
+}
+.drillscore strong {
+  white-space: nowrap;
+}
+/* The width of the longest words, so that nothing moves from one boule to the next. */
+.drilllast {
+  min-width: 11.5em;
+  font-weight: 700;
+  color: #ffe9a8;
+}
+.drillbar .pickup {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding-inline: 10px 14px;
+  border-left: 2px solid #0003;
+  font: 800 0.95rem/1 var(--font);
+}
+.drillshot .good {
+  color: #1c6b2a;
+}
+@media (max-width: 705px) {
+  .drilllast {
+    min-width: 9.6em;
+  }
+  .drillscore .best b {
+    font-size: 1.1rem;
+  }
+}
