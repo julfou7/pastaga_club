@@ -3,7 +3,7 @@ import test from "node:test";
 import { grandView, lowView, playView, readable, resultView } from "../lib/cameras.mjs";
 import { anyMap, drawMap, entranceOf, maps, nightOf } from "../lib/maps.mjs";
 import { chances, handOf } from "../lib/odds.mjs";
-import { floorNews, plateFor, plates, video } from "../lib/show.js";
+import { floorNews, plateFor, plates } from "../lib/show.js";
 import { era } from "../lib/stats.mjs";
 import { cheerOf, headline, retake } from "../lib/stakes.mjs";
 
@@ -173,24 +173,13 @@ test("the words on the floor never show upside down, nor lying on their side", (
   }
 });
 
-test("the words on the floor are centred, and leave room for the one in the ring", () => {
-  const wide = { narrow: false },
-    phone = { narrow: true },
-    middleOf = ([left, , right]) => (left + right) / 2;
-  // Nobody there: the whole floor. Crouched on a wide screen: over his head. Both in the middle of the court.
-  assert.deepEqual(plateFor(null, false, 1), { plate: "whole", x: 0 });
-  assert.deepEqual(plateFor(wide, true, 1), { plate: "above", x: 0 });
-  for (const id of ["whole", "above"]) assert.ok(Math.abs(middleOf(plates[id]) - 0.5) < 1e-9);
-  // Standing, or on a phone: beside him, and never out of the court, 2.7 m from its middle.
-  for (const [ring, low] of [[wide, false], [phone, false], [phone, true]])
-    for (let across = -1.6; across <= 1.6; across += 0.1) {
-      const { plate, x } = plateFor(ring, low, across);
-      // Under the magnifier of a phone, nobody would read it.
-      if (low && !plate) assert.ok(across > 0.9);
-      else {
-        const [left, , right] = plates[plate].map((v) => x + (2 * v - 1) * video.half);
-        assert.ok(left > -2.7 && right < 2.7, `${plate} at ${across}`);
-        assert.ok(plate === "right" ? left - across > 0.3 : across - right > 0.3, "not behind him");
-      }
-    }
+test("the words on the floor leave room for the one in the ring", () => {
+  assert.equal(plateFor(null, false), "whole");
+  assert.equal(plateFor({ narrow: false }, true), "above");
+  assert.equal(plateFor({ narrow: true }, true), "over");
+  // Standing: further, between the lines of the jack.
+  for (const narrow of [false, true]) assert.equal(plateFor({ narrow }, false), "far");
+  assert.ok(plates.far.near > 6 && plates.far.far < 10);
+  // Never over the boards, 2.7 m from the middle, nor past the end, even from the furthest ring.
+  for (const { near, far, half } of Object.values(plates)) assert.ok(near < far && half < 2.7 && far + 4.2 < 15);
 });

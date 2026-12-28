@@ -94,7 +94,7 @@ Le parc de Carmaux un jour de grand concours, l'après-midi, d'après des photos
 - **Tout est modélisé dans Blender, et la lumière est calculée une fois pour toutes** : ombres, reflets de la pelouse sous les arbres, soleil entre les feuilles. Elle est peinte sur les images. Le téléphone ne fait que les afficher, sans aucune lumière à calculer sur le décor.
 - Les scripts sont dans `art/candou`, avec leur mode d'emploi. Les fichiers du jeu sont dans `public/candou`. Le téléphone les garde un an : quand ils changent, il faut changer le numéro de `files` dans `lib/candou.js`. Le chargement et l'affichage sont dans `lib/scenery.js`, partagés avec le Vieux-Port.
 - Un téléphone reçoit des images plus petites qu'un ordinateur (2 048 points de côté au lieu de 3 072) et un tiers de bouquets de feuilles en moins : 4,6 Mo à télécharger une fois, contre 5,6 Mo.
-- Le feuillage bouge un peu avec le vent, sauf si l'appareil demande de réduire les animations. Il disparaît dans la vue du dessus, pour ne pas cacher le jeu.
+- Le feuillage bouge un peu avec le vent, sauf si l'appareil demande de réduire les animations. Dans la [vue du dessus](#vue-du-dessus), il reste autour du terrain, sans cacher le jeu.
 - Les fichiers se chargent dès que le terrain est choisi. Ceux qui rejoignent un salon les reçoivent pendant qu'ils y attendent. S'ils arrivent après le début de la partie, un écran [présente les joueurs](GAMEPLAY.md#présentation-des-joueurs) en attendant. Derrière lui, `lib/court.js` ne dessine que lorsqu'un fichier arrive, puis deux images une fois tout reçu (`settled`), et le plan large commence quand l'écran s'ouvre.
 
 ### Le terrain vague
@@ -231,6 +231,13 @@ Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe fr
 - **Carreau (choix du jeu)** : l'image passe à 35 % de sa vitesse de 0,12 s avant l'impact à 0,36 s après. Le tour suivant attend, en ligne aussi.
 - Si l'appareil demande de réduire les animations, le gros plan n'avance pas vers les boules.
 - **[Ralenti](GAMEPLAY.md#ralenti) demandé après un tir**, sur tous les terrains : d'abord à 34 cm du sol, de côté, entre 1,20 et 1,80 m du choc, du côté où aucune boule ne le cache et sans sortir du terrain. Puis du dessus, cadré sur le choc, le cochonnet et les deux boules en cause s'ils sont à moins de 2,20 m.
+
+### Vue du dessus
+
+- **Le lieu se voit tout autour du terrain**, jusqu'aux bords de l'écran (Julian, 28 décembre 2026 : « pourquoi les bords disparaissent »). Aucun voile ne le cache, sur aucun terrain.
+- Ce qui dépasse 2,30 m du sol n'est pas dessiné (`planBase`, `lib/cameras.mjs`) : projecteurs, lampions, haut des troncs.
+- **Le feuillage reste autour du terrain, jamais au-dessus** : il est rabattu sous cette hauteur, dans le même ordre, et laisse libres au moins 2,90 m de chaque côté du milieu du terrain et 9 m vers chaque bout (`crown` et `clear`, `lib/scenery.js`).
+- Le public, l'ombre à ses pieds et les herbes hautes n'y sont pas : vus de là, ce sont des images couchées. Les sièges restent vides.
 
 ## Affichage
 
