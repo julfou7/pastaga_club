@@ -119,6 +119,11 @@ def main(src, out, place=None):
             who["levels"].append({
                 "from": lo.tolist(), "span": span.tolist(), "p": put(np.round((p - lo) / span * 65535).astype(np.uint16)), "n": put(n.astype(np.int8)),
                 "uv": put(np.round(np.clip(uv, 0, 1) * 65535).astype(np.uint16)), "j": put(order.astype(np.uint8)), "w": put(four.astype(np.uint8)), "i": put(d[f"i{level}"].astype(np.uint16))})
+        # Some heads of hair cannot get as simple as asked: Blender then eats the body instead. Rather the level before.
+        skin = [np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1).sum() for t in (d[f"p{v}"][d[f"i{v}"].reshape(-1, 3)] for v in range(3))]
+        for level in (1, 2):
+            if skin[level] < .8 * skin[0]:
+                who["levels"][level] = who["levels"][level - 1]
         head["people"][name.split("@")[0]] = who
     h = json.dumps(head, separators=(",", ":")).encode()
     h += b" " * (-(len(h) + 4) % 4)

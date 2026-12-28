@@ -69,7 +69,7 @@ test("Chaque personne a trois niveaux de détail, de plus en plus légers et bie
     const bones = head.bones.length;
     for (const [name, who] of Object.entries(head.people)) {
       const counts = who.levels.map((part) => part.i[1] / 3);
-      assert.ok(counts[0] < 8300 && counts[1] < 2300 && counts[2] < 1000, `${name} ${counts}`);
+      assert.ok(counts[0] < 8300 && counts[1] < 2300 && (counts[2] < 1000 || who.levels[2].i[0] === who.levels[1].i[0]), `${name} ${counts}`);
       for (const part of who.levels) {
         const points = part.p[1] / 3;
         assert.ok(list(part.i).every((i) => i < points));
@@ -96,4 +96,25 @@ test("Le public pèse moins de 5 Mo sur téléphone et de 6,5 Mo sur ordinateur"
 test("Le détail baisse avec la distance", () => {
   assert.deepEqual([5, 9, 12].map((d) => levelAt(d, port.steps)), [0, 1, 2]);
   assert.deepEqual([1, steps[0] + 0.1, steps[1] + 0.1].map((d) => levelAt(d)), [0, 1, 2]);
+});
+
+test("Vu de loin, personne ne perd son corps", () => {
+  // What a figure shows, in square metres: the sum of its triangles.
+  const shown = (list, part) => {
+    const p = list(part.p),
+      at = (i) => [0, 1, 2].map((k) => part.from[k] + (p[3 * i + k] / 65535) * part.span[k]),
+      index = list(part.i);
+    let sum = 0;
+    for (let i = 0; i < index.length; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => at(index[i + k])),
+        [u, v] = [b, c].map((q) => q.map((x, k) => x - a[k]));
+      sum += Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2;
+    }
+    return sum;
+  };
+  for (const { head, list } of Object.values(packs))
+    for (const [name, who] of Object.entries(head.people)) {
+      const [whole, ...less] = who.levels.map((part) => shown(list, part));
+      for (const some of less) assert.ok(some > 0.8 * whole, name);
+    }
 });

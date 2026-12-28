@@ -1,4 +1,4 @@
-"""Turns the harbour modelled in port.py into files for the game: python bake.py court ground trunks stands props bout far town round
+"""Turns the harbour modelled in port.py into files for the game: python bake.py court ground trunks stands props boats bout far sides town round
 With NIGHT=1, the same things under the floodlights, in out-night/. The meshes are the same: only the light changes."""
 import os; exec(open(os.path.join(os.getcwd(), "port.py")).read())
 OUT = "out-night/" if NIGHT else "out/"; os.makedirs(OUT, exist_ok=True); what = sys.argv[1:]
@@ -40,12 +40,20 @@ if "ground" in what: unseen(o for o in bpy.data.objects if o.type != "LIGHT" and
 if "far" in what:
     unseen([*close, *crowns.objects, *(o for o in near.objects if o.name.startswith(("earth", "grit")))])
     round_("front.png", 4096, 2048, (-50, 50), (-16, 34), 14)
+if "sides" in what:
+    # What is left between the two: the open water on the right, the houses on the left. By day twice, under the sun of the harbour then
+    # under the one of the town: web.py goes from one to the other, so that both ends of each picture match their neighbour.
+    unseen([*close, *crowns.objects, *(o for o in near.objects if o.name.startswith(("earth", "grit")))])
+    for sun in ("",) if NIGHT else ("", "-town"):
+        if sun: morning()
+        round_("right" + sun + ".png", 3072, 2208, (50, 125), (-20, 34), 12); round_("left" + sun + ".png", 3072, 2624, (-125, -50), (-20, 44), 12)
+    sys.exit()   # alone: the sun has moved
 if "town" in what:
     unseen([*close, *crowns.objects, *(o for o in near.objects if o.name.startswith(("earth", "grit")))]); morning()
     round_("town.png", 4096, 1638, (125, 235), (-12, 32), 14); round_("back.png", 3072, 768, (-180, 180), (-20, 70), 14); sys.exit()   # alone: the sun has moved
 if "round" in what: round_("round.png", 1024, 512, (-180, 180), (-90, 90), 24)   # what the boules reflect
 rays = 40 if NIGHT else 24; bare_ = not (NIGHT and os.path.exists("out/" + (what or [""])[0] + "-albedo.npy"))   # the bare colour is the same day and night
-if NIGHT and {"trunks", "stands", "props", "bout"} & set(what): few_lamps()
+if NIGHT and {"trunks", "stands", "props", "boats", "bout"} & set(what): few_lamps()
 if "trunks" in what:
     bare(); obs = []
     for ob in [o for o in crowns.objects if o.name.startswith("pine")]:
@@ -53,11 +61,12 @@ if "trunks" in what:
         for s in ob.data.splines: s.resolution_u = 2
         bpy.context.view_layer.update(); o = solo(real(ob)); weigh(o, 1); obs.append(o); ob.hide_render = True
     o = gather(obs, .002); export(o, "trunks"); paint(o, "trunks", 2048, 1024, rays, bare_); o.hide_render = True
-for part in [p for p in ("stands", "props", "bout") if p in what]:
+afloat = ("shuttle", "gangway", "boat")   # on their own picture
+for part in [p for p in ("stands", "props", "boats", "bout") if p in what]:
     bare(); obs = []
     for ob in close:
-        if ("bout" if ob in behind else "stands" if ob.name.startswith("stand") else "props") != part: continue
+        if ("bout" if ob in behind else "stands" if ob.name.startswith("stand") else "boats" if ob.name.startswith(afloat) else "props") != part: continue
         o = solo(real(ob)); m = middle(ob); big = max(ob.dimensions); words = ob.name.startswith(("savon", "cagnard", "navettes", "feather", "panel")) or any("tex" in n.image.filepath for m_ in ob.data.materials for n in m_.node_tree.nodes if n.type == "TEX_IMAGE")
-        weigh(o, 1.5 if words else .4 if m.x > 11 or big < .4 else .55 if m.y > 19 or ob.name.startswith(("mast", "truss")) else 1); obs.append(o); ob.hide_render = True
-    o = gather(obs, .0008); log(part, "unwrapped"); export(o, part); paint(o, part, *((2048, 1024) if part == "bout" else (4096, 2048)), rays, bare_); o.hide_render = True
+        weigh(o, 1.5 if words else 1 if part == "boats" else .4 if m.x > 11 or big < .4 else .55 if m.y > 19 or ob.name.startswith(("mast", "truss")) else 1); obs.append(o); ob.hide_render = True
+    o = gather(obs, .0008); log(part, "unwrapped"); export(o, part); paint(o, part, *({"bout": (2048, 1024), "boats": (3072, 1536)}.get(part, (4096, 2048))), rays, bare_); o.hide_render = True
     for ob in close: ob.hide_render = False

@@ -14,10 +14,16 @@ for O, N in (("out/", D), ("out-night/", D + "nuit-")):
     if has("ground"): save(toned(O + "ground.png"), N + "quai", 82)
     if has("front"): sizes(toned(O + "front.png"), N + "face", (4096, 2048), (2816, 1408), 80)
     if has("town"): sizes(toned(O + "town.png"), N + "ville", (4096, 1638), (2816, 1126), 80)
+    for n, f, high in (("right", "large", 2208), ("left", "maisons", 2624)):
+        if has(n):
+            a = toned(O + n + ".png")
+            if os.path.exists(O + n + "-town.png"):
+                u = np.linspace(0, 1, a.width) if n == "right" else np.linspace(1, 0, a.width); a = Image.composite(toned(O + n + "-town.png"), a, Image.fromarray(np.tile((u * u * (3 - 2 * u) * 255 + .5).astype(np.uint8), (a.height, 1))))
+            sizes(a, N + f, (3072, high), (1792, high * 7 // 12), 78)
     if has("back"): save(toned(O + "back.png"), N + "tour", 74)
     if has("round"): save(toned(O + "round.png"), N + "reflet", 80)
-    for n, f, big in (("trunks", "pins", 2048), ("stands", "tribunes", 3072), ("props", "decor", 4096), ("bout", "bout", 2048)):
-        if has(n): sizes(toned(O + n + ".png"), N + f, (big, big), (min(2048, big * 2 // 3),) * 2)
+    for n, f, big in (("trunks", "pins", 2048), ("stands", "tribunes", 3072), ("props", "decor", 4096), ("boats", "bateaux", 3072), ("bout", "bout", 2048)):
+        if has(n): sizes(toned(O + n + ".png"), N + f, (big, big), (1536 if n == "boats" else min(2048, big * 2 // 3),) * 2)
 if want("leaves") and os.path.exists("out/leaves.png"):
     im = Image.open("out/leaves.png"); out = Image.new("RGBA", (1024, 1024))
     for k in range(4):

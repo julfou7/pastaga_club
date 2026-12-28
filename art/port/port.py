@@ -244,7 +244,7 @@ x = -60.
 while x < QUAY + 20:
     w = 8 + 7 * rnd.random(); b, _ = front(town, rnd, w, rnd.randint(3, 5), rnd.choice(town.walls), rnd.choice(town.shut)); b.done((168, x + w, 0), -math.pi / 2, col=far, name="front"); x += w
 quaym = worn("quay", "#cdbb99", "#b5a07b", .9, "#6d5e48", .6, .8)
-box(20, QUAY + 30, -1.9, 420, 60, 3.8, quaym, far, bevel=0); box(-80, 70, -1.9, 128.5, 99, 3.8, quaym, far, bevel=0); box(228, 40, -1.9, 128, 260, 3.8, quaym, far, bevel=0)
+box(20, QUAY + 30, -1.9, 420, 60, 3.8, quaym, far, bevel=0); box(-80, 71.8, -1.9, 128.5, 95.4, 3.8, quaym, far, bevel=0); box(228, 40, -1.9, 128, 260, 3.8, quaym, far, bevel=0)
 # Behind the fronts, the town climbs the hill.
 HX, HY = 24, 370
 def height(x, y):
@@ -275,8 +275,8 @@ basilica(cream, green_, gold, lead, flat("opening", "#4a4a48", .8), crag, ram).d
 # Pines, cypresses and bushes on the hill: domes of leaves, seen from afar.
 m = Mat("far-green"); geo = place(m); fg = m.finish(m.mix(m.noise(1.4, 6, .75, co=geo), "#2f4d20", m.ramp(m.node("ObjectInfo").outputs["Random"], (0, "#4c6f2c"), (.6, "#5f8235"), (1, "#7d9343"))), .9, m.bump(m.noise(1.7, 6, .8, co=geo), .9, 1))
 def lump(name, sx, sz, trunk):
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4, radius=1); o = bpy.context.object; o.name = name
-    for v in o.data.vertices: q = v.co.copy(); v.co = Vector((q.x * sx, q.y * sx, q.z * sz)) * (1 + .3 * noise.noise(q * 2.2 + Vector((sx, sz, trunk))) + .16 * noise.noise(q * 6)); v.co.z += trunk
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6, radius=1); o = bpy.context.object; o.name = name
+    for v in o.data.vertices: q = v.co.copy(); v.co = Vector((q.x * sx, q.y * sx, q.z * sz)) * (1 + .3 * noise.noise(q * 2.2 + Vector((sx, sz, trunk))) + .2 * noise.noise(q * 5.5) + .15 * abs(noise.noise(q * 13)) + .1 * noise.noise(q * 27)); v.co.z += trunk
     o.data.shade_smooth(); o.data.materials.append(fg); [c.objects.unlink(o) for c in list(o.users_collection)]; far.objects.link(o); o.location = (0, 0, -500); return o
 kinds = [lump("umbrella", 4.6, 1.5, 7), lump("umbrella2", 3.6, 1.6, 6), lump("cypress", 1.0, 5.2, 4.6), lump("oak", 3.2, 2.7, 2.2), lump("oak2", 2.3, 2, 1.6)]
 tr = Build(); tr.tube((0, 0, -1), (.4, 0, 6.6), .34, .22, town.iron, 6); tr = tr.done((0, 0, -500), col=far, name="stem")
@@ -289,35 +289,36 @@ for _ in range(1500):
 for x in np.arange(-100, 150, 11): copy_of(kinds[3], (x + 2 * rnd.random(), QUAY + 3.4, 1.6), rnd.random() * tau, .85, far); copy_of(tr, (x + .6, QUAY + 3.4, 0), 0, .4, far)
 # ——— boats
 hulls = [flat("hull%d" % i, c, .3) for i, c in enumerate(("#f4f2ea", "#1f4f7d", "#f0ead9", "#2f7f74", "#c9452f", "#f5f3ec"))]; bands = [flat("band%d" % i, c, .4) for i, c in enumerate(("#1d5c94", "#c23b2a", "#e2a22c", "#2a7d68"))]; under = flat("under", "#7c2f28", .7); sails = [flat("sail%d" % i, c, .85) for i, c in enumerate(("#2b5f8f", "#e9e0c9", "#a8432f"))]
-deck = wood("deck", "#b98a55", "#9b6c3b", (1, 12, 12)); gw = flat("gel", "#f3f1ea", .3); fleet = []
-for i in range(9): kind = ("yacht", "yacht", "yacht", "yacht", "motor", "yacht", "pointu", "pointu", "pointu")[i]; h = rnd.randrange(6); fleet.append(boat(rnd, kind, {"yacht": 10.5 + 1.1 * (i % 5), "motor": 9.5, "pointu": 6.4 + .3 * i % 1}[kind], hulls[(0, 1, 2, 5, 0, 5, 0, 3, 4)[i]], (bands[i % 4], under), deck, sails[i % 3], steel, gw, dark, town.glass).done((0, 0, -500), col=far, name="boat", smooth=True))
+paints = Paints(steel, dark, rope, town.glass); gelm = paints.gel; fleet = []
+# Nine boats, then others of the same kinds, for the harbour not to look like nine boats repeated: `twin` picks among them.
+KINDS = ("yacht", "yacht", "yacht", "yacht", "motor", "yacht", "pointu", "pointu", "pointu", "motor", "motor", "yacht", "yacht", "pointu"); COLOURS = (0, 1, 2, 5, 0, 5, 0, 3, 4, 3, 5, 0, 3, 2); brng = random.Random(83)
+for i, kind in enumerate(KINDS):
+    long_of = {"yacht": 10.5 + 1.1 * (i % 5), "motor": {9: 9.2, 10: 8.2}.get(i, 9.5), "pointu": 6.4}[kind]; style = {4: 2, 9: 1, 10: 0}.get(i, i)
+    fleet.append(boat(brng, kind, long_of, hulls[COLOURS[i]], (bands[i % 4], under), sails[i % 3], paints, style).done((0, 0, -500), col=far, name="boat", smooth=True))
+def twin(i): return fleet[brng.choice({"motor": (4, 9, 10), "pointu": (i, i, 13), "yacht": (i, i, 11, 12)}[KINDS[i]])]
 wharf = worn("wharf", "#b7a78c", "#9c8c70", .9, "#5f5340", .5, 1.2)
 for py, x0, x1 in ((68, -14, 16), (88, -14, 60), (104, -14, 120)):
     box((x0 + x1) / 2, py, SEA + .45, x1 - x0, 2.2, .3, wharf, far, bevel=0)
     for x in np.arange(x0 + 3, x1, 4.1):
         for s in (-1, 1):
             if rnd.random() < .25: continue
-            i = rnd.choices(range(9), (3, 3, 2, 3, 8, 2, 2, 2, 2))[0]; l = 6.2 if i < 6 else 4.4; copy_of(fleet[i], (x + .4 * rnd.gauss(0, 1), py + s * l, SEA), s * math.pi / 2 + .03 * rnd.gauss(0, 1), .9 + .15 * rnd.random(), far)
+            i = rnd.choices(range(9), (3, 3, 2, 3, 8, 2, 2, 2, 2))[0]; l = 6.2 if i < 6 else 4.4; copy_of(twin(i), (x + .4 * rnd.gauss(0, 1), py + s * l, SEA), s * math.pi / 2 + .03 * rnd.gauss(0, 1), .9 + .15 * rnd.random(), far)
 for x in np.arange(-100, 150, 4.4):
-    if rnd.random() < .8: copy_of(fleet[rnd.randrange(9)], (x, QUAY - 6.4, SEA), -math.pi / 2 + .03 * rnd.gauss(0, 1), .9, far)
+    if rnd.random() < .8: copy_of(twin(rnd.randrange(9)), (x, QUAY - 6.4, SEA), -math.pi / 2 + .03 * rnd.gauss(0, 1), .9, far)
 # The shuttle of the harbour, moored on the right, and a few close boats.
-b = Build(); L_, B_ = 17, 4.6; prof = lambda u: B_ / 2 * min(1, (1 - u) * 5 + .12) ** .6
-V = []; nn = 16
-for j in range(nn + 1):
-    u = j / nn; hw = prof(u)
-    for s_ in (-1, 1):
-        for r, z in ((.72, -.3), (.95, .25), (1, .9), (1.02, 1.35)): V.append(((u - .5) * L_ + (z * .35 if u > .85 else 0), s_ * hw * r, z))
-for r, m in ((0, under_ := flat("antifoul", "#7c2f28", .7)), (1, gelm := flat("hullw", "#f1eee6", .3)), (2, blue)): b.faces(V, [q for j in range(nn) for q in ((j * 8 + r, (j + 1) * 8 + r, (j + 1) * 8 + r + 1, j * 8 + r + 1), (j * 8 + 4 + r, j * 8 + 5 + r, (j + 1) * 8 + 5 + r, (j + 1) * 8 + 4 + r))], m)
-b.faces(V, [(j * 8 + 3, (j + 1) * 8 + 3, (j + 1) * 8 + 7, j * 8 + 7) for j in range(nn)] + [(0, 1, 2, 3, 7, 6, 5, 4)], gelm); b.box(-1.2, 0, 1.3, 11, 3.5, 1.95, gelm); b.box(-1.4, 0, 1.95, 10.2, 3.56, .85, town.glass)
-for q in np.arange(-6.2, 4, 1.3): b.box(q, 0, 1.9, .16, 3.6, 1, gelm)
-b.box(-1.2, 0, 3.25, 11.6, 3.9, .1, gelm); b.box(2.9, 0, 3.35, 2.3, 2.4, 1.6, gelm); b.box(3.0, 0, 3.95, 2.34, 2.44, .7, town.glass); b.box(2.9, 0, 4.95, 2.7, 2.7, .08, gelm); b.tube((2.4, 0, 5), (2.4, 0, 6.6), .04, .02, steel, 6)
-for q in np.arange(-6.6, 1.6, .9):
-    for s_ in (-1, 1): b.tube((q, s_ * 1.85, 3.35), (q, s_ * 1.85, 4.2), .015, .015, steel, 5)
-for s_ in (-1, 1): b.tube((-6.6, s_ * 1.85, 4.2), (1.2, s_ * 1.85, 4.2), .02, .02, steel, 5); b.tube((-6.6, s_ * 1.85, 3.8), (1.2, s_ * 1.85, 3.8), .012, .012, steel, 5)
-b.done((14.4, 13.5, SEA + .1), math.pi / 2, col=near, name="shuttle")
+b, _ = shuttle(paints, blue, white, red, yellow); b.done((14.4, 13.5, SEA + .1), math.pi / 2, col=near, name="shuttle", smooth=True)
+# Its gangway from the quay, and the lines that hold it.
+b = Build(); g0, g1 = Vector((10.9, 13.75, .04)), Vector((12.75, 13.75, SEA + 1.55)); w_ = (g1 - g0); n = 9
+for k in range(n): p = g0.lerp(g1, (k + .5) / n); b.box(p.x, p.y, p.z, w_.length / n * .96, .95, .04, plank)
+for s_ in (-1, 1):
+    b.tube(g0 + Vector((0, s_ * .5, 0)), g1 + Vector((0, s_ * .5, 0)), .035, .035, steel, 6); b.tube(g0 + Vector((0, s_ * .5, .95)), g1 + Vector((0, s_ * .5, .95)), .02, .02, steel, 6)
+    for u in (0, .5, 1): p = g0.lerp(g1, u) + Vector((0, s_ * .5, 0)); b.tube(p, p + Vector((0, 0, .95)), .018, .018, steel, 6)
+for y0, y1 in ((17, 20.2), (9, 5.8)): line_(b, (10.2, y0, .34), (13.5, y1, SEA + 1.75), .18, .02, rope, 8)
+b.done(col=near, name="gangway", smooth=True)
 CLOSE = [copy_of(fleet[7], (4.6, 27.2, SEA + .05), math.pi - .05, 1.1, near), copy_of(fleet[2], (14.2, -4, SEA + .05), math.pi / 2 + .02, .95, near), copy_of(fleet[6], (14, 27.5, SEA + .05), math.pi / 2 + .3, 1.05, near)]
-for i in range(9): copy_of(fleet[(0, 4, 6, 1, 4, 5, 7, 2, 8)[i]], (34 + 11 * (i % 3) + 2 * rnd.random(), -14 + 13 * i, SEA), math.pi / 2 * rnd.choice((1, -1)) + .05 * rnd.gauss(0, 1), 1, far)
-gull = Build(); gull.faces([(0, 0, 0), (.5, .1, .16), (1.1, 0, .05), (.5, -.12, .14), (-.5, .1, .16), (-1.1, 0, .05), (-.5, -.12, .14), (0, .3, 0), (0, -.35, 0)], [(8, 3, 1, 7), (3, 2, 1), (7, 4, 6, 8), (4, 5, 6)], gw); gull = gull.done((0, 0, -500), col=far, name="gull")
+for i in range(9): copy_of(fleet[(0, 4, 6, 1, 9, 5, 7, 12, 10)[i]], (45 + 12 * (i % 3) + 2 * rnd.random(), -14 + 13 * i, SEA), math.pi / 2 * rnd.choice((1, -1)) + .05 * rnd.gauss(0, 1), 1, far)
+exec(open(os.path.join(HERE, "quays.py")).read())
+gull = Build(); gull.faces([(0, 0, 0), (.5, .1, .16), (1.1, 0, .05), (.5, -.12, .14), (-.5, .1, .16), (-1.1, 0, .05), (-.5, -.12, .14), (0, .3, 0), (0, -.35, 0)], [(8, 3, 1, 7), (3, 2, 1), (7, 4, 6, 8), (4, 5, 6)], gelm); gull = gull.done((0, 0, -500), col=far, name="gull")
 for x, y, z, t in ((-14, 62, 19, .4), (-10, 66, 21, .7), (22, 80, 27, -.5), (3, 58, 23, .2)): copy_of(gull, (x, y, z), t, 1, far)
 # ——— light and sky
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; T = w.node_tree; bg = T.nodes["Background"]

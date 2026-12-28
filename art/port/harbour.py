@@ -1,5 +1,6 @@
 """What stands around the water: fronts with their shutters, boats, and the hill with the Bonne Mère."""
 from matters import *
+from boats import *
 import random
 SEA = -1.7
 
@@ -56,48 +57,6 @@ def front(town, rnd, w, floors, wall, shut, near=False, ground=3.6, storey=3.05,
             for i in range(m):
                 a, c = i * w / m, (i + 1) * w / m; q = c1 if i % 2 else c2; b.faces([(a, -.08, 3.15), (c, -.08, 3.15), (c, -d, 2.5), (a, -d, 2.5), (a, -d, 2.27), (c, -d, 2.27)], [(0, 3, 2, 1), (3, 4, 5, 2)], q)
     return b, H + .27 + rise
-def boat(rnd, kind, long, hull, band, wood_, sail, metal, white, dark, glass):
-    """Kinds: `yacht`, with its mast; `pointu`, the pointed fishing boat of the coast; `motor`. The bow is towards +x, the water at z = 0."""
-    b = Build(); n = 18; wide = long * (.3 if kind == "yacht" else .34); free = long * (.085 if kind == "yacht" else .1)
-    def section(u):
-        full = math.sin(min(1, (1 - u) * 1.35 + .02) * math.pi / 2) ** .8 if kind != "pointu" else math.sin(math.pi * (.06 + .88 * u)) ** .62
-        if kind != "pointu": full *= .82 + .18 * min(1, u * 3)
-        sheer = free * (1 + .5 * (u - .4) ** 2 * 4 * (1.3 if kind == "pointu" else .6)); return wide / 2 * full, sheer
-    rows = [(.0, -.25), (.62, -.1), (.86, .04), (.93, .5), (.97, .78), (1, 1)]; V = []
-    for j in range(n + 1):
-        u = j / n; hw, sh = section(u); x = (u - .5) * long
-        for s in (-1, 1):
-            for r, t in rows: V.append((x + (.12 * long * (t - .3) if u > .8 else 0) * (u - .8) * 4 * (kind != "pointu"), s * hw * r, sh * t if t > 0 else t * long * .12))
-    k = len(rows); mats = [band[1], band[1], hull, band[0], hull]
-    for r in range(k - 1): 
-        F = []
-        for j in range(n):
-            for s in (0, 1):
-                a = (j * 2 + s) * k + r; q = (a, a + 1, a + 2 * k + 1, a + 2 * k); F.append(q if s else q[::-1])
-        b.faces(V, F, mats[r])
-    b.faces(V, [(j * 2 * k + k - 1, j * 2 * k + 2 * k - 1, (j + 1) * 2 * k + 2 * k - 1, (j + 1) * 2 * k + k - 1) for j in range(n)] + [tuple([r for r in range(k)] + [k + r for r in range(k)][::-1])], wood_ if kind == "pointu" else white)
-    if kind == "yacht":
-        b.box(-.02 * long, 0, free * 1.0, long * .36, wide * .5, long * .045, white); b.box(-.02 * long, 0, free * 1.0 + long * .012, long * .3, wide * .515, long * .018, glass); b.box(-.3 * long, 0, free * .95, long * .2, wide * .5, .06, wood_)
-        H = long * 1.28; mx = .08 * long; b.tube((mx, 0, free), (mx, 0, H), long * .0085, long * .0055, metal, 8); z = free + long * .13
-        b.tube((mx, 0, z), (-.36 * long, 0, z), long * .006, long * .006, metal, 6); b.tube((mx - .02 * long, 0, z + long * .022), (-.35 * long, 0, z + long * .014), long * .021, long * .011, sail, 8)
-        for u in (.42, .7):
-            for s in (-1, 1): b.tube((mx, 0, H * u), (mx, s * wide * .3, H * u + .05), .02, .015, metal, 5); b.tube((mx, s * wide * .3, H * u + .05), (mx - .1, s * wide * .46, free * 1.1), .007, .007, dark, 3); b.tube((mx, s * wide * .3, H * u + .05), (mx, 0, H * .98), .007, .007, dark, 3)
-        b.tube((mx, 0, H * .99), (long * .5, 0, free * 1.35), long * .0085, long * .003, white, 6); b.tube((mx, 0, H), (-.49 * long, 0, free * 1.05), .008, .008, dark, 3)
-        for s in (-1, 1):
-            for u in np.linspace(.08, .93, 8): hw, sh = section(u); b.tube(((u - .5) * long, s * hw * .95, sh), ((u - .5) * long, s * hw * .95, sh + .6), .013, .013, metal, 4)
-    elif kind == "pointu":
-        b.box(-.05 * long, 0, free * .9, long * .3, wide * .42, long * .06, white); b.box(-.05 * long, 0, free * .9 + long * .06, long * .32, wide * .46, .04, wood_)
-        b.tube((.12 * long, 0, free), (.13 * long, 0, long * .62), long * .012, long * .008, wood_, 8); b.tube((-.36 * long, 0, long * .23), (.4 * long, 0, long * .33), long * .009, long * .005, wood_, 6); b.tube((-.34 * long, 0, long * .255), (.36 * long, 0, long * .345), long * .02, long * .009, sail, 8)
-        b.tube((.13 * long, 0, long * .62), (.49 * long, 0, free * 1.6), .008, .008, dark, 3)
-        for s in (-1, 1): 
-            for u in np.linspace(.1, .9, 14): hw, sh = section(u); hw2, sh2 = section(u + .058); b.tube(((u - .5) * long, s * hw, sh + .03), ((u - .442) * long, s * hw2, sh2 + .03), .035, .035, band[0], 5)
-        b.box(.47 * long, 0, free * 1.1, .1, .12, .5, band[0])
-    else:
-        b.box(-.02 * long, 0, free, long * .34, wide * .62, long * .1, white); b.box(.0, 0, free + long * .1, long * .22, wide * .58, long * .085, white); b.box(.01 * long, 0, free + long * .115, long * .225, wide * .6, long * .045, glass); b.box(-.01 * long, 0, free + long * .185, long * .27, wide * .64, .06, white)
-        b.tube((-.08 * long, 0, free + long * .18), (-.08 * long, 0, free + long * .42), .03, .015, metal, 5)
-    for u in (.3, .5, .7):
-        for s in (-1, 1): hw, sh = section(u); b.tube(((u - .5) * long, s * (hw + .06), sh * .85), ((u - .5) * long, s * (hw + .06), sh * .85 - .42), .09, .09, white if rnd.random() < .6 else dark, 8)
-    return b
 def basilica(cream, green, gold, lead, dark, rock, ram):
     """The Bonne Mère, in its real sizes: ramparts, nave in stripes, dome, bell tower and the golden statue. Front towards -y."""
     b = Build()
