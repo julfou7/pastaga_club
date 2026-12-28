@@ -328,7 +328,7 @@ Deux boucles de longueurs différentes tournent ensemble (23 et 26 s, 26 et 36 s
 
 ### Les parties d'à côté
 
-Au [tournoi à deux](GAMEPLAY.md#tournoi-à-deux), on entend de temps en temps des boules d'autres parties (Julian, 28 décembre 2026) (`neighbours`, `lib/sound.mjs`). Toutes les 6 à 19 s, une boule tombe sur le même sol, et un choc la suit une fois sur deux environ. De 0,045 à 0,09, coupé au-dessus de 750 à 1 500 Hz selon la distance, à gauche ou à droite au hasard, avec l'écho du terrain. Jamais pendant un lancer ni par-dessus une voix. Le bouton **Public** les coupe.
+Au [tournoi à deux](GAMEPLAY.md#tournoi-à-deux), sauf en finale, on entend de temps en temps des boules d'autres parties (Julian, 28 décembre 2026) (`neighbours`, `lib/sound.mjs`). Toutes les 6 à 19 s, une boule tombe sur le même sol, et un choc la suit une fois sur deux environ. De 0,045 à 0,09, coupé au-dessus de 750 à 1 500 Hz selon la distance, à gauche ou à droite au hasard, avec l'écho du terrain. Jamais pendant un lancer ni par-dessus une voix. Le bouton **Public** les coupe.
 
 ### Musique du chargement
 

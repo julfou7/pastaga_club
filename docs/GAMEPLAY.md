@@ -865,7 +865,7 @@ Deux vraies personnes, en ligne, **toujours dans la même équipe**, contre quin
 - **Le tour suivant** commence quand les deux l'ont demandé, comme une [revanche](#fin-de-partie-et-revanche). « Plus tard » ramène à l'accueil sans rien perdre.
 - **Abandonner** arrête le tournoi pour les deux, qui peuvent en recommencer un aussitôt. L'autre lit « Ludo a abandonné le tournoi. » Quitter en cours de partie avec un point marqué compte comme une défaite, comme ailleurs.
 - **Cadeaux, pour les deux** : le rond « Finaliste » pour une finale jouée, gagnée ou perdue, et le « Maillot de champion » pour un titre ([cadeaux exclusifs](#cadeaux-exclusifs)). Chaque partie rapporte aussi l'expérience et les stats d'une partie en ligne.
-- **Au loin, d'autres parties se jouent** : une boule qui tombe, parfois un choc, toutes les 6 à 19 s ([son](MISE-EN-SCENE.md#les-parties-dà-côté)).
+- **Au loin, d'autres parties se jouent**, sauf en finale, que tout le monde regarde : une boule qui tombe, parfois un choc, toutes les 6 à 19 s ([son](MISE-EN-SCENE.md#les-parties-dà-côté)).
 
 ### Les cinquante joueurs
 
