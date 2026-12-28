@@ -843,6 +843,62 @@ Un défi n'entre dans le jeu que si son bon choix est, en simulation, le meilleu
 
 - **Après un changement de physique, de jauge ou de situation**, relancer `node scripts/defis.mjs` (environ 10 minutes, ou `node scripts/defis.mjs 11 20 --ecrire` pour quelques défis) : il mesure tout, retrouve un bon coup pour le miroir et réécrit `lib/cent-mesures.mjs`. `npm test` échoue si un défi n'est plus faisable avec son bon coup.
 
+## Tournoi à deux
+
+Deux vraies personnes, en ligne, **toujours dans la même équipe**, contre quinze équipes d'ordis (Julian, 28 décembre 2026, #148). Règles dans `lib/tournoi.mjs`, joueurs dans `lib/joueurs.mjs`, écrans dans `app/Cup.jsx`.
+
+- **Quatre tours, une défaite élimine** :
+
+| Tour | Score | Équipe d'en face | Terrain |
+| --- | --- | --- | --- |
+| Huitième de finale | 7 | ★ | Au hasard, jamais le Pastaga Masters, jamais deux fois de suite le même lieu |
+| Quart de finale | 7 | ★★ | Pareil |
+| Demi-finale | 13 | ★★★ | Pareil |
+| Finale | 13 | ★★★★ | Le Pastaga Masters, sans roulette |
+
+- **Former l'équipe** : « Multi », puis « Tournoi à deux ». Il faut un [pseudo](#amis-et-invitations) chacun, avec ou sans compte Google : c'est lui qui rend le tournoi à celui qui revient. L'équipier arrive par une invitation d'ami, le lien ou le code. Le salon n'est jamais dans la [liste publique](#parties-en-attente). Jamais d'ordi à la place de l'équipier, jamais d'enfant, et l'équipe ne change plus une fois le tournoi lancé. Les rôles s'échangent comme d'habitude.
+- **Le tableau** : seize équipes, tirées au sort à l'ouverture du salon parmi les [cinquante joueurs](#les-cinquante-joueurs). On le voit avant de jouer, dans le menu de la partie (« Le tableau ») et sur l'écran de fin. Chaque équipe garde son numéro, de 1 à 16. Toucher une équipe montre ses deux joueurs, leurs étoiles et leur façon de jouer.
+  - **L'adversaire suivant est toujours plus fort que le précédent.** Les autres rencontres se jouent en même temps que la nôtre : l'équipe la plus étoilée gagne, une chance sur deux à égalité. Dans l'autre moitié du tableau, une équipe ★★★★ tombe en quart dans 40 % des tournois environ (`upset`).
+  - Quand on est éliminé, le tournoi se finit sans nous et l'écran montre les champions.
+- **Personne ne joue à la place d'un équipier.** S'il ne répond plus depuis 25 s, la partie se met d'elle-même [en pause](#mettre-une-partie-en-ligne-en-pause), et ne repart que quand les deux ont touché « Reprendre ». Une boule jouée faute de temps part avec la précision de l'Apéro : laisser filer le temps ne fait pas gagner.
+- **On ne joue pas tout d'une traite.** Le tournoi attend **30 jours** (`cupLife`) après le dernier coup, au milieu d'une mène comme entre deux tours. Quitter propose d'abord « Continuer plus tard ». Une carte à l'accueil, « Demi-finale du tournoi », le rend sur le même appareil et sur tous ceux du compte. « Prévenir Ludo » envoie une notification à l'équipier, s'il est dans les amis. Cinq tournois en cours au plus (`mostCups`).
+- **Le tour suivant** commence quand les deux l'ont demandé, comme une [revanche](#fin-de-partie-et-revanche). « Plus tard » ramène à l'accueil sans rien perdre.
+- **Abandonner** arrête le tournoi pour les deux, qui peuvent en recommencer un aussitôt. L'autre lit « Ludo a abandonné le tournoi. » Quitter en cours de partie avec un point marqué compte comme une défaite, comme ailleurs.
+- **Cadeaux, pour les deux** : le rond « Finaliste » pour une finale jouée, gagnée ou perdue, et le « Maillot de champion » pour un titre ([cadeaux exclusifs](#cadeaux-exclusifs)). Chaque partie rapporte aussi l'expérience et les stats d'une partie en ligne.
+- **Au loin, d'autres parties se jouent** : une boule qui tombe, parfois un choc, toutes les 6 à 19 s ([son](MISE-EN-SCENE.md#les-parties-dà-côté)).
+
+### Les cinquante joueurs
+
+Tous inventés. Chacun a un rôle, une à quatre étoiles, une façon de jouer que l'on voit sur le terrain, un visage et ses couleurs. Les six [ordis](#ordis) de toujours en font partie, avec le même visage ; hors du tournoi, leur niveau reste celui choisi avant la partie.
+
+| | Pointeurs |
+| --- | --- |
+| ★ | **Mamie Simone** (roule tout doucement, cochonnet tout près) ; **Papi Gaston** (roule, et s’endort en fin de partie) ; **Ginette** (pointe droit devant, même quand c’est bouché) ; **Bébert** (tremble dès que le score monte) ; **Nénette** (change d’idée à chaque boule) ; **Titin** (pointe fort au début, puis plus rien) |
+| ★★ | **Zézette** (fait tout rouler) ; **Suzette** (roule au début, porte quand ça se corse) ; **Riton** (commence mal, finit très fort) ; **Raymonde** (démarre comme une fusée, puis se fatigue) ; **Josiane** (porte de près, roule de loin) ; **Fernand** (une boule superbe, une boule perdue) ; **La Tortue** (cochonnet à 6 m, tout au ras du sol) ; **Marinette** (pointe et refuse tous les risques) |
+| ★★★ | **Le Facteur** (roule de loin, il aime les longues distances) ; **Marius** (pointe toujours pareil, presque jamais une erreur) ; **Le Notaire** (tout est calculé, aucun risque) ; **La Cigogne** (porte presque tout, très haut) ; **Balthazar** (le coup que personne n’attend) ; **Loulou** (porte quand il mène, roule quand il est mené) |
+| ★★★★ | **Le Curé** (plus c’est serré, plus il est calme) ; **Fanny** (porte une boule sur deux) ; **La Fourmi** (régulière, toujours à la même distance) ; **Odette** (cochonnet au plus loin, elle y est chez elle) ; **Monsieur Paul** (sait tout faire et choisit bien) |
+
+| | Tireurs |
+| --- | --- |
+| ★ | **Tonton Jo** (la raspaille plutôt que le fer) ; **Toine** (tire souvent, touche parfois) ; **Tatie Colette** (préfère pointer, tire en dernier recours) ; **Le Minot** (fonceur, il apprend) ; **Nanar** (à la raspe, et de bonne humeur) ; **Dylan du Camping** (tire de loin, pour la photo) |
+| ★★ | **Gégé la Gâchette** (tire avant de réfléchir) ; **Lulu la Frappe** (tire fort, rate en fin de partie) ; **Momo** (attend la dernière boule pour tirer) ; **Le Cow-boy** (un tir superbe, un tir au bar) ; **Coco** (chauffe doucement, brûlant à la fin) ; **Le Plombier** (porte au point, tire de temps en temps) |
+| ★★★ | **Jo le Bar** (tire sur tout ce qui approche) ; **Mireille** (choisit bien ses tirs) ; **Le Boucher** (raspaille puissante, sans finesse) ; **Paulette** (tir militaire, aucune fantaisie) ; **La Comtesse** (ne tire que si c’est beau à voir) ; **Marcello** (fer, raspaille ou portée, au feeling) ; **Yvonne** (redoutable au début, moins après) |
+| ★★★★ | **Nine** (tir au fer propre et sec) ; **Féfé** (le champion de tir de la campagne) ; **La Foudre** (carreaux ou catastrophes) ; **Rosalie** (meilleure quand la partie se joue) ; **L’Huissier** (ne laisse jamais le point tranquille) ; **Capitaine Roger** (cochonnet au loin, puis il nettoie) |
+
+- **Les étoiles donnent la précision** : 40 %, 52 %, 62 % et 95 % du chemin de l'Apéro au National en passant par le Club (Apéro à 0, Club à 100 % ; `precision`). Le ★★★★ approche donc un Club, avec un choix de lancer bien à lui.
+- **Une façon de jouer coûte des points** : porter toutes ses boules ou tirer sur tout est un mauvais calcul. 27 joueurs ont donc un peu de précision en plus ou en moins (`plus`), réglée par simulation, pour rester proches de leurs étoiles.
+- **Ce qui les distingue** (`way`) : le lancer préféré au point (`taste`), la part de raspailles (`rasp`), l'envie de tirer sur toute boule adverse près du but (`keen`), ou de se retenir (`dares`), les erreurs de choix (`misread`), la distance voulue du cochonnet (`long`), la forme au début et à la fin de la partie (`early`, `late`), et les fantasques, une boule superbe ou une boule perdue (`streaky`). Toujours des lancers permis, avec les mêmes règles et la même physique que tout le monde.
+- **Difficulté mesurée**, équipes simulées, 160 parties par case (à 8 points près). Le titre est le produit des quatre tours. À confirmer en jouant.
+
+| Équipe simulée | Huitième | Quart | Demie | Finale | Titre |
+| --- | --- | --- | --- | --- | --- |
+| Moyenne | 67 % | 63 % | 39 % | 29 % | 5 %, 1 fois sur 21 |
+| Solide | 97 % | 76 % | 66 % | 59 % | 29 %, 1 fois sur 3 ou 4 |
+| Très bonne | 100 % | 93 % | 95 % | 91 % | 80 % |
+| Qui laisse filer tous ses tours | 76 % | 64 % | 42 % | 9 % | 2 % |
+
+Moyenne, solide, très bonne : l'écart maximal sur chaque jauge vaut 21, 17,5 et 14 % au point, 8,5, 7,75 et 7 % au tir.
+
 ## Mode enfant
 
 Demandé par Julian le 25 décembre 2026 : un enfant s'amuse, et a une vraie chance de battre un parent. Depuis le 28 décembre 2026, à sa demande, le mode est un peu plus dur et prépare au jeu des adultes : l'enfant peut savoir lire, il choisit son lancer, il vise et il a les deux jauges. Le reste du jeu ne change pas. Règles dans `lib/kid.mjs`, réglages dans `tuning.kid` (`lib/physics.mjs`), écrans dans `app/Kid.jsx`.
