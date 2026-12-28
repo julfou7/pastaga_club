@@ -16,11 +16,11 @@ function dice(seed) {
 }
 const zoe = { name: "Ludo", kit: 1, bot: false };
 // Une partie à deux, contre un ordi. `then` reçoit la partie après chaque lancer.
-function played(seed, then, { players = [zoe, game.bot(1)], goal = 7, roll = false, sure = false } = {}) {
+function played(seed, then, { players = [zoe, game.bot(1)], goal = 7, roll = false, sure = false, first = 0 } = {}) {
   const random = dice(seed),
     g = game.lobby(1, "port", goal);
   g.players = structuredClone(players);
-  game.start(g, 0);
+  game.start(g, first);
   // Le sol et les numéros viennent d'un vrai tirage : on les fixe.
   g.soil = seed;
   for (let i = 0; i < 400 && g.phase !== "won"; i++) {
@@ -114,9 +114,12 @@ test("Dédé se souvient de la partie d'avant", () => {
   assert.match(opening([{ who, lead: 1, score: [3, 7] }]).first[0], /^revanche-/);
   // Les camps ont changé de côté : c'est toujours la même affiche.
   assert.match(opening([{ who: [who[1], who[0]], lead: 0, score: [7, 3] }]).first[0], /^revanche-/);
-  assert.deepEqual(opening([{ who, lead: 0, score: [7, 3] }]).first.map((id) => id.replace(/-\d$/, "")), ["appel-ludo-bien", "hier-gagne"]);
+  assert.deepEqual(opening([{ who, lead: 0, score: [7, 3] }]).first.map((id) => id.replace(/-\d$/, "")), ["hier-gagne"]);
   const other = [[zoe.name], ["Kévin"]];
-  assert.deepEqual(opening([{ who: other, lead: 1, score: [0, 7] }]).first, ["appel-ludo-mal", "hier-fanny-1"]);
+  assert.deepEqual(opening([{ who: other, lead: 1, score: [0, 7] }]).first, ["hier-fanny-1"]);
+  // L'ordi lance le bouchon : Ludo n'a rien fait, on ne lui parle pas.
+  for (const past of [[{ who, lead: 0, score: [7, 3] }], [{ who: other, lead: 1, score: [0, 7] }]])
+    assert.match(opening(past, { first: 1 }).first[0], /^accueil/);
   assert.match(opening([]).first[0], /^accueil/);
   // Rejouer dans la même partie garde la mémoire pour tout le monde.
   const { g } = opening([]);
@@ -124,6 +127,32 @@ test("Dédé se souvient de la partie d'avant", () => {
   game.start(g, 0);
   assert.deepEqual(g.past.at(-1).who, who);
   assert.equal(g.past.at(-1).lead, lead);
+});
+
+test("Dédé n'appelle un joueur qu'après une boule qu'il a jouée lui-même", () => {
+  const vannes = ["bien", "mal"].flatMap((mood) => ["", "appel-", "prenom-"].map((kind) => `${kind}ludo-${mood}`)),
+    named = (ids) => ids.filter((id) => vannes.some((key) => id === key || id.startsWith(`${key}-`))),
+    past = [{ who: [["Ludo"], ["Kévin"]], lead: 0, score: [7, 3] }],
+    stats = { boules: 200, shots: 40, hits: 1, form: "VVVV" };
+  let calls = 0;
+  for (const first of [0, 1])
+    for (let seed = 1; seed <= 12; seed++) {
+      const say = createCommentator({ past, me: 0, stats }), away = createCommentator({ past, me: 0, stats });
+      played(seed, (g) => {
+        const mine = g.last.k !== 3 && g.last.actor === 0,
+          ids = all(say.live(g));
+        if (!mine) assert.deepEqual(named(ids), [], `${ids}`);
+        if (g.last.actor !== 0) assert.ok(ids.every((id) => !id.startsWith("profil-") && !id.startsWith("hier-")), `${ids}`);
+        calls += named(ids).length;
+        // Temps écoulé ou joueur parti : l'ordi a joué à sa place.
+        if (g.last.actor === 0) g.last.standIn = "time";
+        const replaced = all(away.live(g));
+        assert.deepEqual(named(replaced), [], `${replaced}`);
+        assert.ok(replaced.every((id) => !id.startsWith("profil-") && !id.startsWith("hier-")), `${replaced}`);
+        delete g.last.standIn;
+      }, { first });
+    }
+  assert.ok(calls > 5, `${calls} prénoms`);
 });
 
 test("Les phrases déjà entendues sur l'appareil passent après les autres", () => {
