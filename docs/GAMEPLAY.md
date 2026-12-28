@@ -807,7 +807,7 @@ Un défi n'entre dans le jeu que si son bon choix est, en simulation, le meilleu
 
 ## Mode enfant
 
-Demandé par Julian le 25 décembre 2026 : un enfant qui ne lit pas bien s'amuse, et a une vraie chance de battre un parent. Le reste du jeu ne change pas. Règles dans `lib/kid.mjs`, réglages dans `tuning.kid` (`lib/physics.mjs`), écrans dans `app/Kid.jsx`.
+Demandé par Julian le 25 décembre 2026 : un enfant s'amuse, et a une vraie chance de battre un parent. Depuis le 28 décembre 2026, à sa demande, le mode est un peu plus dur et prépare au jeu des adultes : l'enfant peut savoir lire, il choisit son lancer, il vise et il a les deux jauges. Le reste du jeu ne change pas. Règles dans `lib/kid.mjs`, réglages dans `tuning.kid` (`lib/physics.mjs`), écrans dans `app/Kid.jsx`.
 
 - **Entrée** : l'interrupteur « Enfant » de l'[accueil](#accueil), avec le visage de la boule à casquette. Un appui l'allume. L'appareil reste dans ce mode, même après un rechargement, jusqu'à ce qu'un parent **maintienne l'interrupteur 2 s**. Un appui court ne l'éteint pas et le rappelle au parent.
 - **Solo ou Multi**, avec les visages de ceux qui jouent : Solo, en grand, pour l'enfant contre l'ordi, avec l'enfant seul dessiné ; Multi, plus petit (Julian, 26 décembre 2026), pour l'enfant avec un parent, sur un écran ou [sur deux](#sur-deux-appareils). Le profil, l'aide, les amis et les parties en ligne disparaissent de l'accueil.
@@ -816,23 +816,30 @@ Demandé par Julian le 25 décembre 2026 : un enfant qui ne lit pas bien s'amuse
 
 ### Une boule de l'enfant
 
-- **Le bon bouton est gros, en couleur, et c'est le seul qui bouge.** Son dessin montre ce qui va se passer. Jaune pour jouer, vert avec une main pour arrêter l'aiguille, comme « Lancer » dans le reste du jeu. L'endroit visé a un cercle jaune qui respire et une flèche qui saute. Tout reste immobile si l'appareil réduit les animations, et la cible ne bouge pas pendant la jauge.
+- **Le bon bouton est gros, en couleur, et c'est le seul qui bouge.** Son dessin montre ce qui va se passer, avec un mot : « Vise » tant que rien n'est visé (il est pâle et ne répond pas), « Lancer », puis « Stop ! » en vert avec une main pour arrêter l'aiguille, et « Poser » pour le cochonnet. Tout reste immobile si l'appareil réduit les animations, et la cible ne bouge pas pendant une jauge.
 - **Le cochonnet se pose, il ne se lance pas** : il est proposé à 7 m du centre du rond. L'enfant peut toucher ou glisser pour le déplacer dans la zone valable, puis appuie. Il n'est jamais raté.
-- **Le cercle montre où la boule s'arrête**, à peu près, et non où elle tombe comme pour les autres (demandé par Julian le 25 décembre 2026). C'est une exception voulue : ailleurs, le jeu ne dessine jamais l'arrivée. Au milieu de la jauge, une boule sur deux finit à moins de 9 cm du centre du cercle à La Ciotat et au Candou, 15 cm au Vieux-Port, pour un cercle à 8 m.
-- **La visée est faite d'avance.** Le jeu vise le cochonnet, ou propose de chasser la meilleure boule adverse quand elle a le point à moins de 30 cm du cochonnet (`near`) et que l'enfant a une autre boule au sol ou à jouer. C'est une exception voulue à la règle qui interdit de [conseiller un coup](#voir-qui-a-le-point).
-- **L'enfant peut changer** : il glisse, et le cercle part de là où il est, aussi loin que le doigt, d'où que parte le geste. Ou il touche un endroit, et le cercle y va. Il ne vient jamais plus près que la moitié du chemin vers le cochonnet (`least`), et un appui plus bas ne compte pas : c'est une main posée en bas de l'écran. Un second doigt ne prend jamais la place du premier. Sur une boule adverse, il la chasse. Sur le cochonnet, il le vise. Le doigt, ou le cercle qu'on lâche, couvre 25 points de large et 10 de haut autour d'elles. Le bouton crème à côté échange le cochonnet et la boule à chasser. Au clavier, les flèches déplacent le cercle.
-- **Une seule jauge, la force.** La ligne est toujours droite. L'aiguille met **2 s** à traverser (1,25 s en « Pointer », 0,9 s au fer pour les autres). Le meilleur endroit est toujours au milieu, et le vert se voit avant de lancer.
+- **Pointer ou tirer, c'est l'enfant qui choisit.** Deux boutons au-dessus de la jauge, « Pointer » et « Tirer », avec leur dessin, dès qu'une boule adverse est au sol. On part toujours sur « Pointer ». Changer de lancer efface la visée. Sans boule adverse, les deux boutons ne sont pas là, et le gros bouton dit « Pointer ». Le jeu ne dit jamais lequel choisir.
+- **Le cercle montre où la boule s'arrête** quand on pointe, à peu près, et non où elle tombe comme pour les autres (demandé par Julian le 25 décembre 2026). C'est une exception voulue : ailleurs, le jeu ne dessine jamais l'arrivée. Au milieu des deux jauges, une boule sur deux finit à moins de 9 cm du centre du cercle à La Ciotat et au Candou, 15 cm au Vieux-Port, pour un cercle à 8 m. Le viseur est un petit anneau jaune, de 13 points de rayon à l'écran, vide au milieu.
+- **La visée est semi-automatique** (Julian, 28 décembre 2026) : rien n'est visé au départ, l'enfant fait le geste et le jeu le finit (`kidPick`). Il touche un endroit, ou il glisse : le premier geste pose le cercle sous le doigt, les suivants le déplacent de là où il est, aussi loin que le doigt.
+  - **Au point**, un cercle posé près du cochonnet se cale dessus. Ailleurs, il reste où il est. Il ne vient jamais plus près que la moitié du chemin vers le cochonnet (`least`), et un appui plus bas ne compte pas : c'est une main posée en bas de l'écran.
+  - **Au tir**, un appui ou un cercle lâché près d'une boule adverse se cale sur elle, et l'anneau l'entoure. Loin de toute boule adverse, un appui ne fait rien et le cercle lâché disparaît.
+  - « Près » veut dire 25 points de large et 10 de haut autour du doigt ou du cercle. Un second doigt ne prend jamais la place du premier. Au clavier, les flèches déplacent le cercle, ou passent d'une boule adverse à l'autre au tir ; 1 à 3 choisissent « Pointer », 4 et 5 « Tirer ».
+- **Une petite flèche jaune montre quoi viser** tant que rien ne l'est (Julian, 28 décembre 2026) : le cochonnet au point, et au tir la boule adverse la mieux placée, donc celle à tirer. L'enfant peut en viser une autre. Les adultes n'ont pas cette aide.
+- **La zone où l'on marque le point** (Julian, 28 décembre 2026) : au point, le [cercle crème](#voir-qui-a-le-point) centré sur le cochonnet, jusqu'au bord de la meilleure boule adverse, est dessiné sur le terrain et dans la loupe. À la différence des adultes, il ne s'efface pas : il reste pendant les jauges et pendant que la boule de l'enfant roule, et suit le cochonnet ou la boule adverse s'ils bougent. Les écarts en centimètres n'y sont pas. Pas de zone au tir, ni sans boule adverse au sol.
+- **Deux jauges, comme les adultes** (Julian, 28 décembre 2026 : « ça entraîne pour le mode adulte ») : « 1 - Direction », puis « 2 - Longueur ». L'aiguille met **1,6 s** à traverser au point et **1,4 s** au tir (`sweep`), contre 1,25 s en « Pointer » et 0,9 s au fer pour les autres. Le meilleur endroit est toujours au milieu, et le vert se voit dès que l'enfant a visé. Pas d'« Annuler ».
 - Le jeu calcule lui-même la [donnée](#la-donnée-et-la-roulade), pour que la boule s'arrête dans le cercle, ou 8 cm avant le cochonnet quand il est visé (`short`), en comptant la vitesse et la pente du terrain, jamais ses cailloux ni ses ondulations. L'enfant pointe toujours en « Pointer » et tire toujours au fer.
-- Un bout de jauge vaut **70 %** de l'effet habituel au point et **42 %** au tir (`ease`), avec les boules et la main du Milieu. Le sol et la physique sont les mêmes pour tous.
-- Le vert vaut ±3,2 % de vitesse au point (`green`), et la marge réelle au tir :
+- Le bout de la jauge de longueur vaut **75 %** de l'effet habituel au point et **45 %** au tir (`ease`), celui de la direction **25 %** dans les deux cas (`straight`), avec les boules et la main du Milieu. Le sol et la physique sont les mêmes pour tous.
+- Le vert de la longueur vaut ±3,2 % de vitesse au point (`green`), et la marge réelle au tir. Celui de la direction est la marge des adultes, agrandie par `straight`. Aucun ne dépasse 45 % de la jauge de chaque côté du milieu (`widest`) :
 
 | But à | 6,3 m | 8 m | 10 m |
 | --- | --- | --- | --- |
-| Vert au point, part de la jauge | 19 % | 12 % | 8 % |
-| Vert au tir | 17 % | 14 % | 8 % |
+| Direction au point, part de la jauge | 44 % | 22 % | 12 % |
+| Longueur au point | 17 % | 11 % | 7 % |
+| Direction au tir | 31 % | 25 % | 13 % |
+| Longueur au tir | 16 % | 13 % | 7 % |
 
 - **Les doigts d'enfant** : une jauge partie depuis moins de 0,35 s ne s'arrête pas, et lâcher le bouton ne compte qu'après 0,7 s (0,235 s pour les autres).
-- Après le lancer, la jauge reste avec l'aiguille arrêtée, et une étoile saute si elle est dans le vert.
+- Après le lancer, les deux jauges restent avec leur aiguille arrêtée, et une étoile saute si les deux sont dans le vert.
 
 ### L'adversaire
 
@@ -840,16 +847,18 @@ Demandé par Julian le 25 décembre 2026 : un enfant qui ne lit pas bien s'amuse
 - **Avec un parent**, sur le même appareil : c'est la seule partie à deux personnes sur un écran. On peut aussi jouer [sur deux appareils](#sur-deux-appareils). Le parent a les cinq lancers, les deux jauges, la visée à poser et le lancer du cochonnet habituels, sans aucune aide. **L'écart entre les deux vient seulement des commandes.** Il est fixe. S'il rate le cochonnet, l'enfant le pose.
 - À chaque changement de joueur, un écran à sa couleur montre son visage. Il faut le toucher pour continuer : personne ne lance à la place de l'autre.
 
-Parties gagnées par l'enfant, joueurs simulés, 200 parties par case, mesurées avant #392 et #412. Le tir de près plus exigeant (#412) touche autant l'enfant que le parent : contre un parent, l'écart ne bouge pas (enfant à 250 ms contre parent à 45 ms, 84 % au lieu de 81, 90 parties). L'erreur est l'écart type du geste. Au point, le parent juge la roulade à 12 % près. À confirmer avec de vrais enfants.
+Parties gagnées par l'enfant, joueurs simulés, visée calée sur le cochonnet ou sur la boule, 80 à 100 parties par case (28 décembre 2026). L'erreur est l'écart type du geste sur chaque jauge. L'enfant tire quand la meilleure boule adverse a le point à moins de 30 cm du cochonnet. Au point, le parent juge la roulade à 12 % près. À confirmer avec de vrais enfants.
 
-| Au Vieux-Port | Enfant précis, 250 ms | Enfant qui débute, 400 ms |
-| --- | --- | --- |
-| **Contre l'ordi** | 94 % | 74 % |
-| **Parent qui joue bien**, 35 ms | 58 % | |
-| **Parent moyen**, 45 ms | 80 % | 52 % |
-| **Parent qui débute**, 60 ms | 86 % | 71 % |
+| | Enfant à l'aise, 100 ms | Enfant moyen, 150 ms | Enfant qui débute, 250 ms |
+| --- | --- | --- | --- |
+| **Contre l'ordi**, La Ciotat | 94 % | 53 % | 15 % |
+| **Contre l'ordi**, Candou | 85 % | 63 % | 18 % |
+| **Contre l'ordi**, Vieux-Port | 90 % | 69 % | 21 % |
+| **Parent qui joue bien**, 35 ms, Vieux-Port | 82 % | 53 % | 13 % |
+| **Parent moyen**, 45 ms, Vieux-Port | 96 % | 75 % | 34 % |
+| **Parent qui débute**, 60 ms, Vieux-Port | 99 % | 84 % | 44 % |
 
-À La Ciotat, l'enfant à 250 ms gagne 96 % contre l'ordi et 92 % contre un parent moyen. Une partie dure de 23 à 34 lancers, 3 à 5 mènes. Un enfant qui appuie au hasard perd presque toujours. Avec les sols de #569, contre l'ordi, 150 parties par case, visée proposée : l'enfant à 250 / 400 ms gagne 85 / 63 % à La Ciotat (79 / 55 % juste avant) et 76 / 57 % au parc du Candou (82 / 57 %). Les chiffres du tableau valent pour la visée proposée : s'il déplace le cercle à chaque boule, à 40 cm près de côté et 60 cm en longueur, l'enfant à 250 ms gagne 37 % contre l'ordi et 31 % contre un parent moyen au Vieux-Port.
+Avant ces réglages, avec une seule jauge et la visée faite d'avance, l'enfant à 150 ms gagnait 92 à 100 % contre l'ordi, et celui à 250 ms 73 à 82 %.
 
 ### Sur deux appareils
 
@@ -1831,7 +1840,7 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
   - Les 3 s partent quand les boules sont arrêtées, puis de nouveau au début de notre tour. Elles ne comptent que si l'aide est à l'écran : ni pendant une annonce, ni pendant une vue du lanceur ou un plan large.
   - **Rapprocher l'image les rappelle 3 s** (bouton loupe, molette ou deux doigts). Au tour d'un autre, toucher le terrain pour la vue du dessus aussi.
   - **Ce qui reste** : le repère que le joueur pose et le zoom qui le suit au tir, le mètre, le score et son « +n », et sur ordinateur le bandeau qui dit qui a le point.
-  - Pendant un lancer et en fin de mène, l'étiquette « Le point » reste affichée. Le mode enfant et le tir de précision gardent leurs aides.
+  - Pendant un lancer et en fin de mène, l'étiquette « Le point » reste affichée. Le [mode enfant](#une-boule-de-lenfant) et le tir de précision gardent leurs aides.
 - **La distance du point** : sur téléphone, à son tour, l'étiquette « Le point » porte aussi l'écart de la boule la mieux placée, le même qu'au mètre. Pendant un lancer, elle n'écrit que « Le point ». Sur ordinateur, le bandeau de gauche le dit déjà.
 - **Loupe** : quand on joue, entre les lancers, un cadre rapproche le jeu. Il change avec le lancer choisi (Julian, 25 décembre 2026) :
   - **Au point**, il montre d'en haut le cochonnet, les boules à moins de 90 cm de lui et toujours celle qui a le point, même plus loin. Il couvre au moins 70 cm de terrain et s'élargit selon l'écart des boules (`lensView`). Un zoom sur le repère n'y montrerait que du sol vide, car la boule tombe bien avant le cochonnet.
@@ -1839,7 +1848,7 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
   - **Au point, ce qu'il faut battre** (Julian, 27 décembre 2026 : « savoir si on rentre pour avoir le point »). À son tour, dans ce cadre et dans la vue du bouton loupe, le jeu repère la meilleure boule adverse, qu'elle ait le point ou non, avec son écart, le même qu'au mètre (`rival`, `lib/court.js`). Un cercle fin et crème, à peine teinté, est centré sur le cochonnet et touche le bord le plus proche de cette boule. Une boule qui mord dedans marque : elle prend le point, ou en ajoute un si notre équipe l'a déjà. Il se cache si cette boule est à moins de 1,5 cm du cochonnet environ.
   - **Au tir, rien ne désigne une boule** : ni viseur, ni cercle, ni écart (Julian, 27 décembre 2026 : le joueur doit savoir lui-même quelle boule tirer). Reste l'étiquette « Le point », comme dans les autres vues.
   - Au point, dans la vue du bouton loupe, si la meilleure boule adverse a le point, l'étiquette « Le point » suffit et l'écart n'est pas écrit deux fois.
-  - Le cercle et l'écart ne s'affichent pas sans boule adverse au sol, pendant un lancer, au tir de précision et dans le mode enfant. Les jauges, les ordis et le hasard n'en dépendent pas.
+  - Le cercle et l'écart ne s'affichent pas sans boule adverse au sol, pendant un lancer et au tir de précision. Au [mode enfant](#une-boule-de-lenfant), le cercle est là sans l'écart, sur le terrain aussi, et reste pendant le lancer. Les jauges, les ordis et le hasard n'en dépendent pas.
   - Au point, il apparaît dès qu'une boule est en jeu : avant la première, il n'y a rien à rapprocher.
   - Les boules y sont à leur vraie taille tant que le cadre ne couvre pas trop large. Il est à droite sur ordinateur et téléphone couché, et du côté laissé libre par le cochonnet sur téléphone debout, à mi-hauteur, sous le cochonnet et le décor. Sur téléphone debout, rien ne s'écrit dessus : il remonte jusqu'à 43 % de l'écran, puis rétrécit d'un quart au plus, pour rester au-dessus des consignes et du vote (`lensPlace`, `lib/tag.mjs`). Il disparaît pendant un lancer, avec le zoom, au tir de précision et dans les fenêtres presque carrées.
 - **Pas de couleur autour des boules**, ni quand on vise, ni pendant un lancer, ni dans la petite fenêtre, ni dans la vue du dessus, ni en fin de mène (Julian, 27 décembre 2026). **L'anneau n'apparaît que si le joueur rapproche lui-même l'image**, avec le bouton loupe, la molette ou deux doigts, et seulement sur les boules de son équipe. Il disparaît avec le retour à la vue normale et dès qu'une boule est lancée (`closeLook`, `lib/court.js`). Une boule sans anneau est alors adverse, même si elle a le point : l'étiquette « Le point » et le « +n » du score le disent. À deux équipes humaines sur le même écran, les deux couleurs s'affichent quand on rapproche. Le [mode enfant](#mode-enfant) et l'affichage sans WebGL gardent les deux couleurs en permanence. Le tir de précision garde les anneaux de sa cible et de la boule tirée.
@@ -1847,7 +1856,7 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
 - **Sur téléphone, les commandes tiennent en deux lignes** : « On pointe », « On tire » et les deux lancers côte à côte, puis la jauge et le bouton. Chaque bouton garde 44 points de haut. Sur ordinateur, « On pointe » et « On tire » restent au-dessus. Le tir de précision garde ses commandes.
 - **Le mètre** : pendant un tour, à la fin de la partie, du défi du jour et des 100 défis, chacun peut ouvrir la liste des boules en jeu, de la plus proche à la plus éloignée, avec leur écart et celles qui marqueraient. Les boules sorties du terrain viennent ensuite, en pâle, avec « **Morte** » à la place de l'écart.
 - Quand on joue, l'étiquette « **Le point** », à la couleur de l'équipe, avec le prénom du joueur, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni la visée : elle se décale autour de sa boule, reliée par un trait. Un prénom de plus de 12 lettres est coupé. Au mode enfant et au tir de précision, elle n'a pas de prénom.
-- Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer pour la boule en cours. C'est au joueur de le deviner. Les [astuces](#astuces-pour-débutants) suivent la même règle. Deux exceptions, voulues : les indices de [Dédé la Mesure](#commentateur), et le [mode enfant](#mode-enfant).
+- Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer pour la boule en cours. C'est au joueur de le deviner. Les [astuces](#astuces-pour-débutants) suivent la même règle. Une exception, voulue : les indices de [Dédé la Mesure](#commentateur). Au [mode enfant](#mode-enfant), une flèche montre quelle boule tirer une fois « Tirer » choisi, jamais s'il faut tirer.
 
 ### Voir de plus près
 
@@ -2042,7 +2051,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Astuces pour débutants : textes, ordre et conditions | `lib/tips.mjs` |
 | **Difficulté** : vitesse des jauges, écarts entre rôles, effet de la distance (`reach`), rattrapage de la ligne (`rescue`), erreurs de lancer, vol et roulade au point (`flight`, `keep`), effet rétro (`retro`) et poids de la distance (`steady`) de la portée, taille du cercle de visée (`zone`), effet d'un tir raté, niveaux des ordis (`bots`) | `tuning` dans `lib/physics.mjs`, seul endroit où la régler |
 | Mode enfant sur deux appareils : réseau, dessins, erreurs permises | `lib/home.mjs`, liste du réseau dans `lib/hall.mjs` |
-| Mode enfant : visée, coup proposé, jauge, terrains | `lib/kid.mjs`, valeurs dans `tuning.kid` (`lib/physics.mjs`), partie dans `startKid` (`lib/game.mjs`), écrans dans `app/Kid.jsx` |
+| Mode enfant : visée, boule montrée, jauges, terrains | `lib/kid.mjs`, valeurs dans `tuning.kid` (`lib/physics.mjs`), partie dans `startKid` (`lib/game.mjs`), écrans dans `app/Kid.jsx` |
 | Tir de précision : ateliers, distances, barème | `lib/tir.mjs`, écrans dans `app/Tir.jsx` |
 | Les 100 défis : situations, objectifs, bons choix, indices, étoiles | `lib/cent.mjs`, chances et bons coups mesurés dans `lib/cent-mesures.mjs`, écrit par `scripts/defis.mjs`, écrans dans `app/Cent.jsx` |
 | Défi du jour : situations, tirage, texte à partager | `lib/defi.mjs`, écrans dans `app/Defi.jsx` |
@@ -2378,3 +2387,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Fanny et Nine ont un visage plus féminin, qui se lit aussi de face et de près : traits plus fins, yeux plus grands, lèvres plus pleines. La queue de cheval de Fanny est plus haute, Nine porte des créoles dorées (#38). |
 | 2026-12-28 | On entend le geste du joueur quand on le voit lancer de près : sa semelle sur le sol, son polo, puis un souffle à peine audible, toujours sous les boules et Dédé (#67). |
 | 2026-12-28 | Dédé ne dit plus qu'on vise le bouchon quand on tire une boule à côté, ni que le bouchon se colle à des boules dont il est loin (#72). |
+| 2026-12-28 | Mode enfant un peu plus dur : l'enfant choisit « Pointer » ou « Tirer », vise lui-même et le jeu finit son geste, puis règle les deux jauges, plus rapides. Viseur plus petit, flèche sur la boule à tirer, zone où l'on marque le point toujours visible (#76). |

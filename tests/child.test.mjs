@@ -45,14 +45,14 @@ test("a child joins a usual game without a network, a name nor figures", async (
   assert.equal((await stored()).people, undefined);
 });
 
-test("only the child is helped, and never held by the short time", async (t) => {
+test("a child is never held by the short time", async (t) => {
   const { go, joined } = await room(t, { size: 1, chrono: 20, goal: 7 });
   const g = (await go(ana, { action: "start" })).game;
   assert.equal(g.goal, 7);
   for (let i = 0; i < 2; i++) {
     const child = i === joined.me,
       at = { ...g, phase: "play", turn: i, balls: [{ x: 0, z: 8, k: 3, id: 0 }] };
-    assert.equal(!!startAim(at).idle, !child);
+    assert.ok(startAim(at).idle, "everyone aims by themselves");
     assert.equal(turnTime(at), child ? 60 : 20);
   }
 });

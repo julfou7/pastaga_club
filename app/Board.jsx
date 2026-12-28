@@ -141,7 +141,7 @@ import { CentEnd, CentNote, CentScore } from "./Cent";
 import { outcomeOf } from "../lib/cent.mjs";
 import { isLaidOut } from "../lib/solo.mjs";
 import { UpdateButton } from "./Update";
-import { isKid, isTooClose, kidAim, kidPick, kidTarget, kidWindow } from "../lib/kid.mjs";
+import { isKid, isTooClose, kidAim, kidNext, kidPick, kidWindow } from "../lib/kid.mjs";
 import { KidControls, KidEnd, KidPass, KidScore, KidStroke } from "./Kid";
 
 // A child presses long and often. In the child mode, a gauge that just started does not stop (ms), and lifting the
@@ -699,7 +699,11 @@ export default function Board({
     [tir?.shot, shooting, kit, aiming.style, reach, side, little],
   );
   // Seeing the gauge of a shot, then moving the marker, would tell how hard each spot is.
-  const green = useMemo(() => (little && stage === "play" ? kidWindow(kit, aiming) : null), [little, stage, kit, aiming.x, aiming.z, aiming.style]);
+  // A child sees the greens as soon as the marker is there.
+  const green = useMemo(
+    () => (little && stage === "play" && reach !== null ? kidWindow(kit, aiming) : null),
+    [little, stage, kit, reach, aiming.x, aiming.z, aiming.style],
+  );
   const lock = locked?.game === g.id && locked.seq === g.seq ? locked : null,
     fixed = shooting && !!lock;
   // Green zone of the gauge, narrower out of one's role. For a shot it is the real range that
@@ -798,16 +802,21 @@ export default function Board({
       step,
       line,
       start: performance.now(),
-      sweep: step === "jack" ? tuning.jack.sweep : little ? tuning.kid.sweep : sweepOf(aiming.style),
+      sweep: step === "jack" ? tuning.jack.sweep : little ? tuning.kid.sweep[+shooting] : sweepOf(aiming.style),
     };
     setCharging(step);
   }
   // `vote`: an answer to the teammates. If it comes too late, it changes nothing.
   const cast = (shoot) => send({ action: "call", shoot, seq: g.seq, ...(polled && { vote: true }) });
   function setType(i) {
-    if (charging || !may || tir || little) return;
+    if (charging || !may || tir) return;
     const shoot = isShot(i);
     if (shoot && !target) return;
+    // A child only chooses to point or to shoot, then aims again.
+    if (little) {
+      if (shoot !== shooting) setAimChoice({ ...startAim(g), style: shoot ? 2 : 0, seq: g.seq, turn });
+      return;
+    }
     // The marker stays: they only shoot if the teammates agree.
     if (shoot && polled) {
       if (!ballots[me]) cast(true);
@@ -823,8 +832,6 @@ export default function Board({
     }
     setAimChoice({ ...kept, turn });
   }
-  // The other throw of a child: the jack, or a boule to chase.
-  const swap = () => setAimChoice({ ...kidTarget(g, !shooting), seq: g.seq, turn });
   useEffect(() => {
     let abort = false;
     Promise.all([import("../lib/court.js"), prepareScreen(wantsFast())])
@@ -1390,11 +1397,8 @@ export default function Board({
       return;
     }
     settle();
-    if (little) {
-      startGauge("force", 0);
-      return;
-    }
     startGauge("line");
+    if (little) return;
     // Taking a throw to point is an answer: the time of the vote must not take the boule away meanwhile.
     if (polled && ballots[me] !== false) mention({ action: "call", shoot: false, seq: g.seq, vote: true });
     if (shooting && !tir) setLocked({ game: g.id, seq: g.seq, x: aiming.x, z: aiming.z });
@@ -1490,8 +1494,8 @@ export default function Board({
         drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, ring: spot, moved: false };
       return;
     }
-    // The first gesture puts the marker under the finger. The next ones move it from where it is. A child has a
-    // marker from the start: it never jumps to a finger put down lower, and goes as far as the finger does.
+    // The first gesture puts the marker under the finger. The next ones move it from where it is. That of a child
+    // always goes as far as the finger does.
     const from = (aiming.idle && court.current.pick(e.clientX, e.clientY)) || aiming;
     drag.current = {
       id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, speed: 0,
@@ -1546,7 +1550,7 @@ export default function Board({
     // Above the horizon or out of the terrain, the marker waits at the edge for the finger to come back.
     if (spot) {
       const aim = legal(spot);
-      setAim({ ...aim, sliding: true, ...(little && { style: 0 }) });
+      setAim({ ...aim, sliding: true });
       if (dist(aim, spot) > 0.001) next.at = court.current.where(aim);
     } else next.at = start.at;
     drag.current = next;
@@ -1568,7 +1572,7 @@ export default function Board({
     if (drag.current.ring) {
       if (!drag.current.moved && may) moveCircle(court.current.ground(e.clientX, e.clientY));
     } else if (little && stage === "play" && may && !charging) {
-      // A touch, or the marker brought there: on a boule it chases it, and on the jack aims at it. Far away, the
+      // A touch, or the marker brought there: the game finishes the gesture, on the jack or on the boule to shoot. Far away, the
       // ground is seen flat: a finger covers less of the screen in height.
       const { moved, at: end } = drag.current,
         { x, y } = moved ? end : { x: e.clientX, y: e.clientY },
@@ -1578,8 +1582,10 @@ export default function Board({
           return Math.hypot(at.x - x, (at.y - y) * 2.5) / 25;
         };
       // A touch at the bottom of the screen is a hand that rests there, not a spot to aim at.
-      const meant = spot && kidPick(g, spot, away);
-      if (meant && (moved || meant.style === 2 || !isTooClose(g, spot))) setAimChoice({ ...meant, seq: g.seq, turn });
+      const meant = spot && kidPick(g, spot, shooting, away);
+      if (meant && (moved || shooting || !isTooClose(g, spot))) setAimChoice({ ...meant, seq: g.seq, turn });
+      // Let go far from any boule to shoot, the marker leaves: there is nothing to throw at.
+      else if (shooting && moved) setAimChoice({ ...startAim(g), style: 2, seq: g.seq, turn });
     } else if (!drag.current.moved && may && !charging) {
       const pick = court.current.pick(e.clientX, e.clientY);
       // Never onto a boule: hitting its middle is the skill.
@@ -1641,13 +1647,21 @@ export default function Board({
           return;
         }
         if (fixed) return;
+        if (little && shooting) {
+          const way = (e.key === "ArrowRight" || e.key === "ArrowUp") - (e.key === "ArrowLeft" || e.key === "ArrowDown");
+          setAimChoice({ ...kidNext(g, aiming, way), seq: g.seq, turn });
+          return;
+        }
+        if (little && aiming.idle) {
+          setAimChoice({ ...kidAim(g, startAim(g)), style: 0, error: 0, seq: g.seq, turn });
+          return;
+        }
         setAim({
           x:
             aiming.x +
             step * ((e.key === "ArrowRight") - (e.key === "ArrowLeft")),
           z:
             aiming.z + step * ((e.key === "ArrowUp") - (e.key === "ArrowDown")),
-          ...(little && { style: 0 }),
         });
       }
     }
@@ -2091,10 +2105,11 @@ export default function Board({
           team={turn % 2}
           step={stage}
           shooting={shooting}
-          running={!!charging}
+          running={gauging ? charging : ""}
+          idle={!!aiming.idle}
           green={green}
           pin={pin}
-          other={target ? swap : null}
+          choose={target ? (shoot) => setType(shoot ? 2 : 0) : null}
           button={gesture}
         />
       )}
