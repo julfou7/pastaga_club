@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { floorView, grandView, lowView, playView, readable, resultView, screenAt } from "../lib/cameras.mjs";
+import { floorView, fromAbove, grandView, jackView, lensView, lowView, playView, readable, resultView, screenAt, topView, usualFov } from "../lib/cameras.mjs";
 import { anyMap, drawMap, entranceOf, maps, nightOf } from "../lib/maps.mjs";
 import { chances, handOf } from "../lib/odds.mjs";
 import { counted, floorNews, plates, reading } from "../lib/show.js";
@@ -186,9 +186,32 @@ test("the words on the floor are large, and the camera sees all of them", () => 
           const at = screenAt(view, { x, z }, W, H);
           assert.ok(at.x >= area.left - 1 && at.x <= area.right + 1 && at.y >= area.top - 1 && at.y <= area.bottom + 1, `${W}x${H}`);
         }
-      // Under the roof, and its look passes under the round screen that hangs above the court, 7.1 m high from z = 5.4.
-      assert.ok(view.y < 10 && (view.y * (plate.far - 5.4)) / (plate.far - view.z) < 7.1, `${view.y}`);
+      // Under the roof.
+      assert.ok(view.y < 10, `${view.y}`);
     }
+});
+
+test("the round screen above the court is not drawn before it can come between the camera and the ground", () => {
+  for (const [W, H, area] of [[1887, 994, { left: 8, right: 1879, top: 160, bottom: 854 }], [412, 915, { left: 8, right: 404, top: 128, bottom: 775 }], [844, 390, { left: 8, right: 836, top: 56, bottom: 278 }]]) {
+    const narrow = W / H < 0.83;
+    for (const [plate, from] of [[plates.jack, jackView({ x: 0, z: 8.25 }, narrow)], [plates.ring, playView({ x: 0, z: 8 }, narrow, H)]]) {
+      const to = floorView(plate, 0, area, W, H);
+      for (let u = 0; u <= 1; u += 0.02) {
+        const [y, pitch, fov] = ["y", "pitch", "fov"].map((k) => (from[k] ?? usualFov) + (to[k] - (from[k] ?? usualFov)) * u);
+        // The bottom of that screen is 7 m high: a camera lower than that has it over the ground only when it looks up.
+        assert.ok(y < 7 || fromAbove(pitch), `${W}x${H} ${u}`);
+        // It never goes away in plain sight: the picture is already under the height of the camera.
+        if (fromAbove(pitch)) assert.ok(pitch > (fov * Math.PI) / 360, `${W}x${H} ${u}`);
+      }
+      assert.ok(fromAbove(to.pitch));
+    }
+    // The magnifier, in full screen or in its corner, looks from above too.
+    assert.ok(fromAbove(topView({ x: 0, z: 8.25 }, false, narrow).pitch));
+  }
+  assert.ok(fromAbove(lensView({ x: 0, z: 8 }, [{ x: 2, z: 9 }]).pitch));
+  // The views of the hall keep it.
+  for (const narrow of [true, false])
+    for (let n = 0; n < 4; n++) assert.ok(!fromAbove(grandView("masters", n, { x: 0, z: 1.05 }, null, narrow, 0, false).pitch));
 });
 
 test("the chances count from 50 / 50 to the real figure, before the camera leaves", () => {
