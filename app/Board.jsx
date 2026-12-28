@@ -27,10 +27,12 @@ import {
   Minimize,
   Lightbulb,
   MessageCircle,
+  Pause,
   ChartNoAxesColumn,
   Gauge,
 } from "lucide-react";
 import { Final } from "./Final";
+import { HaltCall, HaltScreen, useHalt, useHaltNews } from "./Halt";
 import { MeneEnd } from "./Mene";
 import { Replay, ReplayButton } from "./Replay";
 import { Actions } from "./Actions";
@@ -114,6 +116,7 @@ import { cheerOf, decisive, headline, stakes } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
 import { dropsWaiting } from "../lib/commentary-live.mjs";
 import { createTally, modeOf } from "../lib/audit.mjs";
+import { deciders, isHalted, mayHalt } from "../lib/halt.mjs";
 import { createMeter, deviceOf, mayMeasure } from "../lib/meter.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import { calls } from "../lib/calls.mjs";
@@ -625,7 +628,12 @@ export default function Board({
   const anim = !!g.last && played !== g.last.id,
     flying = anim && g.last,
     replaying = seen && !anim && isReplayed(g) && reviewed !== g.replay.id;
-  const active = isLive(g) && !anim && !replaying,
+  // Everyone agreed to stop. The last throw is seen to its end first.
+  const halted = !local && isHalted(g),
+    still = halted && !anim && !replaying,
+    halt = useHalt(room, me);
+  useHaltNews({ room, me, sent: halt.sent, pop });
+  const active = isLive(g) && !anim && !replaying && !halted,
     canPlay = active && !player.bot && (local || me === turn);
   // The help is only for the child, never for the grown-up on the same screen.
   const little = canPlay && isKid(g);
@@ -728,7 +736,7 @@ export default function Board({
   const between = drill ? false : tir ? stopped && isPlayed(g) : ended || (!laid && !jack(g));
   // For a few seconds after a shot, unless the player gets on with the next one. A Fanny and the final result come first.
   const viewer = local ? 0 : me,
-    offering = !!offered && offered.id === g.last?.id && !anim && !replaying && !charging && !panel && !blocked && !feting &&
+    offering = !!offered && offered.id === g.last?.id && !anim && !replaying && !charging && !panel && !blocked && !feting && !halted &&
       (stage !== "won" || hailing) && mayReplay(g, viewer);
   // The state already knows how the throw ends: the score waits for the boules.
   const score = scoreShown(g, anim);
@@ -2026,13 +2034,13 @@ export default function Board({
       {defi && !g.last && canPlay && !charging && !zoom && <DefiNote g={g} />}
       {cent && !g.last && !stopped && (canPlay || cent.mirror) && !charging && !zoom && <CentNote g={g} begin={reading && seen ? () => setBegun(g.id) : null} />}
       {/* Never while this player throws: the mark on « Rôles » is enough. */}
-      {asker && active && !canPlay && !zoom && (
+      {asker && active && !canPlay && !zoom && !halt.asked && (
         <aside className={"tip rolecall" + (stage === "jack" ? " low" : "")} aria-live="polite">
           <RoleCall g={g} seat={roleSeat} plan={asker} busy={busy} answer={answerRoles} open={openRoles} />
         </aside>
       )}
-      {!asker && fresh && !charging && !zoom && <News key={newsKey} g={g} {...fresh} mine={fresh.i === (local ? 0 : me)} low={stage === "jack"} />}
-      {!asker && !fresh && helped && active && !(small && (waiting || forcer >= 0)) && !asking && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
+      {!asker && !halt.asked && fresh && !charging && !zoom && <News key={newsKey} g={g} {...fresh} mine={fresh.i === (local ? 0 : me)} low={stage === "jack"} />}
+      {!asker && !halt.asked && !fresh && helped && active && !(small && (waiting || forcer >= 0)) && !asking && tip?.id && tip.seq === g.seq && !charging && !shout && !zoom && (
         <aside className={"tip" + (stage === "jack" ? " low" : "")} aria-live="polite">
           <Lightbulb size={20} />
           <div>
@@ -2259,7 +2267,9 @@ export default function Board({
       {feting && seen && <Fanny key={g.id} g={g} mine={mine} close={() => setFeted(g.id)} />}
       {hailing && <Winner team={g.lead} words={sideName(g, g.lead) + (duel ? " gagne !" : " gagnent !")} close={() => setHailed(g.id)} />}
       {passing && <KidPass player={player} team={turn % 2} done={() => setHanded(hands)} />}
-      {stopped && kid && (
+      {halt.asked && seen && !anim && !charging && <HaltCall g={g} busy={busy} send={send} />}
+      {still && seen && <HaltScreen room={room} me={me} busy={busy} child={kid} send={send} leave={() => open("exit")} />}
+      {stopped && !halted && kid && (
         <KidEnd
           g={g}
           me={me}
@@ -2270,7 +2280,7 @@ export default function Board({
           exit={leave}
         />
       )}
-      {stopped && !tir && !laid && !kid && stage !== "won" && (
+      {stopped && !halted && !tir && !laid && !kid && stage !== "won" && (
         <MeneEnd
           g={g}
           me={local ? -1 : me}
@@ -2356,6 +2366,19 @@ export default function Board({
                 <button type="button" onClick={expand}>
                   {full ? <Minimize /> : <Maximize />}
                   {full ? "Réduire" : "Plein écran"}
+                </button>
+              )}
+              {!local && mayHalt(g) && !halted && deciders(g).includes(me) && (
+                <button
+                  type="button"
+                  className="haltask"
+                  disabled={busy || halt.sent || halt.spent}
+                  onClick={() => {
+                    setPanel("");
+                    send({ action: "halt" });
+                  }}
+                >
+                  <Pause /> {halt.sent ? "Pause demandée" : halt.spent ? "Pause : à la prochaine boule" : "Faire une pause"}
                 </button>
               )}
             </div>

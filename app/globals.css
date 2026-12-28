@@ -28,6 +28,7 @@
 @import "./playmenu.css";
 @import "./actions.css";
 @import "./measures.css";
+@import "./halt.css";
 @import "./perso.css";
 :root {
   --ink: #071c43;

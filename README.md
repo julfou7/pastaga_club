@@ -55,6 +55,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - Sur téléphone, le jeu propose de s’installer sur l’écran d’accueil pour jouer en plein écran. Sur ordinateur, le plein écran est dans l’en-tête de l’accueil et dans le menu de la partie.
 - Quand une nouvelle version est en ligne, un bouton **Nouvelle version, recharger** apparaît à l’accueil, avant la partie et dans son menu, signalé par un point jaune. La partie en cours reprend après le rechargement.
 - Pour inviter un ami par notification, touche **Multi**, puis **Amis** à l’accueil, choisis un pseudo et ajoute le sien. Quand il a accepté, son nom apparaît dans ton salon : touche-le, et il te rejoint en touchant la notification. Sur iPhone, il faut d’abord installer le jeu sur l’écran d’accueil. Pour garder le même pseudo et les mêmes amis sur plusieurs appareils, touche **Continuer avec Google** au même endroit.
+- En ligne, **Faire une pause**, dans le menu de la partie, arrête tout si chacun est d’accord. On reprend quand tout le monde est prêt.
 - En ligne, un chat permet d’écrire et d’envoyer des réactions en emoji ou des phrases toutes faites, et montre qui est en train d’écrire : en bas à gauche sur ordinateur, dans le champ toujours visible en bas de l'écran sur téléphone. Le menu de la partie permet de le couper.
 - En équipe en ligne, pendant que ton coéquipier vise, tu vois le jeu du dessus dès qu'une boule est près du cochonnet. Touche un endroit : il voit « Donne ici », ou « Tire là » sur une boule adverse. L'équipe d'en face ne voit rien.
 - Jouer fait monter ton niveau et débloque des boules, des boules de plage aux OBTUS en or, et des ronds de lancer. Ils changent seulement d’aspect.
@@ -118,6 +119,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/lanceur.js](lib/lanceur.js) | Le lanceur dans le rond, fabriqué dans [art/lanceur](art/lanceur/README.md). Qui a quelle tête : [lib/people.mjs](lib/people.mjs). Ses gestes, seconde par seconde, dans [lib/gesture.mjs](lib/gesture.mjs) |
 | [lib/cameras.mjs](lib/cameras.mjs) | Caméras, loupe et ralenti du carreau |
 | [lib/final.mjs](lib/final.mjs) | Écran de fin de partie : gagné ou perdu, et ses phrases, écran dans [app/Final.jsx](app/Final.jsx) |
+| [lib/halt.mjs](lib/halt.mjs) | Pause d’une partie en ligne, écrans dans [app/Halt.jsx](app/Halt.jsx) |
 | [lib/rematch.mjs](lib/rematch.mjs) | Réponses pour la revanche en ligne, écran dans [app/Rematch.jsx](app/Rematch.jsx) |
 | [lib/service.mjs](lib/service.mjs) | Validation et enregistrement des actions en ligne |
 | [lib/salon.mjs](lib/salon.mjs) | Salon en ligne : prévient les joueurs quand le jeu change (Durable Object) |
