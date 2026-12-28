@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { grandView, lowView, playView, readable, resultView } from "../lib/cameras.mjs";
+import { floorView, grandView, lowView, playView, readable, resultView, screenAt } from "../lib/cameras.mjs";
 import { anyMap, drawMap, entranceOf, maps, nightOf } from "../lib/maps.mjs";
 import { chances, handOf } from "../lib/odds.mjs";
-import { floorNews, plateFor, plates } from "../lib/show.js";
+import { counted, floorNews, plates, reading } from "../lib/show.js";
 import { era } from "../lib/stats.mjs";
 import { cheerOf, headline, retake } from "../lib/stakes.mjs";
 
@@ -173,13 +173,27 @@ test("the words on the floor never show upside down, nor lying on their side", (
   }
 });
 
-test("the words on the floor leave room for the one in the ring", () => {
-  assert.equal(plateFor(null, false), "whole");
-  assert.equal(plateFor({ narrow: false }, true), "above");
-  assert.equal(plateFor({ narrow: true }, true), "over");
-  // Standing: further, between the lines of the jack.
-  for (const narrow of [false, true]) assert.equal(plateFor({ narrow }, false), "far");
-  assert.ok(plates.far.near > 6 && plates.far.far < 10);
+test("the words on the floor are large, and the camera sees all of them", () => {
   // Never over the boards, 2.7 m from the middle, nor past the end, even from the furthest ring.
   for (const { near, far, half } of Object.values(plates)) assert.ok(near < far && half < 2.7 && far + 4.2 < 15);
+  // For the jack, over the lines of 6 and 10 m.
+  assert.ok(plates.jack.near < 6 && plates.jack.far > 10);
+  for (const [W, H, area] of [[1887, 994, { left: 8, right: 1879, top: 84, bottom: 796 }], [390, 844, { left: 8, right: 382, top: 128, bottom: 704 }], [844, 390, { left: 8, right: 836, top: 56, bottom: 278 }]])
+    for (const plate of Object.values(plates)) {
+      const view = floorView(plate, 0.8, area, W, H);
+      for (const x of [0.8 - plate.half, 0.8 + plate.half])
+        for (const z of [plate.near, plate.far]) {
+          const at = screenAt(view, { x, z }, W, H);
+          assert.ok(at.x >= area.left - 1 && at.x <= area.right + 1 && at.y >= area.top - 1 && at.y <= area.bottom + 1, `${W}x${H}`);
+        }
+      // Under the roof, and its look passes under the round screen that hangs above the court, 7.1 m high from z = 5.4.
+      assert.ok(view.y < 10 && (view.y * (plate.far - 5.4)) / (plate.far - view.z) < 7.1, `${view.y}`);
+    }
+});
+
+test("the chances count from 50 / 50 to the real figure, before the camera leaves", () => {
+  assert.deepEqual(counted([0.8, 0.2], 0), [0.5, 0.5]);
+  const [a, b] = counted([0.8, 0.2], reading.wait + reading.count / 3);
+  assert.ok(a > 0.5 && a < 0.8 && Math.abs(a + b - 1) < 1e-9);
+  assert.deepEqual(counted([0.8, 0.2], reading.chances - 1).map((v) => Math.round(100 * v)), [80, 20]);
 });
