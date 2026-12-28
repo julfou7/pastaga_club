@@ -1,0 +1,229 @@
+/* An online game in pause (app/Halt.jsx): the question, then the screen that waits for everyone. */
+.haltcall {
+  position: absolute;
+  z-index: 16;
+  left: calc(50% - 155px);
+  top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 310px;
+  padding: 7px 9px 7px 12px;
+  color: var(--ink);
+  background: var(--w);
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  animation: haltcall 0.3s ease-out;
+}
+@keyframes haltcall {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+.haltcall > svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+.haltcall span {
+  flex: 1;
+  min-width: 0;
+}
+.haltcall small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 0.88rem/1.15 var(--font);
+}
+.haltcall b {
+  display: block;
+  font: 400 1.12rem/1.15 var(--display);
+}
+.haltcall button {
+  flex: none;
+  min-width: 56px;
+  min-height: 46px;
+  padding: 0 10px;
+  border: 2px solid var(--ink);
+  border-radius: 13px;
+  background: white;
+  font: 900 1rem/1 var(--font);
+}
+.haltcall button.yes {
+  background: var(--sun);
+}
+/* Too narrow between the score and the logo: under them. */
+@media (max-width: 1000px) {
+  .haltcall {
+    top: 135px;
+  }
+}
+/* On a phone, where the short messages come, just under the score. */
+@media (max-width: 705px) and (max-aspect-ratio: 1/1) {
+  .haltcall {
+    left: 3%;
+    right: 3%;
+    top: calc(max(28px, env(safe-area-inset-top) + 20px) + 116px);
+    width: auto;
+    max-width: 440px;
+    margin-inline: auto;
+  }
+}
+@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .haltcall {
+    left: max(2.4%, env(safe-area-inset-left));
+    top: 134px;
+  }
+}
+/* The boules stay in sight around it, and the chat can still be reached. */
+.haltscreen {
+  position: absolute;
+  z-index: 11;
+  left: 50%;
+  top: calc(50% - var(--foot, 0px) / 2);
+  display: grid;
+  justify-items: center;
+  gap: 13px;
+  width: min(92%, 400px);
+  padding: 20px 20px 10px;
+  color: var(--ink);
+  background: var(--w);
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+.haltscreen h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 400 1.8rem/1.1 var(--display);
+}
+.haltscreen h2 svg {
+  width: 28px;
+  height: 28px;
+  fill: currentColor;
+}
+.haltscreen ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.haltscreen li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font: 900 1rem/1.15 var(--font);
+}
+.haltscreen li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.haltscreen li.you span {
+  color: #14703c;
+}
+.haltscreen li i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2.5px solid var(--team);
+  border-radius: 50%;
+  background: white;
+}
+.haltscreen li svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 4;
+}
+.haltscreen li.yes i {
+  color: white;
+  background: #14703c;
+  border-color: transparent;
+}
+.haltscreen li.cut i {
+  background: none;
+  border-color: transparent;
+}
+.haltscreen li.cut svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2.5;
+}
+.haltscreen p {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.haltscreen .btn {
+  width: 100%;
+}
+.haltscreen .btn.cream {
+  font-size: 1.02rem;
+}
+.haltscreen .btn small {
+  margin-left: 8px;
+  font: 900 1rem/1 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.haltscreen .link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.haltscreen .link svg {
+  width: 19px;
+  height: 19px;
+}
+.haltscreen.childish {
+  width: min(70%, 240px);
+  padding: 24px;
+}
+.haltscreen.childish > svg {
+  width: 90px;
+  height: 90px;
+  fill: currentColor;
+}
+.haltscreen.childish .btn svg {
+  width: 44px;
+  height: 44px;
+}
+/* A phone held sideways: low, so everything is closer. */
+@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  .haltscreen {
+    gap: 8px;
+    padding: 10px 18px 4px;
+  }
+  .haltscreen h2 {
+    font-size: 1.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .haltcall {
+    animation: none;
+  }
+}
+/* In the menu: under the two pages to open, or beside them when the phone is held sideways. */
+.menudoors .haltask:disabled {
+  opacity: 0.55;
+}
+@media (min-height: 551px), (max-aspect-ratio: 1/1) {
+  .menudoors button + button + .haltask {
+    grid-row: 2;
+    grid-column: 1 / span 2;
+  }
+}

@@ -327,6 +327,7 @@ Sur l'affiche des joueurs, une pièce désigne l'équipe qui ouvre la partie ([r
 - Le temps restant est sur la prochaine boule de celui qui joue, dans le tableau de score, sur téléphone comme sur ordinateur. Au lancer du cochonnet, il est sur le cochonnet. Dans le défi du jour et les 100 défis, il est dans le bandeau du tour. Il passe au rouge à 10 s, ou à 5 s avec le chrono.
 - Changer entre « on pointe » et « on tire » ne rend du temps que si un autre joueur prend la main, une fois par boule : au moins 30 s, ou 10 s avec le chrono.
 - **Hors ligne**, le menu, les fenêtres ouvertes par-dessus la partie et un téléphone mis en veille arrêtent le temps. Les mesures, les stats et l'ordre de jeu ne l'arrêtent pas.
+- **En ligne**, seule [une pause acceptée par tous](#mettre-une-partie-en-ligne-en-pause) arrête le temps.
 - Cette boule ne compte ni dans les stats ni dans l'expérience du joueur.
 - Le tir de précision et le défi du jour n'ont pas de chrono. Les 100 défis non plus, sauf [les dix derniers](#légende--le-chrono-et-le-score).
 
@@ -1642,6 +1643,23 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 - Si plus personne n'est présent dans le salon, la partie se fige et reprend au premier retour.
 - Tous les joueurs d'un salon voient les mêmes positions et le même score : c'est le serveur qui simule.
 
+### Mettre une partie en ligne en pause
+
+**La partie s'arrête si toutes les personnes sont d'accord, et repart de la même façon** (Julian, 28 décembre 2026). Les ordis n'ont pas d'avis. Règles dans `lib/halt.mjs`, écrans dans `app/Halt.jsx`.
+
+- **Demander** : « Faire une pause », dans le menu de la partie, pendant une mène ou entre deux mènes, que ce soit son tour ou non. Pas avant le lancement ni après la fin.
+- **Répondre** : les autres voient « Ludo propose une pause ? », avec « Oui » et « Non », en haut de l'écran. **La partie continue pendant ce temps**, tour compris.
+  - Tout le monde dit oui : la pause commence. Si un lancer est en route, on le voit d'abord finir.
+  - **Un seul non** suffit : « Julian préfère continuer. » Sans réponse au bout de **30 s** (`askFor`), la partie continue aussi.
+  - Le même joueur ne redemande pas avant la boule suivante.
+  - Un joueur déconnecté n'est pas attendu. Seul avec des ordis ou des absents, la pause est immédiate.
+- **Pendant la pause, plus rien ne bouge** : ni temps du tour, avec ou sans [chrono](#temps-pour-jouer), ni ordi, ni mène suivante, ni ralenti, ni échange de rôles. Le chat reste ouvert. L'écran « Pause » montre chaque personne : en pause, prête ou déconnectée.
+- **On peut fermer le jeu** : la place reste gardée **8 h** après le début de la pause ou le dernier « Reprendre ». On revient par la carte de l'accueil, le lien ou le code, aussi [sur un autre appareil](#reprendre-sa-partie-sur-un-autre-appareil), et on retrouve la pause.
+- **Reprendre** : la partie repart quand toutes les personnes ont touché « Reprendre » et sont connectées. Celui qui doit jouer a un tour entier, 60 s ou 20 s, et un vote en cours 5 s de nouveau.
+- **Personne ne bloque les autres** : **5 min** (`waitFor`) après le dernier « Reprendre », ceux qui sont prêts peuvent toucher « Reprendre sans attendre ». Le temps restant est dans le bouton. L'ordi joue alors pour les absents, comme d'habitude, et chacun reprend la main à son retour. Sans cet appui, la pause continue.
+- **Quitter la partie pendant la pause** compte comme d'habitude, avec une défaite si un point est marqué, **même si les adversaires sont déconnectés** : ils ont fermé le jeu parce que tout le monde était d'accord. Celui qui part n'est plus attendu.
+- **Un [enfant dans une partie normale](#un-enfant-dans-une-partie-normale)** n'est pas interrogé : il suit les autres et voit seulement le signe pause. S'il ne reste que lui, un gros bouton lui permet de reprendre. Le [mode enfant](#sur-deux-appareils) n'a pas de pause : rien n'y presse.
+
 ### Reprendre sa partie sur un autre appareil
 
 **Les parties suivent le compte Google** (Julian, 28 décembre 2026), en ligne comme contre les ordis : si l'ordinateur s'éteint, on continue sur le téléphone, et inversement. Règles dans `lib/solos.mjs`.
@@ -1655,8 +1673,8 @@ Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Mu
 | | En ligne | Contre les ordis |
 | --- | --- | --- |
 | **Enregistrée** | À chaque coup, par le serveur | Au début de chaque mène, juste après chaque boule du joueur, quand vient son tour, à la fin de la mène et quand le jeu passe en arrière-plan |
-| **Entre-temps** | Après 25 s sans signe de vie, l'ordi joue ses tours au bout de 6 s. Il reprend la main dès son retour | Rien ne bouge |
-| **Gardée** | Jusqu'à la fin, 8 h au plus après le dernier coup | Jusqu'à la fin, 7 jours au plus après la dernière boule. 10 parties au plus : la plus ancienne laisse sa place |
+| **Entre-temps** | Après 25 s sans signe de vie, l'ordi joue ses tours au bout de 6 s, sauf [pendant une pause](#mettre-une-partie-en-ligne-en-pause). Il reprend la main dès son retour | Rien ne bouge |
+| **Gardée** | Jusqu'à la fin, 8 h au plus après le dernier coup ou le début d'une pause | Jusqu'à la fin, 7 jours au plus après la dernière boule. 10 parties au plus : la plus ancienne laisse sa place |
 | **Les deux appareils ouverts** | Le même joueur, comme deux onglets : le premier lancer compte | La partie la plus avancée l'emporte. L'autre appareil la rejoint à sa boule suivante ou quand on y revient, avec un message |
 | **Quitter sur l'un** | La quitte sur l'autre | La quitte sur l'autre |
 
@@ -1812,7 +1830,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - **Quitter une partie en ligne à plusieurs où un point est marqué compte comme une défaite** (Julian, 25 décembre 2026), même en menant. Les boules jouées entrent dans les stats, sans Fanny reçue. Le jeu prévient avant de quitter.
   - **À 0-0, rien ne compte** : ni partie, ni défaite, ni boules.
   - **Une coupure n'est pas un abandon** : réseau perdu, téléphone en veille ou onglet fermé ne comptent rien, et la place attend le joueur. Seul le bouton pour quitter compte, y compris pour rejoindre un ami.
-  - **Rien non plus si l'adversaire est parti avant** : quand toutes les personnes d'en face ont quitté ou sont déconnectées, on peut partir sans défaite.
+  - **Rien non plus si l'adversaire est parti avant** : quand toutes les personnes d'en face ont quitté ou sont déconnectées, on peut partir sans défaite, sauf [pendant une pause](#mettre-une-partie-en-ligne-en-pause).
   - Un joueur qui n'a lancé aucune boule n'a rien à compter. Les parties quittées avant cette règle ne sont pas recalculées.
 - Pour le reste, les stats suivent les règles de l'[expérience](#niveaux-et-collection-de-boules) : partie finie, comptée une fois, seulement les boules jouées par la personne. Le tir de précision, le défi du jour et les 100 défis n'y entrent pas.
 - **Tout le monde est reparti de zéro le 25 décembre 2026** : `era`, dans `lib/stats.mjs`, passe à 2, et des chiffres d'une autre époque valent zéro, sur l'appareil, sur le compte et dans un salon. Un appareil resté fermé ne les ramène pas. Le niveau, l'expérience, les boules, les ronds et les records n'ont pas bougé. Les stats commencent à la première partie en ligne comptée ensuite, et sa date est affichée.
@@ -2113,7 +2131,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
   - Elle porte les marques de Rôles (« ! », sablier, coche) et le point jaune d'une nouvelle version du jeu. Vue rapprochée, un bouton pour en sortir s'ajoute au-dessus d'elle.
   - Elle disparaît pendant une jauge, un lancer et un ralenti. Entre deux mènes et après la partie, seul **Menu** reste, en haut à droite. Les mesures s'ouvrent aussi en touchant le « +n » du score, ou depuis Stats.
 - **Les messages courts, sur téléphone, s'affichent en haut**, juste sous le score, et non plus sur les commandes (Julian, 28 décembre 2026) : « C'est d'accord, tu seras tireur à la mène 2. » Sur ordinateur, ils restent en bas.
-- **Le menu de la partie** (Julian, 26 décembre 2026 : « Simplifie tout ça. Mets des icônes. »), de haut en bas : **Reprendre**, les pages à ouvrir (**Comment jouer**, et **Plein écran** si l'appareil le permet), les réglages, puis **Quitter la partie**. En cours de partie, c'est le seul moyen de quitter.
+- **Le menu de la partie** (Julian, 26 décembre 2026 : « Simplifie tout ça. Mets des icônes. »), de haut en bas : **Reprendre**, les pages à ouvrir (**Comment jouer**, et **Plein écran** si l'appareil le permet), [**Faire une pause**](#mettre-une-partie-en-ligne-en-pause) en ligne, les réglages, puis **Quitter la partie**. En cours de partie, c'est le seul moyen de quitter.
   - **Les réglages sont des boutons ronds à icône** : **Son**, **Public** (public et ambiance), **Dédé**, **Astuces** (en partie), **Chat** (en ligne), **FPS** (compteur d'images par seconde). Allumé : rond bleu nuit, icône jaune. Coupé : rond vide en pointillés, icône barrée. Son coupé, Public et Dédé restent visibles, barrés et bloqués, et retrouvent leur état quand le son revient.
   - Il tient sans défiler sur un téléphone, dès 360 × 640 tenu droit. Styles : `app/playmenu.css`.
 - **Stats en direct** compare les deux côtés depuis le début de la partie : boules jouées, écart moyen au point, tirs réussis (une boule adverse chassée), carreaux, biberons et meilleure mène. Le meilleur chiffre est entouré, sauf pour les boules jouées. En équipe, les joueurs d'un même côté sont additionnés. Les boules des ordis comptent, pas celles que l'ordi joue à la place d'un absent. Ces chiffres suivent les règles des [stats du profil](#mon-profil), sans rien y ajouter.
@@ -2147,6 +2165,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Changement de rôle pendant la partie (`planRoles`, `applyPlans`, `g.plans`) | `lib/game.mjs`, affichage dans `app/Roles.jsx` |
 | Formats (`formats`), partage des boules (`shareOf`), tirage des équipes (`drawTeams`), partie sans ordis (`gather`), scores au choix (`goals`), rôles, tours, points, noms des niveaux d'ordis (`levels`) | `lib/game.mjs` |
 | Vote « Tirer » ou « Pointer » : quand il se pose (`worthAsking`), temps pour répondre (`answerTime`), tir forcé (`forced`) | `lib/game.mjs`, écran dans `app/Vote.jsx` |
+| Pause d'une partie en ligne : temps pour répondre (`askFor`), attente à la reprise (`waitFor`), qui décide (`deciders`) | `lib/halt.mjs`, serveur dans `stopHere` et `goOn` (`lib/service.mjs`), écrans dans `app/Halt.jsx` |
 | Fin de mène : durée minimale (`leastPause`), attente des autres (`patience`) | `lib/pause.mjs`, écran dans `app/Mene.jsx` |
 | Endroit montré à un coéquipier, vue du dessus pendant son tour (`helping`, `hasGame`) | `lib/pings.mjs` |
 | Boules, trajectoires, chocs | `lib/physics.mjs` |
@@ -2527,3 +2546,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Une partie en ligne se reprend sur un autre appareil avec le même compte Google, par la carte « Ta partie t'attend ! » de l'accueil (#140). |
 | 2026-12-28 | Deux phrases toutes faites de plus dans le chat : « Oui, on pointe » et « Oui » (#138). |
 | 2026-12-28 | Une partie contre les ordis suit aussi le compte Google. L'accueil montre toutes les parties en cours, la partie en ligne d'abord, et un appareil qui rouvre sur la sienne demande laquelle jouer (#145). |
+| 2026-12-28 | Une partie en ligne se met en pause si toutes les personnes sont d'accord, et reprend quand toutes sont prêtes. Après 5 min, on peut reprendre sans attendre un absent (#144). |

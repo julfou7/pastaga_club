@@ -100,6 +100,7 @@ import { Balance, BotTag, Presence } from "./Presence";
 import { FriendCard, PlayerCard } from "./PlayerCard";
 import { FaceOff } from "./Rivals";
 import { RolePick, RolesSwap } from "./Roles";
+import { cutFor } from "../lib/halt.mjs";
 import { HomeMenu, KidMenu } from "./HomeMenu";
 import HowTo from "./HowTo";
 import { Boule, Gain, PlayerChip, useCollection } from "./Collection";
@@ -1398,7 +1399,7 @@ export default function Club() {
     setBusy(false);
     lock.current = false;
     // Leaving for good once a point is scored is a defeat. Closing the game is not: the seat waits.
-    if (old?.game && !old.local && !old.game.kid && collection.quit(old.game, old.me, old.away)) friends.keepRecord();
+    if (old?.game && !old.local && !old.game.kid && collection.quit(old.game, old.me, cutFor(old.game, old.away))) friends.keepRecord();
     if (old && !old.local)
       request({ token: old.token, code: old.code, action: "leave" }).catch(
         () => {},
@@ -1516,7 +1517,7 @@ export default function Club() {
   // What a finished game brings to the player of this device. On the same screen, the first seat.
   const seat = local ? 0 : me,
     // Said before leaving, when it would count.
-    cost = g && !local && isQuit(g, seat, room.away) ? " Elle comptera comme une défaite." : "",
+    cost = g && !local && isQuit(g, seat, cutFor(g, room.away)) ? " Elle comptera comme une défaite." : "",
     // Training never ends, and brings nothing.
     over = g && !g.drill && (g.phase === "won" || (isLaidOut(g) && isDone(g)));
   // A gift just earned: its parcel comes once the player has seen how the try ended. The state is over as soon as the
