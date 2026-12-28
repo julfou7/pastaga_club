@@ -34,11 +34,12 @@ const newSecret = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) =>
     b.toString(16).padStart(2, "0"),
   ).join("");
-async function ask(token, action, fields) {
+async function ask(token, action, fields, options) {
   const res = await fetch("/api/amis", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     cache: "no-store",
+    ...options,
     body: JSON.stringify({ ...fields, token, action }),
   });
   let body;
@@ -274,8 +275,9 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
       } catch {}
     },
     invite: me?.invites[0],
-    // An online game this player is still in, maybe from another device.
-    game: me?.partie,
+    // A game against computers, kept on the account: `solo` with its state or null, `open` to get it back. The caller
+    // deals with the errors.
+    solo: (action, fields, options) => ask(read(secretKey), action, fields, options),
     news: !!me && me.requests.length > 0,
     create: (name) =>
       run(async () => {
@@ -341,19 +343,29 @@ export function InviteCard({ invite, busy, join, close }) {
     </aside>
   );
 }
-// The online game of this player, left on another device or in a closed tab.
-export function BackCard({ game, busy, resume, close }) {
+// The games this player left on another device or in a closed tab (offersOf in lib/solos.mjs).
+export function BackList({ games, busy, resume }) {
   return (
-    <aside className="installcard" aria-label="Ta partie en cours">
-      <img src="/icon-192.png" width="52" height="52" alt="" />
-      <div>
-        <b>{game.waiting ? "Ton salon t’attend !" : "Ta partie t’attend !"}</b>
-        <small>{game.game}</small>
-      </div>
-      <button className="btn gold" disabled={busy} onClick={resume}>
-        Reprendre
-      </button>
-      <button className="round close" aria-label="Masquer ta partie en cours" onClick={close}>
+    <ul className="backlist">
+      {games.map((one) => (
+        <li key={one.code ?? one.id}>
+          <span>
+            <b>{one.waiting ? "Ton salon t’attend !" : one.code ? "Ta partie en ligne t’attend !" : "Ta partie t’attend !"}</b>
+            <small>{one.game}</small>
+          </span>
+          <button type="button" className="btn gold" disabled={busy} onClick={() => resume(one)}>
+            Reprendre
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+export function BackCard({ games, busy, resume, close }) {
+  return (
+    <aside className="installcard backcard" aria-label="Tes parties en cours">
+      <BackList games={games} busy={busy} resume={resume} />
+      <button className="round close" aria-label="Masquer tes parties en cours" onClick={close}>
         <X />
       </button>
     </aside>
