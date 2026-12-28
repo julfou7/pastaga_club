@@ -1,6 +1,6 @@
 # Le gaucher aérien
 
-Essai local avec `?geste=aerien` sur la page du jeu. Sans ce paramètre, le geste actuel reste actif. Cette option de comparaison s’applique à tous les avatars de la page. Pour garder la même main entre deux actions, le point et le but sont également en miroir. Seul le clip debout reçoit le balancier modifié. Le miroir inverse aussi les inscriptions du polo, à corriger avant diffusion.
+Essai local avec `?geste=aerien` sur la page du jeu. Sans ce paramètre, le geste actuel reste actif. Cette option de comparaison s’applique à tous les avatars de la page. Pour garder la même main entre deux actions, le point et le but sont également en miroir. Seul le clip debout reçoit le balancier modifié. Le matériau du polo remet les inscriptions et les écussons à l’endroit dans les zones imprimées de la texture, sans modifier le squelette ni la prise de la boule.
 
 ## Lecture des images
 
