@@ -536,12 +536,56 @@
   display: grid;
   grid-template-columns: 100%;
   justify-items: center;
-  gap: 21px;
+  gap: 17px;
   width: min(100%, 540px);
-  padding: 20px 18px;
+  padding: 15px 16px 17px;
 }
 .board .kidconsole > :only-child {
   margin: 0;
+}
+.kidacts {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+.kidacts button {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  height: 54px;
+  padding: 4px 8px;
+  border: var(--line);
+  border-radius: 18px;
+  color: var(--w);
+  background: #fff6dd1f;
+  font: 400 1.25rem/1 var(--display);
+}
+.kidacts button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--w);
+}
+.kidacts svg {
+  flex: none;
+  width: auto;
+  height: 32px;
+}
+.board .kidgo.act b {
+  font: 400 clamp(1.4rem, 6vw, 1.9rem)/1 var(--display);
+}
+.kidmeter {
+  display: grid;
+  gap: 15px;
+  width: 100%;
+}
+.kidmeter b {
+  color: var(--w);
+  font: 800 1rem/1 var(--font);
+}
+.kidcontrols.kept .kidconsole {
+  gap: 26px;
 }
 .kidgauge {
   height: 32px;
@@ -704,7 +748,25 @@
     width: min(100%, 420px);
   }
   .kidconsole .kidrow {
-    width: 280px;
+    width: 250px;
+  }
+  .kidconsole.choice {
+    row-gap: 10px;
+  }
+  .kidconsole.choice .kidrow {
+    grid-area: 1 / 2 / 3;
+  }
+  .kidacts button {
+    height: 42px;
+  }
+  .kidacts svg {
+    height: 26px;
+  }
+  .kidmeter {
+    gap: 12px;
+  }
+  .board .kidcontrols.kept .kidconsole {
+    grid-template-columns: 1fr 1fr;
   }
   .kidcontrols.kept .kidstar {
     width: 54px;

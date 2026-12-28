@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { automatic, begin, bot, goals, jack, kidGoal, lobby, perform, start, startAim, startKid, throwBall } from "../lib/game.mjs";
-import { isKid, isTooClose, kidAim, kidMaps, kidMapOf, kidPick, kidTarget, kidWindow, offersShot, preys } from "../lib/kid.mjs";
+import { isKid, isTooClose, kidAim, kidMaps, kidMapOf, kidPick, kidTarget, kidWindow, kidNext, preys } from "../lib/kid.mjs";
 import { placing } from "../lib/jack.mjs";
 import { tracing } from "../lib/circle.mjs";
-import { dist, gap, legalAim, tuning } from "../lib/physics.mjs";
+import { dist, gap, landing, legalAim, pointWindow, shotWindow, tuning } from "../lib/physics.mjs";
 
 // A child game once the jack is on the ground.
 function opened(adult = false, map = "finale") {
@@ -44,37 +44,36 @@ test("le cochonnet de l'enfant n'est jamais raté", () => {
     assert.equal(g.misses, 0);
   }
 });
-test("tout est visé d'avance : le cochonnet, ou une boule adverse trop bien placée", () => {
+test("l'enfant vise lui-même : rien n'est posé au départ, et une flèche montre la boule à tirer", () => {
   const g = opened();
-  assert.equal(startAim(g).style, 0);
-  assert.equal(startAim(g).x, jack(g).x);
+  assert.deepEqual([startAim(g).style, startAim(g).idle], [0, true]);
   put(g, 1, 0.8, 0);
-  g.turn = 0;
-  assert.ok(!offersShot(g), "loin du but, on pointe");
-  put(g, 1, 0.15, 0);
-  assert.ok(offersShot(g));
-  assert.deepEqual([startAim(g).style, startAim(g).x], [2, preys(g)[0].x]);
-  put(g, 0, 0, -0.1);
-  assert.ok(!offersShot(g), "l'enfant a déjà le point");
-});
-test("la dernière boule ne tire pas si l'enfant n'a rien au sol", () => {
-  const g = opened();
   put(g, 1, 0.15, 0);
   g.turn = 0;
-  g.left[0] = 1;
-  assert.ok(!offersShot(g));
+  assert.ok(startAim(g).idle);
+  assert.deepEqual([kidTarget(g, false).style, kidTarget(g, false).x], [0, jack(g).x]);
+  assert.deepEqual([kidTarget(g, true).style, kidTarget(g, true).x], [2, preys(g)[0].x]);
+  assert.ok(Math.abs(preys(g)[0].x - jack(g).x - 0.15) < 1e-9, "la mieux placée");
 });
-test("toucher une boule ou le cochonnet le vise, toucher ailleurs y met le cercle", () => {
+test("le jeu finit le geste : le cochonnet au point, une boule adverse au tir", () => {
   const g = opened();
   put(g, 1, 1.2, 0.3);
+  put(g, 1, -0.9, 0);
   g.turn = 0;
   const j = jack(g);
-  assert.equal(kidPick(g, { x: j.x + 1.1, z: j.z + 0.5 }).style, 2);
-  assert.equal(kidPick(g, { x: j.x - 0.2, z: j.z }).style, 0);
-  assert.deepEqual(kidPick(g, { x: j.x - 0.8, z: 5 }), { x: j.x - 0.8, z: 5, style: 0, error: 0 });
-  const out = kidPick(g, { x: 9, z: 40 });
+  const shot = kidPick(g, { x: j.x + 1.1, z: j.z + 0.5 }, true);
+  assert.deepEqual([shot.style, shot.x], [2, j.x + 1.2]);
+  assert.equal(kidPick(g, { x: j.x, z: j.z - 3 }, true), null, "au tir, rien à viser loin des boules");
+  assert.equal(kidPick(g, { x: j.x + 1.1, z: j.z + 0.5 }, false).style, 0, "au point, une boule ne se tire pas");
+  assert.equal(kidPick(g, { x: j.x - 0.2, z: j.z }, false).x, j.x);
+  assert.deepEqual(kidPick(g, { x: j.x - 0.8, z: 5 }, false), { x: j.x - 0.8, z: 5, style: 0, error: 0 });
+  const out = kidPick(g, { x: 9, z: 40 }, false);
   assert.deepEqual({ x: out.x, z: out.z }, legalAim(g, { x: 9, z: 40 }), "le cercle reste sur le terrain");
-  assert.equal(kidPick(g, { x: 0, z: 4 }, (p) => (p.k === 3 ? 0.5 : 2)).x, j.x, "l'écran peut mesurer au doigt");
+  assert.equal(kidPick(g, { x: 0, z: 4 }, false, (p) => (p.k === 3 ? 0.5 : 2)).x, j.x, "l'écran peut mesurer au doigt");
+  // With the arrow keys, from one boule to the next.
+  const one = kidNext(g, startAim(g), 1);
+  assert.notEqual(kidNext(g, one, 1).x, one.x);
+  assert.equal(kidNext(g, kidNext(g, one, 1), 1).x, one.x);
 });
 test("un appui tout près du rond ne déplace pas le cercle de l'enfant", () => {
   const g = opened();
@@ -101,7 +100,7 @@ test("le milieu de la jauge finit près du cochonnet, sur chaque terrain de l'en
   for (const map of kidMaps) {
     const gaps = Array.from({ length: 15 }, () => {
       const g = opened(false, map);
-      perform(g, { action: "throw", aim: { ...startAim(g), error: 0 } }, 0);
+      perform(g, { action: "throw", aim: kidTarget(g, false) }, 0);
       return last(g) ? gap(last(g), g.balls.find((p) => p.k === 3)) : 9;
     }).sort((a, b) => a - b);
     assert.ok(gaps[7] < 0.35, `${map} : ${gaps[7]}`);
@@ -110,24 +109,33 @@ test("le milieu de la jauge finit près du cochonnet, sur chaque terrain de l'en
 test("la force compte : trop faible est court, trop fort est long", () => {
   const at = (error) => {
     const g = opened();
-    perform(g, { action: "throw", aim: { ...startAim(g), error } }, 0);
+    perform(g, { action: "throw", aim: { ...kidTarget(g, false), error } }, 0);
     return g.last.aim.error;
   };
   assert.ok(at(-1) < at(0) && at(0) < at(1));
   assert.ok(Math.abs(at(1)) <= tuning.kid.ease[0] + 1e-9);
 });
-test("la règle ne fait pas confiance à l'écran : la visée reste sur le terrain, sans erreur de ligne", () => {
+test("la règle ne fait pas confiance à l'écran : la visée et les deux jauges restent dans leurs limites", () => {
   const g = opened();
-  perform(g, { action: "throw", aim: { x: 40, z: 90, style: 1, line: 1, error: 0 } }, 0);
+  perform(g, { action: "throw", aim: { x: 40, z: 90, style: 1, line: 7, error: 0 } }, 0);
   assert.equal(g.last.aim.style, 0);
-  assert.equal(g.last.aim.line, 0);
+  assert.equal(g.last.aim.line, tuning.kid.straight[0]);
+  const old = opened();
+  perform(old, { action: "throw", aim: { ...kidTarget(old, false) } }, 0);
+  assert.equal(old.last.aim.line, 0, "un jeu ouvert avant les deux jauges lance droit");
   assert.ok(Math.abs(g.last.aim.x) < 3 && g.last.aim.z < 14);
 });
-test("le vert de l'enfant est plus large que celui du parent", () => {
+test("les deux verts de l'enfant sont plus larges que ceux du parent, jamais toute la jauge", () => {
+  const wide = ([lo, hi]) => hi - lo;
   for (const style of [0, 2])
-    for (const z of [6.5, 8, 9.5]) {
-      const [lo, hi] = kidWindow(1, { x: 0, z, style });
-      assert.ok(lo < 0 && hi > 0 && hi - lo > 0.12, `${style} à ${z} m`);
+    for (const z of [4, 6.5, 8, 9.5]) {
+      const child = kidWindow(1, { x: 0, z, style }),
+        adult = style ? shotWindow(1, z) : pointWindow(1, 0, dist(landing(1, 0, { x: 0, z })));
+      for (const step of ["line", "force"]) {
+        assert.ok(child[step][0] < 0 && child[step][1] > 0, `${step} ${style} à ${z} m`);
+        assert.ok(wide(child[step]) > wide(adult[step]) || wide(child[step]) > 0.89, `${step} ${style} à ${z} m`);
+        assert.ok(wide(child[step]) <= 2 * tuning.kid.widest + 1e-9);
+      }
     }
 });
 test("le parent garde la règle et les jauges habituelles", () => {
@@ -150,7 +158,7 @@ test("l'ordi du mode enfant ne tire jamais, et la partie va jusqu'au bout", () =
         continue;
       }
       const child = g.turn === 0,
-        aim = child ? { ...startAim(g), error: Math.random() - 0.5 } : automatic(g);
+        aim = child ? { ...(g.phase === "jack" ? startAim(g) : kidTarget(g, false)), line: Math.random() - 0.5, error: Math.random() - 0.5 } : automatic(g);
       if (!child) assert.ok(aim.style < 2);
       throwBall(g, aim);
     }

@@ -1,8 +1,8 @@
 "use client";
-// Screens of the child mode, for someone who cannot read: pictures and colors, and one button that moves, the
+// Screens of the child mode, for someone who begins to read: pictures with one word, and one button that moves, the
 // right one. Rules: lib/kid.mjs. Styles: kid.css.
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, House, Lock, Repeat2, Trophy, Volume2, VolumeX, Wifi, WifiOff } from "lucide-react";
+import { ArrowLeft, Check, House, Lock, Trophy, Volume2, VolumeX, Wifi, WifiOff } from "lucide-react";
 import { boulesOf, goalOf, isDuel, jack, points, remaining, sideName, standingShown } from "../lib/game.mjs";
 import { kidMaps } from "../lib/kid.mjs";
 import { maps } from "../lib/maps.mjs";
@@ -502,51 +502,68 @@ export function KidScore({ g, score, up, actor, secs, rolling, away, sound, togg
   );
 }
 const zone = ([lo, hi]) => ({ left: 50 * (1 + lo) + "%", width: 50 * (hi - lo) + "%" });
-function KidGauge({ pin, green, at }) {
+// The words of the usual game, so that the child finds them again there.
+const steps = { line: "1 - Direction", force: "2 - Longueur" };
+function KidGauge({ step, pin, green, at }) {
   return (
-    <div className="gauge kidgauge">
-      <div className="perfect" style={zone(green)} />
-      {at === undefined ? (
-        <div ref={pin} className="sweep">
-          <div className="needle" />
-        </div>
-      ) : (
-        <div className="needle" style={{ left: 50 * (1 + at) + "%" }} />
-      )}
-    </div>
-  );
-}
-// The last throw, with the needle where the child stopped it.
-export function KidStroke({ error, green }) {
-  const good = error >= green[0] && error <= green[1];
-  return (
-    <div className={"controls kidcontrols kept" + (good ? " good" : "")} role="status" aria-label={good ? "Dans le vert" : error < green[0] ? "Trop faible" : "Trop fort"}>
-      {good && <Star on />}
-      <div className="console kidconsole">
-        <KidGauge green={green} at={error} />
+    <div className="kidmeter">
+      <b>{steps[step]}</b>
+      <div className={"gauge kidgauge" + (green ? "" : " waiting")}>
+        {green && <div className="perfect" style={zone(green[step])} />}
+        {at === undefined ? (
+          <div ref={pin} className="sweep">
+            <div className="needle" />
+          </div>
+        ) : (
+          <div className="needle" style={{ left: 50 * (1 + at) + "%" }} />
+        )}
       </div>
     </div>
   );
 }
-// One big button in color, always the right one. `other`: changes the throw, when there is a choice.
-// `button`: what makes a gesture of it, from the board.
-export function KidControls({ team, step, shooting, running, green, pin, other, button }) {
+// The last throw, with both needles where the child stopped them.
+export function KidStroke({ line, error, green }) {
+  const isIn = (at, [lo, hi]) => at >= lo && at <= hi,
+    good = isIn(line, green.line) && isIn(error, green.force),
+    told = [
+      isIn(line, green.line) ? "" : line < 0 ? "À gauche" : "À droite",
+      isIn(error, green.force) ? "" : error < 0 ? "Trop court" : "Trop long",
+    ].filter(Boolean);
+  return (
+    <div className={"controls kidcontrols kept" + (good ? " good" : "")} role="status" aria-label={told.join(", ") || "Dans le vert"}>
+      {good && <Star on />}
+      <div className="console kidconsole">
+        <KidGauge step="line" green={green} at={line} />
+        <KidGauge step="force" green={green} at={error} />
+      </div>
+    </div>
+  );
+}
+// The choice of the throw, then one big button in color, always the right one.
+// `running`: the gauge that moves, "line" or "force", or "". `idle`: the child has not aimed yet.
+// `choose`: points or shoots, null when there is no boule to shoot. `button`: what makes a gesture of it, from the board.
+export function KidControls({ team, step, shooting, running, idle, green, pin, choose, button }) {
   const acts = actsOf(team),
     act = running ? "stop" : step === "jack" ? "jack" : shooting ? "shoot" : "point";
   return (
     <div className="controls kidcontrols">
-      <div className="console kidconsole">
-        {step !== "jack" && <KidGauge pin={pin} green={green} />}
+      <div className={"console kidconsole" + (choose ? " choice" : "")}>
+        {choose && (
+          <div className="kidacts" role="group" aria-label="Pointer ou tirer ?">
+            {[false, true].map((shoot) => (
+              <button key={String(shoot)} type="button" aria-pressed={shooting === shoot} disabled={button.disabled && !idle || !!running} onClick={() => choose(shoot)}>
+                {acts[shoot ? "shoot" : "point"]}
+                {shoot ? "Tirer" : "Pointer"}
+              </button>
+            ))}
+          </div>
+        )}
+        {step !== "jack" && <KidGauge step={running || "line"} pin={pin} green={green} />}
         <div className="kidrow">
           <button {...button} className={"kidgo act " + act}>
             {acts[act]}
+            <b>{running ? "Stop !" : step === "jack" ? "Poser" : idle ? "Vise" : choose ? "Lancer" : "Pointer"}</b>
           </button>
-          {other && !running && (
-            <button type="button" className="kidother" aria-label={shooting ? "Plutôt viser le cochonnet" : "Plutôt chasser une boule"} onClick={other}>
-              <Repeat2 />
-              {acts[shooting ? "point" : "shoot"]}
-            </button>
-          )}
         </div>
       </div>
     </div>
