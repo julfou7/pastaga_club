@@ -85,7 +85,7 @@ import { freshSession, isInstalled } from "../lib/install.mjs";
 import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
-import { FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
+import { BackCard, FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
 import { ready as isPersoReady, lookOf, onTrial, shortLook } from "../lib/perso.mjs";
 import { Perso } from "./Perso";
 import { Gear, Profile, ProfileRow } from "./Profile";
@@ -669,7 +669,11 @@ export default function Club() {
     [seen, setSeen] = useState(null),
     // The player whose role is to be exchanged, from their card: { id, i }.
     [swap, setSwap] = useState(null);
-  const [resume, setResume] = useState(null);
+  const [resume, setResume] = useState(null),
+    // Rooms left or put aside since the game was opened: they are not offered again.
+    [closed, setClosed] = useState([]),
+    // The return to the online game of this device, while the page opens.
+    returning = useRef(null);
   // The child mode closes everything else: online games, friends, invitations. It stays on after a reload, until
   // a parent leaves it. Null until the device has answered.
   const [childish, setChildish] = useState(null),
@@ -778,7 +782,9 @@ export default function Club() {
     back: (data, from) => sealed.current || setDialog(!data.ask && from === "profile" ? "profile" : "friends"),
     found: keepRecord,
     named,
+    settled: () => Promise.race([returning.current, new Promise((done) => setTimeout(done, 5000))]),
   });
+  const kept = friends.game && !closed.includes(friends.game.code) ? friends.game : null;
   // Screens opened from another one, which comes back when they close.
   const trail = useRef([]);
   const open = (d) => {
@@ -809,7 +815,10 @@ export default function Club() {
     if (sealed.current) save("salon-enfant", child ? { code: value.code, token: value.token } : null);
     if (child);
     else if (value && !value.local) keepSeat(value.code, value.token);
-    else if (!value && old && !old.local) dropSeat(old.code);
+    else if (!value && old && !old.local) {
+      dropSeat(old.code);
+      setClosed((codes) => [...codes, old.code]);
+    }
     const before = old?.game,
       after = value?.game;
     if (!value) setDrawn(null);
@@ -891,31 +900,7 @@ export default function Club() {
           prior.game.players = prior.game.players.map((p, i) => p && (i ? { ...bot(i), kit: p.kit } : { ...p, bot: false }));
         commit(prior);
       } else {
-        setResume(prior);
-        const sid = sessionId.current;
-        request({ ...prior, action: "poll" })
-          .then((data) => {
-            if (sid !== sessionId.current) return;
-            commit({
-              ...prior,
-              ...data,
-              stamp: Date.now(),
-              skip: data.game?.seq,
-            });
-            setResume(null);
-          })
-          .catch((e) => {
-            if (sid !== sessionId.current) return;
-            setResume(null);
-            if ([404, 403].includes(e.status)) {
-              putSession(null);
-              dropSeat(prior.code);
-            }
-            if (invite) {
-              setCode(invite);
-              setDialog("join");
-            } else pop(e.message);
-          });
+        returning.current = comeBack(prior, invite);
       }
     } else if (invite) {
       setCode(invite);
@@ -1291,6 +1276,30 @@ export default function Club() {
     worker.startMessages();
     return () => worker.removeEventListener("message", hear);
   }, []);
+  // Back to a seat this player already has: { code, token }. `invite`: the room asked for in the address.
+  async function comeBack(prior, invite) {
+    setResume(prior);
+    const sid = sessionId.current;
+    try {
+      const data = await request({ ...prior, action: "poll" });
+      if (sid !== sessionId.current) return;
+      commit({ ...prior, ...data, stamp: Date.now(), skip: data.game?.seq });
+      setResume(null);
+      changeURL(prior.code);
+    } catch (e) {
+      if (sid !== sessionId.current) return;
+      setResume(null);
+      if ([404, 403].includes(e.status)) {
+        putSession(null);
+        dropSeat(prior.code);
+        setClosed((codes) => [...codes, prior.code]);
+      }
+      if (invite) {
+        setCode(invite);
+        setDialog("join");
+      } else pop(e.message);
+    }
+  }
   function exitRoom() {
     const old = current.current;
     sessionId.current++;
@@ -1742,7 +1751,11 @@ export default function Club() {
           {childish ? <KidMenu go={openChild} call={nearGames.length > 0} /> : (
           <HomeMenu
             at={menu}
-            go={setMenu}
+            go={(to) => {
+              setMenu(to);
+              // Someone may have just left their computer, with this screen already open.
+              if (to === "multi") friends.refresh();
+            }}
             waiting={openGames.length}
             news={friends.news}
             local={() => localSetup(size, anyMap)}
@@ -1759,7 +1772,15 @@ export default function Club() {
           )}
         </main>
       )}
-      {!room && !dialog && !resume && !childish && friends.invite && (
+      {!room && !dialog && !resume && !childish && kept && (
+        <BackCard
+          game={kept}
+          busy={busy}
+          resume={() => comeBack({ code: kept.code, token: kept.seat })}
+          close={() => setClosed([...closed, kept.code])}
+        />
+      )}
+      {!room && !dialog && !resume && !childish && !kept && friends.invite && (
         <InviteCard
           invite={friends.invite}
           busy={busy}
@@ -1767,15 +1788,15 @@ export default function Club() {
           close={() => friends.seen(friends.invite.code)}
         />
       )}
-      {!room && !dialog && !resume && !childish && !friends.invite && update && (
+      {!room && !dialog && !resume && !childish && !kept && !friends.invite && update && (
         <div className="updatecard">
           <UpdateButton />
         </div>
       )}
-      {!room && !dialog && !resume && !childish && !menu && !friends.invite && !update && openGames.length > 0 && (
+      {!room && !dialog && !resume && !childish && !menu && !kept && !friends.invite && !update && openGames.length > 0 && (
         <OpenGameCard games={openGames} busy={busy} join={joinOpen} all={() => open("join")} />
       )}
-      {!room && !dialog && !resume && !childish && !menu && !friends.invite && !update && !openGames.length && app.suggest && (
+      {!room && !dialog && !resume && !childish && !menu && !kept && !friends.invite && !update && !openGames.length && app.suggest && (
         <InstallCard install={install} close={app.later} />
       )}
       {room && !live && !childish && small && (

@@ -56,6 +56,8 @@ export default function Privacy() {
           pseudo, le format, le terrain et les places libres, et peut le rejoindre, jusqu’au lancement. Une partie du mode enfant n’est jamais montrée au public. Quand un
           adulte indique qu’un enfant joue sur son appareil, les autres voient seulement « L’enfant », et ni prénom,
           ni niveau, ni statistiques ne sont envoyés.</p>
+        <p>Ta partie en ligne en cours t’est proposée sur chaque appareil relié à ton compte Google, et à
+          personne d’autre.</p>
         <p>Dans un salon ou une partie en ligne, les autres joueurs peuvent ouvrir ton profil : ton
           niveau, tes boules, ton rond et tes statistiques. Ils voient aussi le personnage que tu as composé.</p>
         <p>Tes amis voient ton pseudo, si tu reçois les notifications et ton résultat au défi du
