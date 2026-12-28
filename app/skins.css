@@ -97,21 +97,6 @@
 /* The top stays where it is from one tab to the next: the finger finds the tabs again. */
 .panel.fitting { align-self: start; }
 /* The jacks and the bags. */
-.tints { display: flex; justify-content: center; gap: 6px; }
-.tints button {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 2px solid transparent;
-  border-radius: 12px;
-  background: #ffffff1f;
-  color: inherit;
-  font: 800 0.86rem/1 var(--font);
-}
-.tints [aria-pressed="true"] { border-color: #fff6dd; }
-.tints i { width: 18px; height: 18px; border: 2px solid #fff6dd; border-radius: 50%; }
 .jacket { display: flex; justify-content: center; }
 .jacket img { display: block; width: 46px; height: 46px; }
 /* Two overlapping logos cannot be read in a small tile: only one there, both above. */

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { begin, lobby, start } from "../lib/game.mjs";
-import { coats, faceOf, facesOf, isJacket, jackets, jacketOf, tintsOf } from "../lib/jacks.mjs";
+import { coats, faceOf, facesOf, isJacket, jackets, jacketOf } from "../lib/jacks.mjs";
 import { maps } from "../lib/maps.mjs";
 import { serve } from "../lib/service.mjs";
 import { inSlot, numbersOf, skins, wornIn } from "../lib/skins.mjs";
@@ -51,16 +51,13 @@ test("Là où sa couleur se perd dans le sol, un cochonnet prend celle du terrai
   assert.deepEqual([own, base, motif, red], [false, faceOf({ map: "masters" }).base, "tricolore", true]);
   for (const { dull = [] } of Object.values(jackets)) for (const map of dull) assert.ok(Object.hasOwn(maps, map), map);
 });
-test("OBTUS est jaune sur tous les terrains, ou rouge au choix", () => {
+test("OBTUS est jaune sur tous les terrains, et le rouge est un cadeau de la campagne de tir", () => {
   for (const map of Object.keys(maps)) {
     const [yellow, red] = ["but-obtus", "but-obtus-rouge"].map((but) => faceOf({ map, but }));
     assert.deepEqual([yellow.base, yellow.red, red.base, red.red], [coats.jaune[0], false, coats.rouge[0], true], map);
   }
-  assert.deepEqual(tintsOf("but-obtus-rouge"), ["but-obtus", "but-obtus-rouge"]);
-  assert.deepEqual(tintsOf("but-fluo"), []);
-  // Red is won with yellow, even with a condition of before.
-  const wear = (games, kept) => wornIn("but", "but-obtus-rouge", { numbers: numbersOf({ stats: { games } }), kept }, "but-terrain");
-  assert.deepEqual([wear(14, []), wear(15, []), wear(0, ["but-obtus"])], ["but-terrain", "but-obtus-rouge", "but-obtus-rouge"]);
+  const wear = (campagne) => wornIn("but", "but-obtus-rouge", { numbers: numbersOf({ campagne }), kept: [] }, "but-terrain");
+  assert.deepEqual([wear(19), wear(20)], ["but-terrain", "but-obtus-rouge"]);
 });
 test("RICARREAU ne sort pas quand un enfant joue", () => {
   const players = [{ but: "but-ricarreau" }, {}];

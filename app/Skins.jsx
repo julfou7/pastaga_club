@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Anchor, Check, Crown, Fish, Grape, Heart, Lock, Star, Sun, Target, Zap } from "lucide-react";
 import { gains, levels } from "../lib/collection.mjs";
 import { goalOf, inSlot, isOwned, skins, slots } from "../lib/skins.mjs";
-import { facesOf, jackets, tintsOf } from "../lib/jacks.mjs";
+import { facesOf } from "../lib/jacks.mjs";
 import { Bag } from "./Bags";
 import { Boule, Showcase } from "./Collection";
 import { Ring } from "./Rings";
@@ -40,19 +40,6 @@ export function Jacket({ id }) {
         <img key={key} src={`/boules/${key}.webp`} width="200" height="200" alt="" />
       ))}
     </span>
-  );
-}
-// The colors of a jack that has several. Touching one shows it, and puts it on when that jack is already worn.
-function Tints({ id, pick }) {
-  return (
-    <div className="tints" role="group" aria-label="Couleur du cochonnet">
-      {tintsOf(id).map((other) => (
-        <button key={other} type="button" aria-pressed={other === id} onClick={() => pick(other)}>
-          <i style={{ background: jackets[other].coat[0] }} />
-          {jackets[other].tint}
-        </button>
-      ))}
-    </div>
   );
 }
 // One groove seen from the front, `y` from -1 to 1. The waves ride on it.
@@ -124,9 +111,7 @@ export function Wardrobe({ tabs, list, worn, numbers, kept, choose, stage, small
   const [tab, setTab] = useState(tabs[0][0]),
     [seen, setSeen] = useState(null);
   const items = list(tab),
-    first = (id) => skins[id]?.twin ?? id, // a jack in another color keeps the tile of the first one
-    looked = skins[seen ?? worn[tab]],
-    item = items.some((s) => s.id === first(looked?.id)) ? looked : items[0],
+    item = items.find((s) => s.id === (seen ?? worn[tab])) ?? items[0],
     mine = isOwned(item, numbers, kept),
     owned = items.filter((s) => isOwned(s, numbers, kept)).length;
   return (
@@ -136,15 +121,6 @@ export function Wardrobe({ tabs, list, worn, numbers, kept, choose, stage, small
         <div className="skincard" aria-live="polite">
           <h3>{item.name}</h3>
           {item.note && <p className="joke">{item.note}</p>}
-          {item.slot === "but" && tintsOf(item.id).length > 0 && (
-            <Tints
-              id={item.id}
-              pick={(id) => {
-                setSeen(id);
-                if (mine && first(worn[tab]) === first(id)) choose(tab, id);
-              }}
-            />
-          )}
           {!mine ? (
             <Progress goal={goalOf(item, numbers)} />
           ) : (
@@ -165,21 +141,18 @@ export function Wardrobe({ tabs, list, worn, numbers, kept, choose, stage, small
       <div className="skingrid" role="group" aria-label={tabs.find(([id]) => id === tab)[1]}>
         {items.map((s) => {
           const open = isOwned(s, numbers, kept),
-            goal = open ? null : goalOf(s, numbers),
-            on = first(item.id) === s.id,
-            put = first(worn[tab]) === s.id,
-            look = on ? item : put ? skins[worn[tab]] : s;
+            goal = open ? null : goalOf(s, numbers);
           return (
             <button
               key={s.id}
               type="button"
-              className={(on ? "on " : "") + (open ? "" : "shut")}
-              aria-pressed={on}
+              className={(item.id === s.id ? "on " : "") + (open ? "" : "shut")}
+              aria-pressed={item.id === s.id}
               aria-label={open ? s.name : `${s.name}, à débloquer : ${goal.text}`}
-              onClick={() => setSeen(put ? worn[tab] : s.id)}
+              onClick={() => setSeen(s.id)}
             >
-              {small(look)}
-              {put && <Check className="worn" />}
+              {small(s)}
+              {worn[tab] === s.id && <Check className="worn" />}
               {goal && <small>{goal.tag}</small>}
             </button>
           );

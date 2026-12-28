@@ -105,6 +105,11 @@
   fill: none;
   stroke-width: 6;
 }
+.giftstage .prize .jacket img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
 .giftstage .prize .edge {
   stroke: var(--ink);
   stroke-width: 8;
