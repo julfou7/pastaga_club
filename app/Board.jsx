@@ -885,7 +885,7 @@ export default function Board({
     guiding = talks && active && helps,
     spots = active && stage === "play" && !charging ? standing(pings, { game: g.id, seq: g.seq, turn, only: talks ? null : mark }) : [],
     urging = near && marking && !waiting && !fixed && !spots.some((p) => p.seat === mark),
-    marks = gather(spots, { turn, me: mark, nameOf: (i) => g.players[i].name }),
+    marks = gather(spots, { turn, me: mark, nameOf: (i) => g.players[i].name, goal: jack(g) }),
     // Changes only when a mark does: the court draws again then.
     posted = marks.map((p) => [p.x, p.z, p.at, p.text]).join();
   // A teammate has just answered.
