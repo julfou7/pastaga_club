@@ -5,10 +5,10 @@ import { mapName, reel, spin } from "../lib/maps.mjs";
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 // The terrains go by like the reel of a slot machine, while the one that came out loads.
-// `map`: that one. `done`: the reel has stopped and the scenery is there, or it took too long.
-export function Roulette({ map, note, done }) {
+// `map`: that one. `from`: the places it was drawn from, for a child. `done`: the reel has stopped and the scenery is there, or it took too long.
+export function Roulette({ map, from, note, done }) {
   const [landed, setLanded] = useState(false),
-    [strip] = useState(() => reel(map));
+    [strip] = useState(() => reel(map, undefined, from));
   useEffect(() => {
     let gone = false;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -16,7 +16,7 @@ export function Roulette({ map, note, done }) {
       land = setTimeout(() => setLanded(true), turning);
     Promise.all([
       wait(turning + spin.rest),
-      Promise.race([fetchScenery(map), wait(spin.longest)]),
+      Promise.race([fetchScenery(map, !!from), wait(spin.longest)]),
     ]).then(() => gone || done());
     return () => {
       gone = true;

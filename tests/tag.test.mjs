@@ -97,3 +97,14 @@ test("Une étiquette plus large, avec la distance, reste dans l’écran et n’
     assert.ok(p.x - w / 2 >= area.left && p.x + w / 2 <= area.right);
   }
 });
+
+test("l'étiquette d'un enfant, plus grande, évite aussi le cochonnet et ses voisines", () => {
+  const w = 150,
+    h = 34;
+  for (let i = 0; i < 24; i++) {
+    const a = (i * Math.PI) / 12,
+      o = { x: 200 + 22 * Math.cos(a), y: 400 + 22 * Math.sin(a), r: 9 },
+      p = placeTag(boule, [o], area, -1, w, h);
+    assert.ok(Math.abs(p.x - o.x) >= w / 2 + o.r || Math.abs(p.y - o.y) >= h / 2 + o.r, `angle ${i}`);
+  }
+});

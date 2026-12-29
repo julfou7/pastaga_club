@@ -151,7 +151,7 @@ import { DrillBar, DrillPanel, DrillScore, DrillShot } from "./Drill";
 import { isLaidOut } from "../lib/solo.mjs";
 import { UpdateButton } from "./Update";
 import { isKid, isTooClose, kidAim, kidNext, kidPick, kidWindow } from "../lib/kid.mjs";
-import { KidControls, KidEnd, KidPass, KidScore, KidStroke } from "./Kid";
+import { isParty, KidControls, KidEnd, KidPass, KidScore, KidStroke, useKidCast } from "./Kid";
 
 // A child presses long and often. In the child mode, a gauge that just started does not stop (ms), and lifting the
 // finger only counts once the needle nears the green.
@@ -586,6 +586,7 @@ export default function Board({
     kit = stage === "jack" ? 3 : player.kit,
     // The jack is thrown, not placed: only its direction is aimed.
     launching = throwing(g);
+  const kidCast = useKidCast(g, kid);
   const [aimChoice, setAimChoice] = useState(null),
     // Where the player started to shoot this boule: the marker of the shot no longer moves.
     [locked, setLocked] = useState(null),
@@ -925,8 +926,11 @@ export default function Board({
         pause: Math.max(local ? pauseOf(g) : 600, waitOf(g)),
         hail: hailing,
         measure: panel === "measure",
+        // The screen of a child, and the faces that « Le point » shows there.
+        child: kid,
+        cast: kidCast,
       });
-  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots, hailing, helps, seen, blocked, passing, calling, replaying, panel === "measure"]);
+  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots, hailing, helps, seen, blocked, passing, calling, replaying, panel === "measure", kid, kidCast]);
   function raise() {
     court.current?.reveal();
     setRaisedFor(g.id);
@@ -1274,7 +1278,10 @@ export default function Board({
     praised.current = g.id + g.seq + stage;
     if (drill) return;
     // A lost level has nothing to celebrate.
-    if (g.phase === "won") (!tir?.level || standingOf(g).passed) && fx("win");
+    if (kid && g.phase === "won") {
+      fx("win");
+      if (isParty(g, me)) fx("party");
+    } else if (g.phase === "won") (!tir?.level || standingOf(g).passed) && fx("win");
     else if (cent ? !cent.mirror && outcomeOf(g) : !tir || g.result.points) fx("score", { heat: stakes(g) });
   }, [stopped, stage === "won"]);
   // Twenty shots in a row: the next one comes by itself, unless a window is open. The same in training.

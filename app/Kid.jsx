@@ -1,11 +1,12 @@
 "use client";
 // Screens of the child mode, for someone who begins to read: pictures with one word, and one button that moves, the
 // right one. Rules: lib/kid.mjs. Styles: kid.css.
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, House, Lock, Trophy, Volume2, VolumeX, Wifi, WifiOff } from "lucide-react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { ArrowLeft, Check, Dices, House, Lock, RotateCcw, Trophy, Volume2, VolumeX, Wifi, WifiOff } from "lucide-react";
 import { boulesOf, goalOf, isDuel, jack, points, remaining, sideName, standingShown } from "../lib/game.mjs";
 import { kidMaps } from "../lib/kid.mjs";
-import { maps } from "../lib/maps.mjs";
+import { anyMap, maps } from "../lib/maps.mjs";
 import { signs } from "../lib/home.mjs";
 import { answerOf, isRefused, waitedFor } from "../lib/rematch.mjs";
 import { isKeen, lateFor } from "../lib/pause.mjs";
@@ -86,6 +87,40 @@ export const KidFaces = ({ who }) => (
 );
 // Who left after the game keeps their face on its result (`gone`).
 export const faceOf = (p) => faces[p.gone] ?? (p.kid ? faces.kid : p.bot ? faces.bot : faces.adult);
+// The same faces as pictures by seat, for the terrain, which is drawn on a canvas. Null until they are ready.
+export function useKidCast(g, on) {
+  const [cast, setCast] = useState(null),
+    who = on ? g.players.map((p) => (p ? (p.gone ?? (p.kid ? "kid" : p.bot ? "bot" : "adult")) : "")).join() : "";
+  useEffect(() => {
+    if (!who) return;
+    let gone = false;
+    const drawn = {},
+      box = document.createElement("div"),
+      root = createRoot(box);
+    // Drawn aside once: the page and the terrain then share one drawing of each face.
+    root.render(<Faces done={() => {
+      for (const svg of box.children) {
+        svg.setAttribute("width", 160);
+        svg.setAttribute("height", 160);
+        const picture = new Image();
+        picture.src = "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+        drawn[Object.keys(faces)[Object.keys(drawn).length]] = picture;
+      }
+      Promise.all(Object.values(drawn).map((one) => one.decode()))
+        .then(() => gone || setCast(who.split(",").map((id) => drawn[id])))
+        .catch(() => {});
+    }} />);
+    return () => {
+      gone = true;
+      setTimeout(() => root.unmount());
+    };
+  }, [who]);
+  return cast;
+}
+function Faces({ done }) {
+  useEffect(done, []);
+  return Object.entries(faces).map(([id, face]) => <Fragment key={id}>{face}</Fragment>);
+}
 const Jack = ({ x, y, r = 8 }) => (
   <>
     <circle cx={x} cy={y} r={r} fill="#e23a2c" strokeWidth="4" />
@@ -290,7 +325,7 @@ const Sound = ({ on, toggle }) => (
 export function KidHome({ mode, back, rival, setRival, seat, setSeat, near, join, missed, busy, map, setMap, play, sound, toggle }) {
   useBack(back);
   useEffect(() => {
-    fetchScenery(map, true);
+    if (map !== anyMap) fetchScenery(map, true);
   }, [map]);
   const joining = rival === "far" && near;
   return (
@@ -337,10 +372,10 @@ export function KidHome({ mode, back, rival, setRival, seat, setSeat, near, join
           </div>
         )}
         <div className="kidplaces" role="group" aria-label="Le terrain">
-          {kidMaps.map((id) => (
+          {[anyMap, ...kidMaps].map((id) => (
             <button key={id} type="button" className="kidpick place" aria-pressed={map === id} onClick={() => setMap(id)}>
-              <i style={{ backgroundImage: `url(/terrain-${id}.webp)` }} />
-              <b>{maps[id].name}</b>
+              {id === anyMap ? <i className="kiddice"><Dices /></i> : <i style={{ backgroundImage: `url(/terrain-${id}.webp)` }} />}
+              <b>{id === anyMap ? "Au hasard" : maps[id].name}</b>
               {map === id && <Check className="kidcheck" />}
             </button>
           ))}
@@ -445,9 +480,10 @@ export function KidWait({ g, sign, other, leave, sound, toggle }) {
 // `actor`: the seat that plays. `secs`: the time left, only when it is short.
 export function KidScore({ g, score, up, actor, secs, rolling, away, sound, toggle, exit }) {
   const now = standingShown(g, rolling),
-    holder = jack(now) ? points(now).team : -1;
+    { team: holder, n } = jack(now) ? points(now) : { team: -1 };
   return (
     <div className="kidscore">
+      <div className="kidpanel">
       <div className={"kidboard" + (up < 0 ? "" : " live")}>
         {[0, 1].map((t) => (
           <div
@@ -455,7 +491,7 @@ export function KidScore({ g, score, up, actor, secs, rolling, away, sound, togg
             className={"kidside t" + t + (up === t ? " up" : "")}
             role="group"
             aria-current={up === t || undefined}
-            aria-label={`${sideName(g, t)} : ${score[t]} sur ${goalOf(g.goal)}, ${remaining(g, t)} boules à jouer${holder === t ? ", a le point" : ""}${away?.[t] ? ", déconnecté" : ""}`}
+            aria-label={`${sideName(g, t)} : ${score[t]} sur ${goalOf(g.goal)}, ${remaining(g, t)} boules à jouer${holder === t ? `, a le point, ${n} au sol` : ""}${away?.[t] ? ", déconnecté" : ""}`}
           >
             <span className={"kidface" + (isDuel(g) ? "" : " crew")}>
               {g.players.map(
@@ -468,12 +504,6 @@ export function KidScore({ g, score, up, actor, secs, rolling, away, sound, togg
                   ),
               )}
               {secs !== null && up === t && <em className="kidsecs">{secs}</em>}
-              {holder === t && (
-                <Drawing className="kidheld">
-                  <path d="M50 8L62 37L94 39L69 59L78 91L50 73L22 91L31 59L6 39L38 37Z" fill="#ffca1c" strokeWidth="7" />
-                  <Jack x="50" y="54" r="13" />
-                </Drawing>
-              )}
             </span>
             <span className="kidcount">
               {/* Thirteen stars would not fit, nor stars beside a whole team: the number is enough. */}
@@ -491,6 +521,14 @@ export function KidScore({ g, score, up, actor, secs, rolling, away, sound, togg
             <strong>{score[t]}</strong>
           </div>
         ))}
+      </div>
+      {/* The key plays its little jump again each time the point changes. */}
+      {holder >= 0 && (
+        <Drawing key={holder + "-" + n} className={"kidheld t" + holder}>
+          <path d="M50 8L62 37L94 39L69 59L78 91L50 73L22 91L31 59L6 39L38 37Z" fill="#ffca1c" />
+          <text x="48" y="67" textAnchor="middle" fill="#071c43" stroke="none">+{n}</text>
+        </Drawing>
+      )}
       </div>
       <div className="kidtools">
         <Sound on={sound} toggle={toggle} />
@@ -583,6 +621,50 @@ export function KidPass({ player, team, done }) {
     </button>
   );
 }
+// How long a won game is celebrated before the buttons come, in ms: a child who still taps must not miss it.
+const partyTime = 3500;
+// A game against the computer on one screen: it speaks to the child.
+const isSolo = (g, me) => !!g.kid && me < 0 && g.players[1].bot;
+// Whether whoever looks at this screen has something to celebrate. The computer that wins gets no confetti.
+export const isParty = (g, me = -1) => (g.kid ? !g.players[g.lead].bot : g.lead === me % 2);
+const Rain = () => (
+  <div className="kidrain" aria-hidden="true">
+    {Array.from({ length: 44 }, (_, k) => (
+      <i key={k} style={{ "--x": ((k * 37) % 100) + "%", "--late": ((k * 53) % 44) / 16 + "s", "--turn": k % 2 ? "700deg" : "-900deg" }} />
+    ))}
+  </div>
+);
+// The game is over: the winner fills the screen, with the cup. Nothing looks like the end of a mène.
+function KidParty({ g, me, words, children }) {
+  const [open, setOpen] = useState(false),
+    party = isParty(g, me),
+    solo = isSolo(g, me),
+    crew = (t) => g.players.map((p, i) => p && i % 2 === t && <span key={i}>{faceOf(p)}</span>);
+  useEffect(() => {
+    const t = setTimeout(() => setOpen(true), partyTime);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className={"kidparty t" + g.lead + (party ? "" : " calm") + (isDuel(g) ? "" : " crews")} role="dialog" aria-label="Partie terminée">
+      {party && <Rain />}
+      <h2 role="status">{solo ? (party ? "Bravo, tu as gagné !" : "L’ordi a gagné") : words}</h2>
+      <div className="kidstage">
+        <div className="kidchamp">
+          <Trophy className="kidcup" />
+          <div>{crew(g.lead)}</div>
+        </div>
+        <div className="kidnext">{crew(1 - g.lead)}</div>
+      </div>
+      <div className="kidtotal" role="img" aria-label={`${g.score[g.lead]} à ${g.score[1 - g.lead]}`}>
+        <b className={"t" + g.lead}>{g.score[g.lead]}</b>
+        <i>à</i>
+        <b className={"t" + (1 - g.lead)}>{g.score[1 - g.lead]}</b>
+      </div>
+      <p>{party ? "La partie est finie" : "Bien joué quand même !"}</p>
+      <div className={"kidrow" + (open ? "" : " kidlater")} inert={!open}>{children}</div>
+    </div>
+  );
+}
 // End of a mène, or of the game. On two devices, `me` is the seat of this one, and both must want to play again.
 export function KidEnd({ g, me = -1, away, busy, next, again, exit }) {
   const won = g.phase === "won",
@@ -590,30 +672,13 @@ export function KidEnd({ g, me = -1, away, busy, next, again, exit }) {
     { ready, go } = useGoOn({ keen: isKeen(g, me), online: me >= 0, next }),
     waits = won ? me >= 0 && !alone && answerOf(g, me) === true : ready,
     { team, n } = g.result,
-    seen = won ? g.lead : team,
     // Whom this child waits for: several people in a usual game.
     late = waits && me >= 0 ? (won ? waitedFor : lateFor)(g, away).filter((i) => i !== me) : [],
     // A nickname chosen by a stranger is not for a child.
     name = (t) => (g.kid ? sideName(g, t) : isDuel(g) ? (t === me % 2 ? "Tu" : "L’autre") : t === me % 2 ? "Ton équipe" : "L’autre équipe"),
-    verb = (t, one, you) => name(t) + (name(t) === "Tu" ? you : one);
-  return (
-    <div className={"kidend" + (seen < 0 ? "" : " t" + seen) + (won ? " won" : "")} role="dialog" aria-label={won ? "Partie terminée" : "Fin de la mène"}>
-      <div className="kidwho">
-        {(seen < 0 ? [0, 1] : [seen]).map((t) => (
-          <span key={t} className={"kidbig" + (isDuel(g) ? "" : " crew")}>
-            {g.players.map((p, i) => p && i % 2 === t && <span key={i}>{faceOf(p)}</span>)}
-          </span>
-        ))}
-        {won ? <Trophy className="kidcup" /> : (
-          <span className="kidstars">
-            {Array.from({ length: n }, (_, i) => <Star key={i} on />)}
-          </span>
-        )}
-      </div>
-      <b className="kidsay">
-        {won ? verb(g.lead, " gagne !", " gagnes !") : team < 0 ? "Personne ne marque" : verb(team, " marque ", " marques ") + n}
-      </b>
-      <div className="kidrow">
+    verb = (t, one, you) => name(t) + (name(t) === "Tu" ? you : one),
+    buttons = (
+      <>
         {alone ? (
           <button type="button" className="kidgo" aria-label="L’autre joueur est parti : retour à l’accueil" onClick={exit}>
             <House />
@@ -623,8 +688,13 @@ export function KidEnd({ g, me = -1, away, busy, next, again, exit }) {
             {late.length ? late.map((i) => <span key={i}>{faceOf(g.players[i])}</span>) : won ? <WifiOff /> : <Check />}
             {late.length > 0 && <i>…</i>}
           </span>
+        ) : won ? (
+          <button type="button" className="kidgo" disabled={busy} onClick={again}>
+            <RotateCcw />
+            <b>Rejouer</b>
+          </button>
         ) : (
-          <button type="button" className="kidgo" disabled={busy} aria-label={won ? "Rejouer" : "Continuer"} onClick={won ? again : go}>
+          <button type="button" className="kidgo" disabled={busy} aria-label="Continuer" onClick={go}>
             <Arrow />
           </button>
         )}
@@ -633,7 +703,28 @@ export function KidEnd({ g, me = -1, away, busy, next, again, exit }) {
             <House />
           </button>
         )}
+      </>
+    );
+  if (won)
+    return (
+      <KidParty g={g} me={me} words={verb(g.lead, " gagne !", " gagnes !")}>
+        {buttons}
+      </KidParty>
+    );
+  return (
+    <div className={"kidend" + (team < 0 ? "" : " t" + team)} role="dialog" aria-label="Fin de la mène">
+      <div className="kidwho">
+        {(team < 0 ? [0, 1] : [team]).map((t) => (
+          <span key={t} className={"kidbig" + (isDuel(g) ? "" : " crew")}>
+            {g.players.map((p, i) => p && i % 2 === t && <span key={i}>{faceOf(p)}</span>)}
+          </span>
+        ))}
+        <span className="kidstars">
+          {Array.from({ length: n }, (_, i) => <Star key={i} on />)}
+        </span>
       </div>
+      <b className="kidsay">{team < 0 ? "Personne ne marque" : verb(team, " marque ", " marques ") + n}</b>
+      <div className="kidrow">{buttons}</div>
     </div>
   );
 }

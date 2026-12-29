@@ -935,6 +935,7 @@ Demandé par Julian le 25 décembre 2026 : un enfant s'amuse, et a une vraie cha
 - **Entrée** : l'interrupteur « Enfant » de l'[accueil](#accueil), avec le visage de la boule à casquette. Un appui l'allume. L'appareil reste dans ce mode, même après un rechargement, jusqu'à ce qu'un parent **maintienne l'interrupteur 2 s**. Un appui court ne l'éteint pas et le rappelle au parent.
 - **Solo ou Multi**, avec les visages de ceux qui jouent : Solo, en grand, pour l'enfant contre l'ordi, avec l'enfant seul dessiné ; Multi, plus petit (Julian, 26 décembre 2026), pour l'enfant avec un parent, sur un écran ou [sur deux](#sur-deux-appareils). Le profil, l'aide, les amis et les parties en ligne disparaissent de l'accueil.
 - **Préparation**, sur un seul écran, en images : en Multi, un ou deux écrans, puis un terrain, et le gros bouton jaune « Jouer ». Un choix est déjà fait. Trois terrains, les plus réguliers d'abord : La Ciotat, le parc du Candou, le Vieux-Port de jour. Pas de terrain vague.
+- **« Au hasard » est présélectionné** (Julian, 29 décembre 2026), avec deux dés, à chaque passage par la préparation. Le jeu tire un de ces trois terrains, avec les mêmes chances, et la roulette ne montre qu'eux. **Chaque nouvelle partie en tire un autre que celui qu'on vient de jouer**, avec la roulette : on voit que la partie d'avant est finie. Un terrain choisi à la main reste. Sur deux appareils, c'est le serveur qui tire (`drawKidMap`, `lib/kid.mjs`).
 - **La partie** : un tête-à-tête en **5 points**, 3 boules chacun, avec les boules de plage à la couleur de chacun. L'enfant ouvre toujours la partie. Le rond ne se choisit pas : il part de sa place habituelle, puis suit la [règle normale](#place-du-rond). Le point, les tours et le compte des points sont ceux de la pétanque. Pas de chrono.
 
 ### Une boule de l'enfant
@@ -963,6 +964,24 @@ Demandé par Julian le 25 décembre 2026 : un enfant s'amuse, et a une vraie cha
 
 - **Les doigts d'enfant** : une jauge partie depuis moins de 0,35 s ne s'arrête pas, et lâcher le bouton ne compte qu'après 0,7 s (0,235 s pour les autres).
 - Après le lancer, les deux jauges restent avec leur aiguille arrêtée, et une étoile saute si les deux sont dans le vert.
+
+### Qui a le point, et combien
+
+Demandé par Julian le 29 décembre 2026 : un enfant ne voyait pas facilement qui a le point, ni combien de points sont au sol.
+
+- **Au sol**, l'étiquette « Le point » est plus grande (34 points de haut contre 22) et porte **le visage de celui qui a le point**, puis « **+n** », les points qu'il marquerait si la mène s'arrêtait là. Pendant qu'une boule roule, elle change de boule en direct, sans le « +n », qui attend l'arrêt.
+- **Dans le score**, une grosse étoile jaune avec le même « +n » est à côté de la ligne de celui qui a le point. Elle saute quand le point change de camp ou que le nombre change. C'est le « +n » des adultes, en plus gros, et il attend lui aussi l'arrêt des boules.
+- Les deux restent affichées, quel que soit celui qui joue : elles ne s'effacent pas au bout de 3 s. Avec un parent sur le même écran, il les voit donc aussi. Pour un [enfant dans une partie normale](#un-enfant-dans-une-partie-normale), seul son écran les a.
+
+### Fin de la partie
+
+Demandé par Julian le 29 décembre 2026 : « bien célébrer la victoire », car la fin d'une partie ressemblait à celle d'une mène (`KidParty`, `app/Kid.jsx`).
+
+- 0,7 s après l'arrêt de la dernière boule et le score final, **une fête remplit tout l'écran** : le gagnant saute en grand avec la coupe, le perdant est plus petit à côté, puis viennent le score et « La partie est finie ». Contre l'ordi : « Bravo, tu as gagné ! ». Sinon : « L'enfant gagne ! » ou « Le parent gagne ! ».
+- Des confettis tombent et une fanfare suit l'air de victoire, avec les applaudissements habituels du terrain.
+- **Si l'ordi gagne**, l'écran est bleu, sans confettis ni fanfare : « L'ordi a gagné », « Bien joué quand même ! ».
+- **« Rejouer » et la maison n'arrivent qu'après 3,5 s** (`partyTime`) : un enfant qui tape encore sur l'écran ne lance pas la partie suivante sans le vouloir. Rien ne part tout seul.
+- Un enfant dans une partie normale a la même fête sur son écran, avec confettis seulement si son équipe gagne.
 
 ### L'adversaire
 
@@ -1014,7 +1033,7 @@ Demandé par Julian le 26 décembre 2026 : dans une partie [en ligne](#hors-lign
 
 ### Ce qui n'y est pas
 
-- **En haut de l'écran**, le tableau du jeu avec une ligne par joueur : son visage, une étoile par point, ses boules à jouer et son score. Une étoile avec un cochonnet marque qui a le point. L'enfant est une boule bleue à casquette, le parent une boule orange à lunettes et moustache, l'ordi une boule en acier avec une antenne. Deux boutons : le son et la maison, qui ramène à l'accueil enfant.
+- **En haut de l'écran**, le tableau du jeu avec une ligne par joueur : son visage, une étoile par point, ses boules à jouer et son score. Une étoile à côté dit [qui a le point et combien](#qui-a-le-point-et-combien). L'enfant est une boule bleue à casquette, le parent une boule orange à lunettes et moustache, l'ordi une boule en acier avec une antenne. Deux boutons : le son et la maison, qui ramène à l'accueil enfant.
 - Ni stats, ni mètre, ni astuces, ni menu, ni nom des beaux coups, ni résumé à partager. Les parties ne donnent pas d'expérience et ne comptent pas dans les stats.
 - **Aucun jeu en ligne avec d'autres**, sauf [un parent sur le même réseau](#sur-deux-appareils) : ni salon, ni liste des parties, ni code, ni amis, ni invitation, ni chat, ni compte Google, ni achat. Un lien d'invitation ouvre l'accueil enfant. Une notification déjà autorisée sur l'appareil peut encore s'afficher, mais la toucher ne mène à aucune partie.
 - **Ni Dédé, ni scène de la Fanny** : il se moque et parle de pastis, et les gagnants de la scène ont un verre. Le public et les bruits restent.
@@ -2039,7 +2058,7 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
   - **Sur le côté, à droite** : la liste, de la plus proche à la plus éloignée, avec le même rang, la couleur de l'équipe, le prénom, l'écart et « +1 » pour celles qui marqueraient. Sur téléphone droit, c'est une colonne de 140 points sous le score, l'écart sous le prénom. Les boules sorties du terrain viennent ensuite, en pâle, avec « **Morte** » à la place de l'écart. La liste défile si elle dépasse l'écran.
   - **Cadrage** : tout le cercle et toutes les boules à moins de 2,50 m du cochonnet, au plus près, avec au moins 45 cm autour de lui (`measureBox`, `lib/cameras.mjs`). Le rang d'une boule plus loin est au bord de l'image, avec une pointe vers elle.
   - **Fermer** : la croix, Échap ou un appui sur le terrain. Le mètre se ferme seul quand quelqu'un lance ou que le tour change. Le temps du tour continue. Sans WebGL, la liste s'affiche à côté de la vue habituelle, sans cercle ni rang au sol.
-- Quand on joue, l'étiquette « **Le point** », à la couleur de l'équipe, avec le prénom du joueur, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni la visée : elle se décale autour de sa boule, reliée par un trait. Un prénom de plus de 12 lettres est coupé. Au mode enfant et au tir de précision, elle n'a pas de prénom.
+- Quand on joue, l'étiquette « **Le point** », à la couleur de l'équipe, avec le prénom du joueur, suit la boule la mieux placée. Pendant que les boules roulent, elle change de boule en direct ; une boule en l'air ne compte pas. À égalité, elle disparaît. Elle ne cache ni le cochonnet, ni les boules voisines, ni la visée : elle se décale autour de sa boule, reliée par un trait. Un prénom de plus de 12 lettres est coupé. Au tir de précision, elle n'a pas de prénom. Au [mode enfant](#qui-a-le-point-et-combien), elle a un visage à la place, et le nombre de points au sol.
 - Le jeu montre la situation, il ne conseille jamais de pointer ou de tirer pour la boule en cours. C'est au joueur de le deviner. Les [astuces](#astuces-pour-débutants) suivent la même règle. Une exception, voulue : les indices de [Dédé la Mesure](#commentateur). Au [mode enfant](#mode-enfant), une flèche montre quelle boule tirer une fois « Tirer » choisi, jamais s'il faut tirer.
 
 ### Voir de plus près
@@ -2625,3 +2644,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-29 | Dédé reconnaît une raspaille jouée au fer : la boule tombe au moins 1 m avant celle qu'elle vise (#164). |
 | 2026-12-29 | Le bouton Raspaille disparaît : on tire court, au fer, 2 ou 3 m avant la boule. Presque plus de carreau dans ce cas. Les ordis tirent court aussi, et les 100 défis sont remesurés (#167). |
 | 2026-12-29 | Le tir de près est un poil plus dur : à 6 m, un écart de jauge coûte 15 % de plus, et le vert se resserre un peu. À 8 m et plus, rien ne change. Les 100 défis sont remesurés, et le but du n° 87 est rapproché de 50 cm (#170). |
+| 2026-12-29 | Mode enfant : une fête en plein écran à la fin de la partie, « Au hasard » d'office avec un autre terrain à chaque partie, le visage de celui qui a le point et le nombre de points au sol, sur le terrain et dans le score. La difficulté ne change pas (#181). |
