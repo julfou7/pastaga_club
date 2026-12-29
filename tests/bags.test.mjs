@@ -18,11 +18,13 @@ test("Chaque sacoche a son image, et se voit dans le menu", () => {
 });
 test("Les conditions montrées à Julian", () => {
   const owned = (stats, level = 0) => inSlot("sac").filter((s) => isOwned(s, { ...numbersOf({ stats }), level })).map((s) => s.id);
-  assert.deepEqual(owned({}, 1), ["sac-porte-boules", "sac-boules", "sac-valisette", "sac-coffret"]);
-  assert.ok(!owned({}, 2).includes("sac-chaussette") && owned({}, 3).includes("sac-chaussette"));
-  assert.ok(owned({}, 2).includes("sac-decathlong") && !owned({}, 3).includes("sac-toile") && owned({}, 4).includes("sac-toile"));
-  assert.ok(!owned({ wins: 14 }).includes("sac-concours") && owned({ wins: 15 }).includes("sac-concours"));
-  assert.ok(!owned({ wins: 24 }).includes("sac-cuir") && owned({ wins: 25 }).includes("sac-cuir"));
+  assert.deepEqual(owned({}, 1), ["sac-porte-boules", "sac-valisette", "sac-coffret"]);
+  for (const [id, level] of [["sac-decathlong", 3], ["sac-chaussette", 5], ["sac-toile", 8]])
+    assert.ok(!owned({}, level - 1).includes(id) && owned({}, level).includes(id), id);
+  for (const [id, wins] of [["sac-concours", 50], ["sac-cuir", 100]])
+    assert.ok(!owned({ wins: wins - 1 }).includes(id) && owned({ wins }).includes(id), id);
+  // Won under the first conditions: it stays.
+  assert.ok(isOwned(skins["sac-toile"], { level: 4 }, ["sac-toile"]));
   assert.equal(skins["sac-cuir"].slot, "sac");
 });
 test("Une sacoche reste entre la ligne et la bordure, avant la ligne du fond, sur tous les terrains", () => {

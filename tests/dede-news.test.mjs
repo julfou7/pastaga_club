@@ -57,7 +57,7 @@ test("Dédé ne parle que de la sacoche qu'on voit au bord du terrain", () => {
   const told = (look) => seeds.flatMap((seed) => heard(seed, look)).map(({ id }) => id).filter((id) => /^plage-\d+$/.test(id)).map((id) => +id.slice(6));
   const beginner = { level: 1, boules: "plage" };
   assert.ok(told(beginner).every((n) => n <= 6 || n === 12));
-  assert.ok(told({ ...beginner, sac: "sac-boules" }).every((n) => n <= 8 || n === 12));
+  assert.ok(told({ ...beginner, sac: "sac-valisette" }).every((n) => n <= 8 || n === 12));
   const sock = told({ level: 5, boules: "inox", sac: "sac-chaussette" });
   assert.ok(sock.length && sock.every((n) => n >= 9 && n <= 11));
 });
