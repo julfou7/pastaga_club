@@ -860,15 +860,15 @@ Un défi n'entre dans le jeu que si son bon choix est, en simulation, le meilleu
 | Palier | 20 ms, main sûre | 35 ms, joueur moyen | 50 ms, débutant |
 | --- | --- | --- | --- |
 | **Lire la donnée** | 91 % (72 à 100) | 82 % (54 à 100) | 74 % (35 à 100) |
-| **Pointer ou tirer** | 83 % (75 à 94) | 64 % (50 à 92) | 49 % (31 à 94) |
-| **Attaque placée** | 83 % (68 à 98) | 62 % (40 à 98) | 46 % (14 à 91) |
-| **Défense** | 75 % (51 à 91) | 59 % (39 à 81) | 44 % (22 à 71) |
-| **Jouer contre l'autre** | 65 % (39 à 96) | 51 % (29 à 75) | 41 % (21 à 67) |
+| **Pointer ou tirer** | 82 % (71 à 94) | 61 % (43 à 92) | 47 % (25 à 94) |
+| **Attaque placée** | 79 % (60 à 98) | 59 % (37 à 98) | 47 % (11 à 91) |
+| **Défense** | 74 % (51 à 91) | 59 % (38 à 81) | 46 % (17 à 71) |
+| **Jouer contre l'autre** | 65 % (46 à 92) | 54 % (32 à 80) | 41 % (19 à 65) |
 | **Terrains hostiles** | 74 % (67 à 91) | 59 % (45 à 82) | 46 % (27 à 69) |
-| **Pièges géométriques** | 66 % (44 à 80) | 47 % (31 à 65) | 34 % (18 à 55) |
-| **Moins de boules que l'autre** | 60 % (40 à 87) | 50 % (35 à 70) | 40 % (30 à 49) |
-| **Chirurgie du but** | 49 % (28 à 73) | 30 % (16 à 48) | 21 % (10 à 47) |
-| **Légende** | 40 % (19 à 59) | 24 % (11 à 41) | 18 % (9 à 33) |
+| **Pièges géométriques** | 66 % (44 à 80) | 47 % (34 à 65) | 36 % (19 à 55) |
+| **Moins de boules que l'autre** | 60 % (40 à 80) | 50 % (35 à 68) | 43 % (32 à 56) |
+| **Chirurgie du but** | 48 % (31 à 71) | 28 % (15 à 49) | 20 % (8 à 39) |
+| **Légende** | 39 % (18 à 59) | 27 % (11 à 42) | 19 % (7 à 31) |
 
 - **Après un changement de physique, de jauge ou de situation**, relancer `node scripts/defis.mjs` (environ 10 minutes, ou `node scripts/defis.mjs 11 20 --ecrire` pour quelques défis) : il mesure tout, retrouve un bon coup pour le miroir et réécrit `lib/cent-mesures.mjs`. `npm test` échoue si un défi n'est plus faisable avec son bon coup.
 
@@ -2624,4 +2624,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Entraînement : le lanceur utilise automatiquement le gaucher aérien au point et au tir ; le geste choisi dans le profil est conservé en partie (#156). |
 | 2026-12-29 | Dédé reconnaît une raspaille jouée au fer : la boule tombe au moins 1 m avant celle qu'elle vise (#164). |
 | 2026-12-29 | Le bouton Raspaille disparaît : on tire court, au fer, 2 ou 3 m avant la boule. Presque plus de carreau dans ce cas. Les ordis tirent court aussi, et les 100 défis sont remesurés (#167). |
-| 2026-12-29 | Le tir de près est un poil plus dur : à 6 m, un écart de jauge coûte 15 % de plus, et le vert se resserre un peu. À 8 m et plus, rien ne change. Les 100 défis sont remesurés (#170). |
+| 2026-12-29 | Le tir de près est un poil plus dur : à 6 m, un écart de jauge coûte 15 % de plus, et le vert se resserre un peu. À 8 m et plus, rien ne change. Les 100 défis sont remesurés, et le but du n° 87 est rapproché de 50 cm (#170). |
