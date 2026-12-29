@@ -101,7 +101,7 @@ import {
 } from "../lib/physics.mjs";
 import { asked } from "../lib/rematch.mjs";
 import { askTime, replaysLeft, isReplayed, mayReplay, waitOf } from "../lib/replay.mjs";
-import { gather, helping, holdFor, isSame } from "../lib/pings.mjs";
+import { gather, helping, holdFor, isSame, standing } from "../lib/pings.mjs";
 import { FaceOff } from "./Rivals";
 import { Rematch } from "./Rematch";
 import { BracketPanel, CupNext } from "./Cup";
@@ -882,17 +882,11 @@ export default function Board({
     mark = local ? turn : me,
     marking = canPlay && stage === "play" && !tir && !kid && !little && !charging && !blocked && !panel && !passing,
     guiding = talks && active && helps,
-    spots = useMemo(
-      () =>
-        active && stage === "play" && !charging
-          ? Object.values(pings).filter(
-              (p) => p?.game === g.id && p.seq === g.seq && (talks || p.seat === mark) && (!p.stays || p.seat === turn),
-            )
-          : [],
-      [talks, active, stage, charging, pings, g.id, g.seq, turn, mark],
-    ),
+    spots = active && stage === "play" && !charging ? standing(pings, { game: g.id, seq: g.seq, turn, only: talks ? null : mark }) : [],
     urging = near && marking && !waiting && !fixed && !spots.some((p) => p.seat === mark),
-    drawn = useMemo(() => gather(spots, { turn, me: mark, nameOf: (i) => g.players[i].name }), [spots, turn, mark]);
+    marks = gather(spots, { turn, me: mark, nameOf: (i) => g.players[i].name }),
+    // Changes only when a mark does: the court draws again then.
+    posted = marks.map((p) => [p.x, p.z, p.at, p.text]).join();
   // A teammate has just answered.
   const answers = team ? Object.entries(ballots).filter(([i]) => Number(i) !== me).join() : "";
   useEffect(() => {
@@ -905,7 +899,7 @@ export default function Board({
     if (!last) return;
     heardPing.current = last.at;
     fx("talk");
-  }, [spots]);
+  }, [posted]);
   // Before the update that brings the return game: its opening view waits for the curtain.
   useEffect(() => {
     if (raisedFor !== null && !raised) court.current?.cover();
@@ -913,7 +907,7 @@ export default function Board({
   useEffect(() => {
     if (loaded)
       court.current.update({
-        pings: drawn,
+        pings: marks,
         foot,
         g: shown,
         aim: aiming,
@@ -940,7 +934,7 @@ export default function Board({
         child: kid,
         cast: kidCast,
       });
-  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots, hailing, helps, seen, blocked, passing, calling, replaying, panel === "measure", kid, kidCast]);
+  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, posted, hailing, helps, seen, blocked, passing, calling, replaying, panel === "measure", kid, kidCast]);
   function raise() {
     court.current?.reveal();
     setRaisedFor(g.id);
