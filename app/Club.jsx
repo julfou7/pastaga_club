@@ -873,7 +873,10 @@ export default function Club() {
     setRoom(value);
     if (value && !child)
       putSession(
-        value.local ? value : { code: value.code, token: value.token },
+        value.local
+          ? value
+          : // A child who joined a usual game: nothing leaves this device if the game breaks down (lib/rescue.mjs).
+            { code: value.code, token: value.token, ...(value.game.players[value.me]?.kid && { child: true }) },
       );
     else putSession(null);
   }

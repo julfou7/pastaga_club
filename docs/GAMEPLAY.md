@@ -2313,7 +2313,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 
 Un fichier du jeu qui arrive mal suffit à empêcher l'écran de s'afficher. Cela arrive pendant une mise en ligne : pendant 45 s environ, une partie des serveurs a la nouvelle version et l'autre l'ancienne.
 
-- **« Ça recharge… »** : le jeu redemande ses fichiers toutes les 1,5 s, 90 s au plus. Quand ils arrivent tous trois fois de suite, il se recharge tout seul et la partie reprend. Il le fait 2 fois au plus en 5 minutes pour un fichier absent, 1 fois pour une erreur du jeu.
+- **« Ça recharge… »** : le jeu redemande ses fichiers toutes les 1,5 s, 90 s au plus. Quand la page revient trois fois de suite avec tous ses fichiers déjà reçus, il se recharge tout seul et la partie reprend. Il le fait 2 fois au plus en 5 minutes pour un fichier absent, 1 fois pour une erreur du jeu.
 - **« Oups, le jeu a calé »** s'affiche si cela n'a pas suffi. « Reprendre la partie » recharge le jeu. « Retour à l'accueil » met de côté la partie en ligne, dont la place reste gardée. Pour une partie contre les ordis ou du mode enfant, le bouton s'appelle « Quitter la partie », car elle n'est pas gardée sur l'appareil.
 - **Sans réseau**, le même écran le dit, et le jeu repart dès que le réseau revient.
 - Le terrain qui n'arrive pas après cela garde son bouton « Recharger le terrain ».

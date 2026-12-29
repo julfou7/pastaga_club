@@ -178,6 +178,13 @@ test("Rien ne part chez un enfant, ni pour celui qui refuse les mesures", () => 
     one.lose(file);
     assert.equal(one.seen.sent.length, 0);
   }
+  // A child who joined a usual game, or plays on this screen.
+  for (const game of [{ code: "RTN84F", child: true }, { local: true, game: { kid: true } }]) {
+    const one = page({ pastaga: JSON.stringify(game) });
+    one.lose(file);
+    assert.match(one.seen.box.innerHTML, /Ça recharge/);
+    assert.equal(one.seen.sent.length, 0);
+  }
 });
 
 test("Le serveur ne garde d’une panne que le jour, la version, le message et l’endroit du code", async () => {
