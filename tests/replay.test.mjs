@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { askReplay, askTime, detailOf, isReplayed, looksOf, mayReplay, perPlayer, replaysLeft, replayTime, shownAt, timeAt, waitOf } from "../lib/replay.mjs";
+import { askTime, detailOf, isReplayed, looksOf, mayReplay, perTeam, replaysLeft, replayTime, shownAt, timeAt, waitOf } from "../lib/replay.mjs";
 import { automatic, automaticCircle, bot, isLive, lobby, perform, start, startKid, turnTime } from "../lib/game.mjs";
 import { isShot, simulate } from "../lib/physics.mjs";
 import { serve } from "../lib/service.mjs";
@@ -39,22 +39,21 @@ test("Un ralenti montre le tir sans rien changer au jeu", () => {
   assert.throws(() => ask(g));
 });
 
-test("Trois ralentis par joueur, pour toute la partie", () => {
+test("Trois ralentis par équipe, partagés, pour toute la partie", () => {
   const g = shot();
   g.players[2].bot = false;
-  for (let i = 0; i < perPlayer; i++) {
+  // Whoever asks, the whole team has one less.
+  [0, 2, 0].forEach((seat, i) => {
     delete g.replay;
-    askReplay(g, 0);
-  }
+    ask(g, seat);
+    assert.deepEqual([0, 1, 2, 3].map((n) => replaysLeft(g, n)), [2 - i, perTeam, 2 - i, perTeam]);
+  });
   delete g.replay;
-  assert.equal(replaysLeft(g, 0), 0);
-  assert.throws(() => ask(g));
-  // Each player has their own, in the same team too.
-  assert.equal(replaysLeft(g, 2), perPlayer);
-  assert.ok(mayReplay(g, 2));
-  for (let i = 0; i < perPlayer; i++) askReplay(g, 2);
-  delete g.replay;
-  assert.throws(() => ask(g, 2));
+  for (const seat of [0, 2]) assert.throws(() => ask(g, seat));
+  // A game started when each player had three.
+  assert.equal(replaysLeft({ replays: [3, 0, 2, 1] }, 2), 0);
+  // Three players share them too.
+  assert.equal(replaysLeft({ replays: [1, 0, 0, 0, 1, 0] }, 2), 1);
   // A computer never asks, and no longer waits.
   assert.equal(mayReplay(g, 1), false);
   assert.equal(waitOf(g), 0);
@@ -67,7 +66,7 @@ test("Trois ralentis par joueur, pour toute la partie", () => {
   assert.equal(replaysLeft(g, 0), 0);
   g.phase = "won";
   perform(g, { action: "again" }, g.host);
-  assert.equal(replaysLeft(g, 0), perPlayer);
+  assert.equal(replaysLeft(g, 0), perTeam);
 });
 
 test("Ni pour une boule pointée, ni pour un enfant", () => {
