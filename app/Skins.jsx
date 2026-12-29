@@ -164,12 +164,12 @@ export function Wardrobe({ tabs, list, worn, numbers, kept, choose, stage, small
   );
 }
 
-export function BouleSkins({ collection, rond, chooseRing, but, chooseJacket, maillot, chooseShirt, name, apply, later }) {
+export function BouleSkins({ collection, rond, chooseRing, but, chooseJacket, maillot, chooseShirt, sac, chooseBag, name, apply, later }) {
   // Trial of what is not drawn in the game yet: localStorage "pc-bientot" to true.
   const [all] = useState(() => localStorage.getItem("pc-bientot") === "true"),
-    [trial, setTrial] = useState({ ...bare, sac: "sac-chaussette" });
+    [trial, setTrial] = useState(bare);
   const { numbers, kept } = collection.earned(),
-    worn = { ...trial, boules: trial.boules ?? collection.set, rond, but, maillot },
+    worn = { ...trial, boules: trial.boules ?? collection.set, rond, but, maillot, sac },
     engraved = Object.entries(bare).some(([slot, id]) => worn[slot] !== id);
   const lookOf = (s) => ({ ...worn, ...(s.slot in bare || s.slot === "boules" ? { [s.slot]: s.id } : {}) });
   // An engraving needs an ink that shows, a colour something to colour.
@@ -189,6 +189,7 @@ export function BouleSkins({ collection, rond, chooseRing, but, chooseJacket, ma
         if (slot === "rond") return chooseRing(id);
         if (slot === "but") return chooseJacket(id);
         if (slot === "maillot") return chooseShirt(id);
+        if (slot === "sac") return chooseBag(id);
         if (slot !== "boules" || skins[id].soon) return setTrial({ ...trial, [slot]: id });
         setTrial({ ...trial, boules: undefined });
         collection.choose(id);

@@ -106,8 +106,7 @@
 .skinstage > .bag { width: min(100%, 210px); margin: auto; }
 .bag { display: block; width: 100%; max-width: 74px; }
 .skinstage > .bag { max-width: none; }
-.bag svg { display: block; width: 100% !important; fill: none; }
-.bag text { font: 31px var(--display); text-anchor: middle; }
+.bag img { display: block; width: 100%; height: auto; }
 .skingrid .shut > .jacket, .skingrid .shut > .bag { opacity: 0.5; }
 .shirtback { display: block; }
 .shirtback text { fill: #fff6dd; font: 900 15px var(--font); text-anchor: middle; }

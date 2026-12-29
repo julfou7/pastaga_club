@@ -177,6 +177,25 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 - Il sert aussi hors ligne, au tir de précision, au défi du jour et aux 100 défis. En mode enfant, on joue avec le tout pourri.
 - **Couleurs écartées** : le buis brut se perd dans le sol, le noir ressemble à un caillou, le blanc et le rose pâle s'effacent. Ni tout bleu ni tout orange, les couleurs des équipes.
 
+### Sacoches
+
+- **La sacoche de chaque joueur est posée au bord du terrain pendant la partie** (Julian, 27 décembre 2026), entre la ligne et la bordure : l'équipe bleue à gauche, l'équipe orange à droite, vue du rond. La première est à 9,3 m du rond, les suivantes 1 m plus loin chacune, plus près si la ligne du fond est à moins de 40 cm de la dernière. Elles changent de bout avec les joueurs (`lib/bag-spots.mjs`).
+- **Six sacoches** (`lib/bags.mjs`), dans l'onglet « Sacoche » de [« Mes boules »](#niveaux-et-collection-de-boules) :
+
+| Sacoche | À quoi elle ressemble | Condition |
+| --- | --- | --- |
+| **La chaussette de foot** | Trois boules dans une chaussette blanche à bandes rouges, un nœud au bout | Au départ, mise d'office |
+| **Sacoche « Boules »** | Vinyle à rayures roses et blanches de fête foraine, « Boules » sur une plaque jaune, ticket vert encore accroché | Au départ |
+| **Trousse DÉCATHLONG** | Grise, fermeture et liserés vert citron | Niveau 2 |
+| **Toile OBTUS** | Toile écrue, liserés bordeaux, anses en cuir | Niveau 4 |
+| **Mallette de concours** | Noire et jaune, logo OBTUS | 15 victoires en multi |
+| **Sacoche en cuir du papé** | Cuir brun usé, deux sangles à boucle de laiton | 25 victoires en multi |
+
+- **Un ordi n'en a pas.** L'ordi qui remplace un joueur parti n'en montre pas non plus.
+- **Elle ne change aucun lancer** : une boule sortie qui roule jusque-là passe à travers.
+- **En ligne, tout le monde voit la sacoche de chacun.** Une sacoche inconnue, ou un jeu ouvert avant leur arrivée, montre la chaussette. Un enfant a aussi la chaussette.
+- Dédé ne parle de la sacoche d'un débutant que si c'est celle qu'on voit : la chaussette ou « Boules » (voir « Boules de plage »).
+
 ### Marques inventées
 
 Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un vrai logo. Fichiers, images des logos et couleurs : [MARQUES.md](MARQUES.md).
@@ -187,7 +206,7 @@ Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un
 | --- | --- | --- |
 | **OBTUS** | Le fabricant de boules | Boules, ronds et serviette partout, panneaux du Pastaga Masters, cochonnets réglementaire, vert et rose, bob de [Tonton Jo](#chacun-sa-tête) |
 | **L'ÉPIQUE** | Le quotidien sportif | Panneaux du Pastaga Masters, cochonnet |
-| **DÉCATHLONG** | Le magasin de sport, pour le matériel premier prix | Le Vieux-Port, côté mairie. Cochonnet, visière de [Fanny](#chacun-sa-tête) |
+| **DÉCATHLONG** | Le magasin de sport, pour le matériel premier prix | Le Vieux-Port, côté mairie. Cochonnet, [trousse](#sacoches), visière de [Fanny](#chacun-sa-tête) |
 | **COCHONNOU** | Le saucisson, dont la ficelle finit sur un cochonnet | Parc du Candou, barrière du milieu. Cochonnet |
 | **ORANGINETTE** | La boisson à l'orange | La Ciotat, mur du fond. Cochonnet |
 | **RICARREAU** | Le pastis, son soleil est strié comme une boule | Le Vieux-Port, côté port. Cochonnet |
@@ -1100,7 +1119,7 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
   - le meilleur tireur ou le meilleur pointeur de la partie, ordis compris.
   - Les chiffres viennent de `deeds`, comme [les stats du profil](#mon-profil). Une boule jouée par l'ordi à la place d'un joueur ne compte pas, et rien n'est annoncé pour les ordis.
 - **Boules et rond neufs.** Au premier lancer avec une [série gagnée par un niveau](#niveaux-et-collection-de-boules), une phrase sur cette série ou sur le niveau passé, une fois la boule arrêtée. Elle passe avant les statistiques, les indices et le récit. Un rond neuf a la sienne quand le cochonnet s'arrête, à la place du mot d'accueil.
-- **Boules de plage.** Un joueur de niveau 1 se fait vanner sur ses boules de plage (Julian, 26 décembre 2026) : fête foraine, boules qui brillent parce qu'elles n'ont rien touché, « Boules » écrit sur la sacoche, boules rangées dans une chaussette de foot. Une fois par joueur et par partie au plus, une chance sur deux à chaque lancer où Dédé n'a pas de statistique ni d'indice à dire. « Jamais touché personne » attend une première boule qui n'a rien touché, « jamais tiré » un joueur qui n'a pas encore tiré. Jamais à un enfant, à un ordi, ni dans une fin serrée.
+- **Boules de plage.** Un joueur de niveau 1 se fait vanner sur ses boules de plage (Julian, 26 décembre 2026) : fête foraine, boules qui brillent parce qu'elles n'ont rien touché, et, selon [sa sacoche](#sacoches), « Boules » écrit dessus ou des boules rangées dans une chaussette de foot. Une fois par joueur et par partie au plus, une chance sur deux à chaque lancer où Dédé n'a pas de statistique ni d'indice à dire. « Jamais touché personne » attend une première boule qui n'a rien touché, « jamais tiré » un joueur qui n'a pas encore tiré. Jamais à un enfant, à un ordi, ni dans une fin serrée.
 - **Raspaille.** Dédé juge le tir joué (Julian, 29 décembre 2026) : un tir au fer est une raspaille si la boule tombe au sol **au moins 1 m avant la boule visée** (`limits.raspe`, `rolledTo` dans `lib/calls.mjs`). Le nombre de rebonds ne compte pas, car il change avec le sol. La boule visée est la boule adverse à moins de 30 cm du repère ; sinon la première boule touchée ; sinon, si elle ne touche rien, la boule adverse la plus proche de la ligne du tir, à 50 cm au plus et plus loin que le repère. Une boule touchée en vol, ou le bouchon seul sur la ligne, n’en fait pas une raspaille. Une raspaille qui ne touche rien est un « Trou ! ». Dédé ne dit jamais « elle a jamais quitté le sol » ni « raté au ras du sol » : la boule vole d’abord. Chaque raspaille se fait chambrer, touchée ou ratée, celle d'un joueur comme celle d'un ordi, même dans une fin serrée (Julian, 24 décembre 2026). « Avec le point » suppose que le tir le prend, « Ça compte », « ça marche » et « Efficace » que l'équipe y gagne au sol. Seule la fin de la partie passe avant. Le résultat de la mène suit la moquerie. Quinze phrases quand la boule touche, quinze quand elle rate, complétées par six moqueries des tirs dans le vide. Elles tournent : la moins récente sort d'abord, jamais la même deux fois de suite.
 - **Pourquoi c'est raté.** Après un raté sans autre remarque plus importante, une fois sur deux, Dédé donne la cause (#319). `lib/cause.mjs` rejoue le même lancer en ne corrigeant qu'une chose, et la cause n'est dite que si cette seule correction sauvait la boule. Si plusieurs la sauvaient, ou aucune, il se tait : c'est le cas une fois sur deux environ.
   - Au point : la donnée mal choisie, la force, la ligne, une boule sur le passage, un caillou, la pente, un sol mou, rapide ou lent.
@@ -1848,12 +1867,12 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 - Seules comptent les boules que la personne a jouées elle-même, jamais celles de l'ordi qui l'a remplacée. Une partie contre des ordis rapporte autant.
 - **Hors ligne**, l'expérience va au joueur de l'appareil.
 - [La fin de partie](#fin-de-partie-et-revanche) montre l'expérience gagnée, le nouveau niveau, les boules et le rond débloqués.
-- **« Mes boules »** s'ouvre depuis [« Mon profil »](#mon-profil) (`app/Skins.jsx`). Trois onglets : les boules, le rond et le [cochonnet](#cochonnets-à-gagner). En haut, ce qu'on touche, avec un bouton « Mettre » : une boule tourne sous le doigt, un rond se voit d'en haut, un cochonnet de face. En dessous, une grille avec tout ce qui existe, et combien on en a. **Un objet fermé se touche aussi** : il dit ce qu'il demande et où l'on en est, avec une barre (Julian, 27 décembre 2026). Sans choix du joueur, le jeu prend la plus belle série débloquée. « Mon profil » permet aussi de changer d'un geste entre les séries débloquées.
-- **Boules, ronds et cochonnets viennent d'un même catalogue** (`lib/skins.mjs`), avec leur condition : un niveau, des parties en multi ou un [cadeau](#cadeaux-exclusifs). Rien n'est à vendre et rien ne change un lancer.
+- **« Mes boules »** s'ouvre depuis [« Mon profil »](#mon-profil) (`app/Skins.jsx`). Un onglet par sorte d'objet, dont les boules, le rond, le [cochonnet](#cochonnets-à-gagner) et la [sacoche](#sacoches). En haut, ce qu'on touche, avec un bouton « Mettre » : une boule tourne sous le doigt, un rond se voit d'en haut, un cochonnet et une sacoche de face. En dessous, une grille avec tout ce qui existe, et combien on en a. **Un objet fermé se touche aussi** : il dit ce qu'il demande et où l'on en est, avec une barre (Julian, 27 décembre 2026). Sans choix du joueur, le jeu prend la plus belle série débloquée. « Mon profil » permet aussi de changer d'un geste entre les séries débloquées.
+- **Boules, ronds, cochonnets et sacoches viennent d'un même catalogue** (`lib/skins.mjs`), avec leur condition : un niveau, des parties en multi ou un [cadeau](#cadeaux-exclusifs). Rien n'est à vendre et rien ne change un lancer.
 - **Ce qui est gagné le reste**, même si les stats repartent de zéro ou si une condition change ensuite. La liste est sur l'appareil, et suit le compte Google : celles de deux appareils se réunissent.
 - Les trois séries OBTUS les plus rares sont **gravées au pseudo** du joueur.
 - **Le numéro du niveau accompagne toujours son nom** à côté d'un joueur, « Niv. 1 · Fanny », dans le salon et dans l'ordre de jeu : le nom seul ressemble à un pseudo (Julian, 25 décembre 2026).
-- **En ligne**, les autres voient les boules et le niveau de chacun, et le rond et le cochonnet de celui qui le lance. Un rond ou des boules au-dessus du niveau annoncé sont ignorés. Ils sont fixés au départ de chaque partie : à la revanche, chacun joue avec ce qu'il a à ce moment-là, donc avec les boules qu'il vient de gagner. L'ordi qui remplace un joueur garde ses boules.
+- **En ligne**, les autres voient les boules, la sacoche et le niveau de chacun, et le rond et le cochonnet de celui qui le lance. Un rond ou des boules au-dessus du niveau annoncé sont ignorés. Ils sont fixés au départ de chaque partie : à la revanche, chacun joue avec ce qu'il a à ce moment-là, donc avec les boules qu'il vient de gagner. L'ordi qui remplace un joueur garde ses boules.
 - **Des boules ou un rond gagnés avec un niveau se font remarquer** la première fois qu'on joue avec, par tout le monde (Julian, 26 décembre 2026). Code : `lib/news.mjs`, `app/News.jsx`.
   - À la [présentation](#présentation-des-joueurs), une étiquette jaune « Nouvelles boules » ou « Nouveau rond » sous le nom, et des rayons derrière la boule.
   - En partie, une carte jaune à la place des [astuces](#astuces-pour-débutants) : le rond à la première mène où il sert, les boules juste avant leur premier lancer. Elle reste 5 s au plus, et disparaît dès qu'une jauge part ou que la boule est lancée. Le terrain n'attend pas.
@@ -2269,6 +2288,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Décor du parc du Candou | `lib/candou.js`, scripts Blender dans `art/candou` |
 | Décor du terrain vague, dessin des zones | `lib/vague.js`, scripts Blender dans `art/vague` |
 | Aspect des boules et du cochonnet | `metals`, `plastics` et `skin` dans `lib/boules.js`, `lib/jack-skin.js` pour le cochonnet, cochonnets à gagner et couleurs dans `lib/jacks.mjs`, couleur d'un terrain dans `jack` (`lib/maps.mjs`), logos dans [MARQUES.md](MARQUES.md) |
+| Sacoches | Noms et conditions dans `lib/bags.mjs`, places dans `lib/bag-spots.mjs`, modèles dans `lib/bag-models.js`, images du menu par `scripts/sacs.mjs`, guide dans [SACOCHES-3D.md](SACOCHES-3D.md) |
 | Personnage du joueur | `lib/perso.mjs`, écran dans `app/Perso.jsx`, dessins dans `app/PersoIcons.jsx`, demande à la 3D dans `docs/PERSO-3D.md` |
 | Tête de chaque joueur dans le rond | `lib/people.mjs`. Corps, cheveux, chapeaux et couleurs décrits dans `art/lanceur/perso.py`, fabriqués dans [art/lanceur](../art/lanceur/README.md) |
 | Niveaux, expérience, séries de boules | `lib/collection.mjs`, écran dans `app/Collection.jsx`. Catalogue et conditions : `lib/skins.mjs`, menu dans `app/Skins.jsx`. Première fois avec des boules ou un rond gagnés : `lib/news.mjs` |
@@ -2621,3 +2641,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Entraînement : le lanceur utilise automatiquement le gaucher aérien au point et au tir ; le geste choisi dans le profil est conservé en partie (#156). |
 | 2026-12-29 | Dédé reconnaît une raspaille jouée au fer : la boule tombe au moins 1 m avant celle qu'elle vise (#164). |
 | 2026-12-29 | Le bouton Raspaille disparaît : on tire court, au fer, 2 ou 3 m avant la boule. Presque plus de carreau dans ce cas. Les ordis tirent court aussi, et les 100 défis sont remesurés (#167). |
+| 2026-12-29 | La sacoche de chaque joueur au bord du terrain, en 3D : six modèles, dont la sacoche « Boules » de fête foraine. Dédé ne parle que de celle qu'on voit (#53). |
