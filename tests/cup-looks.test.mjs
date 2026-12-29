@@ -50,3 +50,25 @@ test("Les volumes sont reproductibles et épargnent les mains et les pieds au re
     assert.deepEqual(a.slice(3,9), points.slice(3,9));
   }
 });
+
+test("Les coupes partagent un seul maillage et les six titulaires gardent leur tenue", async () => {
+  const { hairOf } = await import("../lib/cup-hair.js");
+  const { mesh, style } = hairOf();
+  const original = [], cuts = new Set(), panels = new Set();
+  for (const look of Object.values(cupLooks)) {
+    if (!look.detail) {
+      original.push(look.name);
+      continue;
+    }
+    panels.add(look.detail.panel);
+    cuts.add(look.detail.cut);
+    if (look.detail.cut === "cap") continue;
+    style(look);
+    assert.ok(mesh.count <= mesh.instanceMatrix.count);
+    assert.ok(mesh.instanceMatrix.array.every(Number.isFinite));
+    assert.ok(mesh.instanceColor.array.every(Number.isFinite));
+  }
+  assert.deepEqual(original, ["Zézette", "Marius", "Fanny", "Tonton Jo", "Jo le Bar", "Nine"]);
+  assert.equal(panels.size, 5);
+  assert.equal(cuts.size, 8);
+});

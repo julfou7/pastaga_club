@@ -152,3 +152,16 @@ Pour refaire la seconde mesure, ouvre `jeu.html` avec `cout=1`, puis avec `sans=
 4. Contrôler les deux planches et `public/joueurs.webp` dans l’ordre du tournoi, puis ouvrir Multi → Tournoi à deux sur deux clients. Vérifier les deux mains, les lunettes, les vêtements et les changements de joueur pendant la mène.
 
 Seul le studio invite ensemble les six bases. En jeu, `lib/people.mjs` conserve la sélection du tour. `lib/cup-shape.js` réemploie les positions par pièce au changement de personnage. Le squelette à 61 os et les clips de `lib/lanceur.js` restent communs. Les planches restent hors des fichiers publics du jeu.
+
+### Visages et tenues du tournoi
+
+[Galerie des portraits avec les six bases en tête](tournoi-visages.jpg)
+
+Les six modèles historiques gardent leurs cheveux, leurs accessoires et leurs polos. Les autres combinent les reliefs du maillage issu de `perso.py` avec des corrections localisées dans `lib/cup-shape.js` autour des yeux, du nez, du menton et des pommettes. Les valeurs de `lib/cup-looks.mjs` suivent l'ordre stable du casting. Les corrections de visage s'appliquent aussi aux cils et aux sourcils. Le même profil règle la hauteur d'ourlet et choisit un des cinq empiècements de couleur du polo dans `lib/lanceur.js`. Les motifs utilisent les positions au repos pour suivre les plis et conserver les inscriptions.
+
+Pour remodeler la mèche commune, modifier `meche-tournoi.py`, puis exécuter depuis la racine
+`blender -b -t 2 -P art/lanceur/meche-tournoi.py`. Ce script écrit le petit maillage de `lib/cup-lock.mjs`. Les implantations sont dans `lib/cup-hair.js`. Un seul maillage instancié suit l'os de la tête, y compris pour un gaucher. Aucun fichier de corps supplémentaire à télécharger. Régénérer ensuite les planches et les portraits selon la procédure ci-dessus.
+
+[Comparaison sur les six bases](tournoi-comparaison.jpg) · [Contrôle mobile de La Foudre](tournoi-mobile.jpg)
+
+Pour refaire la comparaison, donner en second argument de `planche.py` le dossier des anciennes prises. Le contrôle mobile utilise `scene/famille.html?gens=La%20Foudre:tire:-0.25:1&vues=trois,dos&w=390&h=844&lite=1`.

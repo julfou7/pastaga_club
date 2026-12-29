@@ -55,3 +55,36 @@ for k,n in enumerate([0,13,25,32,33,46]):
     text(d,47,y+214,str(p['height'])+" cm",19)
     for j in range(3): paste(board,f'geste{n}-{j}',386+j*356,y,304,318)
 board.save(dest/"tournoi-gestes.jpg",quality=90,optimize=True)
+
+# Les six modèles d'origine ouvrent la galerie pour comparer les familles.
+gallery = Image.new("RGB",(1510,3200),paper)
+d = ImageDraw.Draw(gallery)
+d.rectangle((0,0,1510,104),fill=ink)
+text(d,32,18,"PASTAGA CLUB    /    LES VISAGES DU TOURNOI",27,orange,True)
+text(d,32,57,"Les six personnages historiques",30,"white",True)
+for j,n in enumerate([0,5,12,25,26,27]):
+    x=26+j*245
+    paste(gallery,"face"+str(n),x,122,232,232)
+    text(d,x+116,362,players[n]["name"],21,ink,True,"ma")
+text(d,34,418,"Les 50 joueurs    /    Pointeurs puis tireurs",31,green,True)
+for n,p in enumerate(players):
+    x,y=34+n%5*290,484+n//5*270
+    paste(gallery,"face"+str(n),x+18,y,224,224)
+    text(d,x+130,y+230,p["name"],21,ink,True,"ma")
+gallery.save(dest/"tournoi-visages.jpg",quality=91,optimize=True)
+
+# Comparaison facultative avec le répertoire des prises précédentes.
+if len(sys.argv)>2:
+    old=Path(sys.argv[2])
+    compare=Image.new("RGB",(1510,770),paper)
+    d=ImageDraw.Draw(compare)
+    for row,(folder,label) in enumerate([(old,"Première version"),(src,"Nouveaux visages")]):
+        y=385*row
+        d.rectangle((0,y,1510,y+68),fill=ink)
+        text(d,32,y+14,label,32,"white",True)
+        for j,n in enumerate([36,10,13,39,33,40]):
+            x=26+j*245
+            with Image.open(folder/f"face{n}.jpg") as face:
+                compare.paste(face.resize((232,232),Image.Resampling.LANCZOS),(x,y+84))
+            text(d,x+116,y+329,players[n]["name"],20,ink,True,"ma")
+    compare.save(dest/"tournoi-comparaison.jpg",quality=92,optimize=True)
