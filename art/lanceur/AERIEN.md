@@ -25,7 +25,7 @@ Fichier fourni, 25 images/s. Mesures visuelles approximatives dans le plan de l�
 
 Sur le squelette de base à -0,55 s, environ 113° en arrière, contre 83° pour le tir existant. Pied lanceur avancé de 8 cm environ. À 0 s, 47° vers l’avant, puis 106° à +0,31 s. Le temps est celui du clip. Le jeu conserve ses corrections de vitesse, son instant de lâcher par type de tir et sa simulation. Les appuis et le transfert du bassin viennent du clip partagé. Les clés right et left désignent toujours les rôles du clip avant réflexion.
 
-En préparation humaine debout, le souffle approche la main qui tient la boule de la bouche entre 0,1 et 1,35 s sur certaines séquences. Il reprend uniquement la flexion du bras du clip existant. Aucun délai ajouté. Sur le dernier tir du joueur à deux points d’écart ou moins, environ une fois sur trois, le buste se penche entre +0,32 et +1,22 s. Le score utilisé est celui d’avant le tir. Le côté est indépendant de la trajectoire.
+V3. En entraînement, une seule boule est affichée dans les mains, de la préparation au lâcher. Entre 0,1 et 1,35 s, la main droite vide peut approcher la bouche. La gauche conserve la prise de tir. Hors entraînement, le profil V2 reste inchangé. Aucun délai ajouté. Sur le dernier tir du joueur à deux points d’écart ou moins, environ une fois sur trois, le buste se penche entre +0,32 et +1,22 s. Le score utilisé est celui d’avant le tir. Le côté est indépendant de la trajectoire.
 
 Dans scène famille, après le tour, les champs facultatifs sont le style, la tension signée et le souffle de 0 à 1. Les poses sont forcées pour la planche. Bleu pour le geste actuel, rouge pour l’essai. Les profils sont pris côté lanceur. Le ralenti schématique aligne les deux profils et coupe entre la préparation et le balancier. Il montre la boule jusqu’au lâcher.
 
@@ -54,3 +54,9 @@ ffmpeg -framerate 25 -i /tmp/controle-geste/pose%d.jpg -frames:v 200 -pix_fmt yu
 ```
 
 [Vue joueur de dos, 6 s](aerien-joueur.mp4) — parcours moi, tir au fer sur le port, siège 0. Visée, direction, longueur, lâcher vers 4,34 s puis suivi de la boule. Les jauges de Board.jsx sont superposées aux images de jeu avec les valeurs enregistrées pendant la prise. Les autres commandes sont masquées. La loupe recouvre partiellement le bras pendant la visée.
+
+## V3 — bras libre
+
+Sur le plan de face à 00:36,5, la manche rouge est à gauche de l’image (bras droit du joueur). De profil à 13:22–13:23,7 puis 13:43,7–13:44,2, le coude droit monte derrière le tronc, la main se rapproche du dos puis le coude se déplie pendant que la gauche accélère sous l’épaule. Le bras droit dépasse alors l’horizontale. Les chevauchements empêchent de mesurer précisément la flexion du coude et la rotation hors du plan.
+
+Les clés de `freeArm` dans `lib/gesture-profiles.mjs` corrigent l’épaule, le coude et l’ouverture latérale avant miroir. Sur le corps de base, la ligne épaule–poignet projetée de profil atteint environ 91° à −0,60 s, puis 107° au lâcher depuis la verticale basse. Ce sont des mesures du rendu 3D. Le choix de souffler sur la droite libre est une interprétation du rituel décrit, sans transfert de boule.
