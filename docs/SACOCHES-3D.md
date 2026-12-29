@@ -12,23 +12,22 @@ Les modèles sont construits par le code au chargement du terrain, comme les ron
 | Images du menu et de [l'affiche du début de partie](GAMEPLAY.md#présentation-des-joueurs), prises sur les modèles | `public/sacs`, refaites par `node scripts/sacs.mjs` après un changement de modèle |
 | Choix du joueur | `pc-sac` sur l'appareil, `sac` dans la partie, vérifié par `lib/service.mjs` |
 
-![Les neuf sacoches](sacoches/neuf-sacoches.webp)
+![Les huit sacoches](sacoches/huit-sacoches.webp)
 
-## Les neuf modèles
+## Les huit modèles
 
-Tailles réelles, posés au sol. La chaussette et les quatre à gagner suivent les dessins fournis par Julian le 29 décembre 2026. Les quatre kits ringards suivent ses photos du même jour, sans la marque du vendeur.
+Tailles réelles, posés au sol. La chaussette et les quatre à gagner suivent les dessins fournis par Julian le 29 décembre 2026. Les trois kits ringards suivent ses photos du même jour, sans la marque du vendeur.
 
 | Nom dans le code | Quoi | Taille (long × large × haut, sans les anses) | Condition |
 | --- | --- | --- | --- |
-| `sac-porte-boules` | Râtelier en plastique noir, huit boules de plage aux couleurs du jeu (`plastics` dans `lib/boules.js`), quatre bleues et quatre rouges, deux cochonnets et une place vide | 30 × 7 × 20 cm | Au départ, porté par défaut |
-| `sac-boules` | Longue trousse noire, fermeture tout autour, poignée en sangle, « JEU DE BOULES » brodé en blanc | 26 × 9 × 10 cm | Au départ |
-| `sac-valisette` | Valisette noire debout, liseré jaune, « JEU DE BOULE » doré et écaillé | 24 × 9 × 16 cm | Au départ |
+| `sac-porte-boules` | Râtelier en plastique noir, huit boules de plage du jeu, avec la même matière que sur le terrain (`bouleMaterial` dans `lib/boules.js`), quatre bleues et quatre rouges, deux cochonnets et une place vide | 30 × 7 × 20 cm | Au départ, porté par défaut |
+| `sac-valisette` | Valisette noire debout, liseré jaune, « JEU DE BOULES » du même jaune | 24 × 9 × 16 cm | Au départ |
 | `sac-coffret` | Coffret en bois clair ouvert, six boules chromées, poignée noire | 26 × 17 × 6 cm, 23 cm avec le couvercle | Au départ |
-| `sac-decathlong` | Trousse souple grise, fermeture et liserés vert citron, logo DÉCATHLONG en blanc | 26 × 10 × 10 cm | Niveau 2 |
-| `sac-chaussette` | Trois boules au fond d'une seule chaussette de foot, un nœud rouge au bout. Blanche, deux bandes rouges, pointe noire | 30 × 8 × 8 cm | Niveau 3 |
-| `sac-toile` | Toile écrue, liserés et logo OBTUS bordeaux, anse en cuir | 28 × 11 × 11 cm | Niveau 4 |
-| `sac-concours` | Mallette semi-rigide noire, liserés, logo et anse jaunes | 30 × 12 × 12 cm | 15 victoires en multi |
-| `sac-cuir` | Cuir brun usé, deux sangles à boucle de laiton, coutures, logo OBTUS crème | 28 × 11 × 11 cm | 25 victoires en multi |
+| `sac-decathlong` | Trousse souple grise, fermeture et liserés vert citron, logo DÉCATHLONG en blanc | 26 × 10 × 10 cm | Niveau 3 |
+| `sac-chaussette` | Trois boules au fond d'une seule chaussette de foot, un nœud rouge au bout. Blanche, deux bandes rouges, pointe noire | 30 × 8 × 8 cm | Niveau 5 |
+| `sac-toile` | Toile écrue, liserés et logo OBTUS bordeaux, anse en cuir | 28 × 11 × 11 cm | Niveau 8 |
+| `sac-concours` | Mallette semi-rigide noire, liserés, logo et anse jaunes | 30 × 12 × 12 cm | 50 victoires en multi |
+| `sac-cuir` | Cuir brun usé, deux sangles à boucle de laiton, coutures, logo OBTUS crème | 28 × 11 × 11 cm | 100 victoires en multi |
 
 ## Règles
 
@@ -40,4 +39,4 @@ Tailles réelles, posés au sol. La chaussette et les quatre à gagner suivent l
 - **Décorative** : elle ne change aucun lancer. Une boule sortie peut rouler jusqu'à la bordure : elle passe à travers la sacoche.
 - **Marques inventées seulement** : OBTUS et DÉCATHLONG, dont les logos sont prêts dans [MARQUES.md](MARQUES.md). Aucun vrai logo, nom de modèle ni photo.
 - **Ni bleu ni orange**, les couleurs des équipes, sauf les boules du porte-boules, raccord avec les boules de plage (Julian, 29 décembre 2026).
-- **Légère** : six sacoches au plus à l'écran, 3 100 à 17 100 triangles chacune, trois dessins par image et un pour l'ombre, construites seulement si un joueur les porte.
+- **Légère** : six sacoches au plus à l'écran, 3 100 à 17 300 triangles chacune, trois dessins par image et un pour l'ombre, construites seulement si un joueur les porte.
