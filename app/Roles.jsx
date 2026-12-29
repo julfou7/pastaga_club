@@ -233,11 +233,12 @@ function Places({ g, crew, seat, swap, busy, propose, answer, close }) {
   );
 }
 // Before the game, a role is taken at once: `pick` receives it.
-// `draw`: draws them instead, before a tournament (`g.lot`). Both players read the result.
+// `draw`: leaves them to the draw, before a tournament (`g.lot`). It is made at the start, and nobody has a role until then.
 export function RolePick({ g, seat, busy, pick, draw }) {
   const crew = g.players.filter((p, i) => p && i % 2 === seat % 2).length,
     { roles } = formats[g.gaps ? crew : g.size],
-    kit = roleOf(g.players[seat]);
+    lot = g.lot === true,
+    kit = lot ? null : roleOf(g.players[seat]);
   return (
     <div className="rolepick">
       <h3>Ton rôle</h3>
@@ -245,27 +246,21 @@ export function RolePick({ g, seat, busy, pick, draw }) {
         {roles.map((one) => (
           <button key={one} type="button" disabled={busy} aria-pressed={one === kit} onClick={() => one !== kit && pick(one)}>
             {kits[one].role}
-            <small className={one === kit ? "you" : undefined}>
-              {one === kit ? g.players[seat].name : g.players[holderOf(g, seat, one)]?.name ?? "Libre"}
-            </small>
+            {!lot && (
+              <small className={one === kit ? "you" : undefined}>
+                {one === kit ? g.players[seat].name : g.players[holderOf(g, seat, one)]?.name ?? "Libre"}
+              </small>
+            )}
           </button>
         ))}
         {draw && (
-          <button type="button" className="lot" disabled={busy} onClick={draw}>
+          <button type="button" className="lot" disabled={busy} aria-pressed={lot} onClick={() => lot || draw()}>
             <Dices aria-hidden />
             Au hasard
           </button>
         )}
       </div>
-      {draw && (
-        <p className="lotsays" role="status">
-          {g.lot && (
-            <span key={g.lot}>
-              Tirage au sort : <b>{g.players[holderOf(g, -2, 0)].name}</b> pointe, <b>{g.players[holderOf(g, -2, 2)].name}</b> tire !
-            </span>
-          )}
-        </p>
-      )}
+      {lot && <p className="lotsays">Réponse au lancement du tournoi !</p>}
     </div>
   );
 }

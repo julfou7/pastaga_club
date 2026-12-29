@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { bot, lobby, perform, startKid } from "../lib/game.mjs";
-import { coin, coinAt, coinJacks, drawOf, formShown, jackOf, isRedrawn, kindOf, kitOf, longest, posterOf, rises, shortest, slowAfter } from "../lib/intro.mjs";
+import { coin, coinAt, coinJacks, drawOf, formShown, jackOf, isRedrawn, kindOf, kitOf, longest, lotAt, lots, lotTime, posterOf, rises, shortest, slowAfter } from "../lib/intro.mjs";
 import { usualBag } from "../lib/bags.mjs";
 import { jacketOf } from "../lib/jacks.mjs";
 import { startDefi } from "../lib/defi.mjs";
@@ -145,4 +145,14 @@ test("Chaque face de la pièce montre le but de son équipe", () => {
   for (const first of [2, 1]) assert.deepEqual(keys(team, first), ["but-fluo", "but-rose"]);
   // A computer throws the one of a person: the same on both faces.
   for (const first of [0, 1]) assert.deepEqual(keys([ana, bot(1)], first), ["but-fluo", "but-fluo"]);
+});
+
+test("Les rôles tirés au sort se découvrent avant la pièce, et tout tient dans le temps d’attente", () => {
+  const least = shortest.online + lotTime, falls = lots.wait + lots.spin;
+  assert.equal(lotAt(0), "wait");
+  assert.equal(lotAt(falls - 1), "spin");
+  assert.equal(lotAt(falls), "landed");
+  assert.equal(lotAt(falls - 1, true), "wait");
+  assert.equal(coinAt(falls + lots.rest, least), "");
+  assert.ok(least < longest.online);
 });

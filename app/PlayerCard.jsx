@@ -61,7 +61,7 @@ export function PlayerCard({ g, i, local, away, own, rival, roles }) {
         <span>
           <b>{series[set].name}</b>
           <small>
-            {hasRole(g, i) ? kits[roleOf(p)].role + " · " : ""}
+            {hasRole(g, i) && g.lot !== true ? kits[roleOf(p)].role + " · " : ""}
             {kits[p.kit].gram} g
           </small>
         </span>
