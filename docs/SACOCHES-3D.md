@@ -12,16 +12,19 @@ Les modèles sont construits par le code au chargement du terrain, comme les ron
 | Images du menu, prises sur les modèles | `public/sacs`, refaites par `node scripts/sacs.mjs` après un changement de modèle |
 | Choix du joueur | `pc-sac` sur l'appareil, `sac` dans la partie, vérifié par `lib/service.mjs` |
 
-![Les six sacoches](sacoches/six-sacoches.webp)
+![Les neuf sacoches](sacoches/neuf-sacoches.webp)
 
-## Les six modèles
+## Les neuf modèles
 
-Tailles réelles, posés au sol. Les cinq d'origine suivent les dessins fournis par Julian le 29 décembre 2026.
+Tailles réelles, posés au sol. La chaussette et les quatre à gagner suivent les dessins fournis par Julian le 29 décembre 2026. Les quatre kits ringards suivent ses photos du même jour, sans la marque du vendeur, et avec du violet à la place du bleu.
 
 | Nom dans le code | Quoi | Taille (long × large × haut, sans les anses) | Condition |
 | --- | --- | --- | --- |
 | `sac-chaussette` | Trois boules au fond d'une seule chaussette de foot, un nœud rouge au bout. Blanche, deux bandes rouges, pointe noire | 30 × 8 × 8 cm | Au départ |
-| `sac-boules` | Vinyle brillant à rayures roses et blanches, liserés jaunes, « Boules » en violet sur une plaque jaune, anses en cordon blanc, ticket vert | 26 × 10 × 10 cm | Au départ |
+| `sac-boules` | Longue trousse noire, fermeture tout autour, poignée en sangle, « JEU DE BOULES » brodé en blanc | 26 × 9 × 10 cm | Au départ |
+| `sac-valisette` | Valisette noire debout, liseré jaune, « JEU DE BOULE » doré et écaillé | 24 × 9 × 16 cm | Au départ |
+| `sac-porte-boules` | Râtelier en plastique noir, huit boules en bois à moitié peintes (jaune, vert, violet, rouge), deux cochonnets et une place vide | 30 × 7 × 20 cm | Au départ |
+| `sac-coffret` | Coffret en bois clair ouvert, six boules chromées, poignée noire | 26 × 17 × 6 cm, 23 cm avec le couvercle | Au départ |
 | `sac-decathlong` | Trousse souple grise, fermeture et liserés vert citron, logo DÉCATHLONG en blanc | 26 × 10 × 10 cm | Niveau 2 |
 | `sac-toile` | Toile écrue, liserés et logo OBTUS bordeaux, anse en cuir | 28 × 11 × 11 cm | Niveau 4 |
 | `sac-concours` | Mallette semi-rigide noire, liserés, logo et anse jaunes | 30 × 12 × 12 cm | 15 victoires en multi |

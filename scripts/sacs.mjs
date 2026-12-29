@@ -3,7 +3,7 @@
 // It needs Playwright and Chromium, which are not dependencies of the game.
 import { createRequire } from "node:module";
 import { build } from "esbuild";
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { bags } from "../lib/bags.mjs";
 
@@ -44,8 +44,10 @@ const { outputFiles } = await build({
         engine.setSize(2 * w, 2 * h, false);
         cam.aspect = w / h;
         cam.updateProjectionMatrix();
-        cam.position.set(0, 0.055 + far * Math.sin(rise), far * Math.cos(rise));
-        cam.lookAt(0, 0.055, 0);
+        // The tall ones are seen from further back.
+        const { size, tall = size[2] } = bag.userData, mid = Math.max(0.055, tall / 2), away = far * Math.max(1, tall / 0.135);
+        cam.position.set(0, mid + away * Math.sin(rise), away * Math.cos(rise));
+        cam.lookAt(0, mid, 0);
         engine.render(scene, cam);
         const small = document.createElement("canvas");
         small.width = w;
@@ -60,9 +62,6 @@ const { outputFiles } = await build({
 const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] }),
   page = await browser.newPage();
 page.on("pageerror", (e) => console.error(e));
-const font = readFileSync(join(root, "node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2"), "base64");
-await page.setContent(`<style>@font-face{font-family:"Lilita One";src:url(data:font/woff2;base64,${font})}</style>`);
-await page.evaluate(() => document.fonts.load('28px "Lilita One"'));
 await page.addScriptTag({ content: outputFiles[0].text });
 const shoot = async (file, ...how) =>
   writeFileSync(file, Buffer.from((await page.evaluate((a) => window.shoot(...a), how)).split(",")[1], "base64"));
