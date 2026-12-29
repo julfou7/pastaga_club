@@ -435,12 +435,12 @@ function LineupPopup({ g, shoot, close, see, roles }) {
   );
 }
 // The game from above is drawn by the court, beside this list: the ranks are the same on both.
-function Measure({ g, close }) {
+function Measure({ g, close, mark }) {
   const r = ranking(g),
     dead = nullBoules(g),
     best = points(g);
   return (
-    <div className="measures" role="dialog" aria-label="Les mesures" onClick={(e) => e.target === e.currentTarget && close()}>
+    <div className="measures" role="dialog" aria-label="Les mesures" onClick={(e) => e.target === e.currentTarget && !mark(e.clientX, e.clientY) && close()}>
       <aside>
         <header>
           <h2>Mesures</h2>
@@ -880,7 +880,8 @@ export default function Board({
   const helps = seated && helping(g, me),
     // The seat that marks on this screen. The thrower marks for themselves too, whatever the game.
     mark = local ? turn : me,
-    marking = canPlay && stage === "play" && !tir && !kid && !little && !charging && !blocked && !panel && !passing,
+    markable = canPlay && stage === "play" && !tir && !kid && !little && !charging && !blocked && !passing,
+    marking = markable && !panel,
     guiding = talks && active && helps,
     spots = active && stage === "play" && !charging ? standing(pings, { game: g.id, seq: g.seq, turn, only: talks ? null : mark }) : [],
     urging = near && marking && !waiting && !fixed && !spots.some((p) => p.seat === mark),
@@ -1490,19 +1491,27 @@ export default function Board({
     else if (replaying) endReplay();
     else court.current?.skip();
   }
-  // The thrower keeps a finger still: the boule or the spot under it is marked, or no longer is.
-  function note(x, y) {
-    const spot = court.current?.show(x, y, 1 - (turn % 2), true),
+  // The thrower keeps a finger still: the boule or the spot under it is marked, or no longer is. `reach`: a
+  // click, which marks only a boule, this close to its middle. Returns what is marked.
+  function note(x, y, reach) {
+    const spot = court.current?.show(x, y, 1 - (turn % 2), true, reach),
       last = spots.find((p) => p.seat === mark);
-    if (!spot) return false;
+    if (!spot) return null;
     point(last && isSame(last, spot) ? { x: last.x, z: last.z, shoot: last.shoot, off: true } : spot);
     fx("talk");
-    return true;
+    return spot;
+  }
+  // Over the measures, a touch marks a boule for the one who plays, or shows it to them. Anywhere else, it closes them.
+  function measured(x, y) {
+    if (markable) return !!note(x, y, 18);
+    const spot = guiding && !blocked && court.current?.show(x, y, 1 - (turn % 2), true, 18);
+    if (spot) point(spot);
+    return !!spot;
   }
   // From this gesture on, until the finger moves or leaves.
   function wait(e) {
     clearTimeout(hold.current);
-    if (!marking || e.pointerType === "mouse") return;
+    if (!marking || drag.current.silent) return;
     const start = drag.current;
     hold.current = setTimeout(() => {
       if (drag.current === start && !grip.current && note(start.x, start.y)) start.noted = true;
@@ -1624,8 +1633,7 @@ export default function Board({
       const { from, moved, silent, noted } = drag.current;
       drag.current = null;
       if (noted) return;
-      // With a mouse, the right button marks.
-      if (!moved && e.button === 2 && marking) note(from.x, from.y);
+      if (!moved && !silent && e.pointerType === "mouse" && marking) note(from.x, from.y, 12);
       if (!moved && !silent) tap(from.x, from.y);
       return;
     }
@@ -1652,8 +1660,10 @@ export default function Board({
       else if (shooting && moved) setAimChoice({ ...startAim(g), style: 2, seq: g.seq, turn });
     } else if (!drag.current.moved && !drag.current.noted && may && !charging) {
       const pick = court.current.pick(e.clientX, e.clientY);
+      // A click on a boule marks it, and aims there as anywhere else.
+      const noted = e.pointerType === "mouse" && marking && note(e.clientX, e.clientY, 12);
       // Never onto a boule: hitting its middle is the skill.
-      if (pick) setAim(pick);
+      if (pick && !noted?.lens) setAim(pick);
     }
     settle();
   }
@@ -2216,7 +2226,7 @@ export default function Board({
             {urging && (
               <span className="tips">
                 <Hand size={17} />
-                {touching ? "Appui long pour marquer" : "Clic droit pour marquer"}
+                {touching ? "Appui long pour marquer" : "Marque une boule d’un clic"}
               </span>
             )}
             {!urging && !showing && (hint || aiming.idle) && !waiting && !fixed && !circling && !charging && !launching && (
@@ -2393,7 +2403,7 @@ export default function Board({
       )}
       {panel === "cup" && <BracketPanel g={g} close={() => setPanel("")} />}
       {panel === "recap" && <Recap g={g} close={() => setPanel("")} />}
-      {panel === "measure" && <Measure g={g} close={() => setPanel("")} />}
+      {panel === "measure" && <Measure g={g} close={() => setPanel("")} mark={measured} />}
       {panel === "turn" && tir && <TirSheet g={g} close={() => setPanel("")} />}
       {panel === "turn" && drill && <DrillPanel g={g} send={send} close={() => setPanel("")} />}
       {panel === "turn" && !tir && !drill && (
