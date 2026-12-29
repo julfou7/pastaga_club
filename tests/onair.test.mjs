@@ -16,16 +16,20 @@ const deeds = (more) => ({ boules: 0, calls: {}, ...more }),
   rivals = [null, { duel: [5, 3], against: [0, 0], together: [0, 0] }],
   kinds = (g, more = { me: 0, rivals }) => statsNow(g, more).map(({ kind }) => kind);
 
-test("une stat ne s'affiche qu'au tour d'une vraie personne d'en face, hors de la salle", () => {
+test("une stat ne s'affiche qu'au tour d'une autre vraie personne, hors de la salle", () => {
   assert.equal(isAwaited(game(), 0, []), true);
   assert.equal(isAwaited(game(), 1, []), false);
   assert.equal(isAwaited(game(), -1, []), false);
   assert.equal(isAwaited(game(), 0, [false, true]), false);
   for (const more of [{ map: "masters" }, { phase: "jack" }, { phase: "end" }, { kid: true }, { tir: {} }, { turn: 0 }]) assert.equal(isAwaited(game(more), 0, []), false);
   for (const more of [{ bot: true }, { kid: true }]) assert.equal(isAwaited(game({ players: [{ name: "Julian" }, { name: "Léo", ...more }] }), 0, []), false);
-  // Le tour d'un coéquipier reste à lui.
+  // Un adversaire comme un coéquipier, jamais son propre tour ni celui d'un ordi.
   const four = ["Ana", "Zoé", "Ludo", "Théo"].map((name) => ({ name, kit: 0 }));
-  assert.equal(isAwaited(game({ size: 2, players: four, turn: 2 }), 0, []), false);
+  assert.equal(isAwaited(game({ size: 2, players: four, turn: 2 }), 0, []), true);
+  assert.equal(isAwaited(game({ size: 2, players: four, turn: 0 }), 0, []), false);
+  const allies = four.map((p, i) => ({ ...p, bot: i % 2 === 1 }));
+  assert.equal(isAwaited(game({ size: 2, players: allies, turn: 2 }), 0, []), true);
+  assert.equal(isAwaited(game({ size: 2, players: allies, turn: 3 }), 0, []), false);
   assert.equal(isAwaited(game({ size: 2, players: four, turn: 3 }), 0, []), true);
 });
 
@@ -67,6 +71,9 @@ test("la phrase de Dédé dit le chiffre montré, ou annonce ses comptes", () =>
   assert.match(said({ kind: "usualShots", rate: 0.2 }), /^profil-tir-bas-/);
   assert.match(said({ kind: "form", form: "DVVV" }), /^profil-victoires-/);
   assert.match(said({ kind: "form", form: "VDDD" }), /^profil-defaites-/);
+  // D'un coéquipier, il ne dit pas de se méfier.
+  assert.equal(said({ kind: "usualShots", rate: 0.7, seat: 2, me: 0 }), "profil-tir-haut-2");
+  assert.equal(said({ kind: "form", form: "DVVV", seat: 2, me: 0 }), "profil-victoires-2");
   assert.equal(said({ kind: "chances", path: [0.5, 0.52] }), "prono-moitie-1");
   assert.match(said({ kind: "chances", path: [0.5, 0.97] }), /^prono-bas-[34]$/);
   // Rien n'est écrit par terre hors de la salle.

@@ -1202,9 +1202,9 @@ export default function Board({
     const t = setTimeout(() => setNewsSeen((keys) => [...keys, newsKey]), newsFor);
     return () => clearTimeout(t);
   }, [newsKey, !fresh]);
-  // An opponent takes their time: a stat takes the place of the line under the ground, and he comments on it.
-  // It waits until nothing else has to be read.
-  const quietly = seated && active && seen && !kid && isAwaited(g, me, room.away) && !blocked && !panel && !shout && !asker && !fresh &&
+  // Another person takes their time: a stat takes the place of the line under the ground, and he comments on it.
+  // It waits until nothing else has to be read, and until the vote of the team is over.
+  const quietly = seated && active && seen && !kid && isAwaited(g, me, room.away) && !polled && forcer < 0 && !blocked && !panel && !shout && !asker && !fresh &&
       !(helped && tip?.id && tip.seq === g.seq),
     [stat, setStat] = useState(null),
     air = useRef({});
