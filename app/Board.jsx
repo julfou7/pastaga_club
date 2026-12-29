@@ -125,6 +125,7 @@ import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import { calls } from "../lib/calls.mjs";
 import { levelTag, series, seriesFor } from "../lib/collection.mjs";
 import { Boule } from "./Collection";
+import { isMissing } from "../lib/rescue.mjs";
 import { prepareScreen, wantsFast } from "../lib/screen.js";
 import Pace from "./Pace";
 import { tipFor, resultTip } from "../lib/tips.mjs";
@@ -860,7 +861,8 @@ export default function Board({
       })
       .catch((e) => {
         console.error(e);
-        setError(true);
+        // A new version may have replaced this file: the page then reloads, and the game goes on.
+        if (!isMissing(e) || !window.pastagaRescue?.(e, { file: true, soft: true })) setError(true);
       });
     return () => {
       abort = true;

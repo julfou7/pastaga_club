@@ -84,6 +84,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/drill.mjs](lib/drill.mjs) | Entraînement : exercices, distances, compte des réussites, écrans dans [app/Drill.jsx](app/Drill.jsx) |
 | [lib/tir.mjs](lib/tir.mjs) | Tir de précision : ateliers et barème, écrans dans [app/Tir.jsx](app/Tir.jsx) |
 | [lib/campagne.mjs](lib/campagne.mjs) | Campagne de tir de précision : niveaux, objectifs et adversaires |
+| [lib/rescue.mjs](lib/rescue.mjs), [lib/breakdowns.mjs](lib/breakdowns.mjs) | Rechargement automatique, écran de panne et trace des pannes |
 | [lib/audit.mjs](lib/audit.mjs) | Compte des phrases du commentateur, bilan par [scripts/dede.mjs](scripts/dede.mjs) |
 | [lib/meter.mjs](lib/meter.mjs) | Mesures des parties des vrais joueurs, bilan par [scripts/meta.mjs](scripts/meta.mjs) |
 | [lib/cent.mjs](lib/cent.mjs) | Les 100 défis : situations, objectifs, bons choix, écrans dans [app/Cent.jsx](app/Cent.jsx), mesures par [scripts/defis.mjs](scripts/defis.mjs) |

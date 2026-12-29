@@ -64,6 +64,12 @@ export const parties = sqliteTable('parties', {
   day: integer('day').notNull(),
   data: text('data').notNull(),
 }, t => [index('parties_day').on(t.day)]);
+// What broke the game (lib/breakdowns.mjs). Only the day, and nothing that tells who played.
+export const pannes = sqliteTable('pannes', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  day: integer('day').notNull(),
+  data: text('data').notNull(),
+}, t => [index('pannes_day').on(t.day)]);
 // Games against computers of the players with a Google account (lib/solos.mjs), to be resumed on another device.
 // data: the game, in JSON, or null once it is over.
 export const solos = sqliteTable('solos', {
