@@ -2702,3 +2702,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-29 | Mode enfant : les deux jauges un peu plus dures (aiguille plus rapide, verts plus étroits), et un ordi qui tire et pointe plus juste, entre Apéro et Club. Rien ne change ailleurs, sauf pour un enfant dans une partie normale, qui a les mêmes jauges (#186). |
 | 2026-12-29 | Le logo OBTUS des ronds se voit aussi dans « Mon joueur » et les autres menus, comme sur le terrain (#185). |
 | 2026-12-29 | Une dixième réaction dans le chat : 🤐 Bouche cousue (#194). |
+| 2026-12-29 | Tournoi à deux : la finale s'affiche bien au Pastaga Masters. Elle gardait le décor de la demi-finale, avec le sol et les sons de la salle (#191). |
