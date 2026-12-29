@@ -2,7 +2,7 @@
 
 Demandées par Julian le 27 décembre 2026 : les sacoches des joueurs, visibles sur le côté du terrain pendant la partie. Suivi : issue [#53](https://github.com/julfou7/pastaga_club/issues/53).
 
-**Ce qui existe** : les cinq sacoches, leurs noms et leurs conditions (`lib/bags.mjs`), et l'onglet « Sacoche » de « Mes boules » (`app/Skins.jsx`), avec des dessins à plat (`app/Bags.jsx`). Tout est caché aux joueurs tant que les modèles manquent (`soon`). Pour voir l'onglet : dans la console du navigateur, `localStorage.setItem("pc-bientot", "true")`, puis recharger.
+**Ce qui existe** : les cinq sacoches, leurs noms et leurs conditions (`lib/bags.mjs`), et l'onglet « Sacoche » de « Mon joueur » (`app/Skins.jsx`), avec des dessins à plat (`app/Bags.jsx`). Tout est caché aux joueurs tant que les modèles manquent (`soon`). Pour voir l'onglet : dans la console du navigateur, `localStorage.setItem("pc-bientot", "true")`, puis recharger.
 
 **Ce qui manque** : les modèles, leur place au sol, et l'envoi du choix en ligne.
 

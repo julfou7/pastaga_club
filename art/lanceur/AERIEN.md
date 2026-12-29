@@ -1,6 +1,6 @@
 # Le gaucher aérien
 
-En entraînement, le lanceur joue automatiquement en gaucher aérien. Ailleurs, le geste classique reste actif par défaut. Dans Mon profil → Mon geste, le choix est enregistré sur cet appareil. Le lien `/?geste=aerien` permet aussi un essai temporaire. Seul le lanceur local utilise ce choix. La V2 interpole la préparation avec des tangentes continues aux poses intermédiaires pour éviter un freinage parasite à l’armé. Pour garder la même main entre deux actions, le point et le but sont également en miroir. Seul le clip debout reçoit le balancier modifié. Le matériau du polo remet les inscriptions et les écussons à l’endroit dans les zones imprimées de la texture, sans modifier le squelette ni la prise de la boule.
+En entraînement, le lanceur joue automatiquement en gaucher aérien. Ailleurs, le geste classique reste actif par défaut. Dans Mon joueur → Tir, le choix est enregistré sur cet appareil. Le lien `/?geste=aerien` permet aussi un essai temporaire. Seul le lanceur local utilise ce choix. La V2 interpole la préparation avec des tangentes continues aux poses intermédiaires pour éviter un freinage parasite à l’armé. Pour garder la même main entre deux actions, le point et le but sont également en miroir. Seul le clip debout reçoit le balancier modifié. Le matériau du polo remet les inscriptions et les écussons à l’endroit dans les zones imprimées de la texture, sans modifier le squelette ni la prise de la boule.
 
 ## Deuxième essai, préparation complète
 
