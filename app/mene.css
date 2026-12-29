@@ -121,29 +121,41 @@
 .onward .left::before {
   content: "· ";
 }
-/* Everyone is ready: the button fills up until the result has been there long enough. It starts with the screen. */
-.onward .filling {
+/* Pressed: it stays down, pale, with a tick. The gauge only shows once nobody is awaited. */
+.onward .goon {
   position: relative;
   isolation: isolate;
   overflow: hidden;
 }
-.onward .filling:not(.off)::after {
-  opacity: 0;
-}
-.onward .filling.off {
+.meneend .onward .goon.pressed {
+  gap: 0.4em;
   filter: none;
   opacity: 1;
+  background: #fff3cf;
+  box-shadow: inset 0 3px 0 #0003;
+  transform: translateY(3px);
 }
-.onward .filling::after {
-  content: "";
+.goon .what {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.goon svg {
+  flex: none;
+  stroke-width: 4;
+}
+/* The time left, for « Continuer » and « Ralenti » (app/Replay.jsx): it always empties to the left. */
+.goon .drain,
+.rewatch .drain {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: #fff3cf;
-  transform-origin: right;
-  animation: filling 3s linear forwards;
+  background: var(--sun);
+  transform-origin: left;
+  animation: drain linear both;
 }
-@keyframes filling {
+@keyframes drain {
   to {
     transform: scaleX(0);
   }
