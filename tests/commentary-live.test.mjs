@@ -4,6 +4,7 @@ import { screenTime, throwTime } from "../lib/cameras.mjs";
 import { createCommentator, lines, strikeOf } from "../lib/commentary.mjs";
 import { dropsWaiting, lasting, playOf, reveal, ring } from "../lib/commentary-live.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
+import { isRaspe } from "../lib/calls.mjs";
 import * as game from "../lib/game.mjs";
 import { dist, sweetSpot } from "../lib/physics.mjs";
 
@@ -339,4 +340,40 @@ test("La marque survit au passage à la mène suivante, pas au dosage", () => {
   assert.equal(g.last, null);
   assert.equal(dropsWaiting(g, ""), false);
   assert.ok(dropsWaiting(g, "force"));
+});
+
+test("Au fer, tomber au moins 1 m avant la boule visée est une raspaille pour Dédé", () => {
+  const len = 8;
+  const shoot = (back, { x = 0, seed = 1, mine, map = "port" } = {}) => {
+    const g = game.lobby(1, map);
+    g.players = [structuredClone(zoe), game.bot(1)];
+    game.start(g, 0);
+    Object.assign(g, {
+      phase: "play", turn: 0, call: true, soil: seed, origin: { x: 0, z: 1.05 },
+      balls: [{ id: 0, k: 3, player: 0, x: 0.9, z: len }, { id: 1, k: 1, player: 1, x: 0, z: len }, ...(mine ? [{ id: 2, k: 1, player: 0, x: 0, z: mine }] : [])],
+      seq: 5,
+    });
+    const z = len - back;
+    game.perform(g, { action: "throw", aim: { x, z, style: 2, line: 0, error: sweetSpot(g.players[0].kit, 2, Math.hypot(x, z)) } }, 0);
+    return g;
+  };
+  // Plein fer, ou juste devant : un tir au fer.
+  for (const back of [0, 0.5, 0.9]) assert.ok(!isRaspe(shoot(back).last), `${back} m`);
+  for (const map of ["port", "candou", "vague", "finale", "masters"]) for (const back of [1.2, 2, 3]) assert.equal(shoot(back, { map }).last.raspe, 1, `${map}, ${back} m`);
+  // Le repère est sur la boule : par-dessus, elle peut en toucher une autre plus loin sans être une raspaille.
+  assert.ok(!isRaspe(shoot(-0.25).last));
+  // Personne sur la ligne : un tir dans le vide.
+  assert.ok(!isRaspe(shoot(3, { x: 1.2 }).last));
+  // Chambrée, touchée ou ratée, et jamais avant que la boule soit passée devant sa cible.
+  let hit = 0, missed = 0;
+  for (let seed = 1; seed <= 30; seed++) {
+    const g = shoot(3, { seed: seed * 7919, x: seed % 3 ? 0 : 0.12 }), play = playOf(g);
+    if (g.phase !== "play") continue;
+    const cue = createCommentator().live(g, play).find(({ ids }) => /^(raspe|trou)-/.test(ids.at(-1)));
+    assert.ok(cue, `raspaille sans moquerie : ${g.last.call}`);
+    assert.ok(!["raspe-bien-12", "raspe-mal-13"].includes(cue.ids.at(-1)));
+    assert.ok(cue.at > play.drop + 0.2, "pas au moment où elle tombe");
+    g.last.hit ? hit++ : missed++;
+  }
+  assert.ok(hit > 3 && missed > 3, `${hit} touchées, ${missed} ratées`);
 });
