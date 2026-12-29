@@ -941,19 +941,19 @@ Les profils de `lib/cup-looks.mjs` distinguent les silhouettes et les gestes dan
 | ★★★ | **Jo le Bar** (tire sur tout ce qui approche) ; **Mireille** (choisit bien ses tirs) ; **Le Boucher** (raspaille puissante, sans finesse) ; **Paulette** (tir militaire, aucune fantaisie) ; **La Comtesse** (ne tire que si c’est beau à voir) ; **Marcello** (fer, raspaille ou portée, au feeling) ; **Yvonne** (redoutable au début, moins après) |
 | ★★★★ | **Nine** (tir au fer propre et sec) ; **Féfé** (le champion de tir de la campagne) ; **La Foudre** (carreaux ou catastrophes) ; **Rosalie** (meilleure quand la partie se joue) ; **L’Huissier** (ne laisse jamais le point tranquille) ; **Capitaine Roger** (cochonnet au loin, puis il nettoie) |
 
-- **Les étoiles donnent la précision** : 40 %, 52 %, 62 % et 95 % du chemin de l'Apéro au National en passant par le Club (Apéro à 0, Club à 100 % ; `precision`). Le ★★★★ approche donc un Club, avec un choix de lancer bien à lui.
-- **Une façon de jouer coûte des points** : porter toutes ses boules ou tirer sur tout est un mauvais calcul. 27 joueurs ont donc un peu de précision en plus ou en moins (`plus`), réglée par simulation, pour rester proches de leurs étoiles.
+- **Tous jouent au moins autour du National, dès le huitième** (Julian, 29 décembre 2026, #192). Les étoiles donnent la précision, sur une échelle où l'Apéro vaut 0, le Club 1, le National 2 et le maître 3 : ★ 2,15, ★★ 2,3, ★★★ 2,4 et ★★★★ 2,55 (`precision`). Le **maître** n'existe qu'au tournoi (`master` dans `lib/joueurs.mjs`) : au plus 4,5 % d'écart sur chaque jauge au point et 6 % au tir, contre 7 et 11 % au National, et 6 cm (pointeur) ou 7,5 cm (tireur) d'erreur de visée. Avec leur `plus`, quelques joueurs au lancer coûteux dépassent un peu le maître (Fanny : environ 3 % sur chaque jauge). Personne n'est parfait. Les niveaux Apéro, Club et National des autres parties ne changent pas.
+- **Une façon de jouer coûte des points** : porter toutes ses boules ou tirer sur tout est un mauvais calcul. 36 joueurs ont donc de la précision en plus ou en moins (`plus`, de −0,35 à +0,9 sur la même échelle), réglée par simulation, pour rester proches de leurs étoiles.
 - **Ce qui les distingue** (`way`) : le lancer préféré au point (`taste`), la part de tirs joués courts, à la [raspaille](#raspaille) (`rasp`), l'envie de tirer sur toute boule adverse près du but (`keen`), ou de se retenir (`dares`), les erreurs de choix (`misread`), la distance voulue du cochonnet (`long`), la forme au début et à la fin de la partie (`early`, `late`), et les fantasques, une boule superbe ou une boule perdue (`streaky`). Toujours des lancers permis, avec les mêmes règles et la même physique que tout le monde.
-- **Difficulté mesurée**, équipes simulées, 160 parties par case (à 8 points près). Le titre est le produit des quatre tours. À confirmer en jouant.
+- **Difficulté mesurée** avec une équipe simulée très forte, calée sur les vrais scores de Julian avant le réglage (7-0, 7-0, puis 12-1 en demi-finale) : au plus 10 % d'écart sur chaque jauge au point, 5,5 % au tir, 6 cm d'erreur de visée. 200 parties par case après le réglage (à 7 points près), 24 avant. Le titre est le produit des quatre tours. À confirmer en jouant.
 
-| Équipe simulée | Huitième | Quart | Demie | Finale | Titre |
+| Équipe très forte | Huitième | Quart | Demie | Finale | Titre |
 | --- | --- | --- | --- | --- | --- |
-| Moyenne | 67 % | 63 % | 39 % | 29 % | 5 %, 1 fois sur 21 |
-| Solide | 97 % | 76 % | 66 % | 59 % | 29 %, 1 fois sur 3 ou 4 |
-| Très bonne | 100 % | 93 % | 95 % | 91 % | 80 % |
-| Qui laisse filer tous ses tours | 76 % | 64 % | 42 % | 9 % | 2 % |
+| Avant le 29 décembre 2026 | 100 % | 100 % | 100 % | 100 % | presque toujours |
+| Maintenant | 83 % | 68 % | 56 % | 39 % | 12 %, 1 fois sur 8 |
 
-Moyenne, solide, très bonne : l'écart maximal sur chaque jauge vaut 21, 17,5 et 14 % au point, 8,5, 7,75 et 7 % au tir.
+Une équipe un cran moins précise (14 % au point, 7 % au tir, 8 cm), qui gagnait presque tout avant, est à 30 %, 27 %, 16 % et 6 % : le tournoi est fait pour de bons joueurs.
+
+L'équipe très forte gagne 75 % de ses doublettes en 13 contre deux ordis National : la finale est nettement plus dure.
 
 ## Mode enfant
 
@@ -2699,6 +2699,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Au terrain vague, un creux léger d'un côté, en relief, sur une moitié de la longueur (#150), vite remplacé par un seul trou rond de 1,30 m, profond de 9 cm (#161). On y joue ou on l'évite. |
 | 2026-12-28 | Tournoi à deux : deux personnes dans la même équipe, seize équipes, quatre tours et la finale au Pastaga Masters. Cinquante ordis avec chacun leur niveau et leur façon de jouer. Le tournoi attend 30 jours. Rond « Finaliste » et maillot à son nom (#148). |
 | 2026-12-28 | Entraînement : le lanceur utilise automatiquement le gaucher aérien au point et au tir ; le geste choisi dans le profil est conservé en partie (#156). |
+| 2026-12-29 | Tournoi à deux bien plus dur : tous les adversaires jouent autour du National dès le huitième, puis de plus en plus juste, jusqu'à une finale nettement au-dessus du National. Avant, ils jouaient tous sous le Club. Fanny porte un peu moins souvent. Rien ne change dans les autres modes (#192). |
 | 2026-12-29 | Dédé reconnaît une raspaille jouée au fer : la boule tombe au moins 1 m avant celle qu'elle vise (#164). |
 | 2026-12-29 | Le bouton Raspaille disparaît : on tire court, au fer, 2 ou 3 m avant la boule. Presque plus de carreau dans ce cas. Les ordis tirent court aussi, et les 100 défis sont remesurés (#167). |
 | 2026-12-29 | La sacoche de chaque joueur au bord du terrain, en 3D : neuf modèles, dont quatre kits ringards donnés au départ. La chaussette de foot se gagne au niveau 3. Dédé ne parle que de celle qu'on voit (#53). |
