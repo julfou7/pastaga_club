@@ -8,7 +8,7 @@ import { maps } from "../lib/maps.mjs";
 import { bounds, faceAt } from "../lib/physics.mjs";
 import { inSlot, isOwned, numbersOf, skins } from "../lib/skins.mjs";
 
-const seats = (n) => Array.from({ length: n }, (_, i) => ({ name: "J" + i, sac: Object.keys(bags)[i % 6] }));
+const seats = (n) => Array.from({ length: n }, (_, i) => ({ name: "J" + i, sac: Object.keys(bags)[i] }));
 const game = (map, round = 1, players = seats(6), origin = { x: 0, z: 1.05 }) => ({ map, round, players, origin });
 
 test("Chaque sacoche a son image, et se voit dans le menu", () => {
@@ -18,7 +18,7 @@ test("Chaque sacoche a son image, et se voit dans le menu", () => {
 });
 test("Les conditions montrées à Julian", () => {
   const owned = (stats, level = 0) => inSlot("sac").filter((s) => isOwned(s, { ...numbersOf({ stats }), level })).map((s) => s.id);
-  assert.deepEqual(owned({}, 1), ["sac-chaussette", "sac-boules"]);
+  assert.deepEqual(owned({}, 1), ["sac-chaussette", "sac-boules", "sac-valisette", "sac-porte-boules", "sac-coffret"]);
   assert.ok(owned({}, 2).includes("sac-decathlong") && !owned({}, 3).includes("sac-toile") && owned({}, 4).includes("sac-toile"));
   assert.ok(!owned({ wins: 14 }).includes("sac-concours") && owned({ wins: 15 }).includes("sac-concours"));
   assert.ok(!owned({ wins: 24 }).includes("sac-cuir") && owned({ wins: 25 }).includes("sac-cuir"));

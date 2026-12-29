@@ -180,12 +180,15 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 ### Sacoches
 
 - **La sacoche de chaque joueur est posée au bord du terrain pendant la partie** (Julian, 27 décembre 2026), entre la ligne et la bordure : l'équipe bleue à gauche, l'équipe orange à droite, vue du rond. La première est à 9,3 m du rond, les suivantes 1 m plus loin chacune, plus près si la ligne du fond est à moins de 40 cm de la dernière. Elles changent de bout avec les joueurs (`lib/bag-spots.mjs`).
-- **Six sacoches** (`lib/bags.mjs`), dans l'onglet « Sacoche » de [« Mes boules »](#niveaux-et-collection-de-boules) :
+- **Neuf sacoches** (`lib/bags.mjs`), dans l'onglet « Sacoche » de [« Mes boules »](#niveaux-et-collection-de-boules) :
 
 | Sacoche | À quoi elle ressemble | Condition |
 | --- | --- | --- |
 | **La chaussette de foot** | Trois boules dans une chaussette blanche à bandes rouges, un nœud au bout | Au départ, mise d'office |
-| **Sacoche « Boules »** | Vinyle à rayures roses et blanches de fête foraine, « Boules » sur une plaque jaune, ticket vert encore accroché | Au départ |
+| **Trousse « Jeu de boules »** | Longue trousse noire premier prix, « JEU DE BOULES » brodé en blanc | Au départ |
+| **Valisette « Jeu de boule »** | Noire à liseré jaune, « JEU DE BOULE » doré qui s'écaille, sans S | Au départ |
+| **Le porte-boules de la plage** | Râtelier en plastique noir, huit boules en bois à moitié peintes, un cochonnet déjà perdu | Au départ |
+| **Le coffret en bois** | Ouvert, six boules chromées, poignée noire | Au départ |
 | **Trousse DÉCATHLONG** | Grise, fermeture et liserés vert citron | Niveau 2 |
 | **Toile OBTUS** | Toile écrue, liserés bordeaux, anses en cuir | Niveau 4 |
 | **Mallette de concours** | Noire et jaune, logo OBTUS | 15 victoires en multi |
@@ -194,7 +197,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 - **Un ordi n'en a pas.** L'ordi qui remplace un joueur parti n'en montre pas non plus.
 - **Elle ne change aucun lancer** : une boule sortie qui roule jusque-là passe à travers.
 - **En ligne, tout le monde voit la sacoche de chacun.** Une sacoche inconnue, ou un jeu ouvert avant leur arrivée, montre la chaussette. Un enfant a aussi la chaussette.
-- Dédé ne parle de la sacoche d'un débutant que si c'est celle qu'on voit : la chaussette ou « Boules » (voir « Boules de plage »).
+- Dédé ne parle de la sacoche d'un débutant que si c'est celle qu'on voit : la chaussette ou la trousse « Jeu de boules » (voir « Boules de plage »).
 
 ### Marques inventées
 
@@ -2645,6 +2648,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Entraînement : le lanceur utilise automatiquement le gaucher aérien au point et au tir ; le geste choisi dans le profil est conservé en partie (#156). |
 | 2026-12-29 | Dédé reconnaît une raspaille jouée au fer : la boule tombe au moins 1 m avant celle qu'elle vise (#164). |
 | 2026-12-29 | Le bouton Raspaille disparaît : on tire court, au fer, 2 ou 3 m avant la boule. Presque plus de carreau dans ce cas. Les ordis tirent court aussi, et les 100 défis sont remesurés (#167). |
-| 2026-12-29 | La sacoche de chaque joueur au bord du terrain, en 3D : six modèles, dont la sacoche « Boules » de fête foraine. Dédé ne parle que de celle qu'on voit (#53). |
+| 2026-12-29 | La sacoche de chaque joueur au bord du terrain, en 3D : neuf modèles, dont cinq bien ringards donnés au départ. Dédé ne parle que de celle qu'on voit (#53). |
 | 2026-12-29 | Le tir de près est un poil plus dur : à 6 m, un écart de jauge coûte 15 % de plus, et le vert se resserre un peu. À 8 m et plus, rien ne change. Les 100 défis sont remesurés, et le but du n° 87 est rapproché de 50 cm (#170). |
 | 2026-12-29 | L'affiche du début présente chaque joueur par ses boules et sa sacoche, en grand. Sur la pièce du tirage, le but de chaque équipe remplace la cigale et le fada (#176). |
