@@ -1,5 +1,5 @@
 "use client";
-// A stat shown while an opponent gets ready online, in the place of « … prépare son coup ». What it says and when:
+// A stat shown while another person gets ready online, in the place of « … prépare son coup ». What it says and when:
 // lib/onair.mjs. Styles: onair.css.
 import { seriesFor } from "../lib/collection.mjs";
 import { teams } from "../lib/game.mjs";
@@ -37,7 +37,7 @@ const Reach = ({ g, seat, gap }) => (
     </i>
   </span>
 );
-// The chances of the opponents from the first mène to now, from the bottom. What is above is ours.
+// The chances of the opponents from the first mène to now, from the bottom. What is above is ours, whoever plays.
 function Curve({ list }) {
   const at = list.map((p, i) => `${((100 * i) / (list.length - 1)).toFixed(1)},${(40 * (1 - p)).toFixed(1)}`);
   return (
@@ -49,7 +49,7 @@ function Curve({ list }) {
   );
 }
 function Chances({ g, stat }) {
-  const t = stat.seat % 2,
+  const t = 1 - (stat.me % 2),
     list = stat.path.map((p) => (t ? 1 - p : p)),
     theirs = Math.round(list.at(-1) * 100);
   return (
@@ -79,7 +79,8 @@ const views = {
   best: (g, s) => ["meilleure mène", null, `+${s.n}`],
 };
 export function OnAir({ g, stat }) {
-  const t = stat.seat % 2,
+  // The curve is always drawn from the side of whoever looks.
+  const t = stat.kind === "chances" ? 1 - (stat.me % 2) : stat.seat % 2,
     name = g.players[stat.seat].name;
   let body;
   if (stat.kind === "chances") body = <Chances g={g} stat={stat} />;

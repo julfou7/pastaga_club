@@ -1,4 +1,4 @@
-/* A stat while an opponent gets ready online (app/OnAir.jsx). It takes the place of the line under the ground. */
+/* A stat while another person gets ready online (app/OnAir.jsx). It takes the place of the line under the ground. */
 .watch:has(.onair) {
   display: block;
   width: min(94%, 440px);
@@ -14,6 +14,11 @@
   padding: 9px 18px;
   border-radius: inherit;
   animation: onair 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+/* « On tire, j’y vais » stays under a teammate's stat. */
+.onair ~ .stepin {
+  display: block;
+  margin: 0 auto 11px;
 }
 .onair .cap {
   flex: 1;
