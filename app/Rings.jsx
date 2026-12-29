@@ -2,11 +2,25 @@
 import { useState } from "react";
 import { CircleDashed } from "lucide-react";
 import { inner, outer, rings } from "../lib/rings.mjs";
+import { logo, oldLogo } from "../lib/obtus.mjs";
 import { goalOf, numbersOf, skins } from "../lib/skins.mjs";
 
+// The logo on a ring, at the places and in the ink of the real one (lib/gear.js).
+function Mark({ ring: { colors, ink, logo: kind }, r, turn }) {
+  const old = kind === "old",
+    { width, height, path } = old ? oldLogo : logo,
+    tall = 4.4 / (old ? 2 * oldLogo.edge[1] : height);
+  return (
+    <g transform={`rotate(${turn}) translate(0 ${-r}) scale(${tall})`} stroke="none">
+      {old && <ellipse rx={oldLogo.edge[0]} ry={oldLogo.edge[1]} fill={ink} />}
+      {old && <ellipse rx={oldLogo.oval[0]} ry={oldLogo.oval[1]} fill={colors[0]} />}
+      <path transform={`translate(${-width / 2} ${-height / 2})`} d={path} fill={ink} fillRule="evenodd" />
+    </g>
+  );
+}
 // A ring seen from above, the far side at the top. Drawn thicker than it is, to read small.
 export function Ring({ id }) {
-  const { colors } = rings[id],
+  const { colors, marks } = rings[id],
     r = 50 * (inner + outer),
     at = (i) => {
       const a = ((i - 0.5) * 2 * Math.PI) / colors.length;
@@ -22,6 +36,9 @@ export function Ring({ id }) {
           <path key={i} stroke={color} d={`M${at(i)}A${r} ${r} 0 0 1 ${at(i + 1)}`} />
         ))
       )}
+      {marks.map((i) => (
+        <Mark key={i} ring={rings[id]} r={r} turn={45 * i} />
+      ))}
     </svg>
   );
 }
