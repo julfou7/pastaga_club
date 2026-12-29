@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { automatic, begin, bot, goals, jack, kidGoal, lobby, perform, start, startAim, startKid, throwBall } from "../lib/game.mjs";
 import { isKid, isTooClose, kidAim, kidMaps, kidMapOf, kidPick, kidTarget, kidWindow, kidNext, preys } from "../lib/kid.mjs";
+import { anyMap, reel } from "../lib/maps.mjs";
 import { placing } from "../lib/jack.mjs";
 import { tracing } from "../lib/circle.mjs";
 import { dist, gap, landing, legalAim, pointWindow, shotWindow, tuning } from "../lib/physics.mjs";
@@ -34,7 +35,34 @@ test("une partie enfant est un tête-à-tête court, que l'enfant ouvre", () => 
 });
 test("les terrains du mode enfant laissent de côté le terrain vague", () => {
   assert.ok(!kidMaps.includes("vague"));
-  assert.equal(startKid("vague").map, kidMapOf("vague"));
+  assert.ok(kidMaps.includes(startKid("vague").map));
+});
+test("au hasard, chaque partie de l'enfant tire un autre terrain que la précédente ; un terrain choisi reste", () => {
+  assert.equal(kidMapOf(), anyMap);
+  const seen = new Set();
+  for (const adult of [false, true]) {
+    const g = startKid(kidMapOf(), adult);
+    for (let i = 0; i < 60; i++) {
+      const before = g.map;
+      assert.ok(kidMaps.includes(before), before);
+      seen.add(before);
+      Object.assign(g, { phase: "won", lead: i % 2, score: [5, 2] });
+      start(g);
+      assert.notEqual(g.map, before);
+      assert.deepEqual([g.score, g.phase, g.turn], [[0, 0], "jack", 0]);
+    }
+  }
+  assert.equal(seen.size, kidMaps.length);
+  const fixed = startKid("candou");
+  Object.assign(fixed, { phase: "won", lead: 0, score: [5, 2] });
+  assert.equal(start(fixed).map, "candou");
+});
+test("la roulette de l'enfant ne montre que ses terrains", () => {
+  for (const map of kidMaps) {
+    const strip = reel(map, undefined, kidMaps);
+    assert.equal(strip.at(-1), map);
+    assert.ok(strip.every((id, i) => kidMaps.includes(id) && id !== strip[i + 1]));
+  }
 });
 test("le cochonnet de l'enfant n'est jamais raté", () => {
   for (const [x, z] of [[0, 1], [3, 20], [-5, 9]]) {

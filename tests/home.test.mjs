@@ -1,3 +1,4 @@
+import { kidMaps } from "../lib/kid.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -76,6 +77,14 @@ test("a child waits, a parent of the same network touches the drawing, and the g
   const room = await stored();
   assert.equal(room.network, undefined, "the fingerprint is forgotten once they are together");
   assert.equal(room.sign, undefined);
+});
+
+test("« Au hasard », the server draws one of the terrains of the child, the same for both", async (t) => {
+  const { made, join, poll } = await family(t, { kid: "kid", map: "hasard" });
+  assert.equal(made.game.map, "hasard");
+  const both = await join();
+  assert.ok(kidMaps.includes(both.game.map), both.game.map);
+  assert.equal((await poll(kid)).game.map, both.game.map);
 });
 
 test("the parent may be the one who waits", async (t) => {

@@ -115,7 +115,7 @@ import { isLaidOut } from "../lib/solo.mjs";
 import { CentMap, CentRules } from "./Cent";
 import { attemptOf, daysBefore, daysOf, isDone, joinDays, numberOf, scoreOf, startDefi, withDay } from "../lib/defi.mjs";
 import { DefiRules, DefiSetup } from "./Defi";
-import { kidMapOf } from "../lib/kid.mjs";
+import { kidMapOf, kidMaps } from "../lib/kid.mjs";
 import { isKept, momentOf, offersOf, worthAsking } from "../lib/solos.mjs";
 import { followView } from "../lib/view.mjs";
 import { cupLife, isCup, isFinal, isOpenCup } from "../lib/tournoi.mjs";
@@ -1281,6 +1281,8 @@ export default function Club() {
   // Solo or Multi. When the other device already waits, straight to its drawing.
   function openChild(mode) {
     setMissed(false);
+    // As in the other modes, every new game starts with a map drawn at random.
+    setKidMap(kidMapOf());
     setRival(mode === "solo" ? "bot" : nearGames.length ? "far" : "adult");
     setMenu(mode);
   }
@@ -1292,7 +1294,9 @@ export default function Club() {
   }
   function playChild() {
     if (rival === "far") return enterFar({ action: "create", kid: kidSeat, map: kidMap });
-    commit({ local: true, game: startKid(kidMap, rival === "adult"), me: -1, version: 1 });
+    const game = startKid(kidMap, rival === "adult");
+    commit({ local: true, game, me: -1, version: 1 });
+    if (game.anywhere) setDrawn(game.map);
   }
   // On two devices. Neither a name nor a nickname goes with it.
   async function enterFar(op) {
@@ -2160,7 +2164,7 @@ export default function Club() {
         </main>
       )}
       {live && drawn && (
-        <Roulette map={drawn} note={groundNote(mapOf(drawn))} done={() => setDrawn(null)} />
+        <Roulette map={drawn} from={g.kid ? kidMaps : undefined} note={g.kid ? "" : groundNote(mapOf(drawn))} done={() => setDrawn(null)} />
       )}
       {live && !drawn && (
         <Board

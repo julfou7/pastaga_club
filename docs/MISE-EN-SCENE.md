@@ -227,7 +227,7 @@ Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe fr
 | Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact, ou avant la chute s'il manque, qui se relève pour suivre la boule chassée. Un tir court (raspaille) qui manque touche le sol bien avant sa boule : le plan bas attend qu'il arrive à 2,20 m d'elle |
 | Tir de n'importe qui, 0,45 s après le choc | La caméra glisse vers le but et la boule qui a le point, d'un peu plus haut, à 3,20 m au moins, et y reste (`gameView`). Une seule décision par lancer : elle ne bouge pas si le plan de l'impact les montre déjà jusqu'au bout. Julian (26 décembre 2026) : « on s'éloigne du jeu et on sait pas ce qu'il se passe » |
 | Carreau, de n'importe qui | [Le lanceur](#lanceur) à la taille, qui serre le poing jusqu'à la fin du lancer (1,15 s au plus), une fois la boule en place et s'il reste au moins 0,8 s (`praiseAt`) |
-| Partie gagnée, avant le résultat | Le lanceur des gagnants, les poings levés, puis un plan plus serré à 1,75 s pour le baiser au public et le clin d'œil. 4,5 s en tout. Pas après une Fanny, qui a [sa scène](GAMEPLAY.md#la-fanny) |
+| Partie gagnée, avant le résultat | Le lanceur des gagnants, les poings levés, puis un plan plus serré à 1,75 s pour le baiser au public et le clin d'œil. 4,5 s en tout. Pas après une Fanny, qui a [sa scène](GAMEPLAY.md#la-fanny), ni en mode enfant, qui a [sa fête](GAMEPLAY.md#fin-de-la-partie) |
 | Fin de mène | Vue plongeante sur les boules, au-dessus du bandeau, 3 s, puis plan large du lieu sur les terrains `televised`. Toucher le terrain ramène les boules. Ailleurs, la caméra glisse jusqu'à cette vue plongeante et y reste |
 
 - **Le décor doit se voir pendant la partie, pas seulement au plan large** (Julian, 24 décembre 2026). Les vues qui suivent un lancer visent donc plus haut que les boules, avec un angle de 58° : gros plan à 1,80 m du sol (1,60 m sur ordinateur) sur les terrains filmés façon télé (`televised`, `lib/maps.mjs`), caméra à 1,45 m et 2,85 m derrière le cochonnet au parc du Candou, au terrain vague et à La Ciotat (`followView`). Les boules restent dans la moitié basse, au-dessus du message.
@@ -301,6 +301,8 @@ Des spectateurs parlent et rient, en plus des applaudissements (Julian, 26 et 27
 **L'enjeu** va de 0 à 1 (`stakes`, dans `lib/stakes.mjs`). Il suit le score de l'équipe en tête, et compte environ deux fois plus quand les deux équipes sont à égalité : 0 à 0-0, 0,5 à 6-6 en 13, 0,45 à 12-3, 1 à 12-12. L'entraînement, le tir de précision, le défi du jour et les 100 défis restent à 0,3, sauf les défis qui se jouent en fin de partie : leur score compte comme en partie. Les gestes le suivent aussi : à 0-0 environ une personne sur huit réagit, tout le public à partir de 0,88.
 
 Dans le menu, le bouton **Public** les coupe pour la partie en cours, sans toucher aux boules ni au commentateur. Une fin de mène et une victoire prennent alors les petits airs des terrains calmes.
+
+**En mode enfant**, une partie gagnée par une personne ajoute une petite fanfare de neuf notes, 1,3 s après le début de l'air de victoire, sur tous les terrains (`party`, `lib/sound.mjs`).
 
 La réaction à chaque coup est dans `moodFor` (`lib/calls.mjs`).
 
