@@ -40,4 +40,4 @@ Tailles réelles, posés au sol. La chaussette et les quatre à gagner suivent l
 - **Décorative** : elle ne change aucun lancer. Une boule sortie peut rouler jusqu'à la bordure : elle passe à travers la sacoche.
 - **Marques inventées seulement** : OBTUS et DÉCATHLONG, dont les logos sont prêts dans [MARQUES.md](MARQUES.md). Aucun vrai logo, nom de modèle ni photo.
 - **Ni bleu ni orange** : ce sont les couleurs des équipes.
-- **Légère** : six sacoches au plus à l'écran, 4 500 à 10 200 triangles chacune, deux dessins par image et un pour l'ombre, construites seulement si un joueur les porte.
+- **Légère** : six sacoches au plus à l'écran, 3 100 à 14 200 triangles chacune, trois dessins par image et un pour l'ombre, construites seulement si un joueur les porte.
