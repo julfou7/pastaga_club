@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { begin, automatic, autoplay, levelName, lobby, perform, skillOf, start, throwBall } from "../lib/game.mjs";
 import { finalOf } from "../lib/final.mjs";
 import { posterOf } from "../lib/intro.mjs";
@@ -224,4 +225,10 @@ test("L’affiche présente chaque adversaire avec ses étoiles et sa façon de 
   start(g);
   const shown = JSON.stringify(posterOf(g, 0));
   for (const i of [1, 3]) assert.ok(shown.includes(JSON.stringify(players[g.players[i].name].note)));
+});
+
+test("L’écran de jeu se reconstruit quand le terrain change, même sans roulette", () => {
+  // The court is built once per Board, and the final comes without the reel that closes it: the key is what changes the scenery.
+  const club = readFileSync(new URL("../app/Club.jsx", import.meta.url), "utf8");
+  assert.match(club, /<Board\s(?:\s*\/\/.*\n)*\s*key=\{mapOf\(g\.map\)\}/);
 });
