@@ -82,7 +82,8 @@ export function MeneEnd({ g, me, away, secs, busy, next, roles, tip, replay }) {
     waits = me >= 0 && people.length > 1,
     others = waits ? lateFor(g, away).filter((i) => i !== me) : [],
     off = ready && !others.length,
-    timed = others.length > 0 && g.keen?.length > 0 && <span className="left">{Math.min(secs, patience / 1000)} s</span>;
+    // The last one awaited sees it too: the mène starts without them at the end.
+    timed = waits && !off && g.keen?.length > 0 && <span className="left">{Math.min(secs, patience / 1000)} s</span>;
   return (
     <>
       {/* Where it always is. Whoever goes on does not ask any more: one gauge at a time. */}
