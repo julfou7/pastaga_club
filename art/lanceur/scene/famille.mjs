@@ -1,6 +1,7 @@
 // Les joueurs côte à côte dans le vrai décor, dessinés par le code du jeu (lib/lanceur.js) avec les fichiers de public/lanceur.
 // ?gens=:tire:-3:0,marius:pointe:-2:1:0.3&vues=pied,buste&lieu=port&ecart=0.8&w=1800&h=700&nom=x.jpg
 // Un nom de lib/joueurs.mjs marche aussi : c’est la tête et les couleurs de ce joueur du tournoi. &dos=ANA écrit un prénom au dos.
+// &film=1&vol=1&images=95:185 filme le geste, avec la boule qui part (vol) et seulement ces images : ce sont les films du menu.
 // Chacun : nom (vide pour l'homme de base) : geste : instant : équipe : de combien il tourne. Une rangée par vue.
 import { profileOf } from '/lib/gesture-profiles.mjs'
 import * as T from 'three'
@@ -34,6 +35,7 @@ while (!noms.every((n) => thrower.has(n)) || !p.ready()) {
 }
 const c = planche.getContext('2d'), look = (g) => ({ kit: 0, set: 'inox', team: g.equipe, name: '' })
 const boules = gens.map((g) => [p.boule(look(g)), p.boule(look(g))])
+const vol = get('vol', '') === '1' // vu de profil seulement : la boule part le long de l'image
 const place = (i) => (seul ? 0 : (i - (gens.length - 1) / 2) * ecart)
 const dessiner = () => rangees.forEach((nom, j) => {
   const [vise, loin, haut, oeil, tour] = vues[nom], recul = +get('recul', loin)
@@ -51,8 +53,12 @@ const dessiner = () => rangees.forEach((nom, j) => {
       const ici = groupe.includes(i), mains = ici && poser(gens[i])
       for (const [k, main] of ['right', 'left'].entries()) {
         const o = b[k].o
-        o.visible = ici && (k === 0 ? gens[i].t < 0 : true) && gens[i].geste !== 'gagne'
-        b[k].mettre(ici ? mains[main].p.clone().add(new T.Vector3(-place(i), 0, 0)) : new T.Vector3(0, -9, 0), ici ? mains[main].q : null)
+        const g = gens[i], part = ici && !k && vol && g.geste === 'tire' && g.t >= 0 && g.main
+        o.visible = ici && (k === 0 ? g.t < 0 || !!part : true) && g.geste !== 'gagne'
+        const ou = ici ? mains[main].p.clone() : new T.Vector3(0, -9, 0)
+        if (ici && !k && g.t < 0) { g.sens = Math.sign(ou.x - (g.main?.x ?? ou.x)) || g.sens; g.main = ou.clone(); g.quand = g.t }
+        if (part) { const s = g.t - g.quand; ou.copy(g.main).add(new T.Vector3(7 * g.sens * s, 3 * s - 4.9 * s * s, 0)) }
+        b[k].mettre(ici ? ou.add(new T.Vector3(-place(i), 0, 0)) : ou, ici ? mains[main].q : null)
       }
     })
     p.dessiner(cam, 10, {
@@ -75,10 +81,12 @@ window.prises = async () => {
   // Séquence de contrôle du clip debout, 25 i/s, lâcher à l’image 160.
   if (get('film', '') === '1') {
     const { breathAt, tensionAt } = await import('/lib/gesture.mjs')
-    for (let i = 0; i < 200; i++) {
+    const [de, a] = get('images', '0:200').split(':').map(Number)
+    for (let i = de; i < a; i++) {
       for (const g of gens) {
         g.t = (i - 160) / 25
         if (!g.profile) continue
+        if (vol) continue // le menu montre le geste seul, sans le souffle ni la réaction
         g.breath = breathAt(1, 0, 40 * i, g.profile)
         g.lean = tensionAt([0], [6, 6], { actor: 0, id: 3, k: 1, aim: { style: 2 } }, g.t, g.profile)
       }
@@ -86,7 +94,7 @@ window.prises = async () => {
       const frame = await new Promise(ok => planche.toBlob(ok, 'image/jpeg', 0.96))
       await fetch('/pose' + i + '.jpg', { method: 'POST', body: frame })
     }
-    return '200 images à 25 i/s'
+    return `${a - de} images à 25 i/s`
   }
   const blob = await new Promise((ok) => planche.toBlob(ok, 'image/jpeg', 0.92))
   await fetch('/' + out, { method: 'POST', body: blob })

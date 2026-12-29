@@ -650,8 +650,10 @@ export default function Club() {
     [ring, setRing] = useState(null),
     [jacket, setJacket] = useState(null),
     [shirt, setShirt] = useState(null),
+    [bag, setBag] = useState(null),
     [perso, setPerso] = useState(null),
     [gestureId, setGestureId] = useState(""),
+    [part, setPart] = useState(null),
     [persoTrial, setPersoTrial] = useState(false),
     [code, setCode] = useState(""),
     [record, setRecord] = useState(0),
@@ -668,7 +670,8 @@ export default function Club() {
     [parcel, setParcel] = useState(null);
   const rond = collection.ring(ring),
     but = collection.jacket(jacket),
-    maillot = collection.shirt(shirt);
+    maillot = collection.shirt(shirt),
+    sac = collection.bag(bag);
   const [room, setRoom] = useState(null),
     [busy, setBusy] = useState(false),
     [notice, noticeSet] = useState(""),
@@ -866,6 +869,7 @@ export default function Club() {
     setRing(prefs("rond", null));
     setJacket(prefs("but", null));
     setShirt(prefs("maillot", null));
+    setBag(prefs("sac", null));
     setPerso(prefs("perso", null));
     const gesture = new URLSearchParams(location.search).get("geste") ?? prefs("geste", "");
     setGestureId(profileOf(gesture) ? gesture : "");
@@ -1017,6 +1021,25 @@ export default function Club() {
     setShirt(id);
     save("maillot", id);
   }
+  function chooseBag(id) {
+    collection.refresh();
+    setBag(id);
+    save("sac", id);
+  }
+  function chooseGesture(id) {
+    setGestureId(id);
+    save("geste", id);
+    // A trial by the address would win over the choice at the next visit.
+    const url = new URL(location.href);
+    if (!url.searchParams.has("geste")) return;
+    url.searchParams.delete("geste");
+    history.replaceState(history.state, "", url);
+  }
+  // « Mon joueur », open at one of its tabs.
+  function dressUp(tab = null) {
+    setPart(tab);
+    visit("collection");
+  }
   // Someone new around this screen.
   // Offline, the player of this device has the first seat, and computers have all the others.
   const owner = () => ({
@@ -1028,6 +1051,7 @@ export default function Club() {
     rond,
     but,
     maillot,
+    sac,
     perso: shortLook(lookOf(perso, collection.earned())),
     ...collection.news({ boules: collection.set, rond }),
   });
@@ -1085,9 +1109,8 @@ export default function Club() {
     const [p, ...others] = game.players;
     return p.bot
       ? game
-      : { ...game, players: [{ ...p, level: collection.level, boules, maillot }, ...others] };
+      : { ...game, players: [{ ...p, level: collection.level, boules, maillot, sac }, ...others] };
   }
-  const worn = (boules) => pop(series[boules].name + " : c’est noté !");
   // Brings the profile to the seat of this player, once it is closed. On one device, the first seat:
   // its ring serves every mène. A room that has started keeps what everyone came with.
   function present() {
@@ -1101,6 +1124,7 @@ export default function Club() {
       rond,
       but,
       maillot,
+      sac,
       perso: shortLook(lookOf(perso, collection.earned())),
       ...collection.news({ boules: collection.set, rond }),
       // A ring already presented in this game stays so.
@@ -1747,6 +1771,7 @@ export default function Club() {
       rond,
       but,
       maillot,
+      sac,
       ...collection.news({ boules: collection.set, rond }),
     };
     if (local) {
@@ -1963,6 +1988,7 @@ export default function Club() {
               open("cup");
             }}
             friends={() => open("friends")}
+            dress={() => dressUp()}
           />
           )}
         </main>
@@ -2195,7 +2221,7 @@ export default function Club() {
           onStage={onStage}
           onReview={setReviewing}
           onEnd={setResting}
-          gain={<Gain gain={collection.gainOf(g)} open={() => open("collection")} rings={() => open("profile")} />}
+          gain={<Gain gain={collection.gainOf(g)} open={() => dressUp("boules")} rings={() => dressUp("rond")} />}
         />
       )}
       {resume && (
@@ -2372,7 +2398,7 @@ export default function Club() {
         </Panel>
       )}
       {dialog === "collection" && (
-        <Panel title="Mes boules" close={leave} wide className="fitting">
+        <Panel title="Mon joueur" close={leave} wide className="fitting">
           <BouleSkins
             collection={collection}
             rond={rond}
@@ -2381,8 +2407,13 @@ export default function Club() {
             chooseJacket={chooseJacket}
             maillot={maillot}
             chooseShirt={chooseShirt}
+            sac={sac}
+            chooseBag={chooseBag}
             name={user.name || g?.players[seat]?.name}
-            apply={worn}
+            start={part}
+            gesture={gestureId}
+            chooseGesture={chooseGesture}
+            perso={isPersoReady || persoTrial ? () => visit("perso") : null}
             later={live && !local}
           />
         </Panel>
@@ -2395,27 +2426,11 @@ export default function Club() {
       {dialog === "profile" && (
         <Panel title="Mon profil" close={leave}>
           <Profile
-            gestureId={gestureId}
-            chooseGesture={(id) => {
-              setGestureId(id);
-              save("geste", id);
-              const url = new URL(location.href);
-              if (url.searchParams.has("geste")) {
-                url.searchParams.delete("geste");
-                history.replaceState(history.state, "", url);
-              }
-            }}
             name={user.name}
             rename={rename}
             collection={collection}
-            boules={() => visit("collection")}
-            perso={isPersoReady || persoTrial ? () => visit("perso") : null}
-            wear={(id) => {
-              collection.choose(id);
-              worn(id);
-            }}
+            dress={() => dressUp()}
             rond={rond}
-            chooseRing={chooseRing}
             friends={friends}
             passed={passed}
             hundred={cent.passed}

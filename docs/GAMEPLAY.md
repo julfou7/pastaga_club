@@ -137,7 +137,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 
 - Sept ronds OBTUS (`lib/rings.mjs`), d'après les modèles du commerce : **pliants** à huit segments (tricolore, noir et jaune, rouge) et **rigides** (corail, jaune, rouge, vert). Tous font 50 cm à l'intérieur et 56,6 cm à l'extérieur : **le choix ne change rien aux lancers**. Tout le monde commence avec le corail ; les autres se débloquent avec les [niveaux](#niveaux-et-collection-de-boules).
 - S'y ajoutent cinq ronds [offerts](#cadeaux-exclusifs), de même taille : deux rigides (menthe, lavande) et trois pliants (cadran solaire, cible, laurier).
-- Le rond se choisit dans [« Mon profil »](#mon-profil), ou avant une partie dans « Ma boule et mon rond ». Les ronds à débloquer y sont montrés avec leur niveau. L'appareil retient le dernier choisi. Sans choix, ou si le rond choisi n'est pas encore débloqué, on joue avec le corail, sur tous les terrains. Une partie où personne n'a de rond prend aussi le corail.
+- Le rond se choisit dans [« Mon joueur »](#mon-joueur), ou avant une partie dans « Ma boule et mon rond ». Les ronds à débloquer y sont montrés avec leur niveau. L'appareil retient le dernier choisi. Sans choix, ou si le rond choisi n'est pas encore débloqué, on joue avec le corail, sur tous les terrains. Une partie où personne n'a de rond prend aussi le corail.
 - **Hors ligne**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision, au défi du jour et aux 100 défis.
 - **En ligne**, le rond d'une mène est celui du joueur qui lance le cochonnet en premier, et tout le monde voit le même. Un ordi n'en a pas : il prend celui d'un coéquipier, sinon celui d'un autre joueur.
 - Une couleur de rond n'indique pas une équipe, même en rouge ou en bleu.
@@ -146,7 +146,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 
 ### Cochonnets à gagner
 
-- **Quatorze cochonnets** (`lib/jacks.mjs`), dans l'onglet « Cochonnet » de [« Mes boules »](#niveaux-et-collection-de-boules). Tout le monde commence avec **le tout pourri**. Les treize autres se gagnent et sont presque neufs :
+- **Quatorze cochonnets** (`lib/jacks.mjs`), dans l'onglet « Cochonnet » de [« Mon joueur »](#mon-joueur). Tout le monde commence avec **le tout pourri**. Les treize autres se gagnent et sont presque neufs :
 
 | Cochonnet | À quoi il ressemble | Condition |
 | --- | --- | --- |
@@ -177,6 +177,28 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 - Il sert aussi hors ligne, au tir de précision, au défi du jour et aux 100 défis. En mode enfant, on joue avec le tout pourri.
 - **Couleurs écartées** : le buis brut se perd dans le sol, le noir ressemble à un caillou, le blanc et le rose pâle s'effacent. Ni tout bleu ni tout orange, les couleurs des équipes.
 
+### Sacoches
+
+- **La sacoche de chaque joueur est posée au bord du terrain pendant la partie** (Julian, 27 décembre 2026), entre la ligne et la bordure : l'équipe bleue à gauche, l'équipe orange à droite, vue du rond. La première est à 9,3 m du rond, les suivantes 1 m plus loin chacune, plus près si la ligne du fond est à moins de 40 cm de la dernière. Elles changent de bout avec les joueurs (`lib/bag-spots.mjs`).
+- **Neuf sacoches** (`lib/bags.mjs`), dans l'onglet « Sacoche » de [« Mon joueur »](#mon-joueur) :
+
+| Sacoche | À quoi elle ressemble | Condition |
+| --- | --- | --- |
+| **Le porte-boules de la plage** | Râtelier en plastique noir, avec les boules de plage du jeu : quatre bleues, quatre rouges. Un cochonnet manque | Au départ, mis d'office |
+| **Trousse « Jeu de boules »** | Longue trousse noire premier prix, « JEU DE BOULES » brodé en blanc | Au départ |
+| **Valisette « Jeu de boule »** | Noire à liseré jaune, « JEU DE BOULE » doré qui s'écaille, sans S | Au départ |
+| **Le coffret en bois** | Ouvert, six boules chromées, poignée noire | Au départ |
+| **Trousse DÉCATHLONG** | Grise, fermeture et liserés vert citron | Niveau 2 |
+| **La chaussette de foot** | Trois boules dans une chaussette blanche à bandes rouges, un nœud au bout | Niveau 3 |
+| **Toile OBTUS** | Toile écrue, liserés bordeaux, anses en cuir | Niveau 4 |
+| **Mallette de concours** | Noire et jaune, logo OBTUS | 15 victoires en multi |
+| **Sacoche en cuir du papé** | Cuir brun usé, deux sangles à boucle de laiton | 25 victoires en multi |
+
+- **Un ordi n'en a pas.** L'ordi qui remplace un joueur parti n'en montre pas non plus.
+- **Elle ne change aucun lancer** : une boule sortie qui roule jusque-là passe à travers.
+- **En ligne, tout le monde voit la sacoche de chacun.** Une sacoche inconnue, ou un jeu ouvert avant leur arrivée, montre le porte-boules de la plage. Un enfant l'a aussi.
+- Dédé ne parle que de la sacoche qu'on voit : la trousse « Jeu de boules » d'un débutant, ou la chaussette de foot à tout niveau (voir « Boules de plage »).
+
 ### Marques inventées
 
 Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un vrai logo. Fichiers, images des logos et couleurs : [MARQUES.md](MARQUES.md).
@@ -187,7 +209,7 @@ Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un
 | --- | --- | --- |
 | **OBTUS** | Le fabricant de boules | Boules, ronds et serviette partout, panneaux du Pastaga Masters, cochonnets réglementaire, vert et rose, bob de [Tonton Jo](#chacun-sa-tête) |
 | **L'ÉPIQUE** | Le quotidien sportif | Panneaux du Pastaga Masters, cochonnet |
-| **DÉCATHLONG** | Le magasin de sport, pour le matériel premier prix | Le Vieux-Port, côté mairie. Cochonnet, visière de [Fanny](#chacun-sa-tête) |
+| **DÉCATHLONG** | Le magasin de sport, pour le matériel premier prix | Le Vieux-Port, côté mairie. Cochonnet, [trousse](#sacoches), visière de [Fanny](#chacun-sa-tête) |
 | **COCHONNOU** | Le saucisson, dont la ficelle finit sur un cochonnet | Parc du Candou, barrière du milieu. Cochonnet |
 | **ORANGINETTE** | La boisson à l'orange | La Ciotat, mur du fond. Cochonnet |
 | **RICARREAU** | Le pastis, son soleil est strié comme une boule | Le Vieux-Port, côté port. Cochonnet |
@@ -251,11 +273,12 @@ C'est une petite bille de bois, pas une boule. Les mêmes règles valent au lanc
 
 Le terrain ne se montre qu'une fois prêt. Tant qu'il charge, un écran présente les joueurs, puis s'ouvre en deux sur le terrain (Julian, 26 décembre 2026). Code : `lib/intro.mjs`, `app/Intro.jsx`.
 
+- **Les boules et la sacoche d'abord** (Julian, 29 décembre 2026) : chaque joueur est présenté par ses boules posées devant [sa sacoche](SACOCHES-3D.md), en grand, au-dessus de son nom ou à côté (`kitOf`). On y voit autant de boules qu'il en joue dans la mène, trois au plus. En tête-à-tête, leurs noms sont écrits dessous, sauf sur un petit téléphone ou un téléphone couché. Un ordi montre ses boules, sans sacoche.
 - **En ligne, une affiche de match de boxe** : le terrain, le format, les deux camps face à face, et pour chaque joueur ses **5 derniers résultats** (V ou D, le plus récent à droite), tous adversaires confondus. Comme les autres [stats](#mon-profil), ils ne comptent que les parties en ligne finies.
   - **En tête-à-tête entre deux personnes** : le bilan [entre elles](#bilan-entre-deux-joueurs), puis un comparatif : niveau, parties gagnées, tirs réussis, écart au but. Le meilleur des deux est en jaune. Sans pseudo d'un côté, pas de bilan. Un joueur sans partie finie a des tirets.
-  - **En équipe** : pour chacun, son rôle, son niveau, ses 5 résultats et une seule stat : l'écart au but pour le pointeur, les tirs réussis pour le tireur, les parties gagnées pour le milieu. S'y ajoute son bilan avec le joueur de l'appareil, contre lui ou ensemble.
+  - **En équipe** : pour chacun, son rôle, son niveau, ses 5 résultats et une seule stat : l'écart au but pour le pointeur, les tirs réussis pour le tireur, les parties gagnées pour le milieu. S'y ajoute son bilan avec le joueur de l'appareil, contre lui ou ensemble. Sur un téléphone, la stat et ce bilan laissent la place aux boules, et en triplette sur un petit écran, les 5 résultats aussi.
 - **Contre les ordis**, la même affiche sans comparatif. D'un ordi, elle dit seulement l'étiquette « Ordi » et son niveau. Au [tournoi à deux](#tournoi-à-deux), elle dit le tour, et montre pour chaque adversaire son portrait, ses étoiles et sa façon de jouer.
-- **Un enfant** apparaît sans niveau ni chiffre. Sur son écran, il ne voit que des visages, sans texte ni pseudo.
+- **Un enfant** apparaît avec ses boules, sa sacoche et son visage, sans niveau ni chiffre. Sur son écran, il ne voit que des visages, sans texte ni pseudo.
 - **Tir de précision, défi du jour, 100 défis, et retour dans une partie commencée** : personne à présenter. L'écran montre la photo du terrain et le nom de l'épreuve. La mène suivante n'a pas d'écran. Une revanche sur le même terrain non plus au mode enfant et dans les épreuves ; ailleurs, l'affiche revient pour le tirage.
 - **Quand il s'ouvre** : dès que tous les fichiers du terrain et du public sont arrivés et dessinés, mais pas avant 5,5 s en ligne, 4,2 s contre les ordis, 4 s à la revanche sur le même terrain, 1,2 s pour un enfant et 0,5 s pour une épreuve. Une fois le terrain prêt, un appui passe tout de suite.
 - **Si c'est long** : après 6 s, on peut « Entrer sans attendre » ou « Quitter ». Sans rien toucher, le jeu entre quand même après 12 s en ligne et 30 s hors ligne. Si le code du terrain lui-même n'arrive pas, l'écran reste avec « Quitter », ou « Recharger le terrain » en cas d'échec.
@@ -274,7 +297,7 @@ Le terrain ne se montre qu'une fois prêt. Tant qu'il charge, un écran présent
 
 Sur l'affiche des joueurs, une pièce désigne l'équipe qui ouvre la partie ([règlement](REGLEMENT.md), art. 6). Code : `drawOf` et `coinAt` dans `lib/intro.mjs`, `app/Coin.jsx`.
 
-- **Le « VS » devient une pièce** : une cigale sur fond bleu, une tête de fada sur fond orange. Elle s'envole en tournant 1,5 s, retombe sur le camp gagnant, puis reste 2 s au moins. L'autre camp pâlit et le bandeau dit « Julian gagne le tirage ». C'est le prénom du pointeur, qui pose aussi le rond et lance le cochonnet en premier.
+- **Le « VS » devient une pièce** : sur chaque face, le but que lancerait cette équipe, sur fond bleu ou orange (Julian, 29 décembre 2026). C'est celui de son pointeur, ou, pour un ordi, celui que donne la [règle des cochonnets](#cochonnets-à-gagner) : les deux faces peuvent donc montrer le même (`coinJacks`). Elle s'envole en tournant 1,5 s, retombe sur le camp gagnant, puis reste 2 s au moins. L'autre camp pâlit et le bandeau dit « Julian gagne le tirage ». C'est le prénom du pointeur, qui pose aussi le rond et lance le cochonnet en premier.
 - **Le bandeau montre le cochonnet choisi** (Julian, 28 décembre 2026), en image et avec son nom : « et lance son cochonnet, Le marbré ». C'est [celui du pointeur](#cochonnets-à-gagner) de l'équipe qui gagne le tirage. Quand ce pointeur est un ordi, le bandeau dit à qui il est : « ton cochonnet » ou « le cochonnet d'Anaïs » (`jackOf`).
 - **Une chance sur deux pour chaque équipe**, quels que soient le format, le nombre de joueurs et le niveau. À la revanche, on retire au sort : ni le gagnant ni le perdant n'a d'avantage.
 - **En ligne, le serveur tire** et tout le monde voit le même résultat. Hors ligne, c'est l'appareil.
@@ -623,7 +646,7 @@ Comme le challenge au tennis (Julian, 27 décembre 2026), un joueur peut demande
 
 Demandé par Julian le 28 décembre 2026 : dans « Solo », **on enchaîne les boules, seul, sans adversaire, sans score et sans limite**. Tout se joue sur l'appareil, sans appel au serveur, avec les mêmes boules, jauges, sols et physique qu'en partie.
 
-Le lanceur utilise automatiquement le gaucher aérien pendant les exercices au point et au tir. Le choix enregistré dans « Mon profil » reste inchangé pour les parties.
+Le lanceur utilise automatiquement le gaucher aérien pendant les exercices au point et au tir. Le style choisi dans [« Mon joueur »](#mon-joueur) reste inchangé pour les parties.
 
 - **Avant de commencer**, on choisit le terrain (« Au hasard » au départ), l'exercice, la distance et les boules : **Pointeur**, **Milieu** ou **Tireur**. Au premier passage : Pointer, 8 m, et le rôle du profil. Ces choix, sauf le terrain, restent sur l'appareil (`pc-entrainement`).
 - **Distance** : 6, 7, 8, 9 ou 10 m, depuis le bord du rond, droit devant. « Varier » en tire une autre entre 6 et 10 m, jusqu'à 80 cm sur le côté, chaque fois que les boules sont remises en place.
@@ -1119,7 +1142,7 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
   - le meilleur tireur ou le meilleur pointeur de la partie, ordis compris.
   - Les chiffres viennent de `deeds`, comme [les stats du profil](#mon-profil). Une boule jouée par l'ordi à la place d'un joueur ne compte pas, et rien n'est annoncé pour les ordis.
 - **Boules et rond neufs.** Au premier lancer avec une [série gagnée par un niveau](#niveaux-et-collection-de-boules), une phrase sur cette série ou sur le niveau passé, une fois la boule arrêtée. Elle passe avant les statistiques, les indices et le récit. Un rond neuf a la sienne quand le cochonnet s'arrête, à la place du mot d'accueil.
-- **Boules de plage.** Un joueur de niveau 1 se fait vanner sur ses boules de plage (Julian, 26 décembre 2026) : fête foraine, boules qui brillent parce qu'elles n'ont rien touché, « Boules » écrit sur la sacoche, boules rangées dans une chaussette de foot. Une fois par joueur et par partie au plus, une chance sur deux à chaque lancer où Dédé n'a pas de statistique ni d'indice à dire. « Jamais touché personne » attend une première boule qui n'a rien touché, « jamais tiré » un joueur qui n'a pas encore tiré. Jamais à un enfant, à un ordi, ni dans une fin serrée.
+- **Boules de plage.** Un joueur de niveau 1 se fait vanner sur ses boules de plage (Julian, 26 décembre 2026) : fête foraine, boules qui brillent parce qu'elles n'ont rien touché, et « Boules » écrit dessus s'il a la trousse « Jeu de boules ». **La [chaussette de foot](#sacoches)**, elle, fait parler Dédé à tout niveau. Une fois par joueur et par partie au plus, une chance sur deux à chaque lancer où Dédé n'a pas de statistique ni d'indice à dire. « Jamais touché personne » attend une première boule qui n'a rien touché, « jamais tiré » un joueur qui n'a pas encore tiré. Jamais à un enfant, à un ordi, ni dans une fin serrée.
 - **Raspaille.** Dédé juge le tir joué (Julian, 29 décembre 2026) : un tir au fer est une raspaille si la boule tombe au sol **au moins 1 m avant la boule visée** (`limits.raspe`, `rolledTo` dans `lib/calls.mjs`). Le nombre de rebonds ne compte pas, car il change avec le sol. La boule visée est la boule adverse à moins de 30 cm du repère ; sinon la première boule touchée ; sinon, si elle ne touche rien, la boule adverse la plus proche de la ligne du tir, à 50 cm au plus et plus loin que le repère. Une boule touchée en vol, ou le bouchon seul sur la ligne, n’en fait pas une raspaille. Une raspaille qui ne touche rien est un « Trou ! ». Dédé ne dit jamais « elle a jamais quitté le sol » ni « raté au ras du sol » : la boule vole d’abord. Chaque raspaille se fait chambrer, touchée ou ratée, celle d'un joueur comme celle d'un ordi, même dans une fin serrée (Julian, 24 décembre 2026). « Avec le point » suppose que le tir le prend, « Ça compte », « ça marche » et « Efficace » que l'équipe y gagne au sol. Seule la fin de la partie passe avant. Le résultat de la mène suit la moquerie. Quinze phrases quand la boule touche, quinze quand elle rate, complétées par six moqueries des tirs dans le vide. Elles tournent : la moins récente sort d'abord, jamais la même deux fois de suite.
 - **Pourquoi c'est raté.** Après un raté sans autre remarque plus importante, une fois sur deux, Dédé donne la cause (#319). `lib/cause.mjs` rejoue le même lancer en ne corrigeant qu'une chose, et la cause n'est dite que si cette seule correction sauvait la boule. Si plusieurs la sauvaient, ou aucune, il se tait : c'est le cas une fois sur deux environ.
   - Au point : la donnée mal choisie, la force, la ligne, une boule sur le passage, un caillou, la pente, un sol mou, rapide ou lent.
@@ -1687,11 +1710,11 @@ L'écart de jauge est une part de la demi-jauge. L'écart du point visé vaut à
 
 ## Accueil
 
-Deux choix d'abord, demandés par Julian le 25 décembre 2026 : **Solo** et **Multi**. Chacun remplace le menu par le sien, au même endroit. La flèche, Échap ou la touche retour d'un téléphone Android (navigateurs avec `CloseWatcher`) ramènent aux deux choix. Écrans dans `app/HomeMenu.jsx`.
+Deux choix pour jouer, demandés par Julian le 25 décembre 2026 : **Solo** et **Multi**. En dessous, en crème, [**Mon joueur**](#mon-joueur) ouvre la personnalisation. Solo et Multi remplacent chacun le menu par le sien, au même endroit. La flèche, Échap ou la touche retour d'un téléphone Android (navigateurs avec `CloseWatcher`) ramènent aux deux choix. Écrans dans `app/HomeMenu.jsx`.
 
 | Menu | Entrées |
 | --- | --- |
-| **Accueil** | Solo et Multi, rien d'autre dessous. |
+| **Accueil** | Solo et Multi, puis Mon joueur. Rien d'autre dessous. |
 | **Solo** | Contre les ordis (la partie [hors ligne](#hors-ligne-et-en-ligne)), [Entraînement](#entraînement), [Défi du jour](#défi-du-jour), [Les 100 défis](#les-100-défis), d'où s'ouvre le [tir de précision](#tir-de-précision). |
 | **Multi** | Créer un salon, Rejoindre, [Tournoi à deux](#tournoi-à-deux), [Amis](#amis-et-invitations). |
 
@@ -1870,14 +1893,14 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 - Seules comptent les boules que la personne a jouées elle-même, jamais celles de l'ordi qui l'a remplacée. Une partie contre des ordis rapporte autant.
 - **Hors ligne**, l'expérience va au joueur de l'appareil.
 - [La fin de partie](#fin-de-partie-et-revanche) montre l'expérience gagnée, le nouveau niveau, les boules et le rond débloqués.
-- **« Mes boules »** s'ouvre depuis [« Mon profil »](#mon-profil) (`app/Skins.jsx`). Trois onglets : les boules, le rond et le [cochonnet](#cochonnets-à-gagner). En haut, ce qu'on touche, avec un bouton « Mettre » : une boule tourne sous le doigt, un rond se voit d'en haut, un cochonnet de face. En dessous, une grille avec tout ce qui existe, et combien on en a. **Un objet fermé se touche aussi** : il dit ce qu'il demande et où l'on en est, avec une barre (Julian, 27 décembre 2026). Sans choix du joueur, le jeu prend la plus belle série débloquée. « Mon profil » permet aussi de changer d'un geste entre les séries débloquées.
-- **Boules, ronds et cochonnets viennent d'un même catalogue** (`lib/skins.mjs`), avec leur condition : un niveau, des parties en multi ou un [cadeau](#cadeaux-exclusifs). Rien n'est à vendre et rien ne change un lancer.
+- **Les boules se choisissent dans [« Mon joueur »](#mon-joueur)**, avec le rond, le cochonnet, la sacoche, le maillot et le style de tir. Sans choix du joueur, le jeu prend la plus belle série débloquée.
+- **Boules, ronds, cochonnets et sacoches viennent d'un même catalogue** (`lib/skins.mjs`), avec leur condition : un niveau, des parties en multi ou un [cadeau](#cadeaux-exclusifs). Rien n'est à vendre et rien ne change un lancer.
 - **Ce qui est gagné le reste**, même si les stats repartent de zéro ou si une condition change ensuite. La liste est sur l'appareil, et suit le compte Google : celles de deux appareils se réunissent.
 - Les trois séries OBTUS les plus rares sont **gravées au pseudo** du joueur.
 - **Le numéro du niveau accompagne toujours son nom** à côté d'un joueur, « Niv. 1 · Fanny », dans le salon et dans l'ordre de jeu : le nom seul ressemble à un pseudo (Julian, 25 décembre 2026).
-- **En ligne**, les autres voient les boules et le niveau de chacun, et le rond et le cochonnet de celui qui le lance. Un rond ou des boules au-dessus du niveau annoncé sont ignorés. Ils sont fixés au départ de chaque partie : à la revanche, chacun joue avec ce qu'il a à ce moment-là, donc avec les boules qu'il vient de gagner. L'ordi qui remplace un joueur garde ses boules.
+- **En ligne**, les autres voient les boules, la sacoche et le niveau de chacun, et le rond et le cochonnet de celui qui le lance. Un rond ou des boules au-dessus du niveau annoncé sont ignorés. Ils sont fixés au départ de chaque partie : à la revanche, chacun joue avec ce qu'il a à ce moment-là, donc avec les boules qu'il vient de gagner. L'ordi qui remplace un joueur garde ses boules.
 - **Des boules ou un rond gagnés avec un niveau se font remarquer** la première fois qu'on joue avec, par tout le monde (Julian, 26 décembre 2026). Code : `lib/news.mjs`, `app/News.jsx`.
-  - À la [présentation](#présentation-des-joueurs), une étiquette jaune « Nouvelles boules » ou « Nouveau rond » sous le nom, et des rayons derrière la boule.
+  - À la [présentation](#présentation-des-joueurs), une étiquette jaune « Nouvelles boules » ou « Nouveau rond » sous le nom, et des rayons derrière les boules.
   - En partie, une carte jaune à la place des [astuces](#astuces-pour-débutants) : le rond à la première mène où il sert, les boules juste avant leur premier lancer. Elle reste 5 s au plus, et disparaît dès qu'une jauge part ou que la boule est lancée. Le terrain n'attend pas.
   - [Dédé](#commentateur) le dit aussi, une fois.
   - **Une seule fois par série et par rond.** Remettre d'anciennes boules n'annonce rien. Une nouveauté pas encore portée attend : celui qui garde ses vieilles boules est fêté le jour où il change.
@@ -1894,7 +1917,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 **Avant une partie, seulement la boule et le rond** (Julian, 25 décembre 2026 : « Pas tout mélanger »). La ligne à son nom, quand on crée ou rejoint un salon et au vestiaire, ouvre « Ma boule et mon rond » : toutes les séries et tous les ronds, ceux à débloquer en pâle avec leur niveau. En tête-à-tête, dans un salon comme hors ligne, toucher sa propre place ouvre la même fenêtre. Le choix est gardé sur l'appareil, comme depuis le profil. Ni pseudo, ni stats, ni compte ici. Fermer ramène à l'écran d'où l'on vient.
 
-- **On y trouve** : pseudo, niveau et expérience, stats, boules, rond de lancer, maillot, et compte Google (connexion, déconnexion, suppression).
+- **On y trouve** : pseudo, niveau et expérience, avec « Comment progresser ? », stats, et compte Google (connexion, déconnexion, suppression). Une ligne ouvre [« Mon joueur »](#mon-joueur), où se choisit tout ce qui se voit.
 - **« Mon perso » est prêt mais caché aux joueurs**, tant que son personnage en 3D n'est pas fait (`ready`, `lib/perso.mjs`). Voir [Mon perso](#mon-perso).
 - Le trophée « Champion de tir » s'y ajoute quand les 24 niveaux de la [campagne](#campagne-de-tir) sont passés.
 - Le compte des [100 défis](#les-100-défis) réussis s'y affiche dès le premier : « 30 sur 100 ».
@@ -1921,9 +1944,22 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 - **Tout le monde est reparti de zéro le 25 décembre 2026** : `era`, dans `lib/stats.mjs`, passe à 2, et des chiffres d'une autre époque valent zéro, sur l'appareil, sur le compte et dans un salon. Un appareil resté fermé ne les ramène pas. Le niveau, l'expérience, les boules, les ronds et les records n'ont pas bougé. Les stats commencent à la première partie en ligne comptée ensuite, et sa date est affichée.
 - Elles restent sur l'appareil, et suivent le joueur s'il a connecté son compte Google. Deux appareils ne s'additionnent pas : ceux qui ont joué chacun de leur côté gardent les stats comptant le plus de boules. Rien n'est vérifié par le serveur.
 
+### Mon joueur
+
+Tout ce qui change l'aspect du joueur, sur un seul écran (Julian, 29 décembre 2026 : personnaliser était « trop dur »). Il s'ouvre par « Mon joueur » sur l'accueil, par « Mon profil », ou par une récompense à la fin d'une partie, directement au bon onglet. Code : `app/Skins.jsx`. **Rien n'y change un lancer.**
+
+- **Un onglet par chose à changer**, avec l'image de ce que l'on porte : tir, boules, rond, [cochonnet](#cochonnets-à-gagner), [sacoche](#sacoches), maillot.
+- **Toucher un objet gagné le met tout de suite**, sans bouton à valider. Une coche jaune montre ce qui est mis.
+- **« À toi » puis « À gagner »** : ce que l'on a d'abord, le reste en pâle avec sa condition. Un objet à gagner se touche aussi : il s'affiche en grand, dit ce qu'il demande et où l'on en est, avec une barre (Julian, 27 décembre 2026). Il ne remplace pas ce qui est mis.
+- En haut, l'objet en grand : une boule tourne sous le doigt, un rond se voit d'en haut, un cochonnet et une sacoche de face, un maillot de dos.
+- **Le style de tir** (`gestures`, `lib/gesture-profiles.mjs`) : deux films côte à côte, et on touche celui qu'on veut. Un appareil réglé pour réduire les animations montre une image fixe.
+  - **Le classique**, de la main droite, au départ.
+  - **Le gaucher aérien**, de la main gauche, le bras très haut derrière. Il est ouvert à tout le monde.
+  - Le style vaut pour le tir, le pointage et le cochonnet de son propre joueur, dès le lancer suivant. Il ne change ni la trajectoire ni la difficulté. Il reste sur l'appareil (`pc-geste`), et les autres joueurs en ligne ne le voient pas. L'[entraînement](#entraînement) montre toujours le gaucher.
+
 ### Mon perso
 
-L'écran où le joueur compose son personnage (Julian, 27 décembre 2026). **Caché aux joueurs** jusqu'à l'arrivée de la 3D : l'adresse du jeu suivie de `?essai=perso` l'ouvre et montre son bouton dans « Mon profil », sur cet appareil seulement, et `?essai=non` l'enlève. Une silhouette en pointillés tient la place du personnage. En partie, une personne a [le corps de base, ou celui de l'ordi dont elle a la place](#chacun-sa-tête).
+L'écran où le joueur compose son personnage (Julian, 27 décembre 2026). **Caché aux joueurs** jusqu'à l'arrivée de la 3D : l'adresse du jeu suivie de `?essai=perso` l'ouvre et montre son bouton, « Son corps et ses vêtements », en bas de [« Mon joueur »](#mon-joueur), sur cet appareil seulement, et `?essai=non` l'enlève. Une silhouette en pointillés tient la place du personnage. En partie, une personne a [le corps de base, ou celui de l'ordi dont elle a la place](#chacun-sa-tête).
 
 - **150 variantes et 86 couleurs, en six onglets** : corps, visage, cheveux, tenue, accessoires, attitude. Une seule ligne de choix à la fois. La liste complète est dans [PERSO-3D.md](PERSO-3D.md).
 - **Le corps, le visage, les cheveux, la barbe et les couleurs sont libres** pour tout le monde. 48 vêtements, accessoires et gestes de victoire se gagnent, par les niveaux, les victoires en multi, la campagne de tir, les 100 défis ou le défi du jour, avec les mêmes conditions que les [boules](#niveaux-et-collection-de-boules). Trois sont marqués « Bientôt » : personne ne peut les avoir.
@@ -2291,6 +2327,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Décor du parc du Candou | `lib/candou.js`, scripts Blender dans `art/candou` |
 | Décor du terrain vague, dessin des zones | `lib/vague.js`, scripts Blender dans `art/vague` |
 | Aspect des boules et du cochonnet | `metals`, `plastics` et `skin` dans `lib/boules.js`, `lib/jack-skin.js` pour le cochonnet, cochonnets à gagner et couleurs dans `lib/jacks.mjs`, couleur d'un terrain dans `jack` (`lib/maps.mjs`), logos dans [MARQUES.md](MARQUES.md) |
+| Sacoches | Noms et conditions dans `lib/bags.mjs`, places dans `lib/bag-spots.mjs`, modèles dans `lib/bag-models.js`, images du menu par `scripts/sacs.mjs`, guide dans [SACOCHES-3D.md](SACOCHES-3D.md) |
 | Personnage du joueur | `lib/perso.mjs`, écran dans `app/Perso.jsx`, dessins dans `app/PersoIcons.jsx`, demande à la 3D dans `docs/PERSO-3D.md` |
 | Tête de chaque joueur dans le rond | `lib/people.mjs`. Corps, cheveux, chapeaux et couleurs décrits dans `art/lanceur/perso.py`, fabriqués dans [art/lanceur](../art/lanceur/README.md) |
 | Niveaux, expérience, séries de boules | `lib/collection.mjs`, écran dans `app/Collection.jsx`. Catalogue et conditions : `lib/skins.mjs`, menu dans `app/Skins.jsx`. Première fois avec des boules ou un rond gagnés : `lib/news.mjs` |
@@ -2643,5 +2680,8 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Entraînement : le lanceur utilise automatiquement le gaucher aérien au point et au tir ; le geste choisi dans le profil est conservé en partie (#156). |
 | 2026-12-29 | Dédé reconnaît une raspaille jouée au fer : la boule tombe au moins 1 m avant celle qu'elle vise (#164). |
 | 2026-12-29 | Le bouton Raspaille disparaît : on tire court, au fer, 2 ou 3 m avant la boule. Presque plus de carreau dans ce cas. Les ordis tirent court aussi, et les 100 défis sont remesurés (#167). |
+| 2026-12-29 | La sacoche de chaque joueur au bord du terrain, en 3D : neuf modèles, dont quatre kits ringards donnés au départ. La chaussette de foot se gagne au niveau 3. Dédé ne parle que de celle qu'on voit (#53). |
+| 2026-12-29 | « Mon joueur », ouvert depuis l'accueil, réunit le style de tir, les boules, le rond, le cochonnet et le maillot. Toucher un objet gagné le met tout de suite, et les deux styles de tir se choisissent en les voyant bouger. « Mon profil » garde le pseudo, le niveau, les stats et le compte (#171). |
 | 2026-12-29 | Le tir de près est un poil plus dur : à 6 m, un écart de jauge coûte 15 % de plus, et le vert se resserre un peu. À 8 m et plus, rien ne change. Les 100 défis sont remesurés, et le but du n° 87 est rapproché de 50 cm (#170). |
 | 2026-12-29 | Mode enfant : une fête en plein écran à la fin de la partie, « Au hasard » d'office avec un autre terrain à chaque partie, le visage de celui qui a le point et le nombre de points au sol, sur le terrain et dans le score. La difficulté ne change pas (#181). |
+| 2026-12-29 | L'affiche du début présente chaque joueur par ses boules et sa sacoche, en grand. Sur la pièce du tirage, le but de chaque équipe remplace la cigale et le fada (#176). |

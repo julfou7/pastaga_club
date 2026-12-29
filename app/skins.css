@@ -18,7 +18,7 @@
   justify-items: center;
   align-content: center;
   gap: 8px;
-  min-height: 176px;
+  min-height: 150px;
   text-align: center;
 }
 .panel .skincard h3 { margin: 0; font: 1.3rem/1.1 var(--display); color: inherit; }
@@ -37,16 +37,45 @@
 .skingoal div { display: flex; align-items: center; gap: 9px; }
 .skingoal .xpbar { flex: 1; background: #ffffff30; }
 .skingoal b { font: 0.95rem/1 var(--display); }
-.skintabs { display: flex; gap: 5px; overflow-x: auto; padding: 5px; border-radius: 16px; background: #071c4317; }
+/* What is worn shows in each tab. They share the width, and slide when there are too many. */
+.skintabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 5px; border-radius: 18px; background: #071c4317; }
 .skintabs button {
-  flex: 1 1 auto;
-  min-height: 44px;
-  padding: 0 7px;
-  border-radius: 12px;
-  font: 0.95rem/1 var(--display);
+  flex: 1 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  min-width: 48px;
+  padding: 6px 3px 8px;
+  border-radius: 14px;
+  font: 0.8rem/1 var(--display);
 }
 .skintabs [aria-pressed="true"] { background: var(--ink); color: #fff6dd; }
-.skincount { text-align: center; font: 800 0.8rem/1 var(--font); opacity: 0.75; }
+.skinpic { display: grid; place-items: center; width: 42px; height: 42px; }
+.skinpic > * { width: 100% !important; }
+.skinpic .jacket img { width: 100%; height: auto; }
+.skinpic > svg { fill: none; stroke-width: 6; }
+.skinpic .edge { stroke: var(--ink); stroke-width: 9; }
+[aria-pressed="true"] > .skinpic .edge { stroke: #fff6dd; }
+.skinpic > img { height: 42px; border-radius: 10px; object-fit: cover; object-position: 50% 22%; }
+.panel .skinrow h3 { margin: 0 0 7px; font-size: 1.05rem; }
+/* The two gestures. */
+.gesturepick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.gesturepick button {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 6px 6px 13px;
+  text-align: center;
+  border: 3px solid transparent;
+  border-radius: 22px;
+  background: #ffffff8c;
+}
+.gesturepick [aria-pressed="true"] { border-color: var(--ink); background: #ffe27a; }
+.gesturepick :is(video, img) { display: block; width: 100%; height: auto; max-height: 52vh; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 15px; margin-bottom: 6px; }
+.gesturepick b { font: 1.15rem/1.1 var(--display); }
+.gesturepick small { font: 750 0.86rem/1.3 var(--font); }
+.gesturepick .worn { top: 13px; right: 13px; width: 32px; height: 32px; }
 .skingrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .skingrid button {
   position: relative;
@@ -66,7 +95,7 @@
 .skingrid .edge { stroke: var(--ink); stroke-width: 9; }
 .skingrid .shut > .flatboule, .skingrid .shut > svg { opacity: 0.5; }
 .skingrid small { font: 900 0.7rem/1 var(--font); white-space: nowrap; }
-.skingrid .worn {
+.worn {
   position: absolute;
   top: 4px;
   right: 4px;
@@ -85,11 +114,11 @@
 .engraved g path { stroke-width: 1.8; }
 .engraved text { font: 900 20px Rockwell, Georgia, serif; text-anchor: middle; }
 .skinlater { text-align: center; font: 750 0.84rem/1.3 var(--font); }
-.wardrobe details { font: 750 0.95rem/1.45 var(--font); }
-.wardrobe summary { padding: 4px 0; cursor: pointer; font: 1.05rem var(--display); }
-.wardrobe ol { margin: 10px 0; padding: 0; list-style: none; }
-.wardrobe li { display: flex; justify-content: space-between; padding: 2px 6px; border-radius: 7px; }
-.wardrobe .here { background: #ffda46; }
+.rise { font: 750 0.95rem/1.45 var(--font); }
+.rise summary { padding: 4px 0; cursor: pointer; font: 1.05rem var(--display); }
+.rise ol { margin: 10px 0; padding: 0; list-style: none; }
+.rise li { display: flex; justify-content: space-between; padding: 2px 6px; border-radius: 7px; }
+.rise .here { background: #ffda46; }
 @media (max-width: 560px) {
   .skinstage { grid-template-columns: 38% minmax(0, 1fr); padding: 12px; gap: 12px; }
   .skingrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -106,9 +135,28 @@
 .skinstage > .bag { width: min(100%, 210px); margin: auto; }
 .bag { display: block; width: 100%; max-width: 74px; }
 .skinstage > .bag { max-width: none; }
-.bag svg { display: block; width: 100% !important; fill: none; }
-.bag text { font: 31px var(--display); text-anchor: middle; }
+.bag img { display: block; width: 100%; height: auto; }
 .skingrid .shut > .jacket, .skingrid .shut > .bag { opacity: 0.5; }
 .shirtback { display: block; }
 .shirtback text { fill: #fff6dd; font: 900 15px var(--font); text-anchor: middle; }
 .skinstage > .shirtback { width: min(100%, 210px); margin: auto; }
+/* Six tabs on the narrowest phones. */
+@media (max-width: 400px) {
+  .skintabs { gap: 1px; padding: 4px; }
+  .skintabs button { min-width: 44px; padding-inline: 1px; font-size: 0.72rem; }
+  .skinpic { width: 38px; height: 38px; }
+  .skinpic > img { height: 38px; }
+}
+/* A phone held sideways: the words beside the pictures. */
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  .skintabs button { grid-auto-flow: column; align-items: center; justify-content: center; padding-block: 4px; }
+  .skinpic { width: 34px; height: 34px; }
+  .skinpic > img { height: 34px; }
+  .gesturepick button { grid-template: auto auto / auto minmax(0, 1fr); align-content: center; column-gap: 12px; padding: 6px; text-align: left; }
+  .gesturepick :is(video, img) { grid-row: 1 / 3; width: auto; height: 188px; margin: 0; }
+  .gesturepick b { align-self: end; }
+  .gesturepick .worn { right: auto; left: 13px; }
+  .skinstage { padding-block: 8px; }
+  .skinstage .showcase, .skinstage > .flatboule, .skinstage > .shirtback, .skinstage > .bag, .stagering { width: 112px; }
+  .skincard { min-height: 112px; }
+}

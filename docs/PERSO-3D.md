@@ -16,7 +16,7 @@ Les numéros d'issues inférieurs à 100 sont ceux de ce dépôt. Les plus grand
 
 ## Voir le menu et l'essayer
 
-- **Sur un téléphone** : ouvre https://pastaga-club.julianfouillade.workers.dev/?essai=perso. Le menu s'ouvre, puis reste dans « Mon profil » sur cet appareil. `?essai=non` l'enlève. Les autres joueurs ne voient rien.
+- **Sur un téléphone** : ouvre https://pastaga-club.julianfouillade.workers.dev/?essai=perso. Le menu s'ouvre, puis reste en bas de « Mon joueur » sur cet appareil. `?essai=non` l'enlève. Les autres joueurs ne voient rien.
 - **En local** : `npm ci`, `npm run db:local`, `npm run dev`, puis http://localhost:5173/?essai=perso.
 - **Essayer une pièce fermée** : la toucher suffit, `Stage` la reçoit. Pour la porter en partie, dans la console, avant de recharger : `localStorage.setItem("pc-kept", '["haut:costume","chapeau:helice"]')`. Fais-le sans compte Google connecté, sinon la pièce reste acquise au compte. Une pièce « bientôt » s'ouvre de la même façon, hors ligne seulement.
 - **Remettre à neuf** : `localStorage.removeItem("pc-perso")` et `localStorage.removeItem("pc-kept")`.

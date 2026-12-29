@@ -57,6 +57,10 @@ Le Vieux-Port, de jour comme de nuit, se regarde comme une finale filmée pour l
   - Pastaga Masters : PASTAG TV, qui diffuse le tournoi, sur les panneaux LED ;
   - terrain vague : aucune, personne ne paierait pour y être.
 
+### Les sacoches des joueurs
+
+Sur tous les terrains, une par personne, au sol entre la ligne et la bordure, à partir de 9,3 m du rond, tournées de 17° vers le jeu, avec une ombre douce. Modèles et règles : [SACOCHES-3D.md](SACOCHES-3D.md).
+
 ### Le vent
 
 - Le jeu reste léger : l'effet doit se remarquer sans attirer l'œil. Une première version, plus dense et avec des rafales deux fois plus fréquentes, a été jugée trop visible (Julian, 25 décembre 2026). Une exception : la gerbe d'un tir raté, qui doit faire plaisir à voir. Il s'entend avec le sol de chaque terrain. Quand et combien : [GAMEPLAY.md](GAMEPLAY.md#vent-et-poussière).
@@ -119,7 +123,7 @@ Le boulodrome Jules Le Noir, où la pétanque est née en 1910, d'après des pho
 - **Un lieu calme** (Julian, 24 décembre 2026 : la grande finale est au Vieux-Port) : les cigales, l'ombre des platanes taillés, quelques habitués sur les bancs et au bord du terrain.
 - **Deux côtés**, et le décor se retourne à chaque mène, comme au parc du Candou : le grand mur de pierre avec ses panneaux d'un côté, le bar à toit de tuiles « Berceau de la Pétanque » et sa terrasse de l'autre. Sur les côtés, l'abri au bord vert avec ses scooters et la pergola de roseaux.
 - **Quatre scooters garés, tous différents** (`art/ciotat/scooter.py`) : un modèle italien à l'ancienne, sans vraie marque, sur sa béquille, guidon tourné. L'un a un casque posé sur la selle, un autre un coffre, un autre un panier. Leurs plaques, comme OB-130-TU, ne peuvent pas exister : la France n'attribue ni O ni U. Ils ont leur propre image, où sont peints aussi les reflets de la peinture et des chromes.
-- **Ce que les habitués ont laissé traîner** : une table pliante en bois avec ses deux chaises et un gros poste radio au pied du mur, une chaise de jardin en plastique blanc à chaque bout, et quatre autres empilées du côté du bar. Rien ne touche la piste. Le long des planches, entre 2 et 3,4 m du milieu, la place reste libre pour les sacoches et les joueurs qui attendent.
+- **Ce que les habitués ont laissé traîner** : une table pliante en bois avec ses deux chaises et un gros poste radio au pied du mur, une chaise de jardin en plastique blanc à chaque bout, et quatre autres empilées du côté du bar. Rien ne touche la piste. Le long des planches, entre 2 et 3,4 m du milieu, la place est aux sacoches des joueurs, et reste libre pour ceux qui attendent.
 - **Ces objets sont des modèles tout faits** de [Poly Haven](https://polyhaven.com/models), licence CC0 : [chaise en plastique](https://polyhaven.com/a/plastic_monobloc_chair_01), [table et chaises](https://polyhaven.com/a/outdoor_table_chair_set_01), [poste radio](https://polyhaven.com/a/boombox), sans son logo ni ses autocollants. Allégés, posés et éclairés par `art/ciotat/bord.py`, ils sont dans `bord.bin` et `bord.webp`.
 - **Les marques sont inventées** : CHANTIER TANQUÉ, CINÉ L'ARRIVÉE DU BUS et BOULANGERIE LA CROÛTE. ORANGINETTE couvre MUTUELLE DU BUT NUL.
 - Tout le reste est modélisé dans Blender, comme les autres terrains. Les scripts sont dans `art/ciotat`, avec leur mode d'emploi, les fichiers du jeu dans `public/ciotat`. Quand ils changent, il faut changer le numéro de `files` dans `lib/ciotat.js`.
