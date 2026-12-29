@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { serve } from "../lib/service.mjs";
 import { Salon } from "../lib/salon.mjs";
-import { cleanPing, hasGame, helping, nearby, pingPause } from "../lib/pings.mjs";
+import { cleanPing, gather, hasGame, helping, nearby, pingPause } from "../lib/pings.mjs";
 import { worthAsking } from "../lib/game.mjs";
 import { database } from "./helpers.mjs";
 
@@ -411,4 +411,31 @@ test("La vue du dessus s'ouvre d'office seulement s'il y a une boule à juger pr
   assert.equal(hasGame({ balls: [but, boule(3), boule(1)] }), true);
   // Whenever the team votes, there is a boule to look at.
   assert.ok(worthAsking < nearby);
+});
+
+test("Deux coéquipiers qui montrent la même boule font une seule marque, avec leurs prénoms", () => {
+  const nameOf = (i) => ["Ana", "Rival", "Ben", "Rival", "Cam"][i],
+    see = (me, ...all) => gather(all, { turn: 0, me, nameOf }).map((p) => [p.text, p.x]),
+    mine = { seat: 0, x: 1, z: 8, shoot: true, at: 5 },
+    ben = { ...mine, seat: 2, at: 2 },
+    cam = { ...mine, seat: 4, at: 3 };
+  // Alone, the thrower needs no text. A teammate reads who it is.
+  assert.deepEqual(see(0, mine), [["", 1]]);
+  assert.deepEqual(see(2, mine), [["Ana · Je tire là", 1]]);
+  assert.deepEqual(see(2, ben), [["Tire là", 1]]);
+  assert.deepEqual(see(0, ben), [["Ben · Tire là", 1]]);
+  for (const me of [0, 2]) assert.deepEqual(see(me, ben, mine), [["Ana + Ben · On tire là", 1]]);
+  assert.deepEqual(see(0, ben, cam), [["Ben + Cam · Tire là", 1]]);
+  assert.deepEqual(see(0, mine, ben, cam), [["Ana + Ben + Cam · On tire là", 1]]);
+  assert.equal(gather([mine, ben, cam], { turn: 0, me: 0, nameOf: () => "Marie-Hélène" })[0].text, "Marie-Hélène + 2 · On tire là");
+  // On the ground, close to each other: where the thrower put theirs. Further apart, or a boule and the ground: two marks.
+  const soil = { ...mine, shoot: false };
+  assert.deepEqual(see(0, { ...soil, seat: 2, x: 1.2, at: 1 }, soil), [["Ana + Ben · On joue ici", 1]]);
+  assert.equal(see(0, { ...soil, seat: 2, x: 1.4 }, soil).length, 2);
+  assert.equal(see(0, ben, soil).length, 2);
+});
+
+test("Celui qui joue peut enlever sa marque", () => {
+  assert.deepEqual(cleanPing({ x: 1, z: 8, shoot: true, off: true }), { x: 1, z: 8, shoot: true, off: true });
+  assert.equal("off" in cleanPing({ x: 1, z: 8, off: "oui" }), false);
 });
