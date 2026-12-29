@@ -56,11 +56,11 @@
   stroke-width: 13;
 }
 /* A light behind the new boule, that turns once. */
-.glove.shiny {
+.loadout.shiny {
   position: relative;
   isolation: isolate;
 }
-.glove.shiny::before {
+.loadout.shiny::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -93,7 +93,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .tip.news,
-  .glove.shiny::before {
+  .loadout.shiny::before {
     animation: none;
   }
 }

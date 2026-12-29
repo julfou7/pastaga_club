@@ -4,12 +4,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Swords, UsersRound } from "lucide-react";
 import { challengeOf } from "../lib/cent.mjs";
+import { bags } from "../lib/bags.mjs";
 import { series, seriesFor } from "../lib/collection.mjs";
 import { chronoOf, formatName, goalOf } from "../lib/game.mjs";
-import { coinAt, drawOf, kindOf, longest, posterOf, rises, shortest, slowAfter } from "../lib/intro.mjs";
+import { coinAt, drawOf, kindOf, kitOf, longest, posterOf, rises, shortest, slowAfter } from "../lib/intro.mjs";
 import { mapName, mapOf } from "../lib/maps.mjs";
 import { kits } from "../lib/physics.mjs";
 import { welcome } from "../lib/sound.mjs";
+import { Bag } from "./Bags";
 import { Boule } from "./Collection";
 import { faceOf } from "./Kid";
 import { Coin, Drawn } from "./Coin";
@@ -33,18 +35,37 @@ export function Form({ form }) {
     </span>
   );
 }
+// The boules of a player in front of their bag.
+function Kit({ g, i }) {
+  const { boules, bag } = kitOf(g, i),
+    { kit } = g.players[i],
+    set = seriesFor(g, i, kit);
+  return (
+    <span className={"loadout" + (bag ? " bagged" : "") + (g.players[i].boulesNew ? " shiny" : "")}>
+      {bag && <Bag id={bag} />}
+      <span className={"trio n" + boules}>
+        {Array.from({ length: boules }, (_, n) => (
+          <Boule key={n} set={set} kit={kit} team={i % 2} />
+        ))}
+      </span>
+    </span>
+  );
+}
 function Fighter({ g, p, compared }) {
   const player = g.players[p.i],
+    crew = g.size > 1,
     sub = [p.role != null && kits[p.role].role, p.bot ? p.level : !compared && p.rank && "Niveau " + p.rank.n].filter(Boolean).join(" · ");
   return (
     <li>
-      <span className={"glove" + (player.boulesNew ? " shiny" : "")}>{p.stars ? <Portrait name={p.name} /> : p.kid ? faceOf(player) : <Boule set={seriesFor(g, p.i, player.kit)} kit={player.kit} team={p.i % 2} />}</span>
+      <Kit g={g} i={p.i} />
+      {(p.stars || p.kid) && <span className="glove">{p.stars ? <Portrait name={p.name} /> : faceOf(player)}</span>}
       <div>
         <b>{p.name}</b>
         {p.bot && <BotTag />}
         {p.stars && <Stars n={p.stars} />}
         {sub && <small>{sub}</small>}
         {p.note && <small>{p.note}</small>}
+        {!crew && !p.kid && <small className="brought">{[!player.boulesNew && series[seriesFor(g, p.i, player.kit)].name, bags[kitOf(g, p.i).bag]?.name].filter(Boolean).join(" · ")}</small>}
         {player.boulesNew && (
           <small className="fresh">
             Nouvelles boules <i>{series[player.boules].name}</i>
@@ -58,7 +79,7 @@ function Fighter({ g, p, compared }) {
         )}
         {p.form && <Form form={p.form} />}
         {p.figure && !compared && (
-          <small>
+          <small className="figure">
             {p.figure.name} <strong>{p.figure.text}</strong>
           </small>
         )}

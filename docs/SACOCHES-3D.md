@@ -9,7 +9,7 @@ Les modèles sont construits par le code au chargement du terrain, comme les ron
 | Noms, blagues, conditions | `lib/bags.mjs` |
 | Modèles, tissus peints, ombre | `lib/bag-models.js` |
 | Places au sol | `lib/bag-spots.mjs`, appelé par `lib/court.js` |
-| Images du menu, prises sur les modèles | `public/sacs`, refaites par `node scripts/sacs.mjs` après un changement de modèle |
+| Images du menu et de [l'affiche du début de partie](GAMEPLAY.md#présentation-des-joueurs), prises sur les modèles | `public/sacs`, refaites par `node scripts/sacs.mjs` après un changement de modèle |
 | Choix du joueur | `pc-sac` sur l'appareil, `sac` dans la partie, vérifié par `lib/service.mjs` |
 
 ![Les neuf sacoches](sacoches/neuf-sacoches.webp)
