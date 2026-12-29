@@ -5,7 +5,7 @@ import { isKid, isTooClose, kidAim, kidMaps, kidMapOf, kidPick, kidTarget, kidWi
 import { anyMap, reel } from "../lib/maps.mjs";
 import { placing } from "../lib/jack.mjs";
 import { tracing } from "../lib/circle.mjs";
-import { dist, gap, landing, legalAim, pointWindow, shotWindow, tuning } from "../lib/physics.mjs";
+import { dist, gap, landing, legalAim, pointWindow, shotWindow, sweepOf, tuning } from "../lib/physics.mjs";
 
 // A child game once the jack is on the ground.
 function opened(adult = false, map = "finale") {
@@ -175,8 +175,9 @@ test("le parent garde la règle et les jauges habituelles", () => {
   const { x, z, style, line, error } = g.last.aim;
   assert.deepEqual({ x, z, style, line, error }, { x: 0.4, z: 4, style: 1, line: 0.2, error: 0.1 });
 });
-test("l'ordi du mode enfant ne tire jamais, et la partie va jusqu'au bout", () => {
-  for (let i = 0; i < 4; i++) {
+test("l'ordi du mode enfant tire au fer, touche souvent, et la partie va jusqu'au bout", () => {
+  let shots = 0, hits = 0;
+  for (let i = 0; i < 12; i++) {
     const g = startKid(kidMaps[i % 3]);
     for (let n = 0; g.phase !== "won"; n++) {
       assert.ok(n < 600);
@@ -187,13 +188,22 @@ test("l'ordi du mode enfant ne tire jamais, et la partie va jusqu'au bout", () =
       }
       const child = g.turn === 0,
         aim = child ? { ...(g.phase === "jack" ? startAim(g) : kidTarget(g, false)), line: Math.random() - 0.5, error: Math.random() - 0.5 } : automatic(g);
-      if (!child) assert.ok(aim.style < 2);
       throwBall(g, aim);
+      if (!child && aim.style === 2) {
+        shots++;
+        if (g.last.hit != null) hits++;
+      }
     }
     assert.equal(Math.max(...g.score), kidGoal);
     perform(g, { action: "again" }, 0);
     assert.equal(g.turn, 0);
   }
+  assert.ok(shots >= 5, `${shots} tirs`);
+  assert.ok(hits / shots > 0.25, `${hits} touchés sur ${shots}`);
+});
+test("les jauges de l'enfant restent plus faciles que celles d'un adulte", () => {
+  for (const pair of [tuning.kid.ease, tuning.kid.straight]) assert.ok(pair.every((share) => share < 1));
+  [0, 2].forEach((style, i) => assert.ok(tuning.kid.sweep[i] > sweepOf(style)));
 });
 test("le jeu normal ne propose rien du mode enfant", () => {
   assert.ok(!goals.includes(kidGoal));
