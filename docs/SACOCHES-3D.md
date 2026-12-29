@@ -9,25 +9,23 @@ Les modèles sont construits par le code au chargement du terrain, comme les ron
 | Noms, blagues, conditions | `lib/bags.mjs` |
 | Modèles, tissus peints, ombre | `lib/bag-models.js` |
 | Places au sol | `lib/bag-spots.mjs`, appelé par `lib/court.js` |
-| Images du menu, prises sur les modèles | `public/sacs`, refaites par `node scripts/sacs.mjs` après un changement de modèle |
+| Images du menu et de [l'affiche du début de partie](GAMEPLAY.md#présentation-des-joueurs), prises sur les modèles | `public/sacs`, refaites par `node scripts/sacs.mjs` après un changement de modèle |
 | Choix du joueur | `pc-sac` sur l'appareil, `sac` dans la partie, vérifié par `lib/service.mjs` |
 
 ![Les neuf sacoches](sacoches/neuf-sacoches.webp)
 
 ## Les neuf modèles
 
-La même image de la sacoche (`public/sacs`) présente aussi le joueur sur [l'affiche du début de partie](GAMEPLAY.md#présentation-des-joueurs), derrière ses boules.
-
-Tailles réelles, posés au sol. La chaussette et les quatre à gagner suivent les dessins fournis par Julian le 29 décembre 2026. Les quatre kits ringards suivent ses photos du même jour, sans la marque du vendeur, et avec du violet à la place du bleu.
+Tailles réelles, posés au sol. La chaussette et les quatre à gagner suivent les dessins fournis par Julian le 29 décembre 2026. Les quatre kits ringards suivent ses photos du même jour, sans la marque du vendeur.
 
 | Nom dans le code | Quoi | Taille (long × large × haut, sans les anses) | Condition |
 | --- | --- | --- | --- |
-| `sac-chaussette` | Trois boules au fond d'une seule chaussette de foot, un nœud rouge au bout. Blanche, deux bandes rouges, pointe noire | 30 × 8 × 8 cm | Au départ |
+| `sac-porte-boules` | Râtelier en plastique noir, huit boules de plage aux couleurs du jeu (`plastics` dans `lib/boules.js`), quatre bleues et quatre rouges, deux cochonnets et une place vide | 30 × 7 × 20 cm | Au départ, porté par défaut |
 | `sac-boules` | Longue trousse noire, fermeture tout autour, poignée en sangle, « JEU DE BOULES » brodé en blanc | 26 × 9 × 10 cm | Au départ |
 | `sac-valisette` | Valisette noire debout, liseré jaune, « JEU DE BOULE » doré et écaillé | 24 × 9 × 16 cm | Au départ |
-| `sac-porte-boules` | Râtelier en plastique noir, huit boules en bois à moitié peintes (jaune, vert, violet, rouge), deux cochonnets et une place vide | 30 × 7 × 20 cm | Au départ |
 | `sac-coffret` | Coffret en bois clair ouvert, six boules chromées, poignée noire | 26 × 17 × 6 cm, 23 cm avec le couvercle | Au départ |
 | `sac-decathlong` | Trousse souple grise, fermeture et liserés vert citron, logo DÉCATHLONG en blanc | 26 × 10 × 10 cm | Niveau 2 |
+| `sac-chaussette` | Trois boules au fond d'une seule chaussette de foot, un nœud rouge au bout. Blanche, deux bandes rouges, pointe noire | 30 × 8 × 8 cm | Niveau 3 |
 | `sac-toile` | Toile écrue, liserés et logo OBTUS bordeaux, anse en cuir | 28 × 11 × 11 cm | Niveau 4 |
 | `sac-concours` | Mallette semi-rigide noire, liserés, logo et anse jaunes | 30 × 12 × 12 cm | 15 victoires en multi |
 | `sac-cuir` | Cuir brun usé, deux sangles à boucle de laiton, coutures, logo OBTUS crème | 28 × 11 × 11 cm | 25 victoires en multi |
@@ -41,5 +39,5 @@ Tailles réelles, posés au sol. La chaussette et les quatre à gagner suivent l
 - **Un ordi** n'en a pas (choix de Claude, pas confirmé par Julian).
 - **Décorative** : elle ne change aucun lancer. Une boule sortie peut rouler jusqu'à la bordure : elle passe à travers la sacoche.
 - **Marques inventées seulement** : OBTUS et DÉCATHLONG, dont les logos sont prêts dans [MARQUES.md](MARQUES.md). Aucun vrai logo, nom de modèle ni photo.
-- **Ni bleu ni orange** : ce sont les couleurs des équipes.
-- **Légère** : six sacoches au plus à l'écran, 3 100 à 14 200 triangles chacune, trois dessins par image et un pour l'ombre, construites seulement si un joueur les porte.
+- **Ni bleu ni orange**, les couleurs des équipes, sauf les boules du porte-boules, raccord avec les boules de plage (Julian, 29 décembre 2026).
+- **Légère** : six sacoches au plus à l'écran, 3 100 à 17 100 triangles chacune, trois dessins par image et un pour l'ombre, construites seulement si un joueur les porte.

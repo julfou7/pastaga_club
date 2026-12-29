@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { bot, lobby, perform, startKid } from "../lib/game.mjs";
 import { coin, coinAt, coinJacks, drawOf, formShown, jackOf, isRedrawn, kindOf, kitOf, longest, posterOf, rises, shortest, slowAfter } from "../lib/intro.mjs";
+import { usualBag } from "../lib/bags.mjs";
 import { jacketOf } from "../lib/jacks.mjs";
 import { startDefi } from "../lib/defi.mjs";
 import { era } from "../lib/stats.mjs";
@@ -129,7 +130,7 @@ test("L’affiche montre les boules que chacun joue, et sa sacoche", () => {
   assert.deepEqual([kitOf(duel, 0), kitOf(duel, 1)], [{ boules: 3, bag: "sac-cuir" }, { boules: 3, bag: null }]);
   // From a game started before the bags, or an unknown one: the usual one.
   const trio = match(3, [0, 1, 2, 3, 4, 5].map((i) => person("P" + i, { kit: i >> 1, sac: i ? undefined : "sac-inconnu" })));
-  for (const i of [0, 1, 5]) assert.deepEqual(kitOf(trio, i), { boules: 2, bag: "sac-chaussette" });
+  for (const i of [0, 1, 5]) assert.deepEqual(kitOf(trio, i), { boules: 2, bag: usualBag });
 });
 test("Chaque face de la pièce montre le but de son équipe", () => {
   const keys = (players, startTurn) => {
