@@ -26,15 +26,6 @@
     transform: scale(0.85);
   }
 }
-/* The time left to ask, the same movement as « Continuer » between two mènes. */
-.rewatch .drain {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: var(--sun);
-  transform-origin: left;
-  animation: filling linear both;
-}
 .marks {
   display: inline-flex;
   gap: 4px;
@@ -49,9 +40,6 @@
 .marks span[data-used] {
   background: none;
   opacity: 0.6;
-}
-.meneend .onward .btn.rewatch {
-  width: min(100%, 420px);
 }
 .replay {
   position: absolute;
