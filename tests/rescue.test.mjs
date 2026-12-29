@@ -90,7 +90,7 @@ test("Un fichier du jeu qui n’arrive pas recharge la page deux fois au plus, p
   assert.equal(later.seen.reloads, 1);
 });
 
-test("Pendant une mise en ligne, la page attend que tous les fichiers arrivent, deux fois de suite", async () => {
+test("Pendant une mise en ligne, la page attend que tous les fichiers arrivent, trois fois de suite", async () => {
   // One server out of two has the file, then all of them.
   let asked = 0, ready = false;
   const one = page({}, { serve: (address) => !address.includes("Club") || (asked++, ready) });
