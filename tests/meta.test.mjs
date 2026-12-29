@@ -42,7 +42,7 @@ test("Rien ne ressort de quelques boules, un écart net ressort", () => {
     said = findings(measure(many(8, () => row({ throws }))));
   // Les mêmes boules, d'une seule partie : c'est peut-être une seule bonne main.
   assert.deepEqual(findings(measure([row({ throws })])), []);
-  assert.ok(said.some((s) => s.startsWith("À 8 m, « Raspaille » réussit mieux que « Tir au fer »")), said.join());
+  assert.ok(said.some((s) => s.startsWith("À 8 m, « Tir court » réussit mieux que « Tir au fer »")), said.join());
 });
 
 test("La page contient ses données et rien d'extérieur", () => {

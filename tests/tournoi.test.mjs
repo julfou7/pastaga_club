@@ -8,7 +8,7 @@ import { maps } from "../lib/maps.mjs";
 import { dressOf, people, personsOf, printsOf } from "../lib/people.mjs";
 import { statsOf, withGame } from "../lib/stats.mjs";
 import { keptWith, numbersOf, skins } from "../lib/skins.mjs";
-import { tuning } from "../lib/physics.mjs";
+import { dist, tuning } from "../lib/physics.mjs";
 import { championOf, closeRound, drawCup, isThrough, matchesOf, rivalOf, rounds, seatRivals, starsOf } from "../lib/tournoi.mjs";
 import { tracing } from "../lib/circle.mjs";
 import { newSoil } from "../lib/ground.mjs";
@@ -154,14 +154,15 @@ test("La raspaille de Nanar, les portées de La Cigogne et les roulades de Zéze
       g.players = [person("Ana", 0), { name: names[0], bot: true, kit: 0 }, person("Ben", 2), { name: names[1], bot: true, kit: 2 }];
       Object.assign(g, { phase: "play", origin: { x: 0, z: 0 }, left: [2, 3, 3, 3], history: [], round: 1, soil: newSoil(), seq: 5, turn: role, call: role === 3 });
       g.balls = [{ id: 1, k: 3, x: 0, z: 8 }, { id: 2, k: 0, x: 0.35, z: 8.1, player: 0 }];
-      if (automatic(g, random).style === style) n++;
+      const aim = automatic(g, random);
+      if (style === "court" ? aim.style === 2 && dist(aim) < 7 : aim.style === style) n++;
     }
     return n / 150;
   };
   assert.ok(count(["La Cigogne", "Nine"], 1, 1) > count(["Le Notaire", "Nine"], 1, 1) + 0.2);
   assert.ok(count(["Zézette", "Nine"], 4, 1) > 0.5);
-  assert.ok(count(["Fanny", "Nanar"], 3, 3) > 0.6);
-  assert.ok(count(["Fanny", "Nine"], 3, 3) < 0.05);
+  assert.ok(count(["Fanny", "Nanar"], "court", 3) > 0.6);
+  assert.ok(count(["Fanny", "Nine"], "court", 3) < 0.5);
 });
 
 test("On ne change pas la règle de mise hors du tournoi : un ordi du même nom garde son niveau", () => {

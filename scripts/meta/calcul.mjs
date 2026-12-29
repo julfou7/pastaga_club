@@ -1,7 +1,7 @@
 // Les calculs de la page de scripts/meta.mjs. Ce fichier est aussi copié dans la page, où les filtres refont les comptes :
 // il n'importe rien. L'ordre des nombres d'une boule et d'une mène est celui de lib/meter.mjs.
 const [STYLE, ROLE, TARGET, DM, FORCE, LINE, HIT, NAME, CM, WAS, NOW, VOTE, FORCED] = Array(13).keys();
-export const styles = ["Pointer", "Portée", "Tir au fer", "Raspaille", "Rouler"];
+export const styles = ["Pointer", "Portée", "Tir au fer", "Tir court", "Rouler"];
 export const pointing = [0, 1, 4];
 export const shooting = [2, 3];
 export const enough = 30; // boules en dessous desquelles un pourcentage ne dit rien

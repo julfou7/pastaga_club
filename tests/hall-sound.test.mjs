@@ -105,7 +105,7 @@ test("Chaque son nommé dans le jeu existe", () => {
 });
 
 test("Une boule sortie tape la planche, sans rien changer au jeu", () => {
-  const thrown = (x) => simulate({ k: 1, actor: 0, id: 1, origin: { x: 0, z: 1.05 }, before: [], aim: { x, z: 9, style: 3, error: 0 } }),
+  const thrown = (x) => simulate({ k: 1, actor: 0, id: 1, origin: { x: 0, z: 1.05 }, before: [], aim: { x, z: 9, style: 2, error: 0 } }),
     out = thrown(1.9),
     wide = [1.9, -1.9, 1.7, -1.7].map(thrown);
   assert.ok(wide.some((sim) => sim.sounds.some((s) => s.type === "board" && s.v > 0.5)));

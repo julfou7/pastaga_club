@@ -10,7 +10,7 @@ import { points } from "../lib/game.mjs";
 import { mapName } from "../lib/maps.mjs";
 
 const names = {
-  pointe: "Pointer", roule: "Rouler", porte: "Portée", tire: "Tirer", raspe: "Tirer à la raspaille", but: "Tirer le but",
+  pointe: "Pointer", roule: "Rouler", porte: "Portée", tire: "Tirer", raspe: "Tirer court", but: "Tirer le but",
   vide: "Tirer dans le vide", tard: "Trop tard",
 };
 const nameOf = (choice) => names[choice.split(":")[0]];

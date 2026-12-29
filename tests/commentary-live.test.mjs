@@ -31,7 +31,11 @@ function played(seed, then, { players = [zoe, game.bot(1)], goal = 7, roll = fal
     }
     if (g.phase === "play" && !g.players[g.turn].bot && random() < 0.4 && game.foe(g)) g.call = true;
     const aim = game.automatic(g, random);
-    if (roll && aim.style === 2) aim.style = 3;
+    // Tirer court : la boule tombe 2,50 m avant sa cible.
+    if (roll && aim.style === 2) {
+      const far = Math.hypot(aim.x, aim.z), share = far > 6.5 ? 1 - 2.5 / far : 1;
+      Object.assign(aim, { x: aim.x * share, z: aim.z * share });
+    }
     // Une main sûre : assez de carreaux en peu de parties.
     if (sure && aim.style === 2) Object.assign(aim, { line: aim.line / 3, error: sweetSpot(g.players[g.turn].kit, 2, Math.hypot(aim.x, aim.z)) });
     if (aim.style < 2 && !g.players[g.turn].bot) aim.error += (random() - 0.5) * 0.7;
@@ -214,7 +218,7 @@ test("Chaque raspaille est chambrée, même dans une fin serrée, et les phrases
       const play = playOf(g),
         cues = say.live(g, play);
       assert.deepEqual(cues, other.live(g, play), "la même phrase chez tous les joueurs");
-      if (g.last.k === 3 || g.last.aim.style !== 3 || g.phase === "won") return;
+      if (g.last.k === 3 || !isRaspe(g.last) || g.phase === "won") return;
       rolled++;
       const cue = cues.find(({ ids }) => /^(raspe|trou)-/.test(ids.at(-1)));
       assert.ok(cue, `raspaille sans moquerie : ${g.last.call}`);

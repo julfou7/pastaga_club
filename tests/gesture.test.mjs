@@ -224,7 +224,7 @@ test("La boule quitte la main à la vitesse du bras, puis tombe comme dans le je
 
 test("Un lancer bien trop fort ne sort pas la boule de sa main avant l’heure", () => {
   const hand = (t) => ({ x: 0.25, y: 0.4 + 3 * t, z: 0.6 + 6 * t }),
-    move = { id: 7, aim: { style: 3 } },
+    move = { id: 7, aim: { style: 2 } },
     frames = Array.from({ length: 61 }, (_, i) => [{ id: 7, x: 0, y: 0.87, z: i / 5 }]),
     how = releaseOf({ move, frames, duration: 0.5, shown: 500, lands: 0.4 }, hand);
   assert.ok(how.pace <= 1.8);

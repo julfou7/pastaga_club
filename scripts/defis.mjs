@@ -11,9 +11,10 @@ import { measures } from "../lib/cent-mesures.mjs";
 import { challengeOf, modelAim, outcomeOf, performCent, rightOf, startCent, total } from "../lib/cent.mjs";
 import { automatic, foe, jack } from "../lib/game.mjs";
 import { soilOf } from "../lib/ground.mjs";
+import { short } from "../lib/plan.mjs";
 import { dist, isShot, reread, sweepOf, sweetSpot } from "../lib/physics.mjs";
 
-const styles = { pointe: 0, porte: 1, roule: 4, tire: 2, raspe: 3, but: 2 },
+const styles = { pointe: 0, porte: 1, roule: 4, tire: 2, raspe: 2, but: 2 },
   kit = 1;
 function player(ms, seed) {
   let s = seed;
@@ -29,7 +30,9 @@ function player(ms, seed) {
     let spot;
     if (isShot(style)) {
       const t = kind === "but" ? j : g.balls.find((p) => p.id === Number(id));
+      const share = kind === "raspe" ? 1 - short.back / dist(t) : 1;
       spot = { x: t.x + (kind === "but" && ms ? side : 0) + off[0] * !ms + normal() * 0.012, z: t.z + off[1] * !ms + normal() * 0.05 };
+      spot = { x: share * spot.x, z: share * spot.z };
     } else {
       const goal = { x: j.x + off[0], z: j.z + off[1] },
         drop = reread(soilOf(g), g.origin, kit, style, goal, 1),

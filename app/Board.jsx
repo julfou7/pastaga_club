@@ -477,8 +477,6 @@ const zoneOf = ([lo, hi], best) => ({
   width: 50 * (hi - lo) + "%",
   "--spot": (100 * (best - lo)) / (hi - lo || 1) + "%",
 });
-// What each gauge sets. The second one is the length, except at the raspaille: there it is how hard the boule hits.
-const dose = (style) => (style === 3 ? "Force" : "Longueur");
 // A gauge that has run, with the needle where the player stopped it.
 function Stopped({ name, at, zone, best = 0, ends: [under, over] }) {
   return (
@@ -496,17 +494,17 @@ function Stopped({ name, at, zone, best = 0, ends: [under, over] }) {
 }
 const sides = ["À gauche", "À droite"];
 // Both gauges of the last throw.
-function Stroke({ line, error, zones, ideal, style }) {
+function Stroke({ line, error, zones, ideal }) {
   return (
     <div className="controls">
       <div className="console kept" role="status">
         <Stopped name="Direction" at={line} zone={zones.line} ends={sides} />
         <Stopped
-          name={dose(style)}
+          name="Longueur"
           at={error}
           zone={zones.force}
           best={ideal}
-          ends={style === 3 ? ["Trop faible", "Trop fort"] : ["Trop court", "Trop long"]}
+          ends={["Trop court", "Trop long"]}
         />
       </div>
     </div>
@@ -2128,7 +2126,7 @@ export default function Board({
           ) : notice || (flying.k === 3
             ? (local ? !g.players[flying.actor].bot : flying.actor === me) ? "Envoie le bouchon !" : `${g.players[flying.actor].name} envoie le bouchon !`
             : isShot(flying.aim.style)
-              ? flying.aim.style === 3 ? "À la raspaille !" : "Au fer !"
+              ? "Au fer !"
               : flying.aim.style === 1
                 ? "En portée !"
                 : "Ça roule…")}
@@ -2244,7 +2242,7 @@ export default function Board({
               <div className="power">
                 <div className="meterlabel">
                   <span>
-                    {fixed && !gauging ? "Point verrouillé" : lining ? "Étape 1 - Direction" : `Étape 2 - ${dose(aiming.style)}`}
+                    {fixed && !gauging ? "Point verrouillé" : lining ? "Étape 1 - Direction" : "Étape 2 - Longueur"}
                   </span>
                 </div>
                 {/* While the player aims, the gauge waits without its green: that would tell if the throw is easy. */}

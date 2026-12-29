@@ -60,10 +60,10 @@ test("Le bon choix a été mesuré : aucun autre premier lancer ne fait nettemen
   for (const n of ready) {
     const { odds } = challengeOf(n),
       right = cent.rightOf(start(n)),
-      // The raspaille on the right boule is right too, when it does as well.
+      // Shooting short at the right boule is right too, when it does as well.
       best = Math.max(...right.flatMap((c) => [odds[c] ?? 0, odds[c.replace("tire", "raspe")] ?? 0]));
     assert.ok(best >= 0.8 * cent.bestOdds(n), `${n} : ${best} contre ${cent.bestOdds(n)}`);
-    // The raspaille is a risk, never the only answer.
+    // Shooting short is a risk, never the only answer.
     assert.ok(right.some((c) => !c.startsWith("raspe:")), String(n));
     // The last twenty are meant to be missed, down to a miracle at n° 100.
     assert.ok(best >= (n <= 80 ? 25 : n <= 90 ? 15 : 5), `${n} : ${best} %`);
@@ -96,7 +96,7 @@ test("Le défi s’arrête dès que l’objectif est atteint ou perdu", () => {
 test("Un choix se lit à la visée, même quand la main rate", () => {
   const g = start(12), { x, z } = g.balls.find((p) => p.id === 2);
   assert.equal(cent.choiceOf(g.balls, { x, z, style: 2 }), "tire:2");
-  assert.equal(cent.choiceOf(g.balls, { x, z, style: 3 }), "raspe:2");
+  assert.equal(cent.choiceOf(g.balls, { x: (x * 2) / 3, z: (z * 2) / 3, style: 2 }), "raspe:2");
   assert.equal(cent.choiceOf(g.balls, { x: 1.5, z: 3, style: 2 }), "vide");
   assert.equal(cent.choiceOf(g.balls, { x, z, style: 4 }), "roule");
   const { x: jx, z: jz } = g.balls[0];

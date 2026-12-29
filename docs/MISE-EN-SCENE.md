@@ -220,7 +220,7 @@ Au Vieux-Port et au Pastaga Masters, un changement de caméra est une **coupe fr
 | Notre lancer, dès que la seconde jauge est arrêtée | [Dans le dos de son joueur](#les-caméras-autour-de-lui), jusqu'au plan suivant s'il vient au plus 1,4 s après le lâcher, sinon pendant 1 s. Sur les terrains où la caméra glisse, elle part de là et le dépasse en suivant la boule. Sans lui, la vue du rond. Julian (27 décembre 2026) : « je veux le voir surtout lancer les boules (sans que ça gène pour jouer) » |
 | Notre boule pointée | Vue du rond, puis gros plan sur le cochonnet : quand la boule arrive à 2,20 m de lui en « Pointer », juste avant qu'elle touche le sol en portée. Une boule restée plus loin garde la vue du rond. Avec l'[image télé](GAMEPLAY.md#image-télé), une boule arrêtée à 90 cm du cochonnet au plus finit en plan bas, à 24 cm du sol (`groundView`) : la caméra choisit l'angle où aucune boule ne gêne et reste hors du chemin |
 | Boule qui finit à plus de 90 cm du cochonnet ou de la cible manquée | La caméra attend 3 m derrière sa chute, à 1,60 m du sol (1,45 m sur ordinateur), puis avance avec elle jusqu'à l'arrêt (`chaseView`). Julian (25 décembre 2026) : elle restait sur le cochonnet, « c'est dommage » |
-| Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact, ou avant la chute s'il manque, qui se relève pour suivre la boule chassée. Une raspaille qui manque touche le sol presque tout de suite : le plan bas attend qu'elle arrive à 2,20 m du point visé |
+| Notre tir | Vue du rond, puis plan bas de côté 0,4 s avant l'impact, ou avant la chute s'il manque, qui se relève pour suivre la boule chassée. Un tir court (raspaille) qui manque touche le sol bien avant sa boule : le plan bas attend qu'il arrive à 2,20 m d'elle |
 | Tir de n'importe qui, 0,45 s après le choc | La caméra glisse vers le but et la boule qui a le point, d'un peu plus haut, à 3,20 m au moins, et y reste (`gameView`). Une seule décision par lancer : elle ne bouge pas si le plan de l'impact les montre déjà jusqu'au bout. Julian (26 décembre 2026) : « on s'éloigne du jeu et on sait pas ce qu'il se passe » |
 | Carreau, de n'importe qui | [Le lanceur](#lanceur) à la taille, qui serre le poing jusqu'à la fin du lancer (1,15 s au plus), une fois la boule en place et s'il reste au moins 0,8 s (`praiseAt`) |
 | Partie gagnée, avant le résultat | Le lanceur des gagnants, les poings levés, puis un plan plus serré à 1,75 s pour le baiser au public et le clin d'œil. 4,5 s en tout. Pas après une Fanny, qui a [sa scène](GAMEPLAY.md#la-fanny) |
@@ -363,7 +363,7 @@ Au [tournoi à deux](GAMEPLAY.md#tournoi-à-deux), sauf en finale, on entend de 
 
 Les fonds sauf `public-loin` et `cigales`, la musique, les airs, les bruitages du spectacle, les planches, les anciens chocs par surface et les fichiers de chute sur gravier et stabilisé ont été générés avec ElevenLabs le 26 décembre 2026, depuis l'abonnement Starter de Julian (Sound Effects v3, Music v2.5). [Conditions de la musique](https://elevenlabs.io/music-terms).
 
-La banque des [bruits de boules](GAMEPLAY.md#bruits-et-aspect-des-boules) utilise aussi des prises réelles. Les coups au fer et les raspailles qui tombent à 4,5 m/s ou plus sur gravier gardent les chutes générées entières.
+La banque des [bruits de boules](GAMEPLAY.md#bruits-et-aspect-des-boules) utilise aussi des prises réelles. Les tirs qui tombent à 4,5 m/s ou plus sur gravier gardent les chutes générées entières.
 
 ## À faire
 
