@@ -92,6 +92,14 @@ node scene/serveur.mjs 'famille.html?vues=pied,dos,tete&nom=famille.jpg' images 
 node scene/serveur.mjs 'famille.html?vues=bas&gens=:pointe:-1.9,marius:pointe:-1.9&nom=genoux.jpg' images 1800 700
 ```
 
+Les films du menu « Mon joueur » (`public/gestes`, un par style de `gestures`, `lib/gesture-profiles.mjs`) viennent de la même page : 105 images, puis un film en boucle par `ffmpeg`. L'image fixe est la 146.
+
+```sh
+node scene/serveur.mjs 'famille.html?gens=:tire:-6.4:0:0,:tire:-6.4:0:0:aerien&seul=1&vues=profil&w=960&h=600&film=1&vol=1&lieu=port&tourne=1&images=85:190' images 960 600
+ffmpeg -framerate 25 -start_number 85 -i images/pose%d.jpg -vf "crop=480:600:480:0,tpad=stop_mode=clone:stop_duration=0.5" -c:v libx264 -profile:v main -pix_fmt yuv420p -crf 27 -preset veryslow -movflags +faststart -an ../../public/gestes/aerien.mp4
+ffmpeg -i images/pose146.jpg -vf "crop=480:600:480:0" -q:v 78 ../../public/gestes/aerien.webp
+```
+
 Deux autres outils montrent le jeu lui-même. Leur en-tête liste les réglages.
 
 ```sh

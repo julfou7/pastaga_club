@@ -66,25 +66,6 @@
 .playerchip .xpbar {
   height: 6px;
 }
-.seriespick {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-.seriespick button {
-  padding: 4px;
-  border-radius: 50%;
-  border: 2.5px solid transparent;
-}
-.seriespick .boule {
-  width: 40px;
-}
-.seriespick .on {
-  border-color: var(--ink);
-  background: #ffda46;
-}
 .rank {
   display: grid;
   gap: 7px;
@@ -236,29 +217,9 @@
 .profile .prep-section + .prep-section {
   margin-top: 0;
 }
-.gesturepick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.gesturepick .btn {
-  flex: 1 0 auto;
-  width: auto;
-}
-.profile .seriespick {
-  margin-top: 0;
-}
 .profile .note {
   margin: 10px auto 0;
 }
-.profile .more {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 44px;
-}
-.profile .more svg,
 .profilerow > svg {
   width: 20px;
   height: 20px;

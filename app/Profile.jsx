@@ -1,14 +1,13 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ChartNoAxesColumn, Check, ChevronRight, KeyRound, PersonStanding, SlidersHorizontal, Trophy } from "lucide-react";
-import { profiles } from "../lib/gesture-profiles.mjs";
-import { levelAt, series } from "../lib/collection.mjs";
+import { ChartNoAxesColumn, Check, ChevronRight, KeyRound, SlidersHorizontal, Trophy } from "lucide-react";
+import { gains, levelAt, levels, series } from "../lib/collection.mjs";
 import { campaign, isChampion } from "../lib/campagne.mjs";
 import { total } from "../lib/cent.mjs";
 import { goalOf, numbersOf, skins } from "../lib/skins.mjs";
 import { allowMeasure, mayMeasure } from "../lib/meter.mjs";
-import { Boule, Rank, SeriesPick } from "./Collection";
+import { Boule, Rank } from "./Collection";
 import { Account } from "./Friends";
 import { Ring, RingChoice } from "./Rings";
 
@@ -127,13 +126,36 @@ function Measure() {
     </section>
   );
 }
+function Rise({ level }) {
+  return (
+    <details className="rise">
+      <summary>Comment progresser ?</summary>
+      <p>
+        Chaque boule jouée rapporte {gains.boule} point d’expérience, une victoire {gains.win[13]} ({gains.win[7]} en
+        partie courte), un carreau {gains.calls.carreau}, un biberon {gains.calls.biberon}, les autres beaux coups{" "}
+        {gains.calls.palet}. Le défi du jour et les campagnes comptent aussi. Il faut finir la partie.
+      </p>
+      <ol>
+        {levels.map((l) => (
+          <li key={l.n} className={l.n === level ? "here" : ""}>
+            <span>{l.name}</span>
+            <small>{l.from.toLocaleString("fr-FR")}</small>
+          </li>
+        ))}
+      </ol>
+      <p>Tout change seulement d’aspect : rien ne fait mieux jouer.</p>
+    </details>
+  );
+}
 // What belongs to the player and does not change from one game to the next.
-export function Profile({ gestureId, chooseGesture, name, rename, collection, boules, perso, rond, chooseRing, friends, wear, passed, hundred }) {
+export function Profile({ name, rename, collection, rond, dress, friends, passed, hundred }) {
   return (
     <div className="profile">
       {/* A nickname that comes from the account, or a new one, starts the field again. */}
       <Name key={name} name={name} busy={friends.busy} rename={rename} />
       <Rank total={collection.total} />
+      <Rise level={collection.level} />
+      <ProfileRow collection={collection} rond={rond} open={dress} name="Mon joueur" text="Style de tir, boules, rond, cochonnet, sacoche, maillot" />
       {hundred > 0 && (
         <p className="champion">
           <Trophy />
@@ -152,37 +174,7 @@ export function Profile({ gestureId, chooseGesture, name, rename, collection, bo
           </span>
         </p>
       )}
-      {perso && (
-        <button type="button" className="btn gold" onClick={perso}>
-          <PersonStanding />
-          Mon perso
-        </button>
-      )}
-      <section className="prep-section">
-        <h3>Mon geste</h3>
-        <div className="gesturepick" role="group" aria-label="Mon geste">
-          {[["", "Classique"], ...Object.entries(profiles).map(([id, p]) => [id, p.label])].map(([id, label]) => (
-            <button type="button" className={gestureId === id ? "btn gold compact" : "btn compact"} key={id}
-              aria-pressed={gestureId === id} onClick={() => chooseGesture(id)}>
-              {gestureId === id && <Check aria-hidden="true" />}{label}
-            </button>
-          ))}
-        </div>
-        <p className="note">Pour tes prochains lancers sur cet appareil. La trajectoire reste la même.</p>
-      </section>
       <Stats stats={collection.stats} />
-      <section className="prep-section">
-        <h3>
-          Mes boules
-          <small aria-live="polite">{series[collection.set].name}</small>
-        </h3>
-        <SeriesPick has={collection.has} value={collection.set} onChange={wear} />
-        <button className="link more" onClick={boules}>
-          Voir toute la collection
-          <ChevronRight />
-        </button>
-      </section>
-      <RingChoice value={rond} has={collection.has} change={chooseRing} />
       <section className="prep-section">
         <h3>
           <KeyRound />Mon compte
@@ -246,14 +238,14 @@ export function Gear({ collection, rond, chooseRing, close }) {
   );
 }
 // Before a game: who is about to play, and the way to change their boules and their ring.
-export function ProfileRow({ name, collection, rond, open }) {
+export function ProfileRow({ name, text, collection, rond, open }) {
   return (
     <button type="button" className="profilerow" onClick={open}>
       <Boule set={collection.set} />
       <Ring id={rond} />
       <span>
         <b>{name || "Ma boule et mon rond"}</b>
-        <small>{name ? "Changer de boule ou de rond" : `Niveau ${levelAt(collection.total).n} · changer`}</small>
+        <small>{text ?? (name ? "Changer de boule ou de rond" : `Niveau ${levelAt(collection.total).n} · changer`)}</small>
       </span>
       <ChevronRight />
     </button>
