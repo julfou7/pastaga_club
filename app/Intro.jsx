@@ -6,11 +6,11 @@ import { Swords, UsersRound } from "lucide-react";
 import { challengeOf } from "../lib/cent.mjs";
 import { bags } from "../lib/bags.mjs";
 import { series, seriesFor } from "../lib/collection.mjs";
-import { chronoOf, formatName, goalOf } from "../lib/game.mjs";
-import { coinAt, drawOf, kindOf, kitOf, longest, posterOf, rises, shortest, slowAfter } from "../lib/intro.mjs";
+import { chronoOf, formatName, goalOf, lineup } from "../lib/game.mjs";
+import { coinAt, drawOf, isLot, kindOf, kitOf, longest, lotAt, lotTime, posterOf, rises, shortest, slowAfter } from "../lib/intro.mjs";
 import { mapName, mapOf } from "../lib/maps.mjs";
 import { kits } from "../lib/physics.mjs";
-import { welcome } from "../lib/sound.mjs";
+import { fx, welcome } from "../lib/sound.mjs";
 import { Bag } from "./Bags";
 import { Boule } from "./Collection";
 import { faceOf } from "./Kid";
@@ -36,9 +36,10 @@ export function Form({ form }) {
   );
 }
 // The boules of a player in front of their bag.
-function Kit({ g, i }) {
+// `secret`: their role is not known yet, and the boules must not tell it.
+function Kit({ g, i, secret }) {
   const { boules, bag } = kitOf(g, i),
-    { kit } = g.players[i],
+    kit = secret ? 1 : g.players[i].kit,
     set = seriesFor(g, i, kit);
   return (
     <span className={"loadout" + (bag ? " bagged" : "") + (g.players[i].boulesNew ? " shiny" : "")}>
@@ -51,18 +52,29 @@ function Kit({ g, i }) {
     </span>
   );
 }
-function Fighter({ g, p, compared }) {
+// The role that comes out of the draw: the two names turn, then the right one stays.
+function Lot({ role, state }) {
+  return (
+    <span className={"lotrole " + state}>
+      {state === "landed" ? kits[role].role : state === "spin" ? <i>{[0, 2, 0].map((kit, n) => <span key={n}>{kits[kit].role}</span>)}</i> : "?"}
+    </span>
+  );
+}
+// `lot`: where the draw of the roles is, for the players it concerns.
+function Fighter({ g, p, compared, lot }) {
   const player = g.players[p.i],
     crew = g.size > 1,
-    sub = [p.role != null && kits[p.role].role, p.bot ? p.level : !compared && p.rank && "Niveau " + p.rank.n].filter(Boolean).join(" · ");
+    secret = !!lot && lot !== "landed",
+    sub = [!lot && p.role != null && kits[p.role].role, p.bot ? p.level : !compared && p.rank && "Niveau " + p.rank.n].filter(Boolean).join(" · ");
   return (
     <li>
-      <Kit g={g} i={p.i} />
+      <Kit g={g} i={p.i} secret={secret} />
       {(p.stars || p.kid) && <span className="glove">{p.stars ? <Portrait name={p.name} /> : faceOf(player)}</span>}
       <div>
         <b>{p.name}</b>
         {p.bot && <BotTag />}
         {p.stars && <Stars n={p.stars} />}
+        {lot && <Lot role={p.role} state={lot} />}
         {sub && <small>{sub}</small>}
         {p.note && <small>{p.note}</small>}
         {!crew && !p.kid && <small className="brought">{[!player.boulesNew && series[seriesFor(g, p.i, player.kit)].name, bags[kitOf(g, p.i).bag]?.name].filter(Boolean).join(" · ")}</small>}
@@ -78,7 +90,7 @@ function Fighter({ g, p, compared }) {
           </small>
         )}
         {p.form && <Form form={p.form} />}
-        {p.figure && !compared && (
+        {p.figure && !compared && !secret && (
           <small className="figure">
             {p.figure.name} <strong>{p.figure.text}</strong>
           </small>
@@ -119,19 +131,26 @@ function Tape({ rows, record }) {
     </div>
   );
 }
-function Match({ g, me, own, rivals, coin }) {
-  const { sides, rows, record } = posterOf(g, { me, own, rivals });
+function Match({ g, me, own, rivals, coin, lot }) {
+  const { sides, rows, record } = posterOf(g, { me, own, rivals }),
+    [first, second] = lot ? lineup(g, 0).map((i) => g.players[i].name) : [];
   return (
     <div className={"bout" + (rows ? " compared" : "") + (g.size > 1 ? " crews" : "") + (coin === "landed" ? " won" + drawOf(g).team : "")}>
       {sides.map((list, t) => (
         <ul key={t} className={"fighters f" + t}>
           {list.map((p) => (
-            <Fighter key={p.i} g={g} p={p} compared={!!rows} />
+            <Fighter key={p.i} g={g} p={p} compared={!!rows} lot={p.bot ? null : lot} />
           ))}
         </ul>
       ))}
       <Coin g={g} state={coin} />
-      <Drawn g={g} state={coin} me={me} />
+      {lot && coin !== "landed" ? (
+        <p key={lot === "landed" ? "said" : "asked"} className="drawn shown lotsaid" role="status">
+          <strong>{lot === "landed" ? `${first} pointe, ${second} tire !` : "Qui pointe ? Qui tire ?"}</strong>
+        </p>
+      ) : (
+        <Drawn g={g} state={coin} me={me} />
+      )}
       {rows && <Tape rows={rows} record={record} />}
     </div>
   );
@@ -165,7 +184,9 @@ export function Intro({ g, court, loaded, failed, child, local, me, own, rivals,
     [ready, setReady] = useState(false),
     [slow, setSlow] = useState(false),
     [coin, setCoin] = useState(""),
-    [least] = useState(() => shortest[again ? "again" : kind !== "match" ? kind : local ? "local" : "online"]),
+    [drawn] = useState(() => kind === "match" && isLot(g)),
+    [lot, setLot] = useState(drawn ? "wait" : null),
+    [least] = useState(() => shortest[again ? "again" : kind !== "match" ? kind : local ? "local" : "online"] + (drawn ? lotTime : 0)),
     [calm] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches),
     [state, setState] = useState("shut"); // then "open", and "gone"
   const start = useRef(0),
@@ -177,6 +198,7 @@ export function Intro({ g, court, loaded, failed, child, local, me, own, rivals,
     setShare((n) => Math.max(n, settled ? 1 : 0.1 * loaded + 0.85 * (court.current?.share ?? 0)));
     setReady(settled);
     setSlow(!settled && elapsed >= slowAfter);
+    if (drawn) setLot(lotAt(elapsed, calm));
     if (kind === "match") setCoin(coinAt(elapsed, least, calm));
     if (state === "shut" && rises({ elapsed, settled, loaded, passed: passed.current, least, most: longest[again ? "again" : local ? "local" : "online"] })) {
       setState("open");
@@ -196,6 +218,9 @@ export function Intro({ g, court, loaded, failed, child, local, me, own, rivals,
     const t = setInterval(() => look.current(), 100);
     return () => clearInterval(t);
   }, [state]);
+  useEffect(() => {
+    if (lot === "landed") fx("coindown");
+  }, [lot]);
   // A trial or a child is there for a second at most: the music only comes if the terrain is long to load.
   useEffect(() => {
     if (state === "shut" && !again) return welcome(kind === "match" ? 0 : 1.5);
@@ -218,7 +243,7 @@ export function Intro({ g, court, loaded, failed, child, local, me, own, rivals,
           </header>
         )}
         {kind === "match" ? (
-          <Match g={g} me={me} own={own} rivals={rivals} coin={coin} />
+          <Match g={g} me={me} own={own} rivals={rivals} coin={coin} lot={lot} />
         ) : kind === "kid" ? (
           <Faces g={g} />
         ) : (

@@ -27,7 +27,7 @@
   color: #0b5a35;
   font-weight: 800;
 }
-/* Before a tournament, the draw beside the roles, and what it gave. */
+/* Before a tournament, the draw beside the roles, and when it is made. */
 .rolepick .match-options .lot {
   display: flex;
   flex-direction: column;
@@ -36,24 +36,8 @@
   gap: 2px;
 }
 .rolepick .lotsays {
-  margin: 0;
+  margin: 8px 0 0;
   text-align: center;
-}
-.rolepick .lotsays span {
-  display: block;
-  margin-top: 8px;
-  animation: lot-in 0.35s ease-out;
-}
-@keyframes lot-in {
-  from {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .rolepick .lotsays span {
-    animation: none;
-  }
 }
 /* Way in during a mène, with a mark: "!" to answer, an hourglass, then a tick until the next mène. */
 .rolestool i,
