@@ -60,3 +60,11 @@ ffmpeg -framerate 25 -i /tmp/controle-geste/pose%d.jpg -frames:v 200 -pix_fmt yu
 Sur le plan de face à 00:36,5, la manche rouge est à gauche de l’image (bras droit du joueur). De profil à 13:22–13:23,7 puis 13:43,7–13:44,2, le coude droit monte derrière le tronc, la main se rapproche du dos puis le coude se déplie pendant que la gauche accélère sous l’épaule. Le bras droit dépasse alors l’horizontale. Les chevauchements empêchent de mesurer précisément la flexion du coude et la rotation hors du plan.
 
 Les clés de `freeArm` dans `lib/gesture-profiles.mjs` corrigent l’épaule, le coude et l’ouverture latérale avant miroir. Sur le corps de base, la ligne épaule–poignet projetée de profil atteint environ 91° à −0,60 s, puis 107° au lâcher depuis la verticale basse. Ce sont des mesures du rendu 3D. Le choix de souffler sur la droite libre est une interprétation du rituel décrit, sans transfert de boule.
+
+### Mains du lanceur d’entraînement au tir
+
+Le clip d’origine garde la pose de prise sur la main de réserve. La variante d’entraînement n’affiche aucune boule dans cette main. Dans `bodyOf`, la pose libre aligne le poignet sur l’avant-bras et fléchit progressivement les doigts du côté du petit doigt. Avant miroir, `hand_l` désigne la main libre et `hand_r` la main de tir.
+
+Sur le corps de base, le poignet est à environ 121 mm de la base du majeur. Ses segments mesurent environ 40, 32 et 30 mm, bout estimé à partir des sommets de peau pondérés. La boule mesure 74 mm de diamètre. Les doigts libres sont raccourcis le long de leurs axes (16 %, 12 % pour le pouce), sans changer leur épaisseur ni la paume. Le majeur libre mesure alors environ 86 mm. La main de tir conserve sa géométrie de prise jusqu’au lâcher. La correction s’applique ensuite sur 120 ms.
+
+Pour vérifier une retouche, comparer les matrices de la main de tir et des quinze phalanges avant et jusqu’à t = 0, ainsi que la piste `boule`, avec le clip avant retouche. En vue joueur portrait, examiner attente, souffle, sortie de boule et accompagnement.
