@@ -952,7 +952,7 @@ Les profils de `lib/cup-looks.mjs` distinguent les silhouettes et les gestes dan
 
 Une équipe un cran moins précise (14 % au point, 7 % au tir, 8 cm), qui gagnait presque tout avant, est à 30 %, 27 %, 16 % et 6 % : le tournoi est fait pour de bons joueurs.
 
-La même équipe gagne 75 % de ses doublettes en 13 contre deux ordis National : la finale est nettement plus dure.
+L'équipe très forte gagne 75 % de ses doublettes en 13 contre deux ordis National : la finale est nettement plus dure.
 
 ## Mode enfant
 
