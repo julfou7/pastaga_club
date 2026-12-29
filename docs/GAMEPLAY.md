@@ -954,7 +954,7 @@ Moyenne, solide, très bonne : l'écart maximal sur chaque jauge vaut 21, 17,5 e
 
 ## Mode enfant
 
-Demandé par Julian le 25 décembre 2026 : un enfant s'amuse, et a une vraie chance de battre un parent. Depuis le 28 décembre 2026, à sa demande, le mode est un peu plus dur et prépare au jeu des adultes : l'enfant peut savoir lire, il choisit son lancer, il vise et il a les deux jauges. Le reste du jeu ne change pas. Règles dans `lib/kid.mjs`, réglages dans `tuning.kid` (`lib/physics.mjs`), écrans dans `app/Kid.jsx`.
+Demandé par Julian le 25 décembre 2026 : un enfant s'amuse, et a une vraie chance de battre un parent. Depuis le 28 décembre 2026, à sa demande, le mode est un peu plus dur et prépare au jeu des adultes : l'enfant peut savoir lire, il choisit son lancer, il vise et il a les deux jauges. Le 29 décembre 2026, toujours à sa demande, les deux jauges sont encore un peu plus dures, et l'ordi tire et joue plus juste. Le reste du jeu ne change pas. Règles dans `lib/kid.mjs`, réglages dans `tuning.kid` (`lib/physics.mjs`), écrans dans `app/Kid.jsx`.
 
 - **Entrée** : l'interrupteur « Enfant » de l'[accueil](#accueil), avec le visage de la boule à casquette. Un appui l'allume. L'appareil reste dans ce mode, même après un rechargement, jusqu'à ce qu'un parent **maintienne l'interrupteur 2 s**. Un appui court ne l'éteint pas et le rappelle au parent.
 - **Solo ou Multi**, avec les visages de ceux qui jouent : Solo, en grand, pour l'enfant contre l'ordi, avec l'enfant seul dessiné ; Multi, plus petit (Julian, 26 décembre 2026), pour l'enfant avec un parent, sur un écran ou [sur deux](#sur-deux-appareils). Le profil, l'aide, les amis et les parties en ligne disparaissent de l'accueil.
@@ -974,17 +974,17 @@ Demandé par Julian le 25 décembre 2026 : un enfant s'amuse, et a une vraie cha
   - « Près » veut dire 25 points de large et 10 de haut autour du doigt ou du cercle. Un second doigt ne prend jamais la place du premier. Au clavier, les flèches déplacent le cercle, ou passent d'une boule adverse à l'autre au tir ; 1 à 3 choisissent « Pointer », 4 et 5 « Tirer ».
 - **Une petite flèche jaune montre quoi viser** tant que rien ne l'est (Julian, 28 décembre 2026) : le cochonnet au point, et au tir la boule adverse la mieux placée, donc celle à tirer. L'enfant peut en viser une autre. Les adultes n'ont pas cette aide.
 - **La zone où l'on marque le point** (Julian, 28 décembre 2026) : au point, le [cercle crème](#voir-qui-a-le-point) centré sur le cochonnet, jusqu'au bord de la meilleure boule adverse, est dessiné sur le terrain et dans la loupe. À la différence des adultes, il ne s'efface pas : il reste pendant les jauges et pendant que la boule de l'enfant roule, et suit le cochonnet ou la boule adverse s'ils bougent. Les écarts en centimètres n'y sont pas. Pas de zone au tir, ni sans boule adverse au sol.
-- **Deux jauges, comme les adultes** (Julian, 28 décembre 2026 : « ça entraîne pour le mode adulte ») : « 1 - Direction », puis « 2 - Longueur ». L'aiguille met **1,6 s** à traverser au point et **1,4 s** au tir (`sweep`), contre 1,25 s en « Pointer » et 0,9 s au fer pour les autres. Le meilleur endroit est toujours au milieu, et le vert se voit dès que l'enfant a visé. Pas d'« Annuler ».
+- **Deux jauges, comme les adultes** (Julian, 28 décembre 2026 : « ça entraîne pour le mode adulte ») : « 1 - Direction », puis « 2 - Longueur ». L'aiguille met **1,5 s** à traverser au point et **1,3 s** au tir (`sweep`), contre 1,25 s en « Pointer » et 0,9 s au fer pour les autres. Le meilleur endroit est toujours au milieu, et le vert se voit dès que l'enfant a visé. Pas d'« Annuler ».
 - Le jeu calcule lui-même la [donnée](#la-donnée-et-la-roulade), pour que la boule s'arrête dans le cercle, ou 8 cm avant le cochonnet quand il est visé (`short`), en comptant la vitesse et la pente du terrain, jamais ses cailloux ni ses ondulations. L'enfant pointe toujours en « Pointer » et tire toujours au fer.
-- Le bout de la jauge de longueur vaut **75 %** de l'effet habituel au point et **45 %** au tir (`ease`), celui de la direction **25 %** dans les deux cas (`straight`), avec les boules et la main du Milieu. Le sol et la physique sont les mêmes pour tous.
+- Le bout de la jauge de longueur vaut **80 %** de l'effet habituel au point et **50 %** au tir (`ease`), celui de la direction **29 %** dans les deux cas (`straight`), avec les boules et la main du Milieu. Le sol et la physique sont les mêmes pour tous.
 - Le vert de la longueur vaut ±3,2 % de vitesse au point (`green`), et la marge réelle au tir. Celui de la direction est la marge des adultes, agrandie par `straight`. Aucun ne dépasse 45 % de la jauge de chaque côté du milieu (`widest`) :
 
 | But à | 6,3 m | 8 m | 10 m |
 | --- | --- | --- | --- |
-| Direction au point, part de la jauge | 44 % | 22 % | 12 % |
-| Longueur au point | 17 % | 11 % | 7 % |
-| Direction au tir | 31 % | 25 % | 13 % |
-| Longueur au tir | 16 % | 13 % | 7 % |
+| Direction au point, part de la jauge | 38 % | 19 % | 10 % |
+| Longueur au point | 16 % | 11 % | 7 % |
+| Direction au tir | 24 % | 21 % | 11 % |
+| Longueur au tir | 13 % | 12 % | 7 % |
 
 - **Les doigts d'enfant** : une jauge partie depuis moins de 0,35 s ne s'arrête pas, et lâcher le bouton ne compte qu'après 0,7 s (0,235 s pour les autres).
 - Après le lancer, les deux jauges restent avec leur aiguille arrêtée, et une étoile saute si les deux sont dans le vert.
@@ -1009,22 +1009,30 @@ Demandé par Julian le 29 décembre 2026 : « bien célébrer la victoire », ca
 
 ### L'adversaire
 
-- **L'ordi** a son propre niveau, sous Apéro (`tuning.kid.bot`) : 15 % d'écart sur la jauge au point, 22 cm sur le point visé, et **il ne tire jamais**. Il porte seulement si une boule gêne le passage.
+- **L'ordi** a son propre niveau, entre Apéro et Club (`tuning.kid.bot`, Julian, 29 décembre 2026 : « il doit tirer et jouer assez juste »). [Ses choix](#ordis) sont ceux des autres ordis.
+  - **Au point** : 11 % d'écart au plus sur chaque jauge, 16 cm sur le point visé. Il corrige 80 % de la vitesse et de la pente du terrain, et ne roule jamais.
+  - **Au tir** : 11 % d'écart au plus, la main d'un National. Il ose 85 % des tirs qui valent le coup (`shoot`), toujours au fer, jamais court. Il touche un peu plus d'un tir sur deux.
+  - Il se trompe de choix une fois sur dix (`misread`).
 - **Avec un parent**, sur le même appareil : c'est la seule partie à deux personnes sur un écran. On peut aussi jouer [sur deux appareils](#sur-deux-appareils). Le parent a les quatre lancers, les deux jauges, la visée à poser et le lancer du cochonnet habituels, sans aucune aide. **L'écart entre les deux vient seulement des commandes.** Il est fixe. S'il rate le cochonnet, l'enfant le pose.
 - À chaque changement de joueur, un écran à sa couleur montre son visage. Il faut le toucher pour continuer : personne ne lance à la place de l'autre.
 
-Parties gagnées par l'enfant, joueurs simulés, visée calée sur le cochonnet ou sur la boule, 80 à 100 parties par case (28 décembre 2026, avant #132). L'erreur est l'écart type du geste sur chaque jauge. L'enfant tire quand la meilleure boule adverse a le point à moins de 30 cm du cochonnet. Au point, le parent juge la roulade à 12 % près. À confirmer avec de vrais enfants.
+Parties gagnées par l'enfant, joueurs simulés, visée calée sur le cochonnet ou sur la boule, avant et après les réglages du 29 décembre 2026 (180 parties par case contre l'ordi, sur les trois terrains, et 60 contre un parent, au Vieux-Port, donc à 7 et 13 points près). L'erreur est l'écart type du geste sur chaque jauge. L'enfant tire quand la meilleure boule adverse a le point à moins de 30 cm du cochonnet. Au point, le parent juge la roulade à 12 % près. À confirmer avec de vrais enfants.
 
-| | Enfant à l'aise, 100 ms | Enfant moyen, 150 ms | Enfant qui débute, 250 ms |
+| Avant / maintenant | Enfant à l'aise, 100 ms | Enfant moyen, 150 ms | Enfant qui débute, 250 ms |
 | --- | --- | --- | --- |
-| **Contre l'ordi**, La Ciotat | 94 % | 53 % | 15 % |
-| **Contre l'ordi**, Candou | 85 % | 63 % | 18 % |
-| **Contre l'ordi**, Vieux-Port | 90 % | 69 % | 21 % |
-| **Parent qui joue bien**, 35 ms, Vieux-Port | 82 % | 53 % | 13 % |
-| **Parent moyen**, 45 ms, Vieux-Port | 96 % | 75 % | 34 % |
-| **Parent qui débute**, 60 ms, Vieux-Port | 99 % | 84 % | 44 % |
+| **Contre l'ordi** | 88 / 66 % | 61 / 28 % | 13 / 2 % |
+| **Parent qui joue bien**, 35 ms | non mesuré / 68 % | non mesuré / 32 % | non mesuré / 2 % |
+| **Parent moyen**, 45 ms | 92 / 82 % | 58 / 47 % | 7 / 5 % |
+| **Parent qui débute**, 60 ms | non mesuré / 97 % | non mesuré / 68 % | non mesuré / 18 % |
 
-Avant ces réglages, avec une seule jauge et la visée faite d'avance, l'enfant à 150 ms gagnait 92 à 100 % contre l'ordi, et celui à 250 ms 73 à 82 %.
+Dans les mêmes parties contre l'ordi :
+
+| Avant / maintenant | Enfant à l'aise, 100 ms | Enfant moyen, 150 ms | Ordi, face à l'enfant moyen |
+| --- | --- | --- | --- |
+| Boules arrêtées dans le vert des deux jauges | 67 / 53 % | 40 / 29 % | |
+| La moitié des boules pointées finit à moins de | 20 / 21 cm | 27 / 32 cm | 30 / 25 cm |
+| Tirs qui touchent | 73 / 62 % | 55 / 42 % | aucun tir / 54 % |
+| Part des boules tirées | 28 / 36 % | 36 / 43 % | 0 / 24 % |
 
 ### Sur deux appareils
 
@@ -2688,4 +2696,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-29 | Les stats de l'attente s'affichent aussi pendant qu'un coéquipier prépare sa boule, après le vote (#179). |
 | 2026-12-29 | L'affiche du début présente chaque joueur par ses boules et sa sacoche, en grand. Sur la pièce du tirage, le but de chaque équipe remplace la cigale et le fada (#176). |
 | 2026-12-29 | Sacoches : la trousse noire, en double, est retirée ; la valisette porte « JEU DE BOULES » en jaune ; le porte-boules a les vraies boules de plage du jeu. Plus dures à gagner : niveaux 3, 5 et 8, puis 50 et 100 victoires (#53). |
+| 2026-12-29 | Mode enfant : les deux jauges un peu plus dures (aiguille plus rapide, verts plus étroits), et un ordi qui tire et pointe plus juste, entre Apéro et Club. Rien ne change ailleurs, sauf pour un enfant dans une partie normale, qui a les mêmes jauges (#186). |
 | 2026-12-29 | Le logo OBTUS des ronds se voit aussi dans « Mon joueur » et les autres menus, comme sur le terrain (#185). |
