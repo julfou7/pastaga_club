@@ -126,7 +126,7 @@ const bars = (list, unit = "") => { const most = Math.max(1, ...list.map((b) => 
 function compare() {
   if (filters.setting || settings.length < 2) return "";
   const [now, was] = settings.slice(0, 2).map((setting) => measure(D.rows, { ...filters, setting }));
-  const rows = [["Tir au fer réussi", (m) => m.shotsAt[0].all], ["Raspaille réussie", (m) => m.shotsAt[1].all], ...[0, 1, 2].map((i) => [`Point repris avec ${styles[pointing[i]]}`, (m) => m.pointsAt[i].all]), ["Buts nuls", (m) => m.nul]];
+  const rows = [["Tir au fer réussi", (m) => m.shotsAt[0].all], ["Tir court réussi", (m) => m.shotsAt[1].all], ...[0, 1, 2].map((i) => [`Point repris avec ${styles[pointing[i]]}`, (m) => m.pointsAt[i].all]), ["Buts nuls", (m) => m.nul]];
   return card("Avant et après le dernier réglage", `Le dernier date du ${day(first[settings[0]])}. « Rien de sûr » : l'écart peut venir du hasard.`, table(["", "Avant", "Après", ""], rows.map(([t, get]) => {
     const a = get(was), b = get(now), sure = above(a, b) || above(b, a);
     return name(t) + cell(a) + cell(b) + `<td>${sure ? (b.p > a.p ? "▲ en hausse" : "▼ en baisse") : '<span class="few">rien de sûr</span>'}</td>`;
@@ -148,7 +148,7 @@ function draw() {
   ${card("Tirs réussis selon la distance", "Une boule d'en face chassée. Le trait vertical dit où peut être la vraie valeur.", lines(m.shotsAt))}
   ${card("Point repris selon la distance", "Boules pointées quand l'autre équipe avait le point.", lines(m.pointsAt))}
   ${card("Terrain par terrain", "Choisi à la main ou tiré au hasard, et ce qu'on y réussit.", table(["", "Parties", "À la main", "Au hasard", "Tirs réussis", "Point repris", "Écart au but", "Buts nuls"], m.maps.map((t) => name(D.mapNames[t.map] ?? t.map) + plain(t.begun) + plain(t.picked) + plain(t.drawn) + cell(t.shot) + cell(t.point) + plain(t.cm, " cm") + cell(t.nul))), true)}
-  ${card("Rôle par rôle", "« Milieu » compte aussi ceux qui jouent seuls dans leur équipe. Ne suit pas le filtre du rôle.", table(["", "Boules", "Part de tirs", "Au fer", "Raspaille", "Point repris"], m.roles.map((r) => name(r.name) + plain(r.n) + cell(r.shots) + cell(r.fer) + cell(r.raspaille) + cell(r.point))), true)}
+  ${card("Rôle par rôle", "« Milieu » compte aussi ceux qui jouent seuls dans leur équipe. Ne suit pas le filtre du rôle.", table(["", "Boules", "Part de tirs", "Au fer", "Tir court", "Point repris"], m.roles.map((r) => name(r.name) + plain(r.n) + cell(r.shots) + cell(r.fer) + cell(r.raspaille) + cell(r.point))), true)}
   ${card("Buts nuls", `Le dernier lancer de la mène. Le but est sorti ${m.causes[0]} fois et s'est arrêté à moins de 3 m ${m.causes[1]} fois.`, bars(m.nulBy.map((b) => [b.name, b.n])))}
   ${card("La main des joueurs", "Retard ou avance du doigt sur l'aiguille, une boule sur deux fait mieux. Les simulations comptent 35 ms pour une main moyenne.", table(["", "Point, force", "ligne", "Tir, force", "ligne"], m.hands.map((h) => name({ ordi: "Ordinateur", tel: "Téléphone", tablette: "Tablette" }[h.device]) + [h.point.force, h.point.line, h.shot.force, h.shot.line].map((v) => plain(v, " ms")).join(""))))}
   ${card("Tirer ou pointer, en équipe", "Ce que devient le vote.", table(["", ""], [name("Boules soumises au vote") + plain(m.vote.asked), name("Finissent par un tir") + cell(m.vote.shot), name("Tirs forcés contre l'avis de l'équipe") + plain(m.vote.forced), name("Tirs forcés réussis") + cell(m.vote.forcedHit), name("Autres tirs réussis") + cell(m.vote.otherHit)]))}

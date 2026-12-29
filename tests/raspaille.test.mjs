@@ -1,190 +1,113 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { callFor } from "../lib/calls.mjs";
 import { automatic, bot, lobby, pathBlocked, perform, start } from "../lib/game.mjs";
-import { stonesOf } from "../lib/ground.mjs";
-import { startTir } from "../lib/tir.mjs";
-import { dist, shotWindow, simulate, sweepOf, sweetSpot, tuning } from "../lib/physics.mjs";
+import { boardsOf, soilOf } from "../lib/ground.mjs";
+import { short } from "../lib/plan.mjs";
+import { dist, shotWindow, simulate, sweepOf, sweetSpot } from "../lib/physics.mjs";
 
+// Tirer court : au fer, 2 à 3 m avant la boule, qui est touchée au rebond et en roulant. C'est la raspaille du jeu.
 const fer = 2,
-  raspe = 3,
-  z = 8;
-const foe = { id: 1, k: 1, player: 1, x: 0, z };
-// End of a shot at the boule `foe`. `error` is counted from the best spot of the gauge.
-const shoot = (style, k, { before = [foe], error = 0, ...more } = {}) =>
-  simulate({
-    k, actor: 0, id: 9, before, origin: { x: 0, z: 1.05 },
-    aim: { x: 0, z, style, line: 0, error: sweetSpot(k, style, z) + error }, ...more,
-  });
-const driven = ({ end }) => {
-  const p = end.find((p) => p.id === foe.id);
-  return !p || dist(p, foe) > 0.2;
-};
+  maps = ["port", "candou", "vague", "finale", "masters"],
+  origin = { x: 0, z: 1.05 };
+function dice(seed) {
+  return () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+}
+// Out of 100 shots of a hand with this standard error (ms) on each gauge: hits and carreaux, on every map in turn.
+function shots({ k, len, back, ms, before = [], n = 500 }) {
+  const random = dice(11 + k),
+    slip = () => (2 * ms * Math.sqrt(-2 * Math.log(random())) * Math.cos(2 * Math.PI * random())) / sweepOf(fer),
+    z = len - back,
+    foe = { id: 1, k: 1, player: 1, x: 0, z: len };
+  let hits = 0, carreaux = 0, lost = 0;
+  for (let i = 0; i < n; i++) {
+    const g = { map: maps[i % 5], soil: 1 + i * 7919, origin, round: 1, players: [] },
+      move = {
+        k, actor: 0, id: 9, before: [foe, ...before], origin, soil: soilOf(g), boards: boardsOf(g),
+        aim: { x: 0, z, style: fer, line: slip(), error: sweetSpot(k, fer, z) + slip() },
+      },
+      film = simulate(move),
+      gone = (p) => !film.end.some((q) => q.id === p.id && dist(p, q) <= 0.2);
+    hits += gone(foe);
+    carreaux += callFor(move, film) === "carreau";
+    lost += before.some(gone);
+  }
+  return { hits: (100 * hits) / n, carreaux: (100 * carreaux) / n, lost: (100 * lost) / n };
+}
+
+test("Tirer court : à 10 m, un pointeur touche nettement plus souvent que plein fer", () => {
+  for (const ms of [20, 35]) {
+    const straight = shots({ k: 0, len: 10, back: 0, ms, n: 1000 }),
+      early = shots({ k: 0, len: 10, back: 2.5, ms, n: 1000 });
+    assert.ok(early.hits > straight.hits + 5, `${ms} ms : ${early.hits} contre ${straight.hits}`);
+    assert.ok(early.hits > 20 && early.hits < 55, `${early.hits}`);
+  }
+});
+
+test("Tirer court : même un geste parfait ne touche pas à tous les coups, plein fer si", () => {
+  for (const k of [0, 1, 2]) {
+    assert.equal(shots({ k, len: 8, back: 0, ms: 0, n: 100 }).hits, 100);
+    const { hits } = shots({ k, len: 8, back: 2.5, ms: 0 });
+    assert.ok(hits > 35 && hits < 75, `${k} : ${hits}`);
+  }
+});
+
+test("Tirer court : presque jamais de carreau", () => {
+  for (const k of [0, 1, 2])
+    for (const len of [8, 10])
+      for (const back of [2, 3]) {
+        const { carreaux } = shots({ k, len, back, ms: 20 });
+        assert.ok(carreaux <= 1.5, `${k}, ${len} m, ${back} m avant : ${carreaux} %`);
+      }
+});
+
+test("Plus la boule tombe près, plus les deux verts sont larges", () => {
+  for (const k of [0, 1, 2]) {
+    const [far, middle, near] = [10, 8, 7].map((len) => shotWindow(k, len)),
+      width = ([lo, hi]) => hi - lo;
+    for (const key of ["line", "force"]) assert.ok(width(far[key]) < 0.7 * width(middle[key]) && width(middle[key]) < width(near[key]), `${k} ${key}`);
+  }
+});
+
+test("Tirer court : une boule à soi sur le passage part souvent avec, plein fer passe par-dessus", () => {
+  const before = [{ id: 2, k: 1, player: 0, x: 0, z: 7.3 }];
+  assert.ok(shots({ k: 1, len: 8, back: 2.5, ms: 0, before }).lost > 30);
+  assert.equal(shots({ k: 1, len: 8, back: 0, ms: 0, before }).lost, 0);
+});
+
+const jack = { id: 0, k: 3, player: 0, x: 0.3, z: 8.1 },
+  foe = { id: 1, k: 1, player: 1, x: 0, z: 8 };
 function game(balls) {
   const g = lobby(2, "port");
   g.players = g.players.map((_, i) => bot(i));
   start(g, 0);
   // The tireur of team 0 is to play.
-  return Object.assign(g, { phase: "play", balls, turn: 2, call: true });
+  return Object.assign(g, { phase: "play", balls, turn: 2, call: true, soil: 0 });
 }
-const jack = { id: 0, k: 3, player: 0, x: 0.3, z: 8.1 };
 
-test("Raspaille : l’aiguille est plus lente qu’au fer, le vert de la ligne plus étroit", () => {
-  const width = ([lo, hi]) => hi - lo;
-  assert.ok(sweepOf(raspe) > 1.3 * sweepOf(fer));
-  for (const k of [0, 1, 2]) for (const len of [6.25, 8, 10]) {
-    const a = shotWindow(k, len, fer),
-      b = shotWindow(k, len, raspe);
-    assert.ok(width(b.force) > width(a.force));
-    assert.ok(width(b.line) < width(a.line));
-    // The green stays inside the gauge, and its best spot inside the green.
-    assert.ok(b.force[0] >= -1 && b.force[1] <= 1);
-    const ideal = sweetSpot(k, raspe, len);
-    assert.ok(b.force[0] < ideal && ideal < b.force[1]);
-  }
+test("L’ancien lancer Raspaille est refusé, et une partie qui en garde un se relit comme un tir au fer", () => {
+  const aim = { x: 0, z: 8, line: 0, error: 0 };
+  assert.throws(() => perform(game([jack, foe]), { action: "throw", aim: { ...aim, style: 3 } }, 2));
+  const move = { k: 1, actor: 0, id: 9, before: [foe], origin };
+  assert.deepEqual(simulate({ ...move, aim: { ...aim, style: 3 } }).end, simulate({ ...move, aim: { ...aim, style: fer } }).end);
 });
 
-test("Raspaille : une boule devant l’arrête, le tir au fer passe par-dessus", () => {
-  const before = [foe, { ...foe, id: 2, player: 0, x: 0.03, z: 7.4 }];
-  for (const k of [0, 1, 2]) {
-    assert.ok(driven(shoot(raspe, k, { strict: true })));
-    assert.ok(!driven(shoot(raspe, k, { before, strict: true })));
-    assert.ok(driven(shoot(fer, k, { before })));
-  }
-});
-
-test("Raspaille : elle suit la boule chassée au lieu de prendre sa place", () => {
-  for (const k of [0, 1, 2]) {
-    const me = shoot(raspe, k).end.find((p) => p.id === 9);
-    assert.ok(!me || dist(me, foe) > 0.5);
-  }
-});
-
-test("Raspaille : ratée, elle ne reste pas près de la cible", () => {
-  for (const k of [0, 1, 2]) for (const error of [-0.2, 0, 0.2]) {
-    const me = shoot(raspe, k, { before: [], error }).end.find((p) => p.id === 9);
-    assert.ok(!me || dist(me, foe) > 1);
-  }
-});
-
-test("Raspaille : trop forte, elle saute par-dessus la cible", () => {
-  for (const k of [0, 1, 2]) {
-    const { force } = shotWindow(k, z, raspe);
-    assert.ok(!driven(shoot(raspe, k, { error: force[1] + 0.02 - sweetSpot(k, raspe, z) })));
-  }
-});
-
-test("Raspaille : à fond, elle saute à 1,50 m au plus, toujours par-dessus la cible", () => {
-  for (const k of [0, 1, 2])
-    for (const far of [6.5, 8, 9.5]) {
-      const film = simulate({
-        k, actor: 0, id: 9, origin: { x: 0, z: 1.05 }, before: [],
-        aim: { x: 0, z: far, style: raspe, line: 0, error: 1 },
-      }, true);
-      const path = film.frames.map((f) => f.find((p) => p.id === 9)).filter(Boolean);
-      assert.ok(Math.max(...path.map((p) => p.y)) < 1.5 + 0.05);
-      assert.ok(film.duration < 5, film.duration);
-      assert.ok(film.out);
-    }
-});
-
-test("Raspaille : le sol la dévie, pas le tir au fer", () => {
-  // Where the boule is, from side to side, just before it reaches its target.
-  const spread = (style) => {
-    const at = Array.from({ length: 30 }, (_, i) => {
-      const k = 1,
-        aim = { x: 0, z, style, line: 0, error: sweetSpot(k, style, z) },
-        move = { k, actor: 0, id: 9, before: [], origin: { x: 0, z: 1.05 }, aim, soil: { seed: 1 + i * 7919, side: 1 } };
-      return simulate(move, true).frames.map((list) => list.find((p) => p.id === 9)).findLast((p) => p?.z < z - 0.1).x;
-    });
-    return Math.max(...at) - Math.min(...at);
-  };
-  assert.equal(spread(fer), 0);
-  assert.ok(spread(raspe) > 0.01);
-});
-
-test("La raspaille suit les règles du tir, et un type de lancer inconnu est refusé", () => {
-  const aim = { x: 0, z, style: raspe, line: 0, error: 0 };
-  const g = game([jack, foe]);
-  assert.throws(() => perform(g, { action: "throw", aim: { ...aim, style: 4 } }, 0));
-  // Only the tireur may shoot while boules are left, and never without an opposing boule.
-  assert.throws(() => perform(g, { action: "throw", aim }, 0));
-  assert.throws(() => perform(game([jack]), { action: "throw", aim }, 2));
-  perform(g, { action: "throw", aim }, 2);
-  assert.equal(g.last.aim.style, raspe);
-});
-
-test("Le tir de précision reste au fer", () => {
-  const g = startTir("Fanny", "port");
-  perform(g, { action: "throw", aim: { x: 0, z: g.tir.spot.z, style: raspe, line: 0, error: 0 } }, 0);
-  assert.equal(g.last.aim.style, fer);
-});
-
-test("L’ordi ne tire à la raspaille que si le passage est libre", () => {
-  // Far away, for a Milieu with a poor hand: the only place where a raspaille hits more often.
-  const poor = (balls) => {
-    const g = Object.assign(game(balls), { level: "apero", soil: 0 });
-    g.players[g.turn].kit = 1;
-    return g;
-  };
-  const open = poor([jack, foe]),
+test("L’ordi ne tire court que si le passage est libre et que ça touche plus souvent", () => {
+  const poor = (balls, z = 8) => Object.assign(game(balls), { level: "apero" }),
+    open = poor([jack, foe]),
     shut = poor([jack, foe, { ...foe, id: 2, player: 0, x: 0.05, z: 7 }]);
   assert.ok(!pathBlocked(open, foe));
   assert.ok(pathBlocked(shut, foe));
-  // Draws in turn: only for a blocked way, whether the computer sees it, then whether it likes to roll.
-  const draws = (...list) => () => list.shift() ?? 0.5;
-  assert.equal(automatic(open, draws(0)).style, raspe);
-  assert.equal(automatic(open, draws(0.99)).style, fer);
-  assert.equal(automatic(shut, draws(0.99, 0)).style, fer);
-  // A good tireur has nothing to gain from it.
-  assert.equal(automatic(Object.assign(game([jack, foe]), { level: "national" }), () => 0).style, fer);
-  // The better it plays, the less it gambles.
-  const { apero, club, national } = tuning.bots;
-  assert.ok(apero.roll > club.roll && club.roll > national.roll);
-});
-
-// Share of the grounds on which a perfect gesture drives the foe away.
-const soils = Array.from({ length: 200 }, (_, i) => ({ seed: 1 + i * 7919, side: 1 }));
-const share = (test) => soils.filter(test).length / soils.length;
-
-test("Raspaille : ça passe ou ça casse, même avec un geste parfait. Au fer, ça passe", () => {
-  for (const k of [0, 1, 2]) {
-    const lucky = share((soil) => driven(shoot(raspe, k, { soil })));
-    assert.ok(lucky > 0.3 && lucky < 0.6, `${lucky}`);
-    assert.equal(share((soil) => driven(shoot(fer, k, { soil }))), 1);
-  }
-});
-
-test("Raspaille : sa propre boule sur le passage est souvent emportée", () => {
-  const mine = { ...foe, id: 2, player: 0, x: 0, z: 7.5 };
-  const lost = (style) =>
-    share((soil) => {
-      const p = shoot(style, 1, { soil, before: [foe, mine] }).end.find((p) => p.id === mine.id);
-      return !p || dist(p, mine) > 0.2;
-    });
-  assert.ok(lost(raspe) > 0.35);
-  assert.equal(lost(fer), 0);
-});
-
-test("Raspaille : même geste et même sol, même résultat", () => {
-  for (const soil of soils.slice(0, 20))
-    assert.deepEqual(shoot(raspe, 1, { soil }).end, shoot(raspe, 1, { soil }).end);
-});
-
-test("Raspaille : un caillou sur la ligne la fait sauter, et il se voit", () => {
-  const origin = { x: 0, z: 1.05 };
-  // Height the boule reaches once it rolls, before the spot aimed at.
-  const highest = (soil) =>
-    Math.max(
-      ...simulate({ k: 1, actor: 0, id: 9, before: [], origin, soil, aim: { x: 0, z, style: raspe, line: 0, error: 0 } }, true)
-        .frames.map((list) => list.find((p) => p.id === 9))
-        .filter((p) => p && p.z > 3.6 && p.z < z)
-        .map((p) => p.y),
-    );
-  const near = (soil, margin) =>
-    stonesOf(soil, origin, tuning.ground).some((s) => s.z > 2.5 && s.z < z && Math.abs(s.x) < margin);
-  const rough = soils.filter((soil) => stonesOf(soil, origin, tuning.ground).some((s) => s.z > 3.7 && s.z < 4.5 && Math.abs(s.x) < 0.004)),
-    clean = soils.filter((soil) => !near(soil, 0.12));
-  assert.ok(rough.length && clean.length);
-  for (const soil of rough) assert.ok(highest(soil) > 0.05);
-  for (const soil of clean) assert.ok(highest(soil) < 0.038);
+  // Before the landing, a boule is flown over.
+  assert.ok(!pathBlocked(poor([jack, foe, { ...foe, id: 2, player: 0, x: 0.05, z: 4 }]), foe));
+  // Draws in turn: only for a blocked way, whether the computer sees it, then whether it likes to shoot short.
+  const draws = (...list) => () => list.shift() ?? 0.5,
+    early = (aim) => aim.style === fer && Math.abs(dist(aim) - (8 - short.back)) < 0.01;
+  assert.ok(early(automatic(open, draws(0))));
+  assert.equal(automatic(open, draws(0.99)).z, 8);
+  assert.equal(automatic(shut, draws(0.99, 0)).z, 8);
+  // Close enough, a good tireur has nothing to gain from it. From afar, it has.
+  const good = (z) => automatic(Object.assign(game([{ ...jack, z: z + 0.1 }, { ...foe, z }]), { level: "national" }), draws(0)).z;
+  assert.equal(good(7), 7);
+  assert.ok(good(10) < 8);
 });

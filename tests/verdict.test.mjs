@@ -67,7 +67,8 @@ test("Dédé ne reproche pas un tir qui prend le point, et ne félicite pas un t
       }
       if (g.phase === "play" && !g.players[g.turn].bot && random() < 0.6 && game.foe(g)) g.call = true;
       const aim = game.automatic(g, random);
-      if (aim.style === 2 && random() < 0.3) aim.style = 3;
+      // Une partie des tirs se jouent courts.
+      if (aim.style === 2 && Math.hypot(aim.x, aim.z) > 7 && random() < 0.3) Object.assign(aim, { x: aim.x * 0.7, z: aim.z * 0.7 });
       game.throwBall(g, aim, random);
       const play = playOf(g), cues = say.live(g, play), ids = cues.flatMap((cue) => cue.ids);
       if (g.last.k === 3 || !isShot(g.last.aim.style)) continue;

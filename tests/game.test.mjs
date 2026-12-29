@@ -236,7 +236,7 @@ test("Au point, un lancer se durcit autant de 6 à 8 m que de 8 à 10 m", () => 
 });
 
 test("Au tir, la jauge est aussi exigeante à 6 m qu’à 8 m, et se durcit au-delà", () => {
-  for (const k of [0, 1, 2]) for (const style of [2, 3]) for (const of of [forceOf, swayOf]) {
+  for (const k of [0, 1, 2]) for (const style of [2]) for (const of of [forceOf, swayOf]) {
     for (const len of [5, 6, 7]) assert.equal(of(style, k, len), of(style, k, 8));
     assert.ok(of(style, k, 9) > 1.2 * of(style, k, 8) && of(style, k, 10) > 1.4 * of(style, k, 8));
   }
@@ -539,33 +539,6 @@ test("Les boules nulles restent à l'écran jusqu'à la mène suivante, sans com
   assert.equal(g.phase, "end");
   begin(g);
   assert.deepEqual(g.gone, []);
-});
-
-test("Une raspaille à fond, encore en l'air dehors au bout de 8 s, est nulle", (t) => {
-  // Its hop is limited in the game: without that, the throw outlasts the 8 s.
-  const { top } = tuning.raspaille;
-  t.after(() => (tuning.raspaille.top = top));
-  tuning.raspaille.top = Infinity;
-  const origin = { x: 0, z: 1.05 },
-    b = bounds(origin),
-    past = (p) => Math.max(b.left - p.x, p.x - b.right, b.near - p.z, p.z - b.far);
-  let late = 0;
-  for (let n = 0; n < 90; n++) {
-    const film = simulate({
-      k: n % 3, actor: 0, id: 9, origin, soil: { seed: 1 + n * 7919, side: 1 },
-      before: [{ id: 0, k: 3, player: 1, x: 0, z: 9.5 }],
-      aim: { x: 0.2, z: 9.7, style: 3, line: ((n % 5) - 2) * 0.4, error: 1 },
-    }, true);
-    if (film.duration >= 8 - 1 / 180) late++;
-    assert.ok(film.end.every((p) => past(p) <= 0));
-    for (const p of film.gone) {
-      assert.ok(past(p) >= radius(p.k));
-      assert.equal(p.y, radius(p.k));
-    }
-    assert.equal(film.out, film.gone.some((p) => p.id === 9));
-    assert.deepEqual(film.frames.at(-1).filter((p) => p.out), film.gone);
-  }
-  assert.ok(late > 3, late);
 });
 
 test("Les boules mortes se lisent au mètre à part, sans le cochonnet ni les points", () => {
@@ -990,7 +963,7 @@ test("Portée : trop forte, elle rebondit et file. Trop faible, elle reste court
 });
 
 test("Prendre une boule sur le côté resserre le vert de la ligne, et il reste honnête", () => {
-  for (const style of [2, 3]) for (const k of [0, 1, 2]) {
+  for (const style of [2]) for (const k of [0, 1, 2]) {
     const lines = [0, 0.02, 0.04, 0.055].map((side) => shotWindow(k, 8, style, side).line[1]);
     lines.slice(1).forEach((line, i) => assert.ok(line > 0 && line < lines[i], `${style} ${k} : ${lines}`));
     assert.ok(lines[2] < 0.6 * lines[0]);

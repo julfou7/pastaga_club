@@ -39,8 +39,8 @@ test("Un gros caillou peut arrêter la boule net, et elle s’arrête contre lui
   }
   assert.ok(stopped >= 2, `${stopped}`);
 });
-test("Les boutons se suivent : Rouler, Pointer, Portée, puis Au fer et Raspaille", () => {
-  assert.deepEqual([...pointing, ...shootingStyles].map((i) => types[i]), ["Rouler", "Pointer", "Portée", "Au fer", "Raspaille"]);
+test("Les boutons se suivent : Rouler, Pointer, Portée, puis Au fer", () => {
+  assert.deepEqual([...pointing, ...shootingStyles].map((i) => types[i]), ["Rouler", "Pointer", "Portée", "Au fer"]);
 });
 // Part des sols où un tir au fer du Milieu, droit, chasse la boule à 8 m. `off` : écart à la force parfaite.
 const chased = (id, off, z = 8) => {

@@ -307,7 +307,8 @@ test("Après un tir qui touche, le but et la boule qui a le point sont à l’im
   let hits = 0,
     away = 0,
     pushed = 0;
-  for (const style of [2, 3])
+  // Straight at the boule, then 2.50 m short of it.
+  for (const short of [0, 2.5])
     for (const z of [6.5, 8, 10])
       for (const beside of [-0.5, 0.05, 0.9])
         for (const error of [-0.1, 0, 0.1])
@@ -315,7 +316,8 @@ test("Après un tir qui touche, le but et la boule qui a le point sont à l’im
             const jack = { id: 1, k: 3, player: 0, x: 0.1, z },
               foe = { id: 2, k: 1, player: 1, x: jack.x + beside, z: z - 0.25 },
               mine = { id: 3, k: 1, player: 0, x: -0.6, z: z + 0.6 },
-              aim = { x: foe.x, z: foe.z, style, error, line },
+              share = 1 - short / Math.hypot(foe.x, foe.z),
+              aim = { x: share * foe.x, z: share * foe.z, style: 2, error, line },
               { frames, sounds } = simulate({ before: [jack, foe, mine], actor: 0, k: 1, aim, origin, id: 9, soil }, true),
               end = frames.at(-1),
               spot = end.find((p) => p.k === 3 && !p.out);
@@ -332,7 +334,7 @@ test("Après un tir qui touche, le but et la boule qui a le point sont à l’im
               // Under the score, above the message.
               for (const p of [spot, first]) {
                 const at = seen(view, p, aspect);
-                assert.ok(inside(at, 0.9) && Math.abs(at.y) < 0.7, JSON.stringify([style, z, beside, error, line, aspect, at]));
+                assert.ok(inside(at, 0.9) && Math.abs(at.y) < 0.7, JSON.stringify([short, z, beside, error, line, aspect, at]));
                 assert.ok(holds(view, p, aspect));
               }
             }
@@ -610,13 +612,13 @@ const behind = [
 test("Dans le dos de son joueur, on le voit en entier à gauche, et rien ne cache le jeu à sa droite", () => {
   const origin = { x: 0, z: 1 },
     soil = { seed: 7, side: 1 };
-  for (const style of [0, 1, 2, 3, 4])
+  for (const style of [0, 1, 2, 4])
     for (const x of [-1.6, -0.6, 0, 0.6, 1.6])
       for (const z of [6.2, 8, 10])
         for (const line of [-0.4, 0, 0.4]) {
           const spot = { id: 1, k: 3, player: 0, x, z },
             foe = { id: 2, k: 1, player: 1, x: x - 0.3, z: z + 0.4 },
-            goal = style === 2 || style === 3 ? foe : spot,
+            goal = style === 2 ? foe : spot,
             k = [0.72, 0.95, 1, 1, 0.53][style],
             aim = { x: goal.x * k, z: goal.z * k, style, error: 0, line },
             { frames, firstDrop, duration } = simulate({ before: [spot, foe], actor: 0, k: 1, aim, origin, id: 9, soil }, true),

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { chapters } from "../lib/howto.mjs";
 import { formats, goals, levels } from "../lib/game.mjs";
-import { kits, types } from "../lib/physics.mjs";
+import { kits, pointing, shootingStyles, types } from "../lib/physics.mjs";
 import { calls } from "../lib/calls.mjs";
 import { maps, places } from "../lib/maps.mjs";
 
@@ -12,7 +12,8 @@ const has = (text) => assert.ok(all.includes(text), `« ${text} » manque dans �
 test("« Comment jouer » couvre les formats, les rôles, les lancers, les ordis, les terrains et les beaux coups", () => {
   for (const { name } of [...Object.values(formats), ...Object.values(levels), ...places.map((id) => maps[id])]) has(name);
   for (const { role } of kits.slice(0, 3)) has(role);
-  for (const type of types) has(type);
+  for (const i of [...pointing, ...shootingStyles]) has(types[i]);
+  has("Tirer court");
   for (const [name] of Object.values(calls)) has(name.replace(/ !$/, ""));
   for (const goal of goals) has(`${goal}`);
 });

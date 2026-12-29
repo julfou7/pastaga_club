@@ -64,7 +64,7 @@ Longueur moyenne d'une partie entre ordis Club au Vieux-Port, cochonnets compris
 Les règles et les réglages ci-dessous sont les mêmes pour les deux joueurs, hors ligne comme en ligne.
 
 - **Boules** : 3 chacun, celles du profil Milieu (710 g, 74 mm). Une mène rapporte donc 3 points au plus.
-- **Gestes** : chacun a les cinq [lancers](#lancer), Rouler, Pointer, Portée, Au fer et Raspaille. Avant chaque boule, il choisit seul entre « on pointe » et « on tire », et peut changer d'avis jusqu'à son lancer. Il faut une boule adverse en jeu pour tirer.
+- **Gestes** : chacun a les quatre [lancers](#lancer), Rouler, Pointer, Portée et Au fer. Avant chaque boule, il choisit seul entre « on pointe » et « on tire », et peut changer d'avis jusqu'à son lancer. Il faut une boule adverse en jeu pour tirer.
 - **Tours** : le tirage au sort désigne celui qui lance le premier cochonnet et la première boule. Ensuite, celui qui n'a pas le point joue, et le gagnant de la mène ouvre la suivante, comme dans les autres formats.
 - **Jauges** : la ligne puis la force, à la même vitesse pour les deux joueurs. « Se débrouille » est écrit sous tous les lancers. Le [cercle de visée](#à-chacun-son-geste) fait 32 cm de rayon au point, 25 cm au tir.
 - **Contre un ordi** : il a les mêmes boules et les mêmes effets d'écart. Seuls sa précision et ses choix dépendent du [niveau](#ordis). Il suit la colonne du Milieu.
@@ -77,9 +77,8 @@ Effet d'un écart d'une demi-jauge à 8 m, avant l'[effet de la distance](#plus-
 | **Portée** | 0,9 s | ±0,43 rad, ±110 % | 9,8, 4,4 et 2,3 % | 2,8, 1,6 et 1,1 % |
 | **Rouler** | 1,25 s | ±0,36 rad, ±32 % | 17,2, 7,7 et 4,1 % | 17,5, 10,3 et 6,9 % |
 | **Au fer** | 0,9 s | ±0,138 rad, ±36 % | 8,2, 6,2 et 3,2 % | 8, 5,9 et 3,3 % |
-| **Raspaille** | 1,3 s | ±0,174 rad, ±120 % | 6,8, 5,1 et 2,6 % | 18,8, 16,8 et 9,8 % |
 
-À 8 m, l'aiguille reste donc environ 70 ms dans chaque vert avec « Pointer », 39 puis 15 ms avec « Portée », et 55 ms avec « Au fer ». À titre de repère, 20 ms de retard à chaque geste suffisent pour perdre 55 % des mènes contre un joueur d'adresse égale, et 40 ms pour en perdre 80 % (joueurs simulés, 25 ms d'écart type, 1 500 mènes au point, mesuré avant #392). C'est pourquoi [le geste compte là où l'aiguille se voyait](#lancer). Le vert du point et celui du tir ne promettent pas la même chose : au point, il dit que la boule fait ce que le joueur a voulu, pas qu'il a bien choisi sa [donnée](#la-donnée-et-la-roulade). Au tir, il montre ce qui chasse une boule isolée, sur un sol plat. À la [raspaille](#raspaille), il ne compte ni le gravier ni les cailloux.
+À 8 m, l'aiguille reste donc environ 70 ms dans chaque vert avec « Pointer », 39 puis 15 ms avec « Portée », et 55 ms avec « Au fer ». À titre de repère, 20 ms de retard à chaque geste suffisent pour perdre 55 % des mènes contre un joueur d'adresse égale, et 40 ms pour en perdre 80 % (joueurs simulés, 25 ms d'écart type, 1 500 mènes au point, mesuré avant #392). C'est pourquoi [le geste compte là où l'aiguille se voyait](#lancer). Le vert du point et celui du tir ne promettent pas la même chose : au point, il dit que la boule fait ce que le joueur a voulu, pas qu'il a bien choisi sa [donnée](#la-donnée-et-la-roulade). Au tir, il montre ce qui chasse une boule isolée, sur un sol plat. Quand on [tire court](#raspaille), il ne compte ni le rebond, ni le gravier, ni les cailloux.
 
 ## Terrain et cochonnet
 
@@ -289,7 +288,7 @@ Sur l'affiche des joueurs, une pièce désigne l'équipe qui ouvre la partie ([r
 - **Avant chaque boule, l'équipe décide de pointer ou de tirer**, comme c'est l'[usage en club](https://esmpetanque.sportsregions.fr/en-savoir-plus/techniques-118712) :
   - **On pointe** : le pointeur joue. S'il n'a plus de boules, c'est le milieu, puis le tireur.
   - **On tire** : c'est l'ordre inverse, tireur, milieu, pointeur.
-- Le choix fixe aussi le geste : « on pointe » donne [Rouler](#rouler), Pointer ou Portée, « on tire » donne Au fer ou Raspaille. On ne peut tirer que s'il y a une boule adverse en jeu.
+- Le choix fixe aussi le geste : « on pointe » donne [Rouler](#rouler), Pointer ou Portée, « on tire » donne Au fer. On ne peut tirer que s'il y a une boule adverse en jeu.
 - Par défaut, on pointe et le pointeur a la main. Il peut changer le choix jusqu'à son lancer, seul hors ligne, avec ses coéquipiers en ligne. Si le joueur désigné pour pointer est un ordi et que celui désigné pour tirer est une personne, c'est elle qui a la main et qui décide.
 - **En ligne, les coéquipiers votent** « Tirer », « Pointer » ou « Je sais pas » et voient la réponse des autres (Julian, 26 décembre 2026) :
   - **On tire si plus de la moitié le veut** : les deux en doublette, deux sur trois en triplette. Le tireur prend alors la main. À égalité, on pointe.
@@ -353,7 +352,7 @@ Le terrain compte : c'est de lui que vient la part de chance. L'adresse reste ce
 - **Sur un sol dur, une boule rebondit plus haut et finit plus loin** (Julian, 25 décembre 2026). À 8 m, un « Pointer » du Milieu rebondit d'environ 12 cm à La Ciotat et 20 cm sur une plaque dure, au lieu de 4. Une « Portée » : 18 et 26 cm, au lieu de 6. Il faut donc donner plus court. **Sur le gravillon du Pastaga Masters, c'est l'inverse** : 2 cm en « Pointer », 3 cm en « Portée », et il faut donner plus long.
   - Un rebond de 175 rend 1,75 fois plus de vitesse de chute, donc un saut environ 3 fois plus haut. Une boule qui a tapé sur du dur continue par petits sauts, et les plus petits la freinent à peine.
   - **Rien ne le compte à la place du joueur** : ni la jauge, ni le vert, ni la visée. Les ordis en tiennent compte à La Ciotat et au Pastaga Masters selon leur niveau, comme pour la vitesse, jamais sur les plaques dures.
-  - Au tir, une boule trop courte saute bien plus souvent par-dessus la cible. Le cochonnet et la raspaille gardent leurs propres rebonds partout.
+  - Au tir, une boule trop courte saute bien plus souvent par-dessus la cible. Le cochonnet garde ses propres rebonds partout.
 - Vitesse 130, au parc du Candou : une boule roule 30 % plus loin une fois au sol. Vitesse 75, au Pastaga Masters : 25 % moins loin. **La jauge, le vert et la visée n'en tiennent pas compte** : au joueur de le sentir.
 - Un terrain qui penche s'inverse pour les équipes quand elles changent de côté. **Le décor se retourne aussi**, sur tous les terrains (`turns`) : on voit chaque bout une mène sur deux, comme si on avait traversé le terrain. Le soleil, les ombres et le public tournent avec lui. Le tir de précision reste toujours du côté des mènes impaires.
 
@@ -393,9 +392,9 @@ Une boule ne glisse pas sur le sol : elle sautille (Julian, 25 décembre 2026). 
 
 Ces sauts sont mesurés 0,45 s après la chute, une fois les rebonds finis.
 
-Le cochonnet garde [sa propre physique](#physique-du-cochonnet), la raspaille [la sienne](#raspaille).
+Le cochonnet garde [sa propre physique](#physique-du-cochonnet).
 
-- Une boule lente est plus déviée par une pente qu'une boule rapide. Rien ne la dévie en vol : **un tir au fer ne dépend pas du sol**. Un [tir trop court qui rebondit](#tirer-court), si. Une [raspaille](#raspaille) roule vite : le gravier la dévie et les cailloux la font sauter, bien plus qu'une boule pointée.
+- Une boule lente est plus déviée par une pente qu'une boule rapide. Rien ne la dévie en vol : **un tir plein fer ne dépend pas du sol**. Un [tir court](#raspaille), qui rebondit et roule, si.
 - Les petites pierres claires, les ombres et la gravette peintes dans le sable font partie du décor et ne comptent pas. Seules les **taches grises** du Vieux-Port annoncent de vrais cailloux, et les plaques du terrain vague de vraies [zones](#zones-du-terrain-vague).
 - Le **cochonnet** sent le sol plus qu'une boule, au lancer comme une fois touché : voir [sa physique](#physique-du-cochonnet). Posé à la main, il reste où on le pose.
 - **En ligne**, tout le monde a le même sol et voit le même lancer, même après avoir rechargé la page.
@@ -443,7 +442,7 @@ Trois sortes de zones changent la vitesse de roule (`zones`, dans `lib/maps.mjs`
 
 - Les zones sont tirées avec le reste du sol, au début de la partie. Elles ne se chevauchent pas et leur centre reste à 2,20 m au moins des deux bouts : leur bord peut en approcher à environ 1 m. Il manque parfois une zone, quand il n'y a plus la place.
 - Le bord d'une zone est irrégulier. L'effet y monte peu à peu, sur 30 % du rayon. L'image et la physique lisent la même forme (`within`, dans `lib/ground.mjs`).
-- Une raspaille les sent aussi. Le cochonnet aussi. Un tir au fer passe au-dessus.
+- Un [tir court](#raspaille) les sent aussi, une fois au sol. Le cochonnet aussi. Un tir plein fer passe au-dessus.
 - **Les ordis ne tiennent pas compte des zones**, même au niveau National. Ils corrigent [le trou](#le-trou-du-terrain-vague) selon leur niveau.
 - Un geste parfait en « Pointer » finit environ 60 cm trop long s'il tombe au milieu d'une plaque dure (40 cm en « Portée »), environ 20 cm trop court s'il ne touche que du mou (en médiane, à 8 m).
 
@@ -487,8 +486,8 @@ Entre ordis du même niveau, les mènes finies en but nul restent entre 0 et 9 %
 **Le vent se voit, il ne joue pas** : il ne dévie ni les boules ni le cochonnet, et la visée n'en tient pas compte. Aucun ordi n'y réagit. Valeurs dans `lib/wind.mjs`, dessin dans `lib/dust.js`.
 
 - **À l'impact**, une boule soulève un peu de poussière et quelques grains. Plus la chute est rapide, plus il y en a : rien sous 1 m/s, le maximum à 7 m/s. Le cochonnet en soulève 30 %.
-- **Un tir au fer qui tape le sol avant toute boule soulève une gerbe** : un vrai nuage à côté de la boule manquée, avec des graviers projetés vers l'avant. C'est le plaisir du trou (Julian, 25 décembre 2026). Elle a toujours la force maximale du terrain, quelle que soit la vitesse de chute. Un tir trop court qui touche ensuite une boule en soulève une aussi. Les rebonds suivants, une raspaille et une boule pointée ne soulèvent qu'un peu de poussière.
-- **Un choc entre deux boules** n'ajoute rien à l'image sous 4 m/s, comme une boule pointée qui en pousse une autre. Au-dessus, un peu de poussière part au ras du sol autour des boules, jusqu'à 80 % de celle d'un trou à 9 m/s, ce qu'atteint un tir au fer en plein. Une raspaille, à 5 m/s, n'en soulève qu'un voile. Le [carreau](#bruits-et-aspect-des-boules) garde en plus son éclair. Un choc contre le cochonnet ne soulève rien.
+- **Un tir au fer qui tape le sol avant toute boule soulève une gerbe** : un vrai nuage à côté de la boule manquée, avec des graviers projetés vers l'avant. C'est le plaisir du trou (Julian, 25 décembre 2026). Elle a toujours la force maximale du terrain, quelle que soit la vitesse de chute. Un tir trop court qui touche ensuite une boule en soulève une aussi. Les rebonds suivants et une boule pointée ne soulèvent qu'un peu de poussière.
+- **Un choc entre deux boules** n'ajoute rien à l'image sous 4 m/s, comme une boule pointée qui en pousse une autre. Au-dessus, un peu de poussière part au ras du sol autour des boules, jusqu'à 80 % de celle d'un trou à 9 m/s, ce qu'atteint un tir au fer en plein. Un [tir court](#raspaille), plus lent, n'en soulève qu'un voile. Le [carreau](#bruits-et-aspect-des-boules) garde en plus son éclair. Un choc contre le cochonnet ne soulève rien.
 - La poussière prend la couleur du sol, et le vent l'emporte. Elle s'efface en 1,6 s au plus.
 - **De temps en temps, une rafale** de 7 s traverse le terrain de gauche à droite, dans l'autre sens quand le décor se retourne : voiles de poussière au ras du sol, feuilles ou paille qui roulent, feuillage, ombre des arbres et herbes qui bougent plus fort.
 
@@ -609,7 +608,7 @@ Quand les boules s'arrêtent, le jeu nomme les coups remarquables. Si la mène e
 Comme le challenge au tennis (Julian, 27 décembre 2026), un joueur peut demander à revoir un tir au ralenti. **Le ralenti montre, il ne juge pas** : ni le score, ni la place des boules, ni le tour ne changent.
 
 - **3 ralentis par joueur et par partie** (`perPlayer`) : chacun a les siens, même en équipe. Chaque demande en coûte un à celui qui la fait. Ils ne reviennent pas à la mène suivante, seulement à la revanche.
-- **Après chaque tir**, au fer ou à la raspaille, réussi ou raté, le sien, celui d'un coéquipier ou d'un adversaire. Pas après une boule pointée ni le cochonnet. Un tir ne se revoit qu'une fois : le premier qui demande l'emporte.
+- **Après chaque tir**, plein fer ou court, réussi ou raté, le sien, celui d'un coéquipier ou d'un adversaire. Pas après une boule pointée ni le cochonnet. Un tir ne se revoit qu'une fois : le premier qui demande l'emporte.
 - **Le bouton « Ralenti » reste 4 s** (`askTime`) à partir de l'arrêt des boules, et sa jauge se vide comme celle de « Continuer » entre deux mènes. Trois points montrent ce qu'il reste au joueur. Il disparaît plus tôt si le joueur commence sa jauge ou si la boule suivante part. Un tir qui finit la mène se revoit aussi : le bouton est alors au-dessus de « Continuer ». Un tir qui finit la partie, pendant que [le lanceur](#le-lanceur) fête la victoire ; pas après une [Fanny](#la-fanny), ni si le résultat s'affiche directement parce que l'appareil ne montre pas le lanceur. Quand le joueur suivant se prépare en grand à l'écran, la caméra laisse la place du bouton : il se tient dessous sur un téléphone droit, à sa droite ailleurs, et garde cette place tout son tour.
 - **Le ralenti dure 9 s** (`replayTime`), le même temps pour tous les tirs :
   1. 4,4 s à hauteur de boule, de côté, de 0,45 s avant le choc à 0,5 s après. La vitesse descend à 9 % autour du choc. Sans étiquette « Le point » ;
@@ -646,7 +645,7 @@ Le lanceur utilise automatiquement le gaucher aérien pendant les exercices au p
 
 « Tir de précision », en bas de l'écran des [100 défis](#les-100-défis), ouvre la [campagne](#campagne-de-tir) : 24 niveaux à passer un par un. L'épreuve officielle de 20 tirs, décrite ici, reste ouverte à tous en bas de cet écran. La campagne en reprend les ateliers, le barème et les gestes.
 
-L'épreuve se joue seul, d'après le [règlement FIPJP 2025](https://www.fipjp.org/images/pdf/2025/tir-de-precision2025.pdf). Elle se joue sans appel au serveur, sur toutes les maps, avec les deux jauges habituelles, toujours au fer : une raspaille se pose bien avant le cercle, ce que le règlement compte 0. Le joueur tire toujours avec le rôle et les boules de **Tireur**, pour que tous les records se comparent.
+L'épreuve se joue seul, d'après le [règlement FIPJP 2025](https://www.fipjp.org/images/pdf/2025/tir-de-precision2025.pdf). Elle se joue sans appel au serveur, sur toutes les maps, avec les deux jauges habituelles, toujours au fer : un [tir court](#raspaille) se pose bien avant le cercle, ce que le règlement compte 0. Le joueur tire toujours avec le rôle et les boules de **Tireur**, pour que tous les records se comparent.
 
 - **20 tirs** : 5 ateliers, chacun à 6, 7, 8 puis 9 m. 100 points au plus.
 - La cible est dans un **cercle de 1 m de diamètre**. Les distances vont du bord du rond de lancer au bord du cercle le plus proche.
@@ -835,7 +834,7 @@ Du n° 51 au n° 60, le défi change le sol de son terrain (`ground`, dans `lib/
 
 - **Une étoile pour l'objectif**, qui ouvre le défi suivant. **Une étoile pour le bon choix.** Elles se gagnent séparément : un coup absurde qui réussit ouvre la suite sans la seconde, et un bon choix raté la donne quand même (« Bon choix, il manquait le geste »).
 - **Le choix se lit à la visée**, jamais au résultat : le lancer choisi et, au tir, la boule adverse ou le but le plus proche du repère, à moins de 35 cm. Le bon tir sur une autre boule affiche « mais pas cette boule ». L'étoile demande que toutes les boules lancées soient de bons choix.
-- **Un bon choix est celui de la situation.** Au premier lancer, un autre choix est bon aussi s'il réussit au moins 85 % aussi souvent que le meilleur. La raspaille sur la bonne boule est bonne quand rien ne la gêne, ou quand elle réussit au moins 85 % aussi souvent que le tir au fer.
+- **Un bon choix est celui de la situation.** Au premier lancer, un autre choix est bon aussi s'il réussit au moins 85 % aussi souvent que le meilleur. [Tirer court](#raspaille) sur la bonne boule est bon quand rien ne gêne, ou quand cela réussit au moins 85 % aussi souvent que le plein fer. Le jeu le reconnaît quand le repère est 1 à 4 m avant une boule adverse, à moins de 35 cm de sa ligne.
 - **Le jeu ne dit jamais quel coup choisir avant le lancer.** Il n'affiche jamais de chances de réussite, même après (Julian, 26 décembre 2026) : elles viennent de joueurs simulés et ne servent qu'à [régler la difficulté](#difficulté).
 
 ### Indices et coup miroir
@@ -917,7 +916,7 @@ Tous inventés. Chacun a un rôle, une à quatre étoiles, une façon de jouer q
 
 - **Les étoiles donnent la précision** : 40 %, 52 %, 62 % et 95 % du chemin de l'Apéro au National en passant par le Club (Apéro à 0, Club à 100 % ; `precision`). Le ★★★★ approche donc un Club, avec un choix de lancer bien à lui.
 - **Une façon de jouer coûte des points** : porter toutes ses boules ou tirer sur tout est un mauvais calcul. 27 joueurs ont donc un peu de précision en plus ou en moins (`plus`), réglée par simulation, pour rester proches de leurs étoiles.
-- **Ce qui les distingue** (`way`) : le lancer préféré au point (`taste`), la part de raspailles (`rasp`), l'envie de tirer sur toute boule adverse près du but (`keen`), ou de se retenir (`dares`), les erreurs de choix (`misread`), la distance voulue du cochonnet (`long`), la forme au début et à la fin de la partie (`early`, `late`), et les fantasques, une boule superbe ou une boule perdue (`streaky`). Toujours des lancers permis, avec les mêmes règles et la même physique que tout le monde.
+- **Ce qui les distingue** (`way`) : le lancer préféré au point (`taste`), la part de tirs joués courts, à la [raspaille](#raspaille) (`rasp`), l'envie de tirer sur toute boule adverse près du but (`keen`), ou de se retenir (`dares`), les erreurs de choix (`misread`), la distance voulue du cochonnet (`long`), la forme au début et à la fin de la partie (`early`, `late`), et les fantasques, une boule superbe ou une boule perdue (`streaky`). Toujours des lancers permis, avec les mêmes règles et la même physique que tout le monde.
 - **Difficulté mesurée**, équipes simulées, 160 parties par case (à 8 points près). Le titre est le produit des quatre tours. À confirmer en jouant.
 
 | Équipe simulée | Huitième | Quart | Demie | Finale | Titre |
@@ -968,7 +967,7 @@ Demandé par Julian le 25 décembre 2026 : un enfant s'amuse, et a une vraie cha
 ### L'adversaire
 
 - **L'ordi** a son propre niveau, sous Apéro (`tuning.kid.bot`) : 15 % d'écart sur la jauge au point, 22 cm sur le point visé, et **il ne tire jamais**. Il porte seulement si une boule gêne le passage.
-- **Avec un parent**, sur le même appareil : c'est la seule partie à deux personnes sur un écran. On peut aussi jouer [sur deux appareils](#sur-deux-appareils). Le parent a les cinq lancers, les deux jauges, la visée à poser et le lancer du cochonnet habituels, sans aucune aide. **L'écart entre les deux vient seulement des commandes.** Il est fixe. S'il rate le cochonnet, l'enfant le pose.
+- **Avec un parent**, sur le même appareil : c'est la seule partie à deux personnes sur un écran. On peut aussi jouer [sur deux appareils](#sur-deux-appareils). Le parent a les quatre lancers, les deux jauges, la visée à poser et le lancer du cochonnet habituels, sans aucune aide. **L'écart entre les deux vient seulement des commandes.** Il est fixe. S'il rate le cochonnet, l'enfant le pose.
 - À chaque changement de joueur, un écran à sa couleur montre son visage. Il faut le toucher pour continuer : personne ne lance à la place de l'autre.
 
 Parties gagnées par l'enfant, joueurs simulés, visée calée sur le cochonnet ou sur la boule, 80 à 100 parties par case (28 décembre 2026, avant #132). L'erreur est l'écart type du geste sur chaque jauge. L'enfant tire quand la meilleure boule adverse a le point à moins de 30 cm du cochonnet. Au point, le parent juge la roulade à 12 % près. À confirmer avec de vrais enfants.
@@ -1053,14 +1052,14 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
   - **La situation** : une fois sur six. Les boules qui restent dans chaque camp, les points par terre, la boule adverse à moins de 12 cm ou à plus de 50 cm. La longueur du jeu (moins de 6,90 m, plus de 9 m, 10 m) se dit seulement sur les deux premières boules de la mène.
   - **Paris** : une fois sur huit, jamais dans une fin serrée. Il annonce un tir si la boule d'en face est à moins de 20 cm d'un bouchon à moins de 9 m, un point si elle est à plus de 50 cm. Une fois sur quatre, il parie qu'un joueur qui vient de rater ratera encore. Après le lancer suivant, il fanfaronne ou il avoue son erreur.
   - **Fils de la partie**, ordis compris : deux boules touchées ou plus sans carreau ni palet et sans rien gagner au sol, et le carreau qui arrive enfin après trois boules touchées ; trois boules d'affilée à moins de 30 cm ; aucune boule ratée sur les six premières, puis la première ratée ; trois tirs touchés de suite, puis un raté. Après la marque, un écart d'au moins 4 points qui a fondu de moitié, qui tombe à 1 ou qui s'inverse, ou une égalité après 5 points de retard.
-  - **Tir au bouchon.** Dédé reconnaît un tir au fer ou une raspaille dont la cible est à moins de 12 cm du bouchon, sans boule adverse à moins de 20 cm de la cible, et dont la boule n'a pas touché une autre boule en premier. Dans le doute, il commente un tir ordinaire : tirer une boule proche du bouchon, ce n'est pas viser le bouchon, même s'il part (Julian, 28 décembre 2026). Il a ses phrases juste après le choc ou au raté : bouchon dehors, à peine touché, déplacé, raté. Elles remplacent la réplique ordinaire, moquerie de raspaille comprise, et le résultat de la mène suit. « Le bouchon qui va se coller à ses boules » suppose qu'il s'arrête à 20 cm au plus d'une boule de l'équipe déjà au sol, et que ce tir lui donne le point. « La mène est sauvée » suppose que l'autre équipe avait le point et n'en marque pas.
+  - **Tir au bouchon.** Dédé reconnaît un tir au fer dont la cible est à moins de 12 cm du bouchon, sans boule adverse à moins de 20 cm de la cible, et dont la boule n'a pas touché une autre boule en premier. Dans le doute, il commente un tir ordinaire : tirer une boule proche du bouchon, ce n'est pas viser le bouchon, même s'il part (Julian, 28 décembre 2026). Il a ses phrases juste après le choc ou au raté : bouchon dehors, à peine touché, déplacé, raté. Elles remplacent la réplique ordinaire, moquerie de raspaille comprise, et le résultat de la mène suit. « Le bouchon qui va se coller à ses boules » suppose qu'il s'arrête à 20 cm au plus d'une boule de l'équipe déjà au sol, et que ce tir lui donne le point. « La mène est sauvée » suppose que l'autre équipe avait le point et n'en marque pas.
   - **Présentation du terrain.** Quand le terrain apparaît, avant le premier bouchon de la partie, une phrase sur le lieu : le Vieux-Port de jour et de nuit, Carmaux, La Ciotat, le terrain vague, le Pastaga Masters.
   - **Temps morts.** Si personne n'a joué ni touché une jauge depuis 9 s, il raconte une histoire ou une règle de la pétanque. Six numéros de lancer au moins entre deux, jamais dans une fin serrée. Chaque appareil le déclenche de son côté.
   - **Stats de l'attente.** En ligne, au tour d'un adversaire, il commente la [stat affichée](#stats-pendant-lattente). Seuls ceux qui attendent l'entendent, et une phrase dite là ne revient pas après un lancer.
 - **Marque.** Après chaque mène, il donne le score : « Sept à quatre ! » ou « Sept à quatre, pour les Fadas. », une fois sur deux. Tous les scores jusqu'à 13 existent dans les deux versions. Une équipe qui ne s'appelle ni Les Cigales ni Les Fadas n'a que la version sans nom. La marque n'est pas répétée quand la réplique la donne déjà (fanny, douze partout), ni annoncée à 0 partout.
 - **Résultat.** Le nombre de points, l'égalité, le sixième point en partie courte, le douzième en partie longue, 12 partout et la victoire ont leurs phrases. Le carreau de la gagne doit retourner le point sur le dernier tir et donner la victoire à la mesure : « Carreau ! » part au choc, « Et c'est la gagne ! » avec le score. Seul un 13 à 0 déclenche la fanny. Un but nul est annoncé comme tel, avec ou sans points pour les boules restantes.
 - **Pointage.** La première boule à moins de 18 cm du but peut donner le ton. Une reprise exige un changement de camp, un rajout exige un point supplémentaire pour l'équipe qui tenait déjà le point. Un écart inférieur à 2 cm ne se commente que si la nouvelle boule fait partie des meilleures boules de chaque camp. Une boule courte ou longue est jugée par rapport au rond et au bouchon. Une boule à plus de 1,50 m du bouchon et une boule sortie du terrain ont leurs moqueries.
-- **Juger un tir.** Un tir se juge sur ce qu'il change dans la mène, pas seulement sur la boule qui reste (Julian, 26 décembre 2026 : « des fois on reste pas, mais on garde le point »). `lib/verdict.mjs` compare les points au sol avant et après. Vaut au fer comme à la raspaille, pas au tir de précision, qui note une cible.
+- **Juger un tir.** Un tir se juge sur ce qu'il change dans la mène, pas seulement sur la boule qui reste (Julian, 26 décembre 2026 : « des fois on reste pas, mais on garde le point »). `lib/verdict.mjs` compare les points au sol avant et après. Vaut plein fer comme en tirant court, pas au tir de précision, qui note une cible.
   - **Juste après le choc, seulement ce qui se voit** : la frappe, le carreau, le palet, le contre. À qui est le point se dit boules posées : « Elle est frappée, et le point revient. », « Il l'a frappée, mais le point, il est toujours en face. »
   - **Le tir prend le point**, avec sa boule ou avec une autre placée en seconde : c'est un bon tir. Pas de « Ça touche, mais ça reste pas », de « Deux boules pour en enlever une », d'avis sur le bras ni de moquerie au prénom.
   - **Le tir n'a chassé aucune boule d'en face et prend quand même le point** (tir dans le vide, casquette, boule de son équipe chassée, bouchon déplacé) : Dédé parle de chance, à chaque fois. Ce tir ne compte pas comme une boule ratée.
@@ -1102,10 +1101,10 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
   - Les chiffres viennent de `deeds`, comme [les stats du profil](#mon-profil). Une boule jouée par l'ordi à la place d'un joueur ne compte pas, et rien n'est annoncé pour les ordis.
 - **Boules et rond neufs.** Au premier lancer avec une [série gagnée par un niveau](#niveaux-et-collection-de-boules), une phrase sur cette série ou sur le niveau passé, une fois la boule arrêtée. Elle passe avant les statistiques, les indices et le récit. Un rond neuf a la sienne quand le cochonnet s'arrête, à la place du mot d'accueil.
 - **Boules de plage.** Un joueur de niveau 1 se fait vanner sur ses boules de plage (Julian, 26 décembre 2026) : fête foraine, boules qui brillent parce qu'elles n'ont rien touché, « Boules » écrit sur la sacoche, boules rangées dans une chaussette de foot. Une fois par joueur et par partie au plus, une chance sur deux à chaque lancer où Dédé n'a pas de statistique ni d'indice à dire. « Jamais touché personne » attend une première boule qui n'a rien touché, « jamais tiré » un joueur qui n'a pas encore tiré. Jamais à un enfant, à un ordi, ni dans une fin serrée.
-- **Raspaille.** Dédé juge le tir joué, pas le bouton (Julian, 29 décembre 2026) : un tir **au fer** est une raspaille si la boule tombe au sol **au moins 1 m avant la boule visée** (`limits.raspe`, `rolledTo` dans `lib/calls.mjs`). Le nombre de rebonds ne compte pas, car il change avec le sol. La boule visée est la boule adverse à moins de 30 cm du repère ; sinon la première boule touchée ; sinon, si elle ne touche rien, la boule adverse la plus proche de la ligne du tir, à 50 cm au plus et plus loin que le repère. Une boule touchée en vol, ou le bouchon seul sur la ligne, n’en fait pas une raspaille. Au fer, Dédé ne dit ni « elle a jamais quitté le sol » ni « raté au ras du sol ». Chaque raspaille se fait chambrer, touchée ou ratée, celle d'un joueur comme celle d'un ordi, même dans une fin serrée (Julian, 24 décembre 2026). « Avec le point » suppose que le tir le prend, « Ça compte », « ça marche » et « Efficace » que l'équipe y gagne au sol. Seule la fin de la partie passe avant. Le résultat de la mène suit la moquerie. Quinze phrases quand la boule touche, quinze quand elle rate, complétées par six moqueries des tirs dans le vide. Elles tournent : la moins récente sort d'abord, jamais la même deux fois de suite.
+- **Raspaille.** Dédé juge le tir joué (Julian, 29 décembre 2026) : un tir au fer est une raspaille si la boule tombe au sol **au moins 1 m avant la boule visée** (`limits.raspe`, `rolledTo` dans `lib/calls.mjs`). Le nombre de rebonds ne compte pas, car il change avec le sol. La boule visée est la boule adverse à moins de 30 cm du repère ; sinon la première boule touchée ; sinon, si elle ne touche rien, la boule adverse la plus proche de la ligne du tir, à 50 cm au plus et plus loin que le repère. Une boule touchée en vol, ou le bouchon seul sur la ligne, n’en fait pas une raspaille. Une raspaille qui ne touche rien est un « Trou ! ». Dédé ne dit jamais « elle a jamais quitté le sol » ni « raté au ras du sol » : la boule vole d’abord. Chaque raspaille se fait chambrer, touchée ou ratée, celle d'un joueur comme celle d'un ordi, même dans une fin serrée (Julian, 24 décembre 2026). « Avec le point » suppose que le tir le prend, « Ça compte », « ça marche » et « Efficace » que l'équipe y gagne au sol. Seule la fin de la partie passe avant. Le résultat de la mène suit la moquerie. Quinze phrases quand la boule touche, quinze quand elle rate, complétées par six moqueries des tirs dans le vide. Elles tournent : la moins récente sort d'abord, jamais la même deux fois de suite.
 - **Pourquoi c'est raté.** Après un raté sans autre remarque plus importante, une fois sur deux, Dédé donne la cause (#319). `lib/cause.mjs` rejoue le même lancer en ne corrigeant qu'une chose, et la cause n'est dite que si cette seule correction sauvait la boule. Si plusieurs la sauvaient, ou aucune, il se tait : c'est le cas une fois sur deux environ.
   - Au point : la donnée mal choisie, la force, la ligne, une boule sur le passage, un caillou, la pente, un sol mou, rapide ou lent.
-  - Au fer : devant la boule, par-dessus, ou à côté. Une boule à peine effleurée a sa phrase, sauf si le tir prend le point. La raspaille garde ses moqueries, même jouée au fer.
+  - Au fer : devant la boule, par-dessus, ou à côté. Une boule à peine effleurée a sa phrase, sauf si le tir prend le point. La raspaille garde ses moqueries.
   - Deux ratés de suite pour la même cause, il relève que c'est la même erreur.
   - Un beau point peut aussi être expliqué : bien corrigé après une boule courte, passé au-dessus d'une boule qui bouchait le chemin, sinon une fois sur six.
 - **Mauvais choix.** Quand un joueur se trompe franchement, Dédé le lui dit une fois la boule arrêtée, jamais avant (Julian, 24 décembre 2026). Chaque cas a ses phrases, et la chance aussi. Il juge la situation que le joueur a trouvée, pas le résultat : si ça passe quand même, il parle de chance. Dans le doute, il se tait (`lib/choice.mjs`). L'autre équipe doit tenir le point, et un seul de ces trois cas compte :
@@ -1173,21 +1172,20 @@ Après une vanne de Dédé, seules une ou quelques personnes rient, partout. Cin
 | **Pointer** | Une demi-portée : la boule tombe un peu après les quatre cinquièmes du chemin et roule le reste. |
 | **Portée** | La boule monte haut et tombe près du but. Bien dosée, elle freine grâce à l'effet rétro. Sur un [sol dur](#sol), les rebonds peuvent l'emporter à plus de 50 cm de sa chute. |
 | **Rouler** | La roulette : lancée bas, la boule tombe à mi-chemin et roule le reste, à la merci du terrain. [Détails](#rouler). |
-| **Au fer** | Un tir : la boule vole jusqu'à la boule visée. |
-| **Raspaille** | Un tir : la boule se pose tôt et roule vite, au ras du sol, jusqu'à la boule visée. |
+| **Au fer** | Un tir : la boule vole jusqu'au point visé. Sur la boule, c'est plein fer. 2 ou 3 m avant, c'est [tirer court](#raspaille), ou la raspaille : elle rebondit et roule jusqu'à la boule. |
 
-- On vise d'abord, puis on joue **deux jauges**, au point comme au tir : la première cale la **ligne** (partir droit), la seconde dose la **force**. À l'écran, on lit « Étape 1 - Direction », puis « Étape 2 - Longueur » (Julian, 26 décembre 2026) : la force décide où la boule tombe. À la raspaille, la boule tombe toujours tôt et c'est sa vitesse qui compte : « Étape 2 - Force ». Pour chacune : maintenir et relâcher, ou appuyer pour démarrer et pour arrêter. On peut [annuler](#annuler-un-lancer) tant que la ligne n'est pas calée.
+- On vise d'abord, puis on joue **deux jauges**, au point comme au tir : la première cale la **ligne** (partir droit), la seconde dose la **force**. À l'écran, on lit « Étape 1 - Direction », puis « Étape 2 - Longueur » (Julian, 26 décembre 2026) : la force décide où la boule tombe. Pour chacune : maintenir et relâcher, ou appuyer pour démarrer et pour arrêter. On peut [annuler](#annuler-un-lancer) tant que la ligne n'est pas calée.
 - Une pression de plus de 0,235 s compte comme « maintenir et relâcher ». Plus courte, elle démarre la jauge, et la pression suivante l'arrête.
-- **Viser** : toucher un point du terrain, glisser, ou utiliser les flèches (Maj pour aller plus finement). **Le premier geste** pose le repère sous le doigt, qui l'emmène où il veut. **Les suivants** le déplacent depuis n'importe où sur l'écran : un geste vif l'emmène aussi loin que le doigt (dès 0,2 point par milliseconde), un geste lent trois fois moins (35 % sous 0,03), pour ajuster au centimètre. Même réglage au doigt et à la souris (`lib/drag.mjs`). Le repère ne se cale jamais tout seul sur une boule : la prendre plein fer, c'est au joueur de le faire. Les touches 1 à 5 choisissent le lancer, dans l'ordre des boutons (Rouler, Pointer, Portée, Au fer, Raspaille), la barre d'espace lance, Z rapproche la vue. On ne peut plus changer la visée ni le lancer quand la jauge tourne.
+- **Viser** : toucher un point du terrain, glisser, ou utiliser les flèches (Maj pour aller plus finement). **Le premier geste** pose le repère sous le doigt, qui l'emmène où il veut. **Les suivants** le déplacent depuis n'importe où sur l'écran : un geste vif l'emmène aussi loin que le doigt (dès 0,2 point par milliseconde), un geste lent trois fois moins (35 % sous 0,03), pour ajuster au centimètre. Même réglage au doigt et à la souris (`lib/drag.mjs`). Le repère ne se cale jamais tout seul sur une boule : la prendre plein fer, c'est au joueur de le faire. Les touches 1 à 4 choisissent le lancer, dans l'ordre des boutons (Rouler, Pointer, Portée, Au fer), la barre d'espace lance, Z rapproche la vue. On ne peut plus changer la visée ni le lancer quand la jauge tourne.
 - **Le vert est caché tant que le point n'est pas verrouillé** (Julian, 25 décembre 2026), au point comme au tir, dans tous les modes : il dirait d'avance si le lancer est facile. Pendant la visée, la jauge attend à sa place, pâlie, aiguille à gauche, toujours pareille : rien n'y indique la largeur du vert. Appuyer sur « Lancer » verrouille le repère, lance l'aiguille et fait apparaître le vert de la ligne. Celui de la force n'apparaît qu'une fois la ligne calée. « À sa main », « Se débrouille » ou « Pas son fort » reste écrit sous le lancer choisi : c'est le rôle, pas le point visé.
 - **Ce qu'on vise** : au point, l'endroit où la boule **tombe**, jamais celui où elle s'arrête ([la donnée](#la-donnée-et-la-roulade)). C'est la règle pour tous les coups au point (Julian, 25 décembre 2026). Au tir, la boule à toucher.
 - **Rien n'est visé au départ** (Julian, 24 décembre 2026) : ni repère, ni vert, au point comme au tir, en partie, à l'entraînement, au tir de précision, dans le défi du jour et aux 100 défis. Placer le repère fait partie du geste. Tant qu'il n'est pas posé, on ne peut pas lancer. Au clavier, les flèches partent d'un point à 3 m devant le rond, le même pour tous, loin de tout but.
-- **Le repère reste où le joueur l'a mis**, sauf [tir verrouillé](#annuler-un-lancer), quand il change de lancer, entre Pointer, Portée, Rouler, Au fer et Raspaille. Il ne disparaît qu'une fois la boule jouée.
+- **Le repère reste où le joueur l'a mis**, sauf [tir verrouillé](#annuler-un-lancer), quand il change de lancer, entre Pointer, Portée, Rouler et Au fer. Il ne disparaît qu'une fois la boule jouée.
 - **Le geste compte là où l'aiguille se voyait** à l'écran au moment où le doigt ou la touche a bougé, pas au moment où l'appareil le traite. L'aiguille est déplacée par le navigateur lui-même : elle glisse sans à-coups même quand la page est occupée, et le geste compte alors à une image près (1/60 s au plus) (`lib/gauge.mjs`).
 - **L'aiguille passe avant le décor.** Sur un appareil trop lent, le décor et le public se figent pendant les deux jauges, puis reprennent là où ils en étaient. Le terrain se dessine aussi avec moins de points jusqu'à la fin de la partie. Un appareil est trop lent quand les images de plus de 20 ms prennent plus de la moitié du temps, pendant 1 s hors jauge ou 0,25 s pendant une jauge (`lib/pace.mjs`). Les autres ne changent rien à l'image. Avec l'[image télé](#image-télé), ou quand [son joueur](#le-lanceur) est dans le rond, le décor se fige aussi pendant les jauges, même sur un appareil rapide. La vitesse de l'aiguille et le vert sont les mêmes partout.
 - **Au point, pendant la seconde jauge, la première reste à l'écran** (Julian, 28 décembre 2026), en plus fin, à la place d'« Annuler » : son vert, l'aiguille là où le joueur l'a arrêtée, et « Dans le vert », « À gauche » ou « À droite ». Il sait ainsi de combien il s'est raté, et s'il lui faut une très bonne force pour se rattraper (voir « Rattrapage » plus bas). Sur téléphone, elle prend la ligne des lancers. Le bouton de lancer ne bouge pas. Seul celui qui lance la voit. Pas quand un enfant lance dans le [mode enfant](#mode-enfant). **Au tir, elle disparaît** (Julian, 28 décembre 2026) : un joueur qui se voyait à côté dosait tout doux, pour pointer au lieu de tirer. La règle du rattrapage, l'aiguille et le vert ne changent pas.
-- **Après le lancer, les deux jauges restent à l'écran** jusqu'à l'arrêt de la boule, avec l'aiguille là où le joueur l'a arrêtée, le vert, et « Dans le vert », « À gauche », « À droite », « Trop court » ou « Trop long » (« Trop faible » ou « Trop fort » à la raspaille). Seul le joueur qui a lancé les voit en ligne. Elles prennent la place des commandes, ne retardent pas le tour suivant et n'existent ni pour le cochonnet ni pour les ordis. Au-dessus, on voit [son joueur](#le-lanceur) lancer.
-- **Rattrapage** : la ligne et la force restent deux gestes séparés, mais une bonne force corrige une partie d'une ligne ratée, jusqu'à **25 %** de son écart quand elle est parfaite. Cette part baisse jusqu'à zéro à mesure que la force s'éloigne de la force parfaite. À zéro, l'erreur de vitesse vaut 2,2 % en « Pointer », 1,8 % en « Portée » et en « Rouler », 6,2 % au fer et 22 % à la raspaille.
+- **Après le lancer, les deux jauges restent à l'écran** jusqu'à l'arrêt de la boule, avec l'aiguille là où le joueur l'a arrêtée, le vert, et « Dans le vert », « À gauche », « À droite », « Trop court » ou « Trop long ». Seul le joueur qui a lancé les voit en ligne. Elles prennent la place des commandes, ne retardent pas le tour suivant et n'existent ni pour le cochonnet ni pour les ordis. Au-dessus, on voit [son joueur](#le-lanceur) lancer.
+- **Rattrapage** : la ligne et la force restent deux gestes séparés, mais une bonne force corrige une partie d'une ligne ratée, jusqu'à **25 %** de son écart quand elle est parfaite. Cette part baisse jusqu'à zéro à mesure que la force s'éloigne de la force parfaite. À zéro, l'erreur de vitesse vaut 2,2 % en « Pointer », 1,8 % en « Portée » et en « Rouler », 6,2 % au fer.
   - C'est la même règle pour tous les joueurs, les ordis, les rôles et les modes, sans tirage au sort. Une bonne ligne ne corrige pas une force ratée, et l'aiguille garde sa vitesse.
   - **Le vert ne compte pas le rattrapage** : c'est une seconde chance, pas une promesse. Une boule arrêtée juste à côté du vert peut donc réussir.
   - Au fer à 8 m, le Milieu chasse la boule 26 fois sur 100 avec une ligne à peine hors du vert (jusqu'à 1,7 fois sa largeur), contre 2 sans rattrapage ni rebond bas (mesuré avant le réglage #206). Au-delà, il ne la chasse jamais (joueur simulé, 35 ms).
@@ -1198,7 +1196,7 @@ Après une vanne de Dédé, seules une ou quelques personnes rient, partout. Cin
 
 - Annuler sert à corriger un mauvais choix, par exemple un tir lancé alors qu'on voulait pointer (Julian, 24 décembre 2026).
 - **Pendant la première jauge seulement**, celle de la ligne, un bouton **Annuler** remplace « On pointe » et « On tire », au même endroit. Il ramène à la visée, repère gardé, et on peut choisir un autre lancer. Échap fait pareil. Quand on maintient « Lancer », on peut aussi glisser jusqu'à « Annuler » et lâcher. On annule autant qu'on veut : rien n'est encore joué.
-- **Au tir, le point reste verrouillé après une annulation**, jusqu'à la fin de cette boule : sinon, il suffirait d'annuler pour regarder la jauge de chaque point. On peut passer du fer à la raspaille, ou aller pointer avec un repère libre ; revenir au tir ramène le repère au point verrouillé. « Point verrouillé » s'écrit au-dessus de la jauge. Au point, le repère se déplace encore. Le tir de précision n'est pas concerné : son vert ne dépend pas du repère.
+- **Au tir, le point reste verrouillé après une annulation**, jusqu'à la fin de cette boule : sinon, il suffirait d'annuler pour regarder la jauge de chaque point. On peut aller pointer avec un repère libre ; revenir au tir ramène le repère au point verrouillé. « Point verrouillé » s'écrit au-dessus de la jauge. Au point, le repère se déplace encore. Le tir de précision n'est pas concerné : son vert ne dépend pas du repère.
 - **Dès que la ligne est calée, on n'annule plus** : la boule doit partir. Sinon, il suffirait de recommencer jusqu'à une ligne parfaite.
 - Le menu et les mesures sont fermés pendant les jauges. Une fois la boule partie, rien ne s'annule.
 - En ligne, rien n'est envoyé avant le lancer : l'adversaire ne voit pas l'annulation, et le temps du tour continue.
@@ -1242,7 +1240,7 @@ Chaque rôle est à l'aise dans un geste et moins dans l'autre. Après un [écha
 | **Milieu** | ±0,45 rad, ±38 % | ±0,138 rad, ±36 % | 32 cm | 25 cm |
 | **Tireur** | ±0,485 rad, ±41,5 % | ±0,1125 rad, ±28,9 % | 36 cm | 20 cm |
 
-- **Le Tireur a été rapproché du Milieu** (Julian, 26 décembre 2026 : tirer un poil trop facile, pointer un poil trop dur) : de moitié au point, d'un quart au tir au fer. Il reste nettement le meilleur au tir et le moins bon au point. Sa raspaille n'a pas changé.
+- **Le Tireur a été rapproché du Milieu** (Julian, 26 décembre 2026 : tirer un poil trop facile, pointer un poil trop dur) : de moitié au point, d'un quart au tir au fer. Il reste nettement le meilleur au tir et le moins bon au point.
 - La difficulté vient de la main du joueur et du [sol](#sol), jamais d'un tirage au sort pendant le lancer : un même écart de jauge coûte plus cher hors de son rôle, et le vert rétrécit d'autant. Un lancer dans le vert est bon pour tout le monde.
 - **La visée est un cercle flou au sol, et rien d'autre** : ni ligne, ni distance, ni centre marqué, au point comme au tir (`drawZone`, `lib/court.js`). Son rayon suit le rôle, dans le tableau. Au point, il entoure la [zone de chute](#la-donnée-et-la-roulade). Au tir, la boule à toucher doit être en son milieu : au joueur de le juger à l'œil. Il ne bouge pas pendant les jauges et rien ne doit le recouvrir.
 - **Repère d'équilibre**, mesuré avec un joueur simulé qui se trompe de 35 ms en moyenne (écart type), à 8 m. Il reste à confirmer en jouant.
@@ -1263,9 +1261,9 @@ Chaque rôle est à l'aise dans un geste et moins dans l'autre. Après un [écha
 | --- | --- | --- | --- | --- | --- |
 | Effet d'un écart | **× 1** | **× 1** | × 1 | × 1,24 | × 1,49 |
 
-- **De près, tirer demande le même geste qu'à 8 m** (Julian, 26 décembre 2026 : « le tir à 6 m est beaucoup trop facile »). Sous 8 m, la jauge garde l'exigence d'un tir à 8 m (`reach.close`, 0), au fer comme à la raspaille. Avant, un écart coûtait 40 % de moins à 6 m. Un tir court reste plus simple, car la cible est plus grosse vue du rond et le vert s'élargit encore. À 8 m et plus, rien ne change.
+- **De près, tirer demande le même geste qu'à 8 m** (Julian, 26 décembre 2026 : « le tir à 6 m est beaucoup trop facile »). Sous 8 m, la jauge garde l'exigence d'un tir à 8 m (`reach.close`, 0). Avant, un écart coûtait 40 % de moins à 6 m. De près, le tir reste plus simple, car la cible est plus grosse vue du rond et le vert s'élargit encore. À 8 m et plus, rien ne change.
 - **Au point, de 6 à 8 m, le jeu change autant que de 8 à 10 m** (Julian, 25 décembre 2026) : une seule puissance pour toutes les distances, sans palier à 9 m. La distance change donc le bon choix, et l'endroit où l'on lance le cochonnet devient une décision. À 6 m, une main sûre peut porter par-dessus une boule ; à 10 m, porter est un pari.
-- C'est la même règle pour les deux équipes, les ordis, le tir de précision, le défi du jour et les 100 défis. La vitesse de l'aiguille et le cercle de visée n'en dépendent pas. À la [raspaille](#raspaille), la distance compte deux fois : plus elle roule, plus le sol la dévie.
+- C'est la même règle pour les deux équipes, les ordis, le tir de précision, le défi du jour et les 100 défis. La vitesse de l'aiguille et le cercle de visée n'en dépendent pas. La distance qui compte est celle du **point de chute** : [tirer court](#raspaille) élargit donc le vert.
 
 Réussite du Milieu, moyenne du Vieux-Port, du parc du Candou, du terrain vague et de La Ciotat. Le joueur simulé se trompe de 20 ms sur chaque jauge (écart type), juge la roulade à 12 % près et pose sa visée à la main. Boule adverse à 31 cm du but, 1 600 lancers par case au point et environ 2 400 au tir. Au point, avant puis avec le réglage du 28 décembre 2026 (#132), mesuré de la même façon. À confirmer en jouant.
 
@@ -1279,16 +1277,16 @@ Réussite du Milieu, moyenne du Vieux-Port, du parc du Candou, du terrain vague 
 
 Avant #392, au fer, il chassait la boule 98, 80 et 53 fois. Jusqu'à #412, il la chassait encore 97 fois à 6 m.
 
-Joueur simulé (35 ms d'écart type sur chaque jauge) qui juge parfaitement la roulade, sur sol plat (sol de référence pour la raspaille), distance mesurée depuis le bord du rond. À confirmer en jouant.
+Joueur simulé (35 ms d'écart type sur chaque jauge) qui juge parfaitement la roulade, sur sol plat (en moyenne sur les cinq terrains pour le tir court), distance mesurée depuis le bord du rond. À confirmer en jouant.
 
 | Geste | Rôle | 6 m | 7 m | 8 m | 9 m | 10 m |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Au fer** : boule chassée | Pointeur | 43 % | 36 % | 28 % | 19 % | 13 % |
 | | Milieu | 59 % | 53 % | 42 % | 28 % | 19 % |
 | | Tireur | 67 % | 60 % | 52 % | 35 % | 26 % |
-| **Raspaille** : boule chassée | Pointeur | 49 % | 39 % | 32 % | 22 % | 15 % |
-| | Milieu | 56 % | 43 % | 37 % | 27 % | 19 % |
-| | Tireur | 59 % | 47 % | 41 % | 27 % | 21 % |
+| **Au fer, 2,50 m avant** : boule chassée | Pointeur | 34 % | 36 % | 38 % | 30 % | 28 % |
+| | Milieu | 47 % | 44 % | 40 % | 38 % | 35 % |
+| | Tireur | 52 % | 44 % | 42 % | 43 % | 36 % |
 | **Pointer** : écart médian à l'arrêt voulu | Pointeur | 9 cm | 14 cm | 20 cm | 28 cm | 38 cm |
 | | Milieu | 10 cm | 17 cm | 23 cm | 33 cm | 45 cm |
 | | Tireur | 12 cm | 18 cm | 27 cm | 38 cm | 49 cm |
@@ -1404,11 +1402,11 @@ Largeur du vert de la ligne au fer, en part de la jauge entière :
 | **Milieu** | 6,2 % | 4,3 % | 2,4 % | 1,5 % | 0,8 % |
 | **Tireur** | 7,5 % | 5,3 % | 3,2 % | 2,1 % | 0,9 % |
 
-À la raspaille, il rétrécit dans la même proportion. Le vert de la force change peu jusqu'à 4 cm, puis rétrécit aussi au fer : 5,9 % plein fer et 3,7 % à 6 cm pour le Milieu.
+Le vert de la force change peu jusqu'à 4 cm, puis rétrécit aussi : 5,9 % plein fer et 3,7 % à 6 cm pour le Milieu.
 
-Boules chassées, tableau plus haut : au fer, même joueur simulé que plus haut, 1 500 tirs par case. À la [raspaille](#raspaille), le sol compte plus que la prise : 45 % de boules chassées plein fer, 43 % à 4 cm, 39 % à 6 cm (mesuré avant #412). « Chassée » compte aussi les boules parties dans une autre direction que prévu. À confirmer en jouant.
+Boules chassées, tableau plus haut : au fer, même joueur simulé que plus haut, 1 500 tirs par case. « Chassée » compte aussi les boules parties dans une autre direction que prévu. À confirmer en jouant.
 
-- **Un tir un peu court touche souvent au rebond**, mais pas toujours : voir [Tirer court](#tirer-court).
+- **Un tir un peu court touche souvent au rebond**, mais pas toujours : voir [Assurer au rebond](#assurer-au-rebond).
 - **Rater coûte cher** : un trou sort du terrain dans plus de neuf cas sur dix.
 - **L'impact porte** : plein fer, la boule tirée sort du terrain ou recule de plus de 5 m. Tous tirs réussis confondus, à 7, 8 et 9 m, elle recule de plus de 3 m ou sort 7 fois sur 10. Une boule touchée de haut ou de biais recule moins. La tireuse est freinée par son effet rétro.
 - **Un tir parfait donne un [carreau](#beaux-coups) environ deux fois sur trois, sinon presque toujours un palet** (Julian, 25 décembre 2026). Après le choc, la tireuse retombe et son effet rétro mord ou glisse, selon le grain du gravier à cet endroit (`bite`). S'il glisse, elle repart avec un peu de vitesse en plus, 2 m/s au plus, et s'arrête plus loin : 32 à 34 cm ou moins dans neuf cas sur dix.
@@ -1442,7 +1440,7 @@ Distances mesurées depuis le centre du rond, boule isolée, sol plat, 600 tirs 
   - Le lancer dure jusqu'à son arrêt, au plus 2 s après celui des autres boules. Dehors, elle freine 1,8 fois plus fort.
 - **Intention d'équilibre** : tirer doit payer pour un joueur précis qui choisit bien sa cible, et perdre pour qui tire sur tout. Cet équilibre n'a été mesuré qu'avec des joueurs simulés. Il reste à confirmer en jouant.
 
-#### Tirer court
+#### Assurer au rebond
 
 Arrêter la force avant le vert, c'est **assurer** : la boule tombe devant la cible et peut la chasser au rebond, si la ligne est droite. Le rebond n'est pas toujours fiable, et au fer, dans les deux verts, reste le tir qui réussit le plus (Julian, 25 décembre 2026).
 
@@ -1473,75 +1471,48 @@ Tirer court ne coûte donc presque rien à une main peu sûre, de loin, sur un s
 
 ### Raspaille
 
-L'autre façon de tirer, « à la raspe ». **Ça passe ou ça casse** (Julian, 24 décembre 2026) : c'est un coup de dépannage, qui ne doit pas donner envie. Le jeu ne dit jamais lequel des deux tirs faire.
+**Tirer court** : au fer, on pose le repère 2 ou 3 m avant la boule. Elle tombe là, rebondit, roule et va toucher sa cible. C'est la raspaille du jeu. Il n'y a plus de bouton à part (Julian, 29 décembre 2026) : viser court faisait déjà mieux. Le jeu ne dit jamais où poser le repère.
 
-| | Au fer | Raspaille |
-| --- | --- | --- |
-| Aiguille | 0,9 s par traversée | **1,3 s** : plus lente, donc plus facile à arrêter. C'est son seul vrai atout |
-| Force | Référence | Le vert est nettement plus large : 2,3 à 3 fois pour le Milieu |
-| Ligne | Référence | Le vert est 15 à 25 % plus étroit |
-| Geste parfait à 8 m, passage libre | Chasse toujours la boule | La chasse environ quatre fois sur dix |
-| Une boule devant | Passe par-dessus | L'arrête, ou part avec elle, même si c'est la sienne |
-| Le but devant | Passe par-dessus | Il est emporté, avec un risque de but nul |
-| [Sol](#sol) | Aucun effet en vol | Pente, cailloux, trous et gravier |
-| Après le choc | Freinée par son effet rétro : palets et carreaux | Continue de rouler derrière la cible : presque jamais de palet |
+- **Le geste est plus facile** : la jauge suit le [point de chute](#plus-cest-proche-plus-cest-simple), pas la boule visée. Vert de chaque jauge, en part de la jauge entière (direction, longueur) :
 
-- Elle part de bas, se pose à environ 3 m du rond sans rebondir et roule jusqu'à la cible. Bien dosée, elle y arrive à 5,5 m/s.
-- **Le gravier la dévie** : tous les 30 cm, il la tourne de 0,022 rad (1,3°) au plus (`rough`), à gauche ou à droite, jusqu'à ce qu'elle touche une boule. C'était 0,016 jusqu'au 26 décembre 2026 : pas assez imprévisible (Julian). Un centimètre plus loin, l'effet est différent. C'est vrai aussi sur un sol plat, comme les premiers défis du jour.
-- **Un caillou la fait sauter** : si elle passe à moins de 1 cm de son bord, elle décolle, d'autant plus haut que le caillou est gros et qu'elle va vite, et part de l'autre côté, de 0,12 rad (7°) au plus. Elle peut alors sauter par-dessus la cible. Les cailloux gris se voient : au joueur de regarder sa ligne.
-- **Rien n'est tiré au sort pendant le lancer** : même geste, même sol, même résultat, et tout le monde voit la même chose en ligne.
-- **Trop forte, elle rebondit** et saute par-dessus la cible, à 1,50 m de haut au plus (`top`), un peu plus si elle prend un caillou. **Trop faible**, elle pousse la boule sans la chasser.
-- **Le vert ne compte pas ces risques** : il est mesuré sur un sol lisse, sans boule devant. Être dans les deux verts ne garantit donc rien. De près, il peut aller jusqu'au bout de la jauge de force.
-- Par demi-jauge d'écart (Pointeur, Milieu, Tireur) : ligne ±0,228, ±0,174 et ±0,138 rad, force ±132, ±120 et ±108 %.
-- **Intention d'équilibre** : à geste égal, le tir au fer est le meilleur choix dans la plupart des cas, même pour un joueur peu précis. La raspaille ne le rattrape que pour une main très peu sûre, ou pour un Pointeur qui doit tirer.
-
-**Le terrain change tout pour elle.** Milieu à 8 m, passage libre, 700 tirs par case à la raspaille. Le tir au fer change peu d'un terrain à l'autre, car il touche le plus souvent sans passer par le sol :
-
-| Erreur sur chaque jauge | Aucune | 20 ms | 35 ms | 50 ms | 70 ms |
+| La boule tombe à | 6 m | 7 m | 8 m | 9 m | 10 m |
 | --- | --- | --- | --- | --- | --- |
-| Raspaille, **Vieux-Port** | 23 % | 25 % | 21 % | 21 % | 18 % |
-| Raspaille, **Parc du Candou** | 38 % | 35 % | 35 % | 33 % | 22 % |
-| Raspaille, **Le terrain vague**, droit dessus | 10 % | 7 % | 9 % | 11 % | 10 % |
-| Raspaille, **La Ciotat** | 42 % | 36 % | 34 % | 30 % | 24 % |
-| Raspaille, **Pastaga Masters** | 48 % | 41 % | 35 % | 28 % | 19 % |
-| Au fer, Vieux-Port (800 tirs) | 100 % | 72 % | 42 % | 27 % | 17 % |
-| Au fer, La Ciotat (800 tirs) | 100 % | 69 % | 37 % | 22 % | 11 % |
-| Au fer, Pastaga Masters (800 tirs) | 100 % | 80 % | 47 % | 31 % | 19 % |
+| **Pointeur** | 5,8 et 5,7 % | 4,9 et 5,1 % | 3,9 et 3,9 % | 2,8 et 3,1 % | 2,1 et 2,2 % |
+| **Milieu** | 8,1 et 7,6 % | 6,8 et 6,6 % | 5,6 et 5,5 % | 3,9 et 3,9 % | 3 et 3,1 % |
+| **Tireur** | 9,9 et 9,8 % | 8,4 et 7,9 % | 6,9 et 6,8 % | 4,9 et 5 % | 3,6 et 3,8 % |
 
-En tête-à-tête en 13, un joueur simulé qui tire toujours à la raspaille gagne contre le même qui tire toujours au fer : au Vieux-Port, 13 % des parties à 25 ms et 31 % à 35 ms ; au parc du Candou, 34 % et 49 % ; à La Ciotat, 36 % et 51 % (150 à 240 parties par case, donc à 8 points près, mesuré avant les sols de #569, avant le regroupement des cailloux au Vieux-Port, #244, et avant #392 et #412, qui l'affaiblissent encore). Elle reste un coup risqué partout. **Au terrain vague, elle est presque injouable** : un geste parfait rate neuf fois sur dix. À La Ciotat, une main moyenne peut la tenter sans y perdre.
+- **Le risque est dans le sol** : le [rebond](#assurer-au-rebond) passe parfois par-dessus, puis le gravier dévie la boule et les cailloux la font sauter. Même un geste parfait rate souvent. Le vert ne compte pas ces risques.
+- **Une boule sur le passage**, entre la chute et la cible, est emportée ou l'arrête, même si c'est la sienne. Avant la chute, elle passe par-dessus.
+- **Presque jamais de carreau** (Julian, 29 décembre 2026) : en roulant, la boule perd son effet rétro, et suit sa cible après le choc au lieu de prendre sa place (`shot.run`). L'effet commence à 30 cm de roulade et il est complet à 1 m. Mesuré : 0,5 % des tirs environ, 1,4 % au plus. Plus près que 30 cm, rien ne change.
+- **Rien n'est tiré au sort** : même geste, même sol, même endroit, même résultat.
+- **Intention d'équilibre** : c'est l'arme de celui qui tire de loin sans en avoir la main. De près et pour une main sûre, le plein fer reste meilleur, et lui seul donne des carreaux.
 
-Les mesures suivantes sont faites sur le **sol de référence**.
+**Un Pointeur qui tire à 10 m**, moyenne des cinq terrains, 1 500 tirs par case :
 
-Boule adverse chassée à 8 m avec un **geste parfait**, sur 1 200 sols :
+| Erreur sur chaque jauge | Plein fer | 1 m avant | 2 m avant | 3 m avant | 4 m avant |
+| --- | --- | --- | --- | --- | --- |
+| 20 ms | 24 % | 28 % | **37 %** | **36 %** | 28 % |
+| 35 ms | 10 % | 17 % | 24 % | **26 %** | 23 % |
 
-| Raspaille | Pointeur | Milieu | Tireur |
-| --- | --- | --- | --- |
-| Sans caillou sur la ligne (6 sols sur 10) | 53 % | 50 % | 47 % |
-| Avec un caillou sur la ligne | 28 % | 23 % | 24 % |
+**Le terrain change tout.** Milieu, cible à 8 m, 2,50 m avant, 600 tirs par case :
 
-Boule adverse chassée à 8 m selon l'erreur type du joueur simulé sur chaque jauge, passage libre, 1 000 tirs par case, au fer / à la raspaille :
-
-| Erreur | 20 ms | 35 ms | 50 ms | 70 ms |
+| Erreur sur chaque jauge | Aucune | 20 ms | 35 ms | 50 ms |
 | --- | --- | --- | --- | --- |
-| **Pointeur** | 63 % / 35 % | 33 % / 33 % | 19 % / 27 % | 13 % / 20 % |
-| **Milieu** | 82 % / 34 % | 49 % / 31 % | 30 % / 29 % | 18 % / 24 % |
-| **Tireur** | 92 % / 31 % | 62 % / 31 % | 40 % / 31 % | 26 % / 24 % |
+| **Vieux-Port** | 50 % | 46 % | 38 % | 33 % |
+| **Parc du Candou** | 72 % | 67 % | 51 % | 44 % |
+| **Le terrain vague** | 35 % | 37 % | 33 % | 24 % |
+| **La Ciotat** | 66 % | 54 % | 45 % | 36 % |
+| **Pastaga Masters** | 52 % | 47 % | 40 % | 30 % |
 
-**Le danger pour ses propres boules**, mesuré avec une boule à soi 50 cm devant la cible, Milieu à 35 ms, 700 tirs par case :
+**Le danger pour ses propres boules**, avec une boule à soi 60 cm devant la cible, Milieu à 8 m et 35 ms, 1 000 tirs par case :
 
-| Sa boule | Cible chassée, au fer / à la raspaille | Sa boule perdue, au fer / à la raspaille |
+| Sa boule | Cible chassée, plein fer / 2,50 m avant | Sa boule perdue, plein fer / 2,50 m avant |
 | --- | --- | --- |
-| En plein passage | 48 % / 6 % | 4 % / 37 % |
-| 6 cm de côté | 49 % / 20 % | 3 % / 32 % |
-| 15 cm de côté | 50 % / 36 % | 1 % / 18 % |
+| En plein passage | 38 % / 12 % | 1 % / 43 % |
+| 6 cm de côté | 37 % / 22 % | 1 % / 38 % |
+| 15 cm de côté | 38 % / 44 % | 0 % / 12 % |
 
-Parties gagnées en doublette par une équipe qui tire à la raspaille quand le passage est libre, contre une équipe qui tire toujours au fer (200 parties par case, à 7 points près, mesuré avant le réglage #206) :
-
-| Erreur des joueurs | 20 ms | 35 ms | 50 ms | 70 ms |
-| --- | --- | --- | --- | --- |
-| **Parties gagnées** | 5 % | 20 % | 41 % | 51 % |
-
-Elle reste utile : à 35 ms, l'équipe qui tire à la raspaille les boules proches du but gagne environ 8 parties sur 10 contre une équipe qui ne tire jamais (60 parties). Tirer sur tout à la raspaille perd presque toujours : 0, 3 et 21 % de parties gagnées à 20, 35 et 50 ms (100 parties par case). Ces chiffres aussi datent d'avant le réglage #206. À confirmer en jouant.
+À confirmer en jouant.
 
 ## Boules
 
@@ -1553,7 +1524,7 @@ Le rôle pris au début de la partie fixe le poids, la taille et le comportement
 | **Milieu** | 710 g | 74 mm | Référence, vert de la force centré au point, un peu à gauche au tir |
 | **Tireur** | 690 g | 75 mm | Part plus vite à effort égal, rebondit moins, reste plus près de l'impact au tir |
 
-Pour le Milieu, le dosage qui envoie la boule exactement au point visé est toujours au milieu de la jauge. Au tir, le vert montre ce qui chasse la boule, et la marge est plus grande du côté faible : à 8 m, son centre est à 46 % de la jauge au fer et à 43 % à la raspaille.
+Pour le Milieu, le dosage qui envoie la boule exactement au point visé est toujours au milieu de la jauge. Au tir, le vert montre ce qui chasse la boule, et la marge est plus grande du côté faible : à 8 m, son centre est à 46 % de la jauge.
 
 Les valeurs physiques sont dans `kits` (`lib/physics.mjs`).
 
@@ -1657,9 +1628,9 @@ Pendant le chargement ou si une prise manque, `fx` dans `lib/sound.mjs` garde le
   - **Pointer** : il prend le geste qui a le plus de chances de finir plus près que la boule adverse, ou à moins de 30 cm du but s'il a le point ou si personne n'a joué. Une boule sur le passage ou des cailloux font baisser « Pointer » et « Rouler ». Un National porte donc par-dessus une boule quand le but est à 6 m, et ne porte plus à 10 m.
   - **Rouler** : seulement sur un sol lisse (ondulations de 3 % au plus, sans pente ni zones : parc du Candou, La Ciotat et Pastaga Masters) et sans boule sur le passage. Un National n'y pense jamais : ce n'est pas un coup de champion.
   - **Tirer** : quand la meilleure boule est adverse, il compare ses chances de la chasser, multipliées par ce qui suit, à celles de reprendre le point en pointant. Ce qui suit vaut 1 si une boule à lui prend alors le point, sinon ses chances de le prendre avec la boule d'après, et 0 s'il n'en a plus. L'équipe annonce alors « on tire ». Le Pointeur ne tire jamais, et les autres se retiennent parfois, selon le tableau. Si une personne a choisi pour lui, l'ordi suit ce choix.
-  - **Raspaille** : seulement si le passage est libre et si elle touche plus souvent que le fer, donc de loin et pour une main peu sûre. Même alors, il la choisit rarement, jamais au niveau National.
-  - **Il se trompe parfois** (`misread`) : il prend le deuxième meilleur geste, tire ou se retient à tort, ou ne voit pas ce qui bloque une raspaille.
-- Il choisit sa donnée pour finir près du but sur un sol plat, à l'écart du tableau près, et ne tient pas compte des ondulations. Il corrige une part de la vitesse et de la pente du terrain, selon son niveau. Au terrain vague, à cause du trou, il cherche la meilleure donnée en neuf essais. Mesuré sur 50 parties en tête-à-tête par niveau, le but s'arrête dans le trou à 4 % des mènes : la moitié des boules pointées par les ordis y finissent à 69 cm du but au plus à l'Apéro, 34 au Club, 60 au National, et 2 % au plus sortent. Son écart sur la jauge suit la vitesse de l'aiguille : plus petit à la raspaille (0,9 / 1,3), plus grand en portée (1,25 / 0,9). Il pose sa visée d'un coup.
+  - **[Tirer court](#raspaille)** : 2,50 m avant la boule (`short`, `lib/plan.mjs`), si le passage est libre, si cela touche plus souvent que le plein fer, donc surtout de loin ou pour une main peu sûre, et s'il a la place de tomber à 3 m au moins. Même alors, il ne le fait qu'une partie du temps, selon le tableau. Il en tient compte pour décider de tirer.
+  - **Il se trompe parfois** (`misread`) : il prend le deuxième meilleur geste, tire ou se retient à tort, ou ne voit pas ce qui bloque un tir court.
+- Il choisit sa donnée pour finir près du but sur un sol plat, à l'écart du tableau près, et ne tient pas compte des ondulations. Il corrige une part de la vitesse et de la pente du terrain, selon son niveau. Au terrain vague, à cause du trou, il cherche la meilleure donnée en neuf essais. Mesuré sur 50 parties en tête-à-tête par niveau, le but s'arrête dans le trou à 4 % des mènes : la moitié des boules pointées par les ordis y finissent à 69 cm du but au plus à l'Apéro, 34 au Club, 60 au National, et 2 % au plus sortent. Son écart sur la jauge suit la vitesse de l'aiguille : plus grand en portée (1,25 / 0,9). Il pose sa visée d'un coup.
 
 | | Apéro | Club | National |
 | --- | --- | --- | --- |
@@ -1669,7 +1640,7 @@ Pendant le chargement ou si une prise manque, `fx` dans `lib/sound.mjs` garde le
 | Il se trompe de choix (`misread`) | 38 % | 15 % | 4 % |
 | Il ose un tir qui vaut le coup, Tireur puis Milieu (`shoot`) | 65 %, 40 % | 95 %, 80 % | Toujours |
 | Il pense à Rouler sur un sol lisse (`low`) | 60 % | 40 % | Jamais |
-| Il choisit la raspaille quand elle touche plus souvent que le fer (`roll`) | 20 % | 10 % | Jamais |
+| Il tire court quand cela touche plus souvent que le plein fer (`roll`) | 30 % | 35 % | 45 % |
 | Distance où il veut le cochonnet (`long`) | Au hasard | 8,1 m | 8,5 m |
 | Part de la vitesse et de la pente du terrain qu'il corrige au point (au parc du Candou, à La Ciotat et au Pastaga Masters, la vitesse et le rebond ; au terrain vague, le sol penché et [le trou](#le-trou-du-terrain-vague), jamais les zones ; rien à corriger au Vieux-Port) | 40 % | 70 % | 90 % |
 
@@ -1912,7 +1883,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 | Stat | Ce qu'elle compte |
 | --- | --- |
 | **Victoires, défaites, part de parties gagnées** | Les parties en ligne finies, en 13 comme en 7, jouées par au moins deux personnes |
-| **Tirs réussis** | Part des tirs, au fer et à la raspaille, qui chassent au moins une boule adverse : déplacée de plus de 20 cm, ou sortie |
+| **Tirs réussis** | Part des tirs, plein fer ou courts, qui chassent au moins une boule adverse : déplacée de plus de 20 cm, ou sortie |
 | **Écart au but** | Distance moyenne, bord à bord, entre le cochonnet et la boule pointée ou portée, quand elle s'arrête. Une boule sortie n'entre pas dans la moyenne |
 | **Carreaux, biberons** | Les [beaux coups](#beaux-coups) de ce nom |
 | **Fannys** | Données et reçues |
@@ -2050,7 +2021,7 @@ Une partie perdue sans un seul point, en 7 comme en 13, se termine par une court
 - **La distance du point** : sur téléphone, à son tour, l'étiquette « Le point » porte aussi l'écart de la boule la mieux placée, le même qu'au mètre. Pendant un lancer, elle n'écrit que « Le point ». Sur ordinateur, le bandeau de gauche le dit déjà.
 - **Loupe** : quand on joue, entre les lancers, un cadre rapproche le jeu. Il change avec le lancer choisi (Julian, 25 décembre 2026) :
   - **Au point**, il montre d'en haut le cochonnet, les boules à moins de 90 cm de lui et toujours celle qui a le point, même plus loin. Il couvre au moins 70 cm de terrain et s'élargit selon l'écart des boules (`lensView`). Un zoom sur le repère n'y montrerait que du sol vide, car la boule tombe bien avant le cochonnet.
-  - **Au tir**, au fer comme à la raspaille, c'est un zoom de la vue de jeu, centré sur le repère, qui y est dessiné d'un simple contour. Il couvre 50 cm de haut et 72 cm de large à cet endroit : à 9 m, une boule y est environ 3 fois plus grosse que sur le terrain sur téléphone, 6 fois sur ordinateur (`zoomView`). **Il n'apparaît que lorsque le joueur a posé son repère à moins de 40 cm d'une boule** (`zoomReach`). Avant, appuyer sur « On tire » n'affiche aucun cadre : il montrerait la boule à tirer (Julian, 27 décembre 2026). Comme la vue de jeu, il efface ce qui se trouve derrière le bout du terrain : un drapeau planté dans le dos du joueur ne le bouche pas (`drawFrom`). Il montre la même chose que le terrain, en plus gros : il ne dit pas si le repère est bien placé, et les jauges ne changent pas.
+  - **Au tir**, c'est un zoom de la vue de jeu, centré sur le repère, qui y est dessiné d'un simple contour. Il couvre 50 cm de haut et 72 cm de large à cet endroit : à 9 m, une boule y est environ 3 fois plus grosse que sur le terrain sur téléphone, 6 fois sur ordinateur (`zoomView`). **Il n'apparaît que lorsque le joueur a posé son repère à moins de 40 cm d'une boule** (`zoomReach`). Avant, appuyer sur « On tire » n'affiche aucun cadre : il montrerait la boule à tirer (Julian, 27 décembre 2026). Comme la vue de jeu, il efface ce qui se trouve derrière le bout du terrain : un drapeau planté dans le dos du joueur ne le bouche pas (`drawFrom`). Il montre la même chose que le terrain, en plus gros : il ne dit pas si le repère est bien placé, et les jauges ne changent pas.
   - **Au point, ce qu'il faut battre** (Julian, 27 décembre 2026 : « savoir si on rentre pour avoir le point »). À son tour, dans ce cadre et dans la vue du bouton loupe, le jeu repère la meilleure boule adverse, qu'elle ait le point ou non, avec son écart, le même qu'au mètre (`rival`, `lib/court.js`). Un cercle fin et crème, à peine teinté, est centré sur le cochonnet et touche le bord le plus proche de cette boule. Une boule qui mord dedans marque : elle prend le point, ou en ajoute un si notre équipe l'a déjà. Il se cache si cette boule est à moins de 1,5 cm du cochonnet environ.
   - **Au tir, rien ne désigne une boule** : ni viseur, ni cercle, ni écart (Julian, 27 décembre 2026 : le joueur doit savoir lui-même quelle boule tirer). Reste l'étiquette « Le point », comme dans les autres vues.
   - Au point, dans la vue du bouton loupe, si la meilleure boule adverse a le point, l'étiquette « Le point » suffit et l'écart n'est pas écrit deux fois.
@@ -2096,9 +2067,9 @@ Pendant le tour d'un autre joueur, **les vues alternent**, comme à la télé. C
 - **Un coéquipier prépare sa boule, en ligne**, et une boule en jeu est à moins de 2,25 m du cochonnet : pas d'alternance. **On voit le jeu du dessus tout de suite, et jusqu'à son lancer** (Julian, 26 décembre 2026 : « j'aimerais voir le jeu pour aider mon collègue »), même avec le chat coupé, et à la place de la [fête de la salle](#le-spectacle-du-pastaga-masters). Son lancer se voit ensuite comme celui des autres, ci-dessous. Un coéquipier ordi, ou le lancer du cochonnet, garde les vues habituelles (`helping`, `lib/pings.mjs`).
 - **Un coéquipier prépare sa boule, mais il n'y a rien à juger** (`hasGame`) : aucune boule à moins de 2,25 m du cochonnet, comme en début de mène. On voit alors le lanceur et le décor, comme ci-dessous, avec un plan large à la place de la vue du dessus (Julian, 26 décembre 2026 : « ya rien à voir, rien à montrer, c'est un peu long »). Toucher le terrain ouvre la vue du dessus, jusqu'au lancer. Elle s'ouvre aussi dès qu'un coéquipier montre un endroit. Pendant un [vote](#tours), elle est toujours là : il faut une boule adverse à 1 m au plus.
 - **Il se prépare**, adversaire ou ordi : une vue du lieu (5 s), la vue du dessus (4 s), une autre vue du lieu (5 s), et ainsi de suite. Les vues du lieu sont [le lanceur](#le-lanceur) en grand dans le rond, le plan large, le ras du sol derrière le cochonnet et la vue de côté. **Trois fois sur quatre, on voit d'abord le lanceur.** Une fois sur quatre, c'est le ras du sol, où il est debout ou accroupi au loin, derrière les boules. S'il ne peut pas être là, la vue depuis le rond le remplace, et la première vue change à chaque lancer.
-- **Il lance** : le lanceur est à l'image, en grand, ou au loin si un ordi joue pendant la vue au ras du sol. **Une autre vue prend le relais avant que la boule arrive** : 0,55 s après que la boule a quitté sa main quand on le voit en grand. Sinon, 0,4 s avant l'impact d'un tir, ou avant sa chute s'il manque, à 2,20 m du point visé pour une raspaille qui manque, à 2,20 m du cochonnet en « Pointer » et en « Rouler », juste avant la chute en portée. Et toujours au plus tard à 70 % du lancer. Environ une fois sur deux, et chaque fois dans un [coup miroir](#indices-et-coup-miroir) où l'on a vu le geste, c'est la vue du dessus. Sinon, c'est un gros plan ou la vue de côté, et la vue de l'impact pour un tir. Sans le lanceur, la vue en cours reste pendant le geste, sauf celle de côté, remplacée par la vue depuis le rond, et la vue du dessus reste jusqu'au bout si elle était déjà là.
+- **Il lance** : le lanceur est à l'image, en grand, ou au loin si un ordi joue pendant la vue au ras du sol. **Une autre vue prend le relais avant que la boule arrive** : 0,55 s après que la boule a quitté sa main quand on le voit en grand. Sinon, 0,4 s avant l'impact d'un tir, ou avant sa chute s'il manque, à 2,20 m de la boule visée pour un [tir court](#raspaille) qui manque, à 2,20 m du cochonnet en « Pointer » et en « Rouler », juste avant la chute en portée. Et toujours au plus tard à 70 % du lancer. Environ une fois sur deux, et chaque fois dans un [coup miroir](#indices-et-coup-miroir) où l'on a vu le geste, c'est la vue du dessus. Sinon, c'est un gros plan ou la vue de côté, et la vue de l'impact pour un tir. Sans le lanceur, la vue en cours reste pendant le geste, sauf celle de côté, remplacée par la vue depuis le rond, et la vue du dessus reste jusqu'au bout si elle était déjà là.
 - **Boule qui finit loin** : à plus de 90 cm du cochonnet, ou du point visé pour un tir raté, la caméra suit la boule de sa chute à son arrêt, au lieu de rester sur le cochonnet (`strays`, `chaseView`). Pareil quand on lance soi-même. Seule exception : sa propre boule pointée qui reste trop courte se voit depuis le rond, sur les terrains filmés façon télé. Un tir qui touche suit la règle suivante.
-- **Tir ou raspaille qui touche une boule ou le but** (Julian, 26 décembre 2026 : « qu'on voie toujours qui a le point ») : on voit le choc, puis, 0,45 s après, la caméra glisse en 0,7 s environ vers le jeu et y reste jusqu'à l'arrêt de tout, au lieu de suivre la boule tirée. Elle cadre le but, la boule qui a le point et la meilleure boule adverse si elle est à moins de 1,50 m du but. Si le but est poussé, elle le suit ; s'il sort, elle ne bouge plus (`gameView`, `lib/cameras.mjs`, et `gameAfter`, `lib/court.js`).
+- **Tir qui touche une boule ou le but** (Julian, 26 décembre 2026 : « qu'on voie toujours qui a le point ») : on voit le choc, puis, 0,45 s après, la caméra glisse en 0,7 s environ vers le jeu et y reste jusqu'à l'arrêt de tout, au lieu de suivre la boule tirée. Elle cadre le but, la boule qui a le point et la meilleure boule adverse si elle est à moins de 1,50 m du but. Si le but est poussé, elle le suit ; s'il sort, elle ne bouge plus (`gameView`, `lib/cameras.mjs`, et `gameAfter`, `lib/court.js`).
   - Pareil pour celui qui tire et pour les autres. La vue du dessus, qui montre déjà le but, ne change pas.
   - Au Vieux-Port, au Pastaga Masters et quand un autre joue, la caméra ne bouge pas si la vue de l'impact montre déjà le but et la boule qui a le point jusqu'au bout.
   - Un carreau garde ses vues, le tir de précision aussi. Un tir qui ne touche rien est toujours suivi jusqu'à l'arrêt de la boule.
@@ -2148,7 +2119,7 @@ En ligne, pendant qu'un adversaire prépare sa boule, une stat s'affiche comme �
 
 Un joueur de pétanque en 3D se tient dans le rond et lance (#396). On le voit **quand on vise, quand on lance, quand un autre joue et à trois moments forts**. La vue de celui qui vise, ses jauges et la durée des tours sont les mêmes avec et sans lui. Aucun effet sur les règles, la physique ou la difficulté. Code : `lib/lanceur.js` (le personnage), `lib/people.mjs` (qui a [quelle tête](#chacun-sa-tête)), `lib/gesture.mjs` (ses gestes), `ownView`, `watchShot`, `portrait` et `playerView` (`lib/cameras.mjs`).
 
-- **Son geste dit le lancer** : accroupi pour « Pointer », « Portée » et « Rouler », debout pour « Tirer au fer » et « Raspaille ». Il porte le polo de son équipe et tourne le corps vers le cochonnet, ou vers la boule adverse la mieux placée quand son équipe a annoncé un tir. Sa prochaine boule attend dans sa main gauche, s'il lui en reste.
+- **Son geste dit le lancer** : accroupi pour « Pointer », « Portée » et « Rouler », debout pour tirer « Au fer ». Il porte le polo de son équipe et tourne le corps vers le cochonnet, ou vers la boule adverse la mieux placée quand son équipe a annoncé un tir. Sa prochaine boule attend dans sa main gauche, s'il lui en reste.
 - **Pendant qu'on vise, il est dans le rond, de dos** (Julian, 27 décembre 2026 : « il doit être ici aussi ! C'est trop bizarre ce rond vide ») (#39). La caméra ne bouge pas pour lui : il est devant elle, sa boule dans la main droite. Il respire et se tourne vers l'endroit visé. Quand on change de lancer, il s'accroupit ou se relève en 0,52 s. Il ne donne aucun conseil : sa pose ne dit que le lancer choisi.
   - **Il ne cache rien de ce qui compte** (`veil`, `sheer`). Dès que le cochonnet, une boule en jeu, le repère posé ou un endroit montré par un coéquipier passe derrière lui, on voit à travers : il n'en reste que 40 % en moins de 0,1 s, puis il redevient plein en 0,16 s. Accroupi, il est toujours plus bas à l'écran que le cochonnet. Debout, sur un téléphone droit, sa tête atteint un cochonnet placé juste en face à moins de 7 à 8 m, ou même plus loin sur un petit écran, ou avec un joueur plus [grand](#chacun-sa-tête) que le corps de base. La loupe passe devant lui, et l'étiquette « Le point » évite sa tête.
   - **Pendant les deux jauges, il ne bouge plus du tout** : rien ne se redessine, l'aiguille garde toute la place.
@@ -2165,7 +2136,7 @@ Un joueur de pétanque en 3D se tient dans le rond et lance (#396). On le voit *
 - **Un ordi joue** : son geste est calé sur le moment où il lance. Après une [fête de la salle](#le-spectacle-du-pastaga-masters), la caméra revient sur lui 0,9 s avant. Dans un [coup miroir](#indices-et-coup-miroir), Dédé prend tout de suite la pose du bon coup.
 - **Une personne joue en ligne** : il vise aussi longtemps qu'elle. **Il ne dévoile rien** : ni sa visée, ni le moment où elle va lancer. Quand elle lance, l'image passe sur une autre caméra.
 - **La boule part vraiment de sa main, puis tombe comme une vraie boule** (Julian, 27 décembre 2026 : « la boule flotte et n'a pas une trajectoire réaliste ») (#41). Son bras part de l'arrière et la lâche 0,46 s après le début du lancer. Ce temps est pris sur la pause de fin de lancer : le tour garde sa durée.
-  - **Elle quitte la main à la vitesse du bras** : le geste accélère ou ralentit, de 0,7 à 1,8 fois, pour donner à la boule celle qu'il lui faut. Une « Raspaille » part 0,045 s plus tôt dans le geste, un « Rouler » 0,035 s : la main est plus basse et va plus vers l'avant.
+  - **Elle quitte la main à la vitesse du bras** : le geste accélère ou ralentit, de 0,7 à 1,8 fois, pour donner à la boule celle qu'il lui faut. Un « Rouler » part 0,035 s plus tôt dans le geste : la main est plus basse et va plus vers l'avant.
   - **Rien ne la freine ni ne la porte en l'air.** Le jeu calcule tous les lancers depuis le centre du rond, à 87 cm du sol (40 cm pour « Rouler »), alors que la main est plus en avant, et plus basse quand il est accroupi. Cet écart s'efface régulièrement jusqu'au premier contact, au sol ou contre une boule. Le point de chute, son instant et toute la suite sont exactement ceux du jeu.
   - **Le cochonnet va en ligne droite de la main à l'endroit où il s'arrête**, à part les écarts dus au sol. La main est à 29 cm à droite du milieu du rond : ce décalage de côté s'efface tout au long du parcours, et non dès le premier rebond, où on le verrait tourner (`straight`, `lib/gesture.mjs`). À son premier rebond, il est donc dessiné une dizaine de centimètres à côté de sa place dans le calcul. Son arrivée est exacte (#110).
   - C'est pareil dans toutes les vues, au ralenti d'un carreau et pour le trait qui suit la boule vue du dessus. Si on touche le terrain pendant que son bras avance, la boule n'apparaît qu'au moment du lâcher. Code : `releaseOf`, `throwingAt`, `inHand` et `fromHand` (`lib/gesture.mjs`).
@@ -2649,3 +2620,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Tournoi à deux : deux personnes dans la même équipe, seize équipes, quatre tours et la finale au Pastaga Masters. Cinquante ordis avec chacun leur niveau et leur façon de jouer. Le tournoi attend 30 jours. Rond « Finaliste » et maillot à son nom (#148). |
 | 2026-12-28 | Entraînement : le lanceur utilise automatiquement le gaucher aérien au point et au tir ; le geste choisi dans le profil est conservé en partie (#156). |
 | 2026-12-29 | Dédé reconnaît une raspaille jouée au fer : la boule tombe au moins 1 m avant celle qu'elle vise (#164). |
+| 2026-12-29 | Le bouton Raspaille disparaît : on tire court, au fer, 2 ou 3 m avant la boule. Presque plus de carreau dans ce cas. Les ordis tirent court aussi, et les 100 défis sont remesurés (#167). |

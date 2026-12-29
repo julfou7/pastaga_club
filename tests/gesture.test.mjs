@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { unpack } from "../lib/pack.mjs";
 import { tablesOf } from "../lib/tables.mjs";
-import { bounds, simulate } from "../lib/physics.mjs";
+import { bounds, dist, simulate } from "../lib/physics.mjs";
 import { between } from "../lib/film.mjs";
 import { durationFor, pauseOf, perform } from "../lib/game.mjs";
 import { acrossView, behindThrow, goesBehind, jackView, playerView, playView, portrait, praiseAt, timing, watchShot } from "../lib/cameras.mjs";
@@ -209,7 +209,9 @@ test("La boule quitte la main à la vitesse du bras, puis tombe comme dans le je
       assert.ok(apart(held(-1e-6), flies(0)) < 1e-4, where);
       const before = axes.map((k) => (held(-1e-5)[k] - held(-3e-5)[k]) / 2e-5),
         after = axes.map((k) => (flies(step)[k] - flies(0)[k]) / (step * 0.9));
-      assert.ok(Math.hypot(...before.map((v, i) => v - after[i])) < 0.2, `${where} ${before} ${after}`);
+      // A lob that comes down beyond 10 m, after a jack pushed far away, asks more still: under 0.5.
+      const most = move.aim.style === 1 && dist(move.aim) > 10 ? 0.5 : 0.2;
+      assert.ok(Math.hypot(...before.map((v, i) => v - after[i])) < most, `${where} ${before} ${after}`);
       // The boule of the game, moved by a little less at each picture, always as much: nothing holds it up.
       for (let i = 1; (i + 1) * step < flight.lands; i++)
         for (const k of axes) {
@@ -224,7 +226,7 @@ test("La boule quitte la main à la vitesse du bras, puis tombe comme dans le je
 
 test("Un lancer bien trop fort ne sort pas la boule de sa main avant l’heure", () => {
   const hand = (t) => ({ x: 0.25, y: 0.4 + 3 * t, z: 0.6 + 6 * t }),
-    move = { id: 7, aim: { style: 3 } },
+    move = { id: 7, aim: { style: 2 } },
     frames = Array.from({ length: 61 }, (_, i) => [{ id: 7, x: 0, y: 0.87, z: i / 5 }]),
     how = releaseOf({ move, frames, duration: 0.5, shown: 500, lands: 0.4 }, hand);
   assert.ok(how.pace <= 1.8);

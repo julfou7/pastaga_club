@@ -466,12 +466,12 @@ test("Dédé se souvient du coup d'avant", () => {
   assert.match(pick(short(9, 0))[0], /^court-/);
 });
 
-test("La raspaille a ses moqueries, le tir au fer ne les entend pas", () => {
-  const miss = (style) => samples((s) => {
+test("La raspaille a ses moqueries, le tir plein fer ne les entend pas", () => {
+  const miss = (raspe) => samples((s) => {
     const g = { ...play(null, { shot: true, call: "trou" }), ...s };
-    g.last = { ...g.last, aim: { style } };
+    g.last = { ...g.last, aim: { style: 2 }, ...(raspe && { raspe: 1 }) };
     return g;
   });
-  assert.ok(miss(3).some((id) => id.startsWith("raspe-mal-")));
-  assert.ok(!miss(2).some((id) => id.startsWith("raspe-")));
+  assert.ok(miss(true).some((id) => id.startsWith("raspe-mal-")));
+  assert.ok(!miss(false).some((id) => id.startsWith("raspe-")));
 });
