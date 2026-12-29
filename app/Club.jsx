@@ -2190,6 +2190,8 @@ export default function Club() {
       )}
       {live && !drawn && (
         <Board
+          // The court is built once, for one terrain. The final of a tournament comes without the reel that would close it.
+          key={mapOf(g.map)}
           gestureId={g.drill ? "aerien" : gestureId}
           room={room}
           send={send}
