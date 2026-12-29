@@ -924,6 +924,8 @@ Deux vraies personnes, en ligne, **toujours dans la même équipe**, contre quin
 
 Tous inventés. Chacun a un rôle, une à quatre étoiles, une façon de jouer que l'on voit sur le terrain, un visage et ses couleurs. Les six [ordis](#ordis) de toujours en font partie, avec le même visage ; hors du tournoi, leur niveau reste celui choisi avant la partie.
 
+Les profils de `lib/cup-looks.mjs` distinguent les silhouettes et les gestes dans le rond. Neuf adversaires jouent de la main gauche. Le rythme déplace le sommet du balancier sans modifier la durée du tour. La taille et la posture influencent uniquement la présentation. Le calcul des coups, les étoiles et les préférences restent ceux de `lib/joueurs.mjs`.
+
 | | Pointeurs |
 | --- | --- |
 | ★ | **Mamie Simone** (roule tout doucement, cochonnet tout près) ; **Papi Gaston** (roule, et s’endort en fin de partie) ; **Ginette** (pointe droit devant, même quand c’est bouché) ; **Bébert** (tremble dès que le score monte) ; **Nénette** (change d’idée à chaque boule) ; **Titin** (pointe fort au début, puis plus rien) |
@@ -2696,5 +2698,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-29 | Les stats de l'attente s'affichent aussi pendant qu'un coéquipier prépare sa boule, après le vote (#179). |
 | 2026-12-29 | L'affiche du début présente chaque joueur par ses boules et sa sacoche, en grand. Sur la pièce du tirage, le but de chaque équipe remplace la cigale et le fada (#176). |
 | 2026-12-29 | Sacoches : la trousse noire, en double, est retirée ; la valisette porte « JEU DE BOULES » en jaune ; le porte-boules a les vraies boules de plage du jeu. Plus dures à gagner : niveaux 3, 5 et 8, puis 50 et 100 victoires (#53). |
+| 2026-12-29 | Tournoi à deux, les 50 adversaires ont une silhouette, une main dominante et une gestuelle stables (#184). |
 | 2026-12-29 | Mode enfant : les deux jauges un peu plus dures (aiguille plus rapide, verts plus étroits), et un ordi qui tire et pointe plus juste, entre Apéro et Club. Rien ne change ailleurs, sauf pour un enfant dans une partie normale, qui a les mêmes jauges (#186). |
 | 2026-12-29 | Le logo OBTUS des ronds se voit aussi dans « Mon joueur » et les autres menus, comme sur le terrain (#185). |
