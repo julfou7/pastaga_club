@@ -18,7 +18,8 @@ test("Chaque sacoche a son image, et se voit dans le menu", () => {
 });
 test("Les conditions montrées à Julian", () => {
   const owned = (stats, level = 0) => inSlot("sac").filter((s) => isOwned(s, { ...numbersOf({ stats }), level })).map((s) => s.id);
-  assert.deepEqual(owned({}, 1), ["sac-chaussette", "sac-boules", "sac-valisette", "sac-porte-boules", "sac-coffret"]);
+  assert.deepEqual(owned({}, 1), ["sac-porte-boules", "sac-boules", "sac-valisette", "sac-coffret"]);
+  assert.ok(!owned({}, 2).includes("sac-chaussette") && owned({}, 3).includes("sac-chaussette"));
   assert.ok(owned({}, 2).includes("sac-decathlong") && !owned({}, 3).includes("sac-toile") && owned({}, 4).includes("sac-toile"));
   assert.ok(!owned({ wins: 14 }).includes("sac-concours") && owned({ wins: 15 }).includes("sac-concours"));
   assert.ok(!owned({ wins: 24 }).includes("sac-cuir") && owned({ wins: 25 }).includes("sac-cuir"));
@@ -44,7 +45,7 @@ test("Une sacoche reste entre la ligne et la bordure, avant la ligne du fond, su
         }
       }
 });
-test("Un ordi n’a pas de sacoche, un ancien jeu ouvert a la chaussette", () => {
+test("Un ordi n’a pas de sacoche, un ancien jeu ouvert a le porte-boules", () => {
   const g = game("port", 1, [{ name: "A", sac: "sac-cuir" }, { name: "Ordi", bot: true }, { name: "B" }, null, { name: "C", sac: "sac-volee" }]);
   assert.deepEqual(bagSpots(g).map(({ seat, id }) => [seat, id]), [[0, "sac-cuir"], [2, usualBag], [4, usualBag]]);
 });

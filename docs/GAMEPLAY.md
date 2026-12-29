@@ -184,20 +184,20 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 
 | Sacoche | À quoi elle ressemble | Condition |
 | --- | --- | --- |
-| **La chaussette de foot** | Trois boules dans une chaussette blanche à bandes rouges, un nœud au bout | Au départ, mise d'office |
+| **Le porte-boules de la plage** | Râtelier en plastique noir, avec les boules de plage du jeu : quatre bleues, quatre rouges. Un cochonnet manque | Au départ, mis d'office |
 | **Trousse « Jeu de boules »** | Longue trousse noire premier prix, « JEU DE BOULES » brodé en blanc | Au départ |
 | **Valisette « Jeu de boule »** | Noire à liseré jaune, « JEU DE BOULE » doré qui s'écaille, sans S | Au départ |
-| **Le porte-boules de la plage** | Râtelier en plastique noir, huit boules en bois à moitié peintes, un cochonnet déjà perdu | Au départ |
 | **Le coffret en bois** | Ouvert, six boules chromées, poignée noire | Au départ |
 | **Trousse DÉCATHLONG** | Grise, fermeture et liserés vert citron | Niveau 2 |
+| **La chaussette de foot** | Trois boules dans une chaussette blanche à bandes rouges, un nœud au bout | Niveau 3 |
 | **Toile OBTUS** | Toile écrue, liserés bordeaux, anses en cuir | Niveau 4 |
 | **Mallette de concours** | Noire et jaune, logo OBTUS | 15 victoires en multi |
 | **Sacoche en cuir du papé** | Cuir brun usé, deux sangles à boucle de laiton | 25 victoires en multi |
 
 - **Un ordi n'en a pas.** L'ordi qui remplace un joueur parti n'en montre pas non plus.
 - **Elle ne change aucun lancer** : une boule sortie qui roule jusque-là passe à travers.
-- **En ligne, tout le monde voit la sacoche de chacun.** Une sacoche inconnue, ou un jeu ouvert avant leur arrivée, montre la chaussette. Un enfant a aussi la chaussette.
-- Dédé ne parle de la sacoche d'un débutant que si c'est celle qu'on voit : la chaussette ou la trousse « Jeu de boules » (voir « Boules de plage »).
+- **En ligne, tout le monde voit la sacoche de chacun.** Une sacoche inconnue, ou un jeu ouvert avant leur arrivée, montre le porte-boules de la plage. Un enfant l'a aussi.
+- Dédé ne parle que de la sacoche qu'on voit : la trousse « Jeu de boules » d'un débutant, ou la chaussette de foot à tout niveau (voir « Boules de plage »).
 
 ### Marques inventées
 
@@ -1122,7 +1122,7 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
   - le meilleur tireur ou le meilleur pointeur de la partie, ordis compris.
   - Les chiffres viennent de `deeds`, comme [les stats du profil](#mon-profil). Une boule jouée par l'ordi à la place d'un joueur ne compte pas, et rien n'est annoncé pour les ordis.
 - **Boules et rond neufs.** Au premier lancer avec une [série gagnée par un niveau](#niveaux-et-collection-de-boules), une phrase sur cette série ou sur le niveau passé, une fois la boule arrêtée. Elle passe avant les statistiques, les indices et le récit. Un rond neuf a la sienne quand le cochonnet s'arrête, à la place du mot d'accueil.
-- **Boules de plage.** Un joueur de niveau 1 se fait vanner sur ses boules de plage (Julian, 26 décembre 2026) : fête foraine, boules qui brillent parce qu'elles n'ont rien touché, et, selon [sa sacoche](#sacoches), « Boules » écrit dessus ou des boules rangées dans une chaussette de foot. Une fois par joueur et par partie au plus, une chance sur deux à chaque lancer où Dédé n'a pas de statistique ni d'indice à dire. « Jamais touché personne » attend une première boule qui n'a rien touché, « jamais tiré » un joueur qui n'a pas encore tiré. Jamais à un enfant, à un ordi, ni dans une fin serrée.
+- **Boules de plage.** Un joueur de niveau 1 se fait vanner sur ses boules de plage (Julian, 26 décembre 2026) : fête foraine, boules qui brillent parce qu'elles n'ont rien touché, et « Boules » écrit dessus s'il a la trousse « Jeu de boules ». **La [chaussette de foot](#sacoches)**, elle, fait parler Dédé à tout niveau. Une fois par joueur et par partie au plus, une chance sur deux à chaque lancer où Dédé n'a pas de statistique ni d'indice à dire. « Jamais touché personne » attend une première boule qui n'a rien touché, « jamais tiré » un joueur qui n'a pas encore tiré. Jamais à un enfant, à un ordi, ni dans une fin serrée.
 - **Raspaille.** Dédé juge le tir joué (Julian, 29 décembre 2026) : un tir au fer est une raspaille si la boule tombe au sol **au moins 1 m avant la boule visée** (`limits.raspe`, `rolledTo` dans `lib/calls.mjs`). Le nombre de rebonds ne compte pas, car il change avec le sol. La boule visée est la boule adverse à moins de 30 cm du repère ; sinon la première boule touchée ; sinon, si elle ne touche rien, la boule adverse la plus proche de la ligne du tir, à 50 cm au plus et plus loin que le repère. Une boule touchée en vol, ou le bouchon seul sur la ligne, n’en fait pas une raspaille. Une raspaille qui ne touche rien est un « Trou ! ». Dédé ne dit jamais « elle a jamais quitté le sol » ni « raté au ras du sol » : la boule vole d’abord. Chaque raspaille se fait chambrer, touchée ou ratée, celle d'un joueur comme celle d'un ordi, même dans une fin serrée (Julian, 24 décembre 2026). « Avec le point » suppose que le tir le prend, « Ça compte », « ça marche » et « Efficace » que l'équipe y gagne au sol. Seule la fin de la partie passe avant. Le résultat de la mène suit la moquerie. Quinze phrases quand la boule touche, quinze quand elle rate, complétées par six moqueries des tirs dans le vide. Elles tournent : la moins récente sort d'abord, jamais la même deux fois de suite.
 - **Pourquoi c'est raté.** Après un raté sans autre remarque plus importante, une fois sur deux, Dédé donne la cause (#319). `lib/cause.mjs` rejoue le même lancer en ne corrigeant qu'une chose, et la cause n'est dite que si cette seule correction sauvait la boule. Si plusieurs la sauvaient, ou aucune, il se tait : c'est le cas une fois sur deux environ.
   - Au point : la donnée mal choisie, la force, la ligne, une boule sur le passage, un caillou, la pente, un sol mou, rapide ou lent.
@@ -2647,5 +2647,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-28 | Entraînement : le lanceur utilise automatiquement le gaucher aérien au point et au tir ; le geste choisi dans le profil est conservé en partie (#156). |
 | 2026-12-29 | Dédé reconnaît une raspaille jouée au fer : la boule tombe au moins 1 m avant celle qu'elle vise (#164). |
 | 2026-12-29 | Le bouton Raspaille disparaît : on tire court, au fer, 2 ou 3 m avant la boule. Presque plus de carreau dans ce cas. Les ordis tirent court aussi, et les 100 défis sont remesurés (#167). |
-| 2026-12-29 | La sacoche de chaque joueur au bord du terrain, en 3D : neuf modèles, dont cinq bien ringards donnés au départ. Dédé ne parle que de celle qu'on voit (#53). |
+| 2026-12-29 | La sacoche de chaque joueur au bord du terrain, en 3D : neuf modèles, dont quatre kits ringards donnés au départ. La chaussette de foot se gagne au niveau 3. Dédé ne parle que de celle qu'on voit (#53). |
 | 2026-12-29 | Le tir de près est un poil plus dur : à 6 m, un écart de jauge coûte 15 % de plus, et le vert se resserre un peu. À 8 m et plus, rien ne change. Les 100 défis sont remesurés, et le but du n° 87 est rapproché de 50 cm (#170). |
