@@ -866,6 +866,9 @@ export default function Board({
       court.current = null;
     };
   }, []);
+  useEffect(() => {
+    if (loaded) court.current?.style(gestureId);
+  }, [loaded, gestureId]);
   const seated = !local && !kid && me >= 0,
     talks = seated && chat,
     // Under the commands and the messages, the field of the chat.

@@ -202,28 +202,6 @@ export function PlayerChip({ collection, name, open }) {
     </button>
   );
 }
-// Boules already unlocked, to pick in one tap.
-export function SeriesPick({ has, value, kit, team, onChange }) {
-  const mine = Object.keys(series).filter((id) => !series[id].soon && has(id));
-  if (mine.length < 2) return null;
-  return (
-    <div className="seriespick" role="group" aria-label="Tes boules">
-      {mine.map((id) => (
-        <button
-          key={id}
-          type="button"
-          className={value === id ? "on" : ""}
-          aria-pressed={value === id}
-          aria-label={series[id].name}
-          title={series[id].name}
-          onClick={() => onChange(id)}
-        >
-          <Boule set={id} kit={kit} team={team} />
-        </button>
-      ))}
-    </div>
-  );
-}
 export function Showcase({ set, name }) {
   const canvas = useRef(null),
     shelf = useRef(null),
