@@ -113,6 +113,8 @@
   min-width: 0;
 }
 .fighters li > div {
+  /* Over the rays of new boules. */
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 5px;
@@ -135,12 +137,47 @@
   align-items: center;
   gap: 4px;
 }
-.glove .boule,
+/* What they bring, before anything else: the boules in front of the bag. All sizes follow `--wide`. */
+.loadout {
+  --wide: clamp(130px, 37vmin, 340px);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: var(--wide);
+  max-width: 100%;
+}
+.loadout .bag {
+  width: 84%;
+  max-width: none;
+  /* The boules hide the bottom of it. */
+  margin-bottom: -7%;
+  filter: drop-shadow(0 5px 0 #071c4355);
+}
+.trio {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.trio .boule {
+  display: block;
+  width: 36%;
+  height: auto;
+  margin: 0 -1.5%;
+  filter: drop-shadow(0 4px 0 #071c4355);
+}
+/* The one in the middle stands forward. */
+.trio.n3 .boule:nth-child(2) {
+  z-index: 1;
+  translate: 0 9%;
+}
+.trio.n1 .boule {
+  width: 48%;
+}
 .glove svg {
   display: block;
-  width: clamp(74px, 21vmin, 190px);
+  width: clamp(44px, 10vmin, 84px);
   height: auto;
-  margin: 0;
 }
 .lastfive {
   display: flex;
@@ -184,9 +221,15 @@
   font-size: clamp(1.15rem, 3.6vmin, 1.9rem);
   text-shadow: 0 2px 0 var(--ink);
 }
-.crews .glove .boule,
-.crews .glove svg {
-  width: clamp(38px, 10vmin, 92px);
+.crews .loadout {
+  --wide: clamp(112px, 25vmin, 250px);
+}
+.crews .fighters.f1 .loadout {
+  justify-items: center;
+}
+/* Three in a team: a little less each, for the draw to fit under them. */
+.fighters:has(li:nth-child(3)) .loadout {
+  --wide: clamp(96px, 21vmin, 220px);
 }
 
 /* The comparison, between two people */
@@ -370,6 +413,19 @@
   .crews .fighters {
     gap: 6px;
   }
+  .brought {
+    display: none;
+  }
+  .crews .met,
+  .crews .figure {
+    display: none;
+  }
+  .crews .loadout {
+    --wide: 124px;
+  }
+  .fighters:has(li:nth-child(3)) .loadout {
+    --wide: 88px;
+  }
   .crews .fighters li > div {
     gap: 2px;
   }
@@ -380,8 +436,29 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 3px;
   }
-  .crews .glove {
+  /* No room for everything: the boules and the bag come first. */
+  .crews .glove,
+  .crews .met,
+  .crews .figure,
+  .crews .newcomer {
     display: none;
+  }
+}
+@media (max-width: 480px) and (max-height: 760px) {
+  .brought {
+    display: none;
+  }
+  .compared .loadout {
+    --wide: 112px;
+  }
+  .compared .tape p {
+    padding: 1px 0;
+  }
+  .fighters:has(li:nth-child(3)) .lastfive {
+    display: none;
+  }
+  .fighters:has(li:nth-child(3)) .bag {
+    margin-bottom: -14%;
   }
 }
 @media (prefers-reduced-motion: reduce) {

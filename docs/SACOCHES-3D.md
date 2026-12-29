@@ -14,6 +14,8 @@ Les modèles sont construits par le code au chargement du terrain, comme les ron
 
 ![Les six sacoches](sacoches/six-sacoches.webp)
 
+La même image de la sacoche (`public/sacs`) présente aussi le joueur sur [l'affiche du début de partie](GAMEPLAY.md#présentation-des-joueurs), derrière ses boules.
+
 ## Les six modèles
 
 Tailles réelles, posés au sol. Les cinq d'origine suivent les dessins fournis par Julian le 29 décembre 2026.
