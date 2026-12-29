@@ -2309,6 +2309,15 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 - **Elle résume cette spec** pour quelqu'un qui n'a jamais joué. Elle explique les règles, les gestes et les commandes, sans pourcentage ni réglage de difficulté.
 - Un changement de règle, de geste ou de mode met aussi à jour `lib/howto.mjs`. Les nombres de boules, les scores, les niveaux, les terrains et les beaux coups y viennent du code du jeu.
 
+## Quand le jeu cale
+
+Un fichier du jeu qui arrive mal suffit à empêcher l'écran de s'afficher. Cela arrive pendant une mise en ligne : pendant 45 s environ, une partie des serveurs a la nouvelle version et l'autre l'ancienne.
+
+- **« Ça recharge… »** : le jeu redemande ses fichiers toutes les 1,5 s, 90 s au plus. Quand ils arrivent tous deux fois de suite, il se recharge tout seul et la partie reprend. Il le fait 2 fois au plus en 5 minutes pour un fichier absent, 1 fois pour une erreur du jeu.
+- **« Oups, le jeu a calé »** s'affiche si cela n'a pas suffi. « Reprendre la partie » recharge le jeu. « Retour à l'accueil » met de côté la partie en ligne, dont la place reste gardée. Pour une partie contre les ordis ou du mode enfant, le bouton s'appelle « Quitter la partie », car elle n'est pas gardée sur l'appareil.
+- **Sans réseau**, le même écran le dit, et le jeu repart dès que le réseau revient.
+- Le terrain qui n'arrive pas après cela garde son bouton « Recharger le terrain ».
+
 ## Où sont les réglages
 
 | Sujet | Code |
@@ -2380,6 +2389,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Liste des parties en attente (`checkEvery`, `forgetAfter`, `mostShown`) | `lib/hall.mjs`, `publish` dans `lib/salon.mjs`, écran dans `app/OpenGames.jsx` |
 | État affiché de chaque joueur en ligne | `app/Presence.jsx`, liste `Attendance` dans `app/Board.jsx` |
 | Pseudos, comptes, amis, durée d'une invitation | `lib/friends.mjs`, connexion dans `lib/google.mjs`, écran dans `app/Friends.jsx` |
+| Rechargement automatique et écran « Oups, le jeu a calé » (`pause`, `breath`, `longest`, `looks`) | `lib/rescue.mjs` |
 | « Comment jouer » : textes et dessins | `lib/howto.mjs`, `app/HowTo.jsx` |
 
 Tout changement de règle ou de physique s'accompagne d'un test dans `tests/`.
@@ -2727,3 +2737,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-29 | Tournoi à deux : le tirage des rôles ne se fait plus qu'une fois, au lancement, et se découvre sur l'affiche des joueurs. Avant, on pouvait le relancer dans le salon jusqu'à avoir le rôle voulu (#200). |
 | 2026-12-29 | Fin de mène : « Ralenti » est en haut, à sa place habituelle. Dès le premier appui, « Continuer » reste enfoncé avec une coche, dit qui on attend, et une seule jauge s'affiche, toujours dans le même sens (#205). |
 | 2026-12-29 | On peut aussi marquer le but pour annoncer qu'on le tire, avec un viseur jaune et « Tir au but ! » : au clic, à l'appui long, dans le Mètre et au tour d'un coéquipier (#206). |
+| 2026-12-29 | L'écran blanc en anglais « This page couldn't load » disparaît. Le jeu attend ses fichiers et se recharge tout seul, puis affiche au besoin un écran en français qui ramène à la partie (#211). |

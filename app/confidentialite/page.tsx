@@ -13,7 +13,7 @@ export default function Privacy() {
         <h1>Confidentialité</h1>
         <p>
           Pastaga Club est un jeu entre amis, gratuit, sans publicité et sans outil de mesure d’audience extérieur.
-          On y joue sans compte. Mis à jour le 28 décembre 2026.
+          On y joue sans compte. Mis à jour le 29 décembre 2026.
         </p>
         <h2>Si tu connectes ton compte Google</h2>
         <p>
@@ -49,6 +49,9 @@ export default function Privacy() {
             disent pas qui jouait. Ils sont effacés après environ 90 jours. Rien n’est compté dans une partie où joue un
             enfant. Pour refuser, ces chiffres comme ceux du commentateur, ouvre <b>Mon profil</b> et décoche{" "}
             <b>Aider à régler le jeu</b>.</li>
+          <li>Quand le jeu tombe en panne : le message d’erreur, l’endroit du code, la version du jeu et le jour. Ni prénom, ni
+            pseudo, ni salon, ni adresse. Effacé après environ 30 jours. Rien ne part de l’appareil d’un enfant, ni si tu as
+            décoché <b>Aider à régler le jeu</b>.</li>
           <li>Pour une partie du mode enfant sur deux appareils : ni prénom, ni niveau, ni statistiques. Pour vérifier
             que les deux appareils sont sur le même réseau, le jeu garde une empreinte de l’adresse internet de la
             maison, effacée de la partie dès que le deuxième appareil arrive, ou au bout d’environ 8 heures.</li>

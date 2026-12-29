@@ -3,6 +3,7 @@ import "@fontsource-variable/nunito/index.css";
 import "@fontsource/lilita-one/latin.css";
 import "./globals.css";
 import { keepPrompt } from "../lib/install.mjs";
+import { rescueScript } from "../lib/rescue.mjs";
 
 export const metadata: Metadata = {
   title: "Pastaga Club · Pétanque entre amis",
@@ -27,6 +28,9 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: rescueScript(__GAME_VERSION__) }} />
+      </head>
       <body>
         <script dangerouslySetInnerHTML={{ __html: keepPrompt }} />
         {children}
