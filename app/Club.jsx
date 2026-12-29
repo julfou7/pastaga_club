@@ -416,7 +416,7 @@ function MapChoice({ map, change }) {
     </>
   );
 }
-function Seat({ p, look, alone, me, host, away, edit, remove, seat, see, local, picked, pick }) {
+function Seat({ p, look, alone, me, host, away, edit, remove, seat, see, local, picked, pick, lot }) {
   const tap = pick ?? (p ? (edit ?? see) : seat);
   return (
     <div className={"seat" + (picked ? " picked" : "")}>
@@ -439,6 +439,8 @@ function Seat({ p, look, alone, me, host, away, edit, remove, seat, see, local, 
               <small>
                 {local
                   ? (alone ? "Polyvalent" : titles[p.kit])
+                  : lot
+                  ? ["Au hasard", levelTag(p.level)].filter(Boolean).join(" · ")
                   : `${alone ? "" : titles[p.kit] + " · "}${levelTag(p.level) ?? kits[p.kit].gram + " g"}`}
               </small>
             </span>
@@ -1783,7 +1785,8 @@ export default function Club() {
     if (await dress(edit.i, edit.kit)) setDialog(null);
   }
   // The player of this device, at the seat `i`, with the role `kit` and what the profile says.
-  async function dress(i, kit) {
+  // `picked`: the role was chosen by hand, which takes the place of a draw.
+  async function dress(i, kit, picked = false) {
     const p = {
       name: user.name.trim() || g.players[i].name.trim() || names[0],
       kit,
@@ -1801,7 +1804,7 @@ export default function Club() {
       game.players[i] = p;
       assignRoles(game, i, true);
       commit({ ...room, game });
-    } else if (!(await send({ ...p, action: "kit" }))) return false;
+    } else if (!(await send({ ...p, action: "kit", picked }))) return false;
     if (g.size > 1) {
       const u = { ...user, kit: p.kit };
       setUser(u);
@@ -2098,6 +2101,7 @@ export default function Club() {
                       <Seat
                         key={i}
                         p={g.players[i]}
+                        lot={g.lot === true}
                         look={g.players[i] && { set: seriesFor(g, i, g.players[i].kit), kit: g.players[i].kit, team: 0 }}
                         host={g.host === i}
                         me={me === i}
@@ -2114,8 +2118,8 @@ export default function Club() {
                     g={g}
                     seat={seat}
                     busy={busy}
-                    pick={(kit) => dress(seat, kit)}
-                    draw={g.players[0] && g.players[2] ? () => send({ action: "lot" }) : null}
+                    pick={(kit) => dress(seat, kit, true)}
+                    draw={() => send({ action: "lot" })}
                   />
                 )}
               </CupLobby>

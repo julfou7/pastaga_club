@@ -232,6 +232,53 @@
   --wide: clamp(96px, 21vmin, 220px);
 }
 
+/* The roles drawn before a tournament: the names turn in a window, then one stays. */
+.lotrole {
+  display: grid;
+  place-items: center;
+  width: clamp(104px, 22vmin, 170px);
+  height: clamp(30px, 6vmin, 44px);
+  overflow: hidden;
+  color: var(--w);
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  font: 400 clamp(1.1rem, 3.4vmin, 1.7rem) / 1 var(--display);
+}
+.lotrole.spin {
+  display: block;
+}
+.lotrole i {
+  display: grid;
+  height: 300%;
+  grid-auto-rows: 1fr;
+  font-style: normal;
+  animation: lot-turn 0.36s linear infinite;
+}
+.lotrole i span {
+  display: grid;
+  place-items: center;
+}
+.lotrole.landed {
+  color: var(--ink);
+  background: var(--sun);
+  animation: lot-land 0.45s cubic-bezier(0.2, 1.6, 0.5, 1);
+}
+.drawn.lotsaid {
+  justify-content: center;
+  padding-inline: 22px;
+}
+@keyframes lot-turn {
+  to {
+    transform: translateY(-66.667%);
+  }
+}
+@keyframes lot-land {
+  from {
+    scale: 1.5;
+  }
+}
+
 /* The comparison, between two people */
 .tape {
   grid-column: 1 / -1;
@@ -463,7 +510,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .versus,
-  .fighters {
+  .fighters,
+  .lotrole.landed {
     animation: none;
   }
   .intro .half,
