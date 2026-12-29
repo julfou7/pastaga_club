@@ -15,6 +15,7 @@ import {
 import { isAhead, isQuit, statsOf, withGame, withQuit } from "../lib/stats.mjs";
 import { newsOf, unlocked } from "../lib/news.mjs";
 import { rings, ringsAt } from "../lib/rings.mjs";
+import { usualBag } from "../lib/bags.mjs";
 import { isOwned, isRicher, joinKept, keptOf, keptWith, numbersOf, skins, wornIn } from "../lib/skins.mjs";
 import { lookOf, shortLook, wardrobe } from "../lib/perso.mjs";
 import { countStars, passedOf as centOf, starsOf } from "../lib/cent.mjs";
@@ -90,6 +91,7 @@ export function useCollection() {
     ring: (id) => wornIn("rond", id, facts, "corail"),
     jacket: (id) => wornIn("but", id, facts, "but-terrain"),
     shirt: (id) => wornIn("maillot", id, facts, "maillot-club"),
+    bag: (id) => wornIn("sac", id, facts, usualBag),
     refresh: () => setFacts(merits()),
     known, // for the account, which reads it later
     total: book.xp,
@@ -106,7 +108,7 @@ export function useCollection() {
     dress() {
       const { xp, stats, fresh } = ledger(),
         now = merits(),
-        look = { boules: seriesWith(read("boules"), now, xp), rond: wornIn("rond", read("rond"), now, "corail"), but: wornIn("but", read("but"), now, "but-terrain"), maillot: wornIn("maillot", read("maillot"), now, "maillot-club") };
+        look = { boules: seriesWith(read("boules"), now, xp), rond: wornIn("rond", read("rond"), now, "corail"), but: wornIn("but", read("but"), now, "but-terrain"), maillot: wornIn("maillot", read("maillot"), now, "maillot-club"), sac: wornIn("sac", read("sac"), now, usualBag) };
       return { stats, level: levelAt(xp).n, ...look, perso: shortLook(lookOf(read("perso"), now)), ...newsOf(fresh, look) };
     },
     news: (look) => newsOf(book.fresh, look),

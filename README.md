@@ -60,7 +60,7 @@ Pour tester le multijoueur, crée un salon, clique sur **Inviter** et colle le l
 - En ligne, un chat permet d’écrire et d’envoyer des réactions en emoji ou des phrases toutes faites, et montre qui est en train d’écrire : en bas à gauche sur ordinateur, dans le champ toujours visible en bas de l'écran sur téléphone. Le menu de la partie permet de le couper.
 - En équipe en ligne, pendant que ton coéquipier vise, tu vois le jeu du dessus dès qu'une boule est près du cochonnet. Touche un endroit : il voit « Donne ici », ou « Tire là » sur une boule adverse. L'équipe d'en face ne voit rien.
 - Jouer fait monter ton niveau et débloque des boules, des boules de plage aux OBTUS en or, et des ronds de lancer. Ils changent seulement d’aspect.
-- **Mon profil**, en haut à gauche de l’accueil, garde ton pseudo, ton niveau, tes stats et ton compte Google. **Mon joueur**, sur l’accueil, réunit ton style de tir, tes boules, ton rond, ton cochonnet et ton maillot : touche, c’est mis. Tu n’as plus à les redonner avant chaque partie. En préparant une partie, touche la ligne à ton nom pour changer seulement de boule ou de rond.
+- **Mon profil**, en haut à gauche de l’accueil, garde ton pseudo, ton niveau, tes stats et ton compte Google. **Mon joueur**, sur l’accueil, réunit ton style de tir, tes boules, ton rond, ton cochonnet, ta sacoche et ton maillot : touche, c’est mis. Tu n’as plus à les redonner avant chaque partie. En préparant une partie, touche la ligne à ton nom pour changer seulement de boule ou de rond.
 - À la fin d’une partie, **Partager** crée une image à envoyer aux copains : score, joueurs, plus beau coup, pire boule et une phrase de Dédé.
 - Une partie perdue à zéro, c’est une **Fanny** : les perdants vont l’embrasser, dans une petite scène qu’on peut passer.
 - Le mètre montre le jeu du dessus, avec le cercle à battre et les distances qui déterminent les points.
@@ -94,6 +94,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/recap.mjs](lib/recap.mjs) | Résumé d’une partie à partager, image dessinée par [lib/postcard.js](lib/postcard.js), écran dans [app/Recap.jsx](app/Recap.jsx) |
 | [lib/boules.js](lib/boules.js) | Aspect 3D des boules, vignettes dessinées par [scripts/vignettes.mjs](scripts/vignettes.mjs) |
 | [lib/jacks.mjs](lib/jacks.mjs) | Cochonnets à gagner et leur couleur sur chaque terrain, peints par [lib/jack-skin.js](lib/jack-skin.js) |
+| [lib/bags.mjs](lib/bags.mjs) | Sacoches à gagner, modèles 3D dans [lib/bag-models.js](lib/bag-models.js), images du menu par [scripts/sacs.mjs](scripts/sacs.mjs) |
 | [lib/obtus.mjs](lib/obtus.mjs), [lib/epique.mjs](lib/epique.mjs), [lib/brands.mjs](lib/brands.mjs) | Logos des marques inventées, liste dans [docs/MARQUES.md](docs/MARQUES.md) |
 | [lib/tag.mjs](lib/tag.mjs) | Place de l’étiquette « Le point » autour de la meilleure boule |
 | [lib/physics.mjs](lib/physics.mjs) | Trajectoires, masses, rebonds, impacts et réglages de difficulté (`tuning`) |

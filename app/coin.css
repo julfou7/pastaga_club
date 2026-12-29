@@ -50,9 +50,9 @@
   background: #ef572b;
   transform: rotateX(180deg) translateZ(4px);
 }
-.coin svg {
-  width: 66%;
-  height: 66%;
+.coin img {
+  width: 62%;
+  height: auto;
 }
 @keyframes coin-turn {
   from {

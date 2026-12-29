@@ -5,7 +5,7 @@ import { begin, lobby, start } from "../lib/game.mjs";
 import { coats, faceOf, facesOf, isJacket, jackets, jacketOf } from "../lib/jacks.mjs";
 import { maps } from "../lib/maps.mjs";
 import { serve } from "../lib/service.mjs";
-import { inSlot, numbersOf, skins, wornIn } from "../lib/skins.mjs";
+import { numbersOf, wornIn } from "../lib/skins.mjs";
 import { database } from "./helpers.mjs";
 
 const game = (...buts) => {
@@ -63,11 +63,6 @@ test("RICARREAU ne sort pas quand un enfant joue", () => {
   const players = [{ but: "but-ricarreau" }, {}];
   assert.equal(jacketOf({ players, startTurn: 0 }), "but-ricarreau");
   assert.equal(jacketOf({ players: [players[0], { kid: true }], startTurn: 0 }), undefined);
-});
-test("Les sacoches restent cachées tant que leur 3D manque", () => {
-  assert.equal(inSlot("sac").length, 0);
-  assert.equal(inSlot("sac", true).length, 5);
-  assert.equal(skins["sac-chaussette"].how, undefined);
 });
 test("En ligne, tout le monde voit le cochonnet choisi, un inconnu est ignoré", async () => {
   const db = database(),
