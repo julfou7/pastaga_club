@@ -4,22 +4,33 @@
 import { Check, WifiOff } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
 import { goalOf } from "../lib/game.mjs";
-import { isKeen, lateFor, leastPause } from "../lib/pause.mjs";
+import { isKeen, lateFor, leastPause, patience } from "../lib/pause.mjs";
 import { isCut, Named } from "./Presence";
 
 // « Continuer » answers at once, but the next mène waits until the result has been on screen long enough. Online, the
 // server keeps the answer and holds the mène back. Offline, both happen here. `keen`: this player has answered online.
+// The press shows before the server answers, and is taken back if it did not go through. `since`: when the result appeared.
 export function useGoOn({ keen, online, next }) {
   const [held, setHeld] = useState(true),
-    [early, setEarly] = useState(false);
+    [early, setEarly] = useState(false),
+    [since] = useState(() => performance.now());
   useEffect(() => {
     const t = setTimeout(() => setHeld(false), leastPause);
     return () => clearTimeout(t);
   }, []);
   useEffect(() => {
-    if (early && !held) next();
+    if (early && !held && !online) next();
   }, [early, held]);
-  return { ready: keen || early, go: () => (online ? next() : setEarly(true)) };
+  const go = async () => {
+    setEarly(true);
+    if (online && !(await next())) setEarly(false);
+  };
+  return { ready: keen || early, go, since };
+}
+// What is left of the time the result stays, once nobody is awaited: full at that moment, it empties like « Ralenti ».
+function Rest({ since }) {
+  const [rest] = useState(() => leastPause - (performance.now() - since));
+  return rest > 0 && <span className="drain" style={{ animationDuration: rest + "ms" }} />;
 }
 // What the points alone do not tell.
 function noteOf(g) {
@@ -63,33 +74,39 @@ function Side({ g, t, you, roles, waits, away }) {
 }
 // `replay`: the button of the slow motion, for a few seconds after a shot. `me`: seat of this player, online only. `secs`: time left to the others, once someone is ready.
 export function MeneEnd({ g, me, away, secs, busy, next, roles, tip, replay }) {
-  const { ready, go } = useGoOn({ keen: isKeen(g, me), online: me >= 0, next }),
+  const { ready, go, since } = useGoOn({ keen: isKeen(g, me), online: me >= 0, next }),
     // Alone, there is nobody to wait for.
     people = g.players.flatMap((p, i) => (p && !p.bot ? [i] : [])),
     // On one screen, the only person; nobody when people play on both sides of it.
     you = me >= 0 ? me : people.length === 1 ? people[0] : -1,
     waits = me >= 0 && people.length > 1,
-    late = waits && lateFor(g, away).length > 0,
-    timed = late && g.keen?.length > 0 && <span className="left">{secs} s</span>;
+    others = waits ? lateFor(g, away).filter((i) => i !== me) : [],
+    off = ready && !others.length,
+    timed = others.length > 0 && g.keen?.length > 0 && <span className="left">{Math.min(secs, patience / 1000)} s</span>;
   return (
-    <div className="meneend" role="dialog" aria-label={"Fin de la mène " + g.round}>
-      <div className="headline">
-        <b>Mène {g.round}</b>
-        <span>{noteOf(g)}</span>
+    <>
+      {/* Where it always is. Whoever goes on does not ask any more: one gauge at a time. */}
+      {replay && !ready && <div className="offer">{replay}</div>}
+      <div className="meneend" role="dialog" aria-label={"Fin de la mène " + g.round}>
+        <div className="headline">
+          <b>Mène {g.round}</b>
+          <span>{noteOf(g)}</span>
+        </div>
+        <div className="sides">
+          {[0, 1].map((t) => (
+            <Side key={t} g={g} t={t} you={you} roles={you % 2 === t && roles} waits={waits} away={away} />
+          ))}
+        </div>
+        <div className="onward">
+          <button className={"btn gold goon" + (ready ? " pressed" : "")} disabled={busy || ready} onClick={go}>
+            {off && <Rest since={since} />}
+            {ready && <Check />}
+            <span className="what" role="status">{!ready ? "Continuer" : off ? "C’est parti !" : `On attend ${others.length > 1 ? "les autres" : g.players[others[0]].name}`}</span>
+            {timed}
+          </button>
+        </div>
+        {tip && <p className="tipline">{tip}</p>}
       </div>
-      <div className="sides">
-        {[0, 1].map((t) => (
-          <Side key={t} g={g} t={t} you={you} roles={you % 2 === t && roles} waits={waits} away={away} />
-        ))}
-      </div>
-      <div className="onward">
-        {replay}
-        <button className={"btn gold filling" + (ready && !late ? " off" : "")} disabled={busy || ready} onClick={go}>
-          {!ready ? "Continuer" : late ? "On attend" : "C’est parti !"}
-          {timed}
-        </button>
-      </div>
-      {tip && <p className="tipline">{tip}</p>}
-    </div>
+    </>
   );
 }
