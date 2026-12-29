@@ -1,7 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Anchor, Check, Crown, Fish, Grape, Heart, Lock, Star, Sun, Target, Zap } from "lucide-react";
-import { gains, levels } from "../lib/collection.mjs";
+import { gestures } from "../lib/gesture-profiles.mjs";
 import { goalOf, inSlot, isOwned, skins, slots } from "../lib/skins.mjs";
 import { facesOf } from "../lib/jacks.mjs";
 import { Bag } from "./Bags";
@@ -106,65 +106,105 @@ export function Progress({ goal }) {
     </div>
   );
 }
-// The menu of what one wears: a tab for each part, what is touched on the stage, everything below. A closed one can
-// be touched too, to see it and what it asks. `stage` draws the chosen one, `small` its picture in the grid.
-export function Wardrobe({ tabs, list, worn, numbers, kept, choose, stage, small, children }) {
-  const [tab, setTab] = useState(tabs[0][0]),
+// The two gestures side by side, both moving: what is touched is chosen.
+function GesturePick({ value, choose }) {
+  return (
+    <div className="gesturepick" role="group" aria-label="Style de tir">
+      {gestures.map(({ id, name, note, film }) => (
+        <button key={film} type="button" aria-pressed={value === id} onClick={() => choose(id)}>
+          <Film name={film} />
+          <b>{name}</b>
+          <small>{note}</small>
+          {value === id && <Check className="worn" />}
+        </button>
+      ))}
+    </div>
+  );
+}
+// Still for those who asked their device for less motion, or where the film cannot start.
+function Film({ name }) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches,
+    poster = `/gestes/${name}.webp`;
+  return still ? (
+    <img src={poster} width="480" height="600" alt="" />
+  ) : (
+    <video src={`/gestes/${name}.mp4`} poster={poster} width="480" height="600" autoPlay loop muted playsInline disablePictureInPicture aria-hidden="true" />
+  );
+}
+// The menu of what one wears. A tab for each part, with what is worn there; then what is touched, large, and everything
+// there is. Something owned is put on as soon as it is touched. A closed one shows what it asks, and nothing changes.
+// `tabs`: [slot, name, page], where `page` stands for the stage and the grid. `stage` draws the chosen one, `small` its
+// picture in the tabs and the grid.
+export function Wardrobe({ tabs, start, list, worn, numbers, kept, choose, stage, small, children }) {
+  const [tab, setTab] = useState(tabs.some(([id]) => id === start) ? start : tabs[0][0]),
     [seen, setSeen] = useState(null);
-  const items = list(tab),
-    item = items.find((s) => s.id === (seen ?? worn[tab])) ?? items[0],
-    mine = isOwned(item, numbers, kept),
-    owned = items.filter((s) => isOwned(s, numbers, kept)).length;
+  const [, title, page] = tabs.find(([id]) => id === tab);
   return (
     <div className="wardrobe">
-      <div className="skinstage">
-        {stage(item)}
-        <div className="skincard" aria-live="polite">
-          <h3>{item.name}</h3>
-          {item.note && <p className="joke">{item.note}</p>}
-          {!mine ? (
-            <Progress goal={goalOf(item, numbers)} />
-          ) : (
-            <button className="btn gold compact" disabled={worn[tab] === item.id} onClick={() => choose(tab, item.id)}>
-              {worn[tab] === item.id ? <><Check />C’est mis</> : "Mettre"}
-            </button>
-          )}
-        </div>
+      <div className="skintabs" role="group" aria-label="Quoi changer">
+        {tabs.map(([id, name, , picture]) => (
+          <button key={id} type="button" aria-pressed={tab === id} onClick={() => { setTab(id); setSeen(null); }}>
+            <span className="skinpic">{picture ?? small(list(id).find((s) => s.id === worn[id]) ?? list(id)[0])}</span>
+            {name}
+          </button>
+        ))}
       </div>
-      {tabs.length > 1 && (
-        <div className="skintabs" role="group" aria-label="Quoi changer">
-          {tabs.map(([id, name]) => (
-            <button key={id} type="button" aria-pressed={tab === id} onClick={() => { setTab(id); setSeen(null); }}>{name}</button>
-          ))}
-        </div>
-      )}
-      <p className="skincount">{owned} sur {items.length}</p>
-      <div className="skingrid" role="group" aria-label={tabs.find(([id]) => id === tab)[1]}>
-        {items.map((s) => {
-          const open = isOwned(s, numbers, kept),
-            goal = open ? null : goalOf(s, numbers);
-          return (
-            <button
-              key={s.id}
-              type="button"
-              className={(item.id === s.id ? "on " : "") + (open ? "" : "shut")}
-              aria-pressed={item.id === s.id}
-              aria-label={open ? s.name : `${s.name}, à débloquer : ${goal.text}`}
-              onClick={() => setSeen(s.id)}
-            >
-              {small(s)}
-              {worn[tab] === s.id && <Check className="worn" />}
-              {goal && <small>{goal.tag}</small>}
-            </button>
-          );
-        })}
-      </div>
+      {page ?? <Shelf {...{ items: list(tab), title, worn: worn[tab], seen, numbers, kept, stage, small }} touch={(item, mine) => {
+        setSeen(mine ? null : item.id);
+        if (mine && worn[tab] !== item.id) choose(tab, item.id);
+      }} />}
       {children}
     </div>
   );
 }
+function Shelf({ items, title, worn, seen, numbers, kept, stage, small, touch }) {
+  const item = items.find((s) => s.id === (seen ?? worn)) ?? items[0],
+    isMine = (s) => isOwned(s, numbers, kept),
+    rows = [["À toi", items.filter(isMine)], ["À gagner", items.filter((s) => !isMine(s))]];
+  // What a closed one asks is told on the stage, which may have been scrolled away.
+  const top = useRef(null);
+  return (
+    <>
+      <div className="skinstage" ref={top}>
+        {stage(item)}
+        <div className="skincard" aria-live="polite">
+          <h3>{item.name}</h3>
+          {item.note && <p className="joke">{item.note}</p>}
+          {!isMine(item) && <Progress goal={goalOf(item, numbers)} />}
+        </div>
+      </div>
+      {rows.map(([name, some]) => some.length > 0 && (
+        <section key={name} className="skinrow">
+          <h3>{name}</h3>
+          <div className="skingrid" role="group" aria-label={`${title}, ${name.toLowerCase()}`}>
+            {some.map((s) => {
+              const goal = isMine(s) ? null : goalOf(s, numbers);
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={(item.id === s.id ? "on " : "") + (goal ? "shut" : "")}
+                  aria-pressed={goal ? undefined : worn === s.id}
+                  aria-label={goal ? `${s.name}, à débloquer : ${goal.text}` : s.name}
+                  onClick={() => {
+                    touch(s, !goal);
+                    if (goal) top.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                  }}
+                >
+                  {small(s)}
+                  {worn === s.id && <Check className="worn" />}
+                  {goal && <small>{goal.tag}</small>}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </>
+  );
+}
 
-export function BouleSkins({ collection, rond, chooseRing, but, chooseJacket, maillot, chooseShirt, name, apply, later }) {
+export function BouleSkins({ collection, rond, chooseRing, but, chooseJacket, maillot, chooseShirt, gesture, chooseGesture, start, perso, name, later }) {
   // Trial of what is not drawn in the game yet: localStorage "pc-bientot" to true.
   const [all] = useState(() => localStorage.getItem("pc-bientot") === "true"),
     [trial, setTrial] = useState({ ...bare, sac: "sac-chaussette" });
@@ -180,7 +220,11 @@ export function BouleSkins({ collection, rond, chooseRing, but, chooseJacket, ma
   };
   return (
     <Wardrobe
-      tabs={slots.filter(([slot]) => inSlot(slot, all).length)}
+      tabs={[
+        ["geste", "Tir", <GesturePick key="geste" value={gesture} choose={chooseGesture} />, <img key="film" src={`/gestes/${gestures.find((x) => x.id === gesture).film}.webp`} alt="" />],
+        ...slots.filter(([slot]) => inSlot(slot, all).length),
+      ]}
+      start={start}
       list={(slot) => inSlot(slot, all)}
       worn={worn}
       numbers={numbers}
@@ -192,7 +236,6 @@ export function BouleSkins({ collection, rond, chooseRing, but, chooseJacket, ma
         if (slot !== "boules" || skins[id].soon) return setTrial({ ...trial, [slot]: id });
         setTrial({ ...trial, boules: undefined });
         collection.choose(id);
-        apply(id);
       }}
       stage={(s) =>
         s.slot === "rond" ? (
@@ -213,24 +256,8 @@ export function BouleSkins({ collection, rond, chooseRing, but, chooseJacket, ma
         s.slot === "rond" ? <Ring id={s.id} /> : s.slot === "but" ? <Jacket id={s.id} /> : s.slot === "maillot" ? <ShirtBack id={s.id} name={name || "Marcel"} /> : s.slot === "sac" ? <Bag id={s.id} /> : <FlatBoule look={s.slot === "boules" ? { ...bare, boules: s.id } : shown(s)} name={name || "Marcel"} />
       }
     >
-      {later && <p className="skinlater">En ligne, tu les auras à la prochaine partie.</p>}
-      <details>
-        <summary>Comment progresser ?</summary>
-        <p>
-          Chaque boule jouée rapporte {gains.boule} point d’expérience, une victoire {gains.win[13]} ({gains.win[7]} en
-          partie courte), un carreau {gains.calls.carreau}, un biberon {gains.calls.biberon}, les autres beaux coups{" "}
-          {gains.calls.palet}. Le défi du jour et les campagnes comptent aussi. Il faut finir la partie.
-        </p>
-        <ol>
-          {levels.map((l) => (
-            <li key={l.n} className={l.n === numbers.level ? "here" : ""}>
-              <span>{l.name}</span>
-              <small>{l.from.toLocaleString("fr-FR")}</small>
-            </li>
-          ))}
-        </ol>
-        <p>Tout change seulement d’aspect : rien ne fait mieux jouer.</p>
-      </details>
+      {later && <p className="skinlater">En ligne, tes objets changent à la prochaine partie.</p>}
+      {perso && <button type="button" className="btn cream" onClick={perso}>Son corps et ses vêtements</button>}
     </Wardrobe>
   );
 }
