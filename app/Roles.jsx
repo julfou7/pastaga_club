@@ -1,7 +1,7 @@
 "use client";
 // Who plays which role in a team: picked before the game, then organised with the teammates from one mène to the next.
 // Styles: roles.css.
-import { Blend, Check, Crosshair, Hourglass, Repeat2, Target, X } from "lucide-react";
+import { Blend, Check, Crosshair, Dices, Hourglass, Repeat2, Target, X } from "lucide-react";
 import { useState } from "react";
 import { awaitedFor, formats, holderOf, isPlanAgreed, movedBy, plannedKit, planFor, planOf, refusedPlan, roleOf } from "../lib/game.mjs";
 import { kits } from "../lib/physics.mjs";
@@ -233,7 +233,8 @@ function Places({ g, crew, seat, swap, busy, propose, answer, close }) {
   );
 }
 // Before the game, a role is taken at once: `pick` receives it.
-export function RolePick({ g, seat, busy, pick }) {
+// `draw`: draws them instead, before a tournament (`g.lot`). Both players read the result.
+export function RolePick({ g, seat, busy, pick, draw }) {
   const crew = g.players.filter((p, i) => p && i % 2 === seat % 2).length,
     { roles } = formats[g.gaps ? crew : g.size],
     kit = roleOf(g.players[seat]);
@@ -249,7 +250,22 @@ export function RolePick({ g, seat, busy, pick }) {
             </small>
           </button>
         ))}
+        {draw && (
+          <button type="button" className="lot" disabled={busy} onClick={draw}>
+            <Dices aria-hidden />
+            Au hasard
+          </button>
+        )}
       </div>
+      {draw && (
+        <p className="lotsays" role="status">
+          {g.lot && (
+            <span key={g.lot}>
+              Tirage au sort : <b>{g.players[holderOf(g, -2, 0)].name}</b> pointe, <b>{g.players[holderOf(g, -2, 2)].name}</b> tire !
+            </span>
+          )}
+        </p>
+      )}
     </div>
   );
 }

@@ -114,6 +114,36 @@ test("On forme l’équipe à deux, sans inconnu, sans enfant et avec un pseudo"
   assert.notEqual(game.map, "masters");
 });
 
+test("« Au hasard » tire au sort qui pointe et qui tire, et les deux voient le même résultat", async (t) => {
+  const { call, join, room } = await cup(t, { start: false });
+  const poll = (who) => call(who, { action: "poll" });
+  assert.match((await call(ana, { action: "lot", version: (await poll(ana)).version })).error, /équipier/);
+  await join(ben);
+  const kits = (g) => [0, 2].map((i) => g.players[i].kit);
+  const drawn = new Set();
+  for (let n = 1; n <= 40; n++) {
+    const { game } = await call(n % 2 ? ana : ben, { action: "lot", version: (await poll(ana)).version });
+    assert.equal(game.lot, n);
+    assert.deepEqual([...kits(game)].sort(), [0, 2]);
+    assert.deepEqual(kits((await poll(ben)).game), kits(game));
+    drawn.add(kits(game).join());
+  }
+  assert.equal(drawn.size, 2);
+  // A choice by hand takes the place of the draw.
+  const { game, version } = await poll(ana);
+  const kit = 2 - game.players[0].kit;
+  const picked = await call(ana, { action: "kit", name: "Ana", kit, friend: secrets[ana], version });
+  assert.equal(picked.game.lot, undefined);
+  assert.deepEqual(kits(picked.game), [kit, 2 - kit]);
+  // The roles drawn are those of the first round, and no more draw once it is on.
+  const last = await call(ben, { action: "lot", version: picked.version });
+  const on = await call(ana, { action: "start", version: last.version });
+  assert.deepEqual(kits(on.game), kits(last.game));
+  assert.equal(on.game.lot, undefined);
+  assert.equal((await call(ana, { action: "lot", version: on.version })).status, 400);
+  assert.deepEqual(kits((await room()).game), kits(last.game));
+});
+
 test("Un joueur s’en va : la partie s’arrête d’elle-même, et repart quand les deux sont prêts", async (t) => {
   const { a, b, call, cut, connect, wait, room } = await cup(t);
   await cut(b);

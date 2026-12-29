@@ -2109,7 +2109,15 @@ export default function Club() {
                     ))}
                   </section>
                 </div>
-                {hasRole(g, seat) && <RolePick g={g} seat={seat} busy={busy} pick={(kit) => dress(seat, kit)} />}
+                {hasRole(g, seat) && (
+                  <RolePick
+                    g={g}
+                    seat={seat}
+                    busy={busy}
+                    pick={(kit) => dress(seat, kit)}
+                    draw={g.players[0] && g.players[2] ? () => send({ action: "lot" }) : null}
+                  />
+                )}
               </CupLobby>
             ) : (
             <div className={local ? "match-roster" : undefined}>
