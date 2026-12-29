@@ -4,6 +4,7 @@ import { serve, ttl } from "../lib/service.mjs";
 import { serveFriends } from "../lib/friends.mjs";
 import { listing } from "../lib/hall.mjs";
 import { isHalted } from "../lib/halt.mjs";
+import { replaysLeft } from "../lib/replay.mjs";
 import { Salon } from "../lib/salon.mjs";
 import { offersOf, worthAsking } from "../lib/solos.mjs";
 import { closeRound, cupLife, dealRound, drawCup } from "../lib/tournoi.mjs";
@@ -211,6 +212,32 @@ test("Un tour gagné attend les deux joueurs, puis le suivant commence", async (
   assert.equal(a.state.game.phase, "jack");
   assert.equal(a.state.game.cup.round, 1);
   assert.deepEqual([0, 2].map((i) => a.state.game.players[i].name), ["Ana", "Ben"]);
+});
+
+test("Les deux joueurs partagent trois ralentis par tour", async (t) => {
+  const { a, b, call, edit, wait } = await cup(t);
+  // The boules of a shot have just stopped.
+  const ask = async (shot, ...who) => {
+    await edit((r) => {
+      Object.assign(r.game, { phase: "play", turn: 0, last: { id: shot, k: 0, actor: 1, aim: { style: 2 }, before: [] } });
+      r.landed = r.ready = Date.now();
+      r.deadline = Date.now() + 60000;
+    });
+    const all = await Promise.all(who.map((token) => call(token, { action: "replay", shot })));
+    return all.map((one) => one.status).sort();
+  };
+  // Asked for at the same moment, a shot costs one.
+  assert.deepEqual(await ask(101, ana, ben), [200, 409]);
+  assert.deepEqual(await ask(102, ben), [200]);
+  for (const ws of [a, b]) assert.equal(replaysLeft(ws.state.game, ws.state.me), 1);
+  assert.deepEqual(await ask(103, ana), [200]);
+  assert.deepEqual(await ask(104, ana, ben), [409, 409]);
+  await edit(finish(true));
+  await call(ana, { action: "again" });
+  await call(ben, { action: "again" });
+  await wait(1);
+  assert.equal(a.state.game.cup.round, 1);
+  assert.equal(replaysLeft(a.state.game, 2), 3);
 });
 
 test("Abandonner met fin au tournoi pour les deux, et l’autre l’apprend", async (t) => {

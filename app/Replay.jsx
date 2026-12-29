@@ -3,14 +3,14 @@
 // Styles: replay.css.
 import { useMemo, useState } from "react";
 import { FastForward, Video } from "lucide-react";
-import { askTime, replaysLeft, detailOf, perPlayer } from "../lib/replay.mjs";
+import { askTime, replaysLeft, detailOf, perTeam } from "../lib/replay.mjs";
 import { simulate } from "../lib/physics.mjs";
 import { Named } from "./Presence";
 
 function Marks({ left }) {
   return (
     <span className="marks" aria-hidden>
-      {Array.from({ length: perPlayer }, (_, i) => <span key={i} data-used={i >= left || undefined} />)}
+      {Array.from({ length: perTeam }, (_, i) => <span key={i} data-used={i >= left || undefined} />)}
     </span>
   );
 }
@@ -18,7 +18,7 @@ function Marks({ left }) {
 export function ReplayButton({ left, since, busy, ask }) {
   const [style] = useState(() => ({ animationDuration: askTime + "ms", animationDelay: since - performance.now() + "ms" }));
   return (
-    <button type="button" className="btn rewatch" disabled={busy} onClick={ask} aria-label={`Ralenti : revoir le tir. Il t’en reste ${left}.`}>
+    <button type="button" className="btn rewatch" disabled={busy} onClick={ask} aria-label={`Ralenti : revoir le tir. Il en reste ${left} à ton équipe.`}>
       <span className="drain" style={style} />
       <Video />
       Ralenti
