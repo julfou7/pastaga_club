@@ -909,7 +909,8 @@ Deux vraies personnes, en ligne, **toujours dans la même équipe**, contre quin
 | Demi-finale | 13 | ★★★ | Pareil |
 | Finale | 13 | ★★★★ | Le Pastaga Masters, sans roulette |
 
-- **Former l'équipe** : « Multi », puis « Tournoi à deux ». Il faut un [pseudo](#amis-et-invitations) chacun, avec ou sans compte Google : c'est lui qui rend le tournoi à celui qui revient. L'équipier arrive par une invitation d'ami, le lien ou le code. Le salon n'est jamais dans la [liste publique](#parties-en-attente). Jamais d'ordi à la place de l'équipier, jamais d'enfant, et l'équipe ne change plus une fois le tournoi lancé. Les rôles s'échangent comme d'habitude.
+- **Former l'équipe** : « Multi », puis « Tournoi à deux ». Il faut un [pseudo](#amis-et-invitations) chacun, avec ou sans compte Google : c'est lui qui rend le tournoi à celui qui revient. L'équipier arrive par une invitation d'ami, le lien ou le code. Le salon n'est jamais dans la [liste publique](#parties-en-attente). Jamais d'ordi à la place de l'équipier, jamais d'enfant, et l'équipe ne change plus une fois le tournoi lancé.
+- **Les rôles** : chacun choisit le sien dans le salon, ou l'un des deux touche **« Au hasard »**, à côté des rôles, dès que l'équipier est là. Le sort donne le pointeur et le tireur, une chance sur deux (`drawRoles`), et les deux lisent « Tirage au sort : Julian pointe, Ludo tire ! ». On peut retirer au sort ou choisir à la main jusqu'au lancement. Le résultat vaut pour tous les tours, sauf [échange](#rôles) comme d'habitude, pendant une partie ou entre deux tours.
 - **Le tableau** : seize équipes, tirées au sort à l'ouverture du salon parmi les [cinquante joueurs](#les-cinquante-joueurs). On le voit avant de jouer, dans le menu de la partie (« Le tableau ») et sur l'écran de fin. Chaque équipe garde son numéro, de 1 à 16. Toucher une équipe montre ses deux joueurs, leurs étoiles et leur façon de jouer.
   - **L'adversaire suivant est toujours plus fort que le précédent.** Les autres rencontres se jouent en même temps que la nôtre : l'équipe la plus étoilée gagne, une chance sur deux à égalité. Dans l'autre moitié du tableau, une équipe ★★★★ tombe en quart dans 40 % des tournois environ (`upset`).
   - Quand on est éliminé, le tournoi se finit sans nous et l'écran montre les champions.
@@ -2250,12 +2251,21 @@ Chaque ordi est une personne que l'on reconnaît au premier coup d'œil, toujour
 
 En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa boule, on peut lui montrer un endroit du terrain. Aucun bouton : la phrase du bas dit « … vise. Touche le terrain pour lui montrer où ». Réglages : `lib/pings.mjs`.
 
-- **Le geste** : la [vue du dessus](#quand-un-autre-joue) est déjà là, **un seul appui** sur le terrain pose le repère. S'il n'y a aucune boule à moins de 2,25 m du cochonnet, un premier appui ouvre cette vue et le suivant pose le repère. Le repère se pose quand le doigt se lève : glisser ou poser deux doigts [rapproche ou déplace l'image](#voir-de-plus-près), sans rien montrer. Celui qui vise ne peut rien montrer : ses appuis placent sa visée.
+- **Le geste** : la [vue du dessus](#quand-un-autre-joue) est déjà là, **un seul appui** sur le terrain pose le repère. S'il n'y a aucune boule à moins de 2,25 m du cochonnet, un premier appui ouvre cette vue et le suivant pose le repère. Le repère se pose quand le doigt se lève : glisser ou poser deux doigts [rapproche ou déplace l'image](#voir-de-plus-près), sans rien montrer. Celui qui vise marque autrement, voir plus bas.
 - **Deux intentions**, choisies par l'endroit touché : **« Tire là »** à moins de 24 points d'une boule adverse, avec quatre arcs centrés sur elle dans toutes les vues, loupe comprise, **« Donne ici »** partout ailleurs sur le terrain, avec une cible au sol.
 - **Qui le voit** : seulement les joueurs de la même équipe, jamais l'adversaire, à qui le serveur n'envoie rien. Le repère est à la couleur de l'équipe, avec le prénom de son auteur. Il s'affiche aussi dans la loupe de celui qui vise, avec le petit bruit du chat.
-- **Durée** : **6 s**. Chez celui qui joue, il se cache dès que sa jauge démarre, et il disparaît une fois la boule partie. Un nouveau repère remplace le précédent du même joueur, au plus un toutes les **1,5 s**.
+- **Durée** : **6 s**. Chez celui qui joue, il se cache dès que sa jauge démarre, et il disparaît une fois la boule partie. La marque de celui qui joue ne s'efface pas au bout de 6 s, voir plus bas. Un nouveau repère remplace le précédent du même joueur, au plus un toutes les **1,5 s** pour celui qui conseille.
 - **Aucun effet sur le jeu** : ni sur la visée, ni sur le vert, ni sur le temps. Ce sont les joueurs qui se parlent, le jeu ne conseille toujours aucun coup.
-- **Couper le chat** coupe aussi les repères, envoyés et reçus. Rien n'est enregistré. Les ordis n'en posent pas. Pas de repère pendant le lancer du cochonnet, en tête-à-tête, hors ligne ni dans les épreuves solo.
+- **Couper le chat** coupe aussi les repères, envoyés et reçus. Rien n'est enregistré. Les ordis n'en posent pas. Pas de repère d'un coéquipier pendant le lancer du cochonnet, en tête-à-tête, hors ligne ni dans les épreuves solo.
+
+**Marquer pendant son propre tour** (Julian, 29 décembre 2026 : « des fois on voit pas bien, donc on zoome »)
+
+- **Le geste** : un **appui long** de **0,45 s** sans bouger (`holdFor`), ou un **clic droit** avec une souris, sur une boule adverse ou sur le sol. Il marche dans la vue de visée comme en [vue rapprochée](#voir-de-plus-près) et avec la Loupe, et ne déplace pas la visée. Un appui simple et un glissé visent comme avant. En vue rapprochée, la phrase du bas dit « Appui long pour marquer » (« Clic droit pour marquer » à la souris) tant que rien n'est marqué.
+- **La marque reste jusqu'au lancer**, cachée pendant les jauges. Une nouvelle remplace l'ancienne. Le même geste au même endroit l'enlève.
+- **Qui la voit** : celui qui joue, sans texte, et ses coéquipiers en ligne, avec « César · Je tire là » ou « César · Je joue ici ». Jamais l'adversaire. Chat coupé, elle n'est montrée à personne d'autre. Le coéquipier reçoit la dernière marque, au plus une toutes les 1,5 s.
+- **Où** : dans toutes les parties, en tête-à-tête et hors ligne aussi, et aux 100 défis et au défi du jour. Pas au tir de précision, ni en mode enfant, ni pendant le lancer du cochonnet.
+
+**Quand deux coéquipiers montrent la même chose** (Julian, 29 décembre 2026) : la même boule, ou deux endroits du sol à moins de **30 cm**, font **une seule marque** avec les prénoms, « César + Fanette · On tire là » (« Tire là » si celui qui joue n'en est pas). À trois, « César + 2 » quand les prénoms ne tiennent pas (plus de 24 caractères). Si l'un retire, déplace ou perd la sienne au bout de 6 s, celle de l'autre reste. Au sol, elle est à la place choisie par celui qui joue, sinon par le premier. Une boule et le sol à côté d'elle restent deux marques, dont les étiquettes ne se couvrent pas.
 
 ### Outils et stats en direct
 
@@ -2702,4 +2712,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-29 | Mode enfant : les deux jauges un peu plus dures (aiguille plus rapide, verts plus étroits), et un ordi qui tire et pointe plus juste, entre Apéro et Club. Rien ne change ailleurs, sauf pour un enfant dans une partie normale, qui a les mêmes jauges (#186). |
 | 2026-12-29 | Le logo OBTUS des ronds se voit aussi dans « Mon joueur » et les autres menus, comme sur le terrain (#185). |
 | 2026-12-29 | Une dixième réaction dans le chat : 🤐 Bouche cousue (#194). |
+| 2026-12-29 | Pendant son propre tour, un appui long (clic droit à la souris) marque une boule adverse ou un endroit du sol, même en vue rapprochée. La marque reste jusqu'au lancer, et le coéquipier en ligne la voit. Deux coéquipiers qui montrent la même chose font une seule marque avec leurs prénoms (#190). |
 | 2026-12-29 | Tournoi à deux : la finale s'affiche bien au Pastaga Masters. Elle gardait le décor de la demi-finale, avec le sol et les sons de la salle (#191). |
+| 2026-12-29 | Tournoi à deux : « Au hasard », à côté des rôles, tire au sort qui pointe et qui tire avant le premier tour (#197). |

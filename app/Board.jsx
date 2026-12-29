@@ -101,7 +101,7 @@ import {
 } from "../lib/physics.mjs";
 import { asked } from "../lib/rematch.mjs";
 import { askTime, replaysLeft, isReplayed, mayReplay, waitOf } from "../lib/replay.mjs";
-import { helping, pingText } from "../lib/pings.mjs";
+import { gather, helping, holdFor, isSame, standing } from "../lib/pings.mjs";
 import { FaceOff } from "./Rivals";
 import { Rematch } from "./Rematch";
 import { BracketPanel, CupNext } from "./Cup";
@@ -630,6 +630,7 @@ export default function Board({
     commented = useRef(room.skip || -1),
     spoken = useRef([]); // his lines about the last throw, for the public
   const small = useMedia(phone),
+    touching = useMedia("(pointer: coarse)"),
     lying = useMedia(sideways),
     fold = useMedia(folded);
   const [shout, setShout] = useState(null);
@@ -877,28 +878,28 @@ export default function Board({
   // A teammate prepares a throw: the game is seen from above, and a touch shows them a spot. What is shown goes away
   // as soon as they start their gauge.
   const helps = seated && helping(g, me),
+    // The seat that marks on this screen. The thrower marks for themselves too, whatever the game.
+    mark = local ? turn : me,
+    marking = canPlay && stage === "play" && !tir && !kid && !little && !charging && !blocked && !panel && !passing,
     guiding = talks && active && helps,
-    spots = useMemo(
-      () =>
-        talks && active && stage === "play" && !charging
-          ? Object.values(pings)
-              .filter((p) => p?.game === g.id && p.seq === g.seq)
-              .map((p) => ({ ...p, text: (p.seat === me ? "" : g.players[p.seat].name + " · ") + pingText(p) }))
-          : [],
-      [talks, active, stage, charging, pings, g.id, g.seq],
-    );
+    spots = active && stage === "play" && !charging ? standing(pings, { game: g.id, seq: g.seq, turn, only: talks ? null : mark }) : [],
+    urging = near && marking && !waiting && !fixed && !spots.some((p) => p.seat === mark),
+    marks = gather(spots, { turn, me: mark, nameOf: (i) => g.players[i].name }),
+    // Changes only when a mark does: the court draws again then.
+    posted = marks.map((p) => [p.x, p.z, p.at, p.text]).join();
   // A teammate has just answered.
   const answers = team ? Object.entries(ballots).filter(([i]) => Number(i) !== me).join() : "";
   useEffect(() => {
     if (answers) fx("talk");
   }, [answers]);
-  const heardPing = useRef(0);
+  const heardPing = useRef(0),
+    hold = useRef(0);
   useEffect(() => {
-    const last = spots.findLast((p) => p.seat !== me && p.at > heardPing.current);
+    const last = spots.findLast((p) => p.seat !== mark && p.at > heardPing.current);
     if (!last) return;
     heardPing.current = last.at;
     fx("talk");
-  }, [spots]);
+  }, [posted]);
   // Before the update that brings the return game: its opening view waits for the curtain.
   useEffect(() => {
     if (raisedFor !== null && !raised) court.current?.cover();
@@ -906,7 +907,7 @@ export default function Board({
   useEffect(() => {
     if (loaded)
       court.current.update({
-        pings: spots,
+        pings: marks,
         foot,
         g: shown,
         aim: aiming,
@@ -933,7 +934,7 @@ export default function Board({
         child: kid,
         cast: kidCast,
       });
-  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, spots, hailing, helps, seen, blocked, passing, calling, replaying, panel === "measure", kid, kidCast]);
+  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, posted, hailing, helps, seen, blocked, passing, calling, replaying, panel === "measure", kid, kidCast]);
   function raise() {
     court.current?.reveal();
     setRaisedFor(g.id);
@@ -1489,6 +1490,25 @@ export default function Board({
     else if (replaying) endReplay();
     else court.current?.skip();
   }
+  // The thrower keeps a finger still: the boule or the spot under it is marked, or no longer is.
+  function note(x, y) {
+    const spot = court.current?.show(x, y, 1 - (turn % 2), true),
+      last = spots.find((p) => p.seat === mark);
+    if (!spot) return false;
+    point(last && isSame(last, spot) ? { x: last.x, z: last.z, shoot: last.shoot, off: true } : spot);
+    fx("talk");
+    return true;
+  }
+  // From this gesture on, until the finger moves or leaves.
+  function wait(e) {
+    clearTimeout(hold.current);
+    if (!marking || e.pointerType === "mouse") return;
+    const start = drag.current;
+    hold.current = setTimeout(() => {
+      if (drag.current === start && !grip.current && note(start.x, start.y)) start.noted = true;
+    }, holdFor);
+  }
+  useEffect(() => () => clearTimeout(hold.current), [g.id, g.seq, turn, marking]);
   // Online, everybody sees the slow motion to its end: the game waits for it anyway.
   const endReplay = () => local && setReviewed(g.replay.id);
   useEffect(() => {
@@ -1512,6 +1532,7 @@ export default function Board({
     };
   });
   function down(e) {
+    clearTimeout(hold.current);
     if (pinch(e) || grip.current) return;
     // Another finger, or the palm, on the screen: the first one keeps what it holds.
     if (drag.current && drag.current.id !== e.pointerId) return;
@@ -1520,6 +1541,7 @@ export default function Board({
       // It drags the enlarged picture. A simple touch waits for the finger to leave: it may be the first of two.
       e.currentTarget.setPointerCapture(e.pointerId);
       drag.current = { look: true, id: e.pointerId, x: e.clientX, y: e.clientY, from: { x: e.clientX, y: e.clientY }, moved: false, silent: other };
+      wait(e);
       return;
     }
     if (fixed || (launching && !e.isPrimary)) return;
@@ -1538,6 +1560,7 @@ export default function Board({
       a: from, at: court.current.where(from), moved: false, first: !!aiming.idle || little,
       since: e.timeStamp, before: aimChoice,
     };
+    wait(e);
     if (!launching) return;
     Object.assign(drag.current, { pull: true, shot: null });
     setZoom(false);
@@ -1547,6 +1570,7 @@ export default function Board({
   function move(e) {
     if (pinching(e)) return;
     const start = drag.current;
+    if (start && e.pointerId === start.id && Math.hypot(e.clientX - start.x, e.clientY - start.y) >= 6) clearTimeout(hold.current);
     if (start?.look) {
       if (e.pointerId !== start.id || !court.current?.enlarged) return;
       if (!start.moved && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 8) return;
@@ -1593,11 +1617,15 @@ export default function Board({
     setHint(false);
   }
   function up(e) {
+    clearTimeout(hold.current);
     if (lifted(e)) return;
     if (!drag.current || e.pointerId !== drag.current.id) return;
     if (drag.current.look) {
-      const { from, moved, silent } = drag.current;
+      const { from, moved, silent, noted } = drag.current;
       drag.current = null;
+      if (noted) return;
+      // With a mouse, the right button marks.
+      if (!moved && e.button === 2 && marking) note(from.x, from.y);
       if (!moved && !silent) tap(from.x, from.y);
       return;
     }
@@ -1622,7 +1650,7 @@ export default function Board({
       if (meant && (moved || shooting || !isTooClose(g, spot))) setAimChoice({ ...meant, seq: g.seq, turn });
       // Let go far from any boule to shoot, the marker leaves: there is nothing to throw at.
       else if (shooting && moved) setAimChoice({ ...startAim(g), style: 2, seq: g.seq, turn });
-    } else if (!drag.current.moved && may && !charging) {
+    } else if (!drag.current.moved && !drag.current.noted && may && !charging) {
       const pick = court.current.pick(e.clientX, e.clientY);
       // Never onto a boule: hitting its middle is the skill.
       if (pick) setAim(pick);
@@ -2184,7 +2212,14 @@ export default function Board({
                 {call("Touche pour jouer")}
               </span>
             )}
-            {!showing && (hint || aiming.idle) && !waiting && !fixed && !circling && !charging && !launching && (
+            {/* Who looks closer may want to mark what they see: until they do, that comes first. */}
+            {urging && (
+              <span className="tips">
+                <Hand size={17} />
+                {touching ? "Appui long pour marquer" : "Clic droit pour marquer"}
+              </span>
+            )}
+            {!urging && !showing && (hint || aiming.idle) && !waiting && !fixed && !circling && !charging && !launching && (
               <span className="tips">
                 <Hand size={17} />
                 {call(aiming.idle

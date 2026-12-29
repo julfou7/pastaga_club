@@ -753,13 +753,35 @@ export default function Club() {
   function addPing(seat, spot) {
     const { id: game, seq } = current.current?.game ?? {},
       one = { ...spot, seat, game, seq, at: performance.now() };
-    setPings((all) => ({ ...all, [seat]: one }));
-    setTimeout(() => setPings((all) => (all[seat] === one ? { ...all, [seat]: null } : all)), pingFor);
+    // The thrower keeps their mark until the throw. The others give advice, which goes away.
+    one.stays = seat === current.current?.game?.turn;
+    setPings((all) => ({ ...all, [seat]: spot.off ? null : one }));
+    if (!one.stays) setTimeout(() => setPings((all) => (all[seat] === one ? { ...all, [seat]: null } : all)), pingFor);
   }
+  const told = useRef({ at: -Infinity });
   function point(spot) {
-    if (performance.now() - (pings[me]?.at ?? -Infinity) < pingPause) return;
+    const { turn } = current.current.game;
+    if (local || me === turn) {
+      addPing(turn, spot);
+      if (!local && chat) tellMark(spot);
+      return;
+    }
+    if (performance.now() - told.current.at < pingPause) return;
     if (!line.current?.point(spot)) return offline();
+    told.current.at = performance.now();
     addPing(me, spot);
+  }
+  // The thrower sees each mark at once. The teammates get the last one, no more often than the room lets through.
+  function tellMark(spot) {
+    const { id, seq } = current.current.game,
+      send = () => {
+        const now = current.current?.game;
+        if (now?.id !== id || now.seq !== seq) return;
+        if (!line.current?.point(spot)) return offline();
+        told.current.at = performance.now();
+      };
+    clearTimeout(told.current.timer);
+    told.current.timer = setTimeout(send, Math.max(0, told.current.at + pingPause - performance.now()));
   }
   function offline() {
     pop("Réseau en balade… réessaie dans un instant.");
@@ -2087,7 +2109,15 @@ export default function Club() {
                     ))}
                   </section>
                 </div>
-                {hasRole(g, seat) && <RolePick g={g} seat={seat} busy={busy} pick={(kit) => dress(seat, kit)} />}
+                {hasRole(g, seat) && (
+                  <RolePick
+                    g={g}
+                    seat={seat}
+                    busy={busy}
+                    pick={(kit) => dress(seat, kit)}
+                    draw={g.players[0] && g.players[2] ? () => send({ action: "lot" }) : null}
+                  />
+                )}
               </CupLobby>
             ) : (
             <div className={local ? "match-roster" : undefined}>
