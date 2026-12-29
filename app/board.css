@@ -1552,17 +1552,17 @@
     --rest: 276px;
   }
   .talk .reactions {
-    grid-template-columns: repeat(9, minmax(0, 1fr));
+    grid-template-columns: repeat(10, minmax(0, 1fr));
     gap: 0;
   }
   .talk .reactions i {
-    font-size: clamp(1.55rem, 1.8vw, 2.1rem);
+    font-size: clamp(1.4rem, 1.6vw, 2.1rem);
   }
   .talk .reactions button:has(small) i {
     font-size: 1.35rem;
   }
   .talk .reactions small {
-    font-size: 0.7rem;
+    font-size: 0.62rem;
   }
   .talk .phrases {
     flex-wrap: wrap;
@@ -1814,7 +1814,7 @@
 /* Under the field, in one row: whatever a phone adds over its keyboard covers them first. */
 .talkbar .talk .reactions {
   order: 1;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 0;
 }
 .talkbar .talk .phrases button {
@@ -1825,6 +1825,16 @@
 }
 .talkbar .talk .reactions button {
   height: 56px;
+}
+/* Ten in a row: a little smaller on a narrow phone, so that they never touch. */
+.talkbar .talk .reactions i {
+  font-size: clamp(1.3rem, 6.2vw, 1.65rem);
+}
+.talkbar .talk .reactions button:has(small) i {
+  font-size: 1.1rem;
+}
+.talkbar .talk .reactions small {
+  font-size: 0.62rem;
 }
 .board .resultveil {
   padding-bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--foot));
@@ -1851,6 +1861,9 @@
   .talkbar.open .talk {
     top: 6px;
     width: 340px;
+  }
+  .talkbar .talk .reactions i {
+    font-size: 1.4rem;
   }
   .talkbar .talk form {
     order: -2;
