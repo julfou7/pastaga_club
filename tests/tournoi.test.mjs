@@ -54,11 +54,24 @@ test("Cinquante joueurs, chacun avec un nom, un niveau, un rôle, une phrase et 
 });
 
 test("Un joueur plus étoilé est plus précis, et celui qui fatigue l’est moins à la fin", () => {
-  const usual = [1, 2, 3, 4].map((n) => skillFor(playersOf(n, 0).find((name) => !players[name].way.steady)).point);
+  const usual = [1, 2, 3, 4].map((n) => skillFor(playersOf(n, 0).find((name) => !players[name].way.steady && !players[name].way.plus)).point);
   assert.deepEqual([...usual].sort((a, b) => b - a), usual);
   const at = (mine, theirs) => moodOf("Papi Gaston", { mine, theirs, goal: 13 }, () => 0.9).point;
   assert.ok(at(3, 9) > at(3, 8));
   assert.equal(at(0, 0), skillFor("Papi Gaston").point);
+});
+
+test("Tous jouent au moins au National, la finale nettement au-dessus, et personne n’est parfait", () => {
+  const { national } = tuning.bots,
+    usual = (stars) => skillFor(playersOf(stars, 2).find((name) => !players[name].way.plus && !players[name].way.steady) ?? playersOf(stars, 2)[0]);
+  for (const { name } of Object.values(players)) {
+    const { point, shot, spread } = skillFor(name);
+    // A few points of margin for those whose way to play is worth more than their stars.
+    assert.ok(point <= national.point * 1.05 && shot <= national.shot * 1.05, name);
+    assert.ok(point > 0.02 && shot > 0.02 && Math.min(...spread) > 0.02, name);
+  }
+  assert.ok(usual(1).shot < national.shot);
+  assert.ok(skillFor("Odette").shot < national.shot * 0.8);
 });
 
 test("Le tableau : seize équipes, personne deux fois, et toujours plus fort en face", () => {
