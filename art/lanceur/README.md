@@ -141,3 +141,14 @@ Coût mesuré sur un PC portable, pas encore sur un téléphone :
 - Le 27/12/2026, le sien de dos pendant qu'on vise, sur la carte AMD intégrée (824 × 1830), bien plus lente : 23 à 24 ms au Vieux-Port, 28 ms au Pastaga Masters. Le jeu sans lui, avant d'être allégé en même temps, en prenait 27 et 27 à 30. Les autres joueurs, mesurés à la suite au Vieux-Port : 23,1 à 23,3 ms, contre 23,1 à 23,4 pour l'homme de base. Marius n'y est pas : un ordi ne vise jamais de dos.
 
 Pour refaire la seconde mesure, ouvre `jeu.html` avec `cout=1`, puis avec `sans=1` en plus. Une seule à la fois, sinon les deux se ralentissent.
+
+## Les adversaires du tournoi à deux
+
+[Les 50 silhouettes et leurs portraits](tournoi-50.jpg) · [Six gestes à trois instants](tournoi-gestes.jpg)
+
+1. Garder le nom et le corps de base de `lib/joueurs.mjs`. Dans `lib/cup-looks.mjs`, régler la taille en cm, l’âge indicatif, la carrure, la largeur du visage, la mâchoire, le nez, le volume de coiffure et les accessoires. Les six personnages historiques gardent leurs volumes d’origine. Un même nom retrouve sa fiche après reprise.
+2. Choisir parmi les sept gestes puis régler le rythme relatif, l’amplitude d’épaule en degrés et le dernier indicateur (1 pour gaucher, absent pour droitier). Le rythme décale le maximum de préparation. Les corrections du tronc et des bras s’effacent avant les échantillons du lâcher et reprennent après, sans consulter le résultat.
+3. Vérifier avec `node --test tests/cup-looks.test.mjs`. Depuis la racine, après `npm ci`, lancer `node art/lanceur/portraits.mjs portraits-temp` avec Chrome, Node 24, Python et Pillow. Régler CHROME et PYTHON si nécessaire. Sous Linux sans GPU, définir CHROME_FLAGS à `--use-angle=swiftshader --enable-unsafe-swiftshader`. Pour réassembler les prises seules, lancer `python3 art/lanceur/planche.py portraits-temp`.
+4. Contrôler les deux planches et `public/joueurs.webp` dans l’ordre du tournoi, puis ouvrir Multi → Tournoi à deux sur deux clients. Vérifier les deux mains, les lunettes, les vêtements et les changements de joueur pendant la mène.
+
+Seul le studio invite ensemble les six bases. En jeu, `lib/people.mjs` conserve la sélection du tour. `lib/cup-shape.js` réemploie les positions par pièce au changement de personnage. Le squelette à 61 os et les clips de `lib/lanceur.js` restent communs. Les planches restent hors des fichiers publics du jeu.
