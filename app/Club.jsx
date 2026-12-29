@@ -650,6 +650,7 @@ export default function Club() {
     [ring, setRing] = useState(null),
     [jacket, setJacket] = useState(null),
     [shirt, setShirt] = useState(null),
+    [bag, setBag] = useState(null),
     [perso, setPerso] = useState(null),
     [gestureId, setGestureId] = useState(""),
     [part, setPart] = useState(null),
@@ -669,7 +670,8 @@ export default function Club() {
     [parcel, setParcel] = useState(null);
   const rond = collection.ring(ring),
     but = collection.jacket(jacket),
-    maillot = collection.shirt(shirt);
+    maillot = collection.shirt(shirt),
+    sac = collection.bag(bag);
   const [room, setRoom] = useState(null),
     [busy, setBusy] = useState(false),
     [notice, noticeSet] = useState(""),
@@ -867,6 +869,7 @@ export default function Club() {
     setRing(prefs("rond", null));
     setJacket(prefs("but", null));
     setShirt(prefs("maillot", null));
+    setBag(prefs("sac", null));
     setPerso(prefs("perso", null));
     const gesture = new URLSearchParams(location.search).get("geste") ?? prefs("geste", "");
     setGestureId(profileOf(gesture) ? gesture : "");
@@ -1018,6 +1021,11 @@ export default function Club() {
     setShirt(id);
     save("maillot", id);
   }
+  function chooseBag(id) {
+    collection.refresh();
+    setBag(id);
+    save("sac", id);
+  }
   function chooseGesture(id) {
     setGestureId(id);
     save("geste", id);
@@ -1043,6 +1051,7 @@ export default function Club() {
     rond,
     but,
     maillot,
+    sac,
     perso: shortLook(lookOf(perso, collection.earned())),
     ...collection.news({ boules: collection.set, rond }),
   });
@@ -1100,7 +1109,7 @@ export default function Club() {
     const [p, ...others] = game.players;
     return p.bot
       ? game
-      : { ...game, players: [{ ...p, level: collection.level, boules, maillot }, ...others] };
+      : { ...game, players: [{ ...p, level: collection.level, boules, maillot, sac }, ...others] };
   }
   // Brings the profile to the seat of this player, once it is closed. On one device, the first seat:
   // its ring serves every mène. A room that has started keeps what everyone came with.
@@ -1115,6 +1124,7 @@ export default function Club() {
       rond,
       but,
       maillot,
+      sac,
       perso: shortLook(lookOf(perso, collection.earned())),
       ...collection.news({ boules: collection.set, rond }),
       // A ring already presented in this game stays so.
@@ -1757,6 +1767,7 @@ export default function Club() {
       rond,
       but,
       maillot,
+      sac,
       ...collection.news({ boules: collection.set, rond }),
     };
     if (local) {
@@ -2392,6 +2403,8 @@ export default function Club() {
             chooseJacket={chooseJacket}
             maillot={maillot}
             chooseShirt={chooseShirt}
+            sac={sac}
+            chooseBag={chooseBag}
             name={user.name || g?.players[seat]?.name}
             start={part}
             gesture={gestureId}
