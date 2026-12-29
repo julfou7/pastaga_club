@@ -433,6 +433,13 @@ test("Deux coéquipiers qui montrent la même boule font une seule marque, avec 
   assert.deepEqual(see(0, { ...soil, seat: 2, x: 1.2, at: 1 }, soil), [["Ana + Ben · On joue ici", 1]]);
   assert.equal(see(0, { ...soil, seat: 2, x: 1.4 }, soil).length, 2);
   assert.equal(see(0, ben, soil).length, 2);
+  // The jack has its own words, for the thrower too.
+  const goal = { x: 1, z: 8 };
+  assert.equal(gather([mine], { turn: 0, me: 0, nameOf, goal })[0].text, "Tir au but !");
+  assert.equal(gather([mine, ben], { turn: 0, me: 2, nameOf, goal })[0].text, "Ana + Ben · Tir au but !");
+  assert.equal(gather([{ ...mine, x: 1.047 }], { turn: 0, me: 0, nameOf, goal })[0].goal, false);
+  // The jack and a boule against it are two targets.
+  assert.equal(see(0, mine, { ...ben, x: 1.047 }).length, 2);
 });
 
 test("Celui qui joue peut enlever sa marque", () => {
