@@ -2150,10 +2150,10 @@ Pendant le tour d'un autre joueur, **les vues alternent**, comme à la télé. C
 
 ### Stats pendant l'attente
 
-En ligne, pendant qu'un adversaire prépare sa boule, une stat s'affiche comme à la télé et Dédé la commente (Julian, 27 décembre 2026). Elle prend la place de « … prépare son coup », sous le terrain : elle ne couvre ni les boules, ni le score, ni les boutons. Choix et réglages : `lib/onair.mjs`, écran dans `app/OnAir.jsx`.
+En ligne, pendant qu'une autre personne, adversaire ou coéquipier, prépare sa boule, une stat s'affiche comme à la télé et Dédé la commente (Julian, 27 décembre 2026). Elle prend la place de « … prépare son coup », sous le terrain : elle ne couvre ni les boules, ni le score, ni les boutons. Choix et réglages : `lib/onair.mjs`, écran dans `app/OnAir.jsx`.
 
-- **Seulement au tour d'une vraie personne d'en face.** Pas pour un ordi, un absent, un enfant ou un coéquipier, ni pendant le lancer du cochonnet, ni au [Pastaga Masters](#le-spectacle-du-pastaga-masters), qui a ses panneaux. Celui qui joue ne voit et n'entend rien.
-- **Elle arrive après 4 s d'attente, reste 9 s au plus et disparaît dès que l'adversaire lance** (`airTiming`). Une astuce, un message, une demande de rôle ou une fenêtre ouverte passe avant elle.
+- **Seulement au tour d'une autre vraie personne**, d'en face ou de son équipe. Pas pour un ordi, qui joue trop vite pour laisser le temps de lire, un absent ou un enfant, ni pendant le lancer du cochonnet, ni au [Pastaga Masters](#le-spectacle-du-pastaga-masters), qui a ses panneaux. Celui qui joue ne voit et n'entend rien.
+- **Elle arrive après 4 s d'attente, reste 9 s au plus et disparaît dès que la boule part** (`airTiming`). Une astuce, un message, une demande de rôle, une fenêtre ouverte, le vote « Tirer ou pointer » ou un tir forcé passe avant elle : les 4 s partent quand la voie est libre. Au tour d'un coéquipier, elle prend la place de « vise. Touche le terrain pour lui montrer où… », et on peut toujours [montrer un endroit](#montrer-un-endroit-à-ses-coéquipiers) ou toucher « On tire, j'y vais ».
 - **Une seule par tour, avec au moins trois numéros de lancer entre deux**, et jamais deux fois la même pour un joueur dans une partie. Les chances de gagner peuvent revenir une fois, quand une équipe atteint 60 % des points à marquer. Deux stats qui se ressemblent ne se suivent pas s'il en reste d'autres. Chaque appareil choisit les siennes.
 - Tous les chiffres sont ceux de celui qui prépare sa boule, sauf les chances de gagner, le face-à-face et la meilleure mène :
 
@@ -2170,7 +2170,7 @@ En ligne, pendant qu'un adversaire prépare sa boule, une stat s'affiche comme �
 | **Meilleure mène** de son équipe | Dès 3 points | « +n » |
 
 - La courbe recalcule chaque mène avec ce que les joueurs ont montré jusqu'ici. Elle peut donc différer un peu de ce qui valait à ce moment-là. Comme au Masters, les boules au sol ne comptent pas.
-- **La phrase de Dédé colle au chiffre** (`say.figure`, `lib/commentary.mjs`) : « Trois sur quatre au tir. », « À peu près trente centimètres de moyenne, au point. », une phrase sur ses habitudes au tir au-dessus de 60 % ou sous 25 %, sur trois victoires ou défaites de suite, ou une blague sur la « live win probability ». Sans phrase qui convienne, il annonce ses comptes (« Petit point statistique. ») ou se tait. Chaque phrase une fois par partie. Il se tait dans une fin serrée, et la stat s'affiche quand même. Il ne raconte pas en plus une histoire de temps mort pendant ce tour.
+- **La phrase de Dédé colle au chiffre** (`say.figure`, `lib/commentary.mjs`) : « Trois sur quatre au tir. », « À peu près trente centimètres de moyenne, au point. », une phrase sur ses habitudes au tir au-dessus de 60 % ou sous 25 %, sur trois victoires ou défaites de suite, ou une blague sur la « live win probability ». « Méfiance » et « ça va piquer » ne sont dits que d'un adversaire. Sans phrase qui convienne, il annonce ses comptes (« Petit point statistique. ») ou se tait. Chaque phrase une fois par partie. Il se tait dans une fin serrée, et la stat s'affiche quand même. Il ne raconte pas en plus une histoire de temps mort pendant ce tour.
 - Si l'appareil demande de réduire les animations, elle apparaît sans glisser.
 
 ### Le lanceur
@@ -2335,7 +2335,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 | Profil d'un autre joueur, étiquette des ordis | `app/PlayerCard.jsx`, `BotTag` dans `app/Presence.jsx`, stats envoyées au salon dans `dressOf` (`lib/service.mjs`) |
 | Bilan entre deux joueurs | `lib/rivals.mjs`, appelé par `lib/service.mjs`, écran dans `app/Rivals.jsx` |
 | Stats en direct de la partie | `liveOf` et `liveOfPlayer` dans `lib/stats.mjs`, écran dans `app/LiveStats.jsx` |
-| Stats pendant qu'un adversaire se prépare en ligne | `lib/onair.mjs`, écran dans `app/OnAir.jsx`, phrases dans `say.figure` (`lib/commentary.mjs`) |
+| Stats pendant qu'un autre joueur se prépare en ligne | `lib/onair.mjs`, écran dans `app/OnAir.jsx`, phrases dans `say.figure` (`lib/commentary.mjs`) |
 | Résumé à partager : choix des coups, phrases de Dédé | `lib/recap.mjs`, dessin dans `lib/postcard.js`, écran dans `app/Recap.jsx` |
 | Position de l'aiguille retenue pour un geste | `lib/gauge.mjs` |
 | Vent et poussière, par terrain | `lib/wind.mjs`, dessin dans `lib/dust.js` |
@@ -2684,4 +2684,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-29 | « Mon joueur », ouvert depuis l'accueil, réunit le style de tir, les boules, le rond, le cochonnet et le maillot. Toucher un objet gagné le met tout de suite, et les deux styles de tir se choisissent en les voyant bouger. « Mon profil » garde le pseudo, le niveau, les stats et le compte (#171). |
 | 2026-12-29 | Le tir de près est un poil plus dur : à 6 m, un écart de jauge coûte 15 % de plus, et le vert se resserre un peu. À 8 m et plus, rien ne change. Les 100 défis sont remesurés, et le but du n° 87 est rapproché de 50 cm (#170). |
 | 2026-12-29 | Mode enfant : une fête en plein écran à la fin de la partie, « Au hasard » d'office avec un autre terrain à chaque partie, le visage de celui qui a le point et le nombre de points au sol, sur le terrain et dans le score. La difficulté ne change pas (#181). |
+| 2026-12-29 | Les stats de l'attente s'affichent aussi pendant qu'un coéquipier prépare sa boule, après le vote (#179). |
 | 2026-12-29 | L'affiche du début présente chaque joueur par ses boules et sa sacoche, en grand. Sur la pièce du tirage, le but de chaque équipe remplace la cigale et le fada (#176). |
