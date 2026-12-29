@@ -220,7 +220,7 @@ test("Plus la cible est proche, plus le vert est large, pour tous les lancers et
     for (const gauge of ["line", "force"]) {
       const [a, b, c] = [near, middle, far].map((zones) => width(zones[gauge]));
       assert.ok(a > b && b > c, `${style} ${k} ${gauge} : ${a} ${b} ${c}`);
-      // A shot up close keeps the gauge of 8 m: only the target gets easier.
+      // A shot up close has a slightly harder gauge than at 8 m: only the target gets easier.
       assert.ok(a > (isShot(style) ? 1.4 : 1.8) * c, `${style} ${k} ${gauge} : ${a} à 6 m, ${c} à 9 m`);
     }
   }
@@ -235,9 +235,10 @@ test("Au point, un lancer se durcit autant de 6 à 8 m que de 8 à 10 m", () => 
   }
 });
 
-test("Au tir, la jauge est aussi exigeante à 6 m qu’à 8 m, et se durcit au-delà", () => {
+test("Au tir, la jauge est un poil plus exigeante à 6 m qu’à 8 m, et se durcit bien plus au-delà", () => {
   for (const k of [0, 1, 2]) for (const style of [2]) for (const of of [forceOf, swayOf]) {
-    for (const len of [5, 6, 7]) assert.equal(of(style, k, len), of(style, k, 8));
+    assert.ok(of(style, k, 6) > of(style, k, 7) && of(style, k, 7) > of(style, k, 8));
+    assert.ok(of(style, k, 6) > 1.1 * of(style, k, 8) && of(style, k, 6) < 1.2 * of(style, k, 8));
     assert.ok(of(style, k, 9) > 1.2 * of(style, k, 8) && of(style, k, 10) > 1.4 * of(style, k, 8));
   }
 });
