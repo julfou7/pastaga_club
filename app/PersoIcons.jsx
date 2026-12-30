@@ -1,5 +1,5 @@
 import { placements, partners } from "../lib/sponsors.mjs";
-// The small drawings of the menu « Mon perso »: one for each option. Flat on purpose, they only name what the 3D shows.
+// The small drawings of the menu « Mon joueur »: one for each option. Flat on purpose, they only name what the 3D shows.
 import { groups } from "../lib/perso.mjs";
 
 const ink = "#071c43",

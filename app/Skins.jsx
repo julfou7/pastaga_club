@@ -1,8 +1,7 @@
 "use client";
-import { useRef, useState } from "react";
-import { Anchor, Check, Crown, Fish, Grape, Heart, Lock, Star, Sun, Target, Zap } from "lucide-react";
-import { gestures } from "../lib/gesture-profiles.mjs";
-import { goalOf, inSlot, isOwned, skins, slots } from "../lib/skins.mjs";
+// The pictures of what a player wears besides the character: boules, engravings, ring, jack, bag, back of the shirt.
+import { Anchor, Crown, Fish, Grape, Heart, Star, Sun, Target, Zap } from "lucide-react";
+import { skins } from "../lib/skins.mjs";
 import { facesOf } from "../lib/jacks.mjs";
 import { Bag } from "./Bags";
 import { Boule, Showcase } from "./Collection";
@@ -25,7 +24,7 @@ const plain = {
   plage: ["#8fd0ff", "#1a86ee", "#0a4a9c"], tonton: ["#ffffff", "#c3cad3", "#59626f"], pape: ["#b98a68", "#7d4b2f", "#3a2013"],
   inox: ["#f2f1ed", "#aeadaa", "#57565a"], noire: ["#6b6a6a", "#343333", "#0f0f10"], bronze: ["#f4d9b5", "#c4925e", "#664326"], or: ["#fff3b8", "#ffc74a", "#9a6410"],
 };
-const bare = { motif: "motif-aucun", encre: "encre-creux", stries: "stries-lisse" };
+export const bare = { motif: "motif-aucun", encre: "encre-creux", stries: "stries-lisse" };
 const marks = {
   "motif-etoile": Star, "motif-soleil": Sun, "motif-cigale": Cicada, "motif-coeur": Heart, "motif-eclair": Zap,
   "motif-cible": Target, "motif-poisson": Fish, "motif-ancre": Anchor, "motif-raisin": Grape, "motif-couronne": Crown,
@@ -95,170 +94,21 @@ export function FlatBoule({ look, name }) {
     </span>
   );
 }
-export function Progress({ goal }) {
-  return (
-    <div className="skingoal">
-      <p><Lock size={15} />{goal.text}</p>
-      <div>
-        <span className="xpbar"><i style={{ width: 100 * goal.share + "%", "--from": 0 }} /></span>
-        <b>{goal.now.toLocaleString("fr-FR")}/{goal.n.toLocaleString("fr-FR")}</b>
-      </div>
-    </div>
-  );
+// Something of the player seen large, beside them in « Mon joueur ». `look`: what the boule wears, engravings included.
+export function Large({ item, look, name }) {
+  if (item.slot === "rond") return <span className="stagering"><Ring id={item.id} /></span>;
+  if (item.slot === "but") return <Jacket id={item.id} />;
+  if (item.slot === "sac") return <Bag id={item.id} />;
+  const engraved = Object.entries(bare).some(([slot, id]) => look[slot] !== id);
+  return item.slot === "boules" && !item.soon && !engraved ? <Showcase set={item.id} name={name} /> : <FlatBoule look={look} name={name} />;
 }
-// The two gestures side by side, both moving: what is touched is chosen.
-function GesturePick({ value, choose }) {
-  return (
-    <div className="gesturepick" role="group" aria-label="Style de tir">
-      {gestures.map(({ id, name, note, film }) => (
-        <button key={film} type="button" aria-pressed={value === id} onClick={() => choose(id)}>
-          <Film name={film} />
-          <b>{name}</b>
-          <small>{note}</small>
-          {value === id && <Check className="worn" />}
-        </button>
-      ))}
-    </div>
-  );
-}
-// Still for those who asked their device for less motion, or where the film cannot start.
-function Film({ name }) {
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches,
-    poster = `/gestes/${name}.webp`;
-  return still ? (
-    <img src={poster} width="480" height="600" alt="" />
-  ) : (
-    <video src={`/gestes/${name}.mp4`} poster={poster} width="480" height="600" autoPlay loop muted playsInline disablePictureInPicture aria-hidden="true" />
-  );
-}
-// The menu of what one wears. A tab for each part, with what is worn there; then what is touched, large, and everything
-// there is. Something owned is put on as soon as it is touched. A closed one shows what it asks, and nothing changes.
-// `tabs`: [slot, name, page], where `page` stands for the stage and the grid. `stage` draws the chosen one, `small` its
-// picture in the tabs and the grid.
-export function Wardrobe({ tabs, start, list, worn, numbers, kept, choose, stage, small, children }) {
-  const [tab, setTab] = useState(tabs.some(([id]) => id === start) ? start : tabs[0][0]),
-    [seen, setSeen] = useState(null);
-  const [, title, page] = tabs.find(([id]) => id === tab);
-  return (
-    <div className="wardrobe">
-      <div className="skintabs" role="group" aria-label="Quoi changer">
-        {tabs.map(([id, name, , picture]) => (
-          <button key={id} type="button" aria-pressed={tab === id} onClick={() => { setTab(id); setSeen(null); }}>
-            <span className="skinpic">{picture ?? small(list(id).find((s) => s.id === worn[id]) ?? list(id)[0])}</span>
-            {name}
-          </button>
-        ))}
-      </div>
-      {page ?? <Shelf {...{ items: list(tab), title, worn: worn[tab], seen, numbers, kept, stage, small }} touch={(item, mine) => {
-        setSeen(mine ? null : item.id);
-        if (mine && worn[tab] !== item.id) choose(tab, item.id);
-      }} />}
-      {children}
-    </div>
-  );
-}
-function Shelf({ items, title, worn, seen, numbers, kept, stage, small, touch }) {
-  const item = items.find((s) => s.id === (seen ?? worn)) ?? items[0],
-    isMine = (s) => isOwned(s, numbers, kept),
-    rows = [["À toi", items.filter(isMine)], ["À gagner", items.filter((s) => !isMine(s))]];
-  // What a closed one asks is told on the stage, which may have been scrolled away.
-  const top = useRef(null);
-  return (
-    <>
-      <div className="skinstage" ref={top}>
-        {stage(item)}
-        <div className="skincard" aria-live="polite">
-          <h3>{item.name}</h3>
-          {item.note && <p className="joke">{item.note}</p>}
-          {!isMine(item) && <Progress goal={goalOf(item, numbers)} />}
-        </div>
-      </div>
-      {rows.map(([name, some]) => some.length > 0 && (
-        <section key={name} className="skinrow">
-          <h3>{name}</h3>
-          <div className="skingrid" role="group" aria-label={`${title}, ${name.toLowerCase()}`}>
-            {some.map((s) => {
-              const goal = isMine(s) ? null : goalOf(s, numbers);
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  className={(item.id === s.id ? "on " : "") + (goal ? "shut" : "")}
-                  aria-pressed={goal ? undefined : worn === s.id}
-                  aria-label={goal ? `${s.name}, à débloquer : ${goal.text}` : s.name}
-                  onClick={() => {
-                    touch(s, !goal);
-                    if (goal) top.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
-                  }}
-                >
-                  {small(s)}
-                  {worn === s.id && <Check className="worn" />}
-                  {goal && <small>{goal.tag}</small>}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      ))}
-    </>
-  );
-}
-
-export function BouleSkins({ collection, rond, chooseRing, but, chooseJacket, maillot, chooseShirt, sac, chooseBag, gesture, chooseGesture, start, perso, name, later }) {
-  // Trial of what is not drawn in the game yet: localStorage "pc-bientot" to true.
-  const [all] = useState(() => localStorage.getItem("pc-bientot") === "true"),
-    [trial, setTrial] = useState(bare);
-  const { numbers, kept } = collection.earned(),
-    worn = { ...trial, boules: trial.boules ?? collection.set, rond, but, maillot, sac },
-    engraved = Object.entries(bare).some(([slot, id]) => worn[slot] !== id);
-  const lookOf = (s) => ({ ...worn, ...(s.slot in bare || s.slot === "boules" ? { [s.slot]: s.id } : {}) });
-  // An engraving needs an ink that shows, a colour something to colour.
-  const shown = (s) => {
-    const look = lookOf(s);
-    if (s.slot === "encre" && look.motif === bare.motif && look.stries === bare.stries) look.motif = "motif-etoile";
-    return look;
-  };
-  return (
-    <Wardrobe
-      tabs={[
-        ["geste", "Tir", <GesturePick key="geste" value={gesture} choose={chooseGesture} />, <img key="film" src={`/gestes/${gestures.find((x) => x.id === gesture).film}.webp`} alt="" />],
-        ...slots.filter(([slot]) => inSlot(slot, all).length),
-      ]}
-      start={start}
-      list={(slot) => inSlot(slot, all)}
-      worn={worn}
-      numbers={numbers}
-      kept={kept}
-      choose={(slot, id) => {
-        if (slot === "rond") return chooseRing(id);
-        if (slot === "but") return chooseJacket(id);
-        if (slot === "maillot") return chooseShirt(id);
-        if (slot === "sac") return chooseBag(id);
-        if (slot !== "boules" || skins[id].soon) return setTrial({ ...trial, [slot]: id });
-        setTrial({ ...trial, boules: undefined });
-        collection.choose(id);
-      }}
-      stage={(s) =>
-        s.slot === "rond" ? (
-          <span className="stagering"><Ring id={s.id} /></span>
-        ) : s.slot === "but" ? (
-          <Jacket id={s.id} />
-        ) : s.slot === "maillot" ? (
-          <ShirtBack id={s.id} name={name || "Marcel"} />
-        ) : s.slot === "sac" ? (
-          <Bag id={s.id} />
-        ) : s.slot === "boules" && !s.soon && !engraved ? (
-          <Showcase set={s.id} name={name} />
-        ) : (
-          <FlatBoule look={shown(s)} name={name || "Marcel"} />
-        )
-      }
-      small={(s) =>
-        s.slot === "rond" ? <Ring id={s.id} /> : s.slot === "but" ? <Jacket id={s.id} /> : s.slot === "maillot" ? <ShirtBack id={s.id} name={name || "Marcel"} /> : s.slot === "sac" ? <Bag id={s.id} /> : <FlatBoule look={s.slot === "boules" ? { ...bare, boules: s.id } : shown(s)} name={name || "Marcel"} />
-      }
-    >
-      {later && <p className="skinlater">En ligne, tes objets changent à la prochaine partie.</p>}
-      {perso && <button type="button" className="btn cream" onClick={perso}>Son corps et ses vêtements</button>}
-    </Wardrobe>
-  );
+// The same on a tile.
+export const Small = ({ item, look, name }) =>
+  item.slot === "rond" ? <Ring id={item.id} /> : item.slot === "but" ? <Jacket id={item.id} /> : item.slot === "maillot" ? <ShirtBack id={item.id} name={name} /> : item.slot === "sac" ? <Bag id={item.id} /> : <FlatBoule look={look} name={name} />;
+// What a boule looks like with `item` on it. An engraving needs an ink that shows, a colour something to colour.
+export function engravedWith(item, worn) {
+  if (item.slot === "boules") return { ...worn, boules: item.id };
+  const look = { ...worn, [item.slot]: item.id };
+  if (item.slot === "encre" && look.motif === bare.motif && look.stries === bare.stries) look.motif = "motif-etoile";
+  return look;
 }

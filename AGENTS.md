@@ -9,7 +9,7 @@ Jeu de pétanque 3D en ligne et hors ligne contre des ordis. Ce fichier s'adress
 | Règles, tir, boules, ordis, tours, temps de jeu | [docs/GAMEPLAY.md](docs/GAMEPLAY.md), **avant** de modifier le code |
 | Règlement officiel de la pétanque et écarts du jeu | [docs/REGLEMENT.md](docs/REGLEMENT.md) |
 | Décor, caméras, foule, affichage du score | [docs/MISE-EN-SCENE.md](docs/MISE-EN-SCENE.md) |
-| Personnage du joueur en 3D, menu « Mon perso » | [docs/PERSO-3D.md](docs/PERSO-3D.md) et l'issue [#49](https://github.com/julfou7/pastaga_club/issues/49) |
+| Personnage du joueur en 3D, écran « Mon joueur » | [docs/PERSO-3D.md](docs/PERSO-3D.md) et l'issue [#49](https://github.com/julfou7/pastaga_club/issues/49) |
 | Sacoches des joueurs en 3D | [docs/SACOCHES-3D.md](docs/SACOCHES-3D.md) et l'issue [#53](https://github.com/julfou7/pastaga_club/issues/53) |
 | Marques inventées : liste, logos, couleurs | [docs/MARQUES.md](docs/MARQUES.md) |
 | Fabrication d'un décor ou du public dans Blender | Le `README.md` de son dossier dans [art](art) |

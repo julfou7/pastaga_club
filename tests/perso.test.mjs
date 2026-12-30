@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { anyLook, newLook, goalFor, groups, groupsIn, has, hides, lookOf, missing, offered, onTrial, optionsIn, ready, sentLook, shortLook, tabs, usual, wardrobe } from "../lib/perso.mjs";
+import { anyLook, newLook, goalFor, groups, groupsIn, has, hides, lookOf, missing, offered, optionsIn, ready, sentLook, shortLook, tabs, usual, wardrobe } from "../lib/perso.mjs";
 import { filesOf } from "../lib/coiffe.js";
 import { figureFor } from "../lib/people.mjs";
+import { entrances, quipOf, steps } from "../lib/quips.mjs";
 import { serve } from "../lib/service.mjs";
 import { keptWith, numbersOf, skins } from "../lib/skins.mjs";
 import { database } from "./helpers.mjs";
@@ -24,7 +25,7 @@ test("le départ existe et il est libre partout", () => {
   }
 });
 test("le corps, le visage, les cheveux et les couleurs sont toujours libres", () => {
-  const body = ["corps", "visage", "poil"].flatMap((t) => tabs[t].groups);
+  const body = [...tabs.corps.groups, ...tabs.tete.groups.filter((id) => !["chapeau", "lunettes"].includes(id))];
   for (const [id, g] of Object.entries(groups))
     if (body.includes(id) || g.colours) for (const o of Object.values(g.options)) assert.equal(o.how, undefined, id);
 });
@@ -103,13 +104,13 @@ test("une option sans modèle disparaît du menu et de tous les persos", () => {
   const state = { launched: true, gone: ["haut:marcel", "humeur:concentre", "humeur:ronchon", "humeur:malin"] };
   assert.ok(!optionsIn("haut", state).some(([id]) => id === "marcel"));
   // Un seul choix : la ligne entière se cache.
-  assert.deepEqual(groupsIn("attitude", state), ["victoire"]);
+  assert.deepEqual(groupsIn("geste", state), ["victoire"]);
   assert.equal(lookOf({ haut: "marcel", bas: "jean" }, all, state).haut, "polo");
   for (let i = 0; i < 100; i++) assert.notEqual(anyLook(all, Math.random, state).haut, "marcel");
   // Une ligne entière, sauf son départ.
   assert.deepEqual(optionsIn("haut", { launched: true, gone: ["haut"] }).map(([id]) => id), ["polo"]);
   // Un seul modèle, mais plusieurs couleurs : la ligne reste.
-  assert.deepEqual(groupsIn("tenue", { launched: true, gone: ["haut", "bas", "pieds", "chaussettes", "chausscol"] }), ["bas", "pieds"]);
+  assert.deepEqual(groupsIn("tenue", { launched: true, gone: ["haut", "bas", "pieds", "chaussettes", "chausscol", "poignet", "ceinture", "cou"] }), ["bas", "pieds"]);
   // Avant la mise en ligne, un perso gardé ne perd rien.
   assert.ok(optionsIn("haut", { ...state, launched: false }).some(([id]) => id === "marcel"));
 });
@@ -136,12 +137,9 @@ test("chaque choix montré change le perso en 3D, et chaque choix qui ne change 
     for (const id of ids) if (!shown.includes(id)) assert.ok(shown.some((o) => of(o) === of(id)), `${group}:${id} a un modèle`);
   }
 });
-test("l'adresse d'essai allume le menu sur cet appareil, et l'éteint", () => {
-  const kept = new Map(),
-    store = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) };
-  assert.equal(onTrial("", store), false);
-  assert.equal(onTrial("?essai=autre", store), false);
-  assert.equal(onTrial("?essai=perso", store), true);
-  assert.equal(onTrial("", store), true);
-  assert.equal(onTrial("?essai=non", store), false);
+test("chaque étape a son nom et sa question, et chaque choix visible du corps, de la tête et de la tenue a sa blague", () => {
+  for (const id of Object.keys(tabs)) assert.ok(steps[id].name && steps[id].ask, id);
+  assert.ok(entrances.length > 3);
+  for (const id of ["corps", "tete", "tenue", "sponsors"])
+    for (const row of groupsIn(id, offered)) for (const [option] of optionsIn(row, offered)) assert.ok(quipOf(row, option), `${row}:${option}`);
 });

@@ -2,7 +2,7 @@
 
 Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. Le suivi, étape par étape, est dans l'issue [#49](https://github.com/julfou7/pastaga_club/issues/49).
 
-- **Ce qui existe** : le menu « Mon perso » ([`app/Perso.jsx`](../app/Perso.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
+- **Ce qui existe** : les étapes Corps, Tête, Tenue et Sponsors de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
 - **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 192 variantes et 86 couleurs. Un test vérifie que ce document les nomme toutes.
 
@@ -16,7 +16,7 @@ Les numéros d'issues inférieurs à 100 sont ceux de ce dépôt. Les plus grand
 
 ## Voir le menu et l'essayer
 
-- **Sur un téléphone** : ouvre https://pastaga-club.julianfouillade.workers.dev/?essai=perso. Le menu s'ouvre tout de suite. Sinon : « Mon joueur », puis « Son corps et ses vêtements ».
+- **Sur un téléphone** : ouvre https://pastaga-club.julianfouillade.workers.dev/?essai=perso. Le menu s'ouvre tout de suite. Sinon : « Mon joueur », sur l'accueil.
 - **En local** : `npm ci`, `npm run db:local`, `npm run dev`, puis http://localhost:5173/?essai=perso.
 - **Essayer une pièce fermée** : la toucher suffit, `Stage` la reçoit. Pour la porter en partie, dans la console, avant de recharger : `localStorage.setItem("pc-kept", '["haut:costume","chapeau:helice"]')`. Fais-le sans compte Google connecté, sinon la pièce reste acquise au compte. Une pièce « bientôt » s'ouvre de la même façon, hors ligne seulement.
 - **Remettre à neuf** : `localStorage.removeItem("pc-perso")` et `localStorage.removeItem("pc-kept")`.
@@ -37,7 +37,7 @@ Un nom de variante par emplacement, toujours complet dans le menu :
 
 ### Dans le menu
 
-`Stage`, en haut de `app/Perso.jsx`, donne `look` (pièce essayée comprise) et `group` (l'emplacement en cours) à [`lib/mirror.js`](../lib/mirror.js), qui dessine le personnage avec `createThrower`, habillé par `figureFor` (`lib/people.mjs`), comme en partie. **Une pièce branchée dans `figureFor` et `lib/lanceur.js` se voit donc aux deux endroits** : retire-la alors de `missing`. `framing`, dans `lib/mirror.js`, dit ce que l'on voit de près. Ce qu'il fait, et doit garder :
+`Stage`, en haut de `app/Player.jsx`, donne `look` (pièce essayée comprise) et `row` (l'emplacement en cours) à [`lib/mirror.js`](../lib/mirror.js), qui dessine le personnage avec `createThrower`, habillé par `figureFor` (`lib/people.mjs`), comme en partie. **Une pièce branchée dans `figureFor` et `lib/lanceur.js` se voit donc aux deux endroits** : retire-la alors de `missing`. `framing`, dans `lib/mirror.js`, dit ce que l'on voit de près. Ce qu'il fait, et doit garder :
 
 1. charger son module à la demande (`import()`), comme `Showcase` dans `app/Collection.jsx` pour les boules, et garder la silhouette si WebGL manque ;
 2. dessiner sur le même fond que la page (`backdrop`, une copie de celui de `.perso`), car les cheveux se fondent dans ce qui est derrière eux ; le personnage debout et en entier dans la zone, qui change de taille selon l'écran ;
@@ -45,7 +45,7 @@ Un nom de variante par emplacement, toujours complet dans le menu :
 4. montrer un changement en moins d'une demi-seconde ;
 5. dessiner 30 fois par seconde au plus tant qu'il respire seulement, rien quand la page est cachée, et tout libérer à la fermeture (géométries, matières, images, contexte WebGL).
 
-Le catalogue complète le miroir et permet l’essai séparé des deux pieds, sans remplacer la rotation au doigt.
+Les deux nouvelles paires de chaussures s’inspectent pied par pied, sans remplacer la rotation au doigt.
 
 ### En partie
 

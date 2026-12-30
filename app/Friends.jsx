@@ -276,7 +276,7 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
       last.current = 0;
       return refresh();
     },
-    // « Mon perso » was changed. Nothing to say if it fails: the next opening sends it.
+    // « Mon joueur » was changed. Nothing to say if it fails: the next opening sends it.
     async keepPerso() {
       const token = read(secretKey);
       if (!token) return;
