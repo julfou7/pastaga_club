@@ -20,7 +20,7 @@ Fiche de chaque sponsor : métier, slogan, logo, couleurs, fichiers et endroits.
 | `decathlong` | **DÉCATHLONG** | Magasin de sport, premier prix | Aucun | Oui |
 | `cochonnou` | **COCHONNOU** | Saucisson | Aucun | Oui |
 | `oranginette` | **ORANGINETTE** | Boisson à l'orange | Aucun | Oui |
-| `ricarreau` | **RICARREAU** | Pastis | Aucun | **Non** pour le cochonnet. Le panneau du Vieux-Port reste affiché |
+| `ricarreau` | **RICARREAU** | Pastis | Aucun | **Non** : `navettes` prend la place de son panneau, le tout pourri celle de son cochonnet |
 | `pastag-tv` | **PASTAG TV** | Chaîne de télé du club | Aucun | Oui |
 | `saint-pastaga` | **SAINT-PASTAGA** | Fête de Carmaux et son concours de pétanque | Carmaux, sa fête, ses boules | Oui |
 | `tchatche` | **TCHATCHE PIZZA** | Pizzeria de Carmaux | livrée tiède, racontée chaude | Oui |
@@ -57,7 +57,7 @@ Des enseignes de décor, toutes affichées aussi quand un enfant joue. Un nom et
 | `anis-medisant` | **ANIS MÉDISANT** | Boisson anisée | Il délie les langues | `#23689f`, `#fff4d8` | Vieux-Port : drapeau. Sa bâche est sous DÉCATHLONG | `art/port/signs.py` |
 | `grand-cagnard` | **LE GRAND CAGNARD** | Concours de pétanque du Vieux-Port | Ici, on finit toujours à l'ombre | `#c5402c`, `#fbeecb` | Vieux-Port : bâches des deux bouts, drapeau. C'est le nom du concours | `art/port/signs.py` |
 | `glissade` | **SAVON LA GLISSADE** | Savonnerie | Lave tout, sauf une Fanny | `#f4efe2`, `#2a6b50` | Vieux-Port : bâche du fond | `art/port/signs.py` |
-| `navettes` | **NAVETTES PEUT-ÊTRE** | Biscuits et navette du port | Des biscuits, quand on arrive | `#1f5f94`, `#fff4d8` | Vieux-Port : bâche du fond, cachée par RICARREAU, et la navette à quai, LE PEUT-ÊTRE | `art/port/signs.py`, `art/port/boats.py` |
+| `navettes` | **NAVETTES PEUT-ÊTRE** | Biscuits et navette du port | Des biscuits, quand on arrive | `#1f5f94`, `#fff4d8` | Vieux-Port : bâche du fond, cachée par RICARREAU sauf quand un enfant joue, et la navette à quai, LE PEUT-ÊTRE | `art/port/signs.py`, `art/port/boats.py` |
 | `mauvais-perdants` | **BAR DES MAUVAIS PERDANTS** | Bar | | `#8e2f22`, `#f7e6bd` | Vieux-Port : enseigne du bar | `art/port/signs.py` |
 | `grisou` | **COUP D'GRISOU** | Biscuiterie | le biscuit qui pète sous la dent | `#5b2418`, `#ffd35c` | Parc du Candou : barrière | `art/candou/panneaux/panneaux.html` |
 | `kasse` | **VERRES KASSÉ** | Verrerie | fragile depuis toujours | `#0b5d56`, `#f6fffb` | Parc du Candou : à la place de VINOBOULIE quand un enfant joue | `art/candou/panneaux/panneaux.html` |

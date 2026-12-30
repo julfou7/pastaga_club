@@ -213,7 +213,7 @@ Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un
 | **DÉCATHLONG** | Le magasin de sport, pour le matériel premier prix | Le Vieux-Port, côté mairie. Cochonnet, [trousse](#sacoches), visière de [Fanny](#chacun-sa-tête) |
 | **COCHONNOU** | Le saucisson, dont la ficelle finit sur un cochonnet | Parc du Candou, barrière du milieu. Cochonnet |
 | **ORANGINETTE** | La boisson à l'orange | La Ciotat, mur du fond. Cochonnet |
-| **RICARREAU** | Le pastis, son soleil est strié comme une boule | Le Vieux-Port, côté port. Cochonnet |
+| **RICARREAU** | Le pastis, son soleil est strié comme une boule | Le Vieux-Port, côté port. Cochonnet. **Jamais quand un enfant joue** : NAVETTES PEUT-ÊTRE (« Des biscuits, quand on arrive ») prend la place de son panneau |
 | **PASTAG TV** | La chaîne du club | Panneaux du Pastaga Masters |
 | **SAINT-PASTAGA** | La grande fête de Carmaux et son concours de pétanque (« Carmaux, sa fête, ses boules ») | Parc du Candou, barrière du milieu, devant les arcades |
 | **TCHATCHE PIZZA** | Une pizzeria de Carmaux (« livrée tiède, racontée chaude ») | Parc du Candou, une barrière à chaque bout |
@@ -2764,4 +2764,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-29 | L'écran blanc en anglais « This page couldn't load » disparaît. Le jeu attend ses fichiers et se recharge tout seul, puis affiche au besoin un écran en français qui ramène à la partie (#211). |
 | 2026-12-30 | Le public applaudit exactement tant qu'on l'entend, sur tous les terrains, y compris en fin de mène, à la victoire et dans les rangs du fond du Pastaga Masters (#220). |
 | 2026-12-30 | Chacun garde son propre perso, à toutes les places, à chaque tour du tournoi et chez tous les joueurs. Un perso est tiré au hasard à la création du compte, ou une fois pour un compte existant, puis gardé (#219). |
-| 2026-12-30 | Parc du Candou : quatre clins d'œil au coin, SAINT-PASTAGA, TCHATCHE PIZZA, VINOBOULIE et S·N CARREAUSSERIE. Tous les panneaux des barrières sont nets, même de près. Pas de panneau de vin quand un enfant joue (#227). |
+| 2026-12-30 | Parc du Candou : quatre clins d'œil au coin, SAINT-PASTAGA, TCHATCHE PIZZA, VINOBOULIE et S·N CARREAUSSERIE. Tous les panneaux des barrières sont nets, même de près. Pas de panneau de vin quand un enfant joue, ni celui de RICARREAU au Vieux-Port (#227). |
