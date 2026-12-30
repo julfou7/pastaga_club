@@ -91,6 +91,8 @@ import { Player } from "./Player";
 import { profileOf } from "../lib/gesture-profiles.mjs";
 import { Gear, Profile, ProfileRow } from "./Profile";
 import { GiftBox, GiftCard } from "./Gift";
+import { Haul } from "./Haul";
+import { Slate } from "./Slate";
 import { modeOf, parcelsOf } from "../lib/gifts.mjs";
 import Board from "./Board";
 import { Roulette } from "./Roulette";
@@ -669,7 +671,9 @@ export default function Club() {
     [drill, setDrill] = useState(drillOf());
   // Gifts already unwrapped on this device, and the mode whose parcels are on screen.
   const [unwrapped, setUnwrapped] = useState([]),
-    [parcel, setParcel] = useState(null);
+    [parcel, setParcel] = useState(null),
+    // What the bag held when it came on screen.
+    [haul, setHaul] = useState(null);
   const rond = collection.ring(ring),
     but = collection.jacket(jacket),
     maillot = collection.shirt(shirt),
@@ -1657,6 +1661,29 @@ export default function Club() {
     setUnwrapped(next);
     save("cadeaux", next);
   }
+  // What the game brought besides the gifts: the bag of the player, after their parcels.
+  const sacking = !!over && resting && !parcel && !dialog && !g.kid && !g.players[seat]?.kid && !(reward && parcelsOf(reward, collection.earned(), unwrapped).length);
+  useEffect(() => {
+    if (!sacking || haul) return;
+    const wait = setTimeout(() => {
+      const list = collection.haul();
+      if (list.length) setHaul(list);
+    }, 1500);
+    return () => clearTimeout(wait);
+  }, [sacking, g?.id]);
+  // A return game does not wait for it: what was not taken out comes at the next end.
+  useEffect(() => {
+    if (over) return () => setHaul(null);
+  }, [!over]);
+  function putOn({ id, slot }) {
+    const row = { boules: collection.choose, rond: chooseRing, but: chooseJacket, maillot: chooseShirt, sac: chooseBag }[slot];
+    if (row) return row(id);
+    const look = { ...perso, [slot]: id.split(":")[1] };
+    setPerso(look);
+    save("perso", look);
+    save("perso-neuf", true);
+    friends.keepPerso();
+  }
   function wearGift({ id, slot }) {
     if (slot === "rond") chooseRing(id);
     else if (slot === "but") chooseJacket(id);
@@ -2033,6 +2060,7 @@ export default function Club() {
             }}
             friends={() => open("friends")}
             dress={() => dressUp()}
+            slate={() => visit("ardoise")}
           />
           )}
         </main>
@@ -2277,7 +2305,7 @@ export default function Club() {
           onStage={onStage}
           onReview={setReviewing}
           onEnd={setResting}
-          gain={<Gain gain={collection.gainOf(g)} open={() => dressUp("boules")} rings={() => dressUp("rond")} />}
+          gain={<Gain gain={collection.gainOf(g)} near={over ? collection.near(1)[0] : null} open={() => visit("ardoise")} />}
         />
       )}
       {resume && (
@@ -2457,6 +2485,7 @@ export default function Club() {
         <Player
           look={perso}
           facts={collection.earned()}
+          souvenir={collection.souvenir}
           name={user.name || g?.players[seat]?.name}
           worn={{ boules: collection.set, rond, but, maillot, sac }}
           wear={(slot, id) => ({ boules: collection.choose, rond: chooseRing, but: chooseJacket, maillot: chooseShirt, sac: chooseBag })[slot](id)}
@@ -2579,6 +2608,14 @@ export default function Club() {
       )}
       {parcel && (
         <GiftBox key={parcel.gift.id} name={user.name} {...parcel} opened={unwrap} wear={wearGift} close={() => showParcel(parcel.mode)} />
+      )}
+      {haul && (
+        <Haul haul={haul} bag={sac} name={user.name} taken={collection.taken} wear={putOn} close={() => setHaul(null)} />
+      )}
+      {dialog === "ardoise" && (
+        <Panel title="L’ardoise du bar" kicker="Trois contrats" small close={leave}>
+          <Slate slate={collection.slate()} change={collection.swapContract} near={collection.near(3)} facts={collection.earned()} />
+        </Panel>
       )}
       {dialog === "cent" && (
         <Panel title="Les 100 défis" kicker="Du n° 1 au n° 100" close={() => open(null)}>
