@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { anyLook, newLook, goalFor, groups, groupsIn, has, lookOf, missing, onTrial, optionsIn, ready, sentLook, shortLook, tabs, usual, wardrobe } from "../lib/perso.mjs";
+import { anyLook, newLook, goalFor, groups, groupsIn, has, hides, lookOf, missing, offered, onTrial, optionsIn, ready, sentLook, shortLook, tabs, usual, wardrobe } from "../lib/perso.mjs";
+import { filesOf } from "../lib/coiffe.js";
+import { figureFor } from "../lib/people.mjs";
 import { serve } from "../lib/service.mjs";
 import { keptWith, numbersOf, skins } from "../lib/skins.mjs";
 import { database } from "./helpers.mjs";
@@ -101,13 +103,34 @@ test("une option sans modèle disparaît du menu et de tous les persos", () => {
   assert.deepEqual(groupsIn("attitude", state), ["victoire"]);
   assert.equal(lookOf({ haut: "marcel", bas: "jean" }, all, state).haut, "polo");
   for (let i = 0; i < 100; i++) assert.notEqual(anyLook(all, Math.random, state).haut, "marcel");
-  // Avant la mise en ligne, l'essai montre tout.
+  // Une ligne entière, sauf son départ.
+  assert.deepEqual(optionsIn("haut", { launched: true, gone: ["haut"] }).map(([id]) => id), ["polo"]);
+  // Un seul modèle, mais plusieurs couleurs : la ligne reste.
+  assert.deepEqual(groupsIn("tenue", { launched: true, gone: ["haut", "bas", "pieds", "chaussettes", "chausscol"] }), ["bas", "pieds"]);
+  // Avant la mise en ligne, un perso gardé ne perd rien.
   assert.ok(optionsIn("haut", { ...state, launched: false }).some(([id]) => id === "marcel"));
 });
 test("ce qui manque existe, et n'est jamais le départ", () => {
   for (const key of missing) {
     const [slot, id] = key.split(":");
-    assert.ok(groups[slot]?.options[id] && usual[slot] !== id, key);
+    assert.ok(id === undefined ? groups[slot] : groups[slot]?.options[id] && usual[slot] !== id, key);
+  }
+});
+test("chaque choix montré change le perso en 3D, et chaque choix qui ne change rien est caché", () => {
+  // Un homme et une femme, avec de quoi voir la couleur d'un chapeau, de lunettes ou d'une barbe.
+  const bases = ["homme", "femme"].map((base) => ({ ...usual, base, barbe: "courte", chapeau: "bob", lunettes: "vue" })),
+    drawn = (look) => {
+      const { name, tint, look: { key: _, ...rest } } = figureFor(look);
+      for (const slot of ["coupe", "barbe", "chapeau", "lunettes"]) rest[slot] = filesOf({ [slot]: rest.coiffe[slot] }).join();
+      const { cheveux, poils, chapeaucol, lunettescol } = rest.coiffe;
+      return JSON.stringify([name, tint, { ...rest, coiffe: { cheveux, poils, chapeaucol, lunettescol } }]);
+    };
+  for (const [group, { options }] of Object.entries(groups)) {
+    const ids = Object.keys(options),
+      shown = ids.filter((id) => !hides(group, id, offered)),
+      of = (id) => bases.map((look) => drawn({ ...look, [group]: id })).join();
+    assert.equal(new Set(shown.map(of)).size, shown.length, group);
+    for (const id of ids) if (!shown.includes(id)) assert.ok(shown.some((o) => of(o) === of(id)), `${group}:${id} a un modèle`);
   }
 });
 test("l'adresse d'essai allume le menu sur cet appareil, et l'éteint", () => {

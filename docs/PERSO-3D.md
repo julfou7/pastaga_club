@@ -2,7 +2,7 @@
 
 Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. Le suivi, étape par étape, est dans l'issue [#49](https://github.com/julfou7/pastaga_club/issues/49).
 
-- **Ce qui existe** : le menu « Mon perso » ([`app/Perso.jsx`](../app/Perso.jsx)), publié mais caché aux joueurs, avec une silhouette en pointillés à la place du personnage. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
+- **Ce qui existe** : le menu « Mon perso » ([`app/Perso.jsx`](../app/Perso.jsx)), publié mais caché aux joueurs, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces ci-dessous en 3D, dans le menu puis en partie.
 - **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 150 variantes et 86 couleurs. Un test vérifie que ce document les nomme toutes.
 
@@ -35,15 +35,15 @@ Un nom de variante par emplacement, toujours complet dans le menu :
 
 ## Brancher la 3D
 
-### Dans le menu, à la place de `Stage`
+### Dans le menu
 
-`Stage`, en haut de `app/Perso.jsx`, reçoit déjà `look` (pièce essayée comprise) et `group` (l'emplacement en cours). Le composant qui le remplace doit :
+`Stage`, en haut de `app/Perso.jsx`, donne `look` (pièce essayée comprise) et `group` (l'emplacement en cours) à [`lib/mirror.js`](../lib/mirror.js), qui dessine le personnage avec `createThrower`, habillé par `figureFor` (`lib/people.mjs`), comme en partie. **Une pièce branchée dans `figureFor` et `lib/lanceur.js` se voit donc aux deux endroits** : retire-la alors de `missing`. `framing`, dans `lib/mirror.js`, dit ce que l'on voit de près. Ce qu'il fait, et doit garder :
 
 1. charger son module à la demande (`import()`), comme `Showcase` dans `app/Collection.jsx` pour les boules, et garder la silhouette si WebGL manque ;
 2. dessiner sur fond transparent, le personnage debout et en entier dans la zone, qui change de taille selon l'écran ;
 3. le faire tourner sous le doigt, et cadrer de près selon `group` : la tête pour le nez, les pieds pour les chaussures ;
 4. montrer un changement en moins d'une demi-seconde ;
-5. ne rien redessiner quand rien ne bouge, et tout libérer à la fermeture (géométries, matières, images, contexte WebGL).
+5. dessiner 30 fois par seconde au plus tant qu'il respire seulement, rien quand la page est cachée, et tout libérer à la fermeture (géométries, matières, images, contexte WebGL).
 
 ### En partie
 
@@ -58,8 +58,8 @@ Un nom de variante par emplacement, toujours complet dans le menu :
 
 Tout se règle en haut de `lib/perso.mjs` :
 
-- **`missing`** : la liste des variantes sans modèle, par exemple `["haut:peignoir", "victoire:sieste"]`. Quand `ready` est à `true`, elles disparaissent du menu, du tirage au hasard et des persos déjà gardés. Une ligne qui n'a plus qu'un choix se cache aussi. N'y mets jamais une variante de départ : un test le refuse.
-- **`ready`** à `true` montre le menu à tout le monde, et les pièces gagnées sont alors retenues. Tant qu'il est à `false`, l'essai montre tout, `missing` compris.
+- **`missing`** : la liste des variantes qui ne changent rien en 3D, par exemple `"haut:peignoir"`, ou une ligne entière sauf son départ, `"haut"`. Un test la compare à ce que dessine `figureFor`. Quand `ready` est à `true`, elles disparaissent du menu, du tirage au hasard et des persos déjà gardés. Une ligne qui n'a plus qu'un choix se cache aussi, sauf si sa couleur se choisit. N'y mets jamais une variante de départ : un test le refuse.
+- **`ready`** à `true` montre le menu à tout le monde, et les pièces gagnées sont alors retenues. Le menu ne montre jamais ce qui est dans `missing`, même à l'essai.
 
 Passer `ready` à `true` et fusionner met le menu en ligne : il faut l'accord de Julian, sur images. Mets à jour la section [Mon perso](GAMEPLAY.md#mon-perso) et [Le lanceur](GAMEPLAY.md#le-lanceur) dans la même pull request.
 
@@ -133,7 +133,7 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 
 ## Par quoi commencer
 
-1. Le personnage actuel dans le menu, à la place de `Stage`.
+1. Le personnage actuel dans le menu : fait (#228).
 2. `base`, `peau`, `carrure`, `age`, puis `coupe` et `barbe` : ce sont elles qui rendent chacun reconnaissable. `GENS`, dans [`art/lanceur/perso.py`](../art/lanceur/perso.py), décrit déjà sept corps par des nombres : trois femmes et quatre hommes, de 23 à 62 ans, de 1,58 à 1,85 m.
 3. Les pièces libres : trois hauts, quatre bas, deux paires de chaussures, trois sortes de chaussettes avec « sans », la casquette, le bob, les lunettes de vue, le bracelet, la chiffonnette.
 4. Le `look` en partie.

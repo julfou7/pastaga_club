@@ -1975,9 +1975,14 @@ Tout ce qui change l'aspect du joueur, sur un seul écran (Julian, 29 décembre 
 
 ### Mon perso
 
-L'écran où le joueur compose son personnage (Julian, 27 décembre 2026). **Caché aux joueurs** jusqu'à l'arrivée de la 3D : l'adresse du jeu suivie de `?essai=perso` l'ouvre et montre son bouton, « Son corps et ses vêtements », en bas de [« Mon joueur »](#mon-joueur), sur cet appareil seulement, et `?essai=non` l'enlève. Une silhouette en pointillés tient la place du personnage. En partie, chacun a déjà [son propre perso](#un-perso-pour-chacun).
+L'écran où le joueur compose son personnage (Julian, 27 décembre 2026). **Caché aux joueurs** tant que Julian ne l'ouvre pas : l'adresse du jeu suivie de `?essai=perso` l'ouvre et montre son bouton, « Son corps et ses vêtements », en bas de [« Mon joueur »](#mon-joueur), sur cet appareil seulement, et `?essai=non` l'enlève. En partie, chacun a déjà [son propre perso](#un-perso-pour-chacun).
 
-- **150 variantes et 86 couleurs, en six onglets** : corps, visage, cheveux, tenue, accessoires, attitude. Une seule ligne de choix à la fois. La liste complète est dans [PERSO-3D.md](PERSO-3D.md).
+- **Le vrai perso est au-dessus des choix, le même qu'en partie, et change dès qu'on touche une variante, une couleur ou le dé** (Julian, 30 décembre 2026) (#228). Il est debout dans son rond, une de ses boules à la main, et respire. Une nouvelle coupe ou un autre corps se télécharge la première fois : l'ancien reste affiché jusque-là. Code : `lib/mirror.js`, `figureFor` (`lib/people.mjs`).
+- **La vue se rapproche** du visage pour la peau, le visage, les cheveux, la barbe, le chapeau et les lunettes, et des pieds pour les chaussures. Le perso tourne sous le doigt, et revient de face au choix suivant.
+- Si l'appareil demande moins d'animations, il ne bouge pas tout seul. Sans 3D, une silhouette en pointillés le remplace.
+- **Seuls les choix qui se voient en 3D sont montrés** (`missing`, `lib/perso.mjs`) : base, carrure, taille, âge (45 ou 70 ans), peau, forme du visage, nez (droit, long, large, en patate), coupes sauf la nuque longue, barbes, couleur du bermuda et des chaussures, casquette, bob, béret, visière, lunettes de vue, rondes et de soleil. Le reste attend son modèle.
+
+- **150 variantes et 86 couleurs prévues**, dont 56 et 72 montrées aujourd'hui, en cinq onglets : corps, visage, cheveux, tenue, accessoires. Une seule ligne de choix à la fois. La liste complète est dans [PERSO-3D.md](PERSO-3D.md).
 - **Le corps, le visage, les cheveux, la barbe et les couleurs sont libres** pour tout le monde. 48 vêtements, accessoires et gestes de victoire se gagnent, par les niveaux, les victoires en multi, la campagne de tir, les 100 défis ou le défi du jour, avec les mêmes conditions que les [boules](#niveaux-et-collection-de-boules). Trois sont marqués « Bientôt » : personne ne peut les avoir.
 - **Une pièce fermée s'essaie** : le jeu dit ce qu'elle demande et où l'on en est. « Garder le reste » garde le perso sans elle.
 - **Le haut est toujours à la couleur de l'équipe.** Aucune autre pièce n'en a le bleu ni l'orange.
@@ -2763,3 +2768,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-30 | Le public applaudit exactement tant qu'on l'entend, sur tous les terrains, y compris en fin de mène, à la victoire et dans les rangs du fond du Pastaga Masters (#220). |
 | 2026-12-30 | Chacun garde son propre perso, à toutes les places, à chaque tour du tournoi et chez tous les joueurs. Un perso est tiré au hasard à la création du compte, ou une fois pour un compte existant, puis gardé (#219). |
 | 2026-12-30 | Les joueurs ont de vrais cheveux et de vraies barbes, de la même couleur que leurs sourcils. Chacun des cinquante adversaires du tournoi a sa propre tête, et la coupe, la barbe, le chapeau, les lunettes et la peau de chaque perso se voient enfin dans le rond (#218). |
+| 2026-12-30 | « Mon perso » montre le vrai personnage, changé à chaque choix, et seulement les choix qui se voient. La carrure, la forme du visage et le nez de chaque perso se voient aussi en partie. Le menu reste caché aux joueurs (#228). |

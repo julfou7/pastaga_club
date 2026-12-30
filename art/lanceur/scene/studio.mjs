@@ -23,6 +23,10 @@ window.prises = async () => {
     for (let i = 0; i < 12; i++) actor.prepare(cam, false)
     await new Promise(ok => setTimeout(ok, 10))
   }
+  const only = new URLSearchParams(location.search).get('only')?.split(',').map(Number)
+  const seen = [...roster.entries()].filter(([i]) => !only || only.includes(i))
+  actor.groom(seen.map(([, p]) => ({ name: p.body, look: cupLooks[p.name] })))
+  while (!seen.every(([, p]) => actor.has(p.body, cupLooks[p.name]))) await new Promise(ok => setTimeout(ok, 10))
   const props = new T.Scene()
   const ball = p.boule({kit: 0, set:'inox', team:1, name:''})
   props.add(ball.o, new T.HemisphereLight(0xffffff,0x96826e,2))
@@ -50,9 +54,7 @@ window.prises = async () => {
     const blob = await new Promise(ok => canvas.toBlob(ok,'image/jpeg',0.97))
     await fetch('/'+file+'.jpg',{method:'POST',body:blob})
   }
-  const only = new URLSearchParams(location.search).get('only')
-  for (const [i, person] of roster.entries()) {
-    if (only && !only.split(',').includes(String(i))) continue
+  for (const [i, person] of seen) {
     const look = cupLooks[person.name]
     actor.dress(1, person.body, person.tint, '', look)
     pose('tire',-3,0.22)
