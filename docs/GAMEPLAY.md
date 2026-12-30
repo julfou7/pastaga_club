@@ -1999,8 +1999,9 @@ Tout ce qui se voit du joueur, sur un seul écran, à composer étape par étape
 - **Le dé** tire un perso au hasard, parmi ce que l'on a : des inconnus défilent moins d'une seconde sur les choix, puis l'un d'eux reste. Les sponsors ne changent pas. Une flèche, sous le dé, rend le joueur d'avant.
 - **L'entrée en piste** termine les étapes : le nom du joueur en grand, une phrase au hasard, des confettis, et il tire avec son style. « En piste ! » ferme, « Retoucher » revient à la première étape. La croix ferme à tout moment, et tout ce qui a été choisi est déjà gardé.
 - **Le style de tir** (`gestures`, `lib/gesture-profiles.mjs`) : son joueur tire en boucle, vu de côté, avec le style choisi.
-  - **Le classique**, de la main droite, au départ.
-  - **Le gaucher aérien**, de la main gauche, le bras très haut derrière. Il est ouvert à tout le monde.
+  - **Le classique**, de la main droite, au départ : il vise le bras tendu devant lui, puis la main recule jusqu'à hauteur d'épaule. C'est aussi le tir des ordis et des autres joueurs.
+  - **Le gaucher aérien**, de la main gauche : ramassé, la boule basse, il monte la main plus haut que sa tête derrière lui, puis finit le bras au ciel. Il est ouvert à tout le monde. Au point et au cochonnet, c'est le geste de tous, en miroir.
+  - **Dans les deux, tout le corps tire** (#260) : les jambes plient pendant que le bras recule, poussent au lâcher, le talon arrière se lève, et l'autre bras équilibre. La boule part au même instant et du même endroit, à 5 cm près.
   - Le style vaut pour le tir, le pointage et le cochonnet de son propre joueur, dès le lancer suivant. Il ne change ni la trajectoire ni la difficulté. Il reste sur l'appareil (`pc-geste`), et les autres joueurs en ligne ne le voient pas. L'[entraînement](#entraînement) montre toujours le gaucher.
 - Un appareil réglé pour réduire les animations montre le joueur immobile, sans tour sur lui-même.
 
@@ -2828,6 +2829,7 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-30 | Une notification prévient celui qui a quitté l'écran du salon quand quelqu'un arrive, et le ramène à sa place. Le salon propose de l'activer (#246). |
 | 2026-12-30 | Vieux-Port et La Ciotat : le public a les mêmes mains qu'au Pastaga Masters, avec cinq doigts de près comme de loin (#251). |
 | 2026-12-30 | Vestiaire d’essai, catalogue des pièces, vues de face et de dos et quatre hauts de club. Aucun achat ni changement de la simulation (#226). |
+| 2026-12-30 | Les deux styles de tir sont refaits : les jambes plient puis poussent, les épaules tournent, la main libre équilibre. Le gaucher aérien a son propre geste, la main plus haut que la tête derrière lui et le bras au ciel à la fin. Mêmes instants, même trajectoire, même difficulté (#260). |
 | 2026-12-30 | Essai des onze sponsors sur trois emplacements et écusson fictif de compétition (#232). |
 | 2026-12-30 | Vestiaire d’essai, deux chaussures avec zoom par pied. Les espadrilles du bouliste sont libres et les baskets OBTUS se gagnent avec le titre en tournoi à deux. Aucune incidence sur le jeu (#244). |
 | 2026-12-30 | « Mon joueur » refait en entier : un seul écran en six étapes, son joueur toujours visible, une blague par choix, le style de tir montré par son propre joueur et une entrée en piste à la fin. Tout ce qu'on touche est gardé tout de suite. Le catalogue sort du jeu (#258). |

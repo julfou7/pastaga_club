@@ -36,7 +36,7 @@ Python 3.13 avec `numpy` et `pillow`. Les dossiers de travail sont hors du dép�
 | La peau | [`peau.py`](peau.py), [`texture.py`](texture.py), [`visage.py`](visage.py) | Le maillage allégé, une seule image pour tout le corps, le relief, les dents, les mimiques. La cuisse monte 22 cm au-dessus du genou, sous le bermuda, et ses os se partagent en douceur derrière le genou (`pli_du_genou`) : accroupi, rien ne se troue |
 | Les chaussures | [`chaussures.py`](chaussures.py) | À lacets, et les chaussettes |
 | Coupes, barbes, chapeaux, lunettes | [`coiffes.py`](coiffes.py), [`planter.py`](planter.py), [`chapeaux.py`](chapeaux.py) | La bibliothèque que tous les corps se partagent, sur la tête de l'homme de base. `planter.py` plante les mèches une par une et dessine leurs images |
-| Les gestes | [`geste.py`](geste.py), puis les mains vides dans `lib/lanceur.js` (`celebrate`, `fitDigits`) | 120 images par seconde : `tire` (debout), `pointe` (accroupi), `gagne` (poings levés, baiser au public, clin d'œil), et `releve` (il se relève, la main dans le dos), qui ne sert qu'au film |
+| Les gestes | [`geste.py`](geste.py), puis les mains vides dans `lib/lanceur.js` (`celebrate`, `fitDigits`) | 120 images par seconde : `tire` (debout), `aerien` (l'autre [style de tir](AERIEN.md)), `pointe` (accroupi), `gagne` (poings levés, baiser au public, clin d'œil), et `releve` (il se relève, la main dans le dos), qui ne sert qu'au film |
 | La coupe | [`habits.py`](habits.py) | Le polo et le bermuda, taillés sur le corps |
 | Le tissu | [`tissu.py`](tissu.py) | Le tombé, 60 images par seconde, avec les plis, les frottements et le poids |
 | La couture | [`couture.py`](couture.py) | Col, boutons, ourlets, piqûres, écussons, nom du club |
@@ -92,6 +92,17 @@ node loin.mjs ../../public/lanceur marius           # en tout dernier ; sans nom
 
 Après un changement, augmente le numéro de `files` dans `lib/lanceur.js` : les téléphones gardent ces fichiers un an.
 
+### Retoucher un tir
+
+`tire` et `aerien` se recalculent en 2 secondes, sans Blender, sans MakeHuman et sans refaire le tissu :
+
+```sh
+python3 art/lanceur/regestes.py             # relit les os dans public/lanceur, réécrit gestes.bin
+python3 art/lanceur/regestes.py verifie     # avant de toucher aux courbes : geste.py redonne-t-il le geste du jeu ?
+```
+
+Les plis des habits restent ceux du tir simulé, instant par instant. Un corps bien plus plié, au-delà de 20° au bassin ou 55° aux genoux, fait passer le bermuda à travers le polo : regarde de trois quarts face, au plus bas. Le cochonnet emprunte le même geste (`armAt`, `swingOf`) : `tests/gesture.test.mjs` vérifie que sa main revient par le même chemin.
+
 **Quand un geste bouge dans le temps**, reprends aussi les secondes écrites dans `lib/gesture.mjs` : le début, la visée et la fin de chaque geste, et ses trois moments forts.
 
 ## Voir le résultat
@@ -115,10 +126,10 @@ node scene/serveur.mjs 'famille.html?vues=pied,dos,tete&nom=famille.jpg' images 
 node scene/serveur.mjs 'famille.html?vues=bas&gens=:pointe:-1.9,marius:pointe:-1.9&nom=genoux.jpg' images 1800 700
 ```
 
-Les films du menu « Mon joueur » (`public/gestes`, un par style de `gestures`, `lib/gesture-profiles.mjs`) viennent de la même page : 105 images, puis un film en boucle par `ffmpeg`. L'image fixe est la 146.
+Les films du menu « Mon joueur » (`public/gestes`, un par style de `gestures`, `lib/gesture-profiles.mjs`) viennent de la même page : 105 images, puis un film en boucle par `ffmpeg`. L'image fixe est la 146. Depuis la refonte du menu, seule cette image y est montrée : son joueur y tire en vrai (`lib/mirror.js`).
 
 ```sh
-node scene/serveur.mjs 'famille.html?gens=:tire:-6.4:0:0,:tire:-6.4:0:0:aerien&seul=1&vues=profil&w=960&h=600&film=1&vol=1&lieu=port&tourne=1&images=85:190' images 960 600
+node scene/serveur.mjs 'famille.html?gens=:tire:-6.4:0:0,:tire:-6.4:0:0:aerien&seul=1&vues=profil&w=960&h=600&film=1&vol=1&lieu=port&tourne=1&images=85:188' images 960 600
 ffmpeg -framerate 25 -start_number 85 -i images/pose%d.jpg -vf "crop=480:600:480:0,tpad=stop_mode=clone:stop_duration=0.5" -c:v libx264 -profile:v main -pix_fmt yuv420p -crf 27 -preset veryslow -movflags +faststart -an ../../public/gestes/aerien.mp4
 ffmpeg -i images/pose146.jpg -vf "crop=480:600:480:0" -q:v 78 ../../public/gestes/aerien.webp
 ```

@@ -2,6 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { breathAt, tensionAt } from "../lib/gesture.mjs";
 import { ownView } from "../lib/cameras.mjs";
+import { readFile } from "node:fs/promises";
+import { gunzipSync } from "node:zlib";
+import { profileOf, profiles, styleOf } from "../lib/gesture-profiles.mjs";
+import { unpack } from "../lib/pack.mjs";
+import { tablesOf } from "../lib/tables.mjs";
 
 test("La réaction reste rare, après le lâcher, sur le dernier tir à score serré", () => {
   const shot = { actor: 0, id: 3, k: 1, aim: { style: 2 } };
@@ -25,58 +30,39 @@ test("Le souffle se termine avant la visée et ne revient pas en boucle", () => 
   assert.equal(breathAt(2, 0, 700), 0);
 });
 
-test("Un profil inconnu conserve le geste classique et les variantes gardent le même lâcher", async () => {
-  const { profileOf, pulseAt } = await import("../lib/gesture-profiles.mjs");
+test("Un profil inconnu conserve le geste classique", () => {
   assert.equal(profileOf("inconnu"), null);
   assert.equal(profileOf(null), null);
-  const base = profileOf("aerien");
-  assert.equal(base.hand, "left");
-  assert.equal(base, profileOf("aerien"));
-  const style = profileOf("aerien", 17);
-  assert.deepEqual(style, profileOf("aerien", 17));
-  assert.notEqual(style.amplitude, base.amplitude);
-  for (const clip of [base, style]) {
-    assert.equal(pulseAt(0, clip.wind), 0);
-    assert.equal(pulseAt(0, clip.finish), 0);
-    assert.equal(pulseAt(0, clip.stance.transfer), 1);
-  }
+  assert.equal(profileOf("aerien"), profiles.aerien);
+  assert.equal(profiles.aerien.hand, "left");
 });
 
-test("L’armé progressif se termine avant la libération de la boule", async () => {
-  const { profiles, preparationAt } = await import("../lib/gesture-profiles.mjs");
-  const { preparation, prepareFrom } = profiles.aerien;
-  assert.ok(prepareFrom < -2);
-  assert.ok(preparation.every(([t], i) => !i || t > preparation[i - 1][0]));
-  assert.ok(preparationAt(preparation, -1.4)[1] > preparationAt(preparation, prepareFrom)[1]);
-  for (const t of [-4, -0.01, 0, 0.01]) assert.deepEqual(preparationAt(preparation, t), [0, 0, 0]);
-});
-
-test("Le bras conserve ses repères et sa vitesse entre les poses d’armé", async () => {
-  const { profiles, preparationAt } = await import("../lib/gesture-profiles.mjs");
-  const rows = profiles.aerien.preparation;
-  for (const [t, ...angles] of rows) assert.deepEqual(preparationAt(rows, t), angles);
-  const sample = t => preparationAt(rows, t)[2];
-  const h = 1e-6;
-  for (const t of [-1.75, -1.55, -1.4]) {
-    const before = (sample(t) - sample(t - h)) / h;
-    const after = (sample(t + h) - sample(t)) / h;
-    assert.ok(Math.abs(before - after) < 0.01);
-    assert.ok(before < 0 && after < 0);
-  }
-});
-
-test("Le coude libre se replie à l’armé puis s’étend au lâcher", async () => {
-  const { profiles, preparationAt } = await import("../lib/gesture-profiles.mjs");
-  const { forTraining } = await import("../lib/gesture-profiles.mjs");
+test("À l’entraînement, la main libre est vide. Le cochonnet garde le petit balancier de tous", () => {
   const base = profiles.aerien;
-  assert.equal(forTraining(base, null), base);
-  assert.equal(forTraining(null, {}), null);
-  assert.equal(base.freeArm, undefined);
-  const training = forTraining(base, {});
-  assert.equal(training.preparation, base.preparation);
-  const pose = t => preparationAt(training.freeArm, t);
-  assert.deepEqual(pose(-3), [0, 0, 0]);
-  assert.ok(pose(-0.6)[0] > pose(-1.5)[0]);
-  assert.ok(pose(-0.4)[1] < 0 && pose(0)[1] > 0);
-  assert.deepEqual(pose(1), [0, 0, 0]);
+  assert.equal(styleOf(null, {}, true), null);
+  assert.equal(styleOf(base, null), base);
+  assert.ok(!base.empty && styleOf(base, {}).empty);
+  assert.equal(styleOf(base, {}).clip, base.clip);
+  for (const drill of [null, {}]) {
+    const jack = styleOf(base, drill, true);
+    assert.ok(!jack.clip && !jack.empty);
+    assert.equal(jack.hand, "left");
+  }
+});
+
+const pack = tablesOf(unpack(new Uint8Array(gunzipSync(await readFile(new URL("../public/lanceur/gestes.bin", import.meta.url)))).buffer), async () => {});
+// Where the boule is in the clip `name` at the time `t`, in metres: x, y up, z ahead.
+async function handOf(name) {
+  const { debut, ips } = pack.head.gestes[name], list = await pack.real(name + ".boule");
+  return (t) => [0, 1, 2].map((k) => list[3 * Math.round((t - debut) * ips) + k]);
+}
+
+test("Le gaucher aérien a son propre geste, avec les mêmes instants que le tir", async () => {
+  const { tire, aerien } = pack.head.gestes;
+  assert.deepEqual(aerien, tire);
+  const [usual, high] = [await handOf("tire"), await handOf(profiles.aerien.clip)];
+  // At the top of the swing, his hand is far above the usual one: higher than his own head.
+  assert.ok(high(-0.46)[1] > usual(-0.46)[1] + 0.2, `${high(-0.46)} ${usual(-0.46)}`);
+  // The boule leaves from the same place: neither the way it flies nor its time depend on the style.
+  assert.ok(Math.hypot(...high(0).map((v, k) => v - usual(0)[k])) < 0.05, `${high(0)} ${usual(0)}`);
 });
