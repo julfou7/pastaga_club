@@ -387,8 +387,8 @@ def suivre(V, n, h):
     J = h.sq.J
     t = np.zeros(len(V))
     for s in "lr":
-        x, _ = sur_le_bras(V, {k: (J[a], J[b]) for k, a, b in (("upperarm_" + s, "upperarm_" + s, "lowerarm_" + s), ("lowerarm_" + s, "lowerarm_" + s, "hand_" + s))}, s)
-        bras = (V[:, 0] * J["upperarm_" + s][0] > 0) & (np.abs(V[:, 0]) > np.abs(J["upperarm_l"][0]))
+        x, axe = sur_le_bras(V, {k: (J[a], J[b]) for k, a, b in (("upperarm_" + s, "upperarm_" + s, "lowerarm_" + s), ("lowerarm_" + s, "lowerarm_" + s, "hand_" + s))}, s)
+        bras = (V[:, 0] * J["upperarm_" + s][0] > 0) & (np.abs(V[:, 0]) > np.abs(J["upperarm_l"][0])) & (np.linalg.norm(V - axe, axis=1) < 0.115)  # pas les hanches
         t = np.where(bras, np.clip(x, 0, 2.2), t)
     peau = lisse(0.55, 0.72, t)
     qui, part = [], []

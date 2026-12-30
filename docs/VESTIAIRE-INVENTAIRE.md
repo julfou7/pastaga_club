@@ -130,8 +130,8 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `haut:costume` | Haut | Costume de finale | Progression | 150 victoires en multi | à compléter |
 | `haut:peignoir` | Haut | Peignoir de boxeur | Premium | Aucun achat | à compléter |
 | `haut:fede-sweat` | Haut | Sweat de la fédé | Défis | Niveau 20 de la campagne de tir | essayage |
-| `haut:emesse-sweat` | Haut | Sweat Émesse | Progression | 20 victoires en multi | essayage |
-| `haut:obtus-doudoune` | Haut | Doudoune Obtus | Défis | 50 réussis aux 100 défis | essayage |
+| `haut:emesse-sweat` | Haut | Sweat Émesse | Progression | 35 victoires en multi | essayage |
+| `haut:obtus-doudoune` | Haut | Doudoune Obtus | Défis | 75 réussis aux 100 défis | essayage |
 | `bas:bermuda` | Bas | Bermuda | Départ | Dès le départ | essayage |
 | `bas:short` | Bas | Short | Départ | Dès le départ | essayage |
 | `bas:jean` | Bas | Jean | Départ | Dès le départ | essayage |

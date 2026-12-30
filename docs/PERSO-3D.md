@@ -272,8 +272,8 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `haut` | `costume` | Costume de finale | 150 victoires en multi |
 | `haut` | `peignoir` | Peignoir de boxeur | bientôt |
 | `haut` | `fede-sweat` | Sweat de la fédé | niveau 20 de la campagne de tir |
-| `haut` | `emesse-sweat` | Sweat Émesse | 20 victoires en multi |
-| `haut` | `obtus-doudoune` | Doudoune Obtus | 50 réussis aux 100 défis |
+| `haut` | `emesse-sweat` | Sweat Émesse | 35 victoires en multi |
+| `haut` | `obtus-doudoune` | Doudoune Obtus | 75 réussis aux 100 défis |
 | `bas` | `bermuda` (départ) | Bermuda | libre |
 | `bas` | `short` | Short | libre |
 | `bas` | `jean` | Jean | libre |
