@@ -36,7 +36,12 @@ test("Chaque niveau est nettement plus long que le précédent", () => {
 });
 test("On commence avec les boules de plage, chaque série s’ouvre à son niveau", () => {
   assert.deepEqual(unlockedAt(1), ["plage"]);
-  for (const [id, { level }] of Object.entries(series)) {
+  for (const [id, { level, how }] of Object.entries(series)) {
+    // Won another way: never open with a level.
+    if (how) {
+      assert.ok(!isOpen(id, levels.at(-1).from), id);
+      continue;
+    }
     assert.ok(isOpen(id, levels[level - 1].from), id);
     if (level > 1) assert.ok(!isOpen(id, levels[level - 1].from - 1), id);
   }
@@ -108,9 +113,10 @@ test("Les ordis ont les boules de leur niveau, une ancienne partie garde l’asp
   assert.equal(seriesFor(g, 9, 1), "inox");
 });
 test("Un ordi n’a jamais des boules qui ressemblent à celles d’une personne, ni à celles des ordis d’en face", () => {
-  const steel = ["tonton", "inox"],
-    gold = ["bronze", "or"],
-    alike = (a, b) => a === b || [steel, gold].some((l) => l.includes(a) && l.includes(b)),
+  const steel = ["tonton", "inox", "brosse", "damas"],
+    gold = ["bronze", "or", "laiton"],
+    black = ["noire", "mat", "lave"],
+    alike = (a, b) => a === b || [steel, gold, black].some((l) => l.includes(a) && l.includes(b)),
     bot = { bot: true, kit: 0 };
   for (const level of Object.keys(skills))
     for (const boules of Object.keys(series)) {
