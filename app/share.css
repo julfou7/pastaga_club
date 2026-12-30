@@ -1,0 +1,71 @@
+/* The list of apps shown when the phone has no share sheet (Share.jsx). */
+.sharelist {
+  width: min(100%, 460px);
+  max-width: none;
+  margin: auto;
+  padding: 12px;
+  border: 0;
+  background: none;
+  overflow: visible;
+  color: var(--ink);
+}
+.sharelist::backdrop {
+  background: #05214399;
+}
+.sharelist .panel {
+  width: 100%;
+}
+.shareapps {
+  display: flex;
+  justify-content: space-around;
+  gap: 6px;
+}
+.shareapps > * {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.86rem;
+  line-height: 1.2;
+  font-family: inherit;
+  text-decoration: none;
+}
+.shareapps i {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: white;
+}
+.shareapps i.whatsapp {
+  background: #25d366;
+}
+.shareapps i.messenger {
+  background: #0866ff;
+}
+.shareapps i.sms {
+  background: #0869a4;
+}
+.shareapps svg {
+  width: 28px;
+  height: 28px;
+}
+.sharelist textarea {
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: white;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  resize: none;
+  font: inherit;
+}

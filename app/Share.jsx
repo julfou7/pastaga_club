@@ -1,0 +1,100 @@
+import { useEffect, useRef, useState } from "react";
+import { Copy, MessageSquareText, X } from "lucide-react";
+import { appsFor, copy, isHandheld, share, wordsOf } from "../lib/share.mjs";
+import "./share.css";
+
+// Logos: Simple Icons (CC0).
+const logos = {
+  whatsapp:
+    "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z",
+  messenger:
+    "M12 0C5.24 0 0 4.952 0 11.64c0 3.499 1.434 6.521 3.769 8.61a.96.96 0 0 1 .323.683l.065 2.135a.96.96 0 0 0 1.347.85l2.381-1.053a.96.96 0 0 1 .641-.046A13 13 0 0 0 12 23.28c6.76 0 12-4.952 12-11.64S18.76 0 12 0m6.806 7.44c.522-.03.971.567.63 1.094l-4.178 6.457a.707.707 0 0 1-.977.208l-3.87-2.504a.44.44 0 0 0-.49.007l-4.363 3.01c-.637.438-1.415-.317-.995-.966l4.179-6.457a.706.706 0 0 1 .977-.21l3.87 2.505c.15.097.344.094.491-.007l4.362-3.008a.7.7 0 0 1 .364-.13",
+};
+const Logo = ({ of }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+    <path d={logos[of]} />
+  </svg>
+);
+
+// `send(message, copied, words)` shares, and says `copied` when `words` (the link, by default) went to the clipboard. `list` is to be rendered.
+export function useShare(pop) {
+  const [message, setMessage] = useState(null);
+  const send = async (next, copied, words) => {
+    const end = await share(next, words);
+    if (end === "copied") pop(copied);
+    if (end === "list") setMessage(next);
+  };
+  return [send, message && <ShareList message={message} pop={pop} close={() => setMessage(null)} />];
+}
+// A native dialog: above everything, and closed by Escape or by the back button of a phone.
+function ShareList({ message, pop, close }) {
+  const box = useRef(null),
+    [stuck, setStuck] = useState(false), // even the copy is refused: the text is there to be taken by hand
+    apps = appsFor(message);
+  useEffect(() => {
+    const dialog = box.current,
+      // Escape closes this list, not the panel under it.
+      keep = (e) => e.key === "Escape" && e.stopPropagation();
+    dialog.addEventListener("keydown", keep);
+    if (!dialog.open) dialog.showModal();
+    return () => dialog.removeEventListener("keydown", keep);
+  }, []);
+  // Once the browser has followed the link: a link removed too early may lead nowhere.
+  const leave = () => setTimeout(close);
+  async function take() {
+    if (!(await copy(wordsOf(message)))) return setStuck(true);
+    pop("Copié, fais tourner !");
+    close();
+  }
+  return (
+    <dialog
+      ref={box}
+      className="sharelist"
+      aria-label="Envoyer à tes amis"
+      onClose={close}
+      onMouseDown={(e) => {
+        e.stopPropagation();
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <section className="panel small">
+        <button className="round close" aria-label="Fermer" onClick={close}>
+          <X />
+        </button>
+        <h2>Envoyer à tes amis</h2>
+        <div className="shareapps">
+          <a href={apps.whatsapp} target="_blank" rel="noreferrer" onClick={leave}>
+            <i className="whatsapp"><Logo of="whatsapp" /></i>
+            WhatsApp
+          </a>
+          {isHandheld(window) && (
+            <>
+              <a href={apps.messenger} onClick={leave}>
+                <i className="messenger"><Logo of="messenger" /></i>
+                Messenger
+              </a>
+              <a href={apps.sms} onClick={leave}>
+                <i className="sms"><MessageSquareText /></i>
+                SMS
+              </a>
+            </>
+          )}
+          <button type="button" onClick={take}>
+            <i><Copy /></i>
+            Copier
+          </button>
+        </div>
+        {stuck && (
+          <textarea
+            aria-label="Texte à copier"
+            readOnly
+            rows={4}
+            autoFocus
+            onFocus={(e) => e.target.select()}
+            value={wordsOf(message)}
+          />
+        )}
+      </section>
+    </dialog>
+  );
+}

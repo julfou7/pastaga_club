@@ -1890,6 +1890,10 @@ En ligne, pendant la partie, un joueur écrit un message ou envoie une réaction
   - **Rien ne sonne pour celui qui a le salon sous les yeux**, sur l'un de ses appareils. Si l'appareil s'éteint d'un coup ou perd le réseau, le jeu le croit encore là pendant 25 s.
   - La même personne qui sort et revient ne sonne pas deux fois en 10 min (`sameArrival`), et un joueur est prévenu 6 fois au plus en 10 min dans un salon (`mostArrivals`).
   - Le salon attend toujours : la place reste gardée 8 h, 30 jours pour un tournoi à deux. Une notification qui n'a pas pu arriver en 30 min est abandonnée.
+- **Inviter sans le jeu** : « Inviter », dans le salon (tournoi à deux compris), ouvre le menu de partage du téléphone (WhatsApp, Messenger, SMS…) avec un court message, le code et le lien direct du salon (#268). On reste assis dans le salon : au retour, il est à jour. « Partager », à côté du pseudo, et « Envoyer mon résultat », au [défi du jour](#défi-du-jour), marchent pareil.
+  - Fermer ce menu sans choisir n'affiche rien.
+  - Si le téléphone ne l'ouvre pas, par exemple quand le jeu est ouvert dans une autre appli, le jeu propose lui-même WhatsApp, Messenger (le lien seul), SMS et « Copier ».
+  - Sur ordinateur, le lien est copié.
 - **Répondre** : toucher la notification installe le joueur dans le salon, avec son pseudo et son dernier rôle, même s'il a joué sous un autre nom. S'il joue déjà, le jeu demande avant de quitter sa partie.
 - L'invitation s'affiche aussi à l'accueil pendant 30 minutes, tant que la partie n'a pas commencé. Un ami sans notifications la voit donc en ouvrant le jeu.
 - **iPhone et iPad** : les notifications ne marchent que dans le jeu installé sur l'écran d'accueil (iOS 16.4 ou plus). Safari et le jeu installé ne partagent pas leurs données : hors du jeu installé, le jeu l'explique et propose seulement la connexion Google, pas de pseudo sans compte.
@@ -2467,6 +2471,7 @@ Un fichier du jeu qui arrive mal suffit à empêcher l'écran de s'afficher. Cel
 | Temps de tour, salons, délais d'absence (`awayAfter`, `awayTurn`, `restCheck`) | `lib/service.mjs` |
 | Liste des parties en attente (`checkEvery`, `forgetAfter`, `mostShown`) | `lib/hall.mjs`, `publish` dans `lib/salon.mjs`, écran dans `app/OpenGames.jsx` |
 | État affiché de chaque joueur en ligne | `app/Presence.jsx`, liste `Attendance` dans `app/Board.jsx` |
+| Menu de partage, messages envoyés, liste des applis | `lib/share.mjs`, écran dans `app/Share.jsx` |
 | Pseudos, comptes, amis, durée d'une invitation | `lib/friends.mjs`, connexion dans `lib/google.mjs`, écran dans `app/Friends.jsx` |
 | Rechargement automatique et écran « Oups, le jeu a calé » (`pause`, `breath`, `longest`, `looks`) | `lib/rescue.mjs` |
 | « Comment jouer » : textes et dessins | `lib/howto.mjs`, `app/HowTo.jsx` |
@@ -2836,5 +2841,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-30 | « Mon joueur » refait en entier : un seul écran en six étapes, son joueur toujours visible, une blague par choix, le style de tir montré par son propre joueur et une entrée en piste à la fin. Tout ce qu'on touche est gardé tout de suite. Le catalogue sort du jeu (#258). |
 | 2026-12-30 | Les joueurs au bord du terrain marchent, attendent, croisent les bras et parlent avec des mouvements générés avec Kimodo. Ils marchent parfois les mains dans le dos, et ramassent de temps en temps un caillou à leurs pieds (#255). |
 | 2026-12-30 | Des proportions humaines pour tous les persos : la carrure change tout le corps et ne pince plus la taille, têtes de Marius et de Zézette plus petites, polo plus court, vrais pantalons, sponsor sur la poitrine, chiffonnette posée sur la hanche, blond sans vert. Aucun effet sur le jeu (#259). |
+| 2026-12-30 | « Inviter » ouvre le menu de partage du téléphone sur tous les téléphones, avec le code et le lien. Sans ce menu, le jeu propose WhatsApp, Messenger, SMS et la copie (#268). |
 | 2026-12-30 | Un tournoi à deux qui cherche un équipier se voit à l'accueil et dans « Rejoindre », avec une étiquette « Tournoi », et se rejoint sans lien ni code. Le salon du tournoi ne dit plus contre qui on joue : on le découvre au lancement (#264). |
 | 2026-12-30 | Le gaucher aérien suit maintenant un vrai tir, capté en 3D : buste couché, jambes presque droites, hanches qui s'ouvrent au lâcher, fin sur la pointe des pieds et les deux bras en l'air. Mêmes instants, même trajectoire, même difficulté (#265). |
