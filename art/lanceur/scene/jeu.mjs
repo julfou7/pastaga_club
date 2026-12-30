@@ -305,8 +305,8 @@ window.prises = async () => {
   const debut = Date.now(), lignes = []
   for (const e of ecrans) {
     await pose_ecran(e)
-    // Un style n'est demandé qu'à sa première image, et pris au repos : il le faut avant la planche.
-    if (get('geste', '') || get('point', '')) { await prise([...prises[0]]); await souffle(3000) }
+    // Un style n'est demandé qu'à sa première image, et pris au repos : jamais pendant un lancer : il le faut avant la planche.
+    if (get('geste', '') || get('point', '')) { await prise(['vise', '0', '0/8']); for (let i = 0; i < 80; i++) { avance(16); await souffle(20) } }
     const [W, H] = e, l = Math.round(large * Math.sqrt((W * H) / (390 * 844)) * (W / H > 1 ? 1.25 : 1)), h = Math.round((l * H) / W), ligne = []
     for (const p of prises) {
       const titre = (await prise([...p])) + (siege === null ? '' : ' ' + base.players[siege].name), c = document.createElement('canvas')
