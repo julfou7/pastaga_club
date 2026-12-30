@@ -18,12 +18,13 @@ Tout est libre et sans obligation. Les fichiers d'origine ne sont pas dans le d�
 | --- | --- | --- |
 | [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2), données copiées dans [Anny](https://github.com/naver/anny) | Le corps, ses os, ses réglages d'âge et de corpulence | CC0. Le code d'Anny (Apache 2.0) ne sert pas |
 | Paquets de la communauté MakeHuman : `skins02`, `eyebrows01`, `eyelashes01`, `bodyparts05`, `nose01`, `ears01`, `hands01`, `faceunits01`, `makehuman_system_assets` | Photos de peau, sourcils, cils, formes du visage et des mains, mimiques | CC0 |
+| MakeHuman, coiffures `short01` à `short04`, `bob02`, `long01`, `ponytail01`, et `culturalibre_hair_02`, `toigo_blunt_bob_with_bangs`, prises dans le paquet npm [`ara3d-data`](https://www.npmjs.com/package/ara3d-data) | Les coupes de `coiffes.py`, repeintes en gris | CC0 |
 | MakeHuman, `teeth_base` et `tongue01` | Les dents et la langue, pour ses cris de joie | CC0, écrit dans l'en-tête des deux fichiers |
 | Lilita One | « Les Cigales » et « Les Fadas » dans le dos : la police du jeu | OFL |
 
 **À ne pas utiliser** : ces fichiers des paquets ci-dessus portent une licence AGPL dans leur en-tête. Ce sont les barbes et moustaches de `bodyparts05` (`faun_beard`, `beard_sigmund`, `beardviking`, `moustacheviking`, `scruffy_beard`), `nose01/jujube_greek_statue_nose.target` et `skins02/rehmanpolanski_skin_viking_tattoos`.
 
-Les gestes sont mesurés sur des vidéos de joueurs, sans rien en copier : voir [GESTE.md](GESTE.md). Les habits, les chaussures, les cheveux, les barbes, les chapeaux, les lunettes, les écussons et les motifs du tissu sont calculés ou dessinés ici, sans aucun modèle d'ailleurs. Les logos du bob et de la visière sont [ceux du jeu](../../docs/MARQUES.md). Les joueurs ne ressemblent à personne en particulier et ne portent aucune vraie marque.
+Les gestes sont mesurés sur des vidéos de joueurs, sans rien en copier : voir [GESTE.md](GESTE.md). Les habits, les chaussures, les barbes, les cheveux ras, bouclés, tressés ou noués, les chapeaux, les lunettes, les écussons et les motifs du tissu sont calculés ou dessinés ici, sans aucun modèle d'ailleurs. Les logos du bob et de la visière sont [ceux du jeu](../../docs/MARQUES.md). Les joueurs ne ressemblent à personne en particulier et ne portent aucune vraie marque.
 
 ## La fabrication
 
@@ -33,13 +34,14 @@ Python 3.13 avec `numpy` et `pillow`. Les dossiers de travail sont hors du dép�
 | --- | --- | --- |
 | Le corps | [`corps.py`](corps.py), [`squelette.py`](squelette.py), [`sculpte.py`](sculpte.py) | La forme choisie dans `GENS`, 61 os, des articulations qui ne s'écrasent pas |
 | La peau | [`peau.py`](peau.py), [`texture.py`](texture.py), [`visage.py`](visage.py) | Le maillage allégé, une seule image pour tout le corps, le relief, les dents, les mimiques. La cuisse monte 22 cm au-dessus du genou, sous le bermuda, et ses os se partagent en douceur derrière le genou (`pli_du_genou`) : accroupi, rien ne se troue |
-| Les cheveux, les chaussures | [`cheveux.py`](cheveux.py), [`chaussures.py`](chaussures.py) | Une calotte et des mèches ; chaussures à lacets et chaussettes |
+| Les chaussures | [`chaussures.py`](chaussures.py) | À lacets, et les chaussettes |
+| Coupes, barbes, chapeaux, lunettes | [`coiffes.py`](coiffes.py), [`chapeaux.py`](chapeaux.py) | La bibliothèque que tous les corps se partagent, sur la tête de l'homme de base |
 | Les gestes | [`geste.py`](geste.py) | 120 images par seconde : `tire` (debout), `pointe` (accroupi), `gagne` (poings levés, baiser au public, clin d'œil), et `releve` (il se relève, la main dans le dos), qui ne sert qu'au film |
 | La coupe | [`habits.py`](habits.py) | Le polo et le bermuda, taillés sur le corps |
 | Le tissu | [`tissu.py`](tissu.py) | Le tombé, 60 images par seconde, avec les plis, les frottements et le poids |
 | La couture | [`couture.py`](couture.py) | Col, boutons, ourlets, piqûres, écussons, nom du club |
 | La version légère | [`alleger.py`](alleger.py) | Le tissu résumé en plis (24 pour le polo, 18 pour le bermuda), 30 images par seconde, des fichiers compressés |
-| Les autres joueurs : la tête | [`crane.py`](crane.py), [`coiffer.py`](coiffer.py), [`chapeaux.py`](chapeaux.py), [`pieces.py`](pieces.py) | Sur le crâne de chacun : où commencent les cheveux, puis cheveux, barbe, chapeau, bandeau, lunettes et créoles. Rien n'est planté sous un chapeau |
+| Les autres joueurs : la tête | [`crane.py`](crane.py), [`coiffer.py`](coiffer.py), [`chapeaux.py`](chapeaux.py), [`pieces.py`](pieces.py) | Sur le crâne de chacun : où commencent les cheveux, puis leur chapeau, bandeau, lunettes et créoles à eux |
 | Les autres joueurs : le paquet | [`joueurs.py`](joueurs.py) | De combien bougent la peau, les habits et les chaussures de base, puis les pièces et les images de la personne |
 | De loin | [`loin.mjs`](loin.mjs) | Une seconde liste de triangles, bien plus courte, sur les mêmes points : 11 700 au lieu de 48 400 pour la peau, les cheveux et les habits. Elle sert quand on le voit de dos ou de très loin |
 | L'écran | [`scene/`](scene) | Les essais, le film et les captures du jeu |
@@ -55,6 +57,15 @@ python alleger.py jeu leger ../../public/lanceur    # ce que le jeu lit
 node loin.mjs                                       # en tout dernier : le complète sur place
 ```
 
+La bibliothèque de ce qui se porte sur la tête (10 secondes). Une nouvelle pièce s'ajoute aussi à `made`, dans `lib/coiffe.js` :
+
+```sh
+python3 art/lanceur/coiffes.py public/lanceur coupe-raie barbe-longue   # depuis la racine ; sans nom : tout
+node art/lanceur/loin.mjs public/lanceur/coiffes
+```
+
+Pour voir une tête : `scene/famille.html?gens=jo@raie%2Bcourte%2Bb3511f%2Bbob%2Bvue:tire:-3:1&vues=tete3&seul=1` (coupe, barbe, couleur, chapeau, lunettes).
+
 Un autre joueur, une fois le corps de base fait (une minute environ) :
 
 ```sh
@@ -62,7 +73,7 @@ HABITS_N=1024 python couture.py habits gens/marius imprime:carreaux    # Marius 
 export LANCEUR_FORME=marius PEAU_N=1024             # un nom de GENS ; le côté de l'image de sa peau
 python peau.py gens/marius
 python visage.py gens/marius
-python coiffer.py gens/marius                       # cheveux, barbe, chapeau, lunettes
+python coiffer.py gens/marius                       # son chapeau, ses lunettes
 python joueurs.py peau leger gens/marius leger_gens # « peau » et « leger » : ceux de l'homme de base
 unset LANCEUR_FORME
 python alleger.py jeu leger_gens ../../public/lanceur
@@ -84,6 +95,8 @@ node scene/serveur.mjs 'film.html' film 1080 1920             # le film du perso
 blender -b -P scene/monter.py -- film ../../public/sons film.mp4
 node scene/serveur.mjs 'cout.html' images 1440 3120           # ce qu'il coûte à l'image
 ```
+
+Dans les pages `leger`, l'homme de base n'a pas de cheveux : ils sont dans la bibliothèque. Pour les voir, `famille.html`.
 
 Les joueurs côte à côte, dessinés par le code du jeu avec les fichiers de `public/lanceur` : `scene/famille.html`, dont les réglages sont en tête de [`famille.mjs`](scene/famille.mjs).
 
@@ -146,7 +159,7 @@ Pour refaire la seconde mesure, ouvre `jeu.html` avec `cout=1`, puis avec `sans=
 
 [Les 50 silhouettes et leurs portraits](tournoi-50.jpg) · [Six gestes à trois instants](tournoi-gestes.jpg)
 
-1. Garder le nom et le corps de base de `lib/joueurs.mjs`. Dans `lib/cup-looks.mjs`, régler la taille en cm, l’âge indicatif, la carrure, la largeur du visage, la mâchoire, le nez, le volume de coiffure et les accessoires. Les six personnages historiques gardent leurs volumes d’origine. Un même nom retrouve sa fiche après reprise.
+1. Garder le nom et le corps de base de `lib/joueurs.mjs`. Dans `lib/cup-looks.mjs`, régler la taille en cm, l’âge indicatif, la carrure, la largeur du visage, la mâchoire, le nez, les pommettes, puis dans `heads` sa coupe, sa barbe, son chapeau et ses lunettes. Ses couleurs sont dans `lib/joueurs.mjs` : une seule (`hair`) pour les cheveux, la barbe et les sourcils. Les six personnages historiques gardent leurs volumes d’origine. Un même nom retrouve sa fiche après reprise.
 2. Choisir parmi les sept gestes puis régler le rythme relatif, l’amplitude d’épaule en degrés et le dernier indicateur (1 pour gaucher, absent pour droitier). Le rythme décale le maximum de préparation. Les corrections du tronc et des bras s’effacent avant les échantillons du lâcher et reprennent après, sans consulter le résultat.
 3. Vérifier avec `node --test tests/cup-looks.test.mjs`. Depuis la racine, après `npm ci`, lancer `node art/lanceur/portraits.mjs portraits-temp` avec Chrome, Node 24, Python et Pillow. Régler CHROME et PYTHON si nécessaire. Sous Linux sans GPU, définir CHROME_FLAGS à `--use-angle=swiftshader --enable-unsafe-swiftshader`. Pour réassembler les prises seules, lancer `python3 art/lanceur/planche.py portraits-temp`.
 4. Contrôler les deux planches et `public/joueurs.webp` dans l’ordre du tournoi, puis ouvrir Multi → Tournoi à deux sur deux clients. Vérifier les deux mains, les lunettes, les vêtements et les changements de joueur pendant la mène.
@@ -157,10 +170,9 @@ Seul le studio invite ensemble les six bases. En jeu, `lib/people.mjs` conserve 
 
 [Galerie des portraits avec les six bases en tête](tournoi-visages.jpg)
 
-Les six modèles historiques gardent leurs cheveux, leurs accessoires et leurs polos. Les autres combinent les reliefs du maillage issu de `perso.py` avec des corrections localisées dans `lib/cup-shape.js` autour des yeux, du nez, du menton et des pommettes. Les valeurs de `lib/cup-looks.mjs` suivent l'ordre stable du casting. Les corrections de visage s'appliquent aussi aux cils et aux sourcils. Le même profil règle la hauteur d'ourlet et choisit un des cinq empiècements de couleur du polo dans `lib/lanceur.js`. Les motifs utilisent les positions au repos pour suivre les plis et conserver les inscriptions.
+Les six modèles historiques gardent leurs accessoires et leurs polos. Les autres combinent les reliefs du maillage issu de `perso.py` avec des corrections localisées dans `lib/cup-shape.js` autour des yeux, du nez, du menton et des pommettes. Les valeurs de `lib/cup-looks.mjs` suivent l'ordre stable du casting. Les corrections de visage s'appliquent aussi aux cils et aux sourcils. Le même profil règle la hauteur d'ourlet et choisit un des cinq empiècements de couleur du polo dans `lib/lanceur.js`. Les motifs utilisent les positions au repos pour suivre les plis et conserver les inscriptions.
 
-Pour remodeler la mèche commune, modifier `meche-tournoi.py`, puis exécuter depuis la racine
-`blender -b -t 2 -P art/lanceur/meche-tournoi.py`. Ce script écrit le petit maillage de `lib/cup-lock.mjs`. Les implantations sont dans `lib/cup-hair.js`. Un seul maillage instancié suit l'os de la tête, y compris pour un gaucher. Aucun fichier de corps supplémentaire à télécharger. Régénérer ensuite les planches et les portraits selon la procédure ci-dessus.
+Ce qu'ils ont sur la tête vient de la bibliothèque de [`coiffes.py`](coiffes.py).
 
 [Comparaison sur les six bases](tournoi-comparaison.jpg) · [Contrôle mobile de La Foudre](tournoi-mobile.jpg)
 

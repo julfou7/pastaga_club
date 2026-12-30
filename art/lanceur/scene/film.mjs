@@ -10,7 +10,7 @@ const canvas = document.createElement('canvas')
 document.body.append(canvas)
 const CIGALES = { club: 'cigales', equipe: '#0d62bf' }, FADAS = { club: 'fadas', equipe: '#d8431a' }
 const p = await plateau({ canvas, lieu: get('lieu', 'port'), W, H, tourne: get('tourne', '') === '1' })
-const homme = await lanceur({ plateau: p, pieces: 'peau,yeux,dents,ombre_yeux,cils,sourcils,cheveux,meches,chaussures,chaussettes,polo,bermuda'.split(','), leger: true, base: get('base', '/leger/'), ciel: +get('ciel', 0.7), percee: +get('percee', 0.3), ...CIGALES })
+const homme = await lanceur({ plateau: p, pieces: 'peau,yeux,dents,ombre_yeux,cils,sourcils,chaussures,chaussettes,polo,bermuda'.split(','), leger: true, base: get('base', '/leger/'), ciel: +get('ciel', 0.7), percee: +get('percee', 0.3), ...CIGALES })
 const v3 = (...a) => new T.Vector3(...a), borne = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), doux = (a, b, x) => { const k = borne((x - a) / (b - a)); return k * k * (3 - 2 * k) }
 const mix = (a, b, k) => a + (b - a) * k, X = v3(1, 0, 0), HAUT = v3(0, 1, 0)
 

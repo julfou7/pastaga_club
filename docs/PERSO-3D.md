@@ -47,7 +47,7 @@ Un nom de variante par emplacement, toujours complet dans le menu :
 
 ### En partie
 
-- `createThrower` (`lib/lanceur.js`) dessine un seul joueur à la fois. `dress(team, name)` lui donne la couleur de son équipe et le corps de `name`, l'un de ceux de `lib/people.mjs`, ou de l'homme de base si `name` est vide : le perso arrive déjà ici, traduit par `dressOf` (`lib/people.mjs`) : `tint` (couleurs, dont `peau`) et `look` (`height` en cm, `coiffe` avec coupe, barbe, chapeau, lunettes et leurs couleurs). `invite(names)` télécharge des joueurs, `has(name)` dit si l'un d'eux est prêt.
+- `createThrower` (`lib/lanceur.js`) dessine un seul joueur à la fois. `dress(team, name)` lui donne la couleur de son équipe et le corps de `name`, l'un de ceux de `lib/people.mjs`, ou de l'homme de base si `name` est vide : le perso arrive déjà ici, traduit par `dressOf` (`lib/people.mjs`) : `tint` (couleurs, dont `peau`) et `look` (`height` en cm, `coiffe` avec coupe, barbe, chapeau, lunettes et leurs couleurs). `invite(names)` télécharge des corps, `groom([{ name, look }])` ce qu'ils ont sur la tête, `has(name, look)` dit si l'un d'eux est prêt.
 - Dans `lib/court.js`, `render.pose({ gesture, t, yaw, team, name })` est appelé quatre fois, dans `celebrate`, `cast`, `ready` et `tossed`. `who` y est le numéro du joueur : `state.g.players[who].perso`.
 - Seules les pièces portées dans la partie se téléchargent. Aujourd'hui, `packs`, `colours` et `reliefs` chargent l'homme de base en entier, puis chaque autre joueur de la partie (`personsOf`) a un seul paquet, qui dit aussi ce qu'il ne porte pas (`sans`).
 - **Il n'arrête jamais l'image** : il se prépare par petits morceaux (`breathe`, `prepare`), jamais pendant une jauge ni un lancer.
@@ -69,19 +69,19 @@ C'est celui du lanceur actuel, lu par `lib/lanceur.js` et `lib/pack.mjs`, écrit
 
 - **Un fichier `.bin` par pièce**, compressé en gzip : la taille de l'en-tête (4 octets), l'en-tête en JSON, puis les nombres. Pour chaque maillage `nom` : `nom.points`, `nom.normales`, `nom.uv`, `nom.os` (4 os par point), `nom.poids`, `nom.faces`. Au plus 65 535 points par maillage. En option, `nom.mine_*` (expressions du visage) et `nom.plis_p`, `nom.plis_n`, `nom.zones` (plis du tissu).
 - **Des images `.webp`** : `*_couleur`, `*_relief` (normales) et `*_matiere` (rugosité, ombre).
-- **La teinte est un réglage, pas une image.** Sur les cheveux et les barbes, l'image a une clarté d'un demi environ : pour un `noir` ou un `sel` qui se lit au soleil, pars d'une teinte plus claire que celle du menu (`#332a25` pour la barbe noire de Jo le Bar, `#4d423c` pour les tresses de Nine, `#a8a4a1` pour les cheveux `sel` de Tonton Jo). Sur les habits, la couleur (`dye`) se multiplie à l'image. Là où l'image est opaque, elle garde ses propres couleurs (écusson, motif) ; à moitié transparente ou plus, elle prend la teinte.
+- **La teinte est un réglage, pas une image.** Sur les cheveux et les barbes, l'image a une clarté d'un demi environ, et le jeu compense (`adorn`, `lib/lanceur.js`) : la couleur du menu est la bonne. Sur les habits, la couleur (`dye`) se multiplie à l'image. Là où l'image est opaque, elle garde ses propres couleurs (écusson, motif) ; à moitié transparente ou plus, elle prend la teinte.
 - **Où les ranger** : `public/lanceur`. À chaque changement d'un fichier, augmente le numéro de `files` dans `lib/lanceur.js` : les téléphones le gardent un an.
 
 | Aujourd'hui, pour repère | Triangles | Poids du `.bin` |
 | --- | --- | --- |
 | Corps, yeux, dents, cils, sourcils | 23 696 | 240 Ko |
-| Cheveux et mèches | 7 966 | 123 Ko |
+| Coupe et barbe, dans `coiffes/` | 1 000 à 7 500 | 46 à 230 Ko |
 | Polo, avec ses plis | 12 257 | 537 Ko |
 | Bermuda, avec ses plis | 5 942 | 287 Ko |
 | Chaussures et chaussettes | 9 512 | 85 Ko |
 | Gestes `tire`, `pointe`, `gagne` | | 157 Ko |
-| **Tout, images comprises** | **environ 59 000** | **1,9 Mo** |
-| Un autre joueur en plus, avec ses pièces et ses images | 55 900 à 59 100 en tout | 281 à 428 Ko |
+| **Tout, images comprises** | **environ 59 000** | **1,8 Mo** |
+| Un autre joueur en plus, avec ses pièces et ses images | environ 58 000 en tout | 129 à 222 Ko, puis 275 Ko au plus sur la tête |
 
 Vise ce total pour un personnage habillé. Mesure le poids et la fluidité sur un téléphone avant d'ouvrir aux joueurs.
 
@@ -107,23 +107,19 @@ Mètres, les pieds au sol, `y` vers le haut, `z` vers l'avant, `x` vers **sa gau
 
 ## Les pièces qui existent déjà
 
-Portées par les ordis, aux noms de `lib/perso.mjs`, et calculées par nos scripts sur le crâne de chacun. Les refaire pour une autre tête, c'est relancer [`coiffer.py`](../art/lanceur/coiffer.py) avec un autre corps de `GENS`. Il reste à les rendre portables par n'importe qui, dans le jeu.
+Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffes.py`](../art/lanceur/coiffes.py), aux noms de `lib/perso.mjs`. `lib/coiffe.js` et `lib/lanceur.js` les posent sur n'importe quel corps : chaque point bouge comme la peau qui est dessous, un chapeau garde sa forme et change de taille. La liste `made` de `lib/coiffe.js` dit lesquelles existent.
 
-| Emplacement | Variante | Sur qui | Triangles, de près puis de loin |
-| --- | --- | --- | --- |
-| `coupe` | `couronne` | Marius, Tonton Jo | 3 200 à 3 360, 800 à 840 |
-| `coupe` | `queue` | Fanny | 3 468, 1 459 |
-| `coupe` | `rase` | Jo le Bar | Peinte sur la peau |
-| `coupe` | `boucles` | Zézette | 5 900, 2 075 |
-| `coupe` | `chignon`, en tresses | Nine | 6 424, 1 621 |
-| `barbe` | `moustache` | Marius, Tonton Jo | 1 840 à 2 400, 460 à 600 |
-| `barbe` | `longue` | Jo le Bar | 4 560, 1 528 |
-| `chapeau` | `beret` | Marius | 1 436, 405 |
-| `chapeau` | `visiere` | Fanny | 1 040, 203 |
-| `chapeau` | `bob` | Tonton Jo | 1 728, 371 |
-| `lunettes` | `rondes` | Zézette | 1 808, 1 004 |
+| Emplacement | Variantes faites | Poids de chacune, image comprise |
+| --- | --- | --- |
+| `coupe` | `court`, `rase`, `brosse`, `raie`, `banane`, `boucles`, `afro`, `locks`, `couronne`, `carre`, `long`, `queue`, `chignon`, `tresse`, et `epis`, `ondes` pour le tournoi. `chauve` n'a besoin de rien. `mulet` montre `court` | 46 à 153 Ko |
+| `barbe` | toutes | 63 à 80 Ko, dont 51 en commun |
+| `chapeau` | `casquette`, `bob`, `beret`, `visiere`, et `bandeau` | 44 à 124 Ko |
+| `lunettes` | `rondes`, `vue`, `soleil` | 15 Ko |
 
-Le bandeau et les créoles de Nine, et les bermudas à carreaux et à fleurs, ne sont pas dans la liste.
+- **Barbes et cheveux ras, bouclés ou afro** : la peau elle-même, dessinée 2 à 16 fois de plus en plus haut (`fourrure`). Chaque poil est un point qui s'amincit. Quelques centaines de triangles, envoyés une seule fois.
+- **Les autres coupes** : les coiffures de MakeHuman (CC0), en gris, plus un second passage doux pour les pointes.
+- **La peau sous les cheveux et la barbe** prend leur teinte : chaque pièce dit laquelle (`sous`). Les images de peau n'ont ni cheveux ni barbe peints.
+- Les six ordis gardent leur propre chapeau, bandeau, lunettes et créoles, dans leur fichier.
 
 ## Les règles
 
