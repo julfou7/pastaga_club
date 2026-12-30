@@ -208,7 +208,7 @@ Un joueur de pétanque en 3D, dans le rond, que l'on voit viser et lancer (#396)
 
 Ceux qui attendent leur tour, debout derrière les planches (#55). Ce qu'ils font, et quand : [GAMEPLAY.md](GAMEPLAY.md#les-joueurs-au-bord-du-terrain).
 
-- **Ce sont les corps du lanceur**, avec leurs habits, leur coiffure et la lumière du terrain : `copy` (`lib/lanceur.js`) en fait une copie qui partage les points, les images et les programmes. Elle n'a que les triangles « de loin », pas de visage qui bouge ni de plis de tissu.
+- **Ce sont les corps du lanceur**, avec leurs habits, leur coiffure et la lumière du terrain : `copy` (`lib/lanceur.js`) en fait une copie qui partage les points, les images et les programmes. Elle n'a que les triangles « de loin », pas de visage qui bouge ni de plis de tissu. Sans plis calculés pour la marche, la cuisse sortirait du bermuda et le bermuda du polo : la profondeur du dessous recule deux fois plus que dans le cercle (`loose`).
 - **Aucun geste n'est filmé** : `createStance` (`lib/bystanders.js`) place les pieds et les mains, et les membres suivent. Pour une nouvelle posture, ajoute une ligne à `holds`. Un pied posé ne glisse pas : il recule aussi vite que le corps avance.
 - **Leur ombre est la vraie**, vue du soleil, une image sur deux. Les taches de soleil des arbres la percent, comme au sol.
 - **La bande de 2,8 à 3,3 m du milieu doit rester libre des deux côtés**, de `z` = 0 à 15 : ni spectateur, ni objet. Au Candou et au terrain vague, treize spectateurs ont reculé d'un pas pour cela. Un nouveau terrain doit la garder.
