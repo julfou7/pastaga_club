@@ -2274,6 +2274,21 @@ Chaque ordi est une personne que l'on reconnaît au premier coup d'œil, toujour
 - **Aucun effet sur le jeu** : mêmes gestes, même durée, même trajectoire. Seule la caméra qui les filme se règle sur leur taille. Celle de la visée ne bouge pas.
 - **Seuls les joueurs de la partie se téléchargent**, 129 à 222 Ko pour son corps et ses habits, 275 Ko au plus pour ce qu'il a sur la tête, une seule fois quand deux joueurs portent la même chose, l'un après l'autre après le corps de base, celui qui joue d'abord. Dans un défi, l'adversaire qui n'a plus de boule n'est pas téléchargé. Tant que l'un d'eux n'est pas prêt, son tour garde les vues habituelles, avec un rond vide.
 
+### Les joueurs au bord du terrain
+
+Pendant une partie, **ceux qui ne lancent pas attendent au bord, avec leur perso** (Julian, 30 décembre 2026 : « le terrain est vide, on devrait voir les joueurs parfois se déplacer, parler ensemble en doublette ») (#55). Personnes et ordis, sur tous les terrains, pendant la mène comme à la fin. C'est de l'ambiance : aucun effet sur les règles, la physique, les tours ou les ordis. Rien n'est envoyé en ligne : chaque appareil anime ses joueurs, et deux amis ne les voient pas faire les mêmes gestes. Code : `lib/sideline.mjs` (qui est où et fait quoi), `lib/bystanders.js` (les corps et leurs ombres), `edgeNow` (`lib/court.js`).
+
+- **Leur place** : derrière les planches, à 3,05 m du milieu du terrain, chaque équipe du côté de ses [sacoches](#sacoches). Le premier est à 9,3 m du rond, les autres 0,95 m plus loin chacun, en quinconce (12 cm de chaque côté) pour qu'on voie tout le monde depuis le rond. Personne ne s'arrête à moins de 8,4 m du rond : plus près, le bord d'un téléphone droit les couperait.
+- **Celui qui vient de lancer sort du rond**, enjambe les planches et rejoint ses partenaires, à 1,15 m/s au plus. Celui dont c'est le tour quitte le bord : il est dans le rond.
+- **Ils se déplacent** : toutes les 12 à 26 s, une équipe change un peu de place, vers les sacoches, à hauteur du cochonnet ou 1,2 m plus loin. Aucun départ pendant un lancer. Deux joueurs ne se rapprochent jamais à moins de 45 cm.
+- **Deux partenaires qui attendent parlent ensemble** : ils se tournent l'un vers l'autre, l'un parle avec les mains ou montre le jeu, l'autre hoche la tête, puis ils échangent les rôles toutes les 1,4 à 3,6 s. Une discussion dure 7 à 14 s, avec 3 à 8 s de pause. **Tout le monde se tait pendant un lancer** et suit la boule des yeux. On ne les entend pas. En tête-à-tête, celui qui attend est seul : il regarde le rond ou le jeu. Leurs gestes ne donnent aucun conseil.
+- **Le reste du temps** : bras le long du corps, mains sur les hanches ou dans le dos, bras croisés, en changeant toutes les 6 à 17 s.
+- **À la fin d'une mène**, tous viennent à hauteur du cochonnet. L'équipe qui marque lève les bras ou le poing, l'autre baisse la tête.
+- **Ils ne cachent jamais le jeu** (`masks`) : depuis le rond, ils sont toujours à côté du terrain. Dans une autre vue, celui qui passerait devant une boule en jeu, le cochonnet, l'endroit visé ou le lanceur, ou qui serait à moins de 1,5 m de la caméra, n'est pas dessiné jusqu'au plan suivant. Ils ne sont ni dans la vue du dessus, ni dans la loupe.
+- **Pendant les jauges, ils ne bougent plus**, comme le reste.
+- **Ils n'y sont pas** là où [le lanceur](#le-lanceur) n'y est pas : tir de précision, [mode enfant](#mode-enfant), animations réduites, sans WebGL. Dans un défi, un adversaire qui n'a plus de boule n'est pas là.
+- **Sur un appareil trop lent, ils partent les premiers** (`createParty`, `lib/pace.mjs`) : après 3 s dont plus de la moitié en images de plus de 20 ms, ils s'en vont jusqu'à la fin du lancer suivant. Si l'image était au moins 15 % plus longue avec eux, ils manquent 3 lancers, puis 9, puis 27 au plus. Sinon ils reviennent, et ne sont plus soupçonnés pendant 10 lancers.
+
 ### Montrer un endroit à ses coéquipiers
 
 En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa boule, on peut lui montrer un endroit du terrain. Aucun bouton : la phrase du bas dit « … vise. Touche le terrain pour lui montrer où ». Réglages : `lib/pings.mjs`.
@@ -2377,6 +2392,7 @@ Un fichier du jeu qui arrive mal suffit à empêcher l'écran de s'afficher. Cel
 | Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public et [boule décisive](#la-boule-décisive) dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
 | Voir de plus près : limite, gestes, molette | `lib/closer.mjs` |
 | Caméras de tous les terrains, ralenti du carreau, vue du dessus, loupe au point (`lensView`) et au tir (`zoomView`) | `lib/cameras.mjs` |
+| Joueurs au bord du terrain : places, durées (`sideline`), qui cache le jeu (`masks`) | `lib/sideline.mjs`, postures et ombres dans `lib/bystanders.js`, appareils lents dans `createParty` (`lib/pace.mjs`) |
 | Public de tous les terrains, tenues de chaque lieu | Affichage dans `lib/gens.js`, gestes dans `lib/supporters.js`, places dans `lib/candou.js`, `lib/port.js`, `lib/vague.js`, `lib/ciotat.js` et `lib/masters.js`, scripts Blender dans `art/public` |
 | Décor de La Ciotat | `lib/ciotat.js`, scripts Blender dans `art/ciotat` |
 | Choix des ordis : chances de chaque lancer ; quand tirer, où lancer le cochonnet | `lib/plan.mjs` ; `threat`, `pointChoices` et `jackWish` dans `lib/game.mjs` |
@@ -2768,3 +2784,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-30 | Chacun garde son propre perso, à toutes les places, à chaque tour du tournoi et chez tous les joueurs. Un perso est tiré au hasard à la création du compte, ou une fois pour un compte existant, puis gardé (#219). |
 | 2026-12-30 | Parc du Candou : quatre clins d'œil au coin, SAINT-PASTAGA, TCHATCHE PIZZA, VINOBOULIE et S·N CARREAUSSERIE. Tous les panneaux des barrières sont nets, même de près. Pas de panneau de vin quand un enfant joue, ni celui de RICARREAU au Vieux-Port (#227). |
 | 2026-12-30 | Les joueurs ont de vrais cheveux et de vraies barbes, de la même couleur que leurs sourcils. Chacun des cinquante adversaires du tournoi a sa propre tête, et la coupe, la barbe, le chapeau, les lunettes et la peau de chaque perso se voient enfin dans le rond (#218). |
+| 2026-12-30 | Les joueurs qui ne lancent pas attendent au bord du terrain avec leur perso, marchent, parlent entre partenaires et viennent voir le jeu en fin de mène (#55). |
