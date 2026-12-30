@@ -1,12 +1,14 @@
 """The public of the back rows: the people of lib/gens.js, seated, photographed one by one from several sides. The game
 shows these pictures on cards (lib/masters.js), where nobody could tell them from the real figures of the front rows.
-run.py -- crowd.py. Columns and rows of the picture: see `cells` in lib/masters.js."""
-import bpy, gzip, json, math, os, numpy as np
+run.py -- crowd.py, then run.py -- crowd.py mains for the same people who clap, hands together then apart. Columns and rows of the picture: see `cells` in lib/masters.js."""
+import bpy, gzip, json, math, os, sys, numpy as np
 from mathutils import Matrix, Quaternion, Vector
 P = "../../public/gens/"; b = gzip.decompress(open(P + "gens.bin", "rb").read()); n = int.from_bytes(b[:4], "little"); head = json.loads(b[4:4 + n]); at0 = 4 + n
 def nums(q): return np.frombuffer(b, q[2], q[1], at0 + q[0])
 WHO = ["marcel", "nadia", "gerard", "sylvie", "lucien", "aminata", "theo", "patrick", "ines", "karim", "moussa", "bruno", "rene", "mei", "manon", "leo"]
-TURNS, POSES = [-70, -35, 0, 35, 70], ["assis1", "assis3"]
+CLAP = "mains" in sys.argv
+TURNS, POSES = [-70, -35, 0, 35, 70], ["applaudit1", "applaudit2"] if CLAP else ["assis1", "assis3"]
+ARMS = {i for i, name in enumerate(head["bones"]) if name[:-1] in ("clavicle_", "upperarm_", "lowerarm_", "hand_")}
 W, H, COLS, ROWS = 128, 176, 16, 10; WIDE = 1.0; TALL = WIDE * H / W; FOOT = -.02   # metres of a card, from under the feet
 
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = "CYCLES"
@@ -23,9 +25,9 @@ m = bpy.data.materials.new("people"); m.use_nodes = True; T = m.node_tree; T.nod
 o_ = T.nodes.new("ShaderNodeOutputMaterial"); T.links.new(t.outputs[0], s.inputs[0]); T.links.new(t.outputs[1], s.inputs["Alpha"]); T.links.new(s.outputs[0], o_.inputs[0])
 names, parents = head["bones"], head["parents"]
 def figure(who, pose):
-    one = head["people"][who]; part = one["levels"][0]; pose = one["poses"][pose]; J = [Vector(j) for j in one["joints"]]; G = []
+    one = head["people"][who]; part = one["levels"][0]; arms = one["poses"][pose]; pose = one["poses"]["assis1"] if CLAP else arms; J = [Vector(j) for j in one["joints"]]; G = []
     for k, j in enumerate(J):
-        x, y, z, w_ = pose["q"][4 * k:4 * k + 4]; own = Quaternion((w_, x, y, z)).to_matrix().to_4x4(); up = parents[k]
+        x, y, z, w_ = (arms if k in ARMS else pose)["q"][4 * k:4 * k + 4]; own = Quaternion((w_, x, y, z)).to_matrix().to_4x4(); up = parents[k]
         G.append(G[up] @ Matrix.Translation(j - J[up]) @ own if up >= 0 else Matrix.Translation(j + Vector(pose["at"])) @ own)
     M = np.array([np.array(g @ Matrix.Translation(-j)) for g, j in zip(G, J)] + [np.eye(4)])
     p = np.array(part["from"]) + nums(part["p"]).reshape(-1, 3) / 65535 * np.array(part["span"]); j = nums(part["j"]).reshape(-1, 4); w_ = nums(part["w"]).reshape(-1, 4) / 255; w_ = w_ / w_.sum(1, keepdims=True)
@@ -43,4 +45,4 @@ for who in WHO:
             sc.render.filepath = shot; bpy.ops.render.render(write_still=True); im = bpy.data.images.load(shot, check_existing=False); px = np.empty(W * H * 4, np.float32); im.pixels.foreach_get(px); bpy.data.images.remove(im)
             r, k = divmod(n, COLS); sheet[(ROWS - 1 - r) * H:(ROWS - r) * H, k * W:(k + 1) * W] = px.reshape(H, W, 4); n += 1
         bpy.data.objects.remove(ob)
-im = bpy.data.images.new("sheet", COLS * W, ROWS * H, alpha=True); im.pixels.foreach_set(sheet.ravel()); im.filepath_raw = os.path.abspath("out/public.png"); im.file_format = "PNG"; im.save(); os.remove(shot); print("cells", n)
+im = bpy.data.images.new("sheet", COLS * W, ROWS * H, alpha=True); im.pixels.foreach_set(sheet.ravel()); im.filepath_raw = os.path.abspath("out/mains.png" if CLAP else "out/public.png"); im.file_format = "PNG"; im.save(); os.remove(shot); print("cells", n)
