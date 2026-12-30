@@ -6,7 +6,7 @@ import { cupLooks } from '/lib/cup-looks.mjs'
 // &film=1&vol=1&images=95:185 filme le geste, avec la boule qui part (vol) et seulement ces images : ce sont les films du menu.
 // Un nom suivi de @coupe+barbe+cheveux+chapeau+lunettes porte ces pièces de lib/coiffe.js : « jo@raie+courte+b3511f ».
 // Chacun : nom (vide pour l'homme de base) : geste : instant : équipe : de combien il tourne. Une rangée par vue.
-import { profileOf } from '/lib/gesture-profiles.mjs'
+import { pointerOf, profileOf } from '/lib/gesture-profiles.mjs'
 import * as T from 'three'
 import { createThrower } from '/lib/lanceur.js'
 import { players } from '/lib/joueurs.mjs'
@@ -14,7 +14,7 @@ import { plateau } from './plateau.mjs'
 
 const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) ?? d, W = +get('w', 1800), H = +get('h', 700), ecart = +get('ecart', 0.8), out = get('nom', 'famille.jpg')
 const coiffe = (t) => { const [coupe, barbe, cheveux = '74513a', chapeau, lunettes, poils] = t.split('+'); return { key: t, coiffe: { coupe, barbe, cheveux: '#' + cheveux, poils: '#' + (poils ?? cheveux), chapeau: chapeau || undefined, lunettes: lunettes || undefined } } }
-const gens = get('gens', ',marius,fanny,jo,zezette,tonton,nine').split(',').map((x, i) => { const [qui, geste = 'tire', t = '-3', equipe = i % 2, tour = 0, style, lean = 0, breath = 0] = x.split(':'); const [nom, tete] = qui.split('@'); const joueur = players[nom]; return { look: tete ? coiffe(tete) : joueur ? cupLooks[nom] : null, nom: joueur ? joueur.body : nom, teinte: joueur?.tint ?? null, geste: geste || 'tire', t: +t, equipe: +equipe, tour: +tour, profile: profileOf(style), lean: +lean, breath: +breath } })
+const gens = get('gens', ',marius,fanny,jo,zezette,tonton,nine').split(',').map((x, i) => { const [qui, geste = 'tire', t = '-3', equipe = i % 2, tour = 0, style, lean = 0, breath = 0] = x.split(':'); const [nom, tete] = qui.split('@'); const joueur = players[nom]; return { look: tete ? coiffe(tete) : joueur ? cupLooks[nom] : null, nom: joueur ? joueur.body : nom, teinte: joueur?.tint ?? null, geste: geste || 'tire', t: +t, equipe: +equipe, tour: +tour, profile: geste === 'pointe' ? pointerOf(style) : profileOf(style), lean: +lean, breath: +breath } })
 // Hauteur visée, distance, ouverture, hauteur de la caméra, tour de chacun
 const vues = { portrait: [1.6, 7, 0.37, 1.6, 0.3], pied: [0.92, 7, 0, 1.25, 0], trois: [0.92, 7, 0, 1.25, 0.65], profil: [0.92, 7, 0, 1.25, 1.571], dos: [0.92, 7, 0, 1.5, 3.1416], buste: [1.42, 7, 0.62, 1.5, 0], busted: [1.42, 7, 0.62, 1.5, 0.75], buste3: [1.42, 7, 0.62, 1.5, -0.75], bustep: [1.42, 7, 0.62, 1.5, 1.571], tete: [1.56, 7, 0.34, 1.62, 0], tete3: [1.56, 7, 0.34, 1.62, 0.7], tetep: [1.56, 7, 0.34, 1.62, 1.571], teted: [1.56, 7, 0.34, 1.75, 2.6], bas: [0.55, 7, 1.15, 0.9, 0.5], basd: [0.55, 7, 1.15, 0.9, 2.6] }
 const rangees = get('vues', 'pied').split(',')
@@ -44,7 +44,7 @@ await thrower.load()
 // Chaque style de tir a son fichier : attendre qu'il soit là, puis le prendre au repos
 for (const { profile } of gens) if (profile) {
   while (!thrower.learn(profile)) await new Promise((ok) => setTimeout(ok, 20))
-  thrower.pose('tire', -5, 0, 0, profile)
+  thrower.pose(profile.of ?? 'tire', -5, 0, 0, profile)
 }
 thrower.invite(noms); thrower.groom(gens.map((g) => ({ name: g.nom, look: g.look })))
 if (dos) for (const equipe of [0, 1]) thrower.print(equipe, dos)
@@ -81,7 +81,7 @@ const dessiner = () => rangees.forEach((nom, j) => {
       const ici = groupe.includes(i), mains = ici && poser(gens[i])
       for (const [k, main] of ['right', 'left'].entries()) {
         const o = b[k].o
-        const g = gens[i], part = ici && !k && vol && g.geste === 'tire' && g.t >= 0 && g.main
+        const g = gens[i], part = ici && !k && vol && g.geste !== 'gagne' && g.t >= 0 && g.main
         o.visible = ici && (k === 0 ? g.t < 0 || !!part : true) && g.geste !== 'gagne'
         const ou = ici ? mains[main].p.clone() : new T.Vector3(0, -9, 0)
         if (ici && !k && g.t < 0) { g.sens = Math.sign(ou.x - (g.main?.x ?? ou.x)) || g.sens; g.main = ou.clone(); g.quand = g.t }
@@ -113,7 +113,7 @@ window.prises = async () => {
     for (let i = de; i < a; i++) {
       for (const g of gens) {
         g.t = (i - 160) / 25
-        if (!g.profile) continue
+        if (!g.profile || g.geste !== 'tire') continue
         if (vol) continue // le menu montre le geste seul, sans le souffle ni la réaction
         g.breath = breathAt(1, 0, 40 * i, g.profile)
         g.lean = tensionAt([0], [6, 6], { actor: 0, id: 3, k: 1, aim: { style: 2 } }, g.t, g.profile)
