@@ -202,7 +202,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 
 ### Marques inventées
 
-Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un vrai logo. Fichiers, images des logos et couleurs : [MARQUES.md](MARQUES.md).
+Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un vrai logo. La fiche de chaque sponsor (identifiant, métier, slogan, logo, couleurs, présence devant un enfant) : [MARQUES.md](MARQUES.md).
 
 **Avec un logo** :
 

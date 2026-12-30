@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Les panneaux des barrières du parc du Candou, dessinés pour le jeu. panneaux.mjs en fait public/candou/panneaux.webp.
+<!-- Les panneaux des barrières du parc du Candou, dessinés pour le jeu. panneaux.mjs en fait public/candou/panneaux.webp, et les logos seuls dans docs/marques, sans ce qui est « paper ».
      Des clins d'œil : jamais un vrai nom, un vrai logo ni un numéro de téléphone. -->
 <meta charset="utf-8">
 <style>
@@ -31,9 +31,9 @@
 </svg>
 
 <!-- 1. La fête -->
-<svg viewBox="0 0 1024 256">
-  <rect width="1024" height="256" fill="#fff9ec" />
-  <g id="flags"></g>
+<svg viewBox="0 0 1024 256" data-logo="saint-pastaga">
+  <rect class="paper" width="1024" height="256" fill="#fff9ec" />
+  <g id="flags" class="paper"></g>
   <text x="512" y="146" font-family="Pacifico" font-size="118" fill="#d3141f">Saint-Pastaga</text>
   <rect x="204" y="191" width="616" height="50" rx="25" fill="#17377d" />
   <text x="512" y="227" font-size="31" style="font-family:Nunito;font-weight:900;letter-spacing:1px" fill="#fff">CARMAUX, SA FÊTE, SES BOULES</text>
@@ -44,9 +44,9 @@
 </svg>
 
 <!-- 2. La pizzeria -->
-<svg viewBox="0 0 1024 256">
-  <rect width="1024" height="256" fill="#fffdf6" />
-  <g id="awning"></g>
+<svg viewBox="0 0 1024 256" data-logo="tchatche">
+  <rect class="paper" width="1024" height="256" fill="#fffdf6" />
+  <g id="awning" class="paper"></g>
   <g font-family="Kaushan" font-size="126">
     <g transform="rotate(-3 590 140)">
       <text x="600" y="164" fill="#17171b" xml:space="preserve"><tspan fill="#d0202e">T</tspan>chatche <tspan fill="#d0202e">P</tspan>izza</text>
@@ -64,8 +64,8 @@
 </svg>
 
 <!-- 3. Les vignerons -->
-<svg viewBox="0 0 1024 256">
-  <rect width="1024" height="256" fill="#1b1a1d" />
+<svg viewBox="0 0 1024 256" data-logo="vinoboulie">
+  <rect class="paper" width="1024" height="256" fill="#1b1a1d" />
   <!-- A bunch of boules, in a ring of the club. -->
   <g transform="translate(172 128)">
     <g fill="none" stroke-width="13"><circle r="98" stroke="#ee2a86" /></g>
@@ -78,9 +78,9 @@
 </svg>
 
 <!-- 4. Les voitures -->
-<svg viewBox="0 0 1024 256">
-  <rect width="1024" height="256" fill="#f4f7fb" />
-  <rect y="236" width="1024" height="20" fill="#ffc61a" />
+<svg viewBox="0 0 1024 256" data-logo="carreausserie">
+  <rect class="paper" width="1024" height="256" fill="#f4f7fb" />
+  <rect class="paper" y="236" width="1024" height="20" fill="#ffc61a" />
   <!-- A small car, a boule on the roof. -->
   <g transform="translate(40 58)">
     <path d="M6 112C4 82 24 74 60 68C84 34 104 22 148 22C190 22 208 36 232 66C268 70 284 82 284 112Z" fill="#17337d" />
