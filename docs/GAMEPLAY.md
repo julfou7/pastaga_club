@@ -1947,7 +1947,7 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 **Avant une partie, seulement la boule et le rond** (Julian, 25 décembre 2026 : « Pas tout mélanger »). La ligne à son nom, quand on crée ou rejoint un salon et au vestiaire, ouvre « Ma boule et mon rond » : toutes les séries et tous les ronds, ceux à débloquer en pâle avec leur niveau. En tête-à-tête, dans un salon comme hors ligne, toucher sa propre place ouvre la même fenêtre. Le choix est gardé sur l'appareil, comme depuis le profil. Ni pseudo, ni stats, ni compte ici. Fermer ramène à l'écran d'où l'on vient.
 
 - **On y trouve** : pseudo, niveau et expérience, avec « Comment progresser ? », stats, et compte Google (connexion, déconnexion, suppression). Une ligne ouvre [« Mon joueur »](#mon-joueur), où se choisit tout ce qui se voit.
-- **« Mon perso » est prêt mais caché aux joueurs**, tant que son personnage en 3D n'est pas fait (`ready`, `lib/perso.mjs`). Voir [Mon perso](#mon-perso).
+- **« Mon perso » est ouvert à tous** depuis le 30 décembre 2026 (`ready`, `lib/perso.mjs`). Voir [Mon perso](#mon-perso).
 - Le trophée « Champion de tir » s'y ajoute quand les 24 niveaux de la [campagne](#campagne-de-tir) sont passés.
 - Le compte des [100 défis](#les-100-défis) réussis s'y affiche dès le premier : « 30 sur 100 ».
 - **Avant une partie, il ne reste que ce qui change** : terrain, format, score et rôle. Un joueur qui n'a pas encore de nom peut le taper à la création du salon ou en le rejoignant.
@@ -1988,13 +1988,12 @@ Tout ce qui change l'aspect du joueur, sur un seul écran (Julian, 29 décembre 
 
 ### Mon perso
 
-L'écran où le joueur compose son personnage (Julian, 27 décembre 2026). **Caché aux joueurs** tant que Julian ne l'ouvre pas : l'adresse du jeu suivie de `?essai=perso` l'ouvre et montre son bouton, « Son corps et ses vêtements », en bas de [« Mon joueur »](#mon-joueur), sur cet appareil seulement, et `?essai=non` l'enlève. En partie, chacun a déjà [son propre perso](#un-perso-pour-chacun).
+L'écran où le joueur compose son personnage (Julian, 27 décembre 2026). **Ouvert à tous** (Julian, 30 décembre 2026), par le bouton « Son corps et ses vêtements » en bas de [« Mon joueur »](#mon-joueur). L'adresse du jeu suivie de `?essai=perso` l'ouvre directement. En partie, chacun a déjà [son propre perso](#un-perso-pour-chacun).
 
 - **Le vrai perso est au-dessus des choix, le même qu'en partie, et change dès qu'on touche une variante, une couleur ou le dé** (Julian, 30 décembre 2026) (#228). Il est debout dans son rond, une de ses boules à la main, et respire. Une nouvelle coupe ou un autre corps se télécharge la première fois : l'ancien reste affiché jusque-là. Code : `lib/mirror.js`, `figureFor` (`lib/people.mjs`).
 - **La vue se rapproche** du visage pour la peau, le visage, les cheveux, la barbe, le chapeau et les lunettes, et des pieds pour les chaussures. Le perso tourne sous le doigt, et revient de face au choix suivant.
 - Si l'appareil demande moins d'animations, il ne bouge pas tout seul. Sans 3D, une silhouette en pointillés le remplace.
-- **Seuls les choix qui se voient en 3D sont montrés** (`missing`, `lib/perso.mjs`) : base, carrure, taille, âge (45 ou 70 ans), peau, forme du visage, nez (droit, long, large, en patate), coupes sauf la nuque longue, barbes, couleur du bermuda et des chaussures, casquette, bob, béret, visière, lunettes de vue, rondes et de soleil. Le reste attend son modèle.
-
+- **Seuls les choix qui se voient en 3D sont montrés** (`missing`, `lib/perso.mjs`) : base, carrure, taille, âge (45 ou 70 ans), peau, forme du visage, nez (droit, long, large, en patate), coupes sauf la nuque longue, barbes, couleur du bermuda et des chaussures, casquette, bob, béret, visière, lunettes de vue, rondes et de soleil. Le reste attend son modèle : personne ne le porte ni ne l'envoie.
 - **150 variantes et 86 couleurs prévues**, dont 56 et 72 montrées aujourd'hui, en cinq onglets : corps, visage, cheveux, tenue, accessoires. Une seule ligne de choix à la fois. La liste complète est dans [PERSO-3D.md](PERSO-3D.md).
 - **Le corps, le visage, les cheveux, la barbe et les couleurs sont libres** pour tout le monde. 48 vêtements, accessoires et gestes de victoire se gagnent, par les niveaux, les victoires en multi, la campagne de tir, les 100 défis ou le défi du jour, avec les mêmes conditions que les [boules](#niveaux-et-collection-de-boules). Trois sont marqués « Bientôt » : personne ne peut les avoir.
 - **Une pièce fermée s'essaie** : le jeu dit ce qu'elle demande et où l'on en est. « Garder le reste » garde le perso sans elle.
@@ -2013,7 +2012,7 @@ Personne n'a à composer son perso pour en avoir un (Julian, 30 décembre 2026) 
   - sur l'appareil, à la première ouverture, pour qui joue sans pseudo.
 - **Le perso du compte est le même sur tous les appareils.** Seul un choix du joueur dans « Mon perso » le change.
 - **Deux amis ne reçoivent pas le même corps**, tant qu'il en reste un de libre.
-- **Le tirage se tient** : homme ou femme à égalité, barbe de la couleur des cheveux et seulement pour un homme, coupe selon l'âge, cheveux gris ou blancs pour un papé ou une mamé, ni bleu ni rose. Rien de ce qui se gagne n'y est.
+- **Le tirage se tient** : homme ou femme à égalité, barbe de la couleur des cheveux et seulement pour un homme, coupe selon l'âge, cheveux gris ou blancs pour un papé ou une mamé, ni bleu ni rose. Rien de ce qui se gagne n'y est, ni ce qui n'a pas encore de modèle.
 - Un joueur dont le perso n'est pas connu, comme dans un salon ouvert avant cette règle ou une seconde personne sur le même appareil, en a un tiré de son prénom : le même à chaque fois et chez tout le monde.
 
 ### Aider à régler le jeu
@@ -2783,6 +2782,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-30 | Le public applaudit exactement tant qu'on l'entend, sur tous les terrains, y compris en fin de mène, à la victoire et dans les rangs du fond du Pastaga Masters (#220). |
 | 2026-12-30 | Chacun garde son propre perso, à toutes les places, à chaque tour du tournoi et chez tous les joueurs. Un perso est tiré au hasard à la création du compte, ou une fois pour un compte existant, puis gardé (#219). |
 | 2026-12-30 | Les joueurs ont de vrais cheveux et de vraies barbes, plantés mèche par mèche, de la même couleur que leurs sourcils, et un air plus détendu. Chacun des cinquante adversaires du tournoi a sa propre tête, et la coupe, la barbe, le chapeau, les lunettes et la peau de chaque perso se voient enfin dans le rond (#218). |
-| 2026-12-30 | « Mon perso » montre le vrai personnage, changé à chaque choix, et seulement les choix qui se voient. La carrure, la forme du visage et le nez de chaque perso se voient aussi en partie. Le menu reste caché aux joueurs (#228). |
+| 2026-12-30 | « Mon perso » montre le vrai personnage, changé à chaque choix, et seulement les choix qui se voient. La carrure, la forme du visage et le nez de chaque perso se voient aussi en partie. Le menu s'ouvre à tous, dans « Mon joueur » (#228). |
 | 2026-12-30 | Parc du Candou : quatre clins d'œil au coin, SAINT-PASTAGA, TCHATCHE PIZZA, VINOBOULIE et S·N CARREAUSSERIE. Tous les panneaux des barrières sont nets, même de près. Pas de panneau de vin quand un enfant joue, ni celui de RICARREAU au Vieux-Port (#227). |
 | 2026-12-30 | Après un beau coup, le public réagit 0,35 s après le choc au lieu d'attendre l'arrêt des boules, avec Dédé, avant lui ou après lui (#235). |

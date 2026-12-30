@@ -43,13 +43,16 @@ test("rien n'est retenu tant que la 3D manque", () => {
   assert.equal(keptWith([], all.numbers, Object.values(wardrobe)).length > 0, ready);
 });
 test("un perso reçu d'un appareil est trié", () => {
-  assert.deepEqual(sentLook({ haut: "costume", pieds: "palmes", nez: "droit", __proto__: null, bidule: { a: 1 } }), { haut: "costume" });
+  assert.deepEqual(sentLook({ chapeau: "visiere", pieds: "palmes", nez: "droit", __proto__: null, bidule: { a: 1 } }), { chapeau: "visiere" });
+  // Ce qui n'a pas encore de modèle ne part pas.
+  assert.deepEqual(sentLook({ haut: "costume" }), ready ? {} : { haut: "costume" });
   for (const odd of [null, undefined, 3, "abc", [1, 2]]) assert.deepEqual(sentLook(odd), {});
 });
 test("un choix inconnu ou pas gagné redevient celui de départ", () => {
   assert.deepEqual(lookOf(null, all), usual);
   assert.deepEqual(lookOf({ haut: "costume", chapeau: "toString", nez: 3, bidule: "x" }, none), usual);
-  assert.equal(lookOf({ haut: "costume" }, all).haut, "costume");
+  assert.deepEqual(lookOf({ chapeau: "visiere" }, none), usual);
+  assert.equal(lookOf({ chapeau: "visiere" }, all).chapeau, "visiere");
 });
 test("on ne garde que ce qui change, et on le retrouve", () => {
   assert.deepEqual(shortLook(usual), {});

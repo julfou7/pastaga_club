@@ -2,7 +2,7 @@
 
 Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. Le suivi, étape par étape, est dans l'issue [#49](https://github.com/julfou7/pastaga_club/issues/49).
 
-- **Ce qui existe** : le menu « Mon perso » ([`app/Perso.jsx`](../app/Perso.jsx)), publié mais caché aux joueurs, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
+- **Ce qui existe** : le menu « Mon perso » ([`app/Perso.jsx`](../app/Perso.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces ci-dessous en 3D, dans le menu puis en partie.
 - **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 150 variantes et 86 couleurs. Un test vérifie que ce document les nomme toutes.
 
@@ -16,7 +16,7 @@ Les numéros d'issues inférieurs à 100 sont ceux de ce dépôt. Les plus grand
 
 ## Voir le menu et l'essayer
 
-- **Sur un téléphone** : ouvre https://pastaga-club.julianfouillade.workers.dev/?essai=perso. Le menu s'ouvre, puis reste en bas de « Mon joueur » sur cet appareil. `?essai=non` l'enlève. Les autres joueurs ne voient rien.
+- **Sur un téléphone** : ouvre https://pastaga-club.julianfouillade.workers.dev/?essai=perso. Le menu s'ouvre tout de suite. Sinon : « Mon joueur », puis « Son corps et ses vêtements ».
 - **En local** : `npm ci`, `npm run db:local`, `npm run dev`, puis http://localhost:5173/?essai=perso.
 - **Essayer une pièce fermée** : la toucher suffit, `Stage` la reçoit. Pour la porter en partie, dans la console, avant de recharger : `localStorage.setItem("pc-kept", '["haut:costume","chapeau:helice"]')`. Fais-le sans compte Google connecté, sinon la pièce reste acquise au compte. Une pièce « bientôt » s'ouvre de la même façon, hors ligne seulement.
 - **Remettre à neuf** : `localStorage.removeItem("pc-perso")` et `localStorage.removeItem("pc-kept")`.
@@ -59,9 +59,9 @@ Un nom de variante par emplacement, toujours complet dans le menu :
 Tout se règle en haut de `lib/perso.mjs` :
 
 - **`missing`** : la liste des variantes qui ne changent rien en 3D, par exemple `"haut:peignoir"`, ou une ligne entière sauf son départ, `"haut"`. Un test la compare à ce que dessine `figureFor`. Quand `ready` est à `true`, elles disparaissent du menu, du tirage au hasard et des persos déjà gardés. Une ligne qui n'a plus qu'un choix se cache aussi, sauf si sa couleur se choisit. N'y mets jamais une variante de départ : un test le refuse.
-- **`ready`** à `true` montre le menu à tout le monde, et les pièces gagnées sont alors retenues. Le menu ne montre jamais ce qui est dans `missing`, même à l'essai.
+- **`ready`** est à `true` : tout le monde voit le menu, et les pièces gagnées sont retenues. Le menu ne montre jamais ce qui est dans `missing`.
 
-Passer `ready` à `true` et fusionner met le menu en ligne : il faut l'accord de Julian, sur images. Mets à jour la section [Mon perso](GAMEPLAY.md#mon-perso) et [Le lanceur](GAMEPLAY.md#le-lanceur) dans la même pull request.
+Retirer une ligne de `missing` et fusionner la montre aux joueurs : il faut l'accord de Julian, sur images. Mets à jour la section [Mon perso](GAMEPLAY.md#mon-perso) et [Le lanceur](GAMEPLAY.md#le-lanceur) dans la même pull request.
 
 ## Le format
 
