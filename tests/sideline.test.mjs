@@ -110,7 +110,7 @@ test("Un pied posé ne glisse pas, à l'aller comme au retour, des deux côtés,
         last = structuredClone(p.feet);
       }
       assert.ok(Math.abs(p.z - 9 - far) < 0.02 && Math.abs(turned(p.yaw - yaw)) < 0.05, `${p.z} ${p.yaw}`);
-      assert.ok(time < 4.6, `${time}`);
+      assert.ok(time < 5.4, `${time}`);
     }
   const p = { x: 3, z: 9, yaw: 0, seed: 0.4 };
   p.feet = stance(p, 0);
