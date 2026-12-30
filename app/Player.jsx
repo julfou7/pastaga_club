@@ -76,7 +76,7 @@ function Stage({ look, row, gear, name, style, point = null, spin, children }) {
     shoe = row === "pieds" && ["bouliste", "obtus"].includes(look.pieds),
     { set, ring } = gear,
     behind = view === "back" || (view === "auto" && ["maillot", "dossard"].includes(row)),
-    turns = ["base", "carrure", "taille", "haut", "maillot", "bas", "ceinture", "poitrail", "dossard", "manches"].includes(row);
+    turns = ["base", "carrure", "reglage", "taille", "haut", "maillot", "bas", "ceinture", "poitrail", "dossard", "manches"].includes(row);
   useEffect(() => {
     let gone = false;
     import("../lib/mirror.js")
@@ -308,7 +308,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture,
       </header>
       <Stage
         look={dressed}
-        row={entrance ? "fin" : row}
+        row={entrance ? "fin" : fine && row === "carrure" ? "reglage" : row}
         spin={spin}
         gear={{ set: row === "boules" && !shown.item.soon ? shown.id : worn.boules, ring: row === "rond" ? shown.id : worn.rond }}
         name={shirts[shirt].named ? title : ""}

@@ -131,7 +131,7 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 - **`lib/traits.js`** les ajoute à la peau, aux yeux, aux cils et aux sourcils, puis recalcule la lumière de la peau. `lib/coiffe.js` fait suivre les cheveux, la barbe et les lunettes.
 - **Une seule fois, quand quelqu'un s'habille**, jamais à chaque image.
 - **Le ventre et les épaules** (`lib/cup-shape.js`) suivent les os. Un vêtement avec de bons poids d'os suit tout seul. Les bras gardent leur longueur : seule leur attache s'écarte.
-- **Les bornes** : corpulence de -26 à +20 en tout (-34 pour la mamé « Sec comme un sarment », déjà ainsi), ventre de 5 cm au plus, 2,2 cm par épaule au plus, taille de 1,52 à 1,93 m, un trait à 1,8 fois sa forme au plus. `tests/proportions.test.mjs` les vérifie aux extrêmes.
+- **Les bornes** : corpulence de -26 à +20 en tout (-34 pour la mamé « Sec comme un sarment », déjà ainsi), ventre d'environ 10 cm au plus, 2,2 cm par épaule au plus, taille de 1,52 à 1,93 m, un trait à 1,8 fois sa forme au plus. `tests/proportions.test.mjs` les vérifie aux extrêmes.
 
 ## Les règles
 

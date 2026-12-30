@@ -109,8 +109,11 @@ test("chaque réglage fin change le perso en 3D, des deux côtés, et le documen
     assert.ok(line && [name, ...ends, `${least} à 10`].every((said) => line.includes(said)), id);
   }
 });
-test("le tirage ne pousse aucun réglage au bout", () => {
-  for (let i = 0; i < 500; i++) for (const look of [anyLook(none), newLook()]) for (const id in dials) assert.ok(Math.abs(look[id] ?? 0) <= 6, id);
+test("le tirage ne pousse aucun réglage au bout et ne cumule pas les traits marqués", () => {
+  for (let i = 0; i < 1000; i++) for (const [look, most, far] of [[anyLook(none), 3, 5], [newLook(), 2, 3]]) {
+    for (const [id, { row }] of Object.entries(dials)) assert.ok(Math.abs(look[id] ?? 0) <= (tabs.corps.groups.includes(row) ? 5 : far), id);
+    assert.ok(["menton", "nez", "yeux", "sourcils", "bouche", "oreilles"].filter((id) => look[id] !== usual[id]).length <= most, "trop de traits marqués");
+  }
 });
 test("en ligne, le perso part avec les boules et suit un changement dans le salon", async () => {
   const db = database(),
