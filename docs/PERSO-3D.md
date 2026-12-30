@@ -2,8 +2,8 @@
 
 Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. Le suivi, étape par étape, est dans l'issue [#49](https://github.com/julfou7/pastaga_club/issues/49).
 
-- **Ce qui existe** : le menu « Mon perso » ([`app/Perso.jsx`](../app/Perso.jsx)), publié mais caché aux joueurs, avec [une première cabine 3D](VESTIAIRE.md). Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
-- **Ce qui manque** : les pièces signalées à compléter dans l’inventaire du vestiaire.
+- **Ce qui existe** : le menu « Mon perso » ([`app/Perso.jsx`](../app/Perso.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
+- **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
 - **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 192 variantes et 86 couleurs. Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
@@ -16,7 +16,7 @@ Les numéros d'issues inférieurs à 100 sont ceux de ce dépôt. Les plus grand
 
 ## Voir le menu et l'essayer
 
-- **Sur un téléphone** : ouvre https://pastaga-club.julianfouillade.workers.dev/?essai=perso. Le menu s'ouvre, puis reste en bas de « Mon joueur » sur cet appareil. `?essai=non` l'enlève. Les autres joueurs ne voient rien.
+- **Sur un téléphone** : ouvre https://pastaga-club.julianfouillade.workers.dev/?essai=perso. Le menu s'ouvre tout de suite. Sinon : « Mon joueur », puis « Son corps et ses vêtements ».
 - **En local** : `npm ci`, `npm run db:local`, `npm run dev`, puis http://localhost:5173/?essai=perso.
 - **Essayer une pièce fermée** : la toucher suffit, `Stage` la reçoit. Pour la porter en partie, dans la console, avant de recharger : `localStorage.setItem("pc-kept", '["haut:costume","chapeau:helice"]')`. Fais-le sans compte Google connecté, sinon la pièce reste acquise au compte. Une pièce « bientôt » s'ouvre de la même façon, hors ligne seulement.
 - **Remettre à neuf** : `localStorage.removeItem("pc-perso")` et `localStorage.removeItem("pc-kept")`.
@@ -37,11 +37,19 @@ Un nom de variante par emplacement, toujours complet dans le menu :
 
 ### Dans le menu
 
-Le composant `Stage` de `app/Perso.jsx` charge `lib/fitting.js` à l’ouverture. Il dessine sur fond transparent et redessine uniquement lors des changements de choix, de vue et de taille. Les deux boutons donnent le dos et le détail du buste. Restent le cadrage par zone, la rotation tactile continue, un repli illustré sans WebGL et les mesures sur téléphone physique.
+`Stage`, en haut de `app/Perso.jsx`, donne `look` (pièce essayée comprise) et `group` (l'emplacement en cours) à [`lib/mirror.js`](../lib/mirror.js), qui dessine le personnage avec `createThrower`, habillé par `figureFor` (`lib/people.mjs`), comme en partie. **Une pièce branchée dans `figureFor` et `lib/lanceur.js` se voit donc aux deux endroits** : retire-la alors de `missing`. `framing`, dans `lib/mirror.js`, dit ce que l'on voit de près. Ce qu'il fait, et doit garder :
+
+1. charger son module à la demande (`import()`), comme `Showcase` dans `app/Collection.jsx` pour les boules, et garder la silhouette si WebGL manque ;
+2. dessiner sur le même fond que la page (`backdrop`, une copie de celui de `.perso`), car les cheveux se fondent dans ce qui est derrière eux ; le personnage debout et en entier dans la zone, qui change de taille selon l'écran ;
+3. le faire tourner sous le doigt, et cadrer de près selon `group` : la tête pour le nez, les pieds pour les chaussures ;
+4. montrer un changement en moins d'une demi-seconde ;
+5. dessiner 30 fois par seconde au plus tant qu'il respire seulement, rien quand la page est cachée, et tout libérer à la fermeture (géométries, matières, images, contexte WebGL).
+
+Le catalogue complète le miroir et permet l’essai séparé des deux pieds, sans remplacer la rotation au doigt.
 
 ### En partie
 
-- `createThrower` (`lib/lanceur.js`) dessine un seul joueur à la fois. `dress(team, name)` lui donne la couleur de son équipe et le corps de `name`, l'un de ceux de `lib/people.mjs`, ou de l'homme de base si `name` est vide : le perso arrive déjà ici, traduit par `dressOf` (`lib/people.mjs`) : `tint` (couleurs, dont `peau`) et `look` (`height` en cm, `coiffe` avec coupe, barbe, chapeau, lunettes et leurs couleurs). `invite(names)` télécharge des joueurs, `has(name)` dit si l'un d'eux est prêt.
+- `createThrower` (`lib/lanceur.js`) dessine un seul joueur à la fois dans le rond, et `copy` en fait des copies légères pour [ceux du bord](MISE-EN-SCENE.md#les-joueurs-au-bord). `dress(team, name)` lui donne la couleur de son équipe et le corps de `name`, l'un de ceux de `lib/people.mjs`, ou de l'homme de base si `name` est vide : le perso arrive déjà ici, traduit par `dressOf` (`lib/people.mjs`) : `tint` (couleurs, dont `peau`) et `look` (`height` en cm, `coiffe` avec coupe, barbe, chapeau, lunettes et leurs couleurs). `invite(names)` télécharge des corps, `groom([{ name, look }])` ce qu'ils ont sur la tête, `has(name, look)` dit si l'un d'eux est prêt.
 - Dans `lib/court.js`, `render.pose({ gesture, t, yaw, team, name })` est appelé quatre fois, dans `celebrate`, `cast`, `ready` et `tossed`. `who` y est le numéro du joueur : `state.g.players[who].perso`.
 - Seules les pièces portées dans la partie se téléchargent. Aujourd'hui, `packs`, `colours` et `reliefs` chargent l'homme de base en entier, puis chaque autre joueur de la partie (`personsOf`) a un seul paquet, qui dit aussi ce qu'il ne porte pas (`sans`).
 - **Il n'arrête jamais l'image** : il se prépare par petits morceaux (`breathe`, `prepare`), jamais pendant une jauge ni un lancer.
@@ -52,10 +60,10 @@ Le composant `Stage` de `app/Perso.jsx` charge `lib/fitting.js` à l’ouverture
 
 Tout se règle en haut de `lib/perso.mjs` :
 
-- **`missing`** : la liste des variantes sans modèle, par exemple `["haut:peignoir", "victoire:sieste"]`. Quand `ready` est à `true`, elles disparaissent du menu, du tirage au hasard et des persos déjà gardés. Une ligne qui n'a plus qu'un choix se cache aussi. N'y mets jamais une variante de départ : un test le refuse.
-- **`ready`** à `true` montre le menu à tout le monde, et les pièces gagnées sont alors retenues. Tant qu'il est à `false`, l'essai montre tout, `missing` compris.
+- **`missing`** : la liste des variantes qui ne changent rien en 3D, par exemple `"haut:peignoir"`, ou une ligne entière sauf son départ, `"haut"`. Un test la compare à ce que dessine `figureFor`. Quand `ready` est à `true`, elles disparaissent du menu, du tirage au hasard et des persos déjà gardés. Une ligne qui n'a plus qu'un choix se cache aussi, sauf si sa couleur se choisit. N'y mets jamais une variante de départ : un test le refuse.
+- **`ready`** est à `true` : tout le monde voit le menu, et les pièces gagnées sont retenues. Le menu ne montre jamais ce qui est dans `missing`.
 
-Passer `ready` à `true` et fusionner met le menu en ligne : il faut l'accord de Julian, sur images. Mets à jour la section [Mon perso](GAMEPLAY.md#mon-perso) et [Le lanceur](GAMEPLAY.md#le-lanceur) dans la même pull request.
+Retirer une ligne de `missing` et fusionner la montre aux joueurs : il faut l'accord de Julian, sur images. Mets à jour la section [Mon perso](GAMEPLAY.md#mon-perso) et [Le lanceur](GAMEPLAY.md#le-lanceur) dans la même pull request.
 
 ## Le format
 
@@ -63,19 +71,19 @@ C'est celui du lanceur actuel, lu par `lib/lanceur.js` et `lib/pack.mjs`, écrit
 
 - **Un fichier `.bin` par pièce**, compressé en gzip : la taille de l'en-tête (4 octets), l'en-tête en JSON, puis les nombres. Pour chaque maillage `nom` : `nom.points`, `nom.normales`, `nom.uv`, `nom.os` (4 os par point), `nom.poids`, `nom.faces`. Au plus 65 535 points par maillage. En option, `nom.mine_*` (expressions du visage) et `nom.plis_p`, `nom.plis_n`, `nom.zones` (plis du tissu).
 - **Des images `.webp`** : `*_couleur`, `*_relief` (normales) et `*_matiere` (rugosité, ombre).
-- **La teinte est un réglage, pas une image.** Sur les cheveux et les barbes, l'image a une clarté d'un demi environ : pour un `noir` ou un `sel` qui se lit au soleil, pars d'une teinte plus claire que celle du menu (`#332a25` pour la barbe noire de Jo le Bar, `#4d423c` pour les tresses de Nine, `#a8a4a1` pour les cheveux `sel` de Tonton Jo). Sur les habits, la couleur (`dye`) se multiplie à l'image. Là où l'image est opaque, elle garde ses propres couleurs (écusson, motif) ; à moitié transparente ou plus, elle prend la teinte.
+- **La teinte est un réglage, pas une image.** Sur les cheveux et les barbes, l'image a une clarté d'un demi environ, et le jeu compense (`adorn`, `lib/lanceur.js`) : la couleur du menu est la bonne. Sur les habits, la couleur (`dye`) se multiplie à l'image. Là où l'image est opaque, elle garde ses propres couleurs (écusson, motif) ; à moitié transparente ou plus, elle prend la teinte.
 - **Où les ranger** : `public/lanceur`. À chaque changement d'un fichier, augmente le numéro de `files` dans `lib/lanceur.js` : les téléphones le gardent un an.
 
 | Aujourd'hui, pour repère | Triangles | Poids du `.bin` |
 | --- | --- | --- |
 | Corps, yeux, dents, cils, sourcils | 23 696 | 240 Ko |
-| Cheveux et mèches | 7 966 | 123 Ko |
+| Coupe et barbe, dans `coiffes/` | 2 500 à 17 200, trois à six fois moins de loin | 26 à 323 Ko |
 | Polo, avec ses plis | 12 257 | 537 Ko |
 | Bermuda, avec ses plis | 5 942 | 287 Ko |
 | Chaussures et chaussettes | 9 512 | 85 Ko |
 | Gestes `tire`, `pointe`, `gagne` | | 157 Ko |
-| **Tout, images comprises** | **environ 59 000** | **1,9 Mo** |
-| Un autre joueur en plus, avec ses pièces et ses images | 55 900 à 59 100 en tout | 281 à 428 Ko |
+| **Tout, images comprises** | **environ 59 000** | **1,8 Mo** |
+| Un autre joueur en plus, avec ses pièces et ses images | environ 58 000 en tout | 129 à 222 Ko, puis 400 Ko environ sur la tête, 750 Ko au plus |
 
 Vise ce total pour un personnage habillé. Mesure le poids et la fluidité sur un téléphone avant d'ouvrir aux joueurs.
 
@@ -101,23 +109,19 @@ Mètres, les pieds au sol, `y` vers le haut, `z` vers l'avant, `x` vers **sa gau
 
 ## Les pièces qui existent déjà
 
-Portées par les ordis, aux noms de `lib/perso.mjs`, et calculées par nos scripts sur le crâne de chacun. Les refaire pour une autre tête, c'est relancer [`coiffer.py`](../art/lanceur/coiffer.py) avec un autre corps de `GENS`. Il reste à les rendre portables par n'importe qui, dans le jeu.
+Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffes.py`](../art/lanceur/coiffes.py), aux noms de `lib/perso.mjs`. `lib/coiffe.js` et `lib/lanceur.js` les posent sur n'importe quel corps : chaque point bouge comme la peau qui est dessous, un chapeau garde sa forme et change de taille. La liste `made` de `lib/coiffe.js` dit lesquelles existent.
 
-| Emplacement | Variante | Sur qui | Triangles, de près puis de loin |
-| --- | --- | --- | --- |
-| `coupe` | `couronne` | Marius, Tonton Jo | 3 200 à 3 360, 800 à 840 |
-| `coupe` | `queue` | Fanny | 3 468, 1 459 |
-| `coupe` | `rase` | Jo le Bar | Peinte sur la peau |
-| `coupe` | `boucles` | Zézette | 5 900, 2 075 |
-| `coupe` | `chignon`, en tresses | Nine | 6 424, 1 621 |
-| `barbe` | `moustache` | Marius, Tonton Jo | 1 840 à 2 400, 460 à 600 |
-| `barbe` | `longue` | Jo le Bar | 4 560, 1 528 |
-| `chapeau` | `beret` | Marius | 1 436, 405 |
-| `chapeau` | `visiere` | Fanny | 1 040, 203 |
-| `chapeau` | `bob` | Tonton Jo | 1 728, 371 |
-| `lunettes` | `rondes` | Zézette | 1 808, 1 004 |
+| Emplacement | Variantes faites | Poids de chacune, image comprise |
+| --- | --- | --- |
+| `coupe` | `court`, `rase`, `brosse`, `raie`, `banane`, `boucles`, `afro`, `locks`, `couronne`, `carre`, `long`, `queue`, `chignon`, `tresse`, et `epis`, `ondes` pour le tournoi. `chauve` n'a besoin de rien. `mulet` montre `court` | 68 à 323 Ko, puis 73 Ko en commun |
+| `barbe` | toutes | 26 à 304 Ko, puis 97 Ko en commun |
+| `chapeau` | `casquette`, `bob`, `beret`, `visiere`, et `bandeau` | 44 à 124 Ko |
+| `lunettes` | `rondes`, `vue`, `soleil` | 15 Ko |
 
-Le bandeau et les créoles de Nine, et les bermudas à carreaux et à fleurs, ne sont pas dans la liste.
+- **Cheveux et barbes sont plantés mèche par mèche** ([`planter.py`](../art/lanceur/planter.py)) : des rubans étroits qui poussent de la peau dans le sens du peigne, plus fins et plus rares à la lisière. Julian a refusé la version d'avant, des coques pleines et des barbes en à-plat (30 décembre 2026). N'y reviens pas.
+- **Un duvet très court** est dessous (`fourrure`) : la peau elle-même, dessinée plusieurs fois de plus en plus haut. Il fait à lui seul la barbe de trois jours.
+- **La peau sous les cheveux et la barbe** prend leur teinte : chaque pièce dit laquelle (`sous`). Les images de peau n'ont ni cheveux ni barbe peints.
+- Les six ordis gardent leur propre chapeau, bandeau, lunettes et créoles, dans leur fichier.
 
 ## Les règles
 
@@ -131,7 +135,7 @@ Le bandeau et les créoles de Nine, et les bermudas à carreaux et à fleurs, ne
 
 ## Par quoi commencer
 
-1. Le personnage actuel dans le menu, à la place de `Stage`.
+1. Le personnage actuel dans le menu : fait (#228).
 2. `base`, `peau`, `carrure`, `age`, puis `coupe` et `barbe` : ce sont elles qui rendent chacun reconnaissable. `GENS`, dans [`art/lanceur/perso.py`](../art/lanceur/perso.py), décrit déjà sept corps par des nombres : trois femmes et quatre hommes, de 23 à 62 ans, de 1,58 à 1,85 m.
 3. Les pièces libres : trois hauts, quatre bas, deux paires de chaussures, trois sortes de chaussettes avec « sans », la casquette, le bob, les lunettes de vue, le bracelet, la chiffonnette.
 4. Le `look` en partie.

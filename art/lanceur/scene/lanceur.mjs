@@ -101,7 +101,7 @@ const image = (url, couleur) => new T.TextureLoader().loadAsync(url).then((t) =>
 export async function lanceur({ base = '/data/', plateau, pieces = ['peau'], gestes = ['tire'], equipe = '#0d62bf', club = 'cigales', bermuda = '#b9a37c', cheveux = '#74513a', sourcils = '#4a3122', leger = false, ciel = 0.55, percee = 0.06 }) {
   // `percee` : ce qui passe du soleil à travers les feuilles
   const { env, tour } = plateau, daylight = { ...plateau.daylight, percee: { value: percee } }, group = new T.Group(), charge = (nom, couleur) => image(`${base}${nom}${leger ? '.webp' : '.png'}`, couleur)
-  const paquets = leger ? Object.fromEntries(await Promise.all(['corps', 'coiffure', 'pieds', 'polo', 'bermuda', 'gestes'].map(async (n) => [n, await paquet(`${base}${n}.bin`)]))) : {}
+  const paquets = leger ? Object.fromEntries(await Promise.all(['corps', 'pieds', 'polo', 'bermuda', 'gestes'].map(async (n) => [n, await paquet(`${base}${n}.bin`)]))) : {}
   const os = leger ? { noms: paquets.corps.tete.noms } : await read(base + 'os.bin'), sq = leger ? new Gestes(paquets.corps, paquets.gestes) : new Squelette(os.noms, os.repos)
   group.rotation.y = Math.PI
   group.position.y = SEMELLE

@@ -14,7 +14,12 @@ from squelette import NUM, OS, Squelette, unit
 from texture import Toile, bruit_blanc, cueillir, ecrire, flou, flou_dans, lire, normales, remplir
 
 N = int(os.environ.get("PEAU_N", 2048))  # 1024 pour un essai rapide
-GRAIN = perso.LANCEUR["peau"]  # ce qui change d'une personne à l'autre
+GRAIN = dict(perso.LANCEUR["peau"])  # ce qui change d'une personne à l'autre
+if not os.environ.get("PEAU_PEINTE"):
+    # Ni cheveux ni barbe peints : c'est le jeu qui teinte la peau sous ce que chacun porte (lib/coiffe.js), de la même couleur.
+    GRAIN["crane"] = {"genre": "homme", "teinte": (0.5, 0.5, 0.5), **GRAIN.get("crane", {}), "force": 0, "points": 0}
+    GRAIN.pop("sous_barbe", None)
+    GRAIN["barbe"], GRAIN["cheveux"] = min(GRAIN["barbe"], 0.12), 0
 PHOTO = perso.SOURCES + "makehuman_system_assets/skins/%s.png" % GRAIN["photo"]
 # Chaque morceau : le coin de sa place d'origine, son agrandissement, puis sa place dans la texture. La tête est tournée d'un quart.
 PLACES = {

@@ -19,6 +19,7 @@ async function table(t) {
     {
       setWebSocketAutoResponse() {},
       getWebSockets: () => [...sockets],
+      waitUntil: (work) => { work.catch(assert.fail); },
       getWebSocketAutoResponseTimestamp: (ws) => ws.ping,
       storage: {
         setAlarm: async (at) => { alarm = at; },

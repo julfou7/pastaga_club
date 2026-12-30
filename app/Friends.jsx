@@ -291,13 +291,15 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
         take(await ask(read(secretKey), "defi", result));
       } catch {}
     },
-    // From a notification, the game has just opened and may not know it yet.
+    // From a notification: the game has just opened, or what it knows is older than the room.
     async known() {
       const token = read(secretKey);
-      if (me || !token) return me;
+      if (!token) return me;
       try {
         return await ask(token, "list");
-      } catch {}
+      } catch {
+        return me;
+      }
     },
     invite: me?.invites[0],
     // A game against computers, kept on the account: `solo` with its state or null, `open` to get it back. The caller
@@ -431,6 +433,19 @@ export function FriendInvites({ friends, room, open }) {
           );
         })}
     </div>
+  );
+}
+// In a room with a free place: the player may close the game, a notification calls them back when someone comes.
+export function ArrivalBell({ friends }) {
+  const { me, bell, busy, ring } = friends;
+  if (!me || !["default", "granted"].includes(bell)) return null;
+  if (me.bell && bell === "granted")
+    return <p className="note">Tu peux fermer le jeu : une notif te prévient quand quelqu’un arrive.</p>;
+  return (
+    <button type="button" className="link callfriend" disabled={busy} onClick={ring}>
+      <Bell />
+      Me prévenir quand quelqu’un arrive
+    </button>
   );
 }
 // Colours and words asked by Google for its button.

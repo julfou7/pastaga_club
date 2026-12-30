@@ -85,7 +85,7 @@ import { freshSession, isInstalled } from "../lib/install.mjs";
 import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
-import { BackCard, BackList, FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
+import { ArrivalBell, BackCard, BackList, FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
 import { isLook, ready as isPersoReady, newLook, onTrial, sentLook, wornLook } from "../lib/perso.mjs";
 import { Perso } from "./Perso";
 import { profileOf } from "../lib/gesture-profiles.mjs";
@@ -1106,6 +1106,15 @@ export default function Club() {
     commit({ local: true, game: fresh, me: -1, version: 1 });
     setDialog(null);
   }
+  // A nickname chosen from inside a room: the room must know it, or it could not call this player back.
+  const introduced = useRef(null);
+  useEffect(() => {
+    const secret = friendSecret();
+    if (dialog !== "friends" || !friends.me || !room || local || g.phase !== "lobby" || !g.players[seat] || g.players[seat].kid) return;
+    if (introduced.current === room.code + secret) return;
+    introduced.current = room.code + secret;
+    dress(seat, g.players[seat].kit);
+  }, [dialog, friends.me?.name, room?.code]);
   // The nickname is also the name in the games.
   function named(name) {
     save("user", { ...prefs("user", { kit: 0 }), name });
@@ -1248,8 +1257,9 @@ export default function Club() {
   // A friend called this player by nickname: that is the name to show in the room.
   async function joinFriend(code, who) {
     const known = await friends.known(),
-      mine = known?.tournois?.find((one) => one.code === code);
-    // The teammate of a tournament calls: the place is already theirs.
+      mine = [known?.partie, ...(known?.tournois ?? [])].find((one) => one?.code === code);
+    // The teammate of a tournament calls, or someone came into the room this player opened on another device: the
+    // place is already theirs.
     if (mine) return comeBack({ code, token: mine.seat });
     enter("join", code, { ...who, name: known?.name ?? who.name });
   }
@@ -2106,6 +2116,7 @@ export default function Club() {
                 open={() => open("friends")}
               />
             )}
+            {!local && slots > 0 && !g.players[me]?.kid && <ArrivalBell friends={friends} />}
             {!local && g.size === 1 && <FaceOff g={g} me={me} rivals={room.rivals} />}
             {isCup(g) ? (
               <CupLobby g={g} busy={busy} host={host} start={() => send({ action: "start" })}>
@@ -2491,6 +2502,8 @@ export default function Club() {
         <Perso
           look={perso}
           facts={collection.earned()}
+          set={collection.set}
+          rond={rond}
           close={leave}
           keep={(look) => {
             setPerso(look);

@@ -2,7 +2,7 @@
 contient que ce qui change : de combien chaque point bouge, puis ses pièces à lui (cheveux, barbe, chapeau, lunettes).
 LANCEUR_FORME=<nom> python joueurs.py peau_de_base leger_de_base dossier_de_la_personne dossier_final
 Dans « dossier_de_la_personne » : ce que peau.py, visage.py et coiffer.py y ont écrit."""
-import json, os, sys
+import gzip, json, os, sys
 import numpy as np
 import perso
 import corps
@@ -20,6 +20,8 @@ class Lu:
 
     def __init__(self, chemin):
         b = open(chemin, "rb").read()
+        if b[:2] == b"\x1f\x8b":  # un paquet de public/lanceur, déjà compressé
+            b = gzip.decompress(b)
         n = int(np.frombuffer(b, "<u4", 1)[0])
         self.tables, self.brut, self.avant = json.loads(b[4:4 + n])["tables"], np.frombuffer(b, np.uint8, offset=4 + n), {}
 
@@ -371,8 +373,7 @@ def paquet(peau, leger, dossier, sortie, nom):
     tete = np.concatenate([np.zeros((0, 3))] + [np.load(f"{dossier}/{x}.npz")["v"] for x in P.tete["pieces"] if x in ("coupe", "chapeau")])
     P.tete["gros"] = grosseur(base, sq, lots, tete)
     # Pour les caméras : sa taille avec ce qu'il a sur la tête, à côté de l'homme de la base et de ses cheveux.
-    usuel = Lu(leger + "/coiffure.bin")
-    sommet = max((usuel.reels(x + ".points") @ C)[:, 2].max() for x in ("cheveux", "meches"))
+    sommet = 1.7345  # le haut des cheveux courts de coiffes.py
     P.tete["haut"] = round(P.tete["taille"] * max([1, *tete[:, 2] / sommet]), 4)
     print("plus gros que la base :", P.tete["gros"], "; taille", P.tete["taille"], "et", P.tete["haut"], "avec sa coiffe")
     P.tete["images"] = {}

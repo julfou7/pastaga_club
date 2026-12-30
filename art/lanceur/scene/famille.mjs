@@ -4,6 +4,7 @@ import { cupLooks } from '/lib/cup-looks.mjs'
 // ?gens=:tire:-3:0,marius:pointe:-2:1:0.3&vues=pied,buste&lieu=port&ecart=0.8&w=1800&h=700&nom=x.jpg
 // Un nom de lib/joueurs.mjs marche aussi : c’est la tête et les couleurs de ce joueur du tournoi. &dos=ANA écrit un prénom au dos.
 // &film=1&vol=1&images=95:185 filme le geste, avec la boule qui part (vol) et seulement ces images : ce sont les films du menu.
+// Un nom suivi de @coupe+barbe+cheveux+chapeau+lunettes porte ces pièces de lib/coiffe.js : « jo@raie+courte+b3511f ».
 // Chacun : nom (vide pour l'homme de base) : geste : instant : équipe : de combien il tourne. Une rangée par vue.
 import { profileOf } from '/lib/gesture-profiles.mjs'
 import * as T from 'three'
@@ -12,7 +13,8 @@ import { players } from '/lib/joueurs.mjs'
 import { plateau } from './plateau.mjs'
 
 const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) ?? d, W = +get('w', 1800), H = +get('h', 700), ecart = +get('ecart', 0.8), out = get('nom', 'famille.jpg')
-const gens = get('gens', ',marius,fanny,jo,zezette,tonton,nine').split(',').map((x, i) => { const [nom, geste = 'tire', t = '-3', equipe = i % 2, tour = 0, style, lean = 0, breath = 0] = x.split(':'); const joueur = players[nom]; return { look: joueur ? cupLooks[nom] : null, nom: joueur ? joueur.body : nom, teinte: joueur?.tint ?? null, geste: geste || 'tire', t: +t, equipe: +equipe, tour: +tour, profile: profileOf(style), lean: +lean, breath: +breath } })
+const coiffe = (t) => { const [coupe, barbe, cheveux = '74513a', chapeau, lunettes, poils] = t.split('+'); return { key: t, coiffe: { coupe, barbe, cheveux: '#' + cheveux, poils: '#' + (poils ?? cheveux), chapeau: chapeau || undefined, lunettes: lunettes || undefined } } }
+const gens = get('gens', ',marius,fanny,jo,zezette,tonton,nine').split(',').map((x, i) => { const [qui, geste = 'tire', t = '-3', equipe = i % 2, tour = 0, style, lean = 0, breath = 0] = x.split(':'); const [nom, tete] = qui.split('@'); const joueur = players[nom]; return { look: tete ? coiffe(tete) : joueur ? cupLooks[nom] : null, nom: joueur ? joueur.body : nom, teinte: joueur?.tint ?? null, geste: geste || 'tire', t: +t, equipe: +equipe, tour: +tour, profile: profileOf(style), lean: +lean, breath: +breath } })
 // Hauteur visée, distance, ouverture, hauteur de la caméra, tour de chacun
 const vues = { portrait: [1.6, 7, 0.37, 1.6, 0.3], pied: [0.92, 7, 0, 1.25, 0], trois: [0.92, 7, 0, 1.25, 0.65], profil: [0.92, 7, 0, 1.25, 1.571], dos: [0.92, 7, 0, 1.5, 3.1416], buste: [1.42, 7, 0.62, 1.5, 0], busted: [1.42, 7, 0.62, 1.5, 0.75], buste3: [1.42, 7, 0.62, 1.5, -0.75], bustep: [1.42, 7, 0.62, 1.5, 1.571], tete: [1.56, 7, 0.34, 1.62, 0], tete3: [1.56, 7, 0.34, 1.62, 0.7], tetep: [1.56, 7, 0.34, 1.62, 1.571], teted: [1.56, 7, 0.34, 1.75, 2.6], bas: [0.55, 7, 1.15, 0.9, 0.5], basd: [0.55, 7, 1.15, 0.9, 2.6] }
 const rangees = get('vues', 'pied').split(',')
@@ -39,9 +41,9 @@ const cam = new T.PerspectiveCamera(30, large / H, 0.05, 160), autre = new T.Per
 const noms = [...new Set(gens.map((g) => g.nom))], t0 = performance.now()
 const dos = get('dos', '')
 await thrower.load()
-thrower.invite(noms)
+thrower.invite(noms); thrower.groom(gens.map((g) => ({ name: g.nom, look: g.look })))
 if (dos) for (const equipe of [0, 1]) thrower.print(equipe, dos)
-while (!noms.every((n) => thrower.has(n)) || !p.ready()) {
+while (!noms.every((n) => thrower.has(n)) || !gens.every((g) => thrower.has(g.nom, g.look)) || !p.ready()) {
   if (performance.now() - t0 > 600000) throw new Error('pas prêts : ' + noms.filter((n) => !thrower.has(n)))
   p.dessiner(cam, 1, { avant: () => { for (let i = 0; i < 12; i++) thrower.prepare(cam, false) } })
   await new Promise((ok) => setTimeout(ok))
@@ -69,7 +71,7 @@ const dessiner = () => rangees.forEach((nom, j) => {
     return thrower.pose(g.geste, g.t, g.tour + (g.profile?.hand === "left" && nom === "profil" ? -tour : tour), 0, g.profile, g.lean, g.breath)
   }
   for (const groupe of seul ? gens.map((g, i) => [i]) : [gens.map((g, i) => i)]) {
-    if (seul && haut) viser((gens[groupe[0]].look ? gens[groupe[0]].look.height / 100 : tailles[gens[groupe[0]].nom] ?? 1.75) - 1.75)
+    if (seul && haut) viser((gens[groupe[0]].look?.height ? gens[groupe[0]].look.height / 100 : tailles[gens[groupe[0]].nom] ?? 1.75) - 1.75)
     boules.forEach((b, i) => {
       const ici = groupe.includes(i), mains = ici && poser(gens[i])
       for (const [k, main] of ['right', 'left'].entries()) {

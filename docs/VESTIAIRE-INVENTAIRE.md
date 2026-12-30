@@ -40,80 +40,80 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `manches:pastag-tv` | Manches | PASTAG TV | Défis | Niveau 16 de la campagne de tir | essayage |
 | `manches:epique` | Manches | L'ÉPIQUE | Progression | 25 victoires en multi | essayage |
 | `manches:obtus` | Manches | OBTUS | Tournoi | Gagner un tournoi à deux | essayage |
-| `base:homme` | Base | Homme | Départ | Dès le départ | à compléter |
-| `base:femme` | Base | Femme | Départ | Dès le départ | à compléter |
-| `carrure:sec` | Carrure | Sec comme un sarment | Départ | Dès le départ | à compléter |
-| `carrure:mince` | Carrure | Mince | Départ | Dès le départ | à compléter |
-| `carrure:moyen` | Carrure | Moyenne | Départ | Dès le départ | à compléter |
-| `carrure:costaud` | Carrure | Costaud | Départ | Dès le départ | à compléter |
-| `carrure:gourmand` | Carrure | Bon vivant | Départ | Dès le départ | à compléter |
-| `taille:petit` | Taille | Petit format | Départ | Dès le départ | à compléter |
-| `taille:moyen` | Taille | Moyenne | Départ | Dès le départ | à compléter |
-| `taille:grand` | Taille | Grande perche | Départ | Dès le départ | à compléter |
+| `base:homme` | Base | Homme | Départ | Dès le départ | essayage |
+| `base:femme` | Base | Femme | Départ | Dès le départ | essayage |
+| `carrure:sec` | Carrure | Sec comme un sarment | Départ | Dès le départ | essayage |
+| `carrure:mince` | Carrure | Mince | Départ | Dès le départ | essayage |
+| `carrure:moyen` | Carrure | Moyenne | Départ | Dès le départ | essayage |
+| `carrure:costaud` | Carrure | Costaud | Départ | Dès le départ | essayage |
+| `carrure:gourmand` | Carrure | Bon vivant | Départ | Dès le départ | essayage |
+| `taille:petit` | Taille | Petit format | Départ | Dès le départ | essayage |
+| `taille:moyen` | Taille | Moyenne | Départ | Dès le départ | essayage |
+| `taille:grand` | Taille | Grande perche | Départ | Dès le départ | essayage |
 | `age:jeune` | Âge | La vingtaine | Départ | Dès le départ | à compléter |
-| `age:adulte` | Âge | La quarantaine | Départ | Dès le départ | à compléter |
-| `age:ancien` | Âge | Papé ou mamé | Départ | Dès le départ | à compléter |
-| `tete:ovale` | Forme | Ovale | Départ | Dès le départ | à compléter |
-| `tete:ronde` | Forme | Ronde | Départ | Dès le départ | à compléter |
-| `tete:carree` | Forme | Carrée | Départ | Dès le départ | à compléter |
-| `tete:longue` | Forme | Longue | Départ | Dès le départ | à compléter |
-| `tete:coeur` | Forme | En cœur | Départ | Dès le départ | à compléter |
-| `yeux:amande` | Yeux | En amande | Départ | Dès le départ | à compléter |
+| `age:adulte` | Âge | La quarantaine | Départ | Dès le départ | essayage |
+| `age:ancien` | Âge | Papé ou mamé | Départ | Dès le départ | essayage |
+| `tete:ovale` | Forme | Ovale | Départ | Dès le départ | essayage |
+| `tete:ronde` | Forme | Ronde | Départ | Dès le départ | essayage |
+| `tete:carree` | Forme | Carrée | Départ | Dès le départ | essayage |
+| `tete:longue` | Forme | Longue | Départ | Dès le départ | essayage |
+| `tete:coeur` | Forme | En cœur | Départ | Dès le départ | essayage |
+| `yeux:amande` | Yeux | En amande | Départ | Dès le départ | essayage |
 | `yeux:ronds` | Yeux | Ronds | Départ | Dès le départ | à compléter |
 | `yeux:tombants` | Yeux | Tombants | Départ | Dès le départ | à compléter |
 | `yeux:plisses` | Yeux | Plissés | Départ | Dès le départ | à compléter |
 | `yeux:brides` | Yeux | Bridés | Départ | Dès le départ | à compléter |
-| `sourcils:droits` | Sourcils | Droits | Départ | Dès le départ | à compléter |
+| `sourcils:droits` | Sourcils | Droits | Départ | Dès le départ | essayage |
 | `sourcils:fins` | Sourcils | Fins | Départ | Dès le départ | à compléter |
 | `sourcils:arques` | Sourcils | Arqués | Départ | Dès le départ | à compléter |
 | `sourcils:epais` | Sourcils | Épais | Départ | Dès le départ | à compléter |
 | `sourcils:broussaille` | Sourcils | En broussaille | Départ | Dès le départ | à compléter |
 | `sourcils:mono` | Sourcils | Monosourcil | Départ | Dès le départ | à compléter |
-| `nez:droit` | Nez | Droit | Départ | Dès le départ | à compléter |
+| `nez:droit` | Nez | Droit | Départ | Dès le départ | essayage |
 | `nez:retrousse` | Nez | Retroussé | Départ | Dès le départ | à compléter |
-| `nez:long` | Nez | Long | Départ | Dès le départ | à compléter |
+| `nez:long` | Nez | Long | Départ | Dès le départ | essayage |
 | `nez:aquilin` | Nez | Aquilin | Départ | Dès le départ | à compléter |
-| `nez:large` | Nez | Large | Départ | Dès le départ | à compléter |
-| `nez:patate` | Nez | En patate | Départ | Dès le départ | à compléter |
-| `bouche:moyenne` | Bouche | Moyenne | Départ | Dès le départ | à compléter |
+| `nez:large` | Nez | Large | Départ | Dès le départ | essayage |
+| `nez:patate` | Nez | En patate | Départ | Dès le départ | essayage |
+| `bouche:moyenne` | Bouche | Moyenne | Départ | Dès le départ | essayage |
 | `bouche:fine` | Bouche | Fine | Départ | Dès le départ | à compléter |
 | `bouche:pleine` | Bouche | Pleine | Départ | Dès le départ | à compléter |
 | `bouche:large` | Bouche | Large | Départ | Dès le départ | à compléter |
 | `bouche:coin` | Bouche | En coin | Départ | Dès le départ | à compléter |
-| `oreilles:moyennes` | Oreilles | Moyennes | Départ | Dès le départ | à compléter |
+| `oreilles:moyennes` | Oreilles | Moyennes | Départ | Dès le départ | essayage |
 | `oreilles:petites` | Oreilles | Petites | Départ | Dès le départ | à compléter |
 | `oreilles:grandes` | Oreilles | Bien décollées | Départ | Dès le départ | à compléter |
-| `signe:aucun` | Signes | Aucun | Départ | Dès le départ | à compléter |
+| `signe:aucun` | Signes | Aucun | Départ | Dès le départ | essayage |
 | `signe:rousseur` | Signes | Taches de rousseur | Départ | Dès le départ | à compléter |
 | `signe:grain` | Signes | Grain de beauté | Départ | Dès le départ | à compléter |
 | `signe:rides` | Signes | Rides du sourire | Départ | Dès le départ | à compléter |
 | `signe:joues` | Signes | Joues rouges | Départ | Dès le départ | à compléter |
 | `signe:cicatrice` | Signes | Cicatrice | Départ | Dès le départ | à compléter |
 | `coupe:court` | Coupe | Courte | Départ | Dès le départ | essayage |
-| `coupe:rase` | Coupe | Rasée | Départ | Dès le départ | à compléter |
+| `coupe:rase` | Coupe | Rasée | Départ | Dès le départ | essayage |
 | `coupe:brosse` | Coupe | En brosse | Départ | Dès le départ | essayage |
 | `coupe:raie` | Coupe | Raie sur le côté | Départ | Dès le départ | essayage |
 | `coupe:banane` | Coupe | Banane | Départ | Dès le départ | essayage |
 | `coupe:boucles` | Coupe | Bouclée | Départ | Dès le départ | essayage |
-| `coupe:afro` | Coupe | Afro | Départ | Dès le départ | à compléter |
-| `coupe:locks` | Coupe | Locks | Départ | Dès le départ | à compléter |
+| `coupe:afro` | Coupe | Afro | Départ | Dès le départ | essayage |
+| `coupe:locks` | Coupe | Locks | Départ | Dès le départ | essayage |
 | `coupe:mulet` | Coupe | Nuque longue | Départ | Dès le départ | à compléter |
-| `coupe:couronne` | Coupe | Couronne de papé | Départ | Dès le départ | à compléter |
+| `coupe:couronne` | Coupe | Couronne de papé | Départ | Dès le départ | essayage |
 | `coupe:chauve` | Coupe | Crâne poli | Départ | Dès le départ | essayage |
 | `coupe:carre` | Coupe | Carré | Départ | Dès le départ | essayage |
-| `coupe:long` | Coupe | Longue | Départ | Dès le départ | à compléter |
-| `coupe:queue` | Coupe | Queue de cheval | Départ | Dès le départ | à compléter |
+| `coupe:long` | Coupe | Longue | Départ | Dès le départ | essayage |
+| `coupe:queue` | Coupe | Queue de cheval | Départ | Dès le départ | essayage |
 | `coupe:chignon` | Coupe | Chignon | Départ | Dès le départ | essayage |
-| `coupe:tresse` | Coupe | Tresse | Départ | Dès le départ | à compléter |
+| `coupe:tresse` | Coupe | Tresse | Départ | Dès le départ | essayage |
 | `barbe:aucune` | Barbe | Rasé de près | Départ | Dès le départ | essayage |
-| `barbe:jours` | Barbe | Trois jours | Départ | Dès le départ | à compléter |
+| `barbe:jours` | Barbe | Trois jours | Départ | Dès le départ | essayage |
 | `barbe:courte` | Barbe | Courte | Départ | Dès le départ | essayage |
-| `barbe:longue` | Barbe | Longue | Départ | Dès le départ | à compléter |
+| `barbe:longue` | Barbe | Longue | Départ | Dès le départ | essayage |
 | `barbe:bouc` | Barbe | Bouc | Départ | Dès le départ | essayage |
 | `barbe:moustache` | Barbe | Moustache | Départ | Dès le départ | essayage |
-| `barbe:guidon` | Barbe | Guidon | Départ | Dès le départ | à compléter |
-| `barbe:gauloise` | Barbe | Gauloise | Départ | Dès le départ | à compléter |
-| `barbe:pattes` | Barbe | Rouflaquettes | Départ | Dès le départ | à compléter |
+| `barbe:guidon` | Barbe | Guidon | Départ | Dès le départ | essayage |
+| `barbe:gauloise` | Barbe | Gauloise | Départ | Dès le départ | essayage |
+| `barbe:pattes` | Barbe | Rouflaquettes | Départ | Dès le départ | essayage |
 | `haut:polo` | Haut | Polo du club | Départ | Dès le départ | essayage |
 | `haut:calanque` | Haut | Polo Calanque | Départ | Dès le départ | essayage |
 | `haut:tshirt` | Haut | T-shirt | Départ | Dès le départ | à compléter |
@@ -146,7 +146,7 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `pieds:sandales` | Chaussures | Sandales de curé | Progression | Niveau 6 : As du palet | à compléter |
 | `pieds:charentaises` | Chaussures | Charentaises | Défis | Défi du jour fini 7 fois | à compléter |
 | `pieds:palmes` | Chaussures | Palmes | Premium | Aucun achat | à compléter |
-| `chaussettes:basses` | Chaussettes | Basses | Départ | Dès le départ | à compléter |
+| `chaussettes:basses` | Chaussettes | Basses | Départ | Dès le départ | essayage |
 | `chaussettes:aucune` | Chaussettes | Sans | Départ | Dès le départ | à compléter |
 | `chaussettes:hautes` | Chaussettes | Remontées | Départ | Dès le départ | à compléter |
 | `chaussettes:rayees` | Chaussettes | Rayées | Progression | Niveau 3 : Bouliste du dimanche | à compléter |
@@ -154,7 +154,7 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `chapeau:aucun` | Chapeau | Tête nue | Départ | Dès le départ | essayage |
 | `chapeau:casquette` | Chapeau | Casquette | Départ | Dès le départ | essayage |
 | `chapeau:bob` | Chapeau | Bob | Départ | Dès le départ | essayage |
-| `chapeau:beret` | Chapeau | Béret | Progression | Niveau 2 : Biberon | à compléter |
+| `chapeau:beret` | Chapeau | Béret | Progression | Niveau 2 : Biberon | essayage |
 | `chapeau:paille` | Chapeau | Chapeau de paille | Progression | Niveau 4 : Licencié | à compléter |
 | `chapeau:visiere` | Chapeau | Visière | Défis | Niveau 4 de la campagne de tir | essayage |
 | `chapeau:bandana` | Chapeau | Bandana | Progression | Niveau 6 : As du palet | à compléter |
@@ -169,7 +169,7 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `lunettes:aviateur` | Lunettes | Aviateur | Défis | Niveau 12 de la campagne de tir | à compléter |
 | `lunettes:coeur` | Lunettes | En cœur | Défis | Défi du jour fini 21 fois | à compléter |
 | `lunettes:plongee` | Lunettes | Masque de plongée | Premium | Aucun achat | à compléter |
-| `cou:aucun` | Cou | Rien | Départ | Dès le départ | à compléter |
+| `cou:aucun` | Cou | Rien | Départ | Dès le départ | essayage |
 | `cou:serviette` | Cou | Serviette | Progression | Niveau 3 : Bouliste du dimanche | à compléter |
 | `cou:foulard` | Cou | Foulard | Progression | Niveau 5 : Terreur du gravier | à compléter |
 | `cou:sifflet` | Cou | Sifflet d’arbitre | Défis | 50 réussis aux 100 défis | à compléter |
@@ -186,11 +186,11 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `ceinture:metre` | Ceinture | Mètre | Progression | Niveau 7 : Roi du carreau | essayage |
 | `ceinture:aimant` | Ceinture | Ramasse-boules | Défis | Niveau 16 de la campagne de tir | essayage |
 | `ceinture:sacoche` | Ceinture | Sacoche en cuir | Progression | 25 victoires en multi | essayage |
-| `humeur:souriant` | Humeur | Souriant | Départ | Dès le départ | à compléter |
+| `humeur:souriant` | Humeur | Souriant | Départ | Dès le départ | essayage |
 | `humeur:concentre` | Humeur | Concentré | Départ | Dès le départ | à compléter |
 | `humeur:ronchon` | Humeur | Ronchon | Départ | Dès le départ | à compléter |
 | `humeur:malin` | Humeur | Malin | Départ | Dès le départ | à compléter |
-| `victoire:poings` | Victoire | Poings levés | Départ | Dès le départ | à compléter |
+| `victoire:poings` | Victoire | Poings levés | Départ | Dès le départ | essayage |
 | `victoire:baiser` | Victoire | Baiser au public | Départ | Dès le départ | à compléter |
 | `victoire:danse` | Victoire | Petite danse | Progression | Niveau 5 : Terreur du gravier | à compléter |
 | `victoire:glissade` | Victoire | Glissade à genoux | Progression | 50 victoires en multi | à compléter |

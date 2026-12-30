@@ -200,3 +200,37 @@ test("Deux paires au sol sur les deux chevilles, puis restitution des baskets", 
   assert.equal(lookOf({ pieds: "obtus" }, facts).pieds, "baskets");
   assert.equal(lookOf({ pieds: "obtus" }, { ...facts, numbers: { titres: 1 } }).pieds, "obtus");
 });
+
+test("Le catalogue suit les modèles du miroir sans redessiner ses coiffes", () => {
+  const hasModel = (slot, key) => catalog.find((item) => item.slot === slot && item.key === key)?.model === "essayage";
+  for (const [slot, key] of [["coupe", "afro"], ["coupe", "tresse"], ["chapeau", "beret"], ["barbe", "longue"], ["haut", "mistral"], ["pieds", "bouliste"], ["poignet", "montre"]]) {
+    assert.ok(hasModel(slot, key), slot + ":" + key);
+  }
+  for (const [slot, key] of [["haut", "peignoir"], ["pieds", "palmes"], ["ceinture", "banane"]]) assert.ok(!hasModel(slot, key));
+  const figure = figureOf({ ...usual, coupe: "afro", barbe: "longue", haut: "mistral", pieds: "bouliste" });
+  assert.equal(figure.look.coiffe.coupe, "afro");
+  assert.equal(figure.look.coiffe.barbe, "longue");
+  assert.equal(figure.look.tenue.haut, "mistral");
+  assert.equal(figure.look.tenue.pieds, "bouliste");
+  assert.equal(Object.hasOwn(figure.look.tenue, "coupe"), false);
+});
+
+test("La carrure et l’ourlet s’appliquent ensemble puis restaurent les positions originales", () => {
+  const parts = {}, originals = {};
+  for (const [key, values] of [["peau", [0.11, 0.62, 0.09, 0.10, 0.94, 0.13]], ["bermuda", [0.19, 0.51, 0.04, 0.18, 0.9, 0.01]]]) {
+    const mesh = new T.Mesh();
+    originals[key] = new T.Float32BufferAttribute(values, 3);
+    mesh.geometry.setAttribute("position", originals[key]);
+    parts[key] = { mesh };
+  }
+  const rest = [0.1, 0.88, 0, 0.1, 0.48, 0, 0.1, 0.08, 0, -0.1, 0.88, 0, -0.1, 0.48, 0, -0.1, 0.08, 0, 0.03, 1.62, 0.12];
+  const body = { index: (key) => ["thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r", "eye_l"].indexOf(key) };
+  const clothes = cupWardrobe(new T.Group(), parts), who = { size: 1, rest };
+  for (let n = 0; n < 3; n++) {
+    clothes.wear({ build: 20, tenue: { bas: "survet" } }, who, body);
+    assert.ok(parts.bermuda.mesh.geometry.attributes.position.getX(0) < originals.bermuda.getX(0));
+    assert.ok(parts.peau.mesh.geometry.attributes.position.getX(1) > originals.peau.getX(1));
+    clothes.reset();
+    for (const key of Object.keys(parts)) assert.equal(parts[key].mesh.geometry.attributes.position, originals[key]);
+  }
+});
