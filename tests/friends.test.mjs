@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { era } from "../lib/stats.mjs";
 import { digest } from "../lib/google.mjs";
 import { Salon } from "../lib/salon.mjs";
-import { arrivalText, inviteLife, nameOf, serveFriends, slugOf } from "../lib/friends.mjs";
+import { arrivalText, arrived } from "../lib/arrivals.mjs";
+import { inviteLife, nameOf, serveFriends, slugOf } from "../lib/friends.mjs";
 import { mostOf, numberOf } from "../lib/defi.mjs";
 import { load, serve } from "../lib/service.mjs";
 import { decode, encode } from "../lib/push.mjs";
@@ -237,13 +238,13 @@ test("Arrivé de son autre appareil, on ne se prévient pas soi-même", async (t
 });
 
 test("La notification dit qui est là et s’il reste une place", () => {
-  const people = (...names) => ({ game: { players: names.map((name) => name && { name }) } });
-  assert.deepEqual(arrivalText(people("Ana", "Ben", null, null), 1), { title: "Ben est là !", body: "Il reste 2 places. Touche pour revenir." });
-  assert.equal(arrivalText(people("Ana", "Ben", "Zoé", null), 2).body, "Il reste une place. Touche pour revenir.");
-  assert.equal(arrivalText(people("Ana", "Ben"), 1).body, "Le salon est au complet. Touche pour revenir.");
+  const people = (...names) => ({ players: names.map((name) => name && { name }) });
+  assert.deepEqual(arrivalText(people("Ana", "Ben", null, null), 1), { title: "Ben est là !", body: "Il reste 2 places." });
+  assert.equal(arrivalText(people("Ana", "Ben", "Zoé", null), 2).body, "Il reste une place.");
+  assert.equal(arrivalText(people("Ana", "Ben"), 1).body, "Le salon est au complet.");
   const cup = people("Ana", "x", "Ben", "y");
-  cup.game.cup = { teams: [] };
-  assert.equal(arrivalText(cup, 2).body, "Ton équipe de tournoi est au complet. Touche pour revenir.");
+  cup.cup = { teams: [] };
+  assert.equal(arrivalText(cup, 2).body, "Ton équipe de tournoi est au complet.");
 });
 
 test("Sans notifs, l’invitation attend dans le jeu", async (t) => {
@@ -445,4 +446,16 @@ test("Sur le résultat, celui qui part garde son perso", async (t) => {
   const { game } = await room(a, { action: "poll", code });
   assert.equal(game.players[1].gone, "adult");
   assert.deepEqual(game.players[1].perso, perso);
+});
+
+test("Le jeu ouvert annonce une arrivée, et rien d’autre", () => {
+  const g = (phase, ...names) => ({ phase, players: names.map((name) => name && { name, bot: name === "Ordi" }) });
+  const was = g("lobby", "Ana", null, null, null);
+  assert.equal(arrived(was, g("lobby", "Ana", "Ben", null, null), 0), 1);
+  assert.equal(arrived(was, g("lobby", null, "Ben", null, "Ana"), 3), 1, "les équipes sont tirées au sort");
+  assert.equal(arrived(was, g("lobby", "Ana", "Ana", null, null), 0), 1, "même prénom");
+  assert.equal(arrived(was, g("lobby", "Nana", null, null, null), 0), -1, "un pseudo changé");
+  assert.equal(arrived(g("lobby", "Ana", "Ben"), g("lobby", "Ana", null), 0), -1, "un départ");
+  assert.equal(arrived(was, g("jack", "Ana", "Ordi", "Ordi", "Ordi"), 0), -1, "la partie commence");
+  assert.equal(arrived(undefined, g("lobby", "Ana", "Ben"), 0), -1, "on revient dans le salon");
 });
