@@ -36,7 +36,7 @@ Python 3.13 avec `numpy` et `pillow`. Les dossiers de travail sont hors du dép�
 | La peau | [`peau.py`](peau.py), [`texture.py`](texture.py), [`visage.py`](visage.py) | Le maillage allégé, une seule image pour tout le corps, le relief, les dents, les mimiques. La cuisse monte 22 cm au-dessus du genou, sous le bermuda, et ses os se partagent en douceur derrière le genou (`pli_du_genou`) : accroupi, rien ne se troue |
 | Les chaussures | [`chaussures.py`](chaussures.py) | À lacets, et les chaussettes |
 | Coupes, barbes, chapeaux, lunettes | [`coiffes.py`](coiffes.py), [`planter.py`](planter.py), [`chapeaux.py`](chapeaux.py) | La bibliothèque que tous les corps se partagent, sur la tête de l'homme de base. `planter.py` plante les mèches une par une et dessine leurs images |
-| Les gestes | [`geste.py`](geste.py) | 120 images par seconde : `tire` (debout), `pointe` (accroupi), `gagne` (poings levés, baiser au public, clin d'œil), et `releve` (il se relève, la main dans le dos), qui ne sert qu'au film |
+| Les gestes | [`geste.py`](geste.py), puis les mains vides dans `lib/lanceur.js` (`celebrate`, `fitDigits`) | 120 images par seconde : `tire` (debout), `pointe` (accroupi), `gagne` (poings levés, baiser au public, clin d'œil), et `releve` (il se relève, la main dans le dos), qui ne sert qu'au film |
 | La coupe | [`habits.py`](habits.py) | Le polo et le bermuda, taillés sur le corps |
 | Le tissu | [`tissu.py`](tissu.py) | Le tombé, 60 images par seconde, avec les plis, les frottements et le poids |
 | La couture | [`couture.py`](couture.py) | Col, boutons, ourlets, piqûres, écussons, nom du club |

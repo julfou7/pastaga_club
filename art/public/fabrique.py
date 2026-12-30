@@ -8,8 +8,11 @@ from gens import recipe
 os.environ["MAILLOT"] = maillot.make()
 
 SIZE = 1024
+# Triangles of the whole person at the two lighter levels.
+LIGHT = (4000, 2000)
+HANDS = [i for i, n in enumerate(corps.rig()[0]) if n.startswith(("hand",) + pose.FINGERS)]
 # Triangles kept near the camera, and share of the picture for one square centimetre.
-SHARE = {"corps": (2700, 1.0), "haut": (1150, 0.95), "bas": (750, 0.6), "jupe": (700, 0.7), "cheveux": (1500, 0.8), "chaussures": (600, 0.7), "barbe": (800, 1.2), "moustache": (420, 1.6),
+SHARE = {"corps": (4000, 1.0), "haut": (1150, 0.95), "bas": (750, 0.6), "jupe": (700, 0.7), "cheveux": (1500, 0.8), "chaussures": (600, 0.7), "barbe": (800, 1.2), "moustache": (420, 1.6),
          "yeux": (172, 2.0), "lunettes0": (520, 0.8), "chapeau0": (440, 0.8), "col": (200, 0.9), "tubes": (200, 0.3), "toile": (60, 0.4), "canne": (120, 0.5), "boule": (160, 0.8)}
 
 ATTITUDES = {
@@ -19,7 +22,7 @@ ATTITUDES = {
     "bravo": dict(bras=("bravo", "bravo"), tete=(0, 0, 0)),
     "tempe": dict(bras=("tempe", "tempe"), tete=(0, 0, 0)),
     "boit": dict(bras=("boit", "boit"), tete=(0, 0, 0)),
-    "applaudit1": dict(bras=(("applaudit", {"ecart": 0.012}),) * 2, hanche=0.3, tete=(0, 0, 0)),
+    "applaudit1": dict(bras=(("applaudit", {"ecart": 0.0}),) * 2, hanche=0.3, tete=(0, 0, 0)),
     "applaudit2": dict(bras=(("applaudit", {"ecart": 0.11}),) * 2, hanche=0.3, tete=(0, 0, 0)),
 }
 
@@ -48,13 +51,14 @@ def lighter(ob, most):
     if n > most:
         m = ob.modifiers.new("less", "DECIMATE")
         m.ratio = most / n
-        if ob.name.startswith("corps") and most > 1000:  # the face goes last
+        if ob.name.startswith("corps"):  # the face goes last, and the fingers: without them, a hand that claps is a paddle
             g = ob.vertex_groups.new(name="less")
-            head = weights(ob)[:, index("head")] > 0.5
+            w = weights(ob)
+            head, hand, arm = w[:, index("head")] > 0.5, w[:, HANDS].sum(1) > 0.5, w[:, ARMS].sum(1) > 0.5
             v = points(ob)
             face = head & (v[:, 1] < np.median(v[head, 1])) if head.any() else head
-            for i, f in enumerate(face):
-                g.add([i], 0.12 if f else 1.0, "REPLACE")
+            for i, k in enumerate(np.where(face, 0.12, np.where(hand, 0.3, np.where(arm, 0.55, 1.0)))):
+                g.add([i], float(k), "REPLACE")
             m.vertex_group, m.vertex_group_factor = "less", 1.0
         apply(ob)
         if "less" in ob.vertex_groups:
@@ -290,7 +294,7 @@ def make(name, out):
     save = {"color": color.astype(np.float16), "light": light.astype(np.float16), "alpha": solid.astype(np.float16), "relief": relief.astype(np.float16)}
     for o in (*full.values(), *over):
         bpy.data.objects.remove(o)
-    for level, most in enumerate((None, 2100, 650)):
+    for level, most in enumerate((None, *LIGHT)):
         if most:
             lighter(ob, most)
         m = mesh_of(ob)
