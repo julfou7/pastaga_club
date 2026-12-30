@@ -163,6 +163,14 @@ function range(tri) {
   }
   return l.sort((a, b) => a[0] - b[0] || a[1] - b[1])
 }
+// Une mèche sur `combien`, chacune entière.
+function clairsemer(l, N, combien) {
+  const chef = Int32Array.from({ length: N }, (_, i) => i), de = (i) => { while (chef[i] !== i) i = chef[i] = chef[chef[i]]; return i }
+  for (const [a, b, c] of l) { chef[de(b)] = de(a); chef[de(c)] = de(a) }
+  const rang = new Map()
+  for (const [a] of l) if (!rang.has(de(a))) rang.set(de(a), rang.size)
+  return l.filter(([a]) => rang.get(de(a)) % combien === 0)
+}
 // Le même rangement que `Paquet.entiers` : colonne après colonne, en écarts, les octets légers puis les lourds.
 function ecrit(l) {
   const d = [0, 1, 2].flatMap((c) => l.map((t, i) => t[c] - (i ? l[i - 1][c] : 0))), out = Buffer.alloc(d.length * 2)
@@ -188,6 +196,8 @@ for (const [nom, liste] of Object.entries(pieces)) {
     let l = range(simplifie({ p, n, w, f }, ecart, long))
     // Une coiffure bouclée demande plus de tolérance pour devenir légère.
     if (siens.meches.includes(ecart)) for (let e = ecart; l.length > 2200 && e < 0.006; ) l = range(simplifie({ p, n, w, f }, (e *= 1.25), long))
+    // De longues mèches ou des boucles ne perdent plus de points sans se casser : de loin, une sur deux ou trois suffit.
+    if (siens.coiffure.includes(ecart) && l.length > 3500) l = clairsemer(l, p.length / 3, Math.ceil(l.length / 3500))
     const b = ecrit(l)
     tete.tables[piece + '.loin'] = { ou, forme: [l.length, 3], genre: 'u2' }
     corps.push(b)

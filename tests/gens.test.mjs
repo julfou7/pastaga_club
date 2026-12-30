@@ -6,7 +6,7 @@ import { candou } from "../lib/candou.js";
 import { ciotat } from "../lib/ciotat.js";
 import { nuit, port } from "../lib/port.js";
 import { vague } from "../lib/vague.js";
-import { levelAt, steps } from "../lib/gens.js";
+import { levelAt, nearness, steps } from "../lib/gens.js";
 import { unpack } from "../lib/pack.mjs";
 
 const folder = new URL("../public/gens/", import.meta.url),
@@ -69,7 +69,7 @@ test("Chaque personne a trois niveaux de détail, de plus en plus légers et bie
     const bones = head.bones.length;
     for (const [name, who] of Object.entries(head.people)) {
       const counts = who.levels.map((part) => part.i[1] / 3);
-      assert.ok(counts[0] < 8300 && counts[1] < 2300 && (counts[2] < 1000 || who.levels[2].i[0] === who.levels[1].i[0]), `${name} ${counts}`);
+      assert.ok(counts[0] < 9500 && counts[1] < 4200 && (counts[2] < 2200 || who.levels[2].i[0] === who.levels[1].i[0]), `${name} ${counts}`);
       for (const part of who.levels) {
         const points = part.p[1] / 3;
         assert.ok(list(part.i).every((i) => i < points));
@@ -85,17 +85,38 @@ test("Chaque personne a trois niveaux de détail, de plus en plus légers et bie
   }
 });
 
-test("Le public pèse moins de 5 Mo sur téléphone et de 6,5 Mo sur ordinateur", () => {
+test("Le public pèse moins de 6 Mo sur téléphone et de 7,5 Mo sur ordinateur", () => {
   for (const wear of Object.keys(packs)) {
     const all = size(wear + ".bin") + size(wear + "-relief.webp");
-    assert.ok(all + size(wear + "-2k.webp") < 5e6);
-    assert.ok(all + size(wear + ".webp") < 6.5e6);
+    assert.ok(all + size(wear + "-2k.webp") < 6e6);
+    assert.ok(all + size(wear + ".webp") < 7.5e6);
   }
 });
 
 test("Le détail baisse avec la distance", () => {
   assert.deepEqual([5, 9, 12].map((d) => levelAt(d, port.steps)), [0, 1, 2]);
   assert.deepEqual([1, steps[0] + 0.1, steps[1] + 0.1].map((d) => levelAt(d)), [0, 1, 2]);
+});
+
+test("Une caméra qui zoome sur le public le montre avec plus de détails, et ne lui en retire jamais", () => {
+  const lens = (fov) => Math.tan((fov * Math.PI) / 360);
+  assert.equal(nearness(14, lens(60)), 14);
+  assert.ok(nearness(14, lens(20)) < 7);
+  assert.equal(levelAt(nearness(17, lens(20))), 0);
+});
+
+test("De près comme de loin, chacun garde ses doigts", () => {
+  // Points of each hand: a hand without fingers has less than twenty.
+  for (const [name, who] of Object.entries(packs.gens.head.people))
+    who.levels.forEach((part, level) => {
+      const j = packs.gens.list(part.j), w = packs.gens.list(part.w);
+      for (const side of ["l", "r"]) {
+        const hand = packs.gens.head.bones.indexOf("hand_" + side);
+        let n = 0;
+        for (let i = 0; i < part.p[1] / 3; i++) for (let k = 0; k < 4; k++) if (j[4 * i + k] === hand && w[4 * i + k] > 200) n++;
+        assert.ok(n > 60, `${name}, niveau ${level}, main ${side} : ${n} points`);
+      }
+    });
 });
 
 test("Vu de loin, personne ne perd son corps", () => {
@@ -117,4 +138,31 @@ test("Vu de loin, personne ne perd son corps", () => {
       const [whole, ...less] = who.levels.map((part) => shown(list, part));
       for (const some of less) assert.ok(some > 0.8 * whole, name);
     }
+});
+
+test("Les doigts se plient vers la paume, jamais vers le dos de la main", () => {
+  const { bones, parents, people } = packs.gens.head,
+    times = ([ax, ay, az, aw], [bx, by, bz, bw]) => [aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx, aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz],
+    turned = (q, v) => times(times(q, [...v, 0]), [-q[0], -q[1], -q[2], q[3]]).slice(0, 3),
+    mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
+  for (const [name, who] of Object.entries(people)) {
+    // Hands apart, about to clap: each palm looks at the other one.
+    const q = who.poses.applaudit2.q, world = bones.map(() => null);
+    bones.forEach((_, i) => { const own = q.slice(4 * i, 4 * i + 4); world[i] = parents[i] < 0 ? own : times(world[parents[i]], own); });
+    who.levels.forEach((part, level) => {
+      const p = packs.gens.list(part.p), j = packs.gens.list(part.j), w = packs.gens.list(part.w), kind = packs.gens.list(part.n);
+      for (const [side, out] of [["l", 1], ["r", -1]]) {
+        if (who.holds[1] === side) continue;
+        const hand = bones.indexOf("hand_" + side), points = [];
+        for (let i = 0; i < p.length / 3; i++) if (j[4 * i] === hand && w[4 * i] > 240 && kind[4 * i + 3] === 3)
+          points.push(turned(world[hand], [0, 1, 2].map((k) => part.from[k] + (p[3 * i + k] / 65535) * part.span[k] - who.joints[hand][k])));
+        const far = points.map((v) => Math.hypot(...v)), long = Math.max(...far),
+          at = (a, b) => out * mean(points.filter((_, i) => far[i] >= a * long && far[i] <= b * long).map((v) => v[0]));
+        // Seen from above, the hand is an arch: its middle is further out than the line from the wrist to the fingertips.
+        const arch = 1000 * (at(0.4, 0.7) - (at(0, 0.35) + at(0.85, 1)) / 2);
+        if (process.env.ARCH) console.log(name, level, side, arch.toFixed(1));
+        assert.ok(arch > 2, `${name}, niveau ${level}, main ${side} : ${arch.toFixed(1)} mm`);
+      }
+    });
+  }
 });

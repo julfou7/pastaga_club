@@ -13,4 +13,4 @@ if has("round"): save(pic("round"), "reflet", 82)
 for n in ("gradins", "decor", "grill"):
     if has(n): sizes(pic(n), n)
 for n in ("public", "mains"):
-    if has(n): im = Image.open(f"out/{n}.png").convert("RGBA"); save(im, n, 84); save(im.resize((im.width // 2, im.height // 2), Image.LANCZOS), n + "-2k", 84)
+    if has(n): im = Image.open(f"out/{n}.png").convert("RGBA"); save(im, n, 84); save(im.resize((im.width * 4 // 5, im.height * 4 // 5), Image.BICUBIC), n + "-2k", 66)

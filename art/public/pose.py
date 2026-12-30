@@ -35,28 +35,36 @@ def aim(d0, pole0, d1, pole1):
 def curl(v, w, side, how):
     """Closes the fingers of one hand, once and for all. `how`: souple, prise (a glass), poing, plat."""
     j, names = corps.joints(v), corps.rig()[0]
-    a = {"plat": (0.06, 0.1, 0.08, 0.05), "souple": (0.35, 0.5, 0.35, 0.2), "prise": (0.75, 0.85, 0.5, 0.45), "poing": (1.25, 1.5, 1.0, 0.6)}[how]
+    a = {"plat": (0.06, 0.1, 0.08, 0.05), "souple": (0.03, 0.17, 0.12, 0.2), "prise": (0.75, 0.85, 0.5, 0.45), "poing": (1.25, 1.5, 1.0, 0.6)}[how]
     s = "_" + side
     across = unit(j["index_01" + s][0] - j["pinky_01" + s][0])
     along = unit(j["middle_01" + s][0] - j["hand" + s][0])
     palm = np.cross(along, across) * (-1 if side == "r" else 1)  # out of the palm
-    axis = np.cross(along, palm)
+    axis = np.cross(along, palm)  # turning around it brings the fingers towards the palm
     moves = {}
+    free = how in ("souple", "plat")
     for f in FINGERS:
         R, at = np.eye(3), None
+        if f == "thumb" and free:  # beside the palm, and a fifth shorter: MakeHuman's stands out like a hook
+            d = unit(j["thumb_02" + s][0] - j["thumb_01" + s][0])
+            R = aim(d, palm, unit(along + 0.42 * across + 0.3 * palm), palm)
+            u = unit(j["thumb_03" + s][1] - j["thumb_02" + s][0])
+            R = R @ (np.eye(3) - 0.2 * np.outer(u, u))
         if f != "thumb":  # fingers side by side
             d = unit(j[f + "_02" + s][0] - j[f + "_01" + s][0])
             a_ = np.arctan2(np.dot(d, across), np.dot(d, along))
-            R = turn(np.cross(along, across), -0.8 * a_)
+            R = turn(np.cross(along, across), (-1.0 if free else -0.8) * a_)
         for k in (1, 2, 3):
             b = f"{f}_0{k}{s}"
             h = j[b][0]
             at = h if at is None else at + R @ (h - last)
             last = h
-            if f == "thumb":
+            if f == "thumb" and free:
+                R = R if k == 1 else R @ turn(np.cross(u, unit(palm - 0.8 * across)), 0.12)
+            elif f == "thumb":
                 R = turn(np.cross(unit(j[b][1] - j[b][0]), unit(palm * 0.6 + across * -1)), a[3] * (0.9 if k == 1 else 0.6)) @ R
             else:
-                R = turn(axis, -a[k - 1] * {"index": 0.85, "middle": 1, "ring": 1.08, "pinky": 1.12}[f]) @ R
+                R = turn(axis, a[k - 1] * {"index": 0.85, "middle": 1, "ring": 1.08, "pinky": 1.12}[f]) @ R
             moves[names.index(b)] = (R.copy(), h, at.copy())
     return moves
 
@@ -73,6 +81,7 @@ def bend(q, w, moves):
 
 class Body:
     """Measures of one dressed person, to put the hands on the clothes and not inside."""
+    holds = ""  # the hand that holds something, "l" or "r"
 
     def __init__(self, v, dressed):
         self.j = corps.joints(v)
@@ -97,6 +106,12 @@ class Body:
     def side(self, z):
         return np.abs(self.around(z)[:, 0]).max()
 
+    def lap(self, side):
+        """How thick the thigh is above its bone once seated, trousers or skirt included: standing, it is its front."""
+        a, c = self.j["thigh_" + side][0], self.j["calf_" + side][0]
+        q = a + (c - a) * 0.6
+        return q[1] - self.front(q[2], q[0])
+
     def eyes(self):
         return (self.v[14598:14670].mean(0) + self.v[14670:14742].mean(0)) / 2
 
@@ -107,6 +122,7 @@ class Body:
         J = {b: j[b][0] for b in BONES}
         sway = p.get("hanche", 0.0)  # weight on one leg: + to the left
         seat = p.get("assis")
+        self.seated = bool(seat)
         R["pelvis"] = turn((0, 0, 1), p.get("bassin", 0.0)) @ turn((0, 1, 0), 0.07 * sway) @ turn((1, 0, 0), -0.16 if seat else 0)
         hips = J["pelvis"] + np.array([0.035 * sway * s, 0, -0.012 * abs(sway) * s])
         if seat:
@@ -189,7 +205,7 @@ class Body:
             goal, pole = [out * (self.side(z) + 0.035 * s), 0.0, z + 0.01], [out, 0.55, 0]
             fingers, palm = [-out * 0.35, -1, -0.45], [-out, 0.3, -0.1]
         elif name == "ventre":
-            z = hip + 0.05 * s
+            z = hip + (max(0.05 * s, self.lap(side) + 0.06 * s) if self.seated else 0.05 * s)
             goal, pole = [out * 0.075 * s, self.front(z) - (0.055 if out > 0 else 0.04) * s, z], [out, 0.5, -0.2]
             fingers, palm = [-out, -0.15, -0.35], [0, 1, 0]
         elif name == "verre":
@@ -209,17 +225,23 @@ class Body:
             goal, pole = [out * 0.045 * s, q[1] - 0.115 * s, q[2] - 0.085 * s], [out * 0.45, 0.2, -1]
             fingers, palm = [-out * 0.25, -0.1, 1], [0, 1, 0.1]
         elif name == "applaudit":
-            z, gap = chest + 0.035 * s, extra.get("ecart", 0.03)
+            # The right hand claps into the other one, a little higher and more upright: nobody claps like a mirror.
+            # Fingers lean outwards: bent as they are, their tips meet when the palms do, and never go through.
+            z, gap = chest + (0.035 if out > 0 else 0.05) * s, extra.get("ecart", 0.03)
             goal, pole = [out * (0.02 + gap) * s, self.front(z) - 0.2 * s, z], [out * 0.7, 0.3, -0.8]
-            fingers, palm = [-out * 0.12, -0.75, 0.7], [-out, 0, 0]
+            fingers, palm = [out * 0.16, -0.8, 0.6] if out > 0 else [out * 0.16, -0.6, 0.85], [-out, 0, 0]
         elif name == "bravo":
             goal, pole = [out * 1.25 * W, -0.12 * s, j["head"][0][2] + 0.3 * s], [out, -0.25, -0.2]
             fingers, palm = [out * 0.05, -0.05, 1], [0, -1, 0]
             lift = 0.3
         elif name == "cuisse":  # seated, hand on the thigh
             k, a = at_seat(self, side, at, R)
-            goal, pole = k, [out, 0.6, -0.1]
-            fingers, palm = [-out * 0.35, -1, -0.25], [0, 0.1, -1]
+            if side == self.holds:  # on its edge, so that what it holds stays upright and out of the leg
+                goal, pole = k + np.array([0, 0, 0.02]) * s, [out, 0.6, -0.1]
+                fingers, palm = [-out * 0.3, -1, -0.05], [-out, 0.3, 0.15]
+            else:
+                goal, pole = k, [out, 0.6, -0.1]
+                fingers, palm = [-out * 0.35, -1, -0.2], [0, 0.1, -1]
         elif name == "epaule":  # on the shoulder of someone beside, usually a child
             goal, pole = [out * extra.get("loin", 0.3), -0.1 * s, j["pelvis"][0][2] + extra.get("haut", 0.2)], [out * 0.6, 0.8, -0.4]
             fingers, palm = [out * 0.5, -0.7, -0.4], [0, 0.1, -1]
@@ -276,7 +298,7 @@ def at_seat(b, side, at, R):
     """Above the thigh of someone seated, two thirds of the way to the knee."""
     out = 1 if side == "l" else -1
     hip = at["pelvis"] + R["pelvis"] @ (b.j["thigh_" + side][0] - b.j["pelvis"][0])
-    return hip + np.array([out * 0.03, -0.27, 0.105]) * b.size, out
+    return hip + np.array([out * 0.03, -0.27, 0]) * b.size + [0, 0, b.lap(side) + 0.045 * b.size], out
 
 
 def follow(b, R, shift, q, w):

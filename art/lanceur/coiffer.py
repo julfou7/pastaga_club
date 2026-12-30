@@ -167,7 +167,7 @@ def tires(c, vers, epais, colonnes=72, rangs=9, attache=0.013, quartiers=6, boss
     return souder(coller(*morceaux)), c.poser(A, epais + monte), A
 
 
-def queue(P0, A, rng, long=0.20, M=78, segments=11, cote=0.0, recul=0.10):
+def queue(P0, A, rng, long=0.20, M=78, segments=11, cote=0.0, recul=0.10, ou=ICI):
     """Une queue de cheval : un faisceau de mèches qui sort de l'attache, monte un peu et retombe. Son bout suit à moitié le dos. `cote` :
     comme elle penche vers une épaule ; `recul` : comme elle s'écarte de la tête."""
     S, fin = segments + 1, np.linspace(0, 1, 200)
@@ -185,7 +185,7 @@ def queue(P0, A, rng, long=0.20, M=78, segments=11, cote=0.0, recul=0.10):
     poids = np.zeros((M, S, len(OS)), np.float32)
     dos = 0.55 * lisse(0.25, 1.0, T)
     poids[..., NUM["head"]], poids[..., NUM["spine_03"]] = 1 - dos, dos
-    R = Rubans(**ICI)
+    R = Rubans(**ou)
     R.ajoute(lire(guide) + dehors * r[..., None], (0.0050 + 0.0125 * np.sin(np.pi * T ** 0.6)) * rng.uniform(0.85, 1.15, M)[:, None] * (1 - 0.35 * T), dehors, rng.uniform(0.80, 1.12, M) * (0.66 + 0.42 * q), bandes(M, rng), w=poids, places=places)
     return R.finir()
 
@@ -203,7 +203,7 @@ def devant(c, rng, combien=6, bas=-48, segments=10):
     return R.finir()
 
 
-def boucles(c, socle, rng, combien=260, segments=9, rayon=(0.0042, 0.0062), long=(0.018, 0.027), tours=(1.3, 1.9), large=0.0066, ton=(0.74, 1.14), pend=0.75, densite=None):
+def boucles(c, socle, rng, combien=260, segments=9, rayon=(0.0042, 0.0062), long=(0.018, 0.027), tours=(1.3, 1.9), large=0.0066, ton=(0.74, 1.14), pend=0.75, densite=None, ou=ICI):
     """Des bouclettes plantées sur une nappe de cheveux : de petits ressorts, comme une permanente. `pend` : comme elles tombent."""
     p, n = semer(socle["v"], socle["f"], np.ones(len(socle["v"])) if densite is None else densite, combien, rng, socle["n"])
     n = unit(n)
@@ -220,7 +220,7 @@ def boucles(c, socle, rng, combien=260, segments=9, rayon=(0.0042, 0.0062), long
     r = rng.uniform(*rayon, M)[:, None] * (0.75 + 0.25 * np.sin(np.pi * t))
     lignes = p[:, None] - n[:, None] * 0.003 + axe[:, None] * (rng.uniform(*long, M)[:, None] * t)[..., None] + dehors * r[..., None]
     fil = unit(np.gradient(lignes, axis=1))
-    R = Rubans(**ICI)
+    R = Rubans(**ou)
     R.ajoute(lignes, large * (0.75 + 0.35 * np.sin(np.pi * t))[None] * rng.uniform(0.85, 1.15, M)[:, None], unit(0.55 * dehors + 0.55 * n[:, None]), rng.uniform(*ton, M), bandes(M, rng), unit(np.cross(fil, dehors)))
     return R.finir()
 
