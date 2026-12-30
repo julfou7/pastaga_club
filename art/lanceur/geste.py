@@ -559,22 +559,122 @@ def aerien(sq, mains, **plus):
     return tire(sq, mains, courbes=courbes, **plus)
 
 
-def capte(sq, mains, tir, lacher=None):
+# Ce que chaque style ajoute à sa capture, écrit pour un droitier : sa visée, son bras libre et sa fin, que la vidéo coupe ou que
+# tout le monde fait pareil. Une clé `None` rend la main à la capture ; rien n'est écrit pour le bras qui lance et pour le corps
+# autour du lâcher. `rythme` : combien de fois plus longtemps que la capture durent l'armé, puis la fin. Le lancer lui-même ne change
+# pas : le jeu attend la boule 0,46 s après le haut du balancier. Bras : (instant, angle, écart, longueur, coude), les autres : (instant, valeur). Angles en degrés.
+JEUX = {
+    # Il vise boule haute, finit grand, main au ciel, et y reste
+    "phare": {
+        "rythme": (1.25, 1.6),
+        "bras_r": [(-3.5, 98, -4, 0.93, 25), (-2.3, 101, -4, 0.94, 25), (-1.55, None), (0.1, None), (0.42, 157, 2, 0.985, 15), (1.15, 163, 4, 0.99, 15)],
+        "bras_l": [(-3.5, -4, 10, 0.95, 25), (-1.8, -8, 12, 0.95, 25), (-0.8, -30, 16, 0.97, 25), (-0.1, -34, 16, 0.98, 25), (0.4, -24, 12, 0.98, 20), (1.15, -14, 9, 0.98, 20)],
+        "dos_penche": [(0.05, None), (0.4, -4), (1.15, -6)], "bassin_penche": [(0.05, None), (0.4, 0), (1.15, -1)],
+        "talon_l": [(0.05, None), (0.4, 30), (0.95, 28), (1.15, 18)], "talon_r": [(0.1, None), (0.45, 22), (0.95, 20), (1.15, 10)],
+        "paume": [(0.12, None), (0.45, 25), (1.15, 10)], "poignet": [(0.3, None), (0.5, -18), (1.15, -8)],
+    },
+    # Tout près du corps, et la main revient aussitôt à la hanche
+    "eclair": {
+        "rythme": (0.5, 1.0),
+        "bras_r": [(-3.5, 52, 2, 0.72, 20), (-2.3, 56, 2, 0.74, 20), (-1.55, None), (0.08, None), (0.26, 82, 0, 0.88, 20), (0.55, 22, 10, 0.6, 25), (1.15, 12, 14, 0.56, 30)],
+        "bras_l": [(-3.5, 22, 6, 0.6, 30), (-1.5, 24, 6, 0.6, 30), (-0.4, 20, 8, 0.58, 35), (0.2, 6, 14, 0.58, 40), (1.15, 16, 10, 0.58, 35)],
+        "dos_penche": [(0.05, None), (0.3, 3), (1.15, 1)],
+        "paume": [(0.1, None), (0.5, 10), (1.15, 0)], "poignet": [(0.15, None), (0.45, 5), (1.15, 10)],
+    },
+    # Une statue : bras libre raide derrière, puis le bras montre la cible, paume tournée vers le ciel, sans bouger
+    "piquet": {
+        "rythme": (0.8, 1.9),
+        "bras_r": [(-3.5, 86, -5, 0.985, 15), (-2.3, 88, -5, 0.985, 15), (-1.55, None), (0.1, None), (0.36, 96, -3, 0.99, 15), (0.6, 90, -4, 0.992, 15), (1.15, 89, -5, 0.992, 15)],
+        "bras_l": [(-3.5, -30, 8, 0.985, 20), (-1.8, -40, 8, 0.985, 20), (-0.7, -78, 10, 0.985, 20), (0.0, -72, 10, 0.985, 20), (0.5, -62, 10, 0.985, 20), (1.15, -58, 10, 0.985, 20)],
+        "dos_penche": [(-3.5, 20), (-2.3, 22), (-1.5, None), (0.05, None), (0.4, 17), (1.15, 18)], "bassin_penche": [(0.05, None), (0.4, 14), (1.15, 14)],
+        "jambes": [(-3.5, 0.99), (0.5, 0.992), (1.15, 0.992)],
+        "paume": [(0.14, None), (0.5, -45), (1.15, -78)], "poignet": [(0.3, None), (0.55, 4), (1.15, 12)],
+    },
+    # L'autre main montre la cible pendant que la boule recule, puis il pousse la boule du bras et du corps
+    "archer": {
+        "rythme": (1.1, 1.7),
+        "bras_r": [(-3.5, 74, -4, 0.9, 25), (-2.3, 78, -4, 0.92, 25), (-1.55, None), (0.1, None), (0.36, 108, -2, 0.975, 15), (0.65, 98, -12, 0.98, 15), (1.15, 94, -22, 0.985, 15)],
+        "bras_l": [(-3.5, 40, 6, 0.9, 25), (-2.3, 72, 4, 0.96, 20), (-1.2, 88, 2, 0.98, 20), (-0.45, 92, 4, 0.98, 20), (-0.12, 48, 18, 0.88, 30), (0.2, 2, 26, 0.72, 40), (0.6, -18, 30, 0.66, 45), (1.15, -14, 30, 0.68, 45)],
+        "dos_roule": [(0.1, None), (0.5, 6), (1.15, 15)], "bassin_roule": [(0.1, None), (0.5, 3), (1.15, 7)], "tete_roule": [(0.1, None), (0.5, 6), (1.15, 16)],
+        "paume": [(0.14, None), (0.45, 60), (0.75, -10), (1.15, -62)], "poignet": [(0.3, None), (0.55, -8), (1.15, 24)],
+    },
+    # La main libre dans le dos, et le bras retombe tout seul
+    "tranquille": {
+        "rythme": (1.6, 1.25),
+        "bras_r": [(-3.5, 34, 4, 0.94, 25), (-2.3, 40, 3, 0.95, 25), (-1.55, None), (0.1, None), (0.34, 78, -2, 0.96, 20), (0.7, 26, 3, 0.965, 20), (0.92, -10, 6, 0.965, 20), (1.15, 8, 6, 0.95, 20)],
+        "bras_l": [(-3.5, -34, -2, 0.7, 70), (-1.6, -36, -2, 0.7, 70), (-0.46, -70, 6, 0.74, 65), (-0.1, -56, 4, 0.72, 68), (0.25, -36, -2, 0.7, 70), (1.15, -33, -2, 0.7, 70)],
+        "dos_penche": [(-3.5, 0), (-2.3, 1), (-1.5, None), (0.05, None), (0.4, 1), (1.15, -3)],
+        "paume": [(0.14, None), (0.6, 30), (1.15, 5)], "poignet": [(0.3, None), (0.6, 22), (1.15, 14)],
+    },
+    # Il plonge derrière la boule : le buste reste couché et une jambe s'envole
+    "plongeur": {
+        "rythme": (0.95, 1.05),
+        "bras_r": [(-3.5, 62, 0, 0.96, 20), (-2.3, 58, 0, 0.97, 20), (-1.55, None), (0.1, None), (0.36, 112, -6, 0.985, 15), (1.15, 122, -10, 0.985, 15)],
+        "bras_l": [(-3.5, 10, 14, 0.9, 25), (-1.8, -14, 22, 0.93, 25), (-0.6, -52, 40, 0.97, 25), (0.0, -66, 40, 0.98, 25), (0.4, -92, 26, 0.98, 20), (1.15, -100, 22, 0.98, 20)],
+        "dos_penche": [(-3.5, 24), (-2.3, 28), (-1.5, None), (0.05, None), (0.4, 24), (0.95, 30), (1.15, 24)], "bassin_penche": [(0.05, None), (0.4, 24), (0.95, 32), (1.15, 24)],
+        "pied_l_haut": [(0.02, 0), (0.45, 0.2), (0.9, 0.26), (1.15, 0.12), (1.34, 0)], "pied_l_loin": [(0.02, 0), (0.45, 0.22), (0.9, 0.3), (1.15, 0.12), (1.34, 0)], "talon_l": [(0.05, None), (0.4, 50), (0.95, 58), (1.15, 40)],
+        "paume": [(0.14, None), (0.5, 55), (1.15, 50)], "poignet": [(0.3, None), (0.55, -14), (1.15, -10)],
+    },
+    # Des ailes : les bras ouverts tout le long, les genoux pliés, et il plane
+    "goeland": {
+        "rythme": (1.35, 1.45),
+        "bras_r": [(-3.5, 48, 40, 0.95, 20), (-2.4, 56, 30, 0.95, 20), (-1.55, None), (0.1, None), (0.4, 104, 30, 0.97, 15), (0.75, 92, 56, 0.975, 15), (1.15, 80, 64, 0.975, 15)],
+        "bras_l": [(-3.5, 30, 46, 0.95, 20), (-1.8, 10, 58, 0.96, 20), (-0.5, -20, 66, 0.97, 20), (0.0, -14, 66, 0.97, 20), (0.5, 20, 64, 0.97, 20), (1.15, 40, 66, 0.97, 20)],
+        "jambes": [(-3.5, 0.93), (-1.5, 0.91), (-0.5, 0.885), (-0.1, None), (0.1, None), (0.5, 0.9), (1.15, 0.885)],
+        "dos_roule": [(0.1, None), (0.5, -8), (0.85, 8), (1.15, 10)],
+        "paume": [(0.14, None), (0.5, 70), (1.15, 88)], "poignet": [(0.3, None), (0.55, -20), (0.85, 6), (1.15, -16)],
+    },
+    # La boule part contre la poitrine, l'autre main sur la cuisse, et le bras fauche jusqu'à l'autre épaule
+    "faucheur": {
+        "rythme": (0.7, 1.0),
+        "bras_r": [(-3.5, 66, -14, 0.56, 30), (-2.4, 68, -12, 0.58, 30), (-1.55, None), (0.1, None), (0.36, 104, -28, 0.95, 20), (0.62, 112, -52, 0.8, 35), (1.15, 110, -58, 0.76, 40)],
+        "bras_l": [(-3.5, 20, 4, 0.84, 60), (-1.2, 24, 4, 0.82, 60), (-0.4, 28, 4, 0.8, 60), (0.15, 22, 6, 0.86, 55), (0.6, -20, 16, 0.92, 35), (1.15, -28, 18, 0.92, 35)],
+        "dos_lacet": [(0.05, None), (0.4, 26), (1.15, 30)], "bassin_lacet": [(0.05, None), (0.4, 22), (0.95, 26), (1.15, 18)], "talon_l": [(0.05, None), (0.4, 38), (0.95, 36), (1.15, 20)],
+        "paume": [(0.14, None), (0.5, 40), (1.15, 20)], "poignet": [(0.3, None), (0.55, 10), (1.15, 20)],
+    },
+}
+
+
+def rythme(jeu):
+    """(l'heure des clés à chaque instant du geste, l'instant où il quitte sa fin)."""
+    d, e = jeu.get("rythme", (1, 1))
+    t = np.arange(-8, 8, 1 / 240)
+    doux = lambda a, b: (lambda x: x * x * (3 - 2 * x))(np.clip((t - a) / (b - a), 0, 1))
+    # Autour du balancier et du lâcher, l'heure passe comme dans la capture
+    vite = 1 + (1 / d - 1) * (1 - doux(-1.0, -0.5)) + (1 / e - 1) * doux(0.2, 0.45)
+    h = np.cumsum(vite) / 240
+    h -= np.interp(0, t, h)
+    return lambda x: np.interp(x, t, h), float(np.interp(1.12, h, t))
+
+
+def clefs(t, cles):
+    """(valeurs, parts) d'une liste de clés de JEUX : la part vaut 0 là où la capture garde la main."""
+    pleines = [k for k in cles if k[1] is not None]
+    v = [piste(t, *((k[0], k[j]) for k in pleines), lisse=0.03) for j in range(1, len(pleines[0]))]
+    return v, np.clip(piste(t, *((k[0], float(k[1] is not None)) for k in cles), lisse=0.02), 0, 1)
+
+
+def capte(sq, mains, tir, lacher=None, jeu=None):
     """Un tir relevé sur une vidéo (capter.py, tirs.json), posé sur la base de `tire` : elle garde les mains, le regard, l'avant et
-    l'après. `lacher` : la place où la boule doit partir. Le bras et le bassin y vont, le moins possible."""
-    T = np.array(tir["t"])
+    l'après. `lacher` : la place où la boule doit partir. Le bras et le bassin y vont, le moins possible. `jeu` : voir JEUX."""
+    T, jeu = np.array(tir["t"]), jeu or {}
     regle = np.zeros(5)  # bras (degrés), écart (degrés), buste (degrés), bassin (centimètres, deux sens)
 
+    heure, fini = rythme(jeu)
+
     def courbes(t, c, deg, p, debut, fin):
-        entre_, sort = max(T[0], -2.5), min(T[-1], 1.0)
-        part = p((entre_ - 0.75, 0), (entre_ + 0.1, 1), (sort - 0.06, 1), (min(sort + 0.55, 1.36), 0), lisse=0.03)
+        h = heure(t) if jeu else t
+        part = p((-4.3, 0), (-3.45, 1), (fini, 1), (fini + (0.42 if fini > 1.3 else 0.3), 0), lisse=0.03) if jeu else p((T[0] - 0.75, 0), (T[0] + 0.1, 1), (min(T[-1], 1.0) - 0.06, 1), (1.36, 0), lisse=0.03)
         pres, large = (np.exp(-0.5 * (t / l) ** 2) for l in (0.16, 0.3))
-        sur = lambda nom: flou(np.interp(t, T, tir[nom]), t, 0.018)
+        sur = lambda nom: flou(np.interp(h, T, tir[nom]), t, 0.018)
         out = {}
         for nom in tir:
             if nom in ("t", "bassin_x", "bassin_y") or nom[7:] in ("angle", "ecart", "coude"):
                 continue
             x = sur(nom)
+            if nom in jeu:
+                (v,), k = clefs(h, jeu[nom])
+                x = x + (v - x) * k
             if nom == "dos_penche":
                 x = x + regle[2] * pres
             if "long" not in nom and nom != "jambes":
@@ -590,7 +690,14 @@ def capte(sq, mains, tir, lacher=None):
                 d = np.stack([dehors * np.sin(ph), -np.sin(th) * np.cos(ph), -np.cos(th) * np.cos(ph)], -1)
                 e = np.stack([dehors * np.sin(w), np.cos(th) * np.cos(w), -np.sin(th) * np.cos(w)], -1)
                 return d, unit(e - d * (e * d).sum(1, keepdims=True))
-            tenu = [np.stack([np.interp(t, T, x[:, k]) for k in range(3)], 1) for x in sens(*(rad(np.array(tir[n])) for n in noms))]
+            tenu = [np.stack([np.interp(h, T, x[:, k]) for k in range(3)], 1) for x in sens(*(rad(np.array(tir[n])) for n in noms))]
+            if f"bras_{s_}" in jeu:
+                (an, ec, lo, co), k = clefs(h, jeu[f"bras_{s_}"])
+                tenu = [unit(x + (y - x) * k[:, None]) for x, y in zip(tenu, sens(rad(an), rad(ec), rad(co)))]
+                x = sur(f"bras_{s_}_long")
+                x = x + (lo - x) * k
+                x = c[f"bras_{s_}_long"] + (x - c[f"bras_{s_}_long"]) * part
+                out[f"bras_{s_}_long"] = np.minimum(x, 0.995)
             repos = sens(*(np.broadcast_to(np.asarray(c[n], float), t.shape) for n in noms))
             d, e = (unit(flou(x * (1 - part[:, None]) + y * part[:, None], t, k)) for x, y, k in zip(repos, tenu, (0.02, 0.06)))
             i0 = int(np.argmin(np.abs(t)))
@@ -605,6 +712,18 @@ def capte(sq, mains, tir, lacher=None):
         b = np.stack([sur("bassin_x") + regle[3] / 100 * large, sur("bassin_y") + regle[4] / 100 * large], 1)
         b = np.clip(b, [-0.12, -0.12], [0.1, 0.2])
         out["bassin"] = c["bassin"] + (b - c["bassin"]) * part[:, None]
+        # La main après le lâcher, et un pied qui quitte le sol
+        for nom in ("paume", "poignet"):
+            if nom in jeu:
+                (v,), k = clefs(h, jeu[nom])
+                out["bras_r_" + nom] = c["bras_r_" + nom] + (rad(v) - c["bras_r_" + nom]) * k * part
+        if jeu:
+            suite = [x for x in c["doigts_r"] if x[0] > fini + 0.15]
+            out["doigts_r"] = [x for x in c["doigts_r"] if x[0] < 0.1] + [(fini, "ouverte")] + suite
+        if "pied_l_haut" in jeu:
+            loin, haut = (clefs(h, jeu["pied_l_" + k])[0][0] for k in ("loin", "haut"))
+            out["pied_l_haut"] = haut
+            out["pied_l"] = c["pied_l"] + np.stack([0 * t, loin], 1)
         # Les pieds pivotent sur la pointe avec les hanches, quand les talons sont levés
         for s_, repos in (("l", 20), ("r", 10)):
             leve = np.clip(out[f"talon_{s_}"] / rad(18), 0, 1)

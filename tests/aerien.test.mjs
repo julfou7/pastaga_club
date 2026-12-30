@@ -88,3 +88,18 @@ test("Le cochonnet garde la main de chaque style, sans son geste de tir", () => 
     assert.equal(jack.clip, null);
   }
 });
+
+test("On reconnaît chaque style : son autre bras n’est celui d’aucun autre, avant comme après", async () => {
+  const hands = {};
+  for (const { clip } of Object.values(profiles)) {
+    const own = clip in pack.head.gestes ? pack : tablesOf(unpack(new Uint8Array(gunzipSync(await readFile(new URL(`../public/lanceur/tirs/${clip}.bin`, import.meta.url)))).buffer), async () => {}),
+      { debut, ips } = pack.head.gestes.tire,
+      list = await own.real(clip + ".boule_g");
+    // Where his other hand is at the top of the swing, then once the boule has gone.
+    hands[clip] = [-0.46, 0.8].flatMap((t) => [0, 1, 2].map((k) => list[3 * Math.round((t - debut) * ips) + k]));
+  }
+  const names = Object.keys(hands);
+  for (const a of names) for (const b of names) if (a < b) {
+    assert.ok(Math.hypot(...hands[a].map((v, k) => v - hands[b][k])) > 0.08, `${a} ${b} ${Math.hypot(...hands[a].map((v, k) => v - hands[b][k]))}`);
+  }
+});

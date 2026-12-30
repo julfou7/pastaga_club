@@ -111,8 +111,11 @@ Un vrai tir filmé devient un style : téléphone posé, corps entier, une seule
 
 1. [GEM-X](https://github.com/NVlabs/GEM-X) (NVIDIA) en tire un mouvement en 3D, un `.npz`. Ni la vidéo, ni ce fichier ne vont dans le dépôt, ni le nom de la personne.
 2. `python3 art/lanceur/capter.py phare tir.npz droite 69 57` en relève les angles dans `tirs.json`. Les deux nombres sont l'image du lâcher et celle du haut du balancier.
-3. `python3 art/lanceur/regestes.py` écrit `public/lanceur/tirs/phare.bin` (24 Ko, chargé seulement par qui s'en sert). `capte` (`geste.py`) pose ces angles sur notre tir, qui garde les doigts, le regard, l'avant et l'après. Il règle le bras et le bassin, le moins possible, pour que la boule parte du même endroit.
-4. Ajoute le style dans `profiles` (`lib/gesture-profiles.mjs`), son image dans `public/gestes`, et monte le numéro de `files` dans `lib/lanceur.js`.
+3. `python3 art/lanceur/regestes.py` écrit `public/lanceur/tirs/phare.bin` (35 Ko, chargé seulement par qui s'en sert). `capte` (`geste.py`) pose ces angles sur notre tir, qui garde les doigts, le regard, l'avant et l'après. Il règle le bras et le bassin, le moins possible, pour que la boule parte du même endroit.
+4. Donne-lui son caractère dans `JEUX` (`geste.py`) : son rythme, sa visée, son bras libre et sa fin, que la vidéo coupe souvent. Une clé `None` rend la main à la capture ; ne touche ni au bras qui lance ni au corps autour du lâcher. Relance `regestes.py`.
+5. Ajoute le style dans `profiles` (`lib/gesture-profiles.mjs`), son image dans `public/gestes`, et monte le numéro de `files` dans `lib/lanceur.js`.
+
+Le tissu n'est simulé que pour `tire`. Pour les autres styles, `regestes.py` lit les plis de `tire` à l'instant où il est aussi penché (`tissu`), et [`manches.py`](manches.py) cherche les plis qui posent chaque manche autour de son bras.
 
 ## Voir le résultat
 
