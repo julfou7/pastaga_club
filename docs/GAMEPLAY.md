@@ -1217,6 +1217,8 @@ Après une vanne de Dédé, seules une ou quelques personnes rient, partout. Cin
 
 **Un rire reste un peu moins fort que les applaudissements d'un beau coup**, sur tous les terrains (Julian, 27 décembre 2026) : 80 % de leur volume, soit de 0,06 à 0-0 à 0,4 quand l'enjeu est au plus haut. Au Pastaga Masters, applaudissements et rires sont plus nourris : de 0,28 à 0,7 pour les uns, de 0,22 à 0,56 pour les autres. Une moquerie va de 0,4 à 0,8.
 
+**On voit applaudir ceux qu'on entend**, sur tous les terrains (Julian, 30 décembre 2026) : les mains et le son commencent et finissent ensemble, après un beau coup, une boule qui prend le point, une fin de mène et une victoire. De 4,4 s à 10 s pour une victoire en grande finale. Un raté les arrête, une jauge aussi quand elle fige le public. Durées et part du public : [MISE-EN-SCENE.md](MISE-EN-SCENE.md#applaudissements).
+
 **Hors des grandes finales, on applaudit comme à la campagne** (Julian, 27 décembre 2026) : à La Ciotat, au parc du Candou et au terrain vague, une poignée de personnes en plein air, au même volume que ci-dessus. Elles applaudissent un beau coup, une fin de mène, une victoire, et une boule qui prend le point dès 0,2 d'enjeu. Après un beau coup, une fois sur deux, et après chaque victoire, un « Bravo ! » arrive de loin, 0,8 à 1,8 s plus tard. Le détail est dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#son).
 
 **Pas encore entendus.** Le « Oh ! » de la foule et le « Chuuut ! » ont leur code, mais aucune prise : leur nombre est à 0 dans `voices` (`lib/public.mjs`) et le jeu s'en passe.
@@ -2739,3 +2741,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-29 | On peut aussi marquer le but pour annoncer qu'on le tire, avec un viseur jaune et « Tir au but ! » : au clic, à l'appui long, dans le Mètre et au tour d'un coéquipier (#206). |
 | 2026-12-29 | Ralenti : 3 par équipe et par partie, partagés entre coéquipiers, au lieu de 3 par joueur (#213). |
 | 2026-12-29 | L'écran blanc en anglais « This page couldn't load » disparaît. Le jeu attend ses fichiers et se recharge tout seul, puis affiche au besoin un écran en français qui ramène à la partie (#211). |
+| 2026-12-30 | Le public applaudit exactement tant qu'on l'entend, sur tous les terrains, y compris en fin de mène, à la victoire et dans les rangs du fond du Pastaga Masters (#220). |

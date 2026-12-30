@@ -12,6 +12,7 @@ blender -b --factory-startup -P run.py -- bake.py gradins decor grill    # tribu
 blender -b --factory-startup -P run.py -- ../candou/tone.py gradins grill --look Punchy --exposure 0 --clean
 blender -b --factory-startup -P run.py -- ../candou/tone.py decor --look Punchy --exposure .7 --clean
 blender -b --factory-startup -P run.py -- crowd.py                       # public des rangs du fond
+blender -b --factory-startup -P run.py -- crowd.py mains                 # les mêmes, qui applaudissent
 python web.py                                                            # images du jeu
 python ../candou/pack.py gradins decor grill --to ../../public/masters/salle.bin   # formes du jeu
 ```
