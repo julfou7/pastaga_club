@@ -90,7 +90,7 @@ import { Arrival } from "./Arrival";
 import { ArrivalBell, BackCard, BackList, FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
 import { isLook, newLook, sentLook, wornLook } from "../lib/perso.mjs";
 import { Player } from "./Player";
-import { profileOf } from "../lib/gesture-profiles.mjs";
+import { pointers, profileOf } from "../lib/gesture-profiles.mjs";
 import { Gear, Profile, ProfileRow } from "./Profile";
 import { GiftBox, GiftCard } from "./Gift";
 import { Haul } from "./Haul";
@@ -660,6 +660,7 @@ export default function Club() {
     [bag, setBag] = useState(null),
     [perso, setPerso] = useState(null),
     [gestureId, setGestureId] = useState(""),
+    [pointId, setPointId] = useState(""),
     [part, setPart] = useState(null),
     [code, setCode] = useState(""),
     [record, setRecord] = useState(0),
@@ -923,6 +924,8 @@ export default function Club() {
     setPerso(someone);
     const gesture = new URLSearchParams(location.search).get("geste") ?? prefs("geste", "");
     setGestureId(profileOf(gesture) ? gesture : "");
+    const pointing = prefs("pointage", "");
+    setPointId(Object.hasOwn(pointers, pointing) ? pointing : "");
     best.current = Number(prefs("tir", 0)) || 0;
     setRecord(best.current);
     climbed.current = passedOf(prefs("campagne", 0));
@@ -2272,6 +2275,7 @@ export default function Club() {
           // The court is built once, for one terrain. The final of a tournament comes without the reel that would close it.
           key={mapOf(g.map)}
           gestureId={g.drill ? "aerien" : gestureId}
+          pointId={g.drill ? "" : pointId}
           room={room}
           send={send}
           busy={busy}
@@ -2510,6 +2514,11 @@ export default function Club() {
           wear={(slot, id) => ({ boules: collection.choose, rond: chooseRing, but: chooseJacket, maillot: chooseShirt, sac: chooseBag })[slot](id)}
           gesture={gestureId}
           chooseGesture={chooseGesture}
+          pointing={pointId}
+          choosePointing={(id) => {
+            setPointId(id);
+            save("pointage", id);
+          }}
           start={part}
           later={live && !local}
           keep={(look) => {

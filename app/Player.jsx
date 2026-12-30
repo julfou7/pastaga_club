@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, BadgeCheck, Check, Dices, Lock, Pencil, PersonStanding, Shirt, Smile, Undo2, X } from "lucide-react";
-import { gestures } from "../lib/gesture-profiles.mjs";
+import { gestures, pointings } from "../lib/gesture-profiles.mjs";
 import { anyLook, goalFor, groups, groupsIn as allGroupsIn, has, hides, lookOf, offered, optionsIn as allOptionsIn, shortLook, tabs } from "../lib/perso.mjs";
 import { entrances, quipOf, steps } from "../lib/quips.mjs";
 import { goalOf, inSlot, isOwned, slots } from "../lib/skins.mjs";
@@ -30,7 +30,9 @@ const icons = { corps: PersonStanding, tete: Smile, tenue: Shirt, sponsors: Badg
   team = "#1274d4",
   // Only what changes something in 3D.
   optionsIn = (group) => allOptionsIn(group, offered),
-  slotNames = { ...Object.fromEntries(slots), maillot: "Dos", geste: "Style de tir" },
+  slotNames = { ...Object.fromEntries(slots), maillot: "Dos", geste: "Style de tir", pointage: "Style de pointage" },
+  // The rows where he shows a throw.
+  throws = { geste: gestures, pointage: pointings },
   isThing = (row) => Object.hasOwn(slotNames, row),
   nameOf = (row) => slotNames[row] ?? groups[row].name;
 // The steps and their rows: the groups of the character (lib/perso.mjs), and the slots of what goes with them (lib/skins.mjs).
@@ -44,14 +46,14 @@ function menuOf(all) {
     ["tenue", [top, "maillot", ...clothes]],
     ["sponsors", rows("sponsors")],
     ["jeu", slots.map(([slot]) => slot).filter((slot) => slot !== "maillot" && inSlot(slot, all).length)],
-    ["geste", ["geste", ...rows("geste")]],
+    ["geste", ["geste", "pointage", ...rows("geste")]],
   ];
 }
 
 // The player as in the game, dressed again with each choice. `look`: tried options included. `row`: what is being changed,
 // to look closer at it. The outline holds the place until they are there, or where 3D does not work. `children`: what is
 // shown large beside them. `spin`: one more each time they turn round, to show off.
-function Stage({ look, row, gear, name, style, spin, children }) {
+function Stage({ look, row, gear, name, style, point = null, spin, children }) {
   const canvas = useRef(null),
     mirror = useRef(null),
     [state, setState] = useState("wait"),
@@ -92,7 +94,7 @@ function Stage({ look, row, gear, name, style, spin, children }) {
       mirror.current = null;
     };
   }, [life]);
-  useEffect(() => mirror.current?.show(look, row, view, { set, ring }, name, style), [state, look, row, view, set, ring, name, style]);
+  useEffect(() => mirror.current?.show(look, row, view, { set, ring }, name, style, point), [state, look, row, view, set, ring, name, style, point]);
   useEffect(() => {
     if (spin) mirror.current?.spin();
   }, [spin]);
@@ -131,7 +133,7 @@ const Dots = ({ to, value, pick }) => (
 // entrance. One row of choices at a time, and the player above, changed at once. What is theirs is put on and kept as soon as it is touched. Something still to win is
 // only tried on. `look`: as kept on the device. `facts`: what the player did and won, see `has` in lib/perso.mjs. `worn`:
 // the id worn in each slot of lib/skins.mjs, `wear` changes it. `start`: the row it opens at.
-export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture, chooseGesture, start, later, keep, close }) {
+export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture, chooseGesture, pointing, choosePointing, start, later, keep, close }) {
   // Trial of what is not drawn in the game yet: localStorage "pc-bientot" to true.
   const [all] = useState(() => localStorage.getItem("pc-bientot") === "true"),
     [menu] = useState(() => menuOf(all)),
@@ -174,9 +176,9 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture,
   const boule = { ...worn, ...trial },
     drawn = stranger ?? look;
   let tiles, own;
-  if (row === "geste") {
-    own = gesture;
-    tiles = gestures.map(({ id, name, note, film }) => ({ id, name, note, goal: null, icon: <img src={`/gestes/${film}.webp`} width="480" height="600" alt="" /> }));
+  if (throws[row]) {
+    own = row === "geste" ? gesture : pointing;
+    tiles = throws[row].map(({ id, name, note, film }) => ({ id, name, note, goal: null, icon: <img src={`/gestes/${film}.webp`} width="480" height="600" alt="" /> }));
   } else if (thing) {
     own = trial[row] ?? worn[row];
     tiles = inSlot(row, all).map((item) => ({
@@ -197,7 +199,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture,
   tiles = [...tiles.filter((t) => !t.goal), ...tiles.filter((t) => t.goal)];
   const shown = tiles.find((t) => t.id === (tried ?? own)) ?? tiles[0],
     // Where and how it was won, when the device knows.
-    won = row === "geste" ? null : tellSouvenir(souvenir?.(thing ? shown.id : `${row}:${shown.id}`)),
+    won = throws[row] ? null : tellSouvenir(souvenir?.(thing ? shown.id : `${row}:${shown.id}`)),
     tint = thing || (row === "pieds" && ["bouliste", "obtus"].includes(shown.id)) ? null : groups[row].tint,
     dressed = useMemo(() => (tried && !thing ? { ...look, [row]: tried } : look), [look, tried, row, thing]),
     shirt = row === "maillot" ? shown.id : worn.maillot;
@@ -217,10 +219,10 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture,
     clearInterval(rolling.current);
     setStranger(null);
     fx("cloth", { near: 0.8 });
-    if (row !== "geste" && (tried ?? own) !== id) setSpin(spin + 1);
+    if (!throws[row] && (tried ?? own) !== id) setSpin(spin + 1);
     if (goal) return setTried(id);
     setTried(null);
-    if (row === "geste") return chooseGesture(id);
+    if (throws[row]) return (row === "geste" ? chooseGesture : choosePointing)(id);
     if (!thing) return change({ ...look, [row]: id });
     // Not in the game yet: only seen here.
     if (item.soon || row in bare) return setTrial({ ...trial, [row]: id });
@@ -257,7 +259,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture,
         <button className="round" aria-label="Fermer" onClick={close}>
           <X />
         </button>
-        <h2 key={entrance ? "fin" : tab}>{entrance ? title : steps[tab].ask}</h2>
+        <h2 key={entrance ? "fin" : tab}>{entrance ? title : row === "pointage" ? "Et tu pointes comment ?" : steps[tab].ask}</h2>
         {!entrance && (
           <button className="round dice" aria-label="Au hasard" title="Au hasard" onClick={roll}>
             <Dices key={spin} />
@@ -275,9 +277,10 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture,
         spin={spin}
         gear={{ set: row === "boules" && !shown.item.soon ? shown.id : worn.boules, ring: row === "rond" ? shown.id : worn.rond }}
         name={shirts[shirt].named ? title : ""}
-        style={entrance ? gesture : row === "geste" ? shown.id : null}
+        style={entrance || row === "pointage" ? gesture : row === "geste" ? shown.id : null}
+        point={!entrance && row === "pointage" ? shown.id : null}
       >
-        {thing && !entrance && !["maillot", "geste"].includes(row) && <Large item={shown.item} look={engravedWith(shown.item, boule)} name={title} />}
+        {thing && !entrance && row !== "maillot" && !throws[row] && <Large item={shown.item} look={engravedWith(shown.item, boule)} name={title} />}
       </Stage>
       {entrance ? (
         <section className="entrance">
@@ -326,7 +329,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture,
           {!shown.goal && won && <small className="memory">{won}</small>}
         </p>
         <div className="persolist" ref={list}>
-          <div className={"persogrid " + (row === "geste" ? "films" : tiles.length < 4 ? "few" : "")} role="group" aria-label={nameOf(row)}>
+          <div className={"persogrid " + (throws[row] ? "films" : tiles.length < 4 ? "few" : "")} role="group" aria-label={nameOf(row)}>
             {tiles.map((t) => (
               <button
                 key={t.id}
