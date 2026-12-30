@@ -1,0 +1,64 @@
+# Le vestiaire du club
+
+Le catalogue complète le menu « Mon perso », déjà ouvert à tous. Ouvrir la page d’accueil avec `?essai=perso`, ou « Mon joueur → Son corps et ses vêtements », puis **Catalogue**. Utiliser un profil de navigateur de test, car **Garder** emprunte le vrai parcours de sauvegarde.
+
+[Les rendus de la cabine](../art/lanceur/vestiaire.jpg) · [La tenue dans le rond](../art/lanceur/vestiaire-terrain.jpg) · [Toutes les références, conditions et pièces restant à produire](VESTIAIRE-INVENTAIRE.md)
+
+## Point de départ
+
+Le jeu avait 150 variantes de personnage dans six onglets, 86 couleurs et 88 références de matériel. Parmi celles-ci, 44 étaient utilisables dans Mon joueur (7 séries de boules, 13 cercles, 14 cochonnets, 8 sacs dont le cuir, la toile et la mallette de concours, 2 maillots). Les 44 autres étaient déclarées à venir (16 finitions et décors de boules, 12 motifs de gravure, 8 encres, 8 striages). Les tenues avaient des icônes. Le corps porté en partie et les teintes étaient déjà sélectionnés par le profil.
+
+La branche ajoute quatre hauts, la cabine et une vue transversale. Les **280 entrées** ne représentent pas 280 maillages. Les couleurs sont exclues de ce total.
+
+| Statut | Nombre | Portée |
+|---|---:|---|
+| Essayage | 124 | Choix rendus dans le miroir et sur le lanceur, y compris les modèles de coiffes déjà intégrés et les retraits d’accessoires |
+| Équipement | 44 | Références existantes à choisir dans Mon joueur, consultables ici |
+| À compléter | 68 | Icônes ou approximation du corps, détails 3D à terminer. La liste comprend aussi les attitudes |
+| À produire | 44 | Matériel encore masqué dans le jeu. Son entrée dans la liste ne le débloque pas |
+
+## Les quatre hauts
+
+| Haut | Construction et association suggérée | Objectif du haut |
+|---|---|---|
+| Calanque | Polo de club à chevron contrasté, short, bob, bracelet tressé | Dès le départ |
+| Mistral | Veste blanche à glissière, parements marine et rouge, écusson géométrique, pantalon marine, chiffon | Niveau 3 de la campagne de tir |
+| Sélection des Îles | Sélection nationale fictive, panneaux de couleur d’équipe, manches marine, montre | Gagner un tournoi à deux |
+| Finale Minuit | Veste de soirée marine, filets or et motifs en V, sacoche cuir | Essai premium gratuit uniquement |
+
+Ces associations n’attribuent aucune pièce en bloc. Chaque emplacement a sa condition propre. Un couvre-chef masque la coupe sans la supprimer. Les accessoires de ceinture sont mutuellement exclusifs. Le chiffon reste à la hanche pour ne pas empiéter sur la prise d’une boule. Au lancer, les deux mains et les points de prise restent ceux du squelette. Les brassards et la montre sont portés sur le bras libre. Le dos garde l’inscription du jeu.
+
+**Limites de la première passe.** Les vêtements complètent le polo et le bermuda existants par des formes articulées. Les plis, le raccord des coudes, la jonction au col et la chute du tissu restent à affiner sur les sept corps. Les coiffes utilisent la bibliothèque du jeu, sans doublon. Le miroir garde le cadrage par zone et l’inspection de chaque pied. Les autres chaussures, les trophées et les gravures restent listés dans l’inventaire. Les mesures de performance sur téléphone physique et la validation exhaustive de toutes les poses restent à faire.
+
+## Production
+
+1. Conserver les clés de `lib/perso.mjs` et `lib/skins.mjs`. Ajouter une entrée nommée, son icône dans `app/PersoIcons.jsx` et sa condition dans le système existant. Les critères reprennent les compteurs du joueur, sans tirage de récompense, achat, statistique de combat ou bonus physique.
+2. Pour une pièce portée, implémenter le rendu dans `lib/club-kit.js`, les empiècements dans `lib/lanceur.js` et les ajustements du maillage au repos dans `lib/cup-shape.js`. Conserver le squelette commun. `lib/people.mjs` transmet les choix sans nouveau format de profil. `lib/mirror.js` garde la cabine déjà publiée (fond, rotation au doigt, respiration et cadrage par zone). `lib/fitting.js` est réservé au studio de rendu isolé.
+3. Retirer de `missing` dans `lib/perso.mjs` les choix effectivement modélisés. Le catalogue suit cette même liste. Régénérer l’inventaire par `node art/lanceur/inventaire.mjs`. Tester les seuils, le choix précédent et le retour à une IA via `node --test tests/vestiaire.test.mjs tests/perso.test.mjs tests/people.test.mjs tests/skins.test.mjs tests/cup-looks.test.mjs`.
+4. Refaire la planche avec le serveur local de `art/lanceur/scene/serveur.mjs` et la scène `vestiaire.html`. La scène prépare quatre associations et appelle `fitting.show` pour chacune des quatre vues. Tester aussi les deux latéralités dans le rond.
+
+Les familles de produits s’inspirent des rubriques publiques [Décathlon](https://www.decathlon.fr/tous-les-sports/petanque/accessoires-de-petanque), [Obut](https://www.obut.com/fr/4-accessoires-vetements), [MS Pétanque](https://ms-petanque.com/fr/15-accessoires-petanque) et [La Boule Bleue](https://www.laboulebleue.fr/fr/17-accessoires-de-jeu). Les graphismes sont construits dans le moteur du jeu. Aucun visuel marchand n’est embarqué.
+
+## Sponsors et fédération fictive
+
+Dans **Mon perso → Sponsors**, choisir Poitrine, Dos ou Manches, puis une enseigne ou Sans sponsor. Les deux manches vont ensemble. Un changement de haut ou le dé des tenues conserve les choix. Les trois identifiants facultatifs se sauvegardent avec la tenue. Les profils antérieurs sont sans sponsor. Un essai verrouillé ne se sauvegarde pas. Les profils distants sont déclaratifs comme pour les autres vêtements.
+
+[Planche de la cabine](../art/lanceur/sponsors.jpg) · [Même veste au Vieux-Port](../art/lanceur/maillots.jpg)
+
+- [MARQUES.md](MARQUES.md) fait foi. Les onze vignettes WebP dérivent des PNG officiels du jeu produits par les routines de chaque marque. Pour les régénérer avec ImageMagick, lancer `sh art/lanceur/ecussons.sh`. Les codes et objectifs de vêtement sont dans `lib/sponsors.mjs`. Une éventuelle marque autorisée devra d’abord être référencée et validée.
+- Les seuils sont proposés pour cet essai. TCHATCHE PIZZA est libre, DÉCATHLONG demande dix victoires en ligne et OBTUS un titre en tournoi à deux. Les onze objectifs figurent dans l’inventaire. La collection existante vérifie le même seuil pour chaque emplacement. Il n’y a aucun compte de contrats, achat ou effet sportif.
+- Dès qu’un enfant joue, le rendu ôte RICARREAU et VINOBOULIE sur chaque joueur avant mise en cache, sans modifier le profil enregistré. Les règles existantes couvrent déjà le cochonnet et les panneaux. Les deux marques restent visibles en cabine hors partie.
+- L’écusson fictif FF PASTAGA & JEU PROVENÇAL, distinct des partenaires, reste côté cœur sur Mistral, Sélection des Îles et Finale Minuit. La version longue illustre le panneau latéral des Masters pendant les annonces de jeu. Le dessin de `lib/federation.mjs` associe coq, cochonnet et bordure cousue. La broderie est simulée sur la surface.
+- Dans le studio du lanceur, appeler `window.prises()` sur `/scene/vestiaire.html?sponsors` et `/scene/famille.html?gens=:tire:-3:0,:tire:-3:0&vues=pied,moi&sponsors=tchatche,obtus&w=780&h=844&seul=1&lite=1&nom=maillots.jpg`. Cette dernière vue utilise la caméra ownView en portrait pour une visée à huit mètres, sans interface.
+
+## Les chaussures du bouliste
+
+Dans **Mon perso → Tenue → Chaussures**, choisir les Espadrilles du bouliste ou les Baskets OBTUS, puis utiliser le bouton **Pied gauche / Pied droit** pour inspecter les accessoires. Les deux créations ont leurs propres matériaux et masquent le choix de teinte sans effacer la couleur des baskets d’origine.
+
+[Les deux paires sur le rig](../art/lanceur/chaussures.jpg) · [Le terrain de face et de dos](../art/lanceur/maillots.jpg)
+
+- Les espadrilles du bouliste sont libres. La poche droite accueille un cochonnet de 30 mm et celle de gauche un petit aimant à boucle. Les graduations sont décoratives. Les espadrilles simples gardent leur identifiant historique.
+- Les baskets noires OBTUS partagent la condition du sponsor. Une victoire en tournoi à deux permet de les porter, sans obligation de mettre le logo sur le maillot. Le dessin des lettres vient de `lib/obtus.mjs`.
+- `lib/club-shoes.js` construit chaque chaussure par sections à la demande. Les dessins de toile, de corde, de maille et les graduations sont générés localement. Les références du commerce ont servi à observer les proportions. Aucun visuel commercial ne figure dans les textures.
+- Chaque chaussure suit sa cheville avec la hauteur de semelle existante de 16 mm. Les accessoires sont solidaires de la chaussure et ne créent aucun objet de jeu. Le bout reste rigide pendant la flexion des orteils.
+- Pour refaire la planche, utiliser `window.prises()` dans `/scene/chaussures.html`. Pour le terrain, ajouter `&pieds=bouliste,obtus&bas=short` à la commande ci-dessus. Les deux manches longues partagent désormais un patron de l’épaule au poignet. Un seul écusson sponsor est imprimé à l’avant de chaque épaule.

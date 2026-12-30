@@ -1,3 +1,4 @@
+import { placements, partners } from "../lib/sponsors.mjs";
 // The small drawings of the menu « Mon perso »: one for each option. Flat on purpose, they only name what the 3D shows.
 import { groups } from "../lib/perso.mjs";
 
@@ -208,7 +209,12 @@ export function Head({ look, bare, box = "4 -2 56 66", near }) {
 // ---- The clothes. `c`: their colour.
 const shirt = "M22 10L8 18L12 30L18 27L18 56L46 56L46 27L52 30L56 18L42 10C38 15 26 15 22 10Z",
   sleeves = "M22 10L10 17L6 48L14 49L18 30L18 56L46 56L46 30L50 49L58 48L54 17L42 10C38 15 26 15 22 10Z";
+const topClub = (base, accent, zip) => <><P fill={base} d={zip ? sleeves : shirt} /><path fill={accent} d="M13 16L22 10L46 28L46 38Z" /><path stroke="#122838" strokeWidth="3" d="M22 10Q32 21 42 10" />{zip && <path stroke="#122838" strokeWidth="2" d="M32 16V56" />}<circle cx="40" cy="20" r="3" fill="#ffc940" /></>;
 const tops = {
+  calanque: c => topClub(c,"#fbefca",false),
+  mistral: () => topClub("#fff","#c43136",true),
+  archipel: c => topClub(c,"#142844",true),
+  minuit: () => topClub("#162337","#e9b84a",true),
   polo: (c) => <><P fill={c} d={shirt} /><P fill="#fff" d="M22 10L32 20L42 10L38 7L26 7Z" /><P {...thin} d="M32 20L32 29" /></>,
   tshirt: (c) => <P fill={c} d={shirt} />,
   marcel: (c) => <P fill={c} d="M21 8L26 8C26 19 38 19 38 8L43 8C43 20 46 24 49 27L48 57L16 57L15 27C18 24 21 20 21 8Z" />,
@@ -234,6 +240,8 @@ const bottoms = {
 };
 const sole = <P fill="#fff" d="M7 47L57 47C58 52 56 54 53 54L10 54C7 54 6 51 7 47Z" />;
 const shoes = {
+  bouliste: () => <>{shoes.espadrilles("#143463")}<circle cx="18" cy="31" r="6" fill="#ff9a22"/><rect x="11" y="33" width="14" height="10" rx="2" fill="#2261a7" stroke="#ffdb9a"/></>,
+  obtus: () => <>{shoes.baskets("#191921")}<text x="12" y="43" fill="white" fontWeight="bold" fontSize="7">OBTUS</text></>,
   baskets: (c) => <>{sole}<P fill={c} d="M8 47L9 26C14 29 20 28 24 22L38 35C46 37 56 38 57 47Z" /><P {...thin} d="M25 32L30 27M30 36L35 31" /></>,
   espadrilles: (c) => <><P fill="#e2c07c" d="M6 46L58 46C59 52 57 54 54 54L10 54C7 54 5 51 6 46Z" /><P fill={c} d="M7 46L8 32C14 34 22 38 30 35C42 32 56 36 57 46Z" /><P {...thin} strokeDasharray="1.500 3.500" d="M9 50L56 50" /></>,
   claquettes: (c) => <><P fill={ink} d="M6 45C20 43 44 43 58 45C60 51 57 54 53 54L11 54C6 54 4 50 6 45Z" /><P fill={c} d="M24 45C24 32 34 28 44 32C51 35 54 40 54 45Z" /></>,
@@ -340,6 +348,10 @@ export function OptionIcon({ group, id, look, team }) {
   if (group === "humeur")
     return box(<><circle {...line} cx="32" cy="33" r="26" fill="#ffca1c" /><circle cx="23.500" cy="32" r="3" fill={ink} /><circle cx="40.500" cy="32" r="3" fill={ink} />{moods[id]}</>);
   if (id === groups[group].none && group !== "barbe" && group !== "signe") return box(bans);
+  if (Object.hasOwn(placements,group)) {
+    const {paper,src}=partners[id];
+    return box(<><rect x="0" y="14" width="64" height="36" rx="5" fill={paper}/><image x="2" y="16" width="60" height="32" href={src}/></>);
+  }
   const flat = { haut: tops, bas: bottoms, pieds: shoes, chaussettes: socks }[group]?.[id];
   if (flat) return box(flat(group === "haut" ? team : c));
   const thing = { cou: neck, poignet: wrist, ceinture: belt }[group]?.[id];

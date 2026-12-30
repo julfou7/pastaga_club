@@ -3,8 +3,8 @@
 Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. Le suivi, étape par étape, est dans l'issue [#49](https://github.com/julfou7/pastaga_club/issues/49).
 
 - **Ce qui existe** : le menu « Mon perso » ([`app/Perso.jsx`](../app/Perso.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
-- **Ce qui manque** : les pièces ci-dessous en 3D, dans le menu puis en partie.
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 150 variantes et 86 couleurs. Un test vérifie que ce document les nomme toutes.
+- **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 192 variantes et 86 couleurs. Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -44,6 +44,8 @@ Un nom de variante par emplacement, toujours complet dans le menu :
 3. le faire tourner sous le doigt, et cadrer de près selon `group` : la tête pour le nez, les pieds pour les chaussures ;
 4. montrer un changement en moins d'une demi-seconde ;
 5. dessiner 30 fois par seconde au plus tant qu'il respire seulement, rien quand la page est cachée, et tout libérer à la fermeture (géométries, matières, images, contexte WebGL).
+
+Le catalogue complète le miroir et permet l’essai séparé des deux pieds, sans remplacer la rotation au doigt.
 
 ### En partie
 
@@ -255,6 +257,10 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | Emplacement | Variante | Nom affiché | Obtention |
 | --- | --- | --- | --- |
 | `haut` | `polo` (départ) | Polo du club | libre |
+| `haut` | `calanque` | Polo Calanque | libre |
+| `haut` | `mistral` | Veste Mistral | 3 niveaux de tir |
+| `haut` | `archipel` | Sélection des Îles | 1 tournoi à deux gagné |
+| `haut` | `minuit` | Finale Minuit | premium en essai |
 | `haut` | `tshirt` | T-shirt | libre |
 | `haut` | `marcel` | Marcel | libre |
 | `haut` | `mariniere` | Marinière | niveau 2 |
@@ -275,6 +281,8 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `bas` | `velours` | Velours de papé | 10 réussis aux 100 défis |
 | `pieds` | `baskets` (départ) | Baskets | libre |
 | `pieds` | `espadrilles` | Espadrilles | libre |
+| `pieds` | `bouliste` | Espadrilles du bouliste | libre |
+| `pieds` | `obtus` | Baskets OBTUS | 1 titre en tournoi à deux |
 | `pieds` | `claquettes` | Claquettes | niveau 2 |
 | `pieds` | `mocassins` | Mocassins | niveau 4 |
 | `pieds` | `sandales` | Sandales de curé | niveau 6 |
@@ -353,3 +361,11 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `chausscol` | `chaussettes` | `sable` `#c8b48a`, `ecru` `#efe6cf`, `kaki` `#6f7350`, `marine` `#25304f`, `gris` `#8b8f94`, `noir` `#26262a`, `tomette` `#8f4436`, `lavande` `#9a86c0`, `menthe` `#5db58d`, `citron` `#e9c93a` |
 | `chapeaucol` | `chapeau` | `sable` `#c8b48a`, `ecru` `#efe6cf`, `kaki` `#6f7350`, `marine` `#25304f`, `gris` `#8b8f94`, `noir` `#26262a`, `tomette` `#8f4436`, `lavande` `#9a86c0`, `menthe` `#5db58d`, `citron` `#e9c93a` |
 | `lunettescol` | `lunettes` | `sable` `#c8b48a`, `ecru` `#efe6cf`, `kaki` `#6f7350`, `marine` `#25304f`, `gris` `#8b8f94`, `noir` `#26262a`, `tomette` `#8f4436`, `lavande` `#9a86c0`, `menthe` `#5db58d`, `citron` `#e9c93a` |
+
+## Marquages indépendants
+
+| Emplacement | Choix |
+|---|---|
+| `poitrail` | `aucun` `tchatche` `saint-pastaga` `carreausserie` `vinoboulie` `cochonnou` `oranginette` `decathlong` `ricarreau` `pastag-tv` `epique` `obtus` |
+| `dossard` | `aucun` `tchatche` `saint-pastaga` `carreausserie` `vinoboulie` `cochonnou` `oranginette` `decathlong` `ricarreau` `pastag-tv` `epique` `obtus` |
+| `manches` | `aucun` `tchatche` `saint-pastaga` `carreausserie` `vinoboulie` `cochonnou` `oranginette` `decathlong` `ricarreau` `pastag-tv` `epique` `obtus` |
