@@ -122,33 +122,78 @@ test("Le pantalon rentre l’ourlet et restitue le bermuda original", () => {
 });
 
 test("La manche de veste reste continue au coude plié et disparaît avec le polo", () => {
-  const root = new T.Group(), kit = clubKit(root, {});
-  const names = new Map(), body = {
+  const root = new T.Group(),
+    kit = clubKit(root, {});
+  const names = new Map(),
+    body = {
+      index(name) {
+        if (!names.has(name)) names.set(name, names.size);
+        return names.get(name);
+      },
+      places: Array.from({ length: 61 }, () => new T.Vector3()),
+      turns: Array.from({ length: 61 }, () => new T.Quaternion()),
+    };
+  const who = { rest: new Float32Array(183) };
+  kit.wear({ ...usual, haut: "mistral" }, who, body);
+  for (const side of ["l", "r"]) {
+    body.places[body.index("upperarm_" + side)].set(0, 0.3, 0);
+    body.places[body.index("hand_" + side)].set(0, 0, 0.26);
+  }
+  kit.pose(body);
+  const sleeves = () => root.children[0].children.filter((m) => m.geometry?.parameters?.openEnded);
+  assert.equal(sleeves().length, 2);
+  for (const sleeve of sleeves()) {
+    const points = sleeve.geometry.attributes.position;
+    assert.ok(points.array.every(Number.isFinite));
+    for (let i = 25; i < points.count; i++) {
+      const here = new T.Vector3().fromBufferAttribute(points, i);
+      assert.ok(here.distanceTo(new T.Vector3().fromBufferAttribute(points, i - 25)) < 0.08);
+    }
+  }
+  kit.wear({ ...usual, haut: "polo" }, who, body);
+  assert.equal(sleeves().length, 0);
+  kit.dispose();
+});
+
+test("Deux paires au sol sur les deux chevilles, puis restitution des baskets", () => {
+  const root = new T.Group(),
+    mesh = { visible: true };
+  const kit = clubKit(root, { chaussures: { mesh } });
+  const names = new Map();
+  const body = {
     index(name) {
       if (!names.has(name)) names.set(name, names.size);
       return names.get(name);
     },
-    places: Array.from({length:61}, () => new T.Vector3()),
-    turns: Array.from({length:61}, () => new T.Quaternion()),
+    places: Array.from({ length: 61 }, () => new T.Vector3()),
+    turns: Array.from({ length: 61 }, () => new T.Quaternion()),
   };
-  const who = { rest:new Float32Array(183) };
-  kit.wear({...usual, haut:"mistral"},who,body);
-  for(const side of ["l","r"]) {
-    body.places[body.index("upperarm_"+side)].set(0,.3,0);
-    body.places[body.index("hand_"+side)].set(0,0,.26);
-  }
-  kit.pose(body);
-  const sleeves = () => root.children[0].children.filter(m=>m.geometry?.parameters?.openEnded);
-  assert.equal(sleeves().length,2);
-  for(const sleeve of sleeves()){
-    const points=sleeve.geometry.attributes.position;
-    assert.ok(points.array.every(Number.isFinite));
-    for(let i=25;i<points.count;i++){
-      const here=new T.Vector3().fromBufferAttribute(points,i);
-      assert.ok(here.distanceTo(new T.Vector3().fromBufferAttribute(points,i-25))<.08);
+  for (const height of [0.065, 0.0711, 0.079]) {
+    const who = { rest: new Float32Array(183) };
+    for (const foot of ["foot_l", "foot_r"]) {
+      const i = body.index(foot);
+      who.rest[i * 3 + 1] = height;
+      body.places[i].set(foot === "foot_l" ? 0.13 : -0.13, height, 0);
     }
+    for (const pieds of ["bouliste", "obtus"]) {
+      kit.wear({ ...usual, pieds }, who, body);
+      kit.pose(body);
+      root.updateMatrixWorld();
+      assert.equal(mesh.visible, false);
+      for (const side of ["g", "d"]) {
+        const shoe = root.getObjectByName(pieds + "-" + side);
+        const box = new T.Box3().setFromObject(shoe, true);
+        assert.ok(Math.abs(box.min.y + 0.016) < 1e-5);
+        assert.ok(box.max.z - box.min.z < 0.3);
+        assert.ok(box.min.x * box.max.x > 0);
+      }
+    }
+    kit.wear({ ...usual }, who, body);
+    assert.equal(mesh.visible, true);
   }
-  kit.wear({...usual, haut:"polo"},who,body);
-  assert.equal(sleeves().length,0);
   kit.dispose();
+  const facts = { numbers: numbersOf(), kept: [] };
+  assert.equal(lookOf({ pieds: "bouliste" }, facts).pieds, "bouliste");
+  assert.equal(lookOf({ pieds: "obtus" }, facts).pieds, "baskets");
+  assert.equal(lookOf({ pieds: "obtus" }, { ...facts, numbers: { titres: 1 } }).pieds, "obtus");
 });

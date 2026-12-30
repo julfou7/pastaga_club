@@ -22,7 +22,7 @@ if (get('sponsors','')) {
   const { figureOf } = await import('/lib/people.mjs')
   const { readyPrint } = await import('/lib/sponsor-print.js')
   for (const [i,id] of get('sponsors','').split(',').entries()) {
-    const kit = figureOf({haut:'mistral',bas:'survet',coupe:'court',poitrail:id,dossard:id,manches:id})
+    const kit = figureOf({pieds:get("pieds","").split(",")[i]||"baskets",haut:'mistral',bas:get("bas","survet"),coupe:'court',poitrail:id,dossard:id,manches:id})
     await readyPrint(kit.look.tenue)
     Object.assign(gens[i],{nom:kit.name,teinte:kit.tint,look:kit.look})
   }

@@ -4,7 +4,7 @@ Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. 
 
 - **Ce qui existe** : le menu « Mon perso » ([`app/Perso.jsx`](../app/Perso.jsx)), publié mais caché aux joueurs, avec [une première cabine 3D](VESTIAIRE.md). Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces signalées à compléter dans l’inventaire du vestiaire.
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 190 variantes et 86 couleurs. Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 192 variantes et 86 couleurs. Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -277,6 +277,8 @@ Le bandeau et les créoles de Nine, et les bermudas à carreaux et à fleurs, ne
 | `bas` | `velours` | Velours de papé | 10 réussis aux 100 défis |
 | `pieds` | `baskets` (départ) | Baskets | libre |
 | `pieds` | `espadrilles` | Espadrilles | libre |
+| `pieds` | `bouliste` | Espadrilles du bouliste | libre |
+| `pieds` | `obtus` | Baskets OBTUS | 1 titre en tournoi à deux |
 | `pieds` | `claquettes` | Claquettes | niveau 2 |
 | `pieds` | `mocassins` | Mocassins | niveau 4 |
 | `pieds` | `sandales` | Sandales de curé | niveau 6 |

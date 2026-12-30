@@ -77,10 +77,11 @@ function Catalogue({ facts, look, choose, close }) {
   );
 }
 
-function Stage({ look, browse }) {
+function Stage({ look, browse, footwear }) {
   const canvas = useRef(null),
     [back, flip] = useState(false),
     [zoom, closeUp] = useState(false);
+  const detail = zoom && footwear && ["bouliste","obtus"].includes(look.pieds);
   const [studio, setStudio] = useState(null),
     [status, setStatus] = useState("Préparation du vestiaire…");
   useEffect(() => {
@@ -102,7 +103,7 @@ function Stage({ look, browse }) {
     const draw = () => {
       setStatus("Habillage…");
       studio
-        .show(look, back, zoom)
+        .show(look, back, detail ? "shoe" : zoom)
         .then((done) => {
           if (active && done) setStatus("");
         })
@@ -116,7 +117,7 @@ function Stage({ look, browse }) {
       active = false;
       obs.disconnect();
     };
-  }, [studio, look, back, zoom]);
+  }, [studio, look, back, zoom, detail]);
   return (
     <div className="persostage">
       <canvas ref={canvas} aria-label={back ? "Vue de dos" : "Vue de face"} />
@@ -126,7 +127,7 @@ function Stage({ look, browse }) {
           Catalogue
         </button>
         <button type="button" onClick={() => flip(!back)}>
-          {back ? "Voir de face" : "Voir de dos"}
+          {detail ? (back ? "Pied gauche" : "Pied droit") : back ? "Voir de face" : "Voir de dos"}
         </button>
         <button type="button" onClick={() => closeUp(!zoom)}>
           {zoom ? "En pied" : "Détails"}
@@ -166,8 +167,9 @@ export function Perso({ look: kept, facts, keep, close }) {
     [tried, setTried] = useState(null);
   const [open, browse] = useState(false);
   const list = useRef(null);
-  const { options, tint, colours, team } = groups[group],
+  const { options, tint: palette, colours, team } = groups[group],
     shown = tried?.group === group ? tried.id : look[group],
+    tint = group === "pieds" && ["bouliste","obtus"].includes(shown) ? null : palette,
     { name } = options[shown],
     planned = catalog.find((item) => item.slot === group && item.key === shown)?.model === "à compléter",
     goal = tried && goalFor(group, shown, facts);
@@ -201,7 +203,7 @@ export function Perso({ look: kept, facts, keep, close }) {
           <Dices />
         </button>
       </header>
-      <Stage browse={() => browse(true)} look={tried ? { ...look, [tried.group]: tried.id } : look} />
+      <Stage footwear={group==="pieds"} browse={() => browse(true)} look={tried ? { ...look, [tried.group]: tried.id } : look} />
       <section className={tint ? "tinted" : ""}>
         <nav aria-label="Catégories">
           {shownTabs().map((id) => {

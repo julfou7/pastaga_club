@@ -139,6 +139,8 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `bas:velours` | Bas | Velours de papé | Défis | 10 réussis aux 100 défis | à compléter |
 | `pieds:baskets` | Chaussures | Baskets | Départ | Dès le départ | essayage |
 | `pieds:espadrilles` | Chaussures | Espadrilles | Départ | Dès le départ | à compléter |
+| `pieds:bouliste` | Chaussures | Espadrilles du bouliste | Départ | Dès le départ | essayage |
+| `pieds:obtus` | Chaussures | Baskets OBTUS | Tournoi | Gagner un tournoi à deux | essayage |
 | `pieds:claquettes` | Chaussures | Claquettes | Progression | Niveau 2 : Biberon | à compléter |
 | `pieds:mocassins` | Chaussures | Mocassins | Progression | Niveau 4 : Licencié | à compléter |
 | `pieds:sandales` | Chaussures | Sandales de curé | Progression | Niveau 6 : As du palet | à compléter |
