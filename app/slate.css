@@ -1,0 +1,281 @@
+/* The slate of the bar (app/Slate.jsx), what is almost won, and the bag to unzip (app/Haul.jsx). */
+.thing {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+}
+.thing > *,
+.thing svg,
+.thing img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.thing.rond svg {
+  fill: none;
+  stroke-width: 6;
+}
+.thing.rond .edge {
+  stroke: var(--ink);
+  stroke-width: 8;
+}
+/* Only its outline: it is not theirs yet. */
+.thing.shade {
+  filter: brightness(0) opacity(0.38);
+}
+/* A plain disc or a plain rectangle would say nothing. */
+.thing.shade:is(.but, .boules, .poitrail, .dossard, .manches) {
+  filter: grayscale(1) contrast(0.7) opacity(0.6);
+}
+.chase {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 62px;
+  padding: 7px 14px 7px 9px;
+  color: var(--ink);
+  background: white;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  text-align: left;
+}
+.chase > span:last-child {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.chase b {
+  font: 400 1.08rem/1.1 var(--display);
+}
+.chase small {
+  font: 800 0.86rem/1.15 var(--font);
+}
+.chase .xpbar i {
+  animation: none;
+}
+.chase.met {
+  background: #d9f2c4;
+}
+.chase .tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin: 0 4px;
+  border: 3px solid #23701f;
+  border-radius: 50%;
+  color: #23701f;
+  rotate: -9deg;
+  animation: stamp 0.35s 0.5s cubic-bezier(0.2, 1.5, 0.5, 1) backwards;
+}
+.chase .tick svg {
+  stroke-width: 4;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 2.4;
+  }
+}
+.slate {
+  display: grid;
+  gap: 12px;
+}
+.slate > * {
+  margin: 0 !important;
+}
+.slate h3 {
+  text-align: center;
+}
+.slate .note {
+  text-align: center;
+  text-wrap: balance;
+}
+.tickets {
+  display: grid;
+  gap: 2px;
+  padding: 8px 14px;
+  list-style: none;
+  color: #fff6dd;
+  background: #26302e;
+  border: 7px solid #9b6a3c;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 2px var(--ink);
+}
+.tickets li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+}
+.tickets li + li {
+  border-top: 2px dashed #fff6dd40;
+}
+.tickets b {
+  text-align: left;
+  font: 400 1.12rem/1.15 var(--display);
+  text-wrap: balance;
+}
+.tickets .round {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: inherit;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.chases {
+  display: grid;
+  gap: 8px;
+}
+/* The bag at the end of a game. */
+.satchel {
+  display: block;
+  height: 100%;
+  overflow: visible;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transform-origin: 50% 96%;
+  animation: slidein 0.6s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+@keyframes slidein {
+  from {
+    translate: 0 130%;
+    rotate: 8deg;
+  }
+}
+.satchel .strap {
+  fill: none;
+  stroke-width: 19;
+}
+.satchel .strap.in {
+  stroke: #6f3f22;
+  stroke-width: 10;
+}
+.satchel .inside {
+  fill: #ffd84a;
+}
+.satchel .hide {
+  fill: #a9683a;
+}
+.satchel .lid {
+  fill: #bd7b48;
+  transform-origin: 50% 46px;
+}
+.satchel .patch {
+  fill: #6f3f22;
+}
+.satchel .seam {
+  fill: none;
+  stroke: #f3cf9b;
+  stroke-width: 3;
+  stroke-dasharray: 7 7;
+}
+.satchel .label {
+  fill: #fff6dd;
+  stroke-width: 4;
+}
+.satchel text {
+  fill: var(--ink);
+  stroke: none;
+  font: 19px var(--display);
+  text-anchor: middle;
+}
+.satchel .tape {
+  stroke-width: 19;
+}
+.satchel .teeth {
+  stroke: #ffd84a;
+  stroke-width: 9;
+  stroke-linecap: butt;
+  stroke-dasharray: 5 4;
+}
+.satchel .tab {
+  fill: #fff6dd;
+  stroke-width: 4;
+  animation: tug 1.8s ease-in-out infinite;
+}
+@keyframes tug {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  75% {
+    transform: translateX(16px);
+  }
+}
+.haul.pulling .satchel .tab {
+  transform: translateX(164px);
+  animation: none;
+  transition: transform 0.65s cubic-bezier(0.5, 0, 0.6, 1);
+}
+.haul.pulling .satchel .lid {
+  transform: translateY(-6px) scaleY(0.3);
+  transition: transform 0.3s 0.65s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+.haul.pulling .satchel {
+  animation: bulge 0.7s ease-in-out;
+}
+@keyframes bulge {
+  30%,
+  70% {
+    scale: 1.05;
+    rotate: -2deg;
+  }
+  50% {
+    rotate: 2deg;
+  }
+}
+.haul .prize .thing {
+  width: 100%;
+  height: 100%;
+  padding: 3%;
+}
+.haul .why {
+  margin: 0 !important;
+  font-weight: 800;
+  text-wrap: balance;
+}
+.haul .giftbadge {
+  max-width: 100%;
+  padding-inline: 10px;
+  font-size: clamp(0.72rem, 3.3vw, 0.86rem);
+  white-space: nowrap;
+}
+.haul .giftstage {
+  margin-bottom: 4px !important;
+}
+.final .gain.up > .chase {
+  grid-column: 1 / -1;
+}
+.board .final .chase {
+  min-height: 54px;
+  margin-top: 6px;
+}
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  .board .final .chase {
+    min-height: 46px;
+    padding-block: 4px;
+  }
+  .board .final .chase .thing {
+    width: 36px;
+    height: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chase .tick,
+  .haul .giftstage * {
+    animation: none !important;
+  }
+}

@@ -85,12 +85,16 @@ import { freshSession, isInstalled } from "../lib/install.mjs";
 import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
+import { arrived, arrivalText } from "../lib/arrivals.mjs";
+import { Arrival } from "./Arrival";
 import { ArrivalBell, BackCard, BackList, FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
 import { isLook, newLook, sentLook, wornLook } from "../lib/perso.mjs";
 import { Player } from "./Player";
-import { profileOf } from "../lib/gesture-profiles.mjs";
+import { pointers, profileOf } from "../lib/gesture-profiles.mjs";
 import { Gear, Profile, ProfileRow } from "./Profile";
 import { GiftBox, GiftCard } from "./Gift";
+import { Haul } from "./Haul";
+import { Slate } from "./Slate";
 import { modeOf, parcelsOf } from "../lib/gifts.mjs";
 import Board from "./Board";
 import { Roulette } from "./Roulette";
@@ -656,6 +660,7 @@ export default function Club() {
     [bag, setBag] = useState(null),
     [perso, setPerso] = useState(null),
     [gestureId, setGestureId] = useState(""),
+    [pointId, setPointId] = useState(""),
     [part, setPart] = useState(null),
     [code, setCode] = useState(""),
     [record, setRecord] = useState(0),
@@ -669,7 +674,9 @@ export default function Club() {
     [drill, setDrill] = useState(drillOf());
   // Gifts already unwrapped on this device, and the mode whose parcels are on screen.
   const [unwrapped, setUnwrapped] = useState([]),
-    [parcel, setParcel] = useState(null);
+    [parcel, setParcel] = useState(null),
+    // What the bag held when it came on screen.
+    [haul, setHaul] = useState(null);
   const rond = collection.ring(ring),
     but = collection.jacket(jacket),
     maillot = collection.shirt(shirt),
@@ -791,6 +798,8 @@ export default function Club() {
   }
   // Room where a friend expects this player, who is already in another game.
   const [called, setCalled] = useState(null);
+  // What the top of the open game announces: { title, body, code } (Arrival.jsx).
+  const [news, setNews] = useState(null);
   const pop = (s) => sealed.current || tell(s);
   const [shareIt, shareList] = useShare(pop);
   const tell = (s) => {
@@ -870,6 +879,10 @@ export default function Club() {
     }
     const before = old?.game,
       after = value?.game;
+    const guest = value && !value.local && old?.code === value.code ? arrived(before, after, value.me) : -1;
+    if (guest >= 0 && !sealed.current) setNews(arrivalText(after, guest));
+    // Said of the lobby, it means nothing once the game starts or the room is left.
+    else if (!value || after.phase !== "lobby") setNews((n) => (n?.code ? n : null));
     if (!value) setDrawn(null);
     // A map was drawn, for a first game or for a return game. The final of a tournament is always at the same place.
     else if (before && before.map !== after.map && after.phase !== "lobby" && old.code === value.code && !(isCup(after) && isFinal(after.cup)))
@@ -911,6 +924,8 @@ export default function Club() {
     setPerso(someone);
     const gesture = new URLSearchParams(location.search).get("geste") ?? prefs("geste", "");
     setGestureId(profileOf(gesture) ? gesture : "");
+    const pointing = prefs("pointage", "");
+    setPointId(Object.hasOwn(pointers, pointing) ? pointing : "");
     best.current = Number(prefs("tir", 0)) || 0;
     setRecord(best.current);
     climbed.current = passedOf(prefs("campagne", 0));
@@ -1383,14 +1398,25 @@ export default function Club() {
     }
   }
   // The notification was touched while the game was open.
-  const answer = useRef(answerInvite);
+  const answer = useRef(answerInvite),
+    heard = useRef(null);
   useEffect(() => {
     answer.current = answerInvite;
+    // It has just rung on this device, while the game is on screen. The room on screen speaks for itself.
+    heard.current = (rung) => {
+      if (sealed.current || current.current?.code === rung.code) return;
+      // The banner has its own button.
+      setNews({ ...rung, body: rung.body.replace(/ Touche pour [^.]*\.$/, "") });
+      if (!current.current) friends.renew();
+    };
   });
   useEffect(() => {
     const worker = navigator.serviceWorker;
     if (!worker) return;
-    const hear = ({ data }) => data?.invite && answer.current(data.invite);
+    const hear = ({ data }) => {
+      if (data?.invite) answer.current(data.invite);
+      else if (data?.rung) heard.current(data.rung);
+    };
     worker.addEventListener("message", hear);
     worker.startMessages();
     return () => worker.removeEventListener("message", hear);
@@ -1656,6 +1682,29 @@ export default function Club() {
     const next = [...new Set([...[prefs("cadeaux", [])].flat(), id])];
     setUnwrapped(next);
     save("cadeaux", next);
+  }
+  // What the game brought besides the gifts: the bag of the player, after their parcels.
+  const sacking = !!over && resting && !parcel && !dialog && !g.kid && !g.players[seat]?.kid && !(reward && parcelsOf(reward, collection.earned(), unwrapped).length);
+  useEffect(() => {
+    if (!sacking || haul) return;
+    const wait = setTimeout(() => {
+      const list = collection.haul();
+      if (list.length) setHaul(list);
+    }, 1500);
+    return () => clearTimeout(wait);
+  }, [sacking, g?.id]);
+  // A return game does not wait for it: what was not taken out comes at the next end.
+  useEffect(() => {
+    if (over) return () => setHaul(null);
+  }, [!over]);
+  function putOn({ id, slot }) {
+    const row = { boules: collection.choose, rond: chooseRing, but: chooseJacket, maillot: chooseShirt, sac: chooseBag }[slot];
+    if (row) return row(id);
+    const look = { ...perso, [slot]: id.split(":")[1] };
+    setPerso(look);
+    save("perso", look);
+    save("perso-neuf", true);
+    friends.keepPerso();
   }
   function wearGift({ id, slot }) {
     if (slot === "rond") chooseRing(id);
@@ -2033,6 +2082,7 @@ export default function Club() {
             }}
             friends={() => open("friends")}
             dress={() => dressUp()}
+            slate={() => visit("ardoise")}
           />
           )}
         </main>
@@ -2045,7 +2095,7 @@ export default function Club() {
           close={() => setClosed([...closed, ...offers.map((one) => one.code ?? one.id)])}
         />
       )}
-      {!room && !dialog && !resume && !childish && !offers.length && friends.invite && (
+      {!room && !dialog && !resume && !childish && !offers.length && !news?.code && friends.invite && (
         <InviteCard
           invite={friends.invite}
           busy={busy}
@@ -2225,6 +2275,7 @@ export default function Club() {
           // The court is built once, for one terrain. The final of a tournament comes without the reel that would close it.
           key={mapOf(g.map)}
           gestureId={g.drill ? "aerien" : gestureId}
+          pointId={g.drill ? "" : pointId}
           room={room}
           send={send}
           busy={busy}
@@ -2277,7 +2328,7 @@ export default function Club() {
           onStage={onStage}
           onReview={setReviewing}
           onEnd={setResting}
-          gain={<Gain gain={collection.gainOf(g)} open={() => dressUp("boules")} rings={() => dressUp("rond")} />}
+          gain={<Gain gain={collection.gainOf(g)} near={over ? collection.near(1)[0] : null} open={() => visit("ardoise")} />}
         />
       )}
       {resume && (
@@ -2457,11 +2508,17 @@ export default function Club() {
         <Player
           look={perso}
           facts={collection.earned()}
+          souvenir={collection.souvenir}
           name={user.name || g?.players[seat]?.name}
           worn={{ boules: collection.set, rond, but, maillot, sac }}
           wear={(slot, id) => ({ boules: collection.choose, rond: chooseRing, but: chooseJacket, maillot: chooseShirt, sac: chooseBag })[slot](id)}
           gesture={gestureId}
           chooseGesture={chooseGesture}
+          pointing={pointId}
+          choosePointing={(id) => {
+            setPointId(id);
+            save("pointage", id);
+          }}
           start={part}
           later={live && !local}
           keep={(look) => {
@@ -2579,6 +2636,14 @@ export default function Club() {
       )}
       {parcel && (
         <GiftBox key={parcel.gift.id} name={user.name} {...parcel} opened={unwrap} wear={wearGift} close={() => showParcel(parcel.mode)} />
+      )}
+      {haul && (
+        <Haul haul={haul} name={user.name} taken={collection.taken} wear={putOn} close={() => setHaul(null)} />
+      )}
+      {dialog === "ardoise" && (
+        <Panel title="L’ardoise du bar" kicker="Trois contrats" small close={leave}>
+          <Slate slate={collection.slate()} change={collection.swapContract} near={collection.near(3)} facts={collection.earned()} />
+        </Panel>
       )}
       {dialog === "cent" && (
         <Panel title="Les 100 défis" kicker="Du n° 1 au n° 100" close={() => open(null)}>
@@ -2714,6 +2779,16 @@ export default function Club() {
         </Panel>
       )}
       {shareList}
+      {news && (
+        <Arrival
+          news={news}
+          close={() => setNews(null)}
+          go={(code) => {
+            setNews(null);
+            answerInvite(code);
+          }}
+        />
+      )}
       <div className={"toast " + (notice ? "show" : "")} role="status">
         {notice}
       </div>

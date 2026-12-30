@@ -1,27 +1,27 @@
 "use client";
+import { formerly } from "../lib/formerly.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import {
   earned,
   levelAt,
-  levels,
   progress,
-  series,
   seriesOf,
   sum,
-  unlockedAt,
   xpOf,
 } from "../lib/collection.mjs";
 import { isAhead, isQuit, statsOf, withGame, withQuit } from "../lib/stats.mjs";
 import { newsOf, unlocked } from "../lib/news.mjs";
-import { rings, ringsAt } from "../lib/rings.mjs";
 import { usualBag } from "../lib/bags.mjs";
-import { isOwned, isRicher, joinKept, keptOf, keptWith, numbersOf, skins, wornIn } from "../lib/skins.mjs";
+import { isOwned, isRicher, joinKept, keptOf, keptWith, nearest, numbersOf, skins, wornIn } from "../lib/skins.mjs";
 import { wardrobe, wornLook } from "../lib/perso.mjs";
 import { countStars, passedOf as centOf, starsOf } from "../lib/cent.mjs";
 import { passedOf } from "../lib/campagne.mjs";
 import { playedOf, situationsOf } from "../lib/defi.mjs";
-import { Ring } from "./Rings";
+import { contracts, gain as contractGain, settle, slateOf, swap } from "../lib/contracts.mjs";
+import { souvenirOf, souvenirsOf } from "../lib/souvenirs.mjs";
+import { placements } from "../lib/sponsors.mjs";
+import { Reached } from "./Slate";
 
 const figure = (n) => n.toLocaleString("fr-FR");
 const read = (key) => {
@@ -60,11 +60,37 @@ function merits() {
       stars: centOf(read("cent")) + countStars(starsOf(read("cent-etoiles"))),
       defi: playedOf(read("defis")),
       situations: situationsOf(read("defis")),
+      contrats: slateOf(read("contrats")).done,
     }),
-    old = keptOf(read("kept")),
+    // Once: what was reached before the conditions of 30 December 2026 stays.
+    old = read("rythme") ? keptOf(read("kept")) : formerly(numbers, keptOf(read("kept"))),
     kept = keptWith(old, numbers, [...Object.values(skins), ...Object.values(wardrobe)]);
-  if (kept.length > old.length) write("kept", kept);
+  if (kept.length > keptOf(read("kept")).length) write("kept", kept);
+  if (!read("rythme")) write("rythme", true);
   return { numbers, kept };
+}
+// Everything that can be won, from both lists.
+const prizes = { ...skins, ...wardrobe };
+// Ids already taken out of the bag, or won before there was one (`pc-vus`).
+function unpacked(kept) {
+  const list = read("vus");
+  if (Array.isArray(list)) return keptOf(list);
+  write("vus", kept);
+  return kept;
+}
+// What waits in the bag. A gift has its own parcel (lib/gifts.mjs). A sponsor won for three places is one thing.
+function haulOf({ kept }) {
+  const seen = unpacked(kept),
+    memories = souvenirsOf(read("souvenirs")),
+    haul = [];
+  for (const id of kept) {
+    const item = prizes[id];
+    if (!item || item.exclusive || item.soon || !item.how || seen.includes(id)) continue;
+    const same = Object.hasOwn(placements, item.slot) && haul.find((one) => Object.hasOwn(placements, one.item.slot) && one.item.name === item.name);
+    if (same) same.ids.push(id);
+    else haul.push({ item, ids: [id], souvenir: memories[id] ?? null });
+  }
+  return haul;
 }
 const seriesWith = (id, facts, xp) => wornIn("boules", id, facts, seriesOf(null, xp));
 export function useCollection() {
@@ -100,6 +126,7 @@ export function useCollection() {
     set,
     // Called once the page is in the browser.
     load() {
+      unpacked(merits().kept);
       show(ledger());
       setChoice(read("boules"));
     },
@@ -125,28 +152,40 @@ export function useCollection() {
     // The account knows better, from another device.
     found(account) {
       const mine = ledger(),
-        stats = statsOf(account.stats);
+        stats = statsOf(account.stats),
+        waiting = haulOf(merits()).flatMap(({ ids }) => ids);
       if (isRicher(account.kept, read("kept"))) write("kept", joinKept(read("kept"), account.kept));
       keep({
         ...mine,
         xp: Math.max(mine.xp, xpOf(account.xp)),
         stats: isAhead(stats, mine.stats) ? stats : mine.stats,
       });
+      // Won on the other device, where the bag was opened.
+      write("vus", merits().kept.filter((id) => !waiting.includes(id)));
     },
     // Counts a finished game once, even after a reload or in two tabs. True if it brought something.
     // A game on this device only (`local`) brings experience, never figures.
     count(g, i, local) {
       const now = ledger();
       if (!g.id || now.done.includes(g.id)) return false;
-      const list = earned(g, i),
+      unpacked(merits().kept);
+      const { slate, met } = settle(slateOf(read("contrats")), g, i, local),
+        list = [...earned(g, i), ...met.map((id) => [`Contrat « ${contracts[id].text} »`, contractGain])],
         next = xpOf(now.xp + sum(list));
+      write("contrats", slate);
       keep({
         xp: next,
         stats: local ? now.stats : withGame(now.stats, g, i),
         done: [...now.done, g.id].slice(-30),
-        last: { id: g.id, list, from: now.xp, to: next },
+        last: { id: g.id, list, from: now.xp, to: next, met },
         fresh: [...now.fresh, ...unlocked(now.xp, next)],
       });
+      // The moment of what has just been won.
+      const { kept } = merits(),
+        memories = souvenirsOf(read("souvenirs")),
+        old = unpacked(kept),
+        won = kept.filter((id) => !old.includes(id) && !memories[id]);
+      if (won.length) write("souvenirs", { ...memories, ...Object.fromEntries(won.map((id) => [id, souvenirOf(g, i)])) });
       return next > now.xp;
     },
     // Finished or left on another device, whose figures are in the account: it brings nothing more here.
@@ -163,6 +202,19 @@ export function useCollection() {
       keep({ ...now, stats: withQuit(now.stats, g, i), done: [...now.done, g.id].slice(-30) });
       return true;
     },
+    // The bag of the end of a game, the slate of the bar, and what is almost won. Read from the device when asked for.
+    // Two at most: when several models come at once, the others wait for the next ends.
+    haul: () => haulOf(merits()).slice(0, 2),
+    taken(ids) {
+      write("vus", [...new Set([...unpacked(merits().kept), ...ids])]);
+    },
+    slate: () => slateOf(read("contrats")),
+    swapContract(id) {
+      write("contrats", swap(slateOf(read("contrats")), id));
+      setFacts(merits());
+    },
+    near: (n) => nearest(merits(), ledger().xp, Object.values(prizes)).slice(0, n),
+    souvenir: (id) => souvenirsOf(read("souvenirs"))[id] ?? null,
     gainOf: (g) => (g?.id && book.last?.id === g.id && book.last.list.length ? book.last : null),
   };
 }
@@ -249,17 +301,15 @@ export function Rank({ total }) {
     </div>
   );
 }
-// At the end of a game: what it brought, and the new level when there is one. `brief`: one line, whose detail
+// At the end of a game: what it brought, the new level when there is one, and a contract done or what is almost won
+// (`near`). What was won comes in the bag: app/Haul.jsx. `brief`: one line, whose detail
 // opens with a press.
-export function Gain({ gain, open, rings: openRings, brief }) {
+export function Gain({ gain, near, open, brief }) {
   const [told, setTold] = useState(false);
   if (!gain) return null;
   const before = progress(gain.from),
     after = progress(gain.to),
     up = after.level.n > before.level.n,
-    passed = levels.slice(before.level.n, after.level.n),
-    shown = passed.flatMap((l) => unlockedAt(l.n)).at(-1),
-    ring = passed.flatMap((l) => ringsAt(l.n)).at(-1),
     detail = <small>{gain.list.map(([text, n]) => `${text} +${n}`).join(" · ")}</small>;
   return (
     <div className={"gain " + (up ? "up" : "")}>
@@ -285,24 +335,7 @@ export function Gain({ gain, open, rings: openRings, brief }) {
           </span>
         </div>
       )}
-      {shown && (
-        <button className="unlocked" onClick={open}>
-          <Boule set={shown} />
-          <span>
-            <small>Nouvelles boules</small>
-            <b>{series[shown].name}</b>
-          </span>
-        </button>
-      )}
-      {ring && (
-        <button className="unlocked" onClick={openRings}>
-          <Ring id={ring} />
-          <span>
-            <small>{brief ? "Nouveau rond" : "Nouveau rond de lancer"}</small>
-            <b>{rings[ring].name}</b>
-          </span>
-        </button>
-      )}
+      <Reached met={gain.met} near={near} open={open} />
     </div>
   );
 }

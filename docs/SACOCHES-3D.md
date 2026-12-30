@@ -23,11 +23,11 @@ Tailles réelles, posés au sol. La chaussette et les quatre à gagner suivent l
 | `sac-porte-boules` | Râtelier en plastique noir, huit boules de plage du jeu, avec la même matière que sur le terrain (`bouleMaterial` dans `lib/boules.js`), quatre bleues et quatre rouges, deux cochonnets et une place vide | 30 × 7 × 20 cm | Au départ, porté par défaut |
 | `sac-valisette` | Valisette noire debout, liseré jaune, « JEU DE BOULES » du même jaune | 24 × 9 × 16 cm | Au départ |
 | `sac-coffret` | Coffret en bois clair ouvert, six boules chromées, poignée noire | 26 × 17 × 6 cm, 23 cm avec le couvercle | Au départ |
-| `sac-decathlong` | Trousse souple grise, fermeture et liserés vert citron, logo DÉCATHLONG en blanc | 26 × 10 × 10 cm | Niveau 3 |
-| `sac-chaussette` | Trois boules au fond d'une seule chaussette de foot, un nœud rouge au bout. Blanche, deux bandes rouges, pointe noire | 30 × 8 × 8 cm | Niveau 5 |
-| `sac-toile` | Toile écrue, liserés et logo OBTUS bordeaux, anse en cuir | 28 × 11 × 11 cm | Niveau 8 |
-| `sac-concours` | Mallette semi-rigide noire, liserés, logo et anse jaunes | 30 × 12 × 12 cm | 50 victoires en multi |
-| `sac-cuir` | Cuir brun usé, deux sangles à boucle de laiton, coutures, logo OBTUS crème | 28 × 11 × 11 cm | 100 victoires en multi |
+| `sac-decathlong` | Trousse souple grise, fermeture et liserés vert citron, logo DÉCATHLONG en blanc | 26 × 10 × 10 cm | 3 600 points d’expérience |
+| `sac-chaussette` | Trois boules au fond d'une seule chaussette de foot, un nœud rouge au bout. Blanche, deux bandes rouges, pointe noire | 30 × 8 × 8 cm | 9 000 points d’expérience |
+| `sac-toile` | Toile écrue, liserés et logo OBTUS bordeaux, anse en cuir | 28 × 11 × 11 cm | 25 000 points d’expérience |
+| `sac-concours` | Mallette semi-rigide noire, liserés, logo et anse jaunes | 30 × 12 × 12 cm | 60 victoires en multi |
+| `sac-cuir` | Cuir brun usé, deux sangles à boucle de laiton, coutures, logo OBTUS crème | 28 × 11 × 11 cm | 130 victoires en multi |
 
 ## Règles
 

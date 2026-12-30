@@ -1,7 +1,7 @@
 "use client";
 // Home menu: « Solo » and « Multi » first, then the games of each one, in the same place. Styles: menu.css.
 import { useEffect, useRef } from "react";
-import { ArrowLeft, CalendarDays, Gamepad2, KeyRound, Plus, Target, Ticket, Trophy, UserRound, UserRoundPlus, UsersRound, WandSparkles } from "lucide-react";
+import { ArrowLeft, CalendarDays, ClipboardList, Gamepad2, KeyRound, Plus, Target, Ticket, Trophy, UserRound, UserRoundPlus, UsersRound, WandSparkles } from "lucide-react";
 import { KidFaces } from "./Kid";
 import { useBack } from "./useBack";
 
@@ -30,8 +30,8 @@ function Choices({ title, back, children }) {
     </div>
   );
 }
-// `dress`: opens « Mon joueur ». `at`: "solo", "multi" or null. `cup`: the co-op tournament. `waiting`: online rooms with a free seat. `news`: a friend asks something.
-export function HomeMenu({ at, go, waiting, news, local, drill, defi, cent, create, join, cup, friends, dress }) {
+// `dress`: opens « Mon joueur ». `slate`: the contracts. `at`: "solo", "multi" or null. `cup`: the co-op tournament. `waiting`: online rooms with a free seat. `news`: a friend asks something.
+export function HomeMenu({ at, go, waiting, news, local, drill, defi, cent, create, join, cup, friends, dress, slate }) {
   if (at === "solo")
     return (
       <Choices key="solo" title="Solo" back={() => go(null)}>
@@ -101,6 +101,10 @@ export function HomeMenu({ at, go, waiting, news, local, drill, defi, cent, crea
       <button className="btn cream" onClick={dress}>
         <WandSparkles />
         Mon joueur
+      </button>
+      <button className="menulink" onClick={slate}>
+        <ClipboardList />
+        L’ardoise du bar
       </button>
     </div>
   );
