@@ -92,12 +92,13 @@ const finish = (won) => (room) => {
   closeRound(g.cup, won);
 };
 
-test("On forme l’équipe à deux, sans inconnu, sans enfant et avec un pseudo", async (t) => {
+test("On forme l’équipe à deux, sans enfant et avec un pseudo", async (t) => {
   const { first, call, join, open, room } = await cup(t, { start: false });
   assert.equal(first.status, 200);
   assert.deepEqual(first.game.players.map((p) => p?.bot ?? null), [false, true, null, true]);
   assert.equal(first.game.cup.teams.length, 16);
-  assert.equal(listing(await room(), Date.now(), 1e9), null);
+  const seen = async () => listing(await room(), Date.now(), 1e9);
+  assert.deepEqual(await seen(), { host: "Ana", size: 2, map: "hasard", free: 1, cup: true });
   assert.equal((await open(ana, { friend: undefined })).status, 403);
   assert.equal((await join(ben, { friend: undefined })).status, 403);
   assert.match((await join(ben, { friend: secrets[ana] })).error, /équipier/);
@@ -106,6 +107,7 @@ test("On forme l’équipe à deux, sans inconnu, sans enfant et avec un pseudo"
   for (const op of [{ fill: true }, { gaps: true }, {}]) assert.match((await call(ana, { action: "start", version, ...op })).error, /équipier/);
   const joined = await join(ben);
   assert.equal(joined.me, 2);
+  assert.equal(await seen(), null, "complet, il quitte la liste");
   // One points, the other shoots.
   assert.deepEqual([0, 2].map((i) => joined.game.players[i].kit).sort(), [0, 2]);
   for (const action of ["teams", "swap", "seat"]) assert.equal((await call(ana, { action, version: joined.version, from: 0, to: 1, index: 1 })).status, 400);
