@@ -9,19 +9,26 @@ import { players } from '../../lib/joueurs.mjs'
 const here = fileURLToPath(new URL('.', import.meta.url))
 const out = resolve(process.argv[2] ?? 'portraits-temp')
 const {server, port} = await serve(out, join(here,'../../public/lanceur'))
-let chrome
-try {
-  chrome = await browser(join(out, 'chrome-' + process.pid), [800, 620])
-  await chrome.go('http://127.0.0.1:' + port + '/scene/studio.html')
-  const limit = Date.now() + 60000
-  while (!(await chrome.run('window.pret === true'))) {
-    if (chrome.casse() || Date.now() > limit) throw new Error('Impossible de démarrer le studio')
-    await new Promise(ok => setTimeout(ok, 100))
+const names = Object.keys(players)
+// Trois fenêtres à la fois, chacune avec un tiers du casting.
+const tiers = [0, 1, 2].map((k) => names.map((_, i) => i).filter((i) => i % 3 === k))
+const prend = async (ceux, k) => {
+  const chrome = await browser(join(out, 'chrome-' + process.pid + '-' + k), [800, 620])
+  try {
+    await chrome.go('http://127.0.0.1:' + port + '/scene/studio.html?only=' + ceux.join())
+    const limit = Date.now() + 60000
+    while (!(await chrome.run('window.pret === true'))) {
+      if (chrome.casse() || Date.now() > limit) throw new Error('Impossible de démarrer le studio')
+      await new Promise(ok => setTimeout(ok, 100))
+    }
+    if ((await chrome.run('window.prises()')) !== names.length) throw new Error('Casting incomplet')
+  } finally {
+    await chrome.close()
   }
-  const count = await chrome.run('window.prises()')
-  if (count !== Object.keys(players).length) throw new Error('Casting incomplet')
+}
+try {
+  await Promise.all(tiers.map(prend))
 } finally {
-  if (chrome) await chrome.close()
   server.close()
 }
 const result = spawnSync(process.env.PYTHON ?? 'python3', [join(here,'planche.py'),out], {stdio:'inherit'})

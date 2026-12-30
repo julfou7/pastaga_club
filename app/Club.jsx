@@ -2491,6 +2491,8 @@ export default function Club() {
         <Perso
           look={perso}
           facts={collection.earned()}
+          set={collection.set}
+          rond={rond}
           close={leave}
           keep={(look) => {
             setPerso(look);
