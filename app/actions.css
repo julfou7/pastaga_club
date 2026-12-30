@@ -31,9 +31,6 @@
   transform-origin: 100% 100%;
   animation: unfolds 0.14s ease-out;
 }
-.board[data-lens="right"] .actions {
-  transform-origin: 0 100%;
-}
 @keyframes unfolds {
   from {
     opacity: 0;
@@ -42,9 +39,6 @@
 }
 .thumbs.open {
   align-items: flex-end;
-}
-.board[data-lens="right"] .thumbs.open {
-  align-items: flex-start;
 }
 .board .thumbs .actions .round {
   flex-direction: row;

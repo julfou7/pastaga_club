@@ -107,7 +107,9 @@ test("un appareil aussi lent sans lui le garde", () => {
 test("trop lourd pour l'appareil, il laisse la place à la visée, mais il revient toujours", () => {
   const list = visits(200, (there, _, near) => (there && !near ? 45 : 16.7));
   // Nothing is known of the device before the end of the first throw, and the next one only makes him suspect.
-  assert.deepEqual(list.slice(0, 3), ["always", "always", "leaves"]);
+  // He never leaves in the middle of a throw (#271).
+  assert.deepEqual(list.slice(0, 7), ["always", "always", "always", "never", "never", "never", "always"]);
+  assert.ok(!list.includes("leaves"));
   assert.deepEqual(missed(list).slice(0, 5), [3, 9, 27, 27, 27]);
   // From close by, he misses whole throws.
   assert.deepEqual(missed(visits(200, (there, _, near) => (there && near ? 45 : 16.7))).slice(0, 5), [3, 9, 27, 27, 27]);

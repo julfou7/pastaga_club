@@ -136,7 +136,7 @@
   padding: 6px 8px;
   pointer-events: auto;
 }
-.board.compact:not([data-lens="right"]) .tip.rolecall {
+.board.compact .tip.rolecall {
   right: calc(3% + 59px);
 }
 /* On a phone, just over the line that says who plays: the boules stay in sight. */

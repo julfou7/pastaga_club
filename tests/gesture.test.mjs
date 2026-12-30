@@ -7,7 +7,7 @@ import { tablesOf } from "../lib/tables.mjs";
 import { bounds, dist, simulate } from "../lib/physics.mjs";
 import { between } from "../lib/film.mjs";
 import { durationFor, pauseOf, perform } from "../lib/game.mjs";
-import { acrossView, behindThrow, goesBehind, jackView, playerView, playView, portrait, praiseAt, timing, watchShot } from "../lib/cameras.mjs";
+import { above, acrossView, behindThrow, goesBehind, jackView, overHead, playerView, playView, portrait, praiseAt, timing, watchShot } from "../lib/cameras.mjs";
 import {
   armAt,
   fromHand,
@@ -15,7 +15,6 @@ import {
   gestureOf,
   gestures,
   gladAt,
-  hides,
   idleAt,
   inHand,
   lead,
@@ -273,22 +272,6 @@ test("Vu de dos, le lanceur a quatre fois moins de triangles, sur les mêmes poi
   assert.ok(far * 4 < near && far > 5000, `${far} au lieu de ${near}`);
 });
 
-test("Il cache ce qui est derrière lui à l’écran, et rien à côté", () => {
-  // From his feet to his shoulders, which are wider.
-  const body = [{ from: { x: 100, y: 300, r: 10 }, to: { x: 100, y: 100, r: 20 } }],
-    behind = (x, y, r = 0) => hides(body, { x, y, r });
-  for (const y of [100, 200, 300]) assert.ok(behind(100, y), String(y));
-  assert.ok(behind(118, 100) && !behind(118, 300));
-  // A large boule is hidden sooner than the tiny jack.
-  assert.ok(behind(118, 300, 9) && !behind(118, 300, 7));
-  // Above his head, there is only what is over it.
-  assert.ok(behind(100, 75, 6) && !behind(100, 75, 4));
-  // An arm seen from its end.
-  const end = { x: 5, y: 5, r: 3 };
-  assert.ok(hides([{ from: end, to: end }], { x: 7, y: 5, r: 0 }) && !hides([{ from: end, to: end }], { x: 9, y: 5, r: 0 }));
-  assert.ok(!hides([], { x: 5, y: 5, r: 3 }));
-});
-
 // ---- The cameras around him
 function seen(cam, { x, y = 0, z }, aspect) {
   const dx = x - cam.x,
@@ -376,9 +359,42 @@ test("Accroupi devant la caméra, il laisse voir le cochonnet au-dessus de sa t�
         for (const x of [-1.6, 0, 1.6]) {
           const cam = playView({ x, z }, W / H < 0.83, H, foot),
             [jack, head] = [{ x, z }, { x: 0, y: top, z: 0 }].map((p) => seen(cam, p, W / H));
-          // As soon as he comes within 9 points of the jack, one sees through him: see `veil` in lib/court.js.
           assert.ok(((jack.y - head.y) * H) / 2 > 12, JSON.stringify([W, H, foot, x, z]));
         }
+});
+
+test("Toujours opaque, il ne cache ni le cochonnet, ni une boule, ni le repère : la caméra monte juste assez", () => {
+  // From the smallest to the tallest, crouched or standing.
+  for (const [W, H] of [[412, 892], [412, 750], [390, 844], [360, 640], [915, 412], [1440, 900]])
+    for (const foot of [0, 58])
+      for (const tall of [gestures.pointe.head + 0.2, 1.7, 1.86, 2])
+        for (const z of [6.25, 8, 10.25])
+          for (const x of [-1.2, 0, 0.8]) {
+            const narrow = W / H < 0.83,
+              jack = { x, z },
+              short = { x: 0.78 * x, z: 0.78 * z },
+              mark = { x: 0.7 * x, z: 0.7 * z, wide: true },
+              where = JSON.stringify([W, H, foot, tall, x, z]);
+            let last = 0;
+            for (const things of [[], [jack], [jack, short], [jack, short, mark]]) {
+              const y = overHead(jack, narrow, H, foot, 0, tall, things),
+                cam = playView(jack, narrow, H, foot, 0, y),
+                head = seen(cam, { x: 0, y: tall, z: 0 }, W / H);
+              assert.ok(y >= last && y <= above.most, where);
+              last = y;
+              for (const p of things) assert.ok(((seen(cam, p, W / H).y - head.y) * H) / 2 > 9 || y > above.most - 0.01, `${where} ${y}`);
+              // He keeps his place on screen, and so does the jack.
+              const usual = playView(jack, narrow, H, foot);
+              for (const p of [jack, { x: 0, z: 0 }]) assert.ok((Math.abs(seen(cam, p, W / H).y - seen(usual, p, W / H).y) * H) / 2 < 14, where);
+            }
+            // The jack is never hidden, even for the tallest one on the smallest screen.
+            const cam = playView(jack, narrow, H, foot, 0, overHead(jack, narrow, H, foot, 0, tall, [jack]));
+            assert.ok(seen(cam, jack, W / H).y > seen(cam, { x: 0, y: tall, z: 0 }, W / H).y, where);
+          }
+  // Beside him, a boule asks for nothing. A marker does not make the camera move when it slides across.
+  assert.equal(overHead({ x: 0, z: 8 }, true, 892, 0, 0, 1.86, [{ x: 1.2, z: 5 }]), 3);
+  const over = (x) => overHead({ x: 0, z: 8 }, true, 892, 0, 0, 1.86, [{ x, z: 5, wide: true }]);
+  assert.ok(over(0) > 3 && over(0) === over(1.2));
 });
 
 test("Trois fois sur quatre on le voit d’abord, et le plan garde sa place", () => {
