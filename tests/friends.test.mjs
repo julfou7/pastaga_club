@@ -305,6 +305,11 @@ test("Un perso est tiré à la création du compte, puis gardé sur tous les app
   const chosen = { base: "femme", coupe: "tresse" };
   assert.deepEqual((await call(ana, "list", { perso: { ...chosen, nez: "faux", truc: 1 }, changed: true })).perso, chosen);
   assert.deepEqual((await call(ana, "list", { perso: null, changed: true })).perso, chosen);
+  // « Mon perso » n'écrit pas « homme », qui est le départ : le choix compte quand même.
+  assert.deepEqual((await call(ana, "list", { perso: { coupe: "afro" }, changed: true })).perso, { base: "homme", coupe: "afro" });
+  assert.deepEqual((await call(ana, "list", { perso: {}, changed: true })).perso, { base: "homme" });
+  await db.prepare("UPDATE players SET perso=NULL WHERE name=?").bind("Ana").run();
+  assert.deepEqual((await call(ana, "list", { perso: { coupe: "afro" } })).perso, { base: "homme", coupe: "afro" });
   // Le perso que l'appareil montrait déjà devient celui du compte.
   const cleo = "c".repeat(64);
   assert.deepEqual((await call(cleo, "create", { name: "Cléo", perso: chosen })).perso, chosen);
@@ -329,4 +334,21 @@ test("Dans un salon, chacun a le perso de son compte, même depuis un appareil q
     made = await room("a".repeat(32), { action: "create", cup: true, name: "Ana", kit: 0, friend: ana }),
     { game } = await room("b".repeat(32), { action: "join", code: made.code, name: "Ben", kit: 2, friend: ben });
   assert.deepEqual([game.players[0].perso, game.players[2].perso], persos);
+});
+
+test("Sur le résultat, celui qui part garde son perso", async (t) => {
+  const { db, call, room } = await club(t),
+    { perso } = await call(ben, "list"),
+    [a, b] = ["a".repeat(32), "b".repeat(32)],
+    made = await room(a, { action: "create", size: 1, name: "Ana", kit: 0, friend: ana }),
+    { code } = made;
+  await room(b, { action: "join", code, name: "Ben", kit: 0, friend: ben });
+  const row = await db.prepare("SELECT data FROM rooms WHERE code=?").bind(code).first(),
+    data = JSON.parse(row.data);
+  Object.assign(data.game, { phase: "won", score: [13, 4], lead: 0 });
+  await db.prepare("UPDATE rooms SET data=? WHERE code=?").bind(JSON.stringify(data), code).run();
+  await room(b, { action: "leave", code });
+  const { game } = await room(a, { action: "poll", code });
+  assert.equal(game.players[1].gone, "adult");
+  assert.deepEqual(game.players[1].perso, perso);
 });
