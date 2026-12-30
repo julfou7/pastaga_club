@@ -127,6 +127,20 @@ def flexion(R):
     return np.pi - np.arccos(np.clip((buste * unit(cuisse)).sum(1), -1, 1))
 
 
+def tissu_point(modele, debut, g):
+    """Pour un point, à quel instant du modèle (`pointe` accroupi, `tire` debout) lire les plis : celui où il est aussi plié, sans
+    sauter d'un bout à l'autre."""
+    k = np.arange(0, len(g["t"]), 120 // IPS)
+    t = g["t"][k]
+    pli, sien = flexion({o: g["R"][o][k] for o in ("spine_03", "thigh_l", "thigh_r")}), flexion(modele)
+    m = debut + np.arange(len(sien)) / IPS
+    # Le seul passage où le modèle se redresse d'une traite
+    ici = (m > -0.47) & (m < 0.31)
+    descend = np.minimum.accumulate(sien[ici])
+    lu = np.interp(-pli, -descend, m[ici])
+    return {"tissu": (np.round(geste.flou(lu, t, 0.05) * 1000).astype(np.int64)[:, None], {"genre": "i2", "pas": 0.001, "ordre": 1})}
+
+
 def tissu(tire, g, fini=1.12):
     """À quel instant de `tire` lire les plis du polo et du bermuda. Après le lâcher, `tire` se redresse : un style qui reste penché ou
     plié prend les plis d'un instant où `tire` l'est autant, entre le haut du balancier et la fin du bras."""
@@ -142,11 +156,11 @@ def tissu(tire, g, fini=1.12):
     return {"tissu": (np.round(lu * 1000).astype(np.int64)[:, None], {"genre": "i2", "pas": 0.001, "ordre": 1})}
 
 
-def manches(M, P, g, fini=1.12):
+def manches(M, P, g, fini=1.12, point=False):
     """Les doses des deux manches, posées sur le bras (manches.py). Avant et après le tir, celles de `tire` : la pose est la sienne."""
     k = np.arange(0, len(g["t"]), 120 // IPS)
-    t, sien = g["t"][k], P.reels("tire.polo")[:, :48]
-    part = np.interp(t, (-4.6, -3.7, fini + 0.05, fini + 0.35), (0, 1, 1, 0))
+    t, sien = g["t"][k], 0 if point else P.reels("tire.polo")[:, :48]
+    part = np.ones_like(t) if point else np.interp(t, (-4.6, -3.7, fini + 0.05, fini + 0.35), (0, 1, 1, 0))
     part = (part * part * (3 - 2 * part))[:, None]
     d = M.doses({o: g["R"][o][k] for o in OS}, {o: g["at"][o][k] for o in OS}) * part + sien * (1 - part)
     pas = np.maximum(np.abs(d).max(0), 1e-7) / 2000
@@ -179,9 +193,9 @@ def ecrire(P, neufs):
     (JEU / "gestes.bin").write_bytes(gzip.compress(struct.pack("<I", len(h)) + h + b"".join(brut), 9, mtime=0))
 
 
-def ecrire_tir(P, nom, neuf):
-    """Un style de tir dans son propre fichier, tirs/<nom>.bin : ses os et ce qui change dans ses habits. Le jeu prend le reste de `tire`."""
-    tete, brut, n = {"gestes": {nom: dict(P.tete["gestes"]["tire"])}, "tables": {}}, [], 0
+def ecrire_tir(P, nom, neuf, de="tire", plis="tire"):
+    """Un style de tir dans son propre fichier, tirs/<nom>.bin : ses os et ce qui change dans ses habits. Le jeu prend le reste de `de`, et les plis de `plis`."""
+    tete, brut, n = {"gestes": {nom: {**P.tete["gestes"][de], **({"de": de, "plis": plis} if de != "tire" else {})}}, "tables": {}}, [], 0
     for quoi, (d, plus) in neuf.items():
         b = ecarts(d, plus["genre"], plus["ordre"])
         tete["tables"][f"{nom}.{quoi}"] = {"forme": list(d.shape), **plus, "ou": n}
@@ -210,10 +224,25 @@ if __name__ == "__main__":
                 print("%-14s %5.1f° à %+.2f s, %4.1f mm à %+.2f s" % (o, e.max(), e.argmax() / IPS - 6.4, 1000 * p.max(), p.argmax() / IPS - 6.4))
         print("lâcher", g["boule"][768], boule["r"][192])
     else:
-        M, gestes = Manches(Lu("polo"), sq.J, OS, C), {n: geste.GESTES[n](sq, m) for n in ("tire", "aerien")}
-        ecrire(P, {n: {**tables(g), **({**manches(M, P, g), **tissu(R, g)} if n != "tire" else {})} for n, g in gestes.items()})
+        M = Manches(Lu("polo"), sq.J, OS, C)
+        # Un nom de style ne refait que lui
+        seuls = sys.argv[1:]
+        tirs = json.loads(TIRS.read_text())
+        for nom in [n for n in tirs if n in geste.POINTS and (not seuls or n in seuls)]:
+            jeu = geste.POINTS[nom]
+            plis = "tire" if jeu["droit"] else "pointe"
+            os_, _, b = relire(P, plis, sq)
+            debut = P.tete["gestes"][plis]["debut"]
+            g = geste.capte(sq, m, tirs[nom], b["r"][round(-debut * IPS)], jeu, point=True)
+            ecrire_tir(P, nom, {**tables(g), **manches(M, P, g, point=True), **tissu_point(os_, debut, g)}, "pointe", plis)
+            print("%-12s lâcher à %.1f cm, réglages %s, %.0f Ko" % (nom, 100 * g["reste"], g["regle"].round(1), (JEU / f"tirs/{nom}.bin").stat().st_size / 1024), flush=True)
+        gestes = {} if seuls else {n: geste.GESTES[n](sq, m) for n in ("tire", "aerien")}
+        if gestes:
+            ecrire(P, {n: {**tables(g), **({**manches(M, P, g), **tissu(R, g)} if n != "tire" else {})} for n, g in gestes.items()})
         print("%.0f Ko" % ((JEU / "gestes.bin").stat().st_size / 1024))
-        for nom, tir in json.loads(TIRS.read_text()).items():
+        for nom, tir in tirs.items():
+            if nom in geste.POINTS or (seuls and nom not in seuls):
+                continue
             jeu = geste.JEUX.get(nom, {})
             fini = geste.rythme(jeu)[1]
             g = geste.capte(sq, m, tir, boule["r"][192], jeu)

@@ -5,14 +5,14 @@
 //     Ou un de ses moments : entree:<seconde de l'ouverture>, carreau:<seconde>, victoire:<seconde>, avec « p » si c'est à toi.
 //     Ou ton propre lancer : moi:<lancer, de 0 à 4, ou « carreau »>:<seconde du geste, ou « vise »>.
 //     Pendant que tu vises : vise:<lancer, de 0 à 4>:<ce que tu fais>, avec « x/z » pour l'endroit visé, « rien » avant de viser, « >n@ms » pour
-//     un autre lancer choisi il y a tant de ms.
+//     un autre lancer choisi il y a tant de ms. « jauge@ms » : la jauge tourne depuis tant de ms.
 //     Le cochonnet : cochonnet:<force, de 0 à 1, ou rien>:<direction x> tant que tu le tires, puis jet:<force, ou « ordi »>:<seconde, 0 au lâcher>.
 //     Le sol du Pastaga Masters : sol:<carreau, tir ou point>:<lancer> au début de ton tour, ou sol:fin:<seconde> après la mène.
 //     À la fin d'une prise, un numéro de siège, de 0 à 5 : qui lance (lib/people.mjs), comme tire:0:-0.7:3 ou victoire:1::4.
 //   taille : 1, 2 ou 3 joueurs par équipe, 2 d'habitude. rivaux=Riton,Nanar : les adversaires, des joueurs du tournoi.
 //   but=x,z : la place du cochonnet pendant que tu vises, et des boules autour de lui avec lui. court=1 : une boule courte dans l'axe.
 //   mene : 1 ou 2, un bout ou l'autre. rond=x,z : la place du rond. cadres=1 : la place des bandeaux.
-//   geste=aerien : ton style de tir, dans « moi », « vise », « cochonnet » et « jet ».
+//   geste=aerien : ton style de tir, dans « moi », « vise », « cochonnet » et « jet ». point=grue : ton style de pointage, dans « moi » et « vise ».
 //   cout=1 : ce que coûte une image tant que l'on vise, au lieu d'une planche. sans=1 : le jeu sans le lanceur.
 import * as jeu from '/lib/game.mjs'
 import { portrait, watchShot } from '/lib/cameras.mjs'
@@ -66,7 +66,7 @@ const base = partie(+get('coups', 5))
 
 // ---- L'écran
 const court = createCourt($('terrain'), $('hud'), $('fond'), () => {}, terrain)
-court.style(get('geste', ''))
+court.style(get('geste', ''), get('point', ''))
 async function pose_ecran([W, H, D = 1]) {
   Object.defineProperty(window, 'devicePixelRatio', { value: D, configurable: true })
   ecran.style.cssText = `width:${W}px;height:${H}px`
@@ -193,6 +193,7 @@ function pendant(style, quoi) {
   }
   if (get('court', '') === '1') { const j = jeu.jack(depart), b = depart.balls.find((b) => b.k !== 3 && !b.out); b.x = j.x * 0.4 + 0.02; b.z = j.z * 0.4 }
   const { g, aim } = lancer(depart, +style), vue = (plus) => montre(g, { canPlay: true, rival: false, ...plus })
+  if (quoi?.startsWith('jauge@')) { vue({ aim: { ...aim, idle: false } }); passe(1600); court.gauge(true); passe(+quoi.slice(6)); return }
   if (quoi === 'rien') { vue({ aim: { ...aim, idle: true } }); passe(1600); return }
   if (quoi?.startsWith('>')) {
     const [autre, ms] = quoi.slice(1).split('@').map(Number)
@@ -304,6 +305,8 @@ window.prises = async () => {
   const debut = Date.now(), lignes = []
   for (const e of ecrans) {
     await pose_ecran(e)
+    // Un style n'est demandé qu'à sa première image, et pris au repos : jamais pendant un lancer : il le faut avant la planche.
+    if (get('geste', '') || get('point', '')) { await prise(['vise', '0', '0/8']); for (let i = 0; i < 80; i++) { avance(16); await souffle(20) } }
     const [W, H] = e, l = Math.round(large * Math.sqrt((W * H) / (390 * 844)) * (W / H > 1 ? 1.25 : 1)), h = Math.round((l * H) / W), ligne = []
     for (const p of prises) {
       const titre = (await prise([...p])) + (siege === null ? '' : ' ' + base.players[siege].name), c = document.createElement('canvas')

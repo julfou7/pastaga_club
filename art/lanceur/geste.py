@@ -632,6 +632,111 @@ JEUX = {
         "dos_lacet": [(0.05, None), (0.4, 26), (1.15, 30)], "bassin_lacet": [(0.05, None), (0.4, 22), (0.95, 26), (1.15, 18)], "talon_l": [(0.05, None), (0.4, 38), (0.95, 36), (1.15, 20)],
         "paume": [(0.14, None), (0.5, 40), (1.15, 20)], "poignet": [(0.3, None), (0.55, 10), (1.15, 20)],
     },
+    # Plié en deux : la boule se balance au bout du bras, l'autre bras monte raide derrière, et la main guide la boule de gauche à droite
+    "equerre": {
+        "rythme": (1.0, 1.4),
+        "bras_r": [(-3.5, 14, 0, 0.98, 15), (-2.9, -14, 2, 0.98, 15), (-2.3, 16, 0, 0.98, 15), (-1.7, 12, 0, 0.98, 15), (-1.2, None), (0.12, None), (0.34, 80, -2, 0.992, 15), (0.55, 76, -22, 0.992, 15), (0.78, 74, 18, 0.992, 15), (1.0, 74, -10, 0.992, 15), (1.15, 72, 0, 0.99, 15)],
+        "bras_l": [(-3.5, -56, 6, 0.985, 30), (-1.5, -66, 8, 0.985, 30), (-0.46, -84, 10, 0.985, 30), (0, -100, 12, 0.985, 30), (0.4, -112, 14, 0.985, 30), (1.15, -108, 12, 0.985, 30)],
+        "dos_penche": [(-3.5, 28), (-1.5, 32), (-0.46, 34), (0, 21), (0.4, 24), (1.15, 25)], "bassin_penche": [(-3.5, 16), (-0.46, 16), (0, 9), (0.4, 15), (1.15, 16)],
+        "dos_roule": [(0.1, None), (0.5, 6), (0.78, -8), (1.0, 4), (1.15, 0)],
+        "paume": [(0.14, None), (0.5, 60), (0.78, 100), (1.15, 78)], "poignet": [(0.3, None), (0.55, -8), (1.15, 4)],
+    },
+}
+
+
+# Le coup de poignet du lâcher, le même pour tous les pointeurs
+FOUET = [(-0.7, 34), (-0.35, 38), (-0.08, 26), (0.0, 6), (0.08, -16), (0.26, -26)]
+# Accroupi, ses pieds et son bassin sont les nôtres
+SOL = ("jambes", "talon_l", "talon_r", "bassin_x", "bassin_y")
+# Le caractère de chaque pointeur, comme JEUX, mais ses clés sont à l'heure du geste et tiennent tout : l'attente (-7 à -3,2), la visée
+# (-2,8 à -1,6), le balancier et la fin. `droit` : debout. `sans` : ce qu'on ne prend pas à la capture. `ecart` : la part gardée des
+# écarts du bras qui lance, quand la vidéo le montrait de face.
+POINTS = {
+    # Accroupi, penché de côté, un grand élan, puis il monte derrière sa boule, la main plus haut que la tête
+    "point-clocher": {
+        "droit": False, "sans": SOL, "rythme": (0.8, 1.0), "ecart": 0.35,
+        "bras_r": [(-7, 88, -6, 0.72, 25), (-5.6, 94, -6, 0.7, 25), (-4.4, 87, -6, 0.73, 25), (-3.2, 92, -6, 0.72, 25), (-2.6, 98, -4, 0.92, 20), (-1.6, 96, -4, 0.94, 20), (-1.2, None), (0.08, None), (0.34, 142, 4, 0.98, 15), (0.9, 158, 6, 0.99, 15), (1.7, 152, 8, 0.985, 15), (2.6, 96, 14, 0.9, 25), (3.6, 50, 6, 0.8, 25), (6.6, 60, 0, 0.75, 25)],
+        "bras_l": [(-7, 24, 20, 0.8, 60), (-3.2, 24, 20, 0.8, 60), (-1.6, 30, 44, 0.93, 40), (-0.9, 16, 66, 0.97, 30), (-0.46, 8, 72, 0.98, 30), (0, 4, 66, 0.98, 30), (0.5, -6, 54, 0.97, 30), (1.7, 0, 46, 0.96, 30), (3, 24, 22, 0.82, 60), (6.6, 24, 20, 0.8, 60)],
+        "bassin": [(-7, 0.02, 0.14), (-1.6, 0.02, 0.14), (-0.46, 0.035, 0.165), (0, 0.02, 0.1), (0.5, 0.005, 0.055), (1.7, 0.005, 0.06), (3.2, 0.02, 0.13), (6.6, 0.02, 0.14)], "bassin_haut": [(-7, 0.405), (-1.6, 0.41), (-0.46, 0.385), (0, 0.46), (0.5, 0.56), (1.1, 0.585), (1.7, 0.57), (3.2, 0.42), (6.6, 0.405)],
+        "bassin_penche": [(-7, 5), (-0.46, 14), (0, 8), (0.5, -2), (1.7, -2), (3.2, 5), (6.6, 5)], "bassin_roule": [(-7, -2), (-0.46, -9), (0, -8), (0.6, -1), (6.6, -2)], "bassin_lacet": [(-7, 0), (-0.46, -10), (0.4, 6), (1.7, 5), (3.2, 0), (6.6, 0)],
+        "dos_penche": [(-7, 12), (-1.6, 12), (-0.46, 24), (0, 14), (0.5, -2), (1.1, -6), (1.7, -4), (3.2, 12), (6.6, 12)], "dos_roule": [(-7, -5), (-3.2, -5), (-1.6, -9), (-0.46, -18), (0, -15), (0.6, 0), (1.7, 3), (3.2, -4), (6.6, -5)], "dos_lacet": [(-7, 2), (-0.46, -18), (0, 2), (0.4, 14), (1.7, 10), (3.2, 2), (6.6, 2)],
+        "tete_roule": [(-7, -5), (-0.46, -8), (0.5, 0), (1.7, 5), (3.2, -4), (6.6, -5)],
+        "bras_r_paume": [(-7, -84), (-3.2, -84), (-2.5, 60), (-1.5, 84), (0.1, 84), (0.5, 40), (1.1, 10), (1.7, -10), (2.6, 30), (3.6, 40), (6.6, 40)], "bras_r_poignet": [(-7, -20), (-3.2, -20), (-2.4, 14), (-1.5, 16), *FOUET, (0.6, -30), (1.7, -24), (2.6, 10), (6.6, 10)],
+        "doigts_r": [(-7, "prise"), (-0.045, "prise"), (0.02, "ouverte"), (1.7, "ouverte"), (2.7, "souple")],
+    },
+    # Debout, l'autre main dans le dos : la boule l'y rejoint, il attend là, genoux pliés, puis les jambes poussent, et il reste sur la pointe des pieds, la main au ciel
+    "point-grue": {
+        "droit": True, "sans": (), "rythme": (1.0, 1.35),
+        "bras_r": [(-7, 62, -12, 0.56, 30), (-5.7, 68, -12, 0.54, 30), (-4.4, 61, -12, 0.56, 30), (-3.2, 66, -12, 0.55, 30), (-2.7, 84, -4, 0.8, 25), (-2.3, 80, -4, 0.82, 25), (-1.75, 10, 4, 0.86, 40), (-1.3, None), (0.16, None), (0.42, 146, 2, 0.99, 15), (1.0, 158, 4, 0.992, 15), (1.9, 152, 2, 0.99, 15), (2.7, 60, 4, 0.9, 25), (3.5, 14, 8, 0.93, 25), (6.6, 10, 8, 0.93, 25)],
+        "bras_l": [(-7, -34, -2, 0.7, 70), (-1.7, -34, -2, 0.7, 70), (-0.46, -44, 0, 0.72, 68), (0.4, -32, -2, 0.7, 70), (6.6, -34, -2, 0.7, 70)],
+        "jambes": [(-7, 0.988), (-3, 0.986), (-2.3, 0.98), (-1.3, None), (0.1, None), (0.4, 0.993), (1.9, 0.993), (2.8, 0.985), (6.6, 0.988)],
+        "talon_l": [(-7, 0), (-0.1, 0), (0.35, 34), (1.0, 36), (1.9, 28), (2.4, 0), (6.6, 0)], "talon_r": [(-7, 0), (-0.05, 0), (0.38, 28), (1.0, 32), (1.9, 26), (2.4, 0), (6.6, 0)],
+        "bassin_penche": [(-7, 0), (-2.3, 1), (-1.3, 11), (-0.46, 12), (0, 5), (0.4, -2), (1.9, -2), (2.8, 0), (6.6, 0)], "bassin_roule": [(-7, -2), (6.6, -2)], "bassin_lacet": [(-7, 4), (-0.46, -4), (0.4, 8), (1.9, 8), (6.6, 4)],
+        "dos_penche": [(-7, 1), (-5, 3), (-3.2, 1), (-2.3, 3), (-1.3, 16), (-0.46, 14), (0.05, 7), (0.4, -4), (1.9, -7), (2.8, 1), (6.6, 1)], "dos_roule": [(-7, 2), (-0.46, -9), (0.05, -5), (0.4, 0), (6.6, 2)], "dos_lacet": [(-7, 4), (-0.46, -14), (0.05, 4), (0.4, 14), (1.9, 12), (6.6, 4)],
+        "tete_roule": [(-7, 5), (-4.5, 0), (-3.2, 4), (0, 2), (1.0, -5), (1.9, 6), (6.6, 4)],
+        "bras_r_paume": [(-7, -70), (-3.2, -70), (-2.5, 20), (-1.6, 80), (0.1, 84), (0.5, 60), (1.9, 40), (2.8, 40), (6.6, 25)], "bras_r_poignet": [(-7, -12), (-3.2, -12), (-2.4, 14), (-1.5, 16), *FOUET, (0.6, -34), (1.9, -30), (2.8, 10), (6.6, 10)],
+        "doigts_r": [(-7, "prise"), (-0.045, "prise"), (0.02, "ouverte"), (1.9, "ouverte"), (2.7, "souple")],
+    },
+    # Debout, tout droit : le bras bat comme un balancier, lance sec, puis bat encore, de moins en moins
+    "point-metronome": {
+        "droit": True, "sans": (), "rythme": (1.0, 1.0), "ecart": -0.5,
+        "bras_r": [(-7, 24, 6, 0.98, 15), (-6.2, -14, 6, 0.98, 15), (-5.4, 24, 6, 0.98, 15), (-4.6, -14, 6, 0.98, 15), (-3.8, 24, 6, 0.98, 15), (-2.9, 26, 6, 0.98, 15), (-2.0, 22, 6, 0.98, 15), (-1.3, None), (0.1, None), (0.3, 84, 0, 0.99, 15), (0.95, 80, 0, 0.99, 15), (1.4, -30, 8, 0.985, 15), (1.95, 28, 6, 0.985, 15), (2.5, -20, 6, 0.985, 15), (3.05, 16, 6, 0.985, 15), (3.6, -8, 6, 0.985, 15), (4.2, 4, 6, 0.985, 15), (6.6, 4, 6, 0.985, 15)],
+        "bras_l": [(-7, 2, 7, 0.985, 30), (-0.46, 0, 8, 0.985, 30), (0.1, -6, 10, 0.985, 30), (6.6, 2, 7, 0.985, 30)],
+        "jambes": [(-7, 0.99), (-0.46, 0.984), (0.2, 0.992), (6.6, 0.99)], "talon_l": [(-7, 0), (6.6, 0)], "talon_r": [(-7, 0), (6.6, 0)],
+        "bassin_penche": [(-7, 0), (-0.46, 3), (0, 8), (0.5, 0), (6.6, 0)], "bassin_roule": [(-7, 0), (6.6, 0)], "bassin_lacet": [(-7, 0), (6.6, 0)],
+        "dos_penche": [(-7, 0), (-1.3, 1), (-0.46, 5), (0, 12), (0.5, -3), (0.95, -4), (1.6, 0), (6.6, 0)], "dos_roule": [(-7, 0), (-0.46, -4), (0.3, 0), (6.6, 0)], "dos_lacet": [(-7, 0), (-0.46, -4), (0, 0), (0.3, 5), (1.4, -2), (6.6, 0)],
+        "tete_roule": [(-7, 0), (6.6, 0)],
+        "bras_r_paume": [(-7, 20), (-3, 40), (-1.4, 80), (0.1, 84), (0.5, 70), (1.4, 20), (6.6, 15)], "bras_r_poignet": [(-7, 6), (-1.5, 12), *FOUET, (0.5, 10), (0.95, 16), (1.4, 0), (6.6, 6)],
+        "doigts_r": [(-7, "prise"), (-0.045, "prise"), (0.02, "ouverte"), (0.9, "ouverte"), (1.3, "souple")],
+    },
+    # Accroupi, la boule à bout de bras : un grand balancier d'un trait, puis le bras se replie, poing fermé devant la poitrine
+    "point-boxeur": {
+        "droit": False, "sans": SOL, "rythme": (0.85, 1.0),
+        "bras_r": [(-7, 82, -4, 0.97, 20), (-5.6, 88, -4, 0.98, 20), (-4.4, 81, -4, 0.97, 20), (-3.2, 87, -4, 0.98, 20), (-2.2, 84, -4, 0.98, 20), (-1.5, 80, -3, 0.98, 20), (-1.05, None), (0.1, None), (0.24, 112, -4, 0.9, 22), (0.5, 84, -16, 0.5, 25), (0.75, 74, -18, 0.42, 25), (1.0, 80, -17, 0.47, 25), (1.25, 72, -18, 0.41, 25), (2.3, 72, -18, 0.42, 25), (3.2, 70, -4, 0.9, 20), (6.6, 82, -4, 0.97, 20)],
+        "bras_l": [(-7, 30, 14, 0.7, 50), (-1.5, 30, 14, 0.7, 50), (-0.46, 34, 16, 0.72, 45), (0, -30, 14, 0.94, 30), (0.3, -58, 14, 0.985, 30), (1.0, -50, 14, 0.98, 30), (2.3, -44, 14, 0.97, 30), (3.2, 26, 14, 0.72, 50), (6.6, 30, 14, 0.7, 50)],
+        "bassin": [(-7, 0.02, 0.14), (-0.46, 0.03, 0.165), (0.1, 0.02, 0.09), (0.5, 0.015, 0.1), (2.3, 0.02, 0.12), (6.6, 0.02, 0.14)], "bassin_haut": [(-7, 0.4), (-0.46, 0.4), (0.1, 0.46), (0.5, 0.45), (2.3, 0.42), (6.6, 0.4)],
+        "bassin_penche": [(-7, 5), (-0.46, 14), (0.2, 3), (6.6, 5)], "bassin_roule": [(-7, 0), (6.6, 0)], "bassin_lacet": [(-7, 0), (-0.46, -10), (0.3, 8), (2.3, 4), (6.6, 0)],
+        "dos_penche": [(-7, 10), (-1.5, 12), (-0.46, 24), (0.2, 6), (0.6, 10), (2.3, 11), (6.6, 10)], "dos_roule": [(-7, 0), (-0.46, -9), (0.3, 0), (6.6, 0)], "dos_lacet": [(-7, 2), (-0.46, -22), (0.05, 4), (0.4, 24), (2.3, 18), (3.2, 2), (6.6, 2)],
+        "tete_roule": [(-7, 2), (0.3, 2), (0.7, -7), (2.3, -6), (3.2, 2), (6.6, 2)],
+        "bras_r_paume": [(-7, 84), (0.1, 84), (0.3, 30), (0.55, -10), (2.3, -10), (3.2, 60), (6.6, 84)], "bras_r_poignet": [(-7, 12), (-1.5, 16), *FOUET, (0.5, 6), (2.3, 6), (6.6, 12)],
+        "doigts_r": [(-7, "prise"), (-0.045, "prise"), (0.02, "ouverte"), (0.22, "ouverte"), (0.5, "poing"), (2.3, "poing"), (3.1, "souple")],
+    },
+    # Accroupi, couché du côté de la boule qui frôle le sol, l'autre main dans le dos. Très lent. Puis la main dit « doucement »
+    "point-taupe": {
+        "droit": False, "sans": SOL, "rythme": (1.3, 1.0), "ecart": 0.5,
+        "bras_r": [(-7, 26, 8, 0.97, 20), (-5.8, 18, 8, 0.98, 20), (-4.5, 26, 8, 0.97, 20), (-3.2, 20, 8, 0.98, 20), (-2.6, None), (0.1, None), (0.32, 84, -2, 0.985, 18), (0.7, 58, -10, 0.98, 18), (1.0, 68, -12, 0.98, 18), (1.3, 52, -12, 0.98, 18), (1.6, 62, -12, 0.98, 18), (1.9, 48, -10, 0.98, 18), (2.3, 46, -8, 0.98, 18), (3.3, 26, 8, 0.97, 20), (6.6, 26, 8, 0.97, 20)],
+        "bras_l": [(-7, -36, 4, 0.68, 66), (-0.46, -44, 6, 0.7, 66), (0.3, -34, 4, 0.68, 66), (6.6, -36, 4, 0.68, 66)],
+        "bassin": [(-7, -0.005, 0.15), (-0.46, -0.005, 0.15), (0.2, 0.015, 0.12), (2.3, 0.01, 0.12), (6.6, -0.005, 0.15)], "bassin_haut": [(-7, 0.385), (-0.46, 0.387), (0.2, 0.42), (2.3, 0.4), (6.6, 0.385)],
+        "bassin_penche": [(-7, 9), (-0.46, 9), (0.2, 6), (6.6, 9)], "bassin_roule": [(-7, -9), (-0.46, -9), (0.3, -4), (2.3, -4), (6.6, -9)], "bassin_lacet": [(-7, 0), (6.6, 0)],
+        "dos_penche": [(-7, 23), (-0.46, 22), (0.2, 14), (0.8, 17), (2.3, 18), (6.6, 23)], "dos_roule": [(-7, -20), (-0.46, -20), (0.2, -10), (0.8, -2), (2.3, -2), (3.3, -18), (6.6, -20)], "dos_lacet": [(-7, 0), (-0.46, -3), (0.3, 12), (2.3, 10), (6.6, 0)],
+        "tete_roule": [(-7, -12), (-0.46, -14), (0.3, -4), (1.0, 5), (2.3, 5), (3.3, -10), (6.6, -12)],
+        "bras_r_paume": [(-7, 70), (-2.6, 80), (0.1, 84), (0.6, 88), (2.3, 88), (6.6, 70)], "bras_r_poignet": [(-7, 8), (-1.5, 12), *FOUET, (0.7, 14), (1.0, -18), (1.3, 14), (1.6, -16), (1.9, 10), (6.6, 8)],
+        "doigts_r": [(-7, "prise"), (-0.045, "prise"), (0.02, "ouverte"), (2.3, "ouverte"), (3.2, "souple")],
+    },
+    # Accroupi, recroquevillé, figé longtemps. Un geste court et sec, et l'avant-bras retombe sur la cuisse : il regarde
+    "point-penseur": {
+        "droit": False, "sans": SOL, "rythme": (0.6, 1.0), "ecart": 0.5,
+        "bras_r": [(-7, 38, -22, 0.62, 30), (-1.7, 38, -22, 0.62, 30), (-1.0, None), (0.08, None), (0.24, 92, -8, 0.88, 22), (0.55, 48, -10, 0.68, 30), (0.8, 42, -8, 0.64, 32), (6.6, 40, -14, 0.63, 30)],
+        "bras_l": [(-7, 44, -20, 0.6, 35), (-1.7, 44, -20, 0.6, 35), (-0.46, -52, 26, 0.62, 45), (0.1, -40, 24, 0.66, 45), (0.6, 40, -16, 0.6, 35), (6.6, 44, -20, 0.6, 35)],
+        "bassin": [(-7, 0.02, 0.15), (-0.46, 0.02, 0.16), (0.15, 0.02, 0.12), (0.8, 0.02, 0.15), (6.6, 0.02, 0.15)], "bassin_haut": [(-7, 0.39), (-0.46, 0.39), (0.15, 0.42), (0.8, 0.39), (6.6, 0.39)],
+        "bassin_penche": [(-7, 14), (6.6, 14)], "bassin_roule": [(-7, 0), (6.6, 0)], "bassin_lacet": [(-7, 0), (6.6, 0)],
+        "dos_penche": [(-7, 34), (-4.6, 35), (-1.7, 34), (-0.46, 34), (0.15, 20), (0.7, 32), (2.5, 35), (6.6, 34)], "dos_roule": [(-7, 0), (-0.46, -10), (0.3, 0), (6.6, 0)], "dos_lacet": [(-7, 0), (-0.46, -14), (0.2, 8), (0.8, 0), (6.6, 0)],
+        "tete_roule": [(-7, 0), (0.8, 0), (1.8, 10), (3.2, 10), (6.6, 0)],
+        "bras_r_paume": [(-7, 20), (-1.8, 20), (-1.0, 80), (0.08, 84), (0.4, 50), (0.8, 40), (6.6, 30)], "bras_r_poignet": [(-7, 4), (-1.4, 12), *FOUET, (0.5, 6), (6.6, 6)],
+        "doigts_r": [(-7, "prise"), (-0.045, "prise"), (0.02, "ouverte"), (0.3, "ouverte"), (0.6, "tombe"), (3.0, "tombe"), (3.6, "souple")],
+    },
+    # Accroupi, les deux bras tendus devant : la boule part plus haut que la tête derrière lui, et il finit bras grands ouverts
+    "point-moulin": {
+        "droit": False, "sans": SOL, "rythme": (1.1, 1.0), "ecart": 0.1,
+        "bras_r": [(-7, 88, -6, 0.98, 20), (-5.7, 94, -6, 0.98, 20), (-4.4, 87, -6, 0.98, 20), (-3.2, 92, -6, 0.98, 20), (-2.0, 88, -6, 0.98, 20), (-1.5, None), (0.1, None), (0.34, 118, 10, 0.985, 15), (0.8, 112, 48, 0.99, 15), (1.6, 100, 62, 0.99, 15), (2.3, 92, 60, 0.99, 15), (3.3, 80, -4, 0.96, 20), (6.6, 88, -6, 0.98, 20)],
+        "bras_l": [(-7, 90, 2, 0.98, 20), (-5.7, 84, 2, 0.98, 20), (-4.4, 91, 2, 0.98, 20), (-3.2, 86, 2, 0.98, 20), (-1.8, 88, 4, 0.98, 20), (-0.46, 84, 14, 0.98, 20), (0, 60, 48, 0.985, 20), (0.35, 60, 66, 0.99, 20), (0.8, 84, 66, 0.99, 20), (2.3, 86, 62, 0.99, 20), (3.3, 86, 4, 0.98, 20), (6.6, 90, 2, 0.98, 20)],
+        "bassin": [(-7, 0.02, 0.15), (-0.46, 0.03, 0.18), (0.1, 0.02, 0.08), (0.7, 0.01, 0.07), (2.3, 0.01, 0.075), (3.3, 0.02, 0.14), (6.6, 0.02, 0.15)], "bassin_haut": [(-7, 0.4), (-1.5, 0.41), (-0.46, 0.44), (0.05, 0.46), (0.7, 0.54), (2.3, 0.53), (3.3, 0.42), (6.6, 0.4)],
+        "bassin_penche": [(-7, 6), (-0.46, 22), (0.2, 4), (0.7, 0), (2.3, 0), (6.6, 6)], "bassin_roule": [(-7, 0), (6.6, 0)], "bassin_lacet": [(-7, 0), (-0.46, -12), (0.3, 8), (2.3, 4), (6.6, 0)],
+        "dos_penche": [(-7, 12), (-1.8, 14), (-0.46, 34), (0.2, 8), (0.7, 0), (2.3, 0), (3.3, 12), (6.6, 12)], "dos_roule": [(-7, 0), (-0.46, -10), (0.3, 0), (0.9, -7), (1.6, 7), (2.3, 0), (6.6, 0)], "dos_lacet": [(-7, 0), (-0.46, -22), (0.05, 2), (0.4, 14), (0.9, 4), (6.6, 0)],
+        "tete_roule": [(-7, 0), (0.4, 0), (0.9, 6), (1.6, -6), (2.3, 0), (6.6, 0)],
+        "bras_r_paume": [(-7, 84), (0.1, 84), (0.5, 60), (2.3, 60), (6.6, 84)], "bras_r_poignet": [(-7, 8), (-1.5, 14), *FOUET, (0.6, -20), (2.3, -14), (6.6, 8)],
+        "doigts_r": [(-7, "prise"), (-0.045, "prise"), (0.02, "ouverte"), (2.3, "ouverte"), (3.2, "souple")],
+    },
 }
 
 
@@ -654,17 +759,22 @@ def clefs(t, cles):
     return v, np.clip(piste(t, *((k[0], float(k[1] is not None)) for k in cles), lisse=0.02), 0, 1)
 
 
-def capte(sq, mains, tir, lacher=None, jeu=None):
+def capte(sq, mains, tir, lacher=None, jeu=None, point=False):
     """Un tir relevé sur une vidéo (capter.py, tirs.json), posé sur la base de `tire` : elle garde les mains, le regard, l'avant et
-    l'après. `lacher` : la place où la boule doit partir. Le bras et le bassin y vont, le moins possible. `jeu` : voir JEUX."""
+    l'après. `lacher` : la place où la boule doit partir. Le bras et le bassin y vont, le moins possible. `jeu` : voir JEUX.
+    `point` : un point, posé sur `pointe`. Ses clés, à l'heure du geste, tiennent tout le reste (POINTS)."""
     T, jeu = np.array(tir["t"]), jeu or {}
+    if point:
+        tir = {k: v for k, v in tir.items() if k not in jeu["sans"]}
+        tir["bras_r_ecart"] = [x * jeu.get("ecart", 1) for x in tir["bras_r_ecart"]]
     regle = np.zeros(5)  # bras (degrés), écart (degrés), buste (degrés), bassin (centimètres, deux sens)
 
     heure, fini = rythme(jeu)
 
     def courbes(t, c, deg, p, debut, fin):
         h = heure(t) if jeu else t
-        part = p((-4.3, 0), (-3.45, 1), (fini, 1), (fini + (0.42 if fini > 1.3 else 0.3), 0), lisse=0.03) if jeu else p((T[0] - 0.75, 0), (T[0] + 0.1, 1), (min(T[-1], 1.0) - 0.06, 1), (1.36, 0), lisse=0.03)
+        cle = t if point else h
+        part = np.ones_like(t) if point else p((-4.3, 0), (-3.45, 1), (fini, 1), (fini + (0.42 if fini > 1.3 else 0.3), 0), lisse=0.03) if jeu else p((T[0] - 0.75, 0), (T[0] + 0.1, 1), (min(T[-1], 1.0) - 0.06, 1), (1.36, 0), lisse=0.03)
         pres, large = (np.exp(-0.5 * (t / l) ** 2) for l in (0.16, 0.3))
         sur = lambda nom: flou(np.interp(h, T, tir[nom]), t, 0.018)
         out = {}
@@ -673,7 +783,7 @@ def capte(sq, mains, tir, lacher=None, jeu=None):
                 continue
             x = sur(nom)
             if nom in jeu:
-                (v,), k = clefs(h, jeu[nom])
+                (v,), k = clefs(cle, jeu[nom])
                 x = x + (v - x) * k
             if nom == "dos_penche":
                 x = x + regle[2] * pres
@@ -692,7 +802,7 @@ def capte(sq, mains, tir, lacher=None, jeu=None):
                 return d, unit(e - d * (e * d).sum(1, keepdims=True))
             tenu = [np.stack([np.interp(h, T, x[:, k]) for k in range(3)], 1) for x in sens(*(rad(np.array(tir[n])) for n in noms))]
             if f"bras_{s_}" in jeu:
-                (an, ec, lo, co), k = clefs(h, jeu[f"bras_{s_}"])
+                (an, ec, lo, co), k = clefs(cle, jeu[f"bras_{s_}"])
                 tenu = [unit(x + (y - x) * k[:, None]) for x, y in zip(tenu, sens(rad(an), rad(ec), rad(co)))]
                 x = sur(f"bras_{s_}_long")
                 x = x + (lo - x) * k
@@ -709,15 +819,25 @@ def capte(sq, mains, tir, lacher=None, jeu=None):
             out[noms[0]] = th + (rad(regle[0]) * pres if s_ == "r" else 0)
             out[noms[1]] = np.arcsin(np.clip(d[:, 0] * dehors, -1, 1)) + (rad(regle[1]) * pres if s_ == "r" else 0)
             out[noms[2]] = w
+        if point:
+            k = regle[3:] / 100 * large[:, None]
+            for nom in ("bassin_haut", "bras_r_paume", "bras_r_poignet", "bras_l_paume", "bras_l_poignet", "tete_penche"):
+                if nom in jeu:
+                    v = clefs(t, jeu[nom])[0][0]
+                    out[nom] = v if nom == "bassin_haut" else rad(v)
+            out["doigts_r"] = jeu["doigts_r"]
+            if not jeu["droit"]:
+                out["bassin"] = np.stack(clefs(t, jeu["bassin"])[0], 1) + k
+                return out
         b = np.stack([sur("bassin_x") + regle[3] / 100 * large, sur("bassin_y") + regle[4] / 100 * large], 1)
         b = np.clip(b, [-0.12, -0.12], [0.1, 0.2])
         out["bassin"] = c["bassin"] + (b - c["bassin"]) * part[:, None]
         # La main après le lâcher, et un pied qui quitte le sol
         for nom in ("paume", "poignet"):
-            if nom in jeu:
+            if nom in jeu and not point:
                 (v,), k = clefs(h, jeu[nom])
                 out["bras_r_" + nom] = c["bras_r_" + nom] + (rad(v) - c["bras_r_" + nom]) * k * part
-        if jeu:
+        if jeu and not point:
             suite = [x for x in c["doigts_r"] if x[0] > fini + 0.15]
             out["doigts_r"] = [x for x in c["doigts_r"] if x[0] < 0.1] + [(fini, "ouverte")] + suite
         if "pied_l_haut" in jeu:
@@ -730,7 +850,7 @@ def capte(sq, mains, tir, lacher=None, jeu=None):
             out[f"pied_{s_}_ouvre"] = rad(repos) + SENS[s_] * 0.55 * np.clip(out["bassin_lacet"], rad(-20), rad(50)) * leve
         return out
 
-    faire = lambda: tire(sq, mains, courbes=courbes)
+    faire = lambda: pointe(sq, mains, courbes=courbes, droit=jeu["droit"]) if point else tire(sq, mains, courbes=courbes)
     g = faire()
     if lacher is None:
         return g
@@ -783,8 +903,9 @@ def accroupi(t):
     }
 
 
-def pointe(sq, mains, dt=1 / 120, debut=-7.0, fin=6.6, but=8.2, donnee=5.2):
-    """Le point, accroupi : il fait sauter la boule, vise la donnée, lance en demi-portée, puis pousse la boule du corps."""
+def pointe(sq, mains, dt=1 / 120, debut=-7.0, fin=6.6, but=8.2, donnee=5.2, courbes=None, droit=False):
+    """Le point, accroupi : il fait sauter la boule, vise la donnée, lance en demi-portée, puis pousse la boule du corps.
+    `courbes` : ce qui change dans un autre style, qui garde la boule en main. `droit` : il pointe debout."""
     t = np.arange(debut, fin + dt / 2, dt)
     c = accroupi(t)
     deg = lambda *k, lisse=0.0: rad(piste(t, *k, lisse=lisse))
@@ -806,7 +927,7 @@ def pointe(sq, mains, dt=1 / 120, debut=-7.0, fin=6.6, but=8.2, donnee=5.2):
     c["bras_r_long"] = p((debut, 0.77), (-2.9, 0.77), (-2.0, 0.95), (-1.5, 0.96), (-0.9, 0.985), (0.0, 0.99), (0.25, 0.965), (0.8, 0.9), (1.6, 0.88), (3.6, 0.88), (4.4, 0.77), (fin, 0.77), lisse=0.03)
     c["bras_r_coude"] = deg((debut, 20), (-2.0, 25), (-0.9, 14), (0.3, 24), (2.0, 30), (fin, 20), lisse=0.05)
     # La boule saute deux fois dans la main avant de lancer
-    sauts = [(-5.9, 0.125), (-4.75, 0.16)]
+    sauts = [] if courbes else [(-5.9, 0.125), (-4.75, 0.16)]
     creux = sum(np.exp(-((t - (a_ - 0.09)) / 0.075) ** 2) * -1 + np.exp(-((t - (a_ + 0.02)) / 0.05) ** 2) * 0.55 + np.exp(-((t - (a_ + 2 * np.sqrt(2 * h / G) + 0.05)) / 0.085) ** 2) * -1.0 for a_, h in sauts)
     c["bras_r_angle"] = c["bras_r_angle"] + 0.075 * creux
     c["bras_r_paume"] = deg((debut, -84), (-3.1, -84), (-2.2, 74), (-1.5, 84), (0.05, 84), (0.35, 70), (1.2, 60), (2.0, 20), (2.7, -28), (3.5, -30), (4.4, -20), (fin, -20), lisse=0.03)
@@ -827,6 +948,10 @@ def pointe(sq, mains, dt=1 / 120, debut=-7.0, fin=6.6, but=8.2, donnee=5.2):
     c["bras_l_long"] = p((debut, 0.84), (0.3, 0.9), (fin, 0.84), lisse=0.05)
     c["talon_l"] = deg((debut, 56), (-0.5, 56), (0.3, 62), (1.4, 58), (fin, 56), lisse=0.05)
     c["talon_r"] = deg((debut, 38), (-0.5, 34), (0.3, 44), (1.4, 40), (fin, 38), lisse=0.05)
+    if courbes:
+        if droit:
+            c.update({k: v for k, v in debout(t).items() if not k.startswith("bras")}, accroupi=0.0, genou_r_haut=0.0, genou_l_haut=0.0, talon_l=0.0, talon_r=0.0)
+        c.update(courbes(t, c, deg, p, debut, fin))
     D, B = np.array([0.0, -donnee, 0.0]), np.array([0.12, -but, 0.03])
     k = p((-4.35, 1), (-3.9, 0), (-3.3, 0), (-2.95, 1), (-2.5, 1), (-2.1, 0), (0.9, 0), (1.7, 0.7), (3.4, 1), (fin, 1))[:, None]
     c["regard"] = D * (1 - k) + B * k
