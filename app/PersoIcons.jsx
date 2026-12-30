@@ -1,3 +1,4 @@
+import { placements, partners } from "../lib/sponsors.mjs";
 // The small drawings of the menu « Mon perso »: one for each option. Flat on purpose, they only name what the 3D shows.
 import { groups } from "../lib/perso.mjs";
 
@@ -345,6 +346,10 @@ export function OptionIcon({ group, id, look, team }) {
   if (group === "humeur")
     return box(<><circle {...line} cx="32" cy="33" r="26" fill="#ffca1c" /><circle cx="23.500" cy="32" r="3" fill={ink} /><circle cx="40.500" cy="32" r="3" fill={ink} />{moods[id]}</>);
   if (id === groups[group].none && group !== "barbe" && group !== "signe") return box(bans);
+  if (Object.hasOwn(placements,group)) {
+    const {paper,src}=partners[id];
+    return box(<><rect x="0" y="14" width="64" height="36" rx="5" fill={paper}/><image x="2" y="16" width="60" height="32" href={src}/></>);
+  }
   const flat = { haut: tops, bas: bottoms, pieds: shoes, chaussettes: socks }[group]?.[id];
   if (flat) return box(flat(group === "haut" ? team : c));
   const thing = { cou: neck, poignet: wrist, ceinture: belt }[group]?.[id];

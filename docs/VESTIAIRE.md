@@ -8,11 +8,11 @@ Prototype de la branche `feat/vestiaire-club`. Le menu demeure caché par défau
 
 Le jeu avait 150 variantes de personnage dans six onglets, 86 couleurs et 88 références de matériel. Parmi celles-ci, 44 étaient utilisables dans Mon joueur (7 séries de boules, 13 cercles, 14 cochonnets, 8 sacs dont le cuir, la toile et la mallette de concours, 2 maillots). Les 44 autres étaient déclarées à venir (16 finitions et décors de boules, 12 motifs de gravure, 8 encres, 8 striages). Les tenues avaient des icônes. Le corps porté en partie et les teintes étaient déjà sélectionnés par le profil.
 
-La branche ajoute quatre hauts, la cabine et une vue transversale. Les **242 entrées** ne représentent pas 242 maillages. Les couleurs sont exclues de ce total.
+La branche ajoute quatre hauts, la cabine et une vue transversale. Les **278 entrées** ne représentent pas 278 maillages. Les couleurs sont exclues de ce total.
 
 | Statut | Nombre | Portée |
 |---|---:|---|
-| Essayage | 43 | Choix rendus dans la cabine et sur le lanceur, y compris les retraits d’accessoires et certaines coupes partageant la même géométrie |
+| Essayage | 79 | Choix rendus dans la cabine et sur le lanceur, y compris les retraits d’accessoires et certaines coupes partageant la même géométrie |
 | Équipement | 44 | Références existantes à choisir dans Mon joueur, consultables ici |
 | À compléter | 111 | Icônes ou approximation du corps, détails 3D à terminer. La liste comprend aussi les attitudes |
 | À produire | 44 | Matériel encore masqué dans le jeu. Son entrée dans la liste ne le débloque pas |
@@ -38,3 +38,15 @@ Ces associations n’attribuent aucune pièce en bloc. Chaque emplacement a sa c
 4. Refaire la planche avec le serveur local de `art/lanceur/scene/serveur.mjs` et la scène `vestiaire.html`. La scène prépare quatre associations et appelle `fitting.show` pour chacune des quatre vues. Tester aussi les deux latéralités dans le rond.
 
 Les familles de produits s’inspirent des rubriques publiques [Décathlon](https://www.decathlon.fr/tous-les-sports/petanque/accessoires-de-petanque), [Obut](https://www.obut.com/fr/4-accessoires-vetements), [MS Pétanque](https://ms-petanque.com/fr/15-accessoires-petanque) et [La Boule Bleue](https://www.laboulebleue.fr/fr/17-accessoires-de-jeu). Les graphismes sont construits dans le moteur du jeu. Aucun visuel marchand n’est embarqué.
+
+## Sponsors et fédération fictive
+
+Dans **Mon perso → Sponsors**, choisir Poitrine, Dos ou Manches, puis une enseigne ou Sans sponsor. Les deux manches vont ensemble. Un changement de haut ou le dé des tenues conserve les choix. Les trois identifiants facultatifs se sauvegardent avec la tenue. Les profils antérieurs sont sans sponsor. Un essai verrouillé ne se sauvegarde pas. Les profils distants sont déclaratifs comme pour les autres vêtements.
+
+[Planche de la cabine](../art/lanceur/sponsors.jpg) · [Même veste au Vieux-Port](../art/lanceur/maillots.jpg)
+
+- [MARQUES.md](MARQUES.md) fait foi. Les onze vignettes WebP dérivent des PNG officiels du jeu produits par les routines de chaque marque. Pour les régénérer avec ImageMagick, lancer `sh art/lanceur/ecussons.sh`. Les codes et objectifs de vêtement sont dans `lib/sponsors.mjs`. Une éventuelle marque autorisée devra d’abord être référencée et validée.
+- Les seuils sont proposés pour cet essai. TCHATCHE PIZZA est libre, DÉCATHLONG demande dix victoires en ligne et OBTUS un titre en tournoi à deux. Les onze objectifs figurent dans l’inventaire. La collection existante vérifie le même seuil pour chaque emplacement. Il n’y a aucun compte de contrats, achat ou effet sportif.
+- Dès qu’un enfant joue, le rendu ôte RICARREAU et VINOBOULIE sur chaque joueur avant mise en cache, sans modifier le profil enregistré. Les règles existantes couvrent déjà le cochonnet et les panneaux. Les deux marques restent visibles en cabine hors partie.
+- L’écusson fictif FF PASTAGA & JEU PROVENÇAL, distinct des partenaires, reste côté cœur sur Mistral, Sélection des Îles et Finale Minuit. La version longue illustre le panneau latéral des Masters pendant les annonces de jeu. Le dessin de `lib/federation.mjs` associe coq, cochonnet et bordure cousue. La broderie est simulée sur la surface.
+- Dans le studio du lanceur, appeler `window.prises()` sur `/scene/vestiaire.html?sponsors` et `/scene/famille.html?gens=:tire:-3:0,:tire:-3:0&vues=pied,moi&sponsors=tchatche,obtus&w=780&h=844&seul=1&lite=1&nom=maillots.jpg`. Cette dernière vue utilise la caméra ownView en portrait pour une visée à huit mètres, sans interface.

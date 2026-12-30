@@ -64,3 +64,59 @@ test("Chaque essayage respecte les os, les mains et la visibilité au retour à 
   assert.equal(JSON.stringify(body), before);
   kit.dispose();
 });
+
+import { dressOf } from "../lib/people.mjs";
+import { partners, placements } from "../lib/sponsors.mjs";
+import { readFileSync } from "node:fs";
+test("Marques du club, seuils et sauvegardes indépendantes de la coupe", () => {
+  const ref = readFileSync("docs/MARQUES.md", "utf8");
+  assert.equal(Object.keys(partners).length, 11);
+  for (const [id, brand] of Object.entries(partners)) {
+    assert.ok(ref.includes("`" + id + "` | **" + brand.name + "**"));
+    assert.ok(readFileSync("public" + brand.src).length > 0);
+  }
+  const facts = { numbers: numbersOf(), kept: [] };
+  for (const key of Object.keys(placements)) {
+    assert.equal(lookOf({}, facts)[key], "aucun");
+    assert.deepEqual(sentLook({ [key]: "fake" }), {});
+    assert.equal(wornLook({ [key]: "tchatche", haut: "calanque" }, facts).perso[key], "tchatche");
+    assert.equal(lookOf({ [key]: "obtus" }, facts)[key], "aucun");
+    assert.equal(lookOf({ [key]: "obtus" }, { ...facts, numbers: { titres: 1 } })[key], "obtus");
+  }
+});
+test("Le maillot des adultes devient familial sans changer le profil ni le cache adulte", () => {
+  const perso = Object.freeze({ base: "homme", haut: "mistral", poitrail: "ricarreau", manches: "vinoboulie", dossard: "tchatche" });
+  const players = [{ name: "Lou", perso }, { name: "Léo" }];
+  const outfitOf = (g) => dressOf(g, 0).look.tenue;
+  const adult = outfitOf({ players });
+  assert.equal(adult.manches, "vinoboulie");
+  for (const g of [{ players, kid: true }, { players: [players[0], { kid: true }] }]) {
+    const safe = outfitOf(g);
+    assert.equal(safe.poitrail, "aucun");
+    assert.equal(safe.manches, "aucun");
+    assert.equal(safe.dossard, "tchatche");
+  }
+  assert.equal(outfitOf({ players }), adult);
+});
+
+import { cupWardrobe } from "../lib/cup-shape.js";
+test("Le pantalon rentre l’ourlet et restitue le bermuda original", () => {
+  const parts = {};
+  for (const key of ["bermuda", "peau"]) {
+    const mesh = new T.Mesh();
+    mesh.geometry.setAttribute("position", new T.Float32BufferAttribute([0.19, 0.51, 0.04, 0.18, 0.9, 0.01], 3));
+    parts[key] = { mesh };
+  }
+  const original = parts.bermuda.mesh.geometry.attributes.position;
+  const clothes = cupWardrobe(new T.Group(), parts);
+  const rest = [0.1, 0.88, 0, 0.1, 0.48, 0, 0.1, 0.08, 0, -0.1, 0.88, 0, -0.1, 0.48, 0, -0.1, 0.08, 0];
+  const body = { index: (key) => ["thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r"].indexOf(key) };
+  for (const bas of ["survet", "jean"]) {
+    clothes.wear({ tenue: { bas } }, { size: 1, rest }, body);
+    const fit = parts.bermuda.mesh.geometry.attributes.position;
+    assert.ok(fit.getX(0) < original.getX(0));
+    assert.equal(fit.getX(1), original.getX(1));
+    clothes.reset();
+    assert.equal(parts.bermuda.mesh.geometry.attributes.position, original);
+  }
+});

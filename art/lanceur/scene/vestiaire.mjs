@@ -32,6 +32,18 @@ const rows = [
     { haut: "minuit", coupe: "raie", barbe: "moustache", bas: "survet", ceinture: "sacoche", poignet: "or", lunettes: "soleil" },
   ],
 ];
+const sponsors = location.search.includes("sponsors");
+if (sponsors)
+  rows.splice(
+    0,
+    4,
+    ...[
+      ["Sans sponsor", "aucun", ""],
+      ["TCHATCHE PIZZA", "tchatche", "Départ"],
+      ["DÉCATHLONG", "decathlong", "10 victoires"],
+      ["OBTUS", "obtus", "1 titre en tournoi à deux"],
+    ].map(([label, id, goal]) => [label, goal, { haut: "mistral", bas: "survet", coupe: "court", poitrail: id, dossard: id, manches: id }]),
+  );
 window.prises = async () => {
   const canvas = document.querySelector("canvas"),
     room = fitting(canvas);
@@ -49,7 +61,7 @@ window.prises = async () => {
   c.fillStyle = "#112942";
   c.fillRect(0, 0, 2220, 155);
   label("PASTAGA CLUB    /    MON PERSO", 58, 54, 28, "#ffcb45");
-  label("Du loisir à la compétition", 56, 121, 51, "white");
+  label(sponsors ? "Veste Mistral   ·   Sponsors au choix" : "Du loisir à la compétition", 56, 121, 51, "white");
   for (let j = 0; j < rows.length; j++) {
     const [category, goal, choices] = rows[j],
       y = 184 + 590 * j;
@@ -70,9 +82,19 @@ window.prises = async () => {
       c.restore();
     }
   }
-  label("Moteur du jeu    •    Vue de face et de dos    •    Conditions du haut uniquement", 56, 2560, 24);
-  await fetch("/vestiaire.jpg", { method: "POST", body: await new Promise((ok) => board.toBlob(ok, "image/jpeg", 0.93)) });
+  label(
+    sponsors
+      ? "Moteur du jeu    •    Conditions des sponsors uniquement    •    Écusson fédéral fixe"
+      : "Moteur du jeu    •    Vue de face et de dos    •    Conditions du haut uniquement",
+    56,
+    2560,
+    24,
+  );
+  await fetch(sponsors ? "/sponsors.jpg" : "/vestiaire.jpg", {
+    method: "POST",
+    body: await new Promise((ok) => board.toBlob(ok, "image/jpeg", 0.93)),
+  });
   room.dispose();
-  return "vestiaire.jpg";
+  return sponsors ? "sponsors.jpg" : "vestiaire.jpg";
 };
 window.pret = true;

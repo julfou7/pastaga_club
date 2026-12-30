@@ -4,6 +4,42 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 
 | Clé stable | Famille | Pièce | Accès prévu | Objectif | État |
 |---|---|---|---|---|---|
+| `poitrail:aucun` | Poitrine | Sans sponsor | Départ | Dès le départ | essayage |
+| `poitrail:tchatche` | Poitrine | TCHATCHE PIZZA | Départ | Dès le départ | essayage |
+| `poitrail:saint-pastaga` | Poitrine | SAINT-PASTAGA | Progression | Niveau 2 : Biberon | essayage |
+| `poitrail:carreausserie` | Poitrine | S·N CARREAUSSERIE | Défis | Niveau 3 de la campagne de tir | essayage |
+| `poitrail:vinoboulie` | Poitrine | VINOBOULIE | Progression | 3 victoires en multi | essayage |
+| `poitrail:cochonnou` | Poitrine | COCHONNOU | Progression | Niveau 4 : Licencié | essayage |
+| `poitrail:oranginette` | Poitrine | ORANGINETTE | Défis | Niveau 8 de la campagne de tir | essayage |
+| `poitrail:decathlong` | Poitrine | DÉCATHLONG | Progression | 10 victoires en multi | essayage |
+| `poitrail:ricarreau` | Poitrine | RICARREAU | Progression | Niveau 6 : As du palet | essayage |
+| `poitrail:pastag-tv` | Poitrine | PASTAG TV | Défis | Niveau 16 de la campagne de tir | essayage |
+| `poitrail:epique` | Poitrine | L'ÉPIQUE | Progression | 25 victoires en multi | essayage |
+| `poitrail:obtus` | Poitrine | OBTUS | Tournoi | Gagner un tournoi à deux | essayage |
+| `dossard:aucun` | Dos | Sans sponsor | Départ | Dès le départ | essayage |
+| `dossard:tchatche` | Dos | TCHATCHE PIZZA | Départ | Dès le départ | essayage |
+| `dossard:saint-pastaga` | Dos | SAINT-PASTAGA | Progression | Niveau 2 : Biberon | essayage |
+| `dossard:carreausserie` | Dos | S·N CARREAUSSERIE | Défis | Niveau 3 de la campagne de tir | essayage |
+| `dossard:vinoboulie` | Dos | VINOBOULIE | Progression | 3 victoires en multi | essayage |
+| `dossard:cochonnou` | Dos | COCHONNOU | Progression | Niveau 4 : Licencié | essayage |
+| `dossard:oranginette` | Dos | ORANGINETTE | Défis | Niveau 8 de la campagne de tir | essayage |
+| `dossard:decathlong` | Dos | DÉCATHLONG | Progression | 10 victoires en multi | essayage |
+| `dossard:ricarreau` | Dos | RICARREAU | Progression | Niveau 6 : As du palet | essayage |
+| `dossard:pastag-tv` | Dos | PASTAG TV | Défis | Niveau 16 de la campagne de tir | essayage |
+| `dossard:epique` | Dos | L'ÉPIQUE | Progression | 25 victoires en multi | essayage |
+| `dossard:obtus` | Dos | OBTUS | Tournoi | Gagner un tournoi à deux | essayage |
+| `manches:aucun` | Manches | Sans sponsor | Départ | Dès le départ | essayage |
+| `manches:tchatche` | Manches | TCHATCHE PIZZA | Départ | Dès le départ | essayage |
+| `manches:saint-pastaga` | Manches | SAINT-PASTAGA | Progression | Niveau 2 : Biberon | essayage |
+| `manches:carreausserie` | Manches | S·N CARREAUSSERIE | Défis | Niveau 3 de la campagne de tir | essayage |
+| `manches:vinoboulie` | Manches | VINOBOULIE | Progression | 3 victoires en multi | essayage |
+| `manches:cochonnou` | Manches | COCHONNOU | Progression | Niveau 4 : Licencié | essayage |
+| `manches:oranginette` | Manches | ORANGINETTE | Défis | Niveau 8 de la campagne de tir | essayage |
+| `manches:decathlong` | Manches | DÉCATHLONG | Progression | 10 victoires en multi | essayage |
+| `manches:ricarreau` | Manches | RICARREAU | Progression | Niveau 6 : As du palet | essayage |
+| `manches:pastag-tv` | Manches | PASTAG TV | Défis | Niveau 16 de la campagne de tir | essayage |
+| `manches:epique` | Manches | L'ÉPIQUE | Progression | 25 victoires en multi | essayage |
+| `manches:obtus` | Manches | OBTUS | Tournoi | Gagner un tournoi à deux | essayage |
 | `base:homme` | Base | Homme | Départ | Dès le départ | à compléter |
 | `base:femme` | Base | Femme | Départ | Dès le départ | à compléter |
 | `carrure:sec` | Carrure | Sec comme un sarment | Départ | Dès le départ | à compléter |

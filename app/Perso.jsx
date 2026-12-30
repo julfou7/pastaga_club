@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Check, Dices, Glasses, Lock, PartyPopper, PersonStanding, Scissors, Shirt, Smile, X } from "lucide-react";
+import { BadgeCheck, Check, Dices, Glasses, Lock, PartyPopper, PersonStanding, Scissors, Shirt, Smile, X } from "lucide-react";
 import { anyLook, goalFor, groups, groupsIn, has, lookOf, optionsIn, shortLook, tabs } from "../lib/perso.mjs";
 import { catalog } from "../lib/vestiaire.mjs";
 import { slots, isOwned, goalOf } from "../lib/skins.mjs";
 import { Head, OptionIcon } from "./PersoIcons";
 
-const icons = { corps: PersonStanding, visage: Smile, poil: Scissors, tenue: Shirt, plus: Glasses, attitude: PartyPopper },
+const icons = { sponsors: BadgeCheck, corps: PersonStanding, visage: Smile, poil: Scissors, tenue: Shirt, plus: Glasses, attitude: PartyPopper },
   teams = ["#1274d4", "#f05e27"];
 
 const equipment = Object.fromEntries(slots);
@@ -195,7 +195,7 @@ export function Perso({ look: kept, facts, keep, close }) {
           title="Au hasard"
           onClick={() => {
             setTried(null);
-            setLook(anyLook(facts));
+            setLook({ ...anyLook(facts), ...Object.fromEntries(tabs.sponsors.groups.map(k=>[k,look[k]])) });
           }}
         >
           <Dices />
@@ -247,7 +247,7 @@ export function Perso({ look: kept, facts, keep, close }) {
               {goal.n > 1 && ` · tu en es à ${goal.now}`}
             </small>
           ) : (
-            team && <small>Toujours à la couleur de ton équipe</small>
+            tab==="sponsors" ? <small>{options[shown].trade ?? "Emplacement libre"}</small> : team && <small>Toujours à la couleur de ton équipe</small>
           )}
         </p>
         <div className="persolist" ref={list}>

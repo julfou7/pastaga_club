@@ -1,3 +1,4 @@
+import { ownView } from '/lib/cameras.mjs'
 import { cupLooks } from '/lib/cup-looks.mjs'
 // Les joueurs côte à côte dans le vrai décor, dessinés par le code du jeu (lib/lanceur.js) avec les fichiers de public/lanceur.
 // ?gens=:tire:-3:0,marius:pointe:-2:1:0.3&vues=pied,buste&lieu=port&ecart=0.8&w=1800&h=700&nom=x.jpg
@@ -15,6 +16,17 @@ const gens = get('gens', ',marius,fanny,jo,zezette,tonton,nine').split(',').map(
 // Hauteur visée, distance, ouverture, hauteur de la caméra, tour de chacun
 const vues = { portrait: [1.6, 7, 0.37, 1.6, 0.3], pied: [0.92, 7, 0, 1.25, 0], trois: [0.92, 7, 0, 1.25, 0.65], profil: [0.92, 7, 0, 1.25, 1.571], dos: [0.92, 7, 0, 1.5, 3.1416], buste: [1.42, 7, 0.62, 1.5, 0], busted: [1.42, 7, 0.62, 1.5, 0.75], buste3: [1.42, 7, 0.62, 1.5, -0.75], bustep: [1.42, 7, 0.62, 1.5, 1.571], tete: [1.56, 7, 0.34, 1.62, 0], tete3: [1.56, 7, 0.34, 1.62, 0.7], tetep: [1.56, 7, 0.34, 1.62, 1.571], teted: [1.56, 7, 0.34, 1.75, 2.6], bas: [0.55, 7, 1.15, 0.9, 0.5], basd: [0.55, 7, 1.15, 0.9, 2.6] }
 const rangees = get('vues', 'pied').split(',')
+// Épreuve du vestiaire avec la caméra joueur sur téléphone.
+vues.moi = [1, 2, 0, 1, 0]
+if (get('sponsors','')) {
+  const { figureOf } = await import('/lib/people.mjs')
+  const { readyPrint } = await import('/lib/sponsor-print.js')
+  for (const [i,id] of get('sponsors','').split(',').entries()) {
+    const kit = figureOf({haut:'mistral',bas:'survet',coupe:'court',poitrail:id,dossard:id,manches:id})
+    await readyPrint(kit.look.tenue)
+    Object.assign(gens[i],{nom:kit.name,teinte:kit.tint,look:kit.look})
+  }
+}
 const tailles = { '': 1.75, marius: 1.69, fanny: 1.68, jo: 1.81, zezette: 1.58, tonton: 1.85, nine: 1.72 } // les vues serrées visent chacun à sa hauteur
 const canvas = document.createElement('canvas'), planche = document.createElement('canvas')
 planche.width = W; planche.height = H * rangees.length
@@ -44,6 +56,14 @@ const dessiner = () => rangees.forEach((nom, j) => {
   cam.fov = (2 * Math.atan(montre / 2 / recul) * 180) / Math.PI
   const cote = +get('cote', 0), viser = (plus) => { cam.position.set(cote, oeil + plus, -recul); cam.lookAt(cote, vise + monte + plus, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld() }
   viser(0)
+  if (nom === 'moi') {
+    const shot = ownView('tire',{x:0,z:8},[],{left:8,right:large-8,top:128,bottom:H-196},large,H)
+    cam.position.set(shot.x,shot.y,-shot.z)
+    cam.rotation.set(-shot.pitch,-shot.yaw,0,'YXZ')
+    cam.fov=shot.fov
+    cam.updateProjectionMatrix()
+    cam.updateMatrixWorld()
+  }
   const poser = (g) => {
     thrower.dress(g.equipe, g.nom, g.teinte, dos, g.look)
     return thrower.pose(g.geste, g.t, g.tour + (g.profile?.hand === "left" && nom === "profil" ? -tour : tour), 0, g.profile, g.lean, g.breath)
@@ -70,7 +90,7 @@ const dessiner = () => rangees.forEach((nom, j) => {
           autre.copy(cam); autre.position.x += place(i); autre.updateMatrixWorld()
           thrower.shade({ turn: p.tour, held: gens[i].t < 0 && gens[i].geste !== 'gagne' })
           p.reprendre()
-          thrower.draw(autre, { turn: p.tour, behind: get('derriere', '') === '1' })
+          thrower.draw(autre, { turn: p.tour, behind: nom === 'moi' || get('derriere', '') === '1' })
         }
       },
     })

@@ -4,7 +4,7 @@ Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. 
 
 - **Ce qui existe** : le menu « Mon perso » ([`app/Perso.jsx`](../app/Perso.jsx)), publié mais caché aux joueurs, avec [une première cabine 3D](VESTIAIRE.md). Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces signalées à compléter dans l’inventaire du vestiaire.
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 154 variantes et 86 couleurs. Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 190 variantes et 86 couleurs. Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -355,3 +355,11 @@ Le bandeau et les créoles de Nine, et les bermudas à carreaux et à fleurs, ne
 | `chausscol` | `chaussettes` | `sable` `#c8b48a`, `ecru` `#efe6cf`, `kaki` `#6f7350`, `marine` `#25304f`, `gris` `#8b8f94`, `noir` `#26262a`, `tomette` `#8f4436`, `lavande` `#9a86c0`, `menthe` `#5db58d`, `citron` `#e9c93a` |
 | `chapeaucol` | `chapeau` | `sable` `#c8b48a`, `ecru` `#efe6cf`, `kaki` `#6f7350`, `marine` `#25304f`, `gris` `#8b8f94`, `noir` `#26262a`, `tomette` `#8f4436`, `lavande` `#9a86c0`, `menthe` `#5db58d`, `citron` `#e9c93a` |
 | `lunettescol` | `lunettes` | `sable` `#c8b48a`, `ecru` `#efe6cf`, `kaki` `#6f7350`, `marine` `#25304f`, `gris` `#8b8f94`, `noir` `#26262a`, `tomette` `#8f4436`, `lavande` `#9a86c0`, `menthe` `#5db58d`, `citron` `#e9c93a` |
+
+## Marquages indépendants
+
+| Emplacement | Choix |
+|---|---|
+| `poitrail` | `aucun` `tchatche` `saint-pastaga` `carreausserie` `vinoboulie` `cochonnou` `oranginette` `decathlong` `ricarreau` `pastag-tv` `epique` `obtus` |
+| `dossard` | `aucun` `tchatche` `saint-pastaga` `carreausserie` `vinoboulie` `cochonnou` `oranginette` `decathlong` `ricarreau` `pastag-tv` `epique` `obtus` |
+| `manches` | `aucun` `tchatche` `saint-pastaga` `carreausserie` `vinoboulie` `cochonnou` `oranginette` `decathlong` `ricarreau` `pastag-tv` `epique` `obtus` |
