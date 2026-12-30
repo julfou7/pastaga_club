@@ -209,10 +209,12 @@ Un joueur de pétanque en 3D, dans le rond, que l'on voit viser et lancer (#396)
 Ceux qui attendent leur tour, debout derrière les planches (#55). Ce qu'ils font, et quand : [GAMEPLAY.md](GAMEPLAY.md#les-joueurs-au-bord-du-terrain).
 
 - **Ce sont les corps du lanceur**, avec leurs habits, leur coiffure et la lumière du terrain : `copy` (`lib/lanceur.js`) en fait une copie qui partage les points, les images et les programmes. Elle n'a que les triangles « de loin », pas de visage qui bouge ni de plis de tissu. Sans plis calculés pour la marche, la cuisse sortirait du bermuda et le bermuda du polo : la profondeur du dessous recule deux fois plus que dans le cercle (`loose`).
-- **Aucun geste n'est filmé** : `createStance` (`lib/bystanders.js`) place les pieds et les mains, et les membres suivent. Pour une nouvelle posture, ajoute une ligne à `holds`. Un pied posé ne glisse pas : il recule aussi vite que le corps avance.
+- **Leur marche a été enregistrée sur une personne** (Julian, 30 décembre 2026, d'une marche calculée : « ils marchent comme des robots, c'est pas acceptable »). Elle vient de la [base de Carnegie Mellon](http://mocap.cs.cmu.edu/), libre de copie, de modification et de redistribution : prises 016_31 (il part) et 016_33 (il s'arrête). `art/bord/marche.py` en tire quatre trajets, de deux à cinq pas, dans `lib/walks.mjs` (48 Ko, 23 compressés). `depart` (`lib/gait.mjs`) prend le plus proche, l'étire de 25 % au plus, et le met en miroir pour partir du pied du côté où l'on va.
+- **Un pied posé ne glisse pas d'un millimètre** : sa place au sol est fixée, `createStance` (`lib/bystanders.js`) en déduit la jambe, le talon se lève quand elle est trop courte. Debout, celui qui se tourne remet ses pieds sous lui, l'un après l'autre (`settle`).
+- **Les postures sont calculées** : les mains vont à un endroit, les bras suivent. Pour une nouvelle, ajoute une ligne à `holds`.
 - **Leur ombre est la vraie**, vue du soleil, une image sur deux. Les taches de soleil des arbres la percent, comme au sol.
 - **La bande de 2,8 à 3,3 m du milieu doit rester libre des deux côtés**, de `z` = 0 à 15 : ni spectateur, ni objet. Au Candou et au terrain vague, treize spectateurs ont reculé d'un pas pour cela. Un nouveau terrain doit la garder.
-- **Leur poids** : aucun fichier de plus. Cinq joueurs au bord ajoutent 60 dessins et 134 000 triangles, ombres comprises, et 1,5 ms de calcul sur le processeur de l'ordinateur de test. Pas encore mesuré sur un téléphone.
+- **Leur poids** : aucune image ni aucun modèle de plus. Cinq joueurs au bord ajoutent 60 dessins et 134 000 triangles, ombres comprises, et 1,5 ms de calcul sur le processeur de l'ordinateur de test. Pas encore mesuré sur un téléphone.
 
 ## Caméras
 

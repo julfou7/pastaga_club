@@ -6,6 +6,7 @@ import { maps } from "../lib/maps.mjs";
 import { createParty } from "../lib/pace.mjs";
 import { bounds, faceAt } from "../lib/physics.mjs";
 import { ownView, playView, resultView } from "../lib/cameras.mjs";
+import { advance, depart, stance, turned } from "../lib/gait.mjs";
 import { createSideline, masks, sideline, wayOf } from "../lib/sideline.mjs";
 
 // Always the same draws.
@@ -47,8 +48,6 @@ test("Les joueurs qui attendent restent derrière les planches de chaque terrain
       live(g, 80, (people) => {
         for (const p of people) {
           assert.ok(p.z < b.far && Number.isFinite(p.x + p.z + p.yaw + p.head.yaw), `${map} ${b.far} ${JSON.stringify(p)}`);
-          // Whoever has just thrown first leaves the court, beside the circle.
-          if (p.z < 3) continue;
           const off = p.x * p.way - (p.way > 0 ? b.right : -b.left);
           assert.ok(off > faceAt(p.way > 0 ? boards.right : boards.left, p.z - b.near) + 0.1, `${map} ${off}`);
         }
@@ -56,52 +55,101 @@ test("Les joueurs qui attendent restent derrière les planches de chaque terrain
     }
 });
 
-test("Ils se déplacent, sans jamais se rentrer dedans", () => {
-  let steps = 0,
-    least = Infinity;
-  live(game(3), 240, (people) => {
+test("Personne ne se met en route pendant qu'on se prépare à lancer ni pendant un lancer", () => {
+  let trips = 0,
+    late = 0;
+  const g = game(3),
+    edge = createSideline(draws(5)),
+    away = new Map();
+  let freed = 0;
+  for (let t = 0; t < 600; t += 1 / 30) {
+    const turn = Math.floor(t / 14) % 6,
+      flying = t % 14 > 11;
+    if (t % 14 < 1 / 30) freed = t;
+    const people = edge.step({ g, dt: 1 / 30, ring: [turn], flying, ball: flying ? { x: 0, y: 0.5, z: 5 } : null });
     for (const p of people) {
-      if (p.speed > 0.5 && p.z > 6) steps++;
-      for (const o of people) if (o !== p && o.way === p.way) least = Math.min(least, Math.hypot(o.x - p.x, o.z - p.z));
+      if (p.trip && !away.get(p.seat)) {
+        trips++;
+        if (t > 2) late = Math.max(late, t - freed);
+      }
+      // Everyone is back on their two feet long before the end of the aim.
+      if (t % 14 > 7) assert.equal(p.speed, 0);
+      away.set(p.seat, !!p.trip);
     }
-  });
-  assert.ok(steps > 150, `${steps} images de marche`);
+  }
+  assert.ok(trips > 40, `${trips} trajets`);
+  assert.ok(late < sideline.free + 1.4, `${late}`);
+});
+
+test("Ils ne se rentrent jamais dedans", () => {
+  let least = Infinity;
+  for (const size of [2, 3])
+    live(game(size), 400, (people) => {
+      for (const p of people) for (const o of people) if (o !== p && o.way === p.way) least = Math.min(least, Math.hypot(o.x - p.x, o.z - p.z));
+    });
   assert.ok(least > 0.45, `au plus près : ${least}`);
 });
 
-test("Deux partenaires qui attendent parlent ensemble, jamais pendant un lancer, et personne ne parle seul", () => {
-  let talks = 0,
-    faces = 0;
+test("Un pied posé ne glisse pas, à l'aller comme au retour, des deux côtés, et le trajet finit où il faut", () => {
+  for (const way of [1, -1])
+    for (const far of [-3.4, -1.8, -0.9, 0.9, 1.3, 2.2, 3.4]) {
+      const yaw = (-way * Math.PI) / 2,
+        p = { x: 3 * way, z: 9, yaw, seed: 0.4 };
+      p.feet = stance(p, yaw);
+      p.trip = depart(p, { x: 3 * way, z: 9 + far, yaw });
+      let last = structuredClone(p.feet),
+        time = 0;
+      const { trip } = p;
+      for (let more = true; more; time += 1 / 60) {
+        more = advance(p, 1 / 60);
+        for (const s of ["l", "r"]) {
+          const moved = Math.hypot(p.feet[s].x - last[s].x, p.feet[s].z - last[s].z);
+          if (!trip.air[s].some(([a, b]) => trip.at > a - 1 && trip.at < b + 1)) assert.ok(moved < 0.002, `${far} ${s} ${moved}`);
+          assert.ok(moved < 0.1);
+        }
+        last = structuredClone(p.feet);
+      }
+      assert.ok(Math.abs(p.z - 9 - far) < 0.02 && Math.abs(turned(p.yaw - yaw)) < 0.05, `${p.z} ${p.yaw}`);
+      assert.ok(time < 4.6, `${time}`);
+    }
+  const p = { x: 3, z: 9, yaw: 0, seed: 0.4 };
+  p.feet = stance(p, 0);
+  assert.equal(depart(p, { x: 3, z: 9.5, yaw: 0 }), null);
+});
+
+test("Pendant une mène, deux partenaires chuchotent sans bouger les mains, et se taisent pendant un lancer", () => {
+  let words = 0;
   const g = game(2),
     edge = createSideline(draws(3));
-  for (let t = 0; t < 120; t += 1 / 30) {
+  for (let t = 0; t < 240; t += 1 / 30) {
     const flying = t % 20 > 17,
       people = edge.step({ g, dt: 1 / 30, ring: [0], flying });
     for (const p of people) {
-      if (p.does !== "talk" && p.does !== "point") continue;
-      assert.equal(p.seat % 2, 1);
-      assert.ok(!flying);
-      talks++;
-      const mate = people.find((o) => o !== p && o.seat % 2 === 1);
-      if (Math.cos(p.yaw) * (mate.z - p.z) > 0) faces++;
+      assert.ok(!["talk", "point"].includes(p.does));
+      if (p.whisper > 0.5) {
+        assert.equal(p.seat % 2, 1);
+        words++;
+      }
+      if (t % 20 > 18.5) assert.ok(p.whisper < 0.1);
     }
   }
-  assert.ok(talks > 600, `${talks}`);
-  assert.ok(faces > 0.7 * talks);
-  live(game(1), 60, (people) => people.forEach((p) => assert.ok(!["talk", "point"].includes(p.does))));
+  assert.ok(words > 200, `${words}`);
+  live(game(1), 60, (people) => people.forEach((p) => assert.ok(p.whisper === 0)));
 });
 
-test("À la fin de la mène, l'équipe qui marque se réjouit et tous viennent voir le jeu", () => {
+test("À la fin de la mène, tous viennent voir le jeu et en parlent, sans réagir au résultat", () => {
   const g = game(2),
-    edge = live(g, 20, () => {}),
-    seen = { 0: new Set(), 1: new Set() };
-  let people;
-  for (let t = 0; t < 12; t += 1 / 30) {
-    people = edge.step({ g, dt: 1 / 30, ring: [], over: true, won: 1 });
-    for (const p of people) if (p.act) seen[p.seat % 2].add(p.act);
+    edge = live(g, 20, () => {});
+  let people,
+    talks = 0;
+  for (let t = 0; t < 14; t += 1 / 30) {
+    people = edge.step({ g, dt: 1 / 30, ring: [], over: true });
+    for (const p of people) {
+      assert.ok(["hang", "hips", "back", "fold", "talk", "point"].includes(p.does));
+      if (p.does === "talk") talks++;
+    }
   }
-  assert.deepEqual([...seen[0]], ["sigh"]);
-  assert.ok(seen[1].size && !seen[1].has("sigh"));
+  assert.ok(talks > 60);
   assert.equal(people.length, 4);
   for (const p of people) assert.ok(Math.abs(p.z - 8.2) < 1.6, `${p.z}`);
 });
