@@ -6,6 +6,7 @@ import { finalOf } from "../lib/final.mjs";
 import { posterOf } from "../lib/intro.mjs";
 import { moodOf, players, playersOf, skillFor } from "../lib/joueurs.mjs";
 import { maps } from "../lib/maps.mjs";
+import { newLook, sentLook } from "../lib/perso.mjs";
 import { dressOf, people, personsOf, printsOf } from "../lib/people.mjs";
 import { statsOf, withGame } from "../lib/stats.mjs";
 import { keptWith, numbersOf, skins } from "../lib/skins.mjs";
@@ -214,16 +215,22 @@ test("L’écran de fin dit où en est le tournoi", () => {
   assert.deepEqual([0, 1, 2, 3].map((r) => title(r, false)), ["Éliminés…", "Éliminés…", "Éliminés…", "Finalistes !"]);
 });
 
-test("À chaque tour, quatre personnes différentes dans le rond, et le nom du champion dans son dos", () => {
+test("À chaque tour, chacun garde son perso, les deux ordis sont différents, et le nom du champion dans son dos", () => {
   const random = dice(11);
   for (let n = 0; n < 40; n++) {
     const g = table(random);
     start(g);
     g.players[2].maillot = "maillot-prenom";
+    const [ana, ben] = [0, 2].map((i) => {
+      g.players[i].perso = sentLook(newLook());
+      return dressOf(g, i).look;
+    });
     for (let r = 0; ; r++) {
       const looks = g.players.map((_, i) => dressOf(g, i));
-      assert.equal(new Set(looks.map((l) => l.name)).size, 4);
-      assert.equal(personsOf(g).length, 4);
+      assert.equal(looks[0].look, ana);
+      assert.equal(looks[2].look, ben);
+      assert.notEqual(looks[1].name, looks[3].name);
+      assert.equal(personsOf(g).length, new Set(looks.map((l) => l.name)).size);
       assert.deepEqual(looks.map((l) => l.text), ["", "", "Ben", ""]);
       assert.deepEqual(printsOf(g), [{ team: 0, text: "Ben" }]);
       if (r === 3) break;

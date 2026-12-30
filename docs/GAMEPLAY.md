@@ -1973,15 +1973,28 @@ Tout ce qui change l'aspect du joueur, sur un seul écran (Julian, 29 décembre 
 
 ### Mon perso
 
-L'écran où le joueur compose son personnage (Julian, 27 décembre 2026). **Caché aux joueurs** jusqu'à l'arrivée de la 3D : l'adresse du jeu suivie de `?essai=perso` l'ouvre et montre son bouton, « Son corps et ses vêtements », en bas de [« Mon joueur »](#mon-joueur), sur cet appareil seulement, et `?essai=non` l'enlève. Une silhouette en pointillés tient la place du personnage. En partie, une personne a [le corps de base, ou celui de l'ordi dont elle a la place](#chacun-sa-tête).
+L'écran où le joueur compose son personnage (Julian, 27 décembre 2026). **Caché aux joueurs** jusqu'à l'arrivée de la 3D : l'adresse du jeu suivie de `?essai=perso` l'ouvre et montre son bouton, « Son corps et ses vêtements », en bas de [« Mon joueur »](#mon-joueur), sur cet appareil seulement, et `?essai=non` l'enlève. Une silhouette en pointillés tient la place du personnage. En partie, chacun a déjà [son propre perso](#un-perso-pour-chacun).
 
 - **150 variantes et 86 couleurs, en six onglets** : corps, visage, cheveux, tenue, accessoires, attitude. Une seule ligne de choix à la fois. La liste complète est dans [PERSO-3D.md](PERSO-3D.md).
 - **Le corps, le visage, les cheveux, la barbe et les couleurs sont libres** pour tout le monde. 48 vêtements, accessoires et gestes de victoire se gagnent, par les niveaux, les victoires en multi, la campagne de tir, les 100 défis ou le défi du jour, avec les mêmes conditions que les [boules](#niveaux-et-collection-de-boules). Trois sont marqués « Bientôt » : personne ne peut les avoir.
 - **Une pièce fermée s'essaie** : le jeu dit ce qu'elle demande et où l'on en est. « Garder le reste » garde le perso sans elle.
 - **Le haut est toujours à la couleur de l'équipe.** Aucune autre pièce n'en a le bleu ni l'orange.
 - Le dé tire un perso au hasard, parmi ce que le joueur a. La croix ferme sans rien garder.
-- Le choix reste sur l'appareil. En ligne, il part avec les boules et le rond, et change aux mêmes moments. Il n'est pas encore montré aux autres.
+- Le choix reste sur l'appareil et suit le pseudo sur les autres. En ligne, il part avec les boules et le rond, change aux mêmes moments, et [tout le monde le voit](#chacun-sa-tête). Sans réseau, il est envoyé à l'ouverture suivante.
 - Aucun effet sur le jeu.
+
+#### Un perso pour chacun
+
+Personne n'a à composer son perso pour en avoir un (Julian, 30 décembre 2026) (#219). Code : `newLook` (`lib/perso.mjs`), `settlePerso` (`lib/friends.mjs`).
+
+- **Un perso est tiré au hasard, une seule fois, puis gardé** :
+  - à la création du pseudo ou du compte. S'il en avait déjà un sur l'appareil, le joueur le garde ;
+  - à l'ouverture du jeu, pour un pseudo ou un compte d'avant qui n'en a pas ;
+  - sur l'appareil, à la première ouverture, pour qui joue sans pseudo.
+- **Le perso du compte est le même sur tous les appareils.** Seul un choix du joueur dans « Mon perso » le change.
+- **Deux amis ne reçoivent pas le même corps**, tant qu'il en reste un de libre.
+- **Le tirage se tient** : homme ou femme à égalité, barbe de la couleur des cheveux et seulement pour un homme, coupe selon l'âge, cheveux gris ou blancs pour un papé ou une mamé, ni bleu ni rose. Rien de ce qui se gagne n'y est.
+- Un joueur dont le perso n'est pas connu, comme dans un salon ouvert avant cette règle ou une seconde personne sur le même appareil, en a un tiré de son prénom : le même à chaque fois et chez tout le monde.
 
 ### Aider à régler le jeu
 
@@ -2237,12 +2250,16 @@ Chaque ordi est une personne que l'on reconnaît au premier coup d'œil, toujour
 | **Tonton Jo** | 1,85 m | Grand et sec, tanné. Moustache et cheveux gris, grandes oreilles, bob jaune OBTUS, bermuda bleu délavé |
 | **Nine** | 1,72 m | La benjamine, élancée, la peau brune. Tresses en chignon, bandeau lavande, créoles dorées, bermuda noir |
 
-- **Dans une partie, deux joueurs n'ont jamais la même tête, et tous les appareils voient la même chose.** La tête dépend de la place dans la partie (`personOf`, `lib/people.mjs`), rien ne passe par le réseau :
-  - une personne à la première place a **le corps de base** : un homme d'une quarantaine d'années, tête nue ;
-  - à une autre place, une personne a la tête de l'ordi qu'elle remplace, qui n'est donc pas dans la partie. En attendant [Mon perso](#mon-perso) ;
-  - l'ordi qui prend la place d'une personne partie a sa tête à lui. Au résultat, celle de la personne revient, avec son prénom.
+- **Une personne garde son perso partout** (Julian, 30 décembre 2026) (#219) : à toutes les places, dans toutes les parties, à chaque tour du tournoi, chez tous les joueurs. Il ne dépend plus de la place ni des adversaires (`dressOf`, `lib/people.mjs`). Il vient de [son perso](#un-perso-pour-chacun), que le jeu traduit dans l'un des sept corps qui existent :
+  - homme jeune ou adulte : le corps de base, celui de Jo le Bar s'il est costaud, celui de Marius s'il est bon vivant ;
+  - homme ancien : le corps de Tonton Jo s'il est sec ou mince, sinon celui de Marius ;
+  - femme : le corps de Zézette si elle est ancienne ou bonne vivante, celui de Nine si sa peau est brune, foncée ou ébène, sinon celui de Fanny ;
+  - ses couleurs à lui pour les cheveux, la barbe, les sourcils, le chapeau, les lunettes, le bermuda et les chaussures, et sa taille : 3,5 % de moins pour « Petit format », 3 % de plus pour « Grande perche », entre 1,54 m et 1,88 m ;
+  - en attendant leurs modèles 3D (#49), la coupe, la barbe, le chapeau, les lunettes et la peau du perso ne se voient pas encore : ce sont ceux du corps.
+- **Deux joueurs d'une même partie peuvent avoir le même corps**, avec d'autres couleurs. Un ordi peut aussi ressembler à une personne.
+- **L'ordi qui prend la place d'une personne partie** a sa tête à lui. Au résultat, celle de la personne revient, avec son prénom.
 - **Marius est l'ordi de la première place** : on ne le voit donc qu'en ligne, quand une personne l'a laissée libre ou a quitté la partie.
-- **Au [tournoi à deux](#tournoi-à-deux)**, les cinquante joueurs se partagent les six corps, avec leurs propres couleurs de cheveux, de chapeau, de bermuda, de chaussures et de lunettes. Deux joueurs d'une même équipe n'ont jamais le même corps. Le pointeur de notre équipe a le corps de base, et l'autre place celui de Jo le Bar, Tonton Jo ou Marius, le premier que l'équipe d'en face n'a pas.
+- **Au [tournoi à deux](#tournoi-à-deux)**, les cinquante joueurs se partagent les six corps, avec leurs propres couleurs de cheveux, de chapeau, de bermuda, de chaussures et de lunettes. Les deux adversaires d'un tour n'ont jamais le même corps. Les deux personnes gardent leur perso, du premier tour à la finale.
 - **Dédé, dans un [coup miroir](#indices-et-coup-miroir), a le corps de base.**
 - Tous portent le polo de leur équipe. Rien d'autre sur eux n'en a le bleu ni l'orange.
 - **Le [Maillot de champion](#cadeaux-exclusifs)** écrit dans le dos « CHAMPION DU PASTAGA » et le nom du joueur, à la place du nom de l'équipe. La couleur reste celle de l'équipe. Il se met dans l'onglet « Maillot » du choix des boules, se voit dans toutes les parties, et tout le monde le voit en ligne.
@@ -2366,7 +2383,7 @@ Un fichier du jeu qui arrive mal suffit à empêcher l'écran de s'afficher. Cel
 | Aspect des boules et du cochonnet | `metals`, `plastics` et `skin` dans `lib/boules.js`, `lib/jack-skin.js` pour le cochonnet, cochonnets à gagner et couleurs dans `lib/jacks.mjs`, couleur d'un terrain dans `jack` (`lib/maps.mjs`), logos dans [MARQUES.md](MARQUES.md) |
 | Sacoches | Noms et conditions dans `lib/bags.mjs`, places dans `lib/bag-spots.mjs`, modèles dans `lib/bag-models.js`, images du menu par `scripts/sacs.mjs`, guide dans [SACOCHES-3D.md](SACOCHES-3D.md) |
 | Personnage du joueur | `lib/perso.mjs`, écran dans `app/Perso.jsx`, dessins dans `app/PersoIcons.jsx`, demande à la 3D dans `docs/PERSO-3D.md` |
-| Tête de chaque joueur dans le rond | `lib/people.mjs`. Corps, cheveux, chapeaux et couleurs décrits dans `art/lanceur/perso.py`, fabriqués dans [art/lanceur](../art/lanceur/README.md) |
+| Tête de chaque joueur dans le rond, à partir de son perso | `lib/people.mjs`. Corps, cheveux, chapeaux et couleurs décrits dans `art/lanceur/perso.py`, fabriqués dans [art/lanceur](../art/lanceur/README.md) |
 | Niveaux, expérience, séries de boules | `lib/collection.mjs`, écran dans `app/Collection.jsx`. Catalogue et conditions : `lib/skins.mjs`, menu dans `app/Skins.jsx`. Première fois avec des boules ou un rond gagnés : `lib/news.mjs` |
 | Stats du joueur : calcul et lecture | `lib/stats.mjs`, écran dans `app/Profile.jsx` |
 | Profil d'un autre joueur, étiquette des ordis | `app/PlayerCard.jsx`, `BotTag` dans `app/Presence.jsx`, stats envoyées au salon dans `dressOf` (`lib/service.mjs`) |
@@ -2739,3 +2756,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-29 | On peut aussi marquer le but pour annoncer qu'on le tire, avec un viseur jaune et « Tir au but ! » : au clic, à l'appui long, dans le Mètre et au tour d'un coéquipier (#206). |
 | 2026-12-29 | Ralenti : 3 par équipe et par partie, partagés entre coéquipiers, au lieu de 3 par joueur (#213). |
 | 2026-12-29 | L'écran blanc en anglais « This page couldn't load » disparaît. Le jeu attend ses fichiers et se recharge tout seul, puis affiche au besoin un écran en français qui ramène à la partie (#211). |
+| 2026-12-30 | Chacun garde son propre perso, à toutes les places, à chaque tour du tournoi et chez tous les joueurs. Un perso est tiré au hasard à la création du compte, ou une fois pour un compte existant, puis gardé (#219). |

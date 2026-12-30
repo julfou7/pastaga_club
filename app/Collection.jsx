@@ -17,7 +17,7 @@ import { newsOf, unlocked } from "../lib/news.mjs";
 import { rings, ringsAt } from "../lib/rings.mjs";
 import { usualBag } from "../lib/bags.mjs";
 import { isOwned, isRicher, joinKept, keptOf, keptWith, numbersOf, skins, wornIn } from "../lib/skins.mjs";
-import { lookOf, shortLook, wardrobe } from "../lib/perso.mjs";
+import { wardrobe, wornLook } from "../lib/perso.mjs";
 import { countStars, passedOf as centOf, starsOf } from "../lib/cent.mjs";
 import { passedOf } from "../lib/campagne.mjs";
 import { playedOf, situationsOf } from "../lib/defi.mjs";
@@ -109,7 +109,7 @@ export function useCollection() {
       const { xp, stats, fresh } = ledger(),
         now = merits(),
         look = { boules: seriesWith(read("boules"), now, xp), rond: wornIn("rond", read("rond"), now, "corail"), but: wornIn("but", read("but"), now, "but-terrain"), maillot: wornIn("maillot", read("maillot"), now, "maillot-club"), sac: wornIn("sac", read("sac"), now, usualBag) };
-      return { stats, level: levelAt(xp).n, ...look, perso: shortLook(lookOf(read("perso"), now)), ...newsOf(fresh, look) };
+      return { stats, level: levelAt(xp).n, ...look, ...wornLook(read("perso"), now), ...newsOf(fresh, look) };
     },
     news: (look) => newsOf(book.fresh, look),
     // Everyone has seen them.

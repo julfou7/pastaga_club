@@ -25,6 +25,7 @@ export const players = sqliteTable('players', {
   jours: text('jours').notNull().default(''), // every daily challenge played, one digit each (daysOf in lib/defi.mjs)
   xp: integer('xp').notNull().default(0), // experience, from which the level comes
   kept: text('kept'), // ids of the skins earned for good, in JSON (lib/skins.mjs)
+  perso: text('perso'), // their character, in JSON (lib/perso.mjs), drawn once then kept
   stats: text('stats'), // figures of the finished games, in JSON (lib/stats.mjs)
 });
 // The devices where a player is signed in. A device's secret is only kept as a hash.
