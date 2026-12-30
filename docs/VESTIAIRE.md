@@ -1,6 +1,6 @@
 # Le vestiaire du club
 
-Le catalogue complète le menu « Mon perso », déjà ouvert à tous. Ouvrir la page d’accueil avec `?essai=perso`, ou « Mon joueur → Son corps et ses vêtements », puis **Catalogue**. Utiliser un profil de navigateur de test, car **Garder** emprunte le vrai parcours de sauvegarde.
+Les pièces se choisissent dans « Mon joueur », ouvert à tous depuis l’accueil ou avec `?essai=perso`. La liste complète, pièces à produire comprises, n’est plus dans le jeu (#258) : elle est dans l’inventaire ci-dessous. Utiliser un profil de navigateur de test, car un choix est gardé dès qu’on le touche.
 
 [Les rendus de la cabine](../art/lanceur/vestiaire.jpg) · [La tenue dans le rond](../art/lanceur/vestiaire-terrain.jpg) · [Toutes les références, conditions et pièces restant à produire](VESTIAIRE-INVENTAIRE.md)
 
@@ -41,7 +41,7 @@ Les familles de produits s’inspirent des rubriques publiques [Décathlon](http
 
 ## Sponsors et fédération fictive
 
-Dans **Mon perso → Sponsors**, choisir Poitrine, Dos ou Manches, puis une enseigne ou Sans sponsor. Les deux manches vont ensemble. Un changement de haut ou le dé des tenues conserve les choix. Les trois identifiants facultatifs se sauvegardent avec la tenue. Les profils antérieurs sont sans sponsor. Un essai verrouillé ne se sauvegarde pas. Les profils distants sont déclaratifs comme pour les autres vêtements.
+Dans **Mon joueur → Sponsors**, choisir Poitrine, Dos ou Manches, puis une enseigne ou Sans sponsor. Les deux manches vont ensemble. Un changement de haut ou le dé des tenues conserve les choix. Les trois identifiants facultatifs se sauvegardent avec la tenue. Les profils antérieurs sont sans sponsor. Un essai verrouillé ne se sauvegarde pas. Les profils distants sont déclaratifs comme pour les autres vêtements.
 
 [Planche de la cabine](../art/lanceur/sponsors.jpg) · [Même veste au Vieux-Port](../art/lanceur/maillots.jpg)
 
@@ -53,7 +53,7 @@ Dans **Mon perso → Sponsors**, choisir Poitrine, Dos ou Manches, puis une ense
 
 ## Les chaussures du bouliste
 
-Dans **Mon perso → Tenue → Chaussures**, choisir les Espadrilles du bouliste ou les Baskets OBTUS, puis utiliser le bouton **Pied gauche / Pied droit** pour inspecter les accessoires. Les deux créations ont leurs propres matériaux et masquent le choix de teinte sans effacer la couleur des baskets d’origine.
+Dans **Mon joueur → Tenue → Chaussures**, choisir les Espadrilles du bouliste ou les Baskets OBTUS, puis utiliser le bouton **Pied gauche / Pied droit** pour inspecter les accessoires. Les deux créations ont leurs propres matériaux et masquent le choix de teinte sans effacer la couleur des baskets d’origine.
 
 [Les deux paires sur le rig](../art/lanceur/chaussures.jpg) · [Le terrain de face et de dos](../art/lanceur/maillots.jpg)
 

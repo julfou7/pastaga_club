@@ -86,11 +86,10 @@ import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
 import { ArrivalBell, BackCard, BackList, FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
-import { isLook, ready as isPersoReady, newLook, onTrial, sentLook, wornLook } from "../lib/perso.mjs";
-import { Perso } from "./Perso";
+import { isLook, newLook, sentLook, wornLook } from "../lib/perso.mjs";
+import { Player } from "./Player";
 import { profileOf } from "../lib/gesture-profiles.mjs";
 import { Gear, Profile, ProfileRow } from "./Profile";
-import { BouleSkins } from "./Skins";
 import { GiftBox, GiftCard } from "./Gift";
 import { modeOf, parcelsOf } from "../lib/gifts.mjs";
 import Board from "./Board";
@@ -656,7 +655,6 @@ export default function Club() {
     [perso, setPerso] = useState(null),
     [gestureId, setGestureId] = useState(""),
     [part, setPart] = useState(null),
-    [persoTrial, setPersoTrial] = useState(false),
     [code, setCode] = useState(""),
     [record, setRecord] = useState(0),
     // Levels of precision shooting passed so far.
@@ -910,7 +908,6 @@ export default function Club() {
     setPerso(someone);
     const gesture = new URLSearchParams(location.search).get("geste") ?? prefs("geste", "");
     setGestureId(profileOf(gesture) ? gesture : "");
-    setPersoTrial(onTrial(location.search, localStorage));
     best.current = Number(prefs("tir", 0)) || 0;
     setRecord(best.current);
     climbed.current = passedOf(prefs("campagne", 0));
@@ -975,7 +972,7 @@ export default function Club() {
       else setDialog("join");
     } else if (new URL(location.href).searchParams.has("defi")) setDialog("defi");
     else if (new URL(location.href).searchParams.has("ami")) setDialog("friends");
-    else if (new URL(location.href).searchParams.get("essai") === "perso") setDialog("perso");
+    else if (new URL(location.href).searchParams.get("essai") === "perso") setDialog("collection");
     return close;
   }, []);
   useEffect(() => {
@@ -1072,7 +1069,8 @@ export default function Club() {
     url.searchParams.delete("geste");
     history.replaceState(history.state, "", url);
   }
-  // « Mon joueur », open at one of its tabs.
+  // « Mon joueur », open at one of its rows. `redrawn`: the character changed there, the account does not know yet.
+  const redrawn = useRef(false);
   function dressUp(tab = null) {
     setPart(tab);
     visit("collection");
@@ -2459,25 +2457,29 @@ export default function Club() {
         </Panel>
       )}
       {dialog === "collection" && (
-        <Panel title="Mon joueur" close={leave} wide className="fitting">
-          <BouleSkins
-            collection={collection}
-            rond={rond}
-            chooseRing={chooseRing}
-            but={but}
-            chooseJacket={chooseJacket}
-            maillot={maillot}
-            chooseShirt={chooseShirt}
-            sac={sac}
-            chooseBag={chooseBag}
-            name={user.name || g?.players[seat]?.name}
-            start={part}
-            gesture={gestureId}
-            chooseGesture={chooseGesture}
-            perso={isPersoReady || persoTrial ? () => visit("perso") : null}
-            later={live && !local}
-          />
-        </Panel>
+        <Player
+          look={perso}
+          facts={collection.earned()}
+          name={user.name || g?.players[seat]?.name}
+          worn={{ boules: collection.set, rond, but, maillot, sac }}
+          wear={(slot, id) => ({ boules: collection.choose, rond: chooseRing, but: chooseJacket, maillot: chooseShirt, sac: chooseBag })[slot](id)}
+          gesture={gestureId}
+          chooseGesture={chooseGesture}
+          start={part}
+          later={live && !local}
+          keep={(look) => {
+            setPerso(look);
+            save("perso", look);
+            save("perso-neuf", true);
+            redrawn.current = true;
+          }}
+          close={() => {
+            // Told once, not at each touch.
+            if (redrawn.current) friends.keepPerso();
+            redrawn.current = false;
+            leave();
+          }}
+        />
       )}
       {dialog === "gear" && (
         <Panel title="Ma boule et mon rond" close={leave}>
@@ -2497,22 +2499,6 @@ export default function Club() {
             hundred={cent.passed}
           />
         </Panel>
-      )}
-      {dialog === "perso" && (
-        <Perso
-          look={perso}
-          facts={collection.earned()}
-          set={collection.set}
-          rond={rond}
-          close={leave}
-          keep={(look) => {
-            setPerso(look);
-            save("perso", look);
-            save("perso-neuf", true);
-            friends.keepPerso();
-            leave();
-          }}
-        />
       )}
       {dialog === "friends" && (
         <Panel title="Mes amis" kicker="Pétanque en ligne" close={() => open(null)}>

@@ -1,4 +1,4 @@
-/* « Mon perso »: the character above, one line of choices below. On a computer, side by side. */
+/* « Mon joueur » (app/Player.jsx): the player above, one row of choices below. On a computer, side by side. */
 .perso {
   position: absolute;
   inset: 0;
@@ -13,15 +13,41 @@
 }
 .perso header {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
-  display: flex;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
   align-items: center;
-  justify-content: space-between;
+  gap: 10px;
   padding: max(12px, env(safe-area-inset-top)) 14px 0;
 }
 .perso h2 {
-  font: 1.75rem/1 var(--display);
+  font: 1.6rem/1.05 var(--display);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  animation: persopop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes persopop {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+/* The dice turn over each time they are thrown. */
+.perso .dice svg {
+  animation: persodice 0.7s ease-out;
+}
+@keyframes persodice {
+  from {
+    transform: rotate(-540deg) scale(0.7);
+  }
+}
+/* Under the dice: back to who they were. */
+.perso header .back {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 14px;
 }
 .perso header .round {
   pointer-events: auto;
@@ -74,36 +100,66 @@
 }
 .perso section {
   display: grid;
-  grid-template: auto auto auto 262px auto / minmax(0, 1fr);
-  padding: 12px 0 max(14px, env(safe-area-inset-bottom));
+  grid-template: auto auto auto 200px auto / minmax(0, 1fr);
+  padding: 10px 0 max(14px, env(safe-area-inset-bottom));
   background: radial-gradient(ellipse at top, #fffbee 12%, #fff3d4);
   border-top: 4px solid var(--ink);
   border-radius: 30px 30px 0 0;
 }
 /* The colours take their place on the tiles: the panel never changes height. */
 .perso .tinted {
-  grid-template-rows: auto auto auto 212px auto;
+  grid-template-rows: auto auto auto 152px auto auto;
 }
+/* The steps, on one line that turns yellow behind the player. */
 .perso nav {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  gap: 6px;
-  padding: 0 14px;
+  isolation: isolate;
+  padding: 0 6px;
 }
 .perso nav button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  font: 0.84rem/1 var(--display);
+}
+.perso nav button + button::before {
+  content: "";
+  position: absolute;
+  top: 19px;
+  right: 50%;
+  width: 100%;
+  height: 4px;
+  z-index: -1;
+  background: #e6d9b8;
+}
+.perso nav .seen + button::before {
+  background: var(--sun);
+}
+.perso nav i {
+  position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
-  height: 46px;
-  border-radius: 15px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #f1e6c9;
+  transition: transform 0.25s cubic-bezier(0.2, 1.8, 0.4, 1);
 }
 .perso nav svg {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
 }
-.perso nav [aria-pressed="true"] {
+.perso nav .seen i {
+  background: var(--sun);
+}
+.perso nav [aria-pressed="true"] i {
   background: var(--ink);
   color: #fff;
+  transform: scale(1.08);
 }
 .persochips {
   display: flex;
@@ -123,7 +179,7 @@
   display: grid;
   place-items: center;
   min-height: 44px;
-  padding: 0 10px;
+  padding: 0 9px;
   font: 1.02rem/1 var(--display);
   color: #46597a;
 }
@@ -136,7 +192,7 @@
   align-content: center;
   justify-items: center;
   gap: 3px;
-  height: 52px;
+  height: 54px;
   padding: 0 14px;
   text-align: center;
 }
@@ -145,7 +201,16 @@
   font-weight: 400;
 }
 .personame small {
-  font: 800 0.86rem/1.15 var(--font);
+  font: 800 0.88rem/1.15 var(--font);
+  text-wrap: balance;
+}
+.personame svg {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 4px;
+  stroke-width: 3;
+  vertical-align: -1.5px;
 }
 .persolist {
   overflow-y: auto;
@@ -153,14 +218,10 @@
   overscroll-behavior: contain;
   padding: 2px 14px 10px;
 }
-.persogrid,
-.persoskins {
+.persogrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-}
-.persoskins {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 .persolist button {
   position: relative;
@@ -174,6 +235,62 @@
 .persolist button > svg {
   width: 70px;
   height: 70px;
+}
+/* The boules and what goes with them, next to the drawings. */
+.persolist button > :is(.flatboule, .jacket, .bag) {
+  width: 62px;
+}
+.persolist .jacket img {
+  width: 58px;
+  height: 58px;
+}
+.persolist .edge {
+  stroke: var(--ink);
+  stroke-width: 9;
+}
+.persolist button > svg:has(> .edge) {
+  fill: none;
+  stroke-width: 6;
+}
+.persolist .shut > :is(.flatboule, .jacket, .bag) {
+  width: 46px;
+  margin-bottom: 20px;
+  opacity: 0.62;
+}
+.persolist .shut .jacket img {
+  width: 46px;
+  height: 46px;
+}
+/* The two throws: their picture is enough, the player shows the rest. */
+.persogrid.films {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.persogrid.films button {
+  height: 184px;
+  padding: 5px;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.films img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  border-radius: 12px;
+}
+.persogrid.few {
+  grid-template-columns: repeat(auto-fit, minmax(0, 132px));
+  justify-content: center;
+}
+.persogrid.few button {
+  height: 120px;
+}
+.persogrid.few button > svg {
+  width: 92px;
+  height: 92px;
+}
+.persogrid.few .shut > svg {
+  width: 64px;
+  height: 64px;
 }
 .persolist .near {
   border-radius: 50%;
@@ -193,7 +310,7 @@
 .persolist .tried {
   border: 3px dashed var(--ink);
 }
-.persolist .tried > svg {
+.persolist .tried > :first-child {
   opacity: 1;
 }
 .persolist small {
@@ -218,17 +335,13 @@
 .persoage i {
   font: 900 0.85rem/1 var(--font);
 }
-.perso footer {
-  display: grid;
-  gap: 10px;
-  padding: 8px 14px 0;
-}
 .persodots {
   display: flex;
   justify-content: space-between;
   max-width: 440px;
   width: 100%;
   margin: auto;
+  padding: 4px 14px;
 }
 .persodots button {
   display: grid;
@@ -248,18 +361,134 @@
     0 0 0 3px #fff6dd,
     0 0 0 6px var(--ink);
 }
-.perso footer .btn {
-  width: 100%;
+.perso section .btn {
+  width: calc(100% - 28px);
   max-width: 440px;
-  margin: auto;
+  margin: 4px auto 4px;
+  min-height: 52px;
+}
+.persolater {
+  text-align: center;
+  font: 800 0.84rem/1.3 var(--font);
+}
+/* What is chosen, large beside the player. */
+.persothing {
+  position: absolute;
+  right: 3%;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: min(46%, 290px);
+  animation: persopop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.persothing > * {
+  width: 86%;
+  max-width: none;
+}
+.persothing .showcase {
+  aspect-ratio: 1;
+}
+.persothing .showcase canvas {
+  position: static;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  cursor: grab;
+}
+.persothing > .bag {
+  width: 100%;
+}
+.persothing .jacket img,
+.persothing .jacket img:not(:last-child) {
+  display: block;
+  width: 60%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.persothing .jacket img + img {
+  margin-left: -14%;
+}
+.persostage .persothing svg {
+  position: static;
+  height: auto;
+  padding: 0;
+  opacity: 1;
+  animation: none;
+}
+.persostage .flatboule svg {
+  position: absolute;
+  height: 100%;
+}
+.changing {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  z-index: 1;
+  padding: 12px 15px;
+  border-radius: 20px;
+  background: #fff;
+  font: 0.98rem/1 var(--display);
+  /* Mostly too short to be told. */
+  animation: persopop 0.3s 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+}
+.angles {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+}
+.angles button {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 20px;
+  background: #071c43d9;
+  color: #fff;
+  font: 0.98rem/1 var(--display);
+}
+/* Their entrance. */
+.perso:has(.entrance) h2 {
+  font-size: 2.6rem;
+}
+.perso .entrance {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 20px;
+}
+.entrance p {
+  padding: 0 20px 10px;
+  text-align: center;
+  text-wrap: balance;
+  font: 1.35rem/1.2 var(--display);
+}
+.perso .confetti {
+  position: fixed;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+.perso .confetti i {
+  animation-iteration-count: 3;
 }
 /* A short phone keeps two lines and a half of tiles. */
 @media (max-height: 740px) {
   .perso section {
-    grid-template-rows: auto auto auto 200px auto;
+    grid-template-rows: auto auto auto 150px auto;
   }
   .perso .tinted {
-    grid-template-rows: auto auto auto 150px auto;
+    grid-template-rows: auto auto auto 102px auto auto;
+  }
+  .persogrid.few button {
+    height: 100px;
+  }
+  .persogrid.films button {
+    height: 138px;
   }
 }
 /* A computer, or a phone held sideways. */
@@ -270,57 +499,121 @@
   .perso section,
   .perso .tinted {
     grid-area: 1 / 2 / 3 / 3;
-    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
-    padding: 16px 6px max(16px, env(safe-area-inset-bottom));
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+    align-content: start;
+    padding: 18px 8px max(16px, env(safe-area-inset-bottom));
     border-top: 0;
     border-left: 4px solid var(--ink);
     border-radius: 30px 0 0 30px;
   }
+  .perso h2 {
+    font-size: 2rem;
+  }
+}
+/* Larger tiles where there is room. */
+@media (min-aspect-ratio: 1/1) and (min-height: 640px) {
+  .persogrid.few {
+    grid-template-columns: repeat(auto-fit, minmax(0, 170px));
+  }
+  .persogrid.few button {
+    height: 170px;
+  }
+  .persogrid.few button > svg {
+    width: 120px;
+    height: 120px;
+  }
+  .persogrid.few .shut > svg {
+    width: 100px;
+    height: 100px;
+  }
+  .perso nav {
+    margin-bottom: 8px;
+  }
+  .perso nav button {
+    font-size: 1rem;
+  }
+  .perso nav i {
+    width: 52px;
+    height: 52px;
+  }
+  .perso nav button + button::before {
+    top: 24px;
+  }
+  .perso nav svg {
+    width: 29px;
+    height: 29px;
+  }
+  .personame {
+    height: 70px;
+  }
+  .personame b {
+    font-size: 1.45rem;
+  }
+  .personame small {
+    font-size: 1rem;
+  }
+  .persolist button {
+    height: 118px;
+  }
+  .persolist button > svg {
+    width: 88px;
+    height: 88px;
+  }
+  .persolist .shut > svg {
+    height: 66px;
+  }
+  .persolist button:not(.shut) > :is(.flatboule, .jacket, .bag),
+  .persolist button:not(.shut) .jacket img {
+    width: 80px;
+    height: auto;
+  }
+  .persogrid.films button {
+    height: 300px;
+  }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 480px) {
+  .perso section,
+  .perso .tinted {
+    padding-block: 6px;
+  }
   .perso nav button {
-    height: 40px;
+    font-size: 0.72rem;
+    gap: 2px;
+  }
+  .perso nav i {
+    width: 32px;
+    height: 32px;
+  }
+  .perso nav button + button::before {
+    top: 14px;
+  }
+  .perso nav svg {
+    width: 19px;
+    height: 19px;
+  }
+  .persochips button {
+    min-height: 36px;
   }
   .persochips {
     padding-top: 0;
   }
   .personame {
-    height: 40px;
+    height: 38px;
   }
-  .perso footer {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-  }
-  .perso footer .btn {
-    grid-column: 2;
-    width: auto;
+  .persodots button {
+    height: 28px;
   }
   .persodots i {
     width: 20px;
     height: 20px;
   }
+  .perso section .btn {
+    min-height: 42px;
+    font-size: 1.15rem;
+  }
 }
-/* Keep the mirror's normal framing and pointer rotation with the catalogue controls over it. */
-.persostage .angles { position:absolute; bottom:6px; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; z-index:1; }
-.persostage .angles button, .persostage span { background:#102f49; color:#fff; border-radius:22px; padding:9px 15px; font-weight:700; }
-.persostage span { position:relative; }
-.perso .casier {
-  position:absolute; inset:0; z-index:1; display:flex; flex-direction:column;
-  background:#fff9e6; color:var(--ink); margin:auto; max-width:720px;
-  padding:max(14px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));
-  gap:10px; box-shadow:0 0 0 100vmax #12294285;
+@media (prefers-reduced-motion: reduce) {
+  .perso :is(h2, .dice svg, .persothing) {
+    animation: none;
+  }
 }
-.casier .shelf { display:flex; align-items:center; gap:10px; justify-content:space-between; }
-.casier .shelf b { font:1.55rem var(--display); }
-.casier .shelf button { padding:8px; }
-.casier .shelf input, .casier .shelf select { min-width:0; flex:1; border-radius:12px; border:2px solid var(--ink); padding:8px; color:inherit; font:700 16px var(--font); background:white; }
-.casier .persochips { flex:none; padding:0; }
-.casier small { font-size:.8rem; font-weight:700; }
-.shelfList { display:grid; overflow:auto; align-content:start; gap:8px; padding-bottom:16px; }
-.shelfList button { text-align:left; padding:11px; display:flex; align-items:center; gap:12px; background:white; color:inherit; border-radius:15px; border:1px solid #19345622; }
-.shelfList button:disabled { opacity:1; cursor:default; }
-.shelfList svg { width:48px; height:48px; flex:none; }
-.shelfList span { display:grid; gap:3px; flex:1; }
-.shelfList small { color:#496278; }
-.shelfList strong { background:#ffcf41; border-radius:16px; padding:6px 9px; font-size:.8rem; }
-@media (max-width:370px) { .persostage .angles button { padding:8px; font-size:13px; } }
