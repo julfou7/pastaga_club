@@ -47,12 +47,12 @@ Un nom de variante par emplacement, toujours complet dans le menu :
 
 ### En partie
 
-- `createThrower` (`lib/lanceur.js`) dessine un seul joueur à la fois. `dress(team, name)` lui donne la couleur de son équipe et le corps de `name`, l'un de ceux de `lib/people.mjs`, ou de l'homme de base si `name` est vide : c'est là que le `look` doit arriver. `invite(names)` télécharge des joueurs, `has(name)` dit si l'un d'eux est prêt.
+- `createThrower` (`lib/lanceur.js`) dessine un seul joueur à la fois. `dress(team, name)` lui donne la couleur de son équipe et le corps de `name`, l'un de ceux de `lib/people.mjs`, ou de l'homme de base si `name` est vide : le perso arrive déjà ici, traduit par `dressOf` (`lib/people.mjs`) : `tint` (couleurs, dont `peau`) et `look` (`height` en cm, `coiffe` avec coupe, barbe, chapeau, lunettes et leurs couleurs). `invite(names)` télécharge des joueurs, `has(name)` dit si l'un d'eux est prêt.
 - Dans `lib/court.js`, `render.pose({ gesture, t, yaw, team, name })` est appelé quatre fois, dans `celebrate`, `cast`, `ready` et `tossed`. `who` y est le numéro du joueur : `state.g.players[who].perso`.
 - Seules les pièces portées dans la partie se téléchargent. Aujourd'hui, `packs`, `colours` et `reliefs` chargent l'homme de base en entier, puis chaque autre joueur de la partie (`personsOf`) a un seul paquet, qui dit aussi ce qu'il ne porte pas (`sans`).
 - **Il n'arrête jamais l'image** : il se prépare par petits morceaux (`breathe`, `prepare`), jamais pendant une jauge ni un lancer.
 - Une pièce pas encore arrivée ne retarde personne : montre celle de départ.
-- Les ordis n'ont pas de `perso` : chacun a [sa tête à lui](GAMEPLAY.md#chacun-sa-tête), fabriquée d'avance ([#38](https://github.com/julfou7/pastaga_club/issues/38)). Une personne sans `perso` a l'homme de base à la première place, ou la tête de l'ordi qu'elle remplace : le `look` remplacera les deux.
+- Les ordis n'ont pas de `perso` : chacun a [sa tête à lui](GAMEPLAY.md#chacun-sa-tête), fabriquée d'avance ([#38](https://github.com/julfou7/pastaga_club/issues/38)). Une personne sans `perso` en a un [tiré de son prénom](GAMEPLAY.md#un-perso-pour-chacun).
 
 ### Ouvrir aux joueurs
 

@@ -25,12 +25,11 @@ test("Le casting couvre exactement les 25 pointeurs et 25 tireurs sans dupliquer
 test("Seuls les adversaires du tour portent leur fiche, même si une personne a le même pseudo", () => {
   const g = { cup: {}, turn: 1, players: ["Fanny", "La Cigogne", "Nine", "Le Boucher"].map((name, i) => ({ name, bot: !!(i % 2) })) };
   const saved = JSON.stringify(g);
-  assert.equal(dressOf(g, 0).look, null);
-  assert.equal(dressOf(g, 2).look, null);
+  for (const i of [0, 2]) assert.ok(!Object.values(cupLooks).includes(dressOf(g, i).look));
   assert.equal(dressOf(g, 1).look.motion.hand, "left");
   assert.equal(dressOf(g, 3).look, cupLooks["Le Boucher"]);
   assert.deepEqual(dressOf(JSON.parse(saved), 1), dressOf(g, 1));
-  assert.deepEqual(personsOf(g), ["nine", "", "tonton", "jo"]);
+  assert.deepEqual(personsOf(g), [...new Set([1, 0, 2, 3].map((i) => dressOf(g, i).name))]);
   assert.equal(JSON.stringify(g), saved);
   delete g.cup;
   assert.equal(dressOf(g, 1).look, null);
