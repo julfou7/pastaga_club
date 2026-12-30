@@ -2026,15 +2026,15 @@ Tout ce qui se voit du joueur, sur un seul écran, à composer étape par étape
   - Le style vaut pour le tir de son propre joueur, dès le lancer suivant. Sa main vaut aussi au point et au cochonnet. Il ne change ni la trajectoire ni la difficulté. Il reste sur l'appareil (`pc-geste`), et les autres joueurs en ligne ne le voient pas. L'[entraînement](#entraînement) montre toujours le gaucher.
 - **Le style de pointage** (`pointings`, `lib/gesture-profiles.mjs`, #280), à côté : son joueur pointe en boucle. Tous sont libres. **Le classique**, au départ, est accroupi et fait sauter la boule dans sa main ; c'est aussi le point des ordis et des autres joueurs. Les quatre autres ont leur lancer relevé sur de vrais points filmés, le reste est accentué :
 
-    | Style | Position | Ce qu'on voit | Le bras se prépare en |
-    | --- | --- | --- | --- |
-    | **Le pêcheur** | accroupi | Patient, presque pas d'élan ; le bras reste tendu comme une canne et la main tourne, comme pour guider la boule | 2,1 s |
-    | **Le clocher** | accroupi | Boule devant les yeux, penché de côté, l'autre bras ouvert, grand élan ; il monte derrière sa boule, la main plus haut que la tête | 1,3 s |
-    | **La grue** | debout | L'autre main dans le dos, la boule l'y rejoint, genoux pliés ; il finit sur la pointe des pieds, la main au ciel | 1,8 s |
-    | **L'équerre** | debout | Plié en deux, la boule se balance comme un pendule, l'autre bras raide derrière ; après, la main guide la boule de gauche à droite | 1,8 s |
+    | Style | Position | Ce qu'on voit |
+    | --- | --- | --- |
+    | **Le pêcheur** | accroupi | Patient, presque pas d'élan ; le bras reste tendu comme une canne et la main tourne, comme pour guider la boule |
+    | **Le clocher** | accroupi | Boule devant les yeux, penché de côté, l'autre bras ouvert, grand élan ; il monte derrière sa boule, la main plus haut que la tête |
+    | **La grue** | debout | L'autre main dans le dos, la boule l'y rejoint, genoux pliés ; il finit sur la pointe des pieds, la main au ciel |
+    | **L'équerre** | debout | Plié en deux, la boule se balance comme un pendule, l'autre bras raide derrière ; après, la main guide la boule de gauche à droite |
 
   - Il vaut pour « Pointer », « Portée » et « Rouler », dès le lancer suivant. On pointe de la main du style de tir : un gaucher pointe de la gauche.
-  - Le bras recule dès que la jauge démarre, puis attend en haut. Avec le classique, il ne recule qu'au lancer. La jauge n'attend jamais le bras, et la vue ne bouge pas.
+  - Pendant qu'on vise, il passe de son attente à sa visée et revient, lentement : la grue ramène la boule dans son dos, l'équerre la balance. Pendant les jauges, il ne bouge pas, comme le classique.
   - La boule part au même instant que dans le classique, et le jeu calcule le même lancer : ni la trajectoire ni la difficulté ne changent. Debout, elle quitte la main plus haut, là où part celle d'un tir. La caméra derrière le joueur monte alors comme pour un tir.
   - Il reste sur l'appareil (`pc-pointage`), et les autres joueurs en ligne ne le voient pas. L'[entraînement](#entraînement) garde le point classique.
 - Un appareil réglé pour réduire les animations montre le joueur immobile, sans tour sur lui-même.

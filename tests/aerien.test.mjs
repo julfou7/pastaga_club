@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { breathAt, tensionAt } from "../lib/gesture.mjs";
+import { breathAt, idleAt, lead, tensionAt } from "../lib/gesture.mjs";
 import { ownView } from "../lib/cameras.mjs";
 import { access, readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
@@ -144,4 +144,14 @@ test("On reconnaît chaque style de pointage : ses deux mains ne sont celles d�
   for (const { id, clip, tables } of pointed) seen[id] = [...marks(await tables.real(clip + ".boule")), ...after(await tables.real(clip + ".boule_g"))];
   const names = Object.keys(seen);
   for (const a of names) for (const b of names) if (a < b) assert.ok(Math.hypot(...seen[a].map((v, k) => v - seen[b][k])) > 0.25, `${a} ${b}`);
+});
+
+test("En visant, chacun va de son attente à sa visée, et s’arrête avant de lancer", () => {
+  const far = (until) => Math.max(...Array.from({ length: 400 }, (_, i) => idleAt(100 * i, "pointe", until)));
+  assert.ok(Math.abs(far() + 3.2) < 0.01);
+  for (const { calm } of Object.values(pointers)) {
+    assert.ok(calm < -lead / 1000);
+    assert.equal(idleAt(0, "pointe", calm), -7);
+    assert.ok(Math.abs(far(calm) - calm) < 0.01);
+  }
 });
