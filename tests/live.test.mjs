@@ -48,7 +48,7 @@ function page(t, { up = true, poll = async () => ({ version: 1 }) } = {}) {
       await Promise.resolve();
     }
   };
-  return { net, events, sockets, log, wait, stop, react, say, type, point };
+  return { net, events, sockets, room, log, wait, stop, react, say, type, point };
 }
 const hellos = (ws) => ws.sent.filter((m) => m !== "ping").length;
 
@@ -185,5 +185,24 @@ test("Un endroit montré passe par la connexion ouverte, sans toucher à l’ét
   await wait(20);
   assert.deepEqual(log.shown, [[2, spot]]);
   assert.equal(log.got.length, states);
+  stop();
+});
+
+test("Un salon laissé de côté le dit au serveur, une partie en cours non", async (t) => {
+  const { events, sockets, room, wait, stop } = page(t);
+  room.game = { phase: "lobby" };
+  await wait(100);
+  const said = () => sockets[0].sent.filter((m) => m !== "ping").map((m) => JSON.parse(m).hidden);
+  document.hidden = true;
+  events.visibilitychange();
+  await wait(100);
+  document.hidden = false;
+  events.visibilitychange();
+  await wait(100);
+  assert.deepEqual(said(), [false, true, false]);
+  room.game = { phase: "play", turn: 0, players: [{}] };
+  document.hidden = true;
+  events.visibilitychange();
+  assert.equal(said().length, 3);
   stop();
 });
