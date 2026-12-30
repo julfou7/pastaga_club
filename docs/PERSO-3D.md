@@ -116,7 +116,7 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `coupe` | `court`, `rase`, `brosse`, `raie`, `banane`, `boucles`, `afro`, `locks`, `couronne`, `carre`, `long`, `queue`, `chignon`, `tresse`, et `epis`, `ondes` pour le tournoi. `chauve` n'a besoin de rien. `mulet` montre `court` | 68 à 323 Ko, puis 73 Ko en commun |
 | `barbe` | toutes | 26 à 304 Ko, puis 97 Ko en commun |
 | `chapeau` | `casquette`, `bob`, `beret`, `visiere`, et `bandeau` | 44 à 124 Ko |
-| `lunettes` | `rondes`, `vue`, `soleil` | 15 Ko |
+| `lunettes` | `rondes`, `vue`, `soleil` | 2 300 points d’expérience |
 
 - **Cheveux et barbes sont plantés mèche par mèche** ([`planter.py`](../art/lanceur/planter.py)) : des rubans étroits qui poussent de la peau dans le sens du peigne, plus fins et plus rares à la lisière. Julian a refusé la version d'avant, des coques pleines et des barbes en à-plat (30 décembre 2026). N'y reviens pas.
 - **Un duvet très court** est dessous (`fourrure`) : la peau elle-même, dessinée plusieurs fois de plus en plus haut. Il fait à lui seul la barbe de trois jours.
@@ -263,13 +263,13 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `haut` | `minuit` | Finale Minuit | premium en essai |
 | `haut` | `tshirt` | T-shirt | libre |
 | `haut` | `marcel` | Marcel | libre |
-| `haut` | `mariniere` | Marinière | niveau 2 |
-| `haut` | `chemise` | Chemise du dimanche | niveau 3 |
-| `haut` | `fleurs` | Chemise à fleurs | niveau 5 |
-| `haut` | `travail` | Veste de travail | niveau 8 de la campagne de tir |
-| `haut` | `survet` | Survêtement de champion | 25 victoires en multi |
-| `haut` | `retro` | Maillot rétro | 30 réussis aux 100 défis |
-| `haut` | `costume` | Costume de finale | 100 victoires en multi |
+| `haut` | `mariniere` | Marinière | 1 500 points d’expérience |
+| `haut` | `chemise` | Chemise du dimanche | 5 500 points d’expérience |
+| `haut` | `fleurs` | Chemise à fleurs | 11 000 points d’expérience |
+| `haut` | `travail` | Veste de travail | niveau 14 de la campagne de tir |
+| `haut` | `survet` | Survêtement de champion | 40 victoires en multi |
+| `haut` | `retro` | Maillot rétro | 40 réussis aux 100 défis |
+| `haut` | `costume` | Costume de finale | 150 victoires en multi |
 | `haut` | `peignoir` | Peignoir de boxeur | bientôt |
 | `haut` | `fede-sweat` | Sweat de la fédé | niveau 20 de la campagne de tir |
 | `haut` | `emesse-sweat` | Sweat Émesse | 20 victoires en multi |
@@ -278,24 +278,24 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `bas` | `short` | Short | libre |
 | `bas` | `jean` | Jean | libre |
 | `bas` | `jupe` | Jupe | libre |
-| `bas` | `toile` | Pantalon de toile | niveau 2 |
-| `bas` | `bain` | Short de bain | niveau 3 |
-| `bas` | `survet` | Bas de survêtement | 10 victoires en multi |
+| `bas` | `toile` | Pantalon de toile | 10 000 points d’expérience |
+| `bas` | `bain` | Short de bain | 160 contrats du bar remplis |
+| `bas` | `survet` | Bas de survêtement | 15 victoires en multi |
 | `bas` | `velours` | Velours de papé | 10 réussis aux 100 défis |
 | `pieds` | `baskets` (départ) | Baskets | libre |
 | `pieds` | `espadrilles` | Espadrilles | libre |
 | `pieds` | `bouliste` | Espadrilles du bouliste | libre |
 | `pieds` | `obtus` | Baskets OBTUS | 1 titre en tournoi à deux |
-| `pieds` | `claquettes` | Claquettes | niveau 2 |
-| `pieds` | `mocassins` | Mocassins | niveau 4 |
-| `pieds` | `sandales` | Sandales de curé | niveau 6 |
+| `pieds` | `claquettes` | Claquettes | 4 400 points d’expérience |
+| `pieds` | `mocassins` | Mocassins | 16 500 points d’expérience |
+| `pieds` | `sandales` | Sandales de curé | 22 000 points d’expérience |
 | `pieds` | `charentaises` | Charentaises | 7 jours de défi |
 | `pieds` | `palmes` | Palmes | bientôt |
 | `chaussettes` | `basses` (départ) | Basses | libre |
 | `chaussettes` | `aucune` | Sans | libre |
 | `chaussettes` | `hautes` | Remontées | libre |
-| `chaussettes` | `rayees` | Rayées | niveau 3 |
-| `chaussettes` | `depareillees` | Dépareillées | 3 jours de défi |
+| `chaussettes` | `rayees` | Rayées | 13 500 points d’expérience |
+| `chaussettes` | `depareillees` | Dépareillées | défi du jour fini 5 fois |
 
 ### Accessoires
 
@@ -304,38 +304,38 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `chapeau` | `aucun` (départ) | Tête nue | libre |
 | `chapeau` | `casquette` | Casquette | libre |
 | `chapeau` | `bob` | Bob | libre |
-| `chapeau` | `beret` | Béret | niveau 2 |
-| `chapeau` | `paille` | Chapeau de paille | niveau 4 |
+| `chapeau` | `beret` | Béret | 400 points d’expérience |
+| `chapeau` | `paille` | Chapeau de paille | 6 200 points d’expérience |
 | `chapeau` | `visiere` | Visière | niveau 4 de la campagne de tir |
-| `chapeau` | `bandana` | Bandana | niveau 6 |
-| `chapeau` | `canotier` | Canotier | 20 réussis aux 100 défis |
-| `chapeau` | `capeline` | Capeline | 10 victoires en multi |
+| `chapeau` | `bandana` | Bandana | 250 contrats du bar remplis |
+| `chapeau` | `canotier` | Canotier | 25 réussis aux 100 défis |
+| `chapeau` | `capeline` | Capeline | 20 victoires en multi |
 | `chapeau` | `helice` | Casquette à hélice | 14 jours de défi |
 | `chapeau` | `couronne` | Couronne du roi du carreau | niveau 24 de la campagne de tir |
 | `lunettes` | `aucune` (départ) | Sans | libre |
 | `lunettes` | `vue` | De vue | libre |
 | `lunettes` | `rondes` | Rondes | niveau 2 |
-| `lunettes` | `soleil` | De soleil | niveau 3 |
+| `lunettes` | `soleil` | De soleil | 8 200 points d’expérience |
 | `lunettes` | `aviateur` | Aviateur | niveau 12 de la campagne de tir |
 | `lunettes` | `coeur` | En cœur | 21 jours de défi |
 | `lunettes` | `plongee` | Masque de plongée | bientôt |
 | `cou` | `aucun` (départ) | Rien | libre |
-| `cou` | `serviette` | Serviette | niveau 3 |
-| `cou` | `foulard` | Foulard | niveau 5 |
+| `cou` | `serviette` | Serviette | 25 contrats du bar remplis |
+| `cou` | `foulard` | Foulard | 120 contrats du bar remplis |
 | `cou` | `sifflet` | Sifflet d’arbitre | 50 réussis aux 100 défis |
-| `cou` | `chaine` | Chaîne en or | 50 victoires en multi |
-| `cou` | `medaille` | Médaille de Fanny | niveau 8 |
+| `cou` | `chaine` | Chaîne en or | 70 victoires en multi |
+| `cou` | `medaille` | Médaille de Fanny | 28 000 points d’expérience |
 | `poignet` | `aucun` (départ) | Rien | libre |
 | `poignet` | `bracelet` | Bracelet brésilien | libre |
-| `poignet` | `eponge` | Bandeau éponge | niveau 4 |
-| `poignet` | `montre` | Montre | niveau 5 |
-| `poignet` | `or` | Montre en or | 75 victoires en multi |
+| `poignet` | `eponge` | Bandeau éponge | 60 contrats du bar remplis |
+| `poignet` | `montre` | Montre | 15 000 points d’expérience |
+| `poignet` | `or` | Montre en or | 80 victoires en multi |
 | `ceinture` | `aucun` (départ) | Rien | libre |
 | `ceinture` | `chiffon` | Chiffonnette | libre |
-| `ceinture` | `banane` | Banane | niveau 4 |
-| `ceinture` | `metre` | Mètre | niveau 7 |
-| `ceinture` | `aimant` | Ramasse-boules | niveau 16 de la campagne de tir |
-| `ceinture` | `sacoche` | Sacoche en cuir | 25 victoires en multi |
+| `ceinture` | `banane` | Banane | 90 contrats du bar remplis |
+| `ceinture` | `metre` | Mètre | 300 contrats du bar remplis |
+| `ceinture` | `aimant` | Ramasse-boules | niveau 18 de la campagne de tir |
+| `ceinture` | `sacoche` | Sacoche en cuir | 30 victoires en multi |
 
 ### Attitude
 
@@ -347,10 +347,10 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `humeur` | `malin` | Malin | libre |
 | `victoire` | `poings` (départ) | Poings levés | libre |
 | `victoire` | `baiser` | Baiser au public | libre |
-| `victoire` | `danse` | Petite danse | niveau 5 |
-| `victoire` | `glissade` | Glissade à genoux | 50 victoires en multi |
+| `victoire` | `danse` | Petite danse | 200 contrats du bar remplis |
+| `victoire` | `glissade` | Glissade à genoux | 90 victoires en multi |
 | `victoire` | `sieste` | Sieste | 30 jours de défi |
-| `victoire` | `trompette` | Trompette de Fanny | 100 réussis aux 100 défis |
+| `victoire` | `trompette` | Trompette de Fanny | 90 réussis aux 100 défis |
 
 ### Couleurs
 

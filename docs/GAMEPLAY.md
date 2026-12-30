@@ -153,17 +153,17 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 | Cochonnet | À quoi il ressemble | Condition |
 | --- | --- | --- |
 | **Le tout pourri** | Couleur du terrain, peinture partie par plaques, marques de dents, « Dédé » écrit sur un bout de ruban | Aucune |
-| **DÉCATHLONG premier prix** | Vert citron, logo bleu, étiquette à 0.99 | Niveau 3 |
+| **DÉCATHLONG premier prix** | Vert citron, logo bleu, étiquette à 0.99 | 900 points d’expérience |
 | **OBTUS réglementaire** | Jaune citron à bague noire sur tous les terrains, logo OBTUS | 15 parties finies en multi |
 | **OBTUS rouge** | Rouge à bague crème sur tous les terrains, logo OBTUS | [Cadeau](#cadeaux-exclusifs) : niveau 20 du tir de précision |
 | **COCHONNOU** | Couleur du terrain, saucisson, sur un ruban de nappe à carreaux quand il est rouge | 30 parties finies en multi |
-| **ORANGINETTE** | Couleur du terrain, logo | Niveau 5 |
+| **ORANGINETTE** | Couleur du terrain, logo | 12 500 points d’expérience |
 | **La Fanny** | Violet, « Fanny 13-0 » | 3 Fannys reçues en multi |
 | **Vert fluo** | Vert, logo OBTUS noir | 60 parties finies en multi |
-| **L'ÉPIQUE** | Couleur du terrain, logo du journal | Niveau 7 |
+| **L'ÉPIQUE** | Couleur du terrain, logo du journal | 20 000 points d’expérience |
 | **RICARREAU** | Couleur du terrain, soleil et plaque bleue | 15 carreaux en multi |
 | **Rose fluo** | Rose, logo OBTUS crème | 20 biberons en multi |
-| **Tricolore** | Bleu, blanc, rouge. Au Candou, à La Ciotat et au Pastaga Masters, une écharpe tricolore sur la couleur du terrain | 50 victoires en multi |
+| **Tricolore** | Bleu, blanc, rouge. Au Candou, à La Ciotat et au Pastaga Masters, une écharpe tricolore sur la couleur du terrain | 55 victoires en multi |
 | **Le marbré** | Volutes rose vif et violettes | 300 tirs réussis en multi |
 | **Le coq** | Vert émeraude, coq crème | 100 victoires en multi |
 
@@ -189,11 +189,11 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 | **Le porte-boules de la plage** | Râtelier en plastique noir, avec les vraies [boules de plage](#niveaux-et-collection-de-boules) du jeu, soleils et rainures compris : quatre bleues, quatre rouges. Un cochonnet manque | Au départ, mis d'office |
 | **Valisette « Jeu de boules »** | Noire à liseré jaune, « JEU DE BOULES » écrit en jaune | Au départ |
 | **Le coffret en bois** | Ouvert, six boules chromées, poignée noire | Au départ |
-| **Trousse DÉCATHLONG** | Grise, fermeture et liserés vert citron | Niveau 3 |
-| **La chaussette de foot** | Trois boules dans une chaussette blanche à bandes rouges, un nœud au bout | Niveau 5 |
-| **Toile OBTUS** | Toile écrue, liserés bordeaux, anses en cuir | Niveau 8 |
-| **Mallette de concours** | Noire et jaune, logo OBTUS | 50 victoires en multi |
-| **Sacoche en cuir du papé** | Cuir brun usé, deux sangles à boucle de laiton | 100 victoires en multi |
+| **Trousse DÉCATHLONG** | Grise, fermeture et liserés vert citron | 3 600 points d’expérience |
+| **La chaussette de foot** | Trois boules dans une chaussette blanche à bandes rouges, un nœud au bout | 9 000 points d’expérience |
+| **Toile OBTUS** | Toile écrue, liserés bordeaux, anses en cuir | 25 000 points d’expérience |
+| **Mallette de concours** | Noire et jaune, logo OBTUS | 60 victoires en multi |
+| **Sacoche en cuir du papé** | Cuir brun usé, deux sangles à boucle de laiton | 130 victoires en multi |
 
 - Les premières conditions étaient trop faciles (Julian, 29 décembre 2026). Une sacoche déjà gagnée le reste.
 - **Un ordi n'en a pas.** L'ordi qui remplace un joueur parti n'en montre pas non plus.
@@ -820,7 +820,11 @@ Pour donner envie de rejouer (#286). **Rien n'est à vendre, rien n'est tiré au
 
 **La sacoche à ouvrir**
 
-- Quand une partie ou une épreuve fait gagner quelque chose, **la [sacoche](#sacoches) du joueur glisse à l'écran**, 1,5 s après l'arrêt de la dernière boule. Il tire la fermeture éclair et sort ses objets un par un : boules, rond, cochonnet, sacoche, vêtement, accessoire ou sponsor.
+- Quand une partie ou une épreuve fait gagner quelque chose, **une sacoche en cuir glisse à l'écran**, 1,5 s après l'arrêt de la dernière boule. C'est la même pour tous, pas la [sacoche choisie](#sacoches), qui n'a pas toujours de fermeture. Le joueur tire la fermeture éclair et sort ses objets un par un : boules, rond, cochonnet, sacoche, vêtement, accessoire ou sponsor.
+- **Un cadeau se mérite, et la plupart des parties n'en donnent pas** (Julian, 30 décembre 2026) : environ une sur douze hors ligne, une sur sept en ligne, mesuré sur des parties entre ordis, sans compter les campagnes ni le défi du jour. Soit 3 à 5 objets en 10 parties, 10 à 20 en 50, 20 à 40 en 200. Un même palier donne un objet, deux au plus avec un niveau (boules et rond) ou la campagne de tir, trois avec un premier titre du tournoi à deux. Vérifié par `tests/rhythm.test.mjs`.
+- **Rien n'est repris** : ce qu'un joueur avait atteint avec les conditions d'avant le 30 décembre 2026 lui reste (`lib/formerly.mjs`).
+- L'écran dit ce qui a fait gagner chaque objet.
+- **Deux objets au plus par sacoche.** S'il y en a davantage, les autres sortent aux parties suivantes. Une pièce qui attend encore son modèle 3D n'y est jamais.
 - Chaque objet se met tout de suite ou reste pour plus tard. Un sponsor, gagné pour la poitrine, le dos et les manches à la fois, ne compte que pour un objet et se met à la poitrine.
 - Les [cadeaux exclusifs](#cadeaux-exclusifs) gardent leur paquet, ouvert avant la sacoche.
 - **Elle n'attend personne** : si la revanche part ou si le joueur quitte, ce qu'il n'a pas sorti l'attend à la fin de la partie suivante. Les objets sont à lui de toute façon.
@@ -830,11 +834,11 @@ Pour donner envie de rejouer (#286). **Rien n'est à vendre, rien n'est tiré au
 
 **L'ardoise du bar** : trois contrats à la fois, à remplir en jouant une partie normale, hors ligne ou en ligne. Elle s'ouvre sous « Mon joueur » à l'accueil, et depuis la fin de partie.
 
-- **Un contrat rempli rapporte 5 points d'expérience** et compte pour deux ronds : **« Le zinc » à 10 contrats, « L'ardoise » à 40**. Un autre prend aussitôt sa place.
+- **Un contrat rempli rapporte 5 points d'expérience** et compte pour dix objets : le rond **« Le zinc » à 10 contrats**, la serviette à 25, le rond **« L'ardoise » à 40**, le bandeau éponge à 60, la banane à 90, le foulard à 120, le short de bain à 160, la petite danse à 200, le bandana à 250 et le mètre à 300. Un autre prend aussitôt sa place.
 - **Il compte aussi dans une partie perdue.** Aucun ne demande de perdre, de rater ou de quitter. Une partie quittée ne remplit rien.
 - Les dix-huit contrats viennent toujours dans le même ordre, les plus faciles d'abord : finir une partie en 13, gagner une mène de 3 points, 3 tirs réussis, la première mène, 2 mènes de suite, un bec ou un contre, un palet ou un carreau, gagner, moins de 60 cm du but en moyenne sur 5 boules pointées au moins, aucune boule nulle ni nari sur 6 boules au moins, finir au Vieux-Port, au Candou, à La Ciotat, au terrain vague ou au Pastaga Masters, battre des ordis Club ou National, 3 mènes de suite, finir une partie en ligne avec quelqu'un. Une mène nulle ne coupe pas une série.
 - **On peut en changer un**, puis un autre après chaque partie finie. Les six derniers remplis ou changés ne reviennent pas tout de suite.
-- Aucune date limite. Le compte reste sur l'appareil (`pc-contrats`), mais les ronds gagnés suivent le compte Google.
+- Aucune date limite. Le compte reste sur l'appareil (`pc-contrats`), mais les objets gagnés suivent le compte Google.
 - Rien au tir de précision, aux 100 défis, au défi du jour, à l'entraînement, ni quand un enfant joue.
 
 **« Plus que 2 carreaux »** : l'objet le plus proche, en gris, avec sa barre et ce qui manque. Un à la fin d'une partie, sauf si un contrat vient d'être rempli, trois sur l'ardoise, de préférence gagnés de trois façons différentes. Ni les cadeaux exclusifs, ni ce que rapporte une Fanny reçue n'y sont.
@@ -1957,6 +1961,7 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 | [Contrat du bar](#la-sacoche-lardoise-et-plus-que) rempli | 5 |
 
 - **Chaque niveau est plus long que le précédent.** Une partie normale en 13 points rapporte environ 45, donc à peu près 5 parties pour le niveau 2, 13 pour le 3, 26 pour le 4, 43 pour le 5, 70 pour le 6, 110 pour le 7, 170 pour le 8 et 260 pour le 9. C'est une moyenne mesurée en faisant jouer l'ordi à toutes les places : une victoire ou de beaux coups font aller plus vite.
+- **Un niveau donne ses boules et son rond, rien d'autre.** Entre deux niveaux, l'expérience donne un objet à la fois : béret à 400 points, cochonnet DÉCATHLONG à 900, marinière à 1 500, lunettes rondes à 2 300, sponsor SAINT-PASTAGA à 2 900, et ainsi de suite jusqu'à 28 000. La liste entière est dans [l'inventaire](VESTIAIRE-INVENTAIRE.md).
 - Aucun mode n'est un raccourci : une partie courte rapporte environ la moitié d'une normale, et une série de tir de précision surtout selon ses points.
 - **Il faut finir la partie.** Une partie quittée ne rapporte pas d'expérience. Chaque partie compte une seule fois, même après avoir rechargé la page ; la revanche en est une autre.
 - Seules comptent les boules que la personne a jouées elle-même, jamais celles de l'ordi qui l'a remplacée. Une partie contre des ordis rapporte autant.
@@ -2083,7 +2088,7 @@ Le personnage lui-même : les étapes Corps, Tête, Tenue et Sponsors de [« Mon
 - **La carrure change tout le corps ensemble** (#259) : buste, hanches, épaules, bras, jambes et cou, le ventre un peu plus vers l'avant. La taille perd au plus 22 % (« Sec comme un sarment » pour une mamé) et gagne au plus 18 % (« Bon vivant » pour une mamé). Les mains, les pieds, la tête et les os ne bougent pas : le geste et la prise de la boule sont les mêmes pour tous. La tête tient entre 7 et 8,2 fois dans la hauteur. Sur les deux visages déjà larges, « Ronde » et « Carrée » élargissent moitié moins. Code : `lib/cup-shape.js`, mesuré par `tests/proportions.test.mjs`.
 - **Le jean et le bas de survêtement** prolongent le bermuda jusqu'à la cheville, à la forme de la jambe (`trousersOf`, `lib/club-kit.js`). Le sponsor de poitrine est en face de la cigale, à la même hauteur. Ce qui pend à la ceinture est posé sur la hanche, quelle que soit la carrure.
 - **192 variantes et 86 couleurs prévues.** La liste complète est dans [PERSO-3D.md](PERSO-3D.md).
-- **Le corps, le visage, les cheveux, la barbe et les couleurs sont libres** pour tout le monde. Les sponsors, vêtements, accessoires et gestes de victoire se gagnent, par les niveaux, les victoires en multi, la campagne de tir, les 100 défis ou le défi du jour, avec les mêmes conditions que les [boules](#niveaux-et-collection-de-boules). Les pièces sans modèle restent à compléter et les essais premium ne se vendent pas.
+- **Le corps, le visage, les cheveux, la barbe et les couleurs sont libres** pour tout le monde. Les sponsors, vêtements, accessoires et gestes de victoire se gagnent, par l'expérience, les contrats du bar, les victoires en multi, la campagne de tir, les 100 défis ou le défi du jour, avec les mêmes conditions que les [boules](#niveaux-et-collection-de-boules). Les pièces sans modèle restent à compléter et les essais premium ne se vendent pas.
 - **Sponsors indépendants** : poitrine, dos et manches, séparément ou sans sponsor. TCHATCHE PIZZA est disponible au départ et OBTUS après un titre en tournoi à deux. RICARREAU et VINOBOULIE disparaissent des tenues si un enfant joue. Le polo Calanque est libre, la veste Mistral demande trois niveaux de tir, la Sélection des Îles et les baskets OBTUS un titre du tournoi à deux. Les espadrilles du bouliste sont libres. Finale Minuit ne peut être qu’essayée.
 - **Le haut porte la couleur de l'équipe**, unie ou en empiècements. Aucune autre pièce n'en a le bleu ni l'orange.
 - Le choix reste sur l'appareil et suit le pseudo sur les autres. En ligne, il part avec les boules et le rond, change aux mêmes moments, et [tout le monde le voit](#chacun-sa-tête). Sans réseau, il est envoyé à l'ouverture suivante.
@@ -2914,5 +2919,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-30 | Dix styles de tir au lieu de deux dans « Mon joueur » : huit nouveaux gestes, au balancier relevé sur de vrais tirs filmés, chacun avec sa visée, son autre bras, sa fin et son rythme. Les manches du polo suivent le bras, aussi chez le gaucher aérien. Mêmes instants, même trajectoire, même difficulté (#270). |
 | 2026-12-30 | Sur téléphone, la petite fenêtre passe en haut de l'écran et ne cache plus le joueur. Le joueur n'est plus jamais transparent : la caméra monte un peu pour voir par-dessus lui. Après un tir d'entraînement, il reste dans le rond au lieu de se retrouver au bord du terrain (#271). |
 | 2026-12-30 | Fin de partie : le joueur ouvre sa sacoche pour découvrir ce qu'il a gagné, chaque objet garde le terrain, le score et le plus beau coup. L'ardoise du bar propose trois contrats, et « Plus que 2 carreaux » montre l'objet le plus proche. Deux ronds à gagner avec les contrats (#286). |
+| 2026-12-30 | Les cadeaux tombent moins vite et se méritent : un niveau ne donne plus que ses boules et son rond, le reste a sa propre condition. Une partie sur douze environ en donne un hors ligne, une sur sept en ligne, au lieu de six objets dès le niveau 2. Rien n'est repris. La sacoche à ouvrir est en cuir, avec sa fermeture éclair (#319). |
 | 2026-12-30 | Sept styles de pointage au choix dans « Mon joueur », en plus du classique : cinq accroupis, deux debout, au lancer relevé sur de vrais points filmés. Chacun a son attente, son autre bras, sa fin et son rythme, et garde la main du style de tir. Même trajectoire, même difficulté. Un onzième style de tir, l'équerre (#280). |
 | 2026-12-30 | Le jeu ouvert annonce une arrivée dans le salon ou l'invitation d'un ami par un bandeau en haut de l'écran, avec un son. La notification a le soleil du jeu dans la barre du téléphone (#316). |

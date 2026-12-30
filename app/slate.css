@@ -137,17 +137,16 @@
   gap: 8px;
 }
 /* The bag at the end of a game. */
-.haul .giftstage .bag {
+.satchel {
   display: block;
-  width: min(240px, 100%);
-  max-width: none;
+  height: 100%;
+  overflow: visible;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transform-origin: 50% 96%;
   animation: slidein 0.6s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
-}
-.haul .giftstage .bag img {
-  display: block;
-  max-width: none;
-  width: 100%;
-  height: auto;
 }
 @keyframes slidein {
   from {
@@ -155,25 +154,54 @@
     rotate: 8deg;
   }
 }
-.haul .zip {
-  position: absolute;
-  bottom: 2px;
-  width: 100%;
-  height: auto;
+.satchel .strap {
+  fill: none;
+  stroke-width: 19;
 }
-.zip .tape {
-  stroke: var(--ink);
-  stroke-width: 20;
-  stroke-linecap: round;
+.satchel .strap.in {
+  stroke: #6f3f22;
+  stroke-width: 10;
 }
-.zip .teeth {
+.satchel .inside {
+  fill: #ffd84a;
+}
+.satchel .hide {
+  fill: #a9683a;
+}
+.satchel .lid {
+  fill: #bd7b48;
+  transform-origin: 50% 46px;
+}
+.satchel .patch {
+  fill: #6f3f22;
+}
+.satchel .seam {
+  fill: none;
+  stroke: #f3cf9b;
+  stroke-width: 3;
+  stroke-dasharray: 7 7;
+}
+.satchel .label {
+  fill: #fff6dd;
+  stroke-width: 4;
+}
+.satchel text {
+  fill: var(--ink);
+  stroke: none;
+  font: 19px var(--display);
+  text-anchor: middle;
+}
+.satchel .tape {
+  stroke-width: 19;
+}
+.satchel .teeth {
   stroke: #ffd84a;
   stroke-width: 9;
+  stroke-linecap: butt;
   stroke-dasharray: 5 4;
 }
-.zip .tab {
+.satchel .tab {
   fill: #fff6dd;
-  stroke: var(--ink);
   stroke-width: 4;
   animation: tug 1.8s ease-in-out infinite;
 }
@@ -187,12 +215,16 @@
     transform: translateX(16px);
   }
 }
-.haul.pulling .zip .tab {
-  transform: translateX(196px);
+.haul.pulling .satchel .tab {
+  transform: translateX(164px);
   animation: none;
   transition: transform 0.65s cubic-bezier(0.5, 0, 0.6, 1);
 }
-.haul.pulling .giftstage .bag {
+.haul.pulling .satchel .lid {
+  transform: translateY(-6px) scaleY(0.3);
+  transition: transform 0.3s 0.65s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+.haul.pulling .satchel {
   animation: bulge 0.7s ease-in-out;
 }
 @keyframes bulge {
@@ -209,6 +241,17 @@
   width: 100%;
   height: 100%;
   padding: 3%;
+}
+.haul .why {
+  margin: 0 !important;
+  font-weight: 800;
+  text-wrap: balance;
+}
+.haul .giftbadge {
+  max-width: 100%;
+  padding-inline: 10px;
+  font-size: clamp(0.72rem, 3.3vw, 0.86rem);
+  white-space: nowrap;
 }
 .haul .giftstage {
   margin-bottom: 4px !important;
