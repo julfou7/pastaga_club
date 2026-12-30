@@ -215,7 +215,7 @@ Ceux qui attendent leur tour, debout derrière les planches (#55). Ce qu'ils fon
 - **Les mains, elles, sont placées par le jeu** : elles vont à un endroit, les bras suivent. Pour une nouvelle, ajoute une ligne à `holds`.
 - **Leur ombre est la vraie**, vue du soleil, une image sur deux. Les taches de soleil des arbres la percent, comme au sol.
 - **La bande de 2,8 à 3,3 m du milieu doit rester libre des deux côtés**, de `z` = 0 à 15 : ni spectateur, ni objet. Au Candou et au terrain vague, treize spectateurs ont reculé d'un pas pour cela. Un nouveau terrain doit la garder.
-- **Leur poids** : aucune image ni aucun modèle de plus. Cinq joueurs au bord ajoutent 60 dessins et 134 000 triangles, ombres comprises, et 1,5 ms de calcul sur le processeur de l'ordinateur de test. Pas encore mesuré sur un téléphone.
+- **Leur poids** : aucune image ni aucun modèle de plus. Cinq joueurs au bord ajoutent 64 dessins et 149 000 triangles, ombres comprises, et 1,5 ms de calcul sur le processeur de l'ordinateur de test. Pas encore mesuré sur un téléphone.
 
 ## Caméras
 
