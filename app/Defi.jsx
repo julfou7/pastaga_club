@@ -1,8 +1,10 @@
 "use client";
 import { CalendarDays, Check, Share2, Trophy, UserRoundPlus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { fmtGap, points } from "../lib/game.mjs";
 import { bestOf, boules, isDone, scoreOf, shareText, situationOf } from "../lib/defi.mjs";
+import { wordsOf } from "../lib/share.mjs";
+import { useShare } from "./Share";
 
 const plural = (n) => `${n} point${n > 1 ? "s" : ""}`;
 const Rules = () => (
@@ -82,25 +84,14 @@ function DefiFriends({ friends, mine, open }) {
   );
 }
 function Result({ g, pop, friends, open }) {
-  // The text to copy by hand, when the browser refuses to copy it.
-  const [text, setText] = useState("");
+  const [send, shareList] = useShare(pop);
   const score = scoreOf(g),
     { most } = g.defi,
     best = bestOf(g);
-  async function share() {
-    const words = shareText(g, fmtGap),
-      url = location.origin + location.pathname + "?defi";
-    try {
-      if (navigator.share && matchMedia("(pointer:coarse)").matches) {
-        await navigator.share({ text: words, url });
-        return;
-      }
-      await navigator.clipboard.writeText(words + "\n" + url);
-      pop("Résultat copié, envoie-le aux collègues !");
-    } catch (e) {
-      if (e.name !== "AbortError") setText(words + "\n" + url);
-    }
-  }
+  const share = () => {
+    const message = { text: shareText(g, fmtGap), url: location.origin + location.pathname + "?defi" };
+    return send(message, "Résultat copié, envoie-le aux collègues !", wordsOf(message));
+  };
   return (
     <>
       <p className="tirtotal">
@@ -119,17 +110,7 @@ function Result({ g, pop, friends, open }) {
         <Share2 />
         Envoyer mon résultat
       </button>
-      {text && (
-        <textarea
-          className="sharetext"
-          aria-label="Résultat à copier"
-          readOnly
-          rows={5}
-          autoFocus
-          onFocus={(e) => e.target.select()}
-          value={text}
-        />
-      )}
+      {shareList}
     </>
   );
 }

@@ -10,6 +10,7 @@ import { isRicher } from "../lib/skins.mjs";
 import { cupText } from "../lib/tournoi.mjs";
 import { Balance } from "./Presence";
 import { InstallSteps } from "./Install";
+import { useShare } from "./Share";
 
 const read = (key) => {
   try {
@@ -588,6 +589,7 @@ export function Friends({ friends, name, pop, see }) {
     () => new URL(location.href).searchParams.get("ami")?.slice(0, 16) ?? "",
   );
   const [nick, setNick] = useState(name);
+  const [send, shareList] = useShare(pop);
   if (pending?.ask === "merge") return <Merge friends={friends} />;
   const naming = pending?.ask === "name";
   if (bell === "install" && !me && !naming)
@@ -661,23 +663,15 @@ export function Friends({ friends, name, pop, see }) {
         )}
       </form>
     );
-  async function shareName() {
-    const url = location.origin + "/?ami=" + encodeURIComponent(me.name);
-    try {
-      if (navigator.share && matchMedia("(pointer:coarse)").matches)
-        await navigator.share({
-          title: "Pastaga Club",
-          text: `Ajoute-moi sur Pastaga Club : ${me.name}`,
-          url,
-        });
-      else {
-        await navigator.clipboard.writeText(url);
-        pop("Lien copié, envoie-le à ton ami !");
-      }
-    } catch (e) {
-      if (e.name !== "AbortError") pop(`Donne ton pseudo à ton ami : ${me.name}`);
-    }
-  }
+  const shareName = () =>
+    send(
+      {
+        title: "Pastaga Club",
+        text: `Ajoute-moi sur Pastaga Club, mon pseudo est ${me.name}`,
+        url: location.origin + "/?ami=" + encodeURIComponent(me.name),
+      },
+      "Lien copié, envoie-le à ton ami !",
+    );
   return (
     <div className="friends">
       <div className="friendrow">
@@ -688,6 +682,7 @@ export function Friends({ friends, name, pop, see }) {
           <Share2 />
           Partager
         </button>
+        {shareList}
       </div>
       <BellSwitch friends={friends} />
       {me.requests.map((name) => (
