@@ -85,6 +85,8 @@ import { freshSession, isInstalled } from "../lib/install.mjs";
 import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
+import { arrived, arrivalText } from "../lib/arrivals.mjs";
+import { Arrival } from "./Arrival";
 import { ArrivalBell, BackCard, BackList, FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
 import { isLook, newLook, sentLook, wornLook } from "../lib/perso.mjs";
 import { Player } from "./Player";
@@ -796,6 +798,8 @@ export default function Club() {
   }
   // Room where a friend expects this player, who is already in another game.
   const [called, setCalled] = useState(null);
+  // What the top of the open game announces: { title, body, code } (Arrival.jsx).
+  const [news, setNews] = useState(null);
   const pop = (s) => sealed.current || tell(s);
   const [shareIt, shareList] = useShare(pop);
   const tell = (s) => {
@@ -875,6 +879,10 @@ export default function Club() {
     }
     const before = old?.game,
       after = value?.game;
+    const guest = value && !value.local && old?.code === value.code ? arrived(before, after, value.me) : -1;
+    if (guest >= 0 && !sealed.current) setNews(arrivalText(after, guest));
+    // Said of the lobby, it means nothing once the game starts or the room is left.
+    else if (!value || after.phase !== "lobby") setNews((n) => (n?.code ? n : null));
     if (!value) setDrawn(null);
     // A map was drawn, for a first game or for a return game. The final of a tournament is always at the same place.
     else if (before && before.map !== after.map && after.phase !== "lobby" && old.code === value.code && !(isCup(after) && isFinal(after.cup)))
@@ -1390,14 +1398,25 @@ export default function Club() {
     }
   }
   // The notification was touched while the game was open.
-  const answer = useRef(answerInvite);
+  const answer = useRef(answerInvite),
+    heard = useRef(null);
   useEffect(() => {
     answer.current = answerInvite;
+    // It has just rung on this device, while the game is on screen. The room on screen speaks for itself.
+    heard.current = (rung) => {
+      if (sealed.current || current.current?.code === rung.code) return;
+      // The banner has its own button.
+      setNews({ ...rung, body: rung.body.replace(/ Touche pour [^.]*\.$/, "") });
+      if (!current.current) friends.renew();
+    };
   });
   useEffect(() => {
     const worker = navigator.serviceWorker;
     if (!worker) return;
-    const hear = ({ data }) => data?.invite && answer.current(data.invite);
+    const hear = ({ data }) => {
+      if (data?.invite) answer.current(data.invite);
+      else if (data?.rung) heard.current(data.rung);
+    };
     worker.addEventListener("message", hear);
     worker.startMessages();
     return () => worker.removeEventListener("message", hear);
@@ -2076,7 +2095,7 @@ export default function Club() {
           close={() => setClosed([...closed, ...offers.map((one) => one.code ?? one.id)])}
         />
       )}
-      {!room && !dialog && !resume && !childish && !offers.length && friends.invite && (
+      {!room && !dialog && !resume && !childish && !offers.length && !news?.code && friends.invite && (
         <InviteCard
           invite={friends.invite}
           busy={busy}
@@ -2760,6 +2779,16 @@ export default function Club() {
         </Panel>
       )}
       {shareList}
+      {news && (
+        <Arrival
+          news={news}
+          close={() => setNews(null)}
+          go={(code) => {
+            setNews(null);
+            answerInvite(code);
+          }}
+        />
+      )}
       <div className={"toast " + (notice ? "show" : "")} role="status">
         {notice}
       </div>
