@@ -256,7 +256,7 @@ export function Player({ look: kept, facts, name, worn, wear, gesture, chooseGes
         <button className="round" aria-label="Fermer" onClick={close}>
           <X />
         </button>
-        <h2 key={entrance ? "fin" : tab}>{entrance ? title : steps[tab].ask}</h2>
+        <h2 key={entrance ? "fin" : tab}>{entrance ? title : row === "pointage" ? "Et tu pointes comment ?" : steps[tab].ask}</h2>
         {!entrance && (
           <button className="round dice" aria-label="Au hasard" title="Au hasard" onClick={roll}>
             <Dices key={spin} />
@@ -325,7 +325,7 @@ export function Player({ look: kept, facts, name, worn, wear, gesture, chooseGes
           )}
         </p>
         <div className="persolist" ref={list}>
-          <div className={"persogrid " + (throws[row] ? "films" : tiles.length < 4 ? "few" : "")} role="group" aria-label={nameOf(row)}>
+          <div className={"persogrid " + (throws[row] ? (row === "pointage" ? "films row" : "films") : tiles.length < 4 ? "few" : "")} role="group" aria-label={nameOf(row)}>
             {tiles.map((t) => (
               <button
                 key={t.id}
