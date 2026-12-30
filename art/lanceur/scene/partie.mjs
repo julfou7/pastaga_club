@@ -46,6 +46,8 @@ export function partie({ terrain, taille, coups, mene, score, coup, defi, moi, h
     g.cup.teams[rivalOf(g.cup)] = rivaux.split(',')
   }
   jeu.start(g)
+  // Un tournoi tire son terrain au sort : ici, c'est celui qu'on demande.
+  if (rivaux) g.map = terrain
   const tour = () => {
     if (g.tracing) jeu.perform(g, { action: 'circle', spot: jeu.automaticCircle() }, g.turn)
     else jeu.perform(g, { action: 'throw', aim: jeu.automatic(g) }, g.turn)
@@ -99,7 +101,12 @@ export function partie({ terrain, taille, coups, mene, score, coup, defi, moi, h
       if (+tous) {
         const fixe = [0.5, 0.45, 0.55, 0.4, 0.6].find((c) => [[0, 0], [0.03, 0], [-0.03, 0], [0, 0.03], [0, -0.03]].every((e) => seront(c, e)))
         if (fixe) return { g, fixe }
-      } else if (!coup) return { g }
+      } else if (!coup) {
+        // Avec « rivaux », on veut les voir : l'un d'eux joue juste après.
+        const essai = structuredClone(g)
+        if (rivaux && moi) jeu.perform(essai, { action: 'throw', aim: mienne(essai, moi) }, 0)
+        if (essai.turn % 2 || !rivaux || !moi) return { g }
+      }
       for (const c of coup ? [0.5, 0.45, 0.55, 0.4, 0.6] : []) {
         // Un vrai geste ne tombe jamais au même endroit : son coup doit réussir aussi un peu à côté.
         const reussit = ([ligne, force]) => {

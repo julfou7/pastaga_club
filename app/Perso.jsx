@@ -20,7 +20,6 @@ function Stage({ look, group, set, rond }) {
     [life, setLife] = useState(0);
   useEffect(() => {
     let gone = false;
-    setState("wait");
     import("../lib/mirror.js")
       .then(({ createMirror }) => {
         if (gone) return;
@@ -29,7 +28,10 @@ function Stage({ look, group, set, rond }) {
           ring: rond,
           calm: matchMedia("(prefers-reduced-motion: reduce)").matches,
           ready: () => setState("there"),
-          failed: (again) => (again && life < 3 ? setLife(life + 1) : setState("none")),
+          failed(again) {
+            setState(again && life < 3 ? "wait" : "none");
+            if (again) setLife(life + 1);
+          },
         });
         setState("loaded");
       })

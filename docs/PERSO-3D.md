@@ -40,7 +40,7 @@ Un nom de variante par emplacement, toujours complet dans le menu :
 `Stage`, en haut de `app/Perso.jsx`, donne `look` (pièce essayée comprise) et `group` (l'emplacement en cours) à [`lib/mirror.js`](../lib/mirror.js), qui dessine le personnage avec `createThrower`, habillé par `figureFor` (`lib/people.mjs`), comme en partie. **Une pièce branchée dans `figureFor` et `lib/lanceur.js` se voit donc aux deux endroits** : retire-la alors de `missing`. `framing`, dans `lib/mirror.js`, dit ce que l'on voit de près. Ce qu'il fait, et doit garder :
 
 1. charger son module à la demande (`import()`), comme `Showcase` dans `app/Collection.jsx` pour les boules, et garder la silhouette si WebGL manque ;
-2. dessiner sur fond transparent, le personnage debout et en entier dans la zone, qui change de taille selon l'écran ;
+2. dessiner sur le même fond que la page (`backdrop`, une copie de celui de `.perso`), car les cheveux se fondent dans ce qui est derrière eux ; le personnage debout et en entier dans la zone, qui change de taille selon l'écran ;
 3. le faire tourner sous le doigt, et cadrer de près selon `group` : la tête pour le nez, les pieds pour les chaussures ;
 4. montrer un changement en moins d'une demi-seconde ;
 5. dessiner 30 fois par seconde au plus tant qu'il respire seulement, rien quand la page est cachée, et tout libérer à la fermeture (géométries, matières, images, contexte WebGL).

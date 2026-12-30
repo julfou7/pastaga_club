@@ -6,6 +6,7 @@
   display: grid;
   grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   color: var(--ink);
+  /* Drawn again behind the character: `backdrop` in lib/mirror.js. */
   background:
     radial-gradient(ellipse 90% 60% at 50% 38%, #fff3c9 0, #fff3c900 70%),
     linear-gradient(#58b7e8, #bfe6f2 46%, #e9d3a0 46.300%, #d9bd84);
