@@ -1995,7 +1995,7 @@ Tout ce qui se voit du joueur, sur un seul écran, à composer étape par étape
 | **Tenue** | Tu mets quoi ? | Haut, dos ([Maillot de champion](#cadeaux-exclusifs)), bas, chaussures, poignet, ceinture |
 | **Sponsors** | Qui paie le maillot ? | Poitrine, dos, manches |
 | **Boules** | Tu joues avec quoi ? | Boules, rond, [cochonnet](#cochonnets-à-gagner), [sacoche](#sacoches) |
-| **Style** | Et tu tires comment ? | Style de tir |
+| **Style** | Et tu tires comment ? | Style de tir, style de pointage |
 
 - **Le bouton jaune mène à l'étape suivante**, et une pression sur une étape y va tout de suite, dans n'importe quel ordre. Les étapes vues passent en jaune. Une seule ligne de choix à la fois.
 - **Son joueur est toujours là, au-dessus des choix, à gauche sur un ordinateur.** Il change à chaque choix et tourne sur lui-même. Il tourne aussi sous le doigt. La vue se rapproche du visage, du buste ou des pieds selon la ligne. Le dos se montre tout seul pour les lignes « Dos ». Des boules, un rond, un cochonnet ou une sacoche s'affichent aussi en grand à côté de lui.
@@ -2023,7 +2023,20 @@ Tout ce qui se voit du joueur, sur un seul écran, à composer étape par étape
     Le bras met de **0,5 fois** (l'éclair) à **1,6 fois** (le tranquille) le temps du vrai tir pour reculer, et la fin est tenue de 1,1 s (l'éclair, le faucheur) à 1,8 s (le piquet) après le lâcher. Le lancer lui-même dure toujours 0,46 s, et les jauges ne changent pas.
 
   - **Dans tous, le corps entier tire** (#260) : les jambes plient pendant que le bras recule, poussent au lâcher, le talon arrière se lève, et l'autre bras équilibre. La boule part au même instant et du même endroit, à 5 cm près.
-  - Le style vaut pour le tir, le pointage et le cochonnet de son propre joueur, dès le lancer suivant. Il ne change ni la trajectoire ni la difficulté. Il reste sur l'appareil (`pc-geste`), et les autres joueurs en ligne ne le voient pas. L'[entraînement](#entraînement) montre toujours le gaucher.
+  - Le style vaut pour le tir de son propre joueur, dès le lancer suivant. Sa main vaut aussi au point et au cochonnet. Il ne change ni la trajectoire ni la difficulté. Il reste sur l'appareil (`pc-geste`), et les autres joueurs en ligne ne le voient pas. L'[entraînement](#entraînement) montre toujours le gaucher.
+- **Le style de pointage** (`pointings`, `lib/gesture-profiles.mjs`, #280), à côté : son joueur pointe en boucle. Tous sont libres. **Le classique**, au départ, est accroupi et fait sauter la boule dans sa main ; c'est aussi le point des ordis et des autres joueurs. Les quatre autres ont leur lancer relevé sur de vrais points filmés, le reste est accentué :
+
+    | Style | Position | Ce qu'on voit | Le bras se prépare en |
+    | --- | --- | --- | --- |
+    | **Le pêcheur** | accroupi | Patient, presque pas d'élan ; le bras reste tendu comme une canne et la main tourne, comme pour guider la boule | 2,1 s |
+    | **Le clocher** | accroupi | Boule devant les yeux, penché de côté, l'autre bras ouvert, grand élan ; il monte derrière sa boule, la main plus haut que la tête | 1,3 s |
+    | **La grue** | debout | L'autre main dans le dos, la boule l'y rejoint, genoux pliés ; il finit sur la pointe des pieds, la main au ciel | 1,8 s |
+    | **L'équerre** | debout | Plié en deux, la boule se balance comme un pendule, l'autre bras raide derrière ; après, la main guide la boule de gauche à droite | 1,8 s |
+
+  - Il vaut pour « Pointer », « Portée » et « Rouler », dès le lancer suivant. On pointe de la main du style de tir : un gaucher pointe de la gauche.
+  - Le bras recule dès que la jauge démarre, puis attend en haut. Avec le classique, il ne recule qu'au lancer. La jauge n'attend jamais le bras, et la vue ne bouge pas.
+  - La boule part au même instant que dans le classique, et le jeu calcule le même lancer : ni la trajectoire ni la difficulté ne changent. Debout, elle quitte la main plus haut, là où part celle d'un tir. La caméra derrière le joueur monte alors comme pour un tir.
+  - Il reste sur l'appareil (`pc-pointage`), et les autres joueurs en ligne ne le voient pas. L'[entraînement](#entraînement) garde le point classique.
 - Un appareil réglé pour réduire les animations montre le joueur immobile, sans tour sur lui-même.
 
 ### Mon perso
@@ -2266,7 +2279,7 @@ En ligne, pendant qu'une autre personne, adversaire ou coéquipier, prépare sa 
 
 Un joueur de pétanque en 3D se tient dans le rond et lance (#396). On le voit **quand on vise, quand on lance, quand un autre joue et à trois moments forts**. Les jauges et la durée des tours sont les mêmes avec et sans lui. Aucun effet sur les règles, la physique ou la difficulté. Code : `lib/lanceur.js` (le personnage), `lib/people.mjs` (qui a [quelle tête](#chacun-sa-tête)), `lib/gesture.mjs` (ses gestes), `ownView`, `watchShot`, `portrait` et `playerView` (`lib/cameras.mjs`).
 
-- **Son geste dit le lancer** : accroupi pour « Pointer », « Portée » et « Rouler », debout pour tirer « Au fer ». Il porte le polo de son équipe et tourne le corps vers le cochonnet, ou vers la boule adverse la mieux placée quand son équipe a annoncé un tir. Sa prochaine boule attend dans sa main gauche, s'il lui en reste.
+- **Son geste dit le lancer** : accroupi pour « Pointer », « Portée » et « Rouler », debout pour tirer « Au fer ». Seuls deux [styles de pointage](#mon-joueur), la grue et l'équerre, pointent debout, chez leur propre joueur. Il porte le polo de son équipe et tourne le corps vers le cochonnet, ou vers la boule adverse la mieux placée quand son équipe a annoncé un tir. Sa prochaine boule attend dans sa main gauche, s'il lui en reste.
 - **Pendant qu'on vise, il est dans le rond, de dos** (Julian, 27 décembre 2026 : « il doit être ici aussi ! C'est trop bizarre ce rond vide ») (#39). Il est devant la caméra, sa boule dans la main droite. Il respire et se tourne vers l'endroit visé. Quand on change de lancer, il s'accroupit ou se relève en 0,52 s. Il ne donne aucun conseil : sa pose ne dit que le lancer choisi.
   - **Il est toujours opaque** (Julian, 30 décembre 2026 : « ne rend pas le perso transparent ») (#271). S'il allait cacher le cochonnet, une boule en jeu, le repère posé ou un endroit montré par un coéquipier, la caméra monte jusqu'à les voir au moins 10 points au-dessus de sa tête (`overHead`, `lib/cameras.mjs`), en 0,15 s environ. Elle ne bouge pas pendant une jauge ni un lancer. Ce qui est à plus de 50 cm sur le côté du joueur n'a pas besoin d'elle. La loupe et l'étiquette « Le point » évitent sa tête et son corps.
   - **Pendant les deux jauges, il ne bouge plus du tout** : rien ne se redessine, l'aiguille garde toute la place.
@@ -2866,3 +2879,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-30 | Le gaucher aérien suit maintenant un vrai tir, capté en 3D : buste couché, jambes presque droites, hanches qui s'ouvrent au lâcher, fin sur la pointe des pieds et les deux bras en l'air. Mêmes instants, même trajectoire, même difficulté (#265). |
 | 2026-12-30 | Dix styles de tir au lieu de deux dans « Mon joueur » : huit nouveaux gestes, au balancier relevé sur de vrais tirs filmés, chacun avec sa visée, son autre bras, sa fin et son rythme. Les manches du polo suivent le bras, aussi chez le gaucher aérien. Mêmes instants, même trajectoire, même difficulté (#270). |
 | 2026-12-30 | Sur téléphone, la petite fenêtre passe en haut de l'écran et ne cache plus le joueur. Le joueur n'est plus jamais transparent : la caméra monte un peu pour voir par-dessus lui. Après un tir d'entraînement, il reste dans le rond au lieu de se retrouver au bord du terrain (#271). |
+| 2026-12-30 | Quatre styles de pointage au choix dans « Mon joueur », en plus du classique : deux accroupis, deux debout, au lancer relevé sur de vrais points filmés. Chacun a son attente, son autre bras, sa fin et son rythme, et garde la main du style de tir. Même trajectoire, même difficulté (#280). |

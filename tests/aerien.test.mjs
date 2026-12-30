@@ -4,7 +4,7 @@ import { breathAt, tensionAt } from "../lib/gesture.mjs";
 import { ownView } from "../lib/cameras.mjs";
 import { access, readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-import { gestures, profileOf, profiles, styleOf } from "../lib/gesture-profiles.mjs";
+import { gestures, pointerOf, pointers, pointings, profileOf, profiles, styleOf } from "../lib/gesture-profiles.mjs";
 import { unpack } from "../lib/pack.mjs";
 import { tablesOf } from "../lib/tables.mjs";
 
@@ -102,4 +102,46 @@ test("On reconnaît chaque style : son autre bras n’est celui d’aucun autre,
   for (const a of names) for (const b of names) if (a < b) {
     assert.ok(Math.hypot(...hands[a].map((v, k) => v - hands[b][k])) > 0.08, `${a} ${b} ${Math.hypot(...hands[a].map((v, k) => v - hands[b][k]))}`);
   }
+});
+
+const pointed = await Promise.all(Object.keys(pointers).map(async (id) => {
+  const { clip } = pointers[id];
+  return { id, clip, tables: tablesOf(unpack(new Uint8Array(gunzipSync(await readFile(new URL(`../public/lanceur/tirs/${clip}.bin`, import.meta.url)))).buffer), async () => {}) };
+}));
+
+test("On pointe de la main avec laquelle on tire, et sans style choisi, rien ne change", () => {
+  assert.equal(pointerOf("", null), null);
+  assert.equal(pointerOf("inconnu", profiles.aerien), profiles.aerien);
+  for (const id in pointers) {
+    assert.equal(pointerOf(id).hand, "right");
+    assert.equal(pointerOf(id, profiles.phare).hand, "right");
+    assert.equal(pointerOf(id, profiles.aerien).hand, "left");
+    // The same object each time: his file is asked for once, his pose goes on.
+    assert.equal(pointerOf(id, profiles.aerien), pointerOf(id, profiles.plongeur));
+    assert.equal(pointerOf(id).of, "pointe");
+  }
+});
+
+test("Chaque style de pointage lâche la boule au même instant, d’où part celle d’un geste de même hauteur, et a son image", async () => {
+  const { pointe } = pack.head.gestes;
+  assert.equal(pointed.length, 4);
+  for (const { id, clip, tables } of pointed) {
+    // Who points standing lets it go where a shot leaves.
+    const stands = !!pointers[id].head, usual = (await handOf(stands ? "tire" : "pointe"))(0),
+      list = await tables.real(clip + ".boule"), i = Math.round(-pointe.debut * pointe.ips);
+    assert.deepEqual(tables.head.gestes, { [clip]: { ...pointe, de: "pointe", plis: stands ? "tire" : "pointe" } });
+    assert.ok(Math.hypot(...usual.map((v, k) => v - list[3 * i + k])) < 0.03, clip);
+  }
+  for (const { film } of pointings) await access(new URL(`../public/gestes/${film}.webp`, import.meta.url));
+});
+
+test("On reconnaît chaque style de pointage : ses deux mains ne sont celles d’aucun autre", async () => {
+  const { debut, ips } = pack.head.gestes.pointe,
+    // Both hands while he waits, at the top of the swing, then once the boule has gone.
+    marks = (list) => [-5, -0.46].flatMap((t) => [0, 1, 2].map((k) => list[3 * Math.round((t - debut) * ips) + k])),
+    after = (list) => [0, 1, 2].map((k) => list[3 * Math.round((1 - debut) * ips) + k]),
+    seen = { usual: [...marks(await pack.real("pointe.boule")), ...after(await pack.real("pointe.boule_g"))] };
+  for (const { id, clip, tables } of pointed) seen[id] = [...marks(await tables.real(clip + ".boule")), ...after(await tables.real(clip + ".boule_g"))];
+  const names = Object.keys(seen);
+  for (const a of names) for (const b of names) if (a < b) assert.ok(Math.hypot(...seen[a].map((v, k) => v - seen[b][k])) > 0.25, `${a} ${b}`);
 });
