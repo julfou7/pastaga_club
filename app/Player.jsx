@@ -1,0 +1,356 @@
+"use client";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, BadgeCheck, Check, Dices, Lock, Pencil, PersonStanding, Shirt, Smile, Undo2, X } from "lucide-react";
+import { gestures } from "../lib/gesture-profiles.mjs";
+import { anyLook, goalFor, groups, groupsIn as allGroupsIn, has, hides, lookOf, offered, optionsIn as allOptionsIn, shortLook, tabs } from "../lib/perso.mjs";
+import { entrances, quipOf, steps } from "../lib/quips.mjs";
+import { goalOf, inSlot, isOwned, slots } from "../lib/skins.mjs";
+import { shirts } from "../lib/shirts.mjs";
+import { fx } from "../lib/sound.mjs";
+import { Head, OptionIcon } from "./PersoIcons";
+import { bare, engravedWith, Large, Small } from "./Skins";
+
+// A boule and the jack, an arm that throws: no icon of the set says it.
+const Balls = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+    <circle cx="9.5" cy="12.5" r="7.500" />
+    <path d="M3.600 9.500C7 11.500 12 11.500 15.400 9.500M3.600 15.500C7 13.500 12 13.500 15.400 15.500" />
+    <circle cx="19.500" cy="18" r="2.500" fill="currentColor" stroke="none" />
+  </svg>
+);
+const Throw = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="9" cy="4.500" r="2.300" />
+    <path d="M9 9.500V15L6 21.500M9 15L12.500 21.500M9 10L14.500 8.500M9 10L4 13" />
+    <circle cx="19" cy="6" r="2.300" fill="currentColor" stroke="none" />
+  </svg>
+);
+const icons = { corps: PersonStanding, tete: Smile, tenue: Shirt, sponsors: BadgeCheck, jeu: Balls, geste: Throw },
+  team = "#1274d4",
+  // Only what changes something in 3D.
+  optionsIn = (group) => allOptionsIn(group, offered),
+  slotNames = { ...Object.fromEntries(slots), maillot: "Dos", geste: "Style de tir" },
+  isThing = (row) => Object.hasOwn(slotNames, row),
+  nameOf = (row) => slotNames[row] ?? groups[row].name;
+// The steps and their rows: the groups of the character (lib/perso.mjs), and the slots of what goes with them (lib/skins.mjs).
+// `all`: what is not drawn in the game yet too.
+function menuOf(all) {
+  const rows = (id) => allGroupsIn(id, offered),
+    [top, ...clothes] = rows("tenue");
+  return [
+    ["corps", rows("corps")],
+    ["tete", rows("tete")],
+    ["tenue", [top, "maillot", ...clothes]],
+    ["sponsors", rows("sponsors")],
+    ["jeu", slots.map(([slot]) => slot).filter((slot) => slot !== "maillot" && inSlot(slot, all).length)],
+    ["geste", ["geste", ...rows("geste")]],
+  ];
+}
+
+// The player as in the game, dressed again with each choice. `look`: tried options included. `row`: what is being changed,
+// to look closer at it. The outline holds the place until they are there, or where 3D does not work. `children`: what is
+// shown large beside them. `spin`: one more each time they turn round, to show off.
+function Stage({ look, row, gear, name, style, spin, children }) {
+  const canvas = useRef(null),
+    mirror = useRef(null),
+    [state, setState] = useState("wait"),
+    // One more each time the device took its graphics chip back, in the background for instance.
+    [life, setLife] = useState(0),
+    // The side asked for, for this row only.
+    [side, setSide] = useState({}),
+    // A new haircut or another body is on its way.
+    [changing, setChanging] = useState(false);
+  const view = side.row === row ? side.view : "auto",
+    setView = (next) => setSide({ row, view: next }),
+    shoe = row === "pieds" && ["bouliste", "obtus"].includes(look.pieds),
+    { set, ring } = gear,
+    behind = view === "back" || (view === "auto" && ["maillot", "dossard"].includes(row)),
+    turns = ["base", "carrure", "taille", "haut", "maillot", "bas", "ceinture", "poitrail", "dossard", "manches"].includes(row);
+  useEffect(() => {
+    let gone = false;
+    import("../lib/mirror.js")
+      .then(({ createMirror }) => {
+        if (gone) return;
+        mirror.current = createMirror(canvas.current, {
+          set,
+          ring,
+          calm: matchMedia("(prefers-reduced-motion: reduce)").matches,
+          ready: () => setState("there"),
+          changing: setChanging,
+          failed(again) {
+            setState(again && life < 3 ? "wait" : "none");
+            if (again) setLife(life + 1);
+          },
+        });
+        setState("loaded");
+      })
+      .catch(() => !gone && setState("none"));
+    return () => {
+      gone = true;
+      mirror.current?.dispose();
+      mirror.current = null;
+    };
+  }, [life]);
+  useEffect(() => mirror.current?.show(look, row, view, { set, ring }, name, style), [state, look, row, view, set, ring, name, style]);
+  useEffect(() => {
+    if (spin) mirror.current?.spin();
+  }, [spin]);
+  return (
+    <div className={"persostage " + state}>
+      <svg viewBox="0 0 200 330" aria-hidden="true">
+        <path
+          className="shape"
+          d="M100 12C119 12 127 27 125 44C124 57 117 66 113 71L114 80C133 84 146 90 150 108L159 170C160 180 147 182 145 173L135 124L133 184L128 292C128 302 107 302 107 292L101 200L99 200L93 292C93 302 72 302 72 292L67 184L65 124L55 173C53 182 40 180 41 170L50 108C54 90 67 84 86 80L87 71C83 66 76 57 75 44C73 27 81 12 100 12Z"
+        />
+      </svg>
+      {state !== "none" && <canvas key={life} ref={canvas} role="img" aria-label="Ton joueur" />}
+      {changing && state === "there" && <p className="changing" role="status">En cabine…</p>}
+      {children && <div key={row} className="persothing">{children}</div>}
+      {state === "there" && (turns || shoe) && (
+        <div className="angles">
+          {turns && <button type="button" onClick={() => setView(behind ? "front" : "back")}>{behind ? "Voir de face" : "Voir de dos"}</button>}
+          {shoe && <button type="button" onClick={() => setView(view === "left" ? "right" : "left")}>{view === "left" ? "Pied droit" : "Pied gauche"}</button>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const Dots = ({ to, value, pick }) => (
+  <div className="persodots" role="group" aria-label="Couleur">
+    {optionsIn(to).map(([id, o]) => (
+      <button key={id} type="button" aria-label={o.name} title={o.name} aria-pressed={value === id} style={{ "--dot": o.color }} onClick={() => pick(id)}>
+        <i />
+      </button>
+    ))}
+  </div>
+);
+
+// « Mon joueur »: everything that is seen of the player, on one screen, in six steps that open in any order, then their
+// entrance. One row of choices at a time, and the player above, changed at once. What is theirs is put on and kept as soon as it is touched. Something still to win is
+// only tried on. `look`: as kept on the device. `facts`: what the player did and won, see `has` in lib/perso.mjs. `worn`:
+// the id worn in each slot of lib/skins.mjs, `wear` changes it. `start`: the row it opens at.
+export function Player({ look: kept, facts, name, worn, wear, gesture, chooseGesture, start, later, keep, close }) {
+  // Trial of what is not drawn in the game yet: localStorage "pc-bientot" to true.
+  const [all] = useState(() => localStorage.getItem("pc-bientot") === "true"),
+    [menu] = useState(() => menuOf(all)),
+    [trial, setTrial] = useState(bare),
+    [look, setLook] = useState(() => lookOf(kept, facts)),
+    [row, setRow] = useState(() => (menu.some(([, rows]) => rows.includes(start)) ? start : menu[0][1][0])),
+    // What is tried on and not won yet, in this row.
+    [tried, setTried] = useState(null),
+    // Who they were before the dice.
+    [before, setBefore] = useState(null),
+    [seen, setSeen] = useState([]),
+    [spin, setSpin] = useState(0),
+    // The entrance: what is said of them, or null.
+    [entrance, setEntrance] = useState(null),
+    // Who goes by while the dice roll.
+    [stranger, setStranger] = useState(null),
+    rolling = useRef(0);
+  const list = useRef(null),
+    chips = useRef(null),
+    title = name || "Marcel";
+  const at = menu.findIndex(([, some]) => some.includes(row)),
+    [tab, rows] = menu[at],
+    next = menu[at + 1],
+    thing = isThing(row);
+  useEffect(() => {
+    function key(e) {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      close();
+    }
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [close]);
+  useEffect(() => () => clearInterval(rolling.current), []);
+  useEffect(() => {
+    chips.current?.querySelector("[aria-pressed=true]")?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [row, entrance]);
+
+  // Every row gives the same tiles: { id, name, note, icon, goal }. `goal`: what it still asks, null once it is theirs.
+  const boule = { ...worn, ...trial },
+    drawn = stranger ?? look;
+  let tiles, own;
+  if (row === "geste") {
+    own = gesture;
+    tiles = gestures.map(({ id, name, note, film }) => ({ id, name, note, goal: null, icon: <img src={`/gestes/${film}.webp`} width="480" height="600" alt="" /> }));
+  } else if (thing) {
+    own = trial[row] ?? worn[row];
+    tiles = inSlot(row, all).map((item) => ({
+      id: item.id, name: item.name, note: quipOf(row, item.id) || item.note, item,
+      goal: isOwned(item, facts.numbers, facts.kept) ? null : goalOf(item, facts.numbers),
+      icon: <Small item={item} look={row === "boules" ? { ...bare, boules: item.id } : engravedWith(item, boule)} name={title} />,
+    }));
+  } else {
+    // Something without a model yet, from a draw or an older menu, looks like the first option.
+    own = hides(row, drawn[row], offered) ? groups[row].first : drawn[row];
+    tiles = optionsIn(row).map(([id, o]) => ({
+      id, name: o.name, note: quipOf(row, id),
+      goal: has(row, id, facts) && o.how?.kind !== "shop" ? null : goalFor(row, id, facts),
+      icon: groups[row].colours ? <Head look={{ ...drawn, [row]: id }} bare /> : <OptionIcon group={row} id={id} look={drawn} team={team} />,
+    }));
+  }
+  // What is theirs comes first.
+  tiles = [...tiles.filter((t) => !t.goal), ...tiles.filter((t) => t.goal)];
+  const shown = tiles.find((t) => t.id === (tried ?? own)) ?? tiles[0],
+    tint = thing || (row === "pieds" && ["bouliste", "obtus"].includes(shown.id)) ? null : groups[row].tint,
+    dressed = useMemo(() => (tried && !thing ? { ...look, [row]: tried } : look), [look, tried, row, thing]),
+    shirt = row === "maillot" ? shown.id : worn.maillot;
+
+  function go(to) {
+    if (!rows.includes(to)) setSeen([...new Set([...seen, tab])]);
+    setEntrance(null);
+    setRow(to);
+    setTried(null);
+    list.current?.scrollTo(0, 0);
+  }
+  function change(next) {
+    setLook(next);
+    keep(shortLook(next));
+  }
+  function pick({ id, goal, item }) {
+    clearInterval(rolling.current);
+    setStranger(null);
+    fx("cloth", { near: 0.8 });
+    if (row !== "geste" && (tried ?? own) !== id) setSpin(spin + 1);
+    if (goal) return setTried(id);
+    setTried(null);
+    if (row === "geste") return chooseGesture(id);
+    if (!thing) return change({ ...look, [row]: id });
+    // Not in the game yet: only seen here.
+    if (item.soon || row in bare) return setTrial({ ...trial, [row]: id });
+    if (row === "boules") setTrial({ ...trial, boules: undefined });
+    if (own !== id) wear(row, id);
+  }
+  // The one who stays gets ready at once, while a few strangers go by on the tiles.
+  function roll() {
+    const same = Object.fromEntries(tabs.sponsors.groups.map((k) => [k, look[k]])),
+      draw = () => ({ ...anyLook(facts, Math.random, offered), ...same });
+    setTried(null);
+    setBefore(before ?? look);
+    setSpin(spin + 1);
+    change(draw());
+    clearInterval(rolling.current);
+    let left = 5;
+    rolling.current = setInterval(() => {
+      fx("cloth", { near: 0.5 });
+      if (--left) return setStranger(draw());
+      clearInterval(rolling.current);
+      setStranger(null);
+    }, 150);
+    setStranger(draw());
+  }
+  function present() {
+    setSeen(menu.map(([id]) => id));
+    setTried(null);
+    setEntrance(entrances[Math.floor(Math.random() * entrances.length)]);
+    fx("hit", { v: 6 });
+  }
+  return (
+    <div className="perso" role="dialog" aria-modal="true" aria-label="Mon joueur">
+      <header>
+        <button className="round" aria-label="Fermer" onClick={close}>
+          <X />
+        </button>
+        <h2 key={entrance ? "fin" : tab}>{entrance ? title : steps[tab].ask}</h2>
+        {!entrance && (
+          <button className="round dice" aria-label="Au hasard" title="Au hasard" onClick={roll}>
+            <Dices key={spin} />
+          </button>
+        )}
+        {before && !entrance && (
+          <button className="round back" aria-label="Reprendre mon joueur d’avant" title="Reprendre mon joueur d’avant" onClick={() => { setTried(null); change(before); setBefore(null); }}>
+            <Undo2 />
+          </button>
+        )}
+      </header>
+      <Stage
+        look={dressed}
+        row={entrance ? "fin" : row}
+        spin={spin}
+        gear={{ set: row === "boules" && !shown.item.soon ? shown.id : worn.boules, ring: row === "rond" ? shown.id : worn.rond }}
+        name={shirts[shirt].named ? title : ""}
+        style={entrance ? gesture : row === "geste" ? shown.id : null}
+      >
+        {thing && !entrance && !["maillot", "geste"].includes(row) && <Large item={shown.item} look={engravedWith(shown.item, boule)} name={title} />}
+      </Stage>
+      {entrance ? (
+        <section className="entrance">
+          <div className="confetti" aria-hidden="true">{Array.from({ length: 36 }, (_, i) => <i key={i} style={{ "--x": `${(i * 61.8) % 100}%`, "--late": `${((i * 0.37) % 1) * 1.6}s` }} />)}</div>
+          <p>{entrance}</p>
+          <button type="button" className="btn gold" onClick={close}>
+            <Check />
+            En piste !
+          </button>
+          <button type="button" className="btn cream" onClick={() => go(menu[0][1][0])}>
+            <Pencil />
+            Retoucher
+          </button>
+        </section>
+      ) : (
+      <section className={tint ? "tinted" : ""}>
+        <nav aria-label="Étapes">
+          {menu.map(([id, [first]]) => {
+            const Icon = icons[id];
+            return (
+              <button key={id} type="button" className={seen.includes(id) ? "seen" : ""} aria-pressed={tab === id} onClick={() => go(first)}>
+                <i><Icon /></i>
+                {steps[id].name}
+              </button>
+            );
+          })}
+        </nav>
+        <div className="persochips" role="group" aria-label={steps[tab].name} ref={chips}>
+          {rows.map((id) => (
+            <button key={id} type="button" aria-pressed={row === id} onClick={() => go(id)}>
+              {nameOf(id)}
+            </button>
+          ))}
+        </div>
+        <p className="personame" aria-live="polite">
+          <b>{shown.name}</b>
+          {shown.goal ? (
+            <small>
+              <Lock />
+              {shown.goal.text}
+              {shown.goal.n > 1 && ` · tu en es à ${shown.goal.now}`}
+            </small>
+          ) : (
+            shown.note && <small>{shown.note}</small>
+          )}
+        </p>
+        <div className="persolist" ref={list}>
+          <div className={"persogrid " + (row === "geste" ? "films" : tiles.length < 4 ? "few" : "")} role="group" aria-label={nameOf(row)}>
+            {tiles.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={(t.goal ? "shut " : "") + (tried === t.id ? "tried" : "")}
+                aria-label={t.goal ? `${t.name}, à débloquer. ${t.goal.text}` : t.name}
+                aria-pressed={own === t.id}
+                onClick={() => pick(t)}
+              >
+                {t.icon}
+                {t.goal && (
+                  <small>
+                    <Lock />
+                    {t.goal.tag.replace("victoires", "vict.")}
+                  </small>
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+        {tint && <Dots to={tint} value={drawn[tint]} pick={(id) => change({ ...look, [tint]: id })} />}
+        {later && <p className="persolater">En ligne, ça change à la prochaine partie.</p>}
+        <button type="button" className="btn gold" onClick={() => (next ? go(next[1][0]) : present())}>
+          {next ? steps[next[0]].name : "Et voilà !"}
+          <ArrowRight />
+        </button>
+      </section>
+      )}
+    </div>
+  );
+}

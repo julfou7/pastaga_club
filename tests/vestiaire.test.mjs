@@ -100,25 +100,35 @@ test("Le maillot des adultes devient familial sans changer le profil ni le cache
 });
 
 import { cupWardrobe } from "../lib/cup-shape.js";
-test("Le pantalon rentre l’ourlet et restitue le bermuda original", () => {
-  const parts = {};
-  for (const key of ["bermuda", "peau"]) {
-    const mesh = new T.Mesh();
-    mesh.geometry.setAttribute("position", new T.Float32BufferAttribute([0.19, 0.51, 0.04, 0.18, 0.9, 0.01], 3));
-    parts[key] = { mesh };
-  }
-  const original = parts.bermuda.mesh.geometry.attributes.position;
-  const clothes = cupWardrobe(new T.Group(), parts);
-  const rest = [0.1, 0.88, 0, 0.1, 0.48, 0, 0.1, 0.08, 0, -0.1, 0.88, 0, -0.1, 0.48, 0, -0.1, 0.08, 0];
-  const body = { index: (key) => ["thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r"].indexOf(key) };
+test("Le pantalon descend à la cheville, reste sur la jambe et rend le bermuda en partant", () => {
+  const joints = ["thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r", "pelvis"],
+    body = { index: (key) => joints.indexOf(key) },
+    who = { rest: new Float32Array([0.11, 0.93, 0, 0.15, 0.51, 0.03, 0.19, 0.07, 0.015, -0.11, 0.93, 0, -0.15, 0.51, 0.03, -0.19, 0.07, 0.015, 0, 0.94, 0]) },
+    geometry = new T.BufferGeometry();
+  geometry.setAttribute("position", new T.Float32BufferAttribute([0.24, 0.53, 0.04, 0.06, 0.53, 0.04, 0.18, 0.9, 0.01], 3));
+  geometry.setAttribute("skinIndex", new T.Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0], 4));
+  geometry.setAttribute("skinWeight", new T.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4));
+  geometry.setIndex([0, 1, 2]);
+  const mesh = new T.SkinnedMesh(geometry, new T.MeshStandardMaterial());
+  mesh.bind(new T.Skeleton([new T.Bone()]), new T.Matrix4());
+  const root = new T.Group(),
+    kit = clubKit(root, { bermuda: { mesh } });
   for (const bas of ["survet", "jean"]) {
-    clothes.wear({ tenue: { bas } }, { size: 1, rest }, body);
-    const fit = parts.bermuda.mesh.geometry.attributes.position;
-    assert.ok(fit.getX(0) < original.getX(0));
-    assert.equal(fit.getX(1), original.getX(1));
-    clothes.reset();
-    assert.equal(parts.bermuda.mesh.geometry.attributes.position, original);
+    kit.wear({ ...usual, bas }, who, body);
+    assert.equal(mesh.visible, false);
+    const legs = root.children[0].children.find((m) => m.isSkinnedMesh).geometry.attributes;
+    // Au bas : la cheville, une jambe étroite, portée par le mollet seul.
+    for (const i of [0, 1]) {
+      assert.ok(legs.position.getY(i) < 0.1);
+      assert.ok(Math.abs(legs.position.getX(i) - 0.19) < 0.08);
+      assert.equal(legs.skinIndex.getX(i), 1);
+    }
+    // La taille ne bouge pas.
+    assert.ok(Math.abs(legs.position.getY(2) - 0.9) < 1e-6);
+    kit.wear(null);
+    assert.equal(mesh.visible, true);
   }
+  kit.dispose();
 });
 
 test("La manche de veste reste continue au coude plié et disparaît avec le polo", () => {
@@ -220,15 +230,19 @@ test("La carrure et l’ourlet s’appliquent ensemble puis restaurent les posit
   for (const [key, values] of [["peau", [0.11, 0.62, 0.09, 0.10, 0.94, 0.13]], ["bermuda", [0.19, 0.51, 0.04, 0.18, 0.9, 0.01]]]) {
     const mesh = new T.Mesh();
     originals[key] = new T.Float32BufferAttribute(values, 3);
+    // Portés par le bassin.
+    mesh.geometry.setAttribute("skinIndex", new T.Float32BufferAttribute([7, 0, 0, 0, 7, 0, 0, 0], 4));
+    mesh.geometry.setAttribute("skinWeight", new T.BufferAttribute(new Uint8Array([255, 0, 0, 0, 255, 0, 0, 0]), 4, true));
     mesh.geometry.setAttribute("position", originals[key]);
     parts[key] = { mesh };
   }
-  const rest = [0.1, 0.88, 0, 0.1, 0.48, 0, 0.1, 0.08, 0, -0.1, 0.88, 0, -0.1, 0.48, 0, -0.1, 0.08, 0, 0.03, 1.62, 0.12];
-  const body = { index: (key) => ["thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r", "eye_l"].indexOf(key) };
+  const rest = [0.1, 0.88, 0, 0.1, 0.48, 0, 0.1, 0.08, 0, -0.1, 0.88, 0, -0.1, 0.48, 0, -0.1, 0.08, 0, 0.03, 1.62, 0.12, 0, 0.94, 0];
+  const names = ["thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r", "eye_l", "pelvis"];
+  const body = { names, index: (key) => names.indexOf(key) };
   const clothes = cupWardrobe(new T.Group(), parts), who = { size: 1, rest };
   for (let n = 0; n < 3; n++) {
-    clothes.wear({ build: 20, tenue: { bas: "survet" } }, who, body);
-    assert.ok(parts.bermuda.mesh.geometry.attributes.position.getX(0) < originals.bermuda.getX(0));
+    clothes.wear({ build: 20, tenue: { bas: "short" } }, who, body);
+    assert.ok(parts.bermuda.mesh.geometry.attributes.position.getY(0) > originals.bermuda.getY(0) + 0.07);
     assert.ok(parts.peau.mesh.geometry.attributes.position.getX(1) > originals.peau.getX(1));
     clothes.reset();
     for (const key of Object.keys(parts)) assert.equal(parts[key].mesh.geometry.attributes.position, originals[key]);

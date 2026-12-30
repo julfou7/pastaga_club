@@ -126,7 +126,7 @@ node scene/serveur.mjs 'famille.html?vues=pied,dos,tete&nom=famille.jpg' images 
 node scene/serveur.mjs 'famille.html?vues=bas&gens=:pointe:-1.9,marius:pointe:-1.9&nom=genoux.jpg' images 1800 700
 ```
 
-Les films du menu « Mon joueur » (`public/gestes`, un par style de `gestures`, `lib/gesture-profiles.mjs`) viennent de la même page : 105 images, puis un film en boucle par `ffmpeg`. L'image fixe est la 146.
+Les films du menu « Mon joueur » (`public/gestes`, un par style de `gestures`, `lib/gesture-profiles.mjs`) viennent de la même page : 105 images, puis un film en boucle par `ffmpeg`. L'image fixe est la 146. Depuis la refonte du menu, seule cette image y est montrée : son joueur y tire en vrai (`lib/mirror.js`).
 
 ```sh
 node scene/serveur.mjs 'famille.html?gens=:tire:-6.4:0:0,:tire:-6.4:0:0:aerien&seul=1&vues=profil&w=960&h=600&film=1&vol=1&lieu=port&tourne=1&images=85:188' images 960 600
@@ -186,6 +186,8 @@ Pour refaire la seconde mesure, ouvre `jeu.html` avec `cout=1`, puis avec `sans=
 4. Contrôler les deux planches et `public/joueurs.webp` dans l’ordre du tournoi, puis ouvrir Multi → Tournoi à deux sur deux clients. Vérifier les deux mains, les lunettes, les vêtements et les changements de joueur pendant la mène.
 
 Seul le studio invite ensemble les six bases. En jeu, `lib/people.mjs` conserve la sélection du tour. `lib/cup-shape.js` réemploie les positions par pièce au changement de personnage. Le squelette à 61 os et les clips de `lib/lanceur.js` restent communs. Les planches restent hors des fichiers publics du jeu.
+
+`lib/cup-shape.js` corrige aussi les modèles au chargement, sans refaire les fichiers : la tête de Marius (-8,5 %) et de Zézette (-3,5 %) avec `fitHead`, l'ourlet du polo (3,5 cm plus haut) avec `fitHem`. Si ces modèles sont refaits, retire d'abord ces corrections, puis lance `node --test tests/proportions.test.mjs`.
 
 ### Visages et tenues du tournoi
 

@@ -1,6 +1,6 @@
 # Le gaucher aérien
 
-Un style de tir à choisir dans « Mon joueur », onglet « Tir ». Seul le lanceur local l'utilise, et l'entraînement le montre toujours. `/?geste=aerien` l'essaie sans rien enregistrer.
+Un style de tir à choisir dans « Mon joueur », étape « Style ». Seul le lanceur local l'utilise, et l'entraînement le montre toujours. `/?geste=aerien` l'essaie sans rien enregistrer.
 
 ## Comment il est fait
 
