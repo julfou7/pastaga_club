@@ -41,6 +41,11 @@ const cam = new T.PerspectiveCamera(30, large / H, 0.05, 160), autre = new T.Per
 const noms = [...new Set(gens.map((g) => g.nom))], t0 = performance.now()
 const dos = get('dos', '')
 await thrower.load()
+// Chaque style de tir a son fichier : attendre qu'il soit là, puis le prendre au repos
+for (const { profile } of gens) if (profile) {
+  while (!thrower.learn(profile)) await new Promise((ok) => setTimeout(ok, 20))
+  thrower.pose('tire', -5, 0, 0, profile)
+}
 thrower.invite(noms); thrower.groom(gens.map((g) => ({ name: g.nom, look: g.look })))
 if (dos) for (const equipe of [0, 1]) thrower.print(equipe, dos)
 while (!noms.every((n) => thrower.has(n)) || !gens.every((g) => thrower.has(g.nom, g.look)) || !p.ready()) {

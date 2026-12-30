@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { breathAt, tensionAt } from "../lib/gesture.mjs";
 import { ownView } from "../lib/cameras.mjs";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-import { profileOf, profiles, styleOf } from "../lib/gesture-profiles.mjs";
+import { gestures, profileOf, profiles, styleOf } from "../lib/gesture-profiles.mjs";
 import { unpack } from "../lib/pack.mjs";
 import { tablesOf } from "../lib/tables.mjs";
 
@@ -65,4 +65,41 @@ test("Le gaucher aérien a son propre geste, avec les mêmes instants que le tir
   assert.ok(high(-0.46)[1] > usual(-0.46)[1] + 0.2, `${high(-0.46)} ${usual(-0.46)}`);
   // The boule leaves from the same place: neither the way it flies nor its time depend on the style.
   assert.ok(Math.hypot(...high(0).map((v, k) => v - usual(0)[k])) < 0.05, `${high(0)} ${usual(0)}`);
+});
+
+test("Chaque style capté lâche la boule au même instant et au même endroit, et a son image", async () => {
+  const { tire } = pack.head.gestes, usual = (await handOf("tire"))(0);
+  const own = Object.values(profiles).filter(({ clip }) => !(clip in pack.head.gestes));
+  assert.equal(own.length, 8);
+  for (const { clip, hand } of own) {
+    assert.ok(["left", "right"].includes(hand));
+    const tables = tablesOf(unpack(new Uint8Array(gunzipSync(await readFile(new URL(`../public/lanceur/tirs/${clip}.bin`, import.meta.url)))).buffer), async () => {});
+    assert.deepEqual(tables.head.gestes, { [clip]: tire });
+    const list = await tables.real(clip + ".boule"), i = Math.round(-tire.debut * tire.ips);
+    assert.ok(Math.hypot(...usual.map((v, k) => v - list[3 * i + k])) < 0.03, clip);
+  }
+  for (const { film } of gestures) await access(new URL(`../public/gestes/${film}.webp`, import.meta.url));
+});
+
+test("Le cochonnet garde la main de chaque style, sans son geste de tir", () => {
+  for (const profile of Object.values(profiles)) {
+    const jack = styleOf(profile, null, true);
+    assert.equal(jack.hand, profile.hand);
+    assert.equal(jack.clip, null);
+  }
+});
+
+test("On reconnaît chaque style : son autre bras n’est celui d’aucun autre, avant comme après", async () => {
+  const hands = {};
+  for (const { clip } of Object.values(profiles)) {
+    const own = clip in pack.head.gestes ? pack : tablesOf(unpack(new Uint8Array(gunzipSync(await readFile(new URL(`../public/lanceur/tirs/${clip}.bin`, import.meta.url)))).buffer), async () => {}),
+      { debut, ips } = pack.head.gestes.tire,
+      list = await own.real(clip + ".boule_g");
+    // Where his other hand is at the top of the swing, then once the boule has gone.
+    hands[clip] = [-0.46, 0.8].flatMap((t) => [0, 1, 2].map((k) => list[3 * Math.round((t - debut) * ips) + k]));
+  }
+  const names = Object.keys(hands);
+  for (const a of names) for (const b of names) if (a < b) {
+    assert.ok(Math.hypot(...hands[a].map((v, k) => v - hands[b][k])) > 0.08, `${a} ${b} ${Math.hypot(...hands[a].map((v, k) => v - hands[b][k]))}`);
+  }
 });

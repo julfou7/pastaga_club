@@ -2007,7 +2007,22 @@ Tout ce qui se voit du joueur, sur un seul écran, à composer étape par étape
 - **Le style de tir** (`gestures`, `lib/gesture-profiles.mjs`) : son joueur tire en boucle, vu de côté, avec le style choisi.
   - **Le classique**, de la main droite, au départ : il vise le bras tendu devant lui, puis la main recule jusqu'à hauteur d'épaule. C'est aussi le tir des ordis et des autres joueurs.
   - **Le gaucher aérien**, de la main gauche : la boule basse, il couche le buste sur des jambes presque droites, monte la main plus haut que sa tête derrière lui, puis ouvre les hanches et finit sur la pointe des pieds, une main au ciel devant, l'autre derrière. Son geste est relevé sur un vrai tir (#265). Il est ouvert à tout le monde. Au point et au cochonnet, c'est le geste de tous, en miroir.
-  - **Dans les deux, tout le corps tire** (#260) : les jambes plient pendant que le bras recule, poussent au lâcher, le talon arrière se lève, et l'autre bras équilibre. La boule part au même instant et du même endroit, à 5 cm près.
+  - **Huit autres styles** (#270), libres pour tout le monde. Le balancier de chacun est relevé sur un vrai tir filmé. Sa visée, son autre bras, sa fin et son rythme sont accentués pour qu'on le reconnaisse :
+
+    | Style | Main | Ce qu'on voit |
+    | --- | --- | --- |
+    | **Le phare** | droite | Il vise boule haute et finit sur la pointe des pieds, main au ciel, sans la redescendre |
+    | **L'éclair** | droite | Tout près du corps, l'autre main sur le ventre ; la main revient aussitôt à la hanche |
+    | **Le piquet** | droite | Jambes raides, buste couché, l'autre bras tendu derrière ; puis une statue, le bras vers la cible, paume vers le ciel |
+    | **L'archer** | droite | L'autre main montre la cible pendant que la boule recule ; après, la main tourne et tout le corps se penche pour guider la boule |
+    | **Le tranquille** | droite | L'autre main dans le dos, boule basse, petit balancier ; le bras retombe tout seul |
+    | **Le plongeur** | gauche | Le nez vers le sol ; il plonge derrière la boule, un bras devant, l'autre derrière, une jambe en l'air |
+    | **Le goéland** | gauche | Genoux pliés, l'autre bras ouvert comme une aile ; après, il plane, les deux bras écartés |
+    | **Le faucheur** | gauche | L'autre main près de la cuisse ; le bras passe par le côté et fauche jusqu'à l'autre épaule |
+
+    Le bras met de **0,5 fois** (l'éclair) à **1,6 fois** (le tranquille) le temps du vrai tir pour reculer, et la fin est tenue de 1,1 s (l'éclair, le faucheur) à 1,8 s (le piquet) après le lâcher. Le lancer lui-même dure toujours 0,46 s, et les jauges ne changent pas.
+
+  - **Dans tous, le corps entier tire** (#260) : les jambes plient pendant que le bras recule, poussent au lâcher, le talon arrière se lève, et l'autre bras équilibre. La boule part au même instant et du même endroit, à 5 cm près.
   - Le style vaut pour le tir, le pointage et le cochonnet de son propre joueur, dès le lancer suivant. Il ne change ni la trajectoire ni la difficulté. Il reste sur l'appareil (`pc-geste`), et les autres joueurs en ligne ne le voient pas. L'[entraînement](#entraînement) montre toujours le gaucher.
 - Un appareil réglé pour réduire les animations montre le joueur immobile, sans tour sur lui-même.
 
@@ -2849,4 +2864,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-30 | « Inviter » ouvre le menu de partage du téléphone sur tous les téléphones, avec le code et le lien. Sans ce menu, le jeu propose WhatsApp, Messenger, SMS et la copie (#268). |
 | 2026-12-30 | Un tournoi à deux qui cherche un équipier se voit à l'accueil et dans « Rejoindre », avec une étiquette « Tournoi », et se rejoint sans lien ni code. Le salon du tournoi ne dit plus contre qui on joue : on le découvre au lancement (#264). |
 | 2026-12-30 | Le gaucher aérien suit maintenant un vrai tir, capté en 3D : buste couché, jambes presque droites, hanches qui s'ouvrent au lâcher, fin sur la pointe des pieds et les deux bras en l'air. Mêmes instants, même trajectoire, même difficulté (#265). |
+| 2026-12-30 | Dix styles de tir au lieu de deux dans « Mon joueur » : huit nouveaux gestes, au balancier relevé sur de vrais tirs filmés, chacun avec sa visée, son autre bras, sa fin et son rythme. Les manches du polo suivent le bras, aussi chez le gaucher aérien. Mêmes instants, même trajectoire, même difficulté (#270). |
 | 2026-12-30 | Sur téléphone, la petite fenêtre passe en haut de l'écran et ne cache plus le joueur. Le joueur n'est plus jamais transparent : la caméra monte un peu pour voir par-dessus lui. Après un tir d'entraînement, il reste dans le rond au lieu de se retrouver au bord du terrain (#271). |
