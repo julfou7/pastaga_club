@@ -176,6 +176,8 @@ Pour refaire la seconde mesure, ouvre `jeu.html` avec `cout=1`, puis avec `sans=
 
 Seul le studio invite ensemble les six bases. En jeu, `lib/people.mjs` conserve la sélection du tour. `lib/cup-shape.js` réemploie les positions par pièce au changement de personnage. Le squelette à 61 os et les clips de `lib/lanceur.js` restent communs. Les planches restent hors des fichiers publics du jeu.
 
+`lib/cup-shape.js` corrige aussi les modèles au chargement, sans refaire les fichiers : la tête de Marius (-8,5 %) et de Zézette (-3,5 %) avec `fitHead`, l'ourlet du polo (3,5 cm plus haut) avec `fitHem`. Si ces modèles sont refaits, retire d'abord ces corrections, puis lance `node --test tests/proportions.test.mjs`.
+
 ### Visages et tenues du tournoi
 
 [Galerie des portraits avec les six bases en tête](tournoi-visages.jpg)
