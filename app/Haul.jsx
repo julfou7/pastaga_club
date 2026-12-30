@@ -26,7 +26,7 @@ const Zip = () => (
     </g>
   </svg>
 );
-// `haul`: { item, ids, souvenir } of each thing. `taken`: called with all the ids once the bag is open. `wear`: puts one on.
+// `haul`: { item, ids, souvenir } of each thing. `taken`: called with the ids of each thing as it comes out. `wear`: puts one on.
 export function Haul({ haul, bag, name, taken, wear, close }) {
   const [at, setAt] = useState(-1),
     [pulling, setPulling] = useState(false),
@@ -36,15 +36,18 @@ export function Haul({ haul, bag, name, taken, wear, close }) {
     note = one && (quipOf(one.item.slot, one.item.id.split(":").at(-1)) || one.item.note),
     many = haul.length > 1,
     last = at === haul.length - 1;
+  // Noted one by one: what a return game leaves in the bag comes out at the next end.
+  function take(n) {
+    taken(haul[n].ids);
+    setAt(n);
+  }
   function unzip() {
     if (pulling) return;
     setPulling(true);
     fx("cloth", { near: 1 });
-    // They are the player's whatever happens next.
-    taken(haul.flatMap(({ ids }) => ids));
-    wait.current = setTimeout(() => setAt(0), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : opening);
+    wait.current = setTimeout(() => take(0), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : opening);
   }
-  const next = () => (last ? close() : setAt(at + 1));
+  const next = () => (last ? close() : take(at + 1));
   return (
     <div className="veil giftveil" role="dialog" aria-modal="true" aria-label={one ? one.item.name : "Ta sacoche à ouvrir"}>
       <div className={"panel small gift haul" + (one ? " out" : "") + (pulling ? " pulling" : "")} key={at}>
