@@ -203,7 +203,8 @@ export function useCollection() {
       return true;
     },
     // The bag of the end of a game, the slate of the bar, and what is almost won. Read from the device when asked for.
-    haul: () => haulOf(merits()),
+    // Two at most: when several models come at once, the others wait for the next ends.
+    haul: () => haulOf(merits()).slice(0, 2),
     taken(ids) {
       write("vus", [...new Set([...unpacked(merits().kept), ...ids])]);
     },

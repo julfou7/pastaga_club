@@ -163,7 +163,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 | **L'ÉPIQUE** | Couleur du terrain, logo du journal | 20 000 points d’expérience |
 | **RICARREAU** | Couleur du terrain, soleil et plaque bleue | 15 carreaux en multi |
 | **Rose fluo** | Rose, logo OBTUS crème | 20 biberons en multi |
-| **Tricolore** | Bleu, blanc, rouge. Au Candou, à La Ciotat et au Pastaga Masters, une écharpe tricolore sur la couleur du terrain | 50 victoires en multi |
+| **Tricolore** | Bleu, blanc, rouge. Au Candou, à La Ciotat et au Pastaga Masters, une écharpe tricolore sur la couleur du terrain | 55 victoires en multi |
 | **Le marbré** | Volutes rose vif et violettes | 300 tirs réussis en multi |
 | **Le coq** | Vert émeraude, coq crème | 100 victoires en multi |
 
@@ -821,9 +821,10 @@ Pour donner envie de rejouer (#286). **Rien n'est à vendre, rien n'est tiré au
 **La sacoche à ouvrir**
 
 - Quand une partie ou une épreuve fait gagner quelque chose, **une sacoche en cuir glisse à l'écran**, 1,5 s après l'arrêt de la dernière boule. C'est la même pour tous, pas la [sacoche choisie](#sacoches), qui n'a pas toujours de fermeture. Le joueur tire la fermeture éclair et sort ses objets un par un : boules, rond, cochonnet, sacoche, vêtement, accessoire ou sponsor.
-- **Un cadeau se mérite, et la plupart des parties n'en donnent pas** (Julian, 30 décembre 2026) : environ une sur dix hors ligne, une sur six à une sur cinq en ligne, mesuré sur des parties entre ordis, sans compter les campagnes ni le défi du jour. Soit 3 à 5 objets en 10 parties, 11 à 22 en 50, 25 à 51 en 200. Un même palier donne un objet, deux au plus avec un niveau (boules et rond) ou la campagne de tir, trois avec un premier titre du tournoi à deux. Vérifié par `tests/rhythm.test.mjs`.
+- **Un cadeau se mérite, et la plupart des parties n'en donnent pas** (Julian, 30 décembre 2026) : environ une sur douze hors ligne, une sur sept en ligne, mesuré sur des parties entre ordis, sans compter les campagnes ni le défi du jour. Soit 3 à 5 objets en 10 parties, 10 à 20 en 50, 20 à 40 en 200. Un même palier donne un objet, deux au plus avec un niveau (boules et rond) ou la campagne de tir, trois avec un premier titre du tournoi à deux. Vérifié par `tests/rhythm.test.mjs`.
 - **Rien n'est repris** : ce qu'un joueur avait atteint avec les conditions d'avant le 30 décembre 2026 lui reste (`lib/formerly.mjs`).
 - L'écran dit ce qui a fait gagner chaque objet.
+- **Deux objets au plus par sacoche.** S'il y en a davantage, les autres sortent aux parties suivantes. Une pièce qui attend encore son modèle 3D n'y est jamais.
 - Chaque objet se met tout de suite ou reste pour plus tard. Un sponsor, gagné pour la poitrine, le dos et les manches à la fois, ne compte que pour un objet et se met à la poitrine.
 - Les [cadeaux exclusifs](#cadeaux-exclusifs) gardent leur paquet, ouvert avant la sacoche.
 - **Elle n'attend personne** : si la revanche part ou si le joueur quitte, ce qu'il n'a pas sorti l'attend à la fin de la partie suivante. Les objets sont à lui de toute façon.
@@ -2918,6 +2919,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-30 | Dix styles de tir au lieu de deux dans « Mon joueur » : huit nouveaux gestes, au balancier relevé sur de vrais tirs filmés, chacun avec sa visée, son autre bras, sa fin et son rythme. Les manches du polo suivent le bras, aussi chez le gaucher aérien. Mêmes instants, même trajectoire, même difficulté (#270). |
 | 2026-12-30 | Sur téléphone, la petite fenêtre passe en haut de l'écran et ne cache plus le joueur. Le joueur n'est plus jamais transparent : la caméra monte un peu pour voir par-dessus lui. Après un tir d'entraînement, il reste dans le rond au lieu de se retrouver au bord du terrain (#271). |
 | 2026-12-30 | Fin de partie : le joueur ouvre sa sacoche pour découvrir ce qu'il a gagné, chaque objet garde le terrain, le score et le plus beau coup. L'ardoise du bar propose trois contrats, et « Plus que 2 carreaux » montre l'objet le plus proche. Deux ronds à gagner avec les contrats (#286). |
-| 2026-12-30 | Les cadeaux tombent moins vite et se méritent : un niveau ne donne plus que ses boules et son rond, le reste a sa propre condition. Une partie sur dix en donne un hors ligne, une sur cinq au plus en ligne, au lieu de huit objets dès le niveau 2. Rien n'est repris. La sacoche à ouvrir est en cuir, avec sa fermeture éclair (#319). |
+| 2026-12-30 | Les cadeaux tombent moins vite et se méritent : un niveau ne donne plus que ses boules et son rond, le reste a sa propre condition. Une partie sur douze environ en donne un hors ligne, une sur sept en ligne, au lieu de six objets dès le niveau 2. Rien n'est repris. La sacoche à ouvrir est en cuir, avec sa fermeture éclair (#319). |
 | 2026-12-30 | Sept styles de pointage au choix dans « Mon joueur », en plus du classique : cinq accroupis, deux debout, au lancer relevé sur de vrais points filmés. Chacun a son attente, son autre bras, sa fin et son rythme, et garde la main du style de tir. Même trajectoire, même difficulté. Un onzième style de tir, l'équerre (#280). |
 | 2026-12-30 | Le jeu ouvert annonce une arrivée dans le salon ou l'invitation d'un ami par un bandeau en haut de l'écran, avec un son. La notification a le soleil du jeu dans la barre du téléphone (#316). |

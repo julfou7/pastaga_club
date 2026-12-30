@@ -195,7 +195,7 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `victoire:danse` | Victoire | Petite danse | Progression | 200 contrats du bar remplis | à compléter |
 | `victoire:glissade` | Victoire | Glissade à genoux | Progression | 90 victoires en multi | à compléter |
 | `victoire:sieste` | Victoire | Sieste | Défis | Défi du jour fini 30 fois | à compléter |
-| `victoire:trompette` | Victoire | Trompette de Fanny | Défis | 100 réussis aux 100 défis | à compléter |
+| `victoire:trompette` | Victoire | Trompette de Fanny | Défis | 90 réussis aux 100 défis | à compléter |
 | `plage` | Boules | Boules de plage | Départ | Dès le départ | équipement |
 | `tonton` | Boules | Le coffre de tonton | Progression | Niveau 2 : Biberon | équipement |
 | `pape` | Boules | Les vieilles du papé | Progression | Niveau 3 : Bouliste du dimanche | équipement |
@@ -273,7 +273,7 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `but-epique` | Cochonnet | L’ÉPIQUE | Progression | 20 000 points d’expérience | équipement |
 | `but-ricarreau` | Cochonnet | RICARREAU | Progression | 15 carreaux en multi | équipement |
 | `but-rose` | Cochonnet | Rose fluo | Progression | 20 biberons en multi | équipement |
-| `but-tricolore` | Cochonnet | Tricolore | Progression | 50 victoires en multi | équipement |
+| `but-tricolore` | Cochonnet | Tricolore | Progression | 55 victoires en multi | équipement |
 | `but-marbre` | Cochonnet | Le marbré | Progression | 300 tirs réussis en multi | équipement |
 | `but-coq` | Cochonnet | Le coq | Progression | 100 victoires en multi | équipement |
 | `sac-porte-boules` | Sacoche | Le porte-boules de la plage | Départ | Dès le départ | équipement |

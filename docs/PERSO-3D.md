@@ -347,7 +347,7 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `victoire` | `danse` | Petite danse | 200 contrats du bar remplis |
 | `victoire` | `glissade` | Glissade à genoux | 90 victoires en multi |
 | `victoire` | `sieste` | Sieste | 30 jours de défi |
-| `victoire` | `trompette` | Trompette de Fanny | 100 réussis aux 100 défis |
+| `victoire` | `trompette` | Trompette de Fanny | 90 réussis aux 100 défis |
 
 ### Couleurs
 
