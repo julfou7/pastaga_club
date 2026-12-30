@@ -197,7 +197,7 @@ for (const [nom, liste] of Object.entries(pieces)) {
     // Une coiffure bouclée demande plus de tolérance pour devenir légère.
     if (siens.meches.includes(ecart)) for (let e = ecart; l.length > 2200 && e < 0.006; ) l = range(simplifie({ p, n, w, f }, (e *= 1.25), long))
     // De longues mèches ou des boucles ne perdent plus de points sans se casser : de loin, une sur deux ou trois suffit.
-    if (siens.coiffure.includes(ecart) && l.length > 6000) l = clairsemer(l, p.length / 3, Math.ceil(l.length / 6000))
+    if (siens.coiffure.includes(ecart) && l.length > 3500) l = clairsemer(l, p.length / 3, Math.ceil(l.length / 3500))
     const b = ecrit(l)
     tete.tables[piece + '.loin'] = { ou, forme: [l.length, 3], genre: 'u2' }
     corps.push(b)

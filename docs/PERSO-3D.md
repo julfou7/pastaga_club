@@ -75,13 +75,13 @@ C'est celui du lanceur actuel, lu par `lib/lanceur.js` et `lib/pack.mjs`, écrit
 | Aujourd'hui, pour repère | Triangles | Poids du `.bin` |
 | --- | --- | --- |
 | Corps, yeux, dents, cils, sourcils | 23 696 | 240 Ko |
-| Coupe et barbe, dans `coiffes/` | 1 000 à 7 500 | 46 à 230 Ko |
+| Coupe et barbe, dans `coiffes/` | 2 500 à 17 200, trois à six fois moins de loin | 26 à 323 Ko |
 | Polo, avec ses plis | 12 257 | 537 Ko |
 | Bermuda, avec ses plis | 5 942 | 287 Ko |
 | Chaussures et chaussettes | 9 512 | 85 Ko |
 | Gestes `tire`, `pointe`, `gagne` | | 157 Ko |
 | **Tout, images comprises** | **environ 59 000** | **1,8 Mo** |
-| Un autre joueur en plus, avec ses pièces et ses images | environ 58 000 en tout | 129 à 222 Ko, puis 275 Ko au plus sur la tête |
+| Un autre joueur en plus, avec ses pièces et ses images | environ 58 000 en tout | 129 à 222 Ko, puis 400 Ko environ sur la tête, 750 Ko au plus |
 
 Vise ce total pour un personnage habillé. Mesure le poids et la fluidité sur un téléphone avant d'ouvrir aux joueurs.
 
@@ -111,13 +111,13 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 
 | Emplacement | Variantes faites | Poids de chacune, image comprise |
 | --- | --- | --- |
-| `coupe` | `court`, `rase`, `brosse`, `raie`, `banane`, `boucles`, `afro`, `locks`, `couronne`, `carre`, `long`, `queue`, `chignon`, `tresse`, et `epis`, `ondes` pour le tournoi. `chauve` n'a besoin de rien. `mulet` montre `court` | 46 à 153 Ko |
-| `barbe` | toutes | 63 à 80 Ko, dont 51 en commun |
+| `coupe` | `court`, `rase`, `brosse`, `raie`, `banane`, `boucles`, `afro`, `locks`, `couronne`, `carre`, `long`, `queue`, `chignon`, `tresse`, et `epis`, `ondes` pour le tournoi. `chauve` n'a besoin de rien. `mulet` montre `court` | 68 à 323 Ko, puis 73 Ko en commun |
+| `barbe` | toutes | 26 à 304 Ko, puis 97 Ko en commun |
 | `chapeau` | `casquette`, `bob`, `beret`, `visiere`, et `bandeau` | 44 à 124 Ko |
 | `lunettes` | `rondes`, `vue`, `soleil` | 15 Ko |
 
-- **Barbes et cheveux ras, bouclés ou afro** : la peau elle-même, dessinée 2 à 16 fois de plus en plus haut (`fourrure`). Chaque poil est un point qui s'amincit. Quelques centaines de triangles, envoyés une seule fois.
-- **Les autres coupes** : les coiffures de MakeHuman (CC0), en gris, plus un second passage doux pour les pointes.
+- **Cheveux et barbes sont plantés mèche par mèche** ([`planter.py`](../art/lanceur/planter.py)) : des rubans étroits qui poussent de la peau dans le sens du peigne, plus fins et plus rares à la lisière. Julian a refusé la version d'avant, des coques pleines et des barbes en à-plat (30 décembre 2026). N'y reviens pas.
+- **Un duvet très court** est dessous (`fourrure`) : la peau elle-même, dessinée plusieurs fois de plus en plus haut. Il fait à lui seul la barbe de trois jours.
 - **La peau sous les cheveux et la barbe** prend leur teinte : chaque pièce dit laquelle (`sous`). Les images de peau n'ont ni cheveux ni barbe peints.
 - Les six ordis gardent leur propre chapeau, bandeau, lunettes et créoles, dans leur fichier.
 

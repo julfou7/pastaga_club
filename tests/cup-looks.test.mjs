@@ -97,6 +97,7 @@ test("Tout ce que « Mon perso » propose sur la tête donne quelque chose à vo
   for (const barbe of Object.keys(groups.barbe.options)) assert.equal(filesOf({ barbe }).length, barbe === "aucune" ? 0 : 1, barbe);
   // Une mèche sur le front ne tient pas sous une casquette.
   assert.deepEqual(filesOf({ coupe: "raie", chapeau: "casquette" }), ["coupe-court", "chapeau-casquette"]);
+  assert.deepEqual(filesOf({ coupe: "afro", chapeau: "beret" }), ["coupe-boucles", "chapeau-beret"]);
 });
 
 test("Le chapeau aplatit ce qui est dessous, et rien d’autre", () => {
@@ -106,6 +107,8 @@ test("Le chapeau aplatit ce qui est dessous, et rien d’autre", () => {
   for (let i = 0; i < 39; i++) for (let k = 0; k < 39; k++) index.push(i * 40 + k, i * 40 + k + 1, i * 40 + k + 40);
   const room = roofOf([{ p: fine, index }], [0, 0, 0]);
   assert.ok(Math.abs(room(0.001, 0.12, 0.001).least - 0.1) < 0.01);
-  assert.equal(room(0, 0.3, 0), null);
+  // Au sommet du crâne, tout rentre dessous. Ce qui pend sur le côté reste dehors.
+  assert.ok(Math.abs(room(0, 0.3, 0).least - 0.1) < 0.01);
+  assert.equal(room(0.25, 0.2, 0.25), null);
   assert.equal(room(0.1, -0.05, 0).least, Infinity);
 });

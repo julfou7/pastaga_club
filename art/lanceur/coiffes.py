@@ -3,8 +3,8 @@ LANCEUR_SANS_PACKS=1 python coiffes.py ../../public/lanceur [coupe-raie barbe-lo
 Chaque pièce est faite une seule fois, sur la tête de l'homme de base, lue dans public/lanceur/corps.bin. Le jeu la porte sur la tête de
 n'importe qui (lib/coiffe.js) : il la déplace comme la peau qui est dessous. Sa couleur est un réglage, et chaque pièce dit quelle
 peau elle teinte sous elle (`sous`) : jamais une barbe blonde sur une joue noire.
-« fourrure » : des couches de peau de plus en plus hautes, où chaque poil est un point qui s'amincit. C'est ce qui fait une barbe dense et
-un cheveu ras. Le reste vient des coiffures de MakeHuman (CC0) ou de coiffer.py."""
+Cheveux et barbes sont des mèches plantées une à une (planter.py). « fourrure » : des couches de peau de plus en plus hautes, où chaque
+poil est un point qui s'amincit. C'est le duvet sous les mèches, et la barbe de trois jours. Queues, tresses et boucles : coiffer.py."""
 import os, sys
 from multiprocessing import get_context
 import numpy as np

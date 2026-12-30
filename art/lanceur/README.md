@@ -18,13 +18,13 @@ Tout est libre et sans obligation. Les fichiers d'origine ne sont pas dans le d�
 | --- | --- | --- |
 | [MakeHuman / MPFB2](https://github.com/makehumancommunity/mpfb2), données copiées dans [Anny](https://github.com/naver/anny) | Le corps, ses os, ses réglages d'âge et de corpulence | CC0. Le code d'Anny (Apache 2.0) ne sert pas |
 | Paquets de la communauté MakeHuman : `skins02`, `eyebrows01`, `eyelashes01`, `bodyparts05`, `nose01`, `ears01`, `hands01`, `faceunits01`, `makehuman_system_assets` | Photos de peau, sourcils, cils, formes du visage et des mains, mimiques | CC0 |
-| MakeHuman, coiffures `short01` à `short04`, `bob02`, `long01`, `ponytail01`, et `culturalibre_hair_02`, `toigo_blunt_bob_with_bangs`, prises dans le paquet npm [`ara3d-data`](https://www.npmjs.com/package/ara3d-data) | Les coupes de `coiffes.py`, repeintes en gris | CC0 |
+| MakeHuman, coiffure `toigo_blunt_bob_with_bangs`, prise dans le paquet npm [`ara3d-data`](https://www.npmjs.com/package/ara3d-data) | La photo de fibres des tresses, du chignon et de la queue de cheval, repeinte en gris. Aucune forme | CC0 |
 | MakeHuman, `teeth_base` et `tongue01` | Les dents et la langue, pour ses cris de joie | CC0, écrit dans l'en-tête des deux fichiers |
 | Lilita One | « Les Cigales » et « Les Fadas » dans le dos : la police du jeu | OFL |
 
 **À ne pas utiliser** : ces fichiers des paquets ci-dessus portent une licence AGPL dans leur en-tête. Ce sont les barbes et moustaches de `bodyparts05` (`faun_beard`, `beard_sigmund`, `beardviking`, `moustacheviking`, `scruffy_beard`), `nose01/jujube_greek_statue_nose.target` et `skins02/rehmanpolanski_skin_viking_tattoos`.
 
-Les gestes sont mesurés sur des vidéos de joueurs, sans rien en copier : voir [GESTE.md](GESTE.md). Les habits, les chaussures, les barbes, les cheveux ras, bouclés, tressés ou noués, les chapeaux, les lunettes, les écussons et les motifs du tissu sont calculés ou dessinés ici, sans aucun modèle d'ailleurs. Les logos du bob et de la visière sont [ceux du jeu](../../docs/MARQUES.md). Les joueurs ne ressemblent à personne en particulier et ne portent aucune vraie marque.
+Les gestes sont mesurés sur des vidéos de joueurs, sans rien en copier : voir [GESTE.md](GESTE.md). Les habits, les chaussures, les barbes, les cheveux, les chapeaux, les lunettes, les écussons et les motifs du tissu sont calculés ou dessinés ici, sans aucun modèle d'ailleurs. Les logos du bob et de la visière sont [ceux du jeu](../../docs/MARQUES.md). Les joueurs ne ressemblent à personne en particulier et ne portent aucune vraie marque.
 
 ## La fabrication
 
@@ -35,7 +35,7 @@ Python 3.13 avec `numpy` et `pillow`. Les dossiers de travail sont hors du dép�
 | Le corps | [`corps.py`](corps.py), [`squelette.py`](squelette.py), [`sculpte.py`](sculpte.py) | La forme choisie dans `GENS`, 61 os, des articulations qui ne s'écrasent pas |
 | La peau | [`peau.py`](peau.py), [`texture.py`](texture.py), [`visage.py`](visage.py) | Le maillage allégé, une seule image pour tout le corps, le relief, les dents, les mimiques. La cuisse monte 22 cm au-dessus du genou, sous le bermuda, et ses os se partagent en douceur derrière le genou (`pli_du_genou`) : accroupi, rien ne se troue |
 | Les chaussures | [`chaussures.py`](chaussures.py) | À lacets, et les chaussettes |
-| Coupes, barbes, chapeaux, lunettes | [`coiffes.py`](coiffes.py), [`chapeaux.py`](chapeaux.py) | La bibliothèque que tous les corps se partagent, sur la tête de l'homme de base |
+| Coupes, barbes, chapeaux, lunettes | [`coiffes.py`](coiffes.py), [`planter.py`](planter.py), [`chapeaux.py`](chapeaux.py) | La bibliothèque que tous les corps se partagent, sur la tête de l'homme de base. `planter.py` plante les mèches une par une et dessine leurs images |
 | Les gestes | [`geste.py`](geste.py) | 120 images par seconde : `tire` (debout), `pointe` (accroupi), `gagne` (poings levés, baiser au public, clin d'œil), et `releve` (il se relève, la main dans le dos), qui ne sert qu'au film |
 | La coupe | [`habits.py`](habits.py) | Le polo et le bermuda, taillés sur le corps |
 | Le tissu | [`tissu.py`](tissu.py) | Le tombé, 60 images par seconde, avec les plis, les frottements et le poids |
@@ -63,6 +63,16 @@ La bibliothèque de ce qui se porte sur la tête (10 secondes). Une nouvelle pi�
 python3 art/lanceur/coiffes.py public/lanceur coupe-raie barbe-longue   # depuis la racine ; sans nom : tout
 node art/lanceur/loin.mjs public/lanceur/coiffes
 ```
+
+**Une coupe ou une barbe, ce sont des mèches plantées une à une** (`planter.py`), jamais une coque posée sur le crâne :
+
+- chaque mèche est un ruban étroit qui pousse de la peau et suit le crâne dans le sens du peigne (`sens`), avec sa longueur, son volume et son désordre. Son image vient de `meches.webp` (cheveux) ou `barbe.webp` (barbes) ;
+- à la lisière, les mèches sont plus fines, plus courtes et plus rares : c'est ce qui évite l'effet casque ;
+- un duvet très court et la peau teintée ferment ce qui se voit entre les mèches. Les racines sont plus sombres ;
+- la barbe laisse les lèvres libres et suit les mimiques du visage ;
+- de loin, une coupe lourde ne garde qu'une mèche sur deux à six (`clairsemer`, `loin.mjs`).
+
+Juger une tête de face, de trois quarts et de dos, en gros plan, puis dans une vraie partie (`scene/partie.mjs`) : l'image du jeu est transparente, et une barbe peut y changer de couleur.
 
 Pour voir une tête : `scene/famille.html?gens=jo@raie%2Bcourte%2Bb3511f%2Bbob%2Bvue:tire:-3:1&vues=tete3&seul=1` (coupe, barbe, couleur, chapeau, lunettes).
 
