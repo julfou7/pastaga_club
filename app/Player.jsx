@@ -199,7 +199,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture,
   tiles = [...tiles.filter((t) => !t.goal), ...tiles.filter((t) => t.goal)];
   const shown = tiles.find((t) => t.id === (tried ?? own)) ?? tiles[0],
     // Where and how it was won, when the device knows.
-    won = row === "geste" ? null : tellSouvenir(souvenir?.(thing ? shown.id : `${row}:${shown.id}`)),
+    won = throws[row] ? null : tellSouvenir(souvenir?.(thing ? shown.id : `${row}:${shown.id}`)),
     tint = thing || (row === "pieds" && ["bouliste", "obtus"].includes(shown.id)) ? null : groups[row].tint,
     dressed = useMemo(() => (tried && !thing ? { ...look, [row]: tried } : look), [look, tried, row, thing]),
     shirt = row === "maillot" ? shown.id : worn.maillot;
