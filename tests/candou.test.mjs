@@ -9,7 +9,7 @@ import { checkShapes } from "./shapes.mjs";
 const folder = new URL("../public/candou/", import.meta.url),
   code = readFileSync(new URL("../lib/candou.js", import.meta.url), "utf8"),
   sized = ["troncs", "pavillon", "arcades"], // two sizes: computer and phone
-  others = ["sol", "sable", "herbe", "bois", "feuilles", "massifs"].map((n) => n + ".webp"),
+  others = ["sol", "sable", "herbe", "bois", "feuilles", "massifs", "panneaux"].map((n) => n + ".webp"),
   weight = (names) => names.reduce((sum, n) => sum + statSync(new URL(n, folder)).size, 0);
 
 test("Le parc du Candou a toutes ses images, et reste léger sur téléphone", () => {
