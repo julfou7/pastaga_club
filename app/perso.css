@@ -709,3 +709,8 @@
     animation: none;
   }
 }
+/* Where it was won. */
+.personame .memory {
+  display: block;
+  font-weight: 900;
+}
