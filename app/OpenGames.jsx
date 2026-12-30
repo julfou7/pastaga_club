@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Trophy } from "lucide-react";
 import { formats } from "../lib/game.mjs";
 import { mapName } from "../lib/maps.mjs";
 import { visit } from "../lib/visit.mjs";
@@ -17,14 +18,23 @@ export function useOpenGames(active, path) {
   }, [active]);
   return games;
 }
-const About = ({ game: { size, map, free } }) => (
-  <>
-    <small>
-      {formats[size]?.name ?? "Partie"} · {mapName(map)}
-    </small>
-    <small>{free === 1 ? "1 place libre" : free + " places libres"}</small>
-  </>
+const CupTag = () => (
+  <em className="cuptag">
+    <Trophy aria-hidden />
+    Tournoi
+  </em>
 );
+const About = ({ game: { size, map, free, cup } }) =>
+  cup ? (
+    <small>En duo contre les ordis</small>
+  ) : (
+    <>
+      <small>
+        {formats[size]?.name ?? "Partie"} · {mapName(map)}
+      </small>
+      <small>{free === 1 ? "1 place libre" : free + " places libres"}</small>
+    </>
+  );
 
 // On the home screen: the latest room, and the way to the others.
 export function OpenGameCard({ games, busy, join, all }) {
@@ -32,7 +42,8 @@ export function OpenGameCard({ games, busy, join, all }) {
   return (
     <aside className="installcard opencard" aria-label="Partie en attente de joueurs">
       <div>
-        <b>{game.host} attend des joueurs</b>
+        {game.cup && <CupTag />}
+        <b>{game.host} {game.cup ? "cherche un équipier" : "attend des joueurs"}</b>
         <About game={game} />
         {games.length > 1 && (
           <button className="link" onClick={all}>
@@ -40,7 +51,7 @@ export function OpenGameCard({ games, busy, join, all }) {
           </button>
         )}
       </div>
-      <button className="btn gold" disabled={busy} onClick={() => join(game.code)}>
+      <button className="btn gold" disabled={busy} onClick={() => join(game)}>
         Rejoindre
       </button>
     </aside>
@@ -55,15 +66,18 @@ export function OpenGameList({ games, busy, join }) {
           {games.map((game) => (
             <li key={game.code}>
               <span>
-                <b>{game.host}</b>
+                <b>
+                  {game.host}
+                  {game.cup && <CupTag />}
+                </b>
                 <About game={game} />
               </span>
               <button
                 type="button"
                 className="btn gold"
                 disabled={busy}
-                aria-label={"Rejoindre " + game.host}
-                onClick={() => join(game.code)}
+                aria-label={"Rejoindre " + (game.cup ? "le tournoi de " : "") + game.host}
+                onClick={() => join(game)}
               >
                 Rejoindre
               </button>

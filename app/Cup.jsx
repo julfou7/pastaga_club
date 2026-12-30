@@ -129,20 +129,23 @@ export function BracketPanel({ g, close }) {
     </div>
   );
 }
+const Road = () => (
+  <ol className="cuproad">
+    {rounds.map(({ short, goal }, i) => (
+      <li key={short} className={i === rounds.length - 1 ? "last" : ""}>
+        <b>{short}</b>
+        <small>{goal} points</small>
+      </li>
+    ))}
+  </ol>
+);
 // Before the first one: how it goes, and what is to win.
 export function CupIntro({ ready, busy, create, name, children }) {
   return (
     <div className="cupintro">
       {children}
       <p>Deux vrais joueurs, la même équipe du début à la fin, contre quinze équipes d’ordis. Une défaite, et c’est fini.</p>
-      <ol className="cuproad">
-        {rounds.map(({ short, goal }, i) => (
-          <li key={short} className={i === rounds.length - 1 ? "last" : ""}>
-            <b>{short}</b>
-            <small>{goal} points</small>
-          </li>
-        ))}
-      </ol>
+      <Road />
       <p className="note">Le terrain change à chaque tour, et la finale se joue au Pastaga Masters. Pas besoin de tout finir d’une traite : le tournoi vous attend 30 jours.</p>
       <ul className="cupgifts">
         <li>
@@ -202,7 +205,7 @@ export function CupNext({ g }) {
   if (isThrough(g)) return <Team g={g} place={rivalOf(comingOf(g))} title={roundOf(comingOf(g)).name} />;
   return g.cup.over === "out" ? <Team g={g} place={championOf(g.cup)} title="Champions" /> : null;
 }
-// The room before the first round. `seats`: the two places of the team.
+// The room before the first round. It never says who comes next: the poster of the players does, once the tournament starts.
 export function CupLobby({ g, busy, host, start, children }) {
   const full = g.players[0] && g.players[2],
     captain = g.players[g.host]?.name;
@@ -216,7 +219,10 @@ export function CupLobby({ g, busy, host, start, children }) {
         </button>
       )}
       {full && !host && <div className="waiting">{captain} lance le tournoi.</div>}
-      <Bracket g={g} />
+      <section className="cupsecret">
+        <Road />
+        <p>Vos adversaires ? Surprise au lancement !</p>
+      </section>
     </div>
   );
 }

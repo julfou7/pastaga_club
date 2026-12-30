@@ -304,6 +304,15 @@
 .cuplobby .teams {
   display: block;
 }
+.cupsecret {
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+.panel .cupsecret p {
+  margin: 0;
+  font: 1.05rem/1.25 var(--display);
+}
 .team.alone {
   display: grid;
   gap: 8px;
