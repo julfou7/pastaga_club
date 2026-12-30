@@ -155,7 +155,7 @@ export function Profile({ name, rename, collection, rond, dress, friends, passed
       <Name key={name} name={name} busy={friends.busy} rename={rename} />
       <Rank total={collection.total} />
       <Rise level={collection.level} />
-      <ProfileRow collection={collection} rond={rond} open={dress} name="Mon joueur" text="Style de tir, boules, rond, cochonnet, sacoche, maillot" />
+      <ProfileRow collection={collection} rond={rond} open={dress} name="Mon joueur" text="Tête, tenue, sponsors, boules et style de tir" />
       {hundred > 0 && (
         <p className="champion">
           <Trophy />

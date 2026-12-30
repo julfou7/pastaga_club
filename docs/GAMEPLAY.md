@@ -147,7 +147,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 
 ### Cochonnets à gagner
 
-- **Quatorze cochonnets** (`lib/jacks.mjs`), dans l'onglet « Cochonnet » de [« Mon joueur »](#mon-joueur). Tout le monde commence avec **le tout pourri**. Les treize autres se gagnent et sont presque neufs :
+- **Quatorze cochonnets** (`lib/jacks.mjs`), à l'étape Boules de [« Mon joueur »](#mon-joueur). Tout le monde commence avec **le tout pourri**. Les treize autres se gagnent et sont presque neufs :
 
 | Cochonnet | À quoi il ressemble | Condition |
 | --- | --- | --- |
@@ -181,7 +181,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 ### Sacoches
 
 - **La sacoche de chaque joueur est posée au bord du terrain pendant la partie** (Julian, 27 décembre 2026), entre la ligne et la bordure : l'équipe bleue à gauche, l'équipe orange à droite, vue du rond. La première est à 9,3 m du rond, les suivantes 1 m plus loin chacune, plus près si la ligne du fond est à moins de 40 cm de la dernière. Elles changent de bout avec les joueurs (`lib/bag-spots.mjs`).
-- **Huit sacoches** (`lib/bags.mjs`), dans l'onglet « Sacoche » de [« Mon joueur »](#mon-joueur) :
+- **Huit sacoches** (`lib/bags.mjs`), à l'étape Boules de [« Mon joueur »](#mon-joueur) :
 
 | Sacoche | À quoi elle ressemble | Condition |
 | --- | --- | --- |
@@ -1980,31 +1980,42 @@ Tout ce qui appartient au joueur et ne change pas d'une partie à l'autre. On l'
 
 ### Mon joueur
 
-Tout ce qui change l'aspect du joueur, sur un seul écran (Julian, 29 décembre 2026 : personnaliser était « trop dur »). Il s'ouvre par « Mon joueur » sur l'accueil, par « Mon profil », ou par une récompense à la fin d'une partie, directement au bon onglet. Code : `app/Skins.jsx`. **Rien n'y change un lancer.**
+Tout ce qui se voit du joueur, sur un seul écran, à composer étape par étape (Julian, 30 décembre 2026 : « fun, avec des étapes ») (#258). Il s'ouvre par « Mon joueur » sur l'accueil, par « Mon profil », par une récompense à la fin d'une partie, directement à la bonne ligne, ou par l'adresse du jeu suivie de `?essai=perso`. Écran : `app/Player.jsx`, textes : `lib/quips.mjs`. **Rien n'y change un lancer.**
 
-- **Un onglet par chose à changer**, avec l'image de ce que l'on porte : tir, boules, rond, [cochonnet](#cochonnets-à-gagner), [sacoche](#sacoches), maillot.
-- **Toucher un objet gagné le met tout de suite**, sans bouton à valider. Une coche jaune montre ce qui est mis.
-- **« À toi » puis « À gagner »** : ce que l'on a d'abord, le reste en pâle avec sa condition. Un objet à gagner se touche aussi : il s'affiche en grand, dit ce qu'il demande et où l'on en est, avec une barre (Julian, 27 décembre 2026). Il ne remplace pas ce qui est mis.
-- En haut, l'objet en grand : une boule tourne sous le doigt, un rond se voit d'en haut, un cochonnet et une sacoche de face, un maillot de dos.
-- **Le style de tir** (`gestures`, `lib/gesture-profiles.mjs`) : deux films côte à côte, et on touche celui qu'on veut. Un appareil réglé pour réduire les animations montre une image fixe.
+| Étape | Question | Lignes |
+| --- | --- | --- |
+| **Corps** | Qui entre en piste ? | Base, carrure, taille, âge, peau |
+| **Tête** | Montre ta tête ! | Coupe, barbe, chapeau, lunettes, visage, nez |
+| **Tenue** | Tu mets quoi ? | Haut, dos ([Maillot de champion](#cadeaux-exclusifs)), bas, chaussures, poignet, ceinture |
+| **Sponsors** | Qui paie le maillot ? | Poitrine, dos, manches |
+| **Boules** | Tu joues avec quoi ? | Boules, rond, [cochonnet](#cochonnets-à-gagner), [sacoche](#sacoches) |
+| **Style** | Et tu tires comment ? | Style de tir |
+
+- **Le bouton jaune mène à l'étape suivante**, et une pression sur une étape y va tout de suite, dans n'importe quel ordre. Les étapes vues passent en jaune. Une seule ligne de choix à la fois.
+- **Son joueur est toujours là, au-dessus des choix, à gauche sur un ordinateur.** Il change à chaque choix et tourne sur lui-même. Il tourne aussi sous le doigt. La vue se rapproche du visage, du buste ou des pieds selon la ligne. Le dos se montre tout seul pour les lignes « Dos ». Des boules, un rond, un cochonnet ou une sacoche s'affichent aussi en grand à côté de lui.
+- **Toucher ce que l'on a le met et le garde tout de suite**, sans bouton à valider. Ce que l'on a vient d'abord, le reste ensuite, en pâle avec sa condition.
+- **Une pièce fermée s'essaie** : elle se voit sur le joueur, avec ce qu'elle demande et où l'on en est. Elle n'est jamais gardée.
+- **Une blague écrite** accompagne presque chaque choix. Dédé ne la dit pas.
+- **Le dé** tire un perso au hasard, parmi ce que l'on a : des inconnus défilent moins d'une seconde sur les choix, puis l'un d'eux reste. Les sponsors ne changent pas. Une flèche, sous le dé, rend le joueur d'avant.
+- **L'entrée en piste** termine les étapes : le nom du joueur en grand, une phrase au hasard, des confettis, et il tire avec son style. « En piste ! » ferme, « Retoucher » revient à la première étape. La croix ferme à tout moment, et tout ce qui a été choisi est déjà gardé.
+- **Le style de tir** (`gestures`, `lib/gesture-profiles.mjs`) : son joueur tire en boucle, vu de côté, avec le style choisi.
   - **Le classique**, de la main droite, au départ.
   - **Le gaucher aérien**, de la main gauche, le bras très haut derrière. Il est ouvert à tout le monde.
   - Le style vaut pour le tir, le pointage et le cochonnet de son propre joueur, dès le lancer suivant. Il ne change ni la trajectoire ni la difficulté. Il reste sur l'appareil (`pc-geste`), et les autres joueurs en ligne ne le voient pas. L'[entraînement](#entraînement) montre toujours le gaucher.
+- Un appareil réglé pour réduire les animations montre le joueur immobile, sans tour sur lui-même.
 
 ### Mon perso
 
-L'écran où le joueur compose son personnage (Julian, 27 décembre 2026). **Ouvert à tous** (Julian, 30 décembre 2026), par le bouton « Son corps et ses vêtements » en bas de [« Mon joueur »](#mon-joueur). L'adresse du jeu suivie de `?essai=perso` l'ouvre directement. En partie, chacun a déjà [son propre perso](#un-perso-pour-chacun).
+Le personnage lui-même : les étapes Corps, Tête, Tenue et Sponsors de [« Mon joueur »](#mon-joueur) (Julian, 27 décembre 2026). Ouvert à tous depuis le 30 décembre 2026. En partie, chacun a déjà [son propre perso](#un-perso-pour-chacun).
 
-- **Le vrai perso est au-dessus des choix, le même qu'en partie, et change dès qu'on touche une variante, une couleur ou le dé** (Julian, 30 décembre 2026) (#228). Il est debout dans son rond, une de ses boules à la main, et respire. Une nouvelle coupe ou un autre corps se télécharge la première fois : l'ancien reste affiché jusque-là. Code : `lib/mirror.js`, `figureFor` (`lib/people.mjs`).
-- Le [catalogue](VESTIAIRE.md) distingue les pièces essayables, les équipements de Mon joueur et les pièces encore à produire. **La vue se rapproche** du visage pour la peau, le visage, les cheveux, la barbe, le chapeau et les lunettes, et des pieds pour les chaussures. Le perso tourne sous le doigt, et revient de face au choix suivant. On peut voir de dos et inspecter séparément les deux nouvelles chaussures.
-- Si l'appareil demande moins d'animations, il ne bouge pas tout seul. Sans 3D, une silhouette en pointillés le remplace.
+- **C'est le vrai perso, le même qu'en partie** (Julian, 30 décembre 2026) (#228). Il est debout dans son rond, une de ses boules à la main, et respire. Une nouvelle coupe ou un autre corps se télécharge la première fois : l'ancien reste affiché jusque-là, avec « En cabine… ». Code : `lib/mirror.js`, `figureFor` (`lib/people.mjs`).
+- « Voir de dos » le retourne, et les deux nouvelles paires de chaussures s'inspectent pied par pied. La liste de toutes les pièces, faites ou à faire, est dans [VESTIAIRE.md](VESTIAIRE.md), plus dans le jeu.
+- Sans 3D, une silhouette le remplace.
 - **Seuls les choix qui se voient en 3D sont montrés** (`missing`, `lib/perso.mjs`) : base, carrure, taille, âge (45 ou 70 ans), peau, forme du visage, nez (droit, long, large, en patate), coupes sauf la nuque longue, barbes, vêtements du club, pantalon et short, bracelets, chiffonnette, mètre, aimant et sacoche, deux nouvelles paires de chaussures, casquette, bob, béret, visière, lunettes de vue, rondes et de soleil. Le reste attend son modèle : personne ne le porte ni ne l'envoie.
-- **192 variantes et 86 couleurs prévues**, en six onglets visibles : corps, visage, cheveux, tenue, accessoires, sponsors. Une seule ligne de choix à la fois. La liste complète est dans [PERSO-3D.md](PERSO-3D.md).
+- **192 variantes et 86 couleurs prévues.** La liste complète est dans [PERSO-3D.md](PERSO-3D.md).
 - **Le corps, le visage, les cheveux, la barbe et les couleurs sont libres** pour tout le monde. Les sponsors, vêtements, accessoires et gestes de victoire se gagnent, par les niveaux, les victoires en multi, la campagne de tir, les 100 défis ou le défi du jour, avec les mêmes conditions que les [boules](#niveaux-et-collection-de-boules). Les pièces sans modèle restent à compléter et les essais premium ne se vendent pas.
 - **Sponsors indépendants** : poitrine, dos et manches, séparément ou sans sponsor. TCHATCHE PIZZA est disponible au départ et OBTUS après un titre en tournoi à deux. RICARREAU et VINOBOULIE disparaissent des tenues si un enfant joue. Le polo Calanque est libre, la veste Mistral demande trois niveaux de tir, la Sélection des Îles et les baskets OBTUS un titre du tournoi à deux. Les espadrilles du bouliste sont libres. Finale Minuit ne peut être qu’essayée.
-- **Une pièce fermée s'essaie** : le jeu dit ce qu'elle demande et où l'on en est. « Garder le reste » garde le perso sans elle.
 - **Le haut porte la couleur de l'équipe**, unie ou en empiècements. Aucune autre pièce n'en a le bleu ni l'orange.
-- Le dé tire un perso au hasard, parmi ce que le joueur a. La croix ferme sans rien garder.
 - Le choix reste sur l'appareil et suit le pseudo sur les autres. En ligne, il part avec les boules et le rond, change aux mêmes moments, et [tout le monde le voit](#chacun-sa-tête). Sans réseau, il est envoyé à l'ouverture suivante.
 - Aucun effet sur le jeu.
 
@@ -2016,7 +2027,7 @@ Personne n'a à composer son perso pour en avoir un (Julian, 30 décembre 2026) 
   - à la création du pseudo ou du compte. S'il en avait déjà un sur l'appareil, le joueur le garde ;
   - à l'ouverture du jeu, pour un pseudo ou un compte d'avant qui n'en a pas ;
   - sur l'appareil, à la première ouverture, pour qui joue sans pseudo.
-- **Le perso du compte est le même sur tous les appareils.** Seul un choix du joueur dans « Mon perso » le change.
+- **Le perso du compte est le même sur tous les appareils.** Seul un choix du joueur dans « Mon joueur » le change.
 - **Deux amis ne reçoivent pas le même corps**, tant qu'il en reste un de libre.
 - **Le tirage se tient** : homme ou femme à égalité, barbe de la couleur des cheveux et seulement pour un homme, coupe selon l'âge, cheveux gris ou blancs pour un papé ou une mamé, ni bleu ni rose. Rien de ce qui se gagne n'y est, ni ce qui n'a pas encore de modèle.
 - Un joueur dont le perso n'est pas connu, comme dans un salon ouvert avant cette règle ou une seconde personne sur le même appareil, en a un tiré de son prénom : le même à chaque fois et chez tout le monde.
@@ -2291,7 +2302,7 @@ Chaque ordi est une personne que l'on reconnaît au premier coup d'œil, toujour
 - **Au [tournoi à deux](#tournoi-à-deux)**, les cinquante joueurs se partagent les six corps, chacun avec sa tête à lui : coupe, barbe, chapeau, lunettes, forme du visage et couleurs (#218). Les deux adversaires d'un tour n'ont jamais le même corps. Les deux personnes gardent leur perso, du premier tour à la finale.
 - **Dédé, dans un [coup miroir](#indices-et-coup-miroir), a le corps de base.**
 - Tous portent le polo de leur équipe. Rien d'autre sur eux n'en a le bleu ni l'orange.
-- **Le [Maillot de champion](#cadeaux-exclusifs)** écrit dans le dos « CHAMPION DU PASTAGA » et le nom du joueur, à la place du nom de l'équipe. La couleur reste celle de l'équipe. Il se met dans l'onglet « Maillot » du choix des boules, se voit dans toutes les parties, et tout le monde le voit en ligne.
+- **Le [Maillot de champion](#cadeaux-exclusifs)** écrit dans le dos « CHAMPION DU PASTAGA » et le nom du joueur, à la place du nom de l'équipe. La couleur reste celle de l'équipe. Il se met à la ligne « Dos » de l'étape Tenue de [« Mon joueur »](#mon-joueur), se voit dans toutes les parties, et tout le monde le voit en ligne.
 - **Aucun effet sur le jeu** : mêmes gestes, même durée, même trajectoire. Seule la caméra qui les filme se règle sur leur taille. Celle de la visée ne bouge pas.
 - **Seuls les joueurs de la partie se téléchargent**, 129 à 222 Ko pour son corps et ses habits, 400 Ko environ et 750 Ko au plus pour ce qu'il a sur la tête, une seule fois quand deux joueurs portent la même chose, l'un après l'autre après le corps de base, celui qui joue d'abord. Dans un défi, l'adversaire qui n'a plus de boule n'est pas téléchargé. Tant que l'un d'eux n'est pas prêt, son tour garde les vues habituelles, avec un rond vide.
 
@@ -2429,9 +2440,9 @@ Un fichier du jeu qui arrive mal suffit à empêcher l'écran de s'afficher. Cel
 | Décor du terrain vague, dessin des zones | `lib/vague.js`, scripts Blender dans `art/vague` |
 | Aspect des boules et du cochonnet | `metals`, `plastics` et `skin` dans `lib/boules.js`, `lib/jack-skin.js` pour le cochonnet, cochonnets à gagner et couleurs dans `lib/jacks.mjs`, couleur d'un terrain dans `jack` (`lib/maps.mjs`), logos dans [MARQUES.md](MARQUES.md) |
 | Sacoches | Noms et conditions dans `lib/bags.mjs`, places dans `lib/bag-spots.mjs`, modèles dans `lib/bag-models.js`, images du menu par `scripts/sacs.mjs`, guide dans [SACOCHES-3D.md](SACOCHES-3D.md) |
-| Personnage du joueur | `lib/perso.mjs`, écran dans `app/Perso.jsx`, dessins dans `app/PersoIcons.jsx`, demande à la 3D dans `docs/PERSO-3D.md` |
+| Personnage du joueur | `lib/perso.mjs`, écran « Mon joueur » dans `app/Player.jsx`, textes dans `lib/quips.mjs`, dessins dans `app/PersoIcons.jsx`, demande à la 3D dans `docs/PERSO-3D.md` |
 | Tête de chaque joueur dans le rond, à partir de son perso | `lib/people.mjs`. Coupes, barbes, chapeaux et lunettes dans `lib/coiffe.js`, faits par `art/lanceur/coiffes.py`. Têtes du tournoi dans `lib/cup-looks.mjs`. Corps décrits dans `art/lanceur/perso.py`, fabriqués dans [art/lanceur](../art/lanceur/README.md) |
-| Niveaux, expérience, séries de boules | `lib/collection.mjs`, écran dans `app/Collection.jsx`. Catalogue et conditions : `lib/skins.mjs`, menu dans `app/Skins.jsx`. Première fois avec des boules ou un rond gagnés : `lib/news.mjs` |
+| Niveaux, expérience, séries de boules | `lib/collection.mjs`, écran dans `app/Collection.jsx`. Catalogue et conditions : `lib/skins.mjs`, images dans `app/Skins.jsx`, écran dans `app/Player.jsx`. Première fois avec des boules ou un rond gagnés : `lib/news.mjs` |
 | Stats du joueur : calcul et lecture | `lib/stats.mjs`, écran dans `app/Profile.jsx` |
 | Profil d'un autre joueur, étiquette des ordis | `app/PlayerCard.jsx`, `BotTag` dans `app/Presence.jsx`, stats envoyées au salon dans `dressOf` (`lib/service.mjs`) |
 | Bilan entre deux joueurs | `lib/rivals.mjs`, appelé par `lib/service.mjs`, écran dans `app/Rivals.jsx` |
@@ -2817,4 +2828,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-30 | Vestiaire d’essai, catalogue des pièces, vues de face et de dos et quatre hauts de club. Aucun achat ni changement de la simulation (#226). |
 | 2026-12-30 | Essai des onze sponsors sur trois emplacements et écusson fictif de compétition (#232). |
 | 2026-12-30 | Vestiaire d’essai, deux chaussures avec zoom par pied. Les espadrilles du bouliste sont libres et les baskets OBTUS se gagnent avec le titre en tournoi à deux. Aucune incidence sur le jeu (#244). |
+| 2026-12-30 | « Mon joueur » refait en entier : un seul écran en six étapes, son joueur toujours visible, une blague par choix, le style de tir montré par son propre joueur et une entrée en piste à la fin. Tout ce qu'on touche est gardé tout de suite. Le catalogue sort du jeu (#258). |
 | 2026-12-30 | Les joueurs au bord du terrain marchent, attendent, croisent les bras et parlent avec des mouvements générés avec Kimodo. Ils marchent parfois les mains dans le dos, et ramassent de temps en temps un caillou à leurs pieds (#255). |
