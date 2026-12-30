@@ -1,4 +1,5 @@
 "use client";
+import { formerly } from "../lib/formerly.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import {
@@ -61,9 +62,11 @@ function merits() {
       situations: situationsOf(read("defis")),
       contrats: slateOf(read("contrats")).done,
     }),
-    old = keptOf(read("kept")),
+    // Once: what was reached before the conditions of 30 December 2026 stays.
+    old = read("rythme") ? keptOf(read("kept")) : formerly(numbers, keptOf(read("kept"))),
     kept = keptWith(old, numbers, [...Object.values(skins), ...Object.values(wardrobe)]);
-  if (kept.length > old.length) write("kept", kept);
+  if (kept.length > keptOf(read("kept")).length) write("kept", kept);
+  if (!read("rythme")) write("rythme", true);
   return { numbers, kept };
 }
 // Everything that can be won, from both lists.

@@ -16,12 +16,12 @@ test("Chaque sacoche a son image, et se voit dans le menu", () => {
   for (const id of Object.keys(bags)) assert.ok(existsSync(new URL(`../public/sacs/${id}.webp`, import.meta.url)), id);
   assert.ok(isBag(usualBag) && !isBag("constructor") && !isBag(3));
 });
-test("Les conditions montrées à Julian", () => {
-  const owned = (stats, level = 0) => inSlot("sac").filter((s) => isOwned(s, { ...numbersOf({ stats }), level })).map((s) => s.id);
-  assert.deepEqual(owned({}, 1), ["sac-porte-boules", "sac-valisette", "sac-coffret"]);
-  for (const [id, level] of [["sac-decathlong", 3], ["sac-chaussette", 5], ["sac-toile", 8]])
-    assert.ok(!owned({}, level - 1).includes(id) && owned({}, level).includes(id), id);
-  for (const [id, wins] of [["sac-concours", 50], ["sac-cuir", 100]])
+test("Chaque sacoche s’ouvre à sa condition", () => {
+  const owned = (stats, xp = 0) => inSlot("sac").filter((s) => isOwned(s, numbersOf({ stats, xp }))).map((s) => s.id);
+  assert.deepEqual(owned({}), ["sac-porte-boules", "sac-valisette", "sac-coffret"]);
+  for (const [id, xp] of [["sac-decathlong", 3600], ["sac-chaussette", 9000], ["sac-toile", 25000]])
+    assert.ok(!owned({}, xp - 1).includes(id) && owned({}, xp).includes(id), id);
+  for (const [id, wins] of [["sac-concours", 60], ["sac-cuir", 130]])
     assert.ok(!owned({ wins: wins - 1 }).includes(id) && owned({ wins }).includes(id), id);
   // Won under the first conditions: it stays.
   assert.ok(isOwned(skins["sac-toile"], { level: 4 }, ["sac-toile"]));
