@@ -43,11 +43,11 @@ Depuis le 30 décembre 2026, tout le corps participe (#260). Angles du bras depu
 
 | | Le classique | Le gaucher aérien |
 | --- | --- | --- |
-| Visée | Bras devant à 80°, coude souple, il dose en baissant un peu la main. Genoux à 30° | Boule basse devant lui, buste penché de 20°. Genoux à 37° |
-| Haut du balancier | 86° en arrière, buste à 39°, genoux à 50° | 117° en arrière, la main plus haute que la tête, buste à 50°, genoux à 53° |
-| Lâcher | 47° en avant, les jambes poussent | Pareil |
-| Fin | Bras à 108°, talon arrière levé de 34°, puis la main retombe | Bras à 136°, talon arrière levé de 44° |
-| Main libre | Coude souple. Elle pend quand le bras recule, puis part 60° en arrière | Coude replié, elle monte dans le dos, puis se détend 92° en arrière au lâcher |
+| Visée | Bras devant à 80°, coude souple, il dose en baissant un peu la main. Genoux à 30° | Boule basse, bras à 20°, buste penché de 23°. Jambes presque droites |
+| Haut du balancier | 86° en arrière, buste à 39°, genoux à 50° | 122° en arrière, la main plus haute que la tête, buste à 65°, jambes presque droites |
+| Lâcher | 47° en avant, les jambes poussent | 57° en avant, au même endroit : le buste se redresse et les hanches s'ouvrent |
+| Fin | Bras à 108°, talon arrière levé de 34°, puis la main retombe | Bras à 143°, coude plié, hanches ouvertes de 44°, sur la pointe des deux pieds |
+| Main libre | Coude souple. Elle pend quand le bras recule, puis part 60° en arrière | Coude replié sur le côté, puis elle se déplie en arrière et monte aussi haut que l'autre |
 
 La flexion des jambes et le bras libre écarté suivent les conseils de [Decathlon](https://conseilsport.decathlon.fr/comment-bien-tirer-a-la-petanque-les-techniques-a-maitriser) : genoux fléchis pour absorber l'énergie au lâcher, bras libre écarté pour compenser l'élan de l'autre, recul lent puis retour qui accélère. Les valeurs exactes sont des choix d'animation.
 
