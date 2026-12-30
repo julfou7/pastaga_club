@@ -2,9 +2,11 @@ import { bodyOf } from "../lib/people.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { era } from "../lib/stats.mjs";
-import { inviteLife, nameOf, serveFriends, slugOf } from "../lib/friends.mjs";
+import { digest } from "../lib/google.mjs";
+import { Salon } from "../lib/salon.mjs";
+import { arrivalText, inviteLife, nameOf, serveFriends, slugOf } from "../lib/friends.mjs";
 import { mostOf, numberOf } from "../lib/defi.mjs";
-import { serve } from "../lib/service.mjs";
+import { load, serve } from "../lib/service.mjs";
 import { decode, encode } from "../lib/push.mjs";
 import { database } from "./helpers.mjs";
 
@@ -150,6 +152,98 @@ test("La notification est signée, chiffrée et limitée dans le temps", async (
   assert.ok(said.exp - Date.now() / 1000 <= 24 * 3600);
   const open = await crypto.subtle.importKey("raw", decode(key), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
   assert.ok(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, open, decode(mark), new TextEncoder().encode(head + "." + claims)));
+});
+
+// A room on a fake Durable Object, with what each player shows on screen.
+async function hosted(t, op) {
+  const { db, call } = await club(t);
+  globalThis.WebSocketRequestResponsePair ??= class {};
+  const sockets = [], rung = [], work = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    rung.push(url.split("/").at(-1));
+    return new Response(null, { status: 201 });
+  });
+  const salon = new Salon(
+    {
+      setWebSocketAutoResponse() {},
+      getWebSockets: () => sockets,
+      getWebSocketAutoResponseTimestamp: () => null,
+      waitUntil: (w) => work.push(w),
+      storage: { setAlarm: async () => {}, deleteAlarm: async () => {} },
+    },
+    { DB: db },
+  );
+  await call(ana, "bell", { subscription: await browser("ana") });
+  await call(ben, "bell", { subscription: await browser("ben") });
+  const { code } = await (await serve(post(seat, { action: "create", size: 3, name: "Ana", friend: ana, ...op }), db)).json();
+  const act = async (token, op) => {
+    const res = await (await salon.fetch(post(token, { code, ...op }))).json();
+    await Promise.all(work);
+    return res;
+  };
+  const show = async (token, hidden) => {
+    let note = { code };
+    const ws = {
+      serializeAttachment: (v) => { note = v; },
+      deserializeAttachment: () => note,
+      send() {},
+      close() {},
+    };
+    sockets.push(ws);
+    const hello = (hidden) => salon.webSocketMessage(ws, JSON.stringify({ token, hidden }));
+    await hello(hidden);
+    return { hello, close: () => { sockets.splice(sockets.indexOf(ws), 1); return salon.webSocketClose(ws); } };
+  };
+  return { db, act, show, rung, code };
+}
+
+test("Celui qui a fermé le jeu est prévenu quand quelqu’un arrive, pas celui qui regarde", async (t) => {
+  const { act, show, rung } = await hosted(t);
+  const screen = await show(seat, false);
+  await act(other, { action: "join", name: "Ben", friend: ben });
+  assert.deepEqual(rung, [], "Ana regarde le salon");
+  await act(other, { action: "leave" });
+  await screen.hello(true);
+  await act(other, { action: "join", name: "Ben", friend: ben });
+  assert.deepEqual(rung, ["ana"], "une autre appli est devant");
+  await act(other, { action: "leave" });
+  await act("3".repeat(32), { action: "join", name: "Ben", friend: ben });
+  assert.deepEqual(rung, ["ana"], "la même personne revient");
+  await screen.close();
+  await act("4".repeat(32), { action: "join", name: "Zoé" });
+  assert.deepEqual(rung.toSorted(), ["ana", "ana", "ben"], "une autre arrive, tous les absents le savent");
+  t.mock.timers.tick(11 * 60000);
+  await act("3".repeat(32), { action: "leave" });
+  await act("5".repeat(32), { action: "join", name: "Ben", friend: ben });
+  assert.equal(rung.length, 4, "bien plus tard, on le redit");
+});
+
+test("Au tournoi à deux, l’équipier qui arrive fait sonner celui qui attend", async (t) => {
+  const { db, act, rung, code } = await hosted(t, { cup: true });
+  t.mock.timers.tick(9 * 3600000);
+  const joined = await act(other, { action: "join", name: "Ben", friend: ben });
+  assert.equal(joined.error, undefined);
+  assert.deepEqual(rung, ["ana"]);
+  const { room } = await load(db, code, Date.now());
+  assert.ok(room.tokens.includes(seat), "la place est gardée");
+  assert.equal(joined.told, undefined);
+});
+
+test("Arrivé de son autre appareil, on ne se prévient pas soi-même", async (t) => {
+  const { db, act, rung } = await hosted(t);
+  await db.batch([db.prepare("INSERT INTO devices (secret,player,seen) SELECT ?, player, seen FROM devices LIMIT 1").bind(await digest(eve))]);
+  await act(other, { action: "join", name: "Ana", friend: eve });
+  assert.deepEqual(rung, []);
+});
+
+test("La notification dit qui est là et s’il reste une place", () => {
+  const people = (...names) => ({ game: { players: names.map((name) => name && { name }) } });
+  assert.deepEqual(arrivalText(people("Ana", "Ben", null, null), 1), { title: "Ben est là !", body: "Il reste 2 places. Touche pour revenir." });
+  assert.equal(arrivalText(people("Ana", "Ben", "Zoé", null), 2).body, "Il reste une place. Touche pour revenir.");
+  assert.equal(arrivalText(people("Ana", "Ben"), 1).body, "Le salon est au complet. Touche pour revenir.");
+  const cup = people("Ana", "x", "Ben", "y");
+  cup.game.cup = { teams: [] };
+  assert.equal(arrivalText(cup, 2).body, "Ton équipe de tournoi est au complet. Touche pour revenir.");
 });
 
 test("Sans notifs, l’invitation attend dans le jeu", async (t) => {

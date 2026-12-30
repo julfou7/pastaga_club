@@ -24,6 +24,7 @@ async function cup(t, { start = true } = {}) {
     setWebSocketAutoResponse() {},
     getWebSockets: () => [...sockets],
     getWebSocketAutoResponseTimestamp: (ws) => ws.ping,
+    waitUntil: (work) => { work.catch(assert.fail); },
     storage: { setAlarm: async (at) => { alarm = at; }, deleteAlarm: async () => { alarm = null; } },
   }, { DB: db });
   const post = (path, body) => new Request("http://localhost/api/" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),

@@ -94,6 +94,7 @@ Un terrain de terre posé sur le quai pour la grande finale d'un concours, d'apr
 Le parc de Carmaux un jour de grand concours, l'après-midi, d'après des photos envoyées par Julian. Elles n'ont servi que de modèle et ne sont pas dans le dépôt : leurs droits sont inconnus.
 
 - **Les platanes géants sont la signature du lieu.** Pelouse, massifs de fleurs et public debout sur les côtés, barrières et banderoles aux deux bouts, une seule petite tribune.
+- **Son image dans les menus** (`public/terrain-candou.webp`, 1 024 × 576) montre le côté arcades, où sont trois des sponsors du coin et aucune marque d'alcool : elle sert aussi dans le mode enfant. À refaire quand un panneau change.
 - **Deux côtés** : le mur d'arcades avec ses marches et l'immeuble blanc et orange d'un côté, le pavillon courbe à colonnes de l'autre. Le décor se retourne à chaque mène (`turns`, `lib/candou.js`). La partie s'ouvre sur un plan large (`parkView`, `lib/cameras.mjs`).
 - **Les marques sont inventées et locales** : COUP D'GRISOU, VERRES KASSÉ, CHAUFFAGE LE MINEUR et BOULANGERIE LA GALERIE. COCHONNOU couvre GARAGE DU TERRIL. Le concours s'appelle « Les Maîtres du Bouchon ».
 - **Tout est modélisé dans Blender, et la lumière est calculée une fois pour toutes** : ombres, reflets de la pelouse sous les arbres, soleil entre les feuilles. Elle est peinte sur les images. Le téléphone ne fait que les afficher, sans aucune lumière à calculer sur le décor.
