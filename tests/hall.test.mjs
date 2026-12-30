@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Hall } from "../lib/hall.mjs";
+import { serveFriends } from "../lib/friends.mjs";
 import { networkHeader } from "../lib/home.mjs";
 import { Salon } from "../lib/salon.mjs";
 import { serve } from "../lib/service.mjs";
@@ -97,7 +98,7 @@ async function village(t) {
       }
     }
   };
-  return { open, wait, visitor, enter, hall, net };
+  return { open, wait, visitor, enter, hall, net, db };
 }
 
 test("Un salon s’affiche chez les visiteurs, sans rien dire de plus que le nécessaire", async (t) => {
@@ -229,4 +230,43 @@ test("Trois mauvais dessins ferment la partie, et l’appareil qui attend le sai
   for (let i = 0; i < 3; i++) await call(id("b"), { action: "join", sign: "rien" });
   assert.equal(room.sockets.size, 0);
   assert.deepEqual(same.games, []);
+});
+
+test("Un tournoi qui cherche un équipier s’affiche comme tel, jusqu’à ce qu’il soit complet, lancé ou abandonné", async (t) => {
+  const { open, visitor, wait, db } = await village(t),
+    [ana, ben] = ["1", "2"].map((n) => n.repeat(64));
+  for (const [token, name] of [[ana, "Ana"], [ben, "Ben"]])
+    await serveFriends(new Request("http://localhost/api/amis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, action: "create", name }) }), db);
+  const { code, connect, call } = await open(id("a"), { cup: true, name: "Ana", friend: ana }),
+    listed = [{ code, host: "Ana", size: 2, map: "hasard", free: 1, cup: true }],
+    join = () => call(id("b"), { action: "join", name: "Ben", friend: ben });
+  let a = await connect(id("a"));
+  assert.deepEqual(visitor.games, listed);
+  // Without a nickname, nobody comes in and the place stays free.
+  assert.equal((await call(id("c"), { action: "join", name: "Zoé" })).status, 403);
+  assert.deepEqual(visitor.games, listed);
+  // The one who opened it closes the game, then comes back.
+  await a.cut();
+  await wait(27);
+  assert.deepEqual(visitor.games, []);
+  a = await connect(id("a"));
+  assert.deepEqual(visitor.games, listed);
+  // The place of the teammate, straight from the list.
+  const joined = await join();
+  assert.equal(joined.me, 2);
+  assert.ok(joined.game.cup);
+  assert.deepEqual(visitor.games, []);
+  await call(id("b"), { action: "leave" });
+  assert.deepEqual(visitor.games, listed);
+  await join();
+  const { version } = await call(id("a"), { action: "poll" });
+  assert.equal((await call(id("a"), { action: "start", version })).status, 200);
+  await wait(120);
+  assert.deepEqual(visitor.games, []);
+  // Another one, given up before anyone comes.
+  const other = await open(id("d"), { cup: true, name: "Ana", friend: ana });
+  await other.connect(id("d"));
+  assert.equal(visitor.games.length, 1);
+  await other.call(id("d"), { action: "leave" });
+  assert.deepEqual(visitor.games, []);
 });

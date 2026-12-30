@@ -1262,7 +1262,13 @@ export default function Club() {
     enter("join", code, { ...who, name: known?.name ?? who.name });
   }
   // From the list of open rooms. Someone without a name first gets the screen where to type it.
-  function joinOpen(code) {
+  function joinOpen({ code, cup }) {
+    if (cup) {
+      // As when creating one: the nickname is what gives the tournament back later.
+      if (friends.me) return enter("join", code, { ...user, name: friends.me.name }, { cup });
+      open("friends");
+      return pop("Pour un tournoi, choisis d’abord ton pseudo.");
+    }
     if (forChild) return enter("join", code, {}, { child: true });
     const who = { ...user, name: user.name.trim() || firstName.trim() };
     if (!who.name && dialog !== "join") {
@@ -1301,7 +1307,7 @@ export default function Club() {
       setDialog(null);
       changeURL(data.code);
       if (action === "join") friends.seen(data.code);
-      else if (cup) friends.renew();
+      if (cup) friends.renew();
     } catch (e) {
       pop(e.message);
       if (!dialog) changeURL(null);
@@ -2318,7 +2324,7 @@ export default function Club() {
               )}
             </div>
           )}
-          {dialog === "join" && <OpenGameList games={openGames} busy={busy} join={joinOpen} />}
+          {dialog === "join" && <OpenGameList games={forChild ? openGames.filter((one) => !one.cup) : openGames} busy={busy} join={joinOpen} />}
           <form
             onSubmit={connect}
             className={dialog === "create" ? "create-match" : ""}
