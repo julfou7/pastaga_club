@@ -4,8 +4,8 @@
 import { useEffect, useRef, useState } from "react";
 import { quipOf } from "../lib/quips.mjs";
 import { fx } from "../lib/sound.mjs";
+import { goalOf } from "../lib/skins.mjs";
 import { tellSouvenir } from "../lib/souvenirs.mjs";
-import { Bag } from "./Bags";
 import { Thing } from "./Thing";
 
 const fresh = {
@@ -14,20 +14,31 @@ const fresh = {
   poitrail: "Nouveau sponsor", dossard: "Nouveau sponsor", manches: "Nouveau sponsor",
 };
 const puts = { boules: "Jouer avec", rond: "Jouer avec", but: "Jouer avec", sac: "La prendre", lunettes: "Les mettre", pieds: "Les mettre" };
-const opening = 750; // ms, as long as the zip in slate.css
-const Zip = () => (
-  <svg className="zip" viewBox="0 0 260 44" aria-hidden="true">
-    <path className="tape" d="M6 22H254" />
-    <path className="teeth" d="M10 22H250" />
+const opening = 1050; // ms, as long as the zip then the lid in slate.css
+// The same bag for all: those a player leaves by the court do not all have a zip (a sock, a wooden box).
+const Satchel = () => (
+  <svg className="satchel" viewBox="0 0 240 214" aria-hidden="true">
+    <path className="strap" d="M76 56C76 2 164 2 164 56" />
+    <path className="strap in" d="M76 56C76 2 164 2 164 56" />
+    <path className="inside" d="M32 90Q36 66 60 66H180Q204 66 208 90Z" />
+    <path className="lid" d="M28 90Q32 48 72 46H168Q208 48 212 90Z" />
+    <path className="hide" d="M28 88H212L221 184Q222 206 200 206H40Q18 206 19 184Z" />
+    <path className="patch" d="M20 172Q50 174 52 205H40Q18 206 19 184ZM220 172Q190 174 188 205H200Q222 206 221 184Z" />
+    <path className="seam" d="M38 108L33 164M202 108L207 164" />
+    <rect className="label" x="62" y="122" width="116" height="52" rx="9" />
+    <text x="120" y="145">PASTAGA</text>
+    <text x="120" y="165">CLUB</text>
+    <path className="tape" d="M32 90H208" />
+    <path className="teeth" d="M34 90H206" />
     <g className="tab">
-      <rect x="4" y="9" width="24" height="26" rx="6" />
-      <path d="M28 22H46" />
-      <circle cx="51" cy="22" r="7" />
+      <rect x="28" y="79" width="20" height="22" rx="5" />
+      <path d="M38 98V108" />
+      <rect x="31" y="107" width="14" height="24" rx="7" />
     </g>
   </svg>
 );
 // `haul`: { item, ids, souvenir } of each thing. `taken`: called with the ids of each thing as it comes out. `wear`: puts one on.
-export function Haul({ haul, bag, name, taken, wear, close }) {
+export function Haul({ haul, name, taken, wear, close }) {
   const [at, setAt] = useState(-1),
     [pulling, setPulling] = useState(false),
     wait = useRef(0);
@@ -53,6 +64,7 @@ export function Haul({ haul, bag, name, taken, wear, close }) {
       <div className={"panel small gift haul" + (one ? " out" : "") + (pulling ? " pulling" : "")} key={at}>
         <div className="eyebrow">{one ? (fresh[one.item.slot] ?? "Nouveau") + (many ? ` · ${at + 1} sur ${haul.length}` : "") : "Dans ta sacoche"}</div>
         <h2>{one ? one.item.name : many ? `${haul.length} choses à déballer !` : "Il y a du nouveau !"}</h2>
+        {one && <p className="why">{goalOf(one.item, {}).text}</p>}
         {one ? (
           <div className="giftstage">
             <i className="rays" />
@@ -62,8 +74,7 @@ export function Haul({ haul, bag, name, taken, wear, close }) {
           </div>
         ) : (
           <button type="button" className="giftstage" aria-label="Ouvrir la sacoche" onClick={unzip}>
-            <Bag id={bag} />
-            <Zip />
+            <Satchel />
           </button>
         )}
         {one ? (
