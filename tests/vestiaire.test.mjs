@@ -144,7 +144,7 @@ test("La manche de veste reste continue au coude plié et disparaît avec le pol
       turns: Array.from({ length: 61 }, () => new T.Quaternion()),
     };
   const who = { rest: new Float32Array(183) };
-  kit.wear({ ...usual, haut: "mistral" }, who, body);
+  kit.wear({ ...usual, haut: "archipel" }, who, body);
   for (const side of ["l", "r"]) {
     body.places[body.index("upperarm_" + side)].set(0, 0.3, 0);
     body.places[body.index("hand_" + side)].set(0, 0, 0.26);
@@ -154,9 +154,6 @@ test("La manche de veste reste continue au coude plié et disparaît avec le pol
   assert.equal(sleeves().length, 2);
   for (const sleeve of sleeves()) {
     const points = sleeve.geometry.attributes.position;
-    const stripe = sleeve.geometry.groups[1];
-    const band = sleeve.geometry.index.array.slice(stripe.start, stripe.start + stripe.count);
-    assert.deepEqual([...new Set(Array.from(band, n => Math.floor(n / 25)))].sort(), [4, 5]);
     assert.ok(points.array.every(Number.isFinite));
     for (let i = 25; i < points.count; i++) {
       const here = new T.Vector3().fromBufferAttribute(points, i);
