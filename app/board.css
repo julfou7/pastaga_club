@@ -1411,6 +1411,56 @@
   border: 2px solid var(--ink);
   border-radius: 10px;
 }
+/* Over the head of whoever sent it: a bubble with its tail. */
+.burst.over {
+  --tail: 0px;
+  position: absolute;
+  width: max-content;
+  justify-items: center;
+  padding: 5px 10px 6px;
+  background: var(--w);
+  border: 3px solid var(--team);
+  border-radius: 16px;
+  box-shadow: 0 0 0 2px var(--ink);
+  transform-origin: calc(50% + var(--tail)) 100%;
+}
+.burst.over::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 4px);
+  left: calc(50% + var(--tail) - 7px);
+  width: 11px;
+  height: 11px;
+  background: var(--w);
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+.burst.over i {
+  width: auto;
+  height: auto;
+  font-size: 2.1rem;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.burst.over b {
+  max-width: 96px;
+  margin-top: 3px;
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--ink);
+  background: none;
+  border: 0;
+}
+.burst.over small {
+  margin-top: 1px;
+  padding: 0;
+  font-size: 0.8rem;
+  background: none;
+  border: 0;
+}
 /* A written message. */
 .bursts .line {
   max-width: 235px;

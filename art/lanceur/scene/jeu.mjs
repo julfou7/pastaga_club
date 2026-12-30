@@ -9,7 +9,7 @@
 //     Le cochonnet : cochonnet:<force, de 0 à 1, ou rien>:<direction x> tant que tu le tires, puis jet:<force, ou « ordi »>:<seconde, 0 au lâcher>.
 //     Le sol du Pastaga Masters : sol:<carreau, tir ou point>:<lancer> au début de ton tour, ou sol:fin:<seconde> après la mène.
 //     À la fin d'une prise, un numéro de siège, de 0 à 5 : qui lance (lib/people.mjs), comme tire:0:-0.7:3 ou victoire:1::4.
-//   taille : 1, 2 ou 3 joueurs par équipe, 2 d'habitude.
+//   taille : 1, 2 ou 3 joueurs par équipe, 2 d'habitude. rivaux=Riton,Nanar : les adversaires, des joueurs du tournoi.
 //   but=x,z : la place du cochonnet pendant que tu vises, et des boules autour de lui avec lui. court=1 : une boule courte dans l'axe.
 //   mene : 1 ou 2, un bout ou l'autre. rond=x,z : la place du rond. cadres=1 : la place des bandeaux.
 //   cout=1 : ce que coûte une image tant que l'on vise, au lieu d'une planche. sans=1 : le jeu sans le lanceur.
@@ -19,6 +19,7 @@ import { gestures, lead, swingOf } from '/lib/gesture.mjs'
 import { sweetSpot, tuning } from '/lib/physics.mjs'
 import { headTo } from '/lib/jack.mjs'
 import { createCourt } from '/lib/court.js'
+import { drawCup, rivalOf } from '/lib/tournoi.mjs'
 
 const q = new URLSearchParams(location.search), get = (k, d) => q.get(k) ?? d
 const $ = (id) => document.getElementById(id), ecran = $('ecran')
@@ -48,6 +49,12 @@ const lanceur = (g, tir, equipe) => {
 function partie(coups) {
   const g = jeu.lobby(taille, terrain, 13, 'national')
   g.players = g.players.map((_, i) => jeu.bot(i))
+  const rivaux = get('rivaux', '')
+  if (rivaux) {
+    rivaux.split(',').forEach((name, i) => (g.players[2 * i + 1] = { ...jeu.bot(2 * i + 1), name }))
+    g.cup = drawCup()
+    g.cup.teams[rivalOf(g.cup)] = rivaux.split(',')
+  }
   jeu.start(g)
   const tour = () => (g.tracing ? jeu.perform(g, { action: 'circle', spot: rond ? { x: +rond.split(',')[0], z: +rond.split(',')[1] } : jeu.automaticCircle() }, g.turn) : jeu.perform(g, { action: 'throw', aim: jeu.automatic(g) }, g.turn))
   while (g.round < mene) { while (jeu.isLive(g)) tour(); jeu.perform(g, { action: 'next' }, 0) }

@@ -258,6 +258,7 @@ def make(name, out):
     trunk = np.concatenate([points(obs[k])[weights(obs[k])[:, ARMS].sum(1) < 0.3] for k in ("haut", "bas", "jupe") if k in obs])
     move(obs["corps"], pose.bend(points(obs["corps"]), weights(obs["corps"]), fingers))
     b = pose.Body(v, trunk)
+    b.holds = thing[1] if len(thing) > 1 and thing[0] != "canne" else ""
     R, shift = b.solve(p["pose"])
     _, at = pose.follow(b, R, shift, np.zeros((1, 3)), np.zeros((1, len(pose.BONES))))
     # Standing objects are put where the attitude takes the person: they do not follow any bone.
@@ -301,7 +302,14 @@ def make(name, out):
         save.update({f"{k}{level}": a for k, a in m.items()})
     J = np.array([b.j[k][0] for k in pose.BONES])
     save.update(joints=J, floor=b.floor)
-    # The same person in the other attitudes: they serve in the stand, and to react to a shot.
+    save.update(attitudes(p, b))
+    np.savez(f"{out}/{name}.npz", **save)
+    print(name, "ok", [len(save[f"i{l}"]) // 3 for l in range(3)], round(time.time() - t0), "s", flush=True)
+
+
+def attitudes(p, b):
+    """The same person in the other attitudes: they serve in the stand, and to react to a shot."""
+    save = {}
     seen = {"soi": p["pose"], **ATTITUDES}
     for k, a in seen.items():
         if p.get("assis"):  # already on a chair: only the gestures of the arms change
@@ -310,8 +318,7 @@ def make(name, out):
             a = {**p["pose"], "bras": a["bras"]}
         R, shift = b.solve(a)
         save["turns_" + k], save["shift_" + k] = np.array([R[k] for k in pose.BONES]), shift
-    np.savez(f"{out}/{name}.npz", **save)
-    print(name, "ok", [len(save[f"i{l}"]) // 3 for l in range(3)], round(time.time() - t0), "s", flush=True)
+    return save
 
 
 if __name__ == "__main__":

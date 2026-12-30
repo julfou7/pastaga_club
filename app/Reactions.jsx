@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, SendHorizontal, SmilePlus } from "lucide-react";
 import {
   cleanLine,
@@ -89,10 +89,46 @@ export function useKnock(log, me, silent) {
     fx("talk");
   }, [last?.key]);
 }
-// What was just said, in large, away from the ground where one aims.
-export function Bursts({ players, shown }) {
+// What was just said, in large, away from the ground where one aims. A reaction goes in a bubble over the head of whoever sent it
+// when the picture shows them. `headOf(seat)`: where that is, see lib/court.js.
+export function Bursts({ players, shown, headOf }) {
+  const box = useRef(null),
+    any = players.some((_, i) => shown[i]?.id);
+  useLayoutEffect(() => {
+    if (!any) return;
+    let raf;
+    function follow() {
+      const { width, left, top } = box.current.parentElement.getBoundingClientRect(),
+        put = [];
+      for (const el of box.current.querySelectorAll(".burst")) {
+        const head = headOf?.(Number(el.dataset.seat));
+        el.classList.toggle("over", !!head);
+        if (!head) {
+          el.style.cssText = "";
+          continue;
+        }
+        const half = el.offsetWidth / 2,
+          high = el.offsetHeight,
+          within = (x) => Math.min(width - half - 6, Math.max(half + 6, x));
+        let x = within(head.x),
+          y = Math.max(high + 6, head.y - 10);
+        // Two partners side by side: one bubble above the other, or beside it when the screen ends there.
+        for (const one of put) {
+          if (Math.abs(one.x - x) >= one.half + half + 4 || y <= one.y - one.high || one.y <= y - high) continue;
+          if (one.y - one.high - 9 - high > 6) y = one.y - one.high - 9;
+          else x = within(one.x + (one.x > width / 2 ? -1 : 1) * (one.half + half + 6));
+        }
+        put.push({ x, y, half, high });
+        const at = box.current.getBoundingClientRect();
+        el.style.cssText = `left:${x - half + left - at.left}px;top:${y - el.offsetHeight + top - at.top}px;--tail:${Math.min(half - 14, Math.max(14 - half, head.x - x))}px`;
+      }
+      raf = requestAnimationFrame(follow);
+    }
+    follow();
+    return () => cancelAnimationFrame(raf);
+  }, [any, headOf]);
   return (
-    <div className="bursts" aria-live="polite">
+    <div className="bursts" aria-live="polite" ref={box}>
       {players.map((_, i) => {
         if (!shown[i]) return null;
         const { key, id, text, name: author } = shown[i],
@@ -105,7 +141,7 @@ export function Bursts({ players, shown }) {
           );
         const { emoji, name, said } = reactions[id];
         return (
-          <div key={key} className={"burst" + team}>
+          <div key={key} className={"burst" + team} data-seat={i}>
             <i role="img" aria-label={name}>{emoji}</i>
             <b>{author}</b>
             {said && <small>{name}</small>}

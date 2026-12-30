@@ -139,3 +139,30 @@ test("Vu de loin, personne ne perd son corps", () => {
       for (const some of less) assert.ok(some > 0.8 * whole, name);
     }
 });
+
+test("Les doigts se plient vers la paume, jamais vers le dos de la main", () => {
+  const { bones, parents, people } = packs.gens.head,
+    times = ([ax, ay, az, aw], [bx, by, bz, bw]) => [aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx, aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz],
+    turned = (q, v) => times(times(q, [...v, 0]), [-q[0], -q[1], -q[2], q[3]]).slice(0, 3),
+    mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
+  for (const [name, who] of Object.entries(people)) {
+    // Hands apart, about to clap: each palm looks at the other one.
+    const q = who.poses.applaudit2.q, world = bones.map(() => null);
+    bones.forEach((_, i) => { const own = q.slice(4 * i, 4 * i + 4); world[i] = parents[i] < 0 ? own : times(world[parents[i]], own); });
+    who.levels.forEach((part, level) => {
+      const p = packs.gens.list(part.p), j = packs.gens.list(part.j), w = packs.gens.list(part.w), kind = packs.gens.list(part.n);
+      for (const [side, out] of [["l", 1], ["r", -1]]) {
+        if (who.holds[1] === side) continue;
+        const hand = bones.indexOf("hand_" + side), points = [];
+        for (let i = 0; i < p.length / 3; i++) if (j[4 * i] === hand && w[4 * i] > 240 && kind[4 * i + 3] === 3)
+          points.push(turned(world[hand], [0, 1, 2].map((k) => part.from[k] + (p[3 * i + k] / 65535) * part.span[k] - who.joints[hand][k])));
+        const far = points.map((v) => Math.hypot(...v)), long = Math.max(...far),
+          at = (a, b) => out * mean(points.filter((_, i) => far[i] >= a * long && far[i] <= b * long).map((v) => v[0]));
+        // Seen from above, the hand is an arch: its middle is further out than the line from the wrist to the fingertips.
+        const arch = 1000 * (at(0.4, 0.7) - (at(0, 0.35) + at(0.85, 1)) / 2);
+        if (process.env.ARCH) console.log(name, level, side, arch.toFixed(1));
+        assert.ok(arch > 2, `${name}, niveau ${level}, main ${side} : ${arch.toFixed(1)} mm`);
+      }
+    });
+  }
+});
