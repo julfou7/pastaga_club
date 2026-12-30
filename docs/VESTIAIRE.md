@@ -22,13 +22,39 @@ La branche ajoute quatre hauts, la cabine et une vue transversale. Les **280 ent
 | Haut | Construction et association suggérée | Objectif du haut |
 |---|---|---|
 | Calanque | Polo de club à chevron contrasté, short, bob, bracelet tressé | Dès le départ |
-| Mistral | Veste blanche à glissière, parements marine et rouge, écusson géométrique, pantalon marine, chiffon | Niveau 3 de la campagne de tir |
+| Mistral | Veste à sa propre coupe, voir plus bas. Pantalon marine, chiffon | Niveau 3 de la campagne de tir |
 | Sélection des Îles | Sélection nationale fictive, panneaux de couleur d’équipe, manches marine, montre | Gagner un tournoi à deux |
 | Finale Minuit | Veste de soirée marine, filets or et motifs en V, sacoche cuir | Essai premium gratuit uniquement |
 
 Ces associations n’attribuent aucune pièce en bloc. Chaque emplacement a sa condition propre. Un couvre-chef masque la coupe sans la supprimer. Les accessoires de ceinture sont mutuellement exclusifs. Le chiffon reste à la hanche pour ne pas empiéter sur la prise d’une boule. Au lancer, les deux mains et les points de prise restent ceux du squelette. Les brassards et la montre sont portés sur le bras libre. Le dos garde l’inscription du jeu.
 
-**Limites de la première passe.** Les vêtements complètent le polo et le bermuda existants par des formes articulées. Les plis, le raccord des coudes, la jonction au col et la chute du tissu restent à affiner sur les sept corps. Les coiffes utilisent la bibliothèque du jeu, sans doublon. Le miroir garde le cadrage par zone et l’inspection de chaque pied. Les autres chaussures, les trophées et les gravures restent listés dans l’inventaire. Les mesures de performance sur téléphone physique et la validation exhaustive de toutes les poses restent à faire.
+**Limites de la première passe**, pour Calanque, Sélection des Îles et Finale Minuit. Les vêtements complètent le polo et le bermuda existants par des formes articulées. Les plis, le raccord des coudes, la jonction au col et la chute du tissu restent à affiner sur les sept corps. Les coiffes utilisent la bibliothèque du jeu, sans doublon. Le miroir garde le cadrage par zone et l’inspection de chaque pied. Les autres chaussures, les trophées et les gravures restent listés dans l’inventaire. Les mesures de performance sur téléphone physique et la validation exhaustive de toutes les poses restent à faire.
+
+## Les hauts à leur propre coupe
+
+Depuis la fin décembre 2026, un haut peut avoir sa vraie coupe, taillée et cousue à part, au lieu d'être le polo repeint. Une **coupe** est un fichier 3D. Un **modèle** est une coupe avec ses couleurs, ses motifs et sa marque, peints dans le navigateur : il ne pèse rien de plus à télécharger.
+
+| Identifiant | Nom | Coupe | Marque | Dessin | Couleur d'équipe | Comment le gagner |
+|---|---|---|---|---|---|---|
+| `haut:tshirt` | T-shirt | `tshirt` | TRAVERS | Bas anthracite, haut écru, vague entre les deux | La vague | Dès le départ |
+| `haut:mistral` | Veste Mistral | `veste` | FF PASTAGA | Ivoire et marine, liseré rouge, glissière, écusson | Bande sur les flancs | Niveau 3 de la campagne de tir |
+| `haut:mariniere` | Marinière | `bateau` | Aucune | Écru à rayures marine, manches trois-quarts | Brassard au poignet | 1 500 points d'expérience |
+| `haut:fleurs` | Chemise à fleurs | `chemise` | Aucune | Vert sombre, grandes fleurs, col ouvert et boutons | Bord des manches | 11 000 points d'expérience |
+| `haut:fede-sweat` | Sweat de la fédé | `capuche` | FF PASTAGA | Marine, chevron ivoire, liseré rouge, écusson, nom de la fédé au dos | Brassard | Niveau 20 de la campagne de tir |
+| `haut:emesse-sweat` | Sweat Émesse | `capuche` | ÉMESSE | Brun, grand logo et slogan au dos | Brassard | 35 victoires en multi |
+| `haut:obtus-doudoune` | Doudoune Obtus | `doudoune` | OBTUS | Sans manches, noire, matelassée, sur un haut écru | Brassard | 75 réussis aux 100 défis |
+
+- **Une touche de couleur d'équipe, pas plus** (Julian, 30 décembre 2026) : le vêtement garde ses couleurs, l'équipe se lit sur une bande, un flanc ou un brassard. Jamais le bleu ni l'orange des équipes ailleurs.
+- **Un objet se mérite** (#285) : chaque nouveau haut a son propre palier, loin des autres, jamais le niveau du joueur. `tests/rhythm.test.mjs` refuse deux objets sur le même palier.
+- **La veste Mistral garde son identifiant.** Qui l'a gagnée la garde, avec la nouvelle coupe.
+- **Les places du texte et des sponsors** : poitrine, dos et manches, comme sur le polo. Un sponsor choisi au dos prend la place du dessin du dos, le nom de l'équipe reste au-dessus sur la Mistral.
+- **Si une coupe n'arrive pas** (réseau coupé), le polo reste porté.
+
+### Ajouter un modèle, ou une coupe
+
+1. **Un modèle** : une entrée dans `habits` (`lib/garde-robe.mjs`) avec sa coupe, ses teintes et ses `couches` ; sa ligne dans `lib/perso.mjs` avec sa condition, son icône, sa phrase dans `lib/quips.mjs`, sa ligne ici. Une marque passe d'abord par [MARQUES.md](MARQUES.md), son logo va dans `lib/marques-habits.mjs`.
+2. **Une coupe** : `COUPES` dans `art/lanceur/garde_robe.py` pour le patron et le tombé, `FAIRE` dans `art/lanceur/habiller.py` pour les coutures, le relief et le fichier. Voir [le mode d'emploi](../art/lanceur/README.md#les-hauts-à-leur-propre-coupe).
+3. Regarder debout, au tir, accroupi, chez un gaucher aérien, sur un petit et un grand gabarit, homme et femme.
 
 ## Production
 

@@ -119,6 +119,16 @@ Un pointeur se fait de la même façon, avec un nom qui commence par `point-` et
 
 Le tissu n'est simulé que pour `tire`. Pour les autres styles, `regestes.py` lit les plis de `tire`, ou de `pointe` pour un pointeur accroupi, à l'instant où il est aussi penché (`tissu`), et [`manches.py`](manches.py) cherche les plis qui posent chaque manche autour de son bras.
 
+### Les hauts à leur propre coupe
+
+[`garde_robe.py`](garde_robe.py) taille un haut sur l'homme de base et le fait tomber en tissu, [`habiller.py`](habiller.py) le coud (col, côtes, capuche, boutons, matelassage), dessine son relief et écrit `public/lanceur/habits/<coupe>.bin`. Chaque point est tenu par trois points du polo et trois de la peau : le haut suit les autres corps et reprend les plis du polo (`lib/habit.js`). Il faut `bpy` ; l'en-tête de chaque fichier donne sa commande. Compter deux à trois minutes pour les six.
+
+```sh
+node loin.mjs ../../public/lanceur/habits           # en dernier : la version de loin
+```
+
+Les coutures et les bords se lissent après la simulation, sinon l'emmanchure fait des dents. Le bas ne suit la cuisse qu'à moitié (`hung`), sinon il s'enroule autour d'elle chez un joueur accroupi.
+
 ## Voir le résultat
 
 `scene/serveur.mjs` ouvre une page dans un Chrome sans fenêtre et range les images.

@@ -219,6 +219,8 @@ Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un
 | **SAINT-PASTAGA** | La grande fête de Carmaux et son concours de pétanque (« Carmaux, sa fête, ses boules ») | Parc du Candou, barrière du milieu, devant les arcades |
 | **TCHATCHE PIZZA** | Une pizzeria de Carmaux (« livrée tiède, racontée chaude ») | Parc du Candou, une barrière à chaque bout |
 | **VINOBOULIE** | Des vignerons du Tarn (« les vignerons de la boule ») | Parc du Candou, devant le pavillon. **Jamais quand un enfant joue** |
+| **ÉMESSE** | Le rival d'OBTUS, boules et tenues (« On y va tous les dimanches ») | Sweat Émesse |
+| **TRAVERS** | Les tenues de sport | T-shirt |
 | **S·N CARREAUSSERIE** | Un marchand de voitures des environs d'Albi (« on prend la place de l'autre ») | Parc du Candou, devant les arcades |
 
 **Des enseignes, sans logo**, dans les décors :
@@ -2090,7 +2092,8 @@ Le personnage lui-même : les étapes Corps, Tête, Tenue et Sponsors de [« Mon
 - **192 variantes et 86 couleurs prévues.** La liste complète est dans [PERSO-3D.md](PERSO-3D.md).
 - **Le corps, le visage, les cheveux, la barbe et les couleurs sont libres** pour tout le monde. Les sponsors, vêtements, accessoires et gestes de victoire se gagnent, par l'expérience, les contrats du bar, les victoires en multi, la campagne de tir, les 100 défis ou le défi du jour, avec les mêmes conditions que les [boules](#niveaux-et-collection-de-boules). Les pièces sans modèle restent à compléter et les essais premium ne se vendent pas.
 - **Sponsors indépendants** : poitrine, dos et manches, séparément ou sans sponsor. TCHATCHE PIZZA est disponible au départ et OBTUS après un titre en tournoi à deux. RICARREAU et VINOBOULIE disparaissent des tenues si un enfant joue. Le polo Calanque est libre, la veste Mistral demande trois niveaux de tir, la Sélection des Îles et les baskets OBTUS un titre du tournoi à deux. Les espadrilles du bouliste sont libres. Finale Minuit ne peut être qu’essayée.
-- **Le haut porte la couleur de l'équipe**, unie ou en empiècements. Aucune autre pièce n'en a le bleu ni l'orange.
+- **Sept hauts ont leur vraie coupe** au lieu du polo repeint : T-shirt (libre), veste Mistral (niveau 3 de la campagne de tir), marinière (1 500 points d'expérience), chemise à fleurs (11 000 points d'expérience), sweat de la fédé (niveau 20 de la campagne de tir), sweat Émesse (35 victoires en multi) et doudoune Obtus (75 réussis aux 100 défis). Une coupe se télécharge la première fois qu'un joueur de la partie la porte, 190 à 360 Ko. Sans elle, il garde le polo. Fiches : [VESTIAIRE.md](VESTIAIRE.md#les-hauts-à-leur-propre-coupe).
+- **La couleur de l'équipe se lit sur le haut** : tout le polo ou ses empiècements, et **une seule touche** (bande, flanc ou brassard) sur les sept hauts ci-dessus, qui gardent leurs couleurs (Julian, 30 décembre 2026). Aucune autre pièce n'a le bleu ni l'orange des équipes.
 - Le choix reste sur l'appareil et suit le pseudo sur les autres. En ligne, il part avec les boules et le rond, change aux mêmes moments, et [tout le monde le voit](#chacun-sa-tête). Sans réseau, il est envoyé à l'ouverture suivante.
 - Aucun effet sur le jeu.
 
@@ -2922,3 +2925,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-30 | Les cadeaux tombent moins vite et se méritent : un niveau ne donne plus que ses boules et son rond, le reste a sa propre condition. Une partie sur douze environ en donne un hors ligne, une sur sept en ligne, au lieu de six objets dès le niveau 2. Rien n'est repris. La sacoche à ouvrir est en cuir, avec sa fermeture éclair (#319). |
 | 2026-12-30 | Sept styles de pointage au choix dans « Mon joueur », en plus du classique : cinq accroupis, deux debout, au lancer relevé sur de vrais points filmés. Chacun a son attente, son autre bras, sa fin et son rythme, et garde la main du style de tir. Même trajectoire, même difficulté. Un onzième style de tir, l'équerre (#280). |
 | 2026-12-30 | Le jeu ouvert annonce une arrivée dans le salon ou l'invitation d'un ami par un bandeau en haut de l'écran, avec un son. La notification a le soleil du jeu dans la barre du téléphone (#316). |
+| 2026-12-30 | Sept hauts à leur vraie coupe : T-shirt, marinière et chemise à fleurs arrivent, la veste Mistral est refaite, et trois nouveaux se gagnent : sweat de la fédé, sweat Émesse, doudoune Obtus. Ils gardent leurs couleurs, avec une touche de celle de l'équipe (#323). |

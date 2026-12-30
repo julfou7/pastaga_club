@@ -47,6 +47,17 @@ Les logos sont des images de 1 000 points de large, sur fond transparent, dans [
 - Sur les terrains, ils sont posés par `sponsor` (`lib/scenery.js`), ou par `barriers` (`lib/candou.js`) pour les quatre du parc du Candou : la liste des places est dans [GAMEPLAY.md](GAMEPLAY.md#marques-inventées), leur règle dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md).
 - **Sur les [joueurs](GAMEPLAY.md#chacun-sa-tête)**, brodées ou imprimées par [`art/lanceur`](../art/lanceur/README.md) à partir de ces images : OBTUS, en encre `#25304f`, sur le bob de Tonton Jo, et DÉCATHLONG sur la visière de Fanny. N'y mets ni RICARREAU, à cause de sa règle ci-dessus, ni une grande surface du rouge de COCHONNOU ou de l'orange d'ORANGINETTE : c'est presque la couleur des Fadas.
 
+## Les marques de vêtements
+
+Elles signent des habits, sans panneau ni place de sponsor pour l'instant. Logos dessinés par le code, dans `lib/marques-habits.mjs` (`drawBrand`). Noms cherchés sur le web le 30 décembre 2026 : aucune marque de sport ni de pétanque trouvée à ce nom.
+
+| Identifiant | Nom | Métier | Slogan | Logo | Vu par un enfant | Où on la voit |
+| --- | --- | --- | --- | --- | --- | --- |
+| `emesse` | **ÉMESSE** | Fabricant de boules et de tenues, le rival d'OBTUS | On y va tous les dimanches | Un É fait de trois boules qui roulent, un cochonnet pour accent. Encre du vêtement | Oui | Sweat Émesse |
+| `travers` | **TRAVERS** | Tenues de sport | Aucun | Le nom, souligné d'un trait qui part de travers vers un cochonnet | Oui | T-shirt |
+
+OBTUS signe aussi la doudoune, et la fédération fictive FF PASTAGA (`lib/federation.mjs`) la veste Mistral et le sweat de la fédé.
+
 ## Les sponsors sans logo
 
 Des enseignes de décor, toutes affichées aussi quand un enfant joue. Un nom et un slogan, peints dans l'image du décor par le fichier indiqué. Pour les changer, il faut refaire l'image dans Blender, sauf au parc du Candou : un panneau net, dessiné dans `art/candou/panneaux`, y couvre celui de l'image.
