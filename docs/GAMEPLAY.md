@@ -2786,3 +2786,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-30 | Parc du Candou : quatre clins d'œil au coin, SAINT-PASTAGA, TCHATCHE PIZZA, VINOBOULIE et S·N CARREAUSSERIE. Tous les panneaux des barrières sont nets, même de près. Pas de panneau de vin quand un enfant joue, ni celui de RICARREAU au Vieux-Port (#227). |
 | 2026-12-30 | Après un beau coup, le public réagit 0,35 s après le choc au lieu d'attendre l'arrêt des boules, avec Dédé, avant lui ou après lui (#235). |
 | 2026-12-30 | Pastaga Masters : le public a de vraies mains, même quand la caméra zoome, et applaudit sans saccades jusqu'au fond de la salle. À la victoire, le baiser se fait du bout des doigts, avec un pouce de taille normale, pour tous les joueurs (#238, #249). |
+| 2026-12-30 | Vieux-Port et La Ciotat : le public a les mêmes mains qu'au Pastaga Masters, avec cinq doigts de près comme de loin (#251). |
