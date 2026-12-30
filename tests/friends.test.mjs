@@ -454,6 +454,7 @@ test("Le jeu ouvert annonce une arrivée, et rien d’autre", () => {
   assert.equal(arrived(was, g("lobby", "Ana", "Ben", null, null), 0), 1);
   assert.equal(arrived(was, g("lobby", null, "Ben", null, "Ana"), 3), 1, "les équipes sont tirées au sort");
   assert.equal(arrived(was, g("lobby", "Ana", "Ana", null, null), 0), 1, "même prénom");
+  assert.equal(arrived(g("lobby", "Ana", "Ben", null, null), g("lobby", "Ana", "Ana", null, "Ben"), 0), 1, "même prénom, et Ben attendait déjà");
   assert.equal(arrived(was, g("lobby", "Nana", null, null, null), 0), -1, "un pseudo changé");
   assert.equal(arrived(g("lobby", "Ana", "Ben"), g("lobby", "Ana", null), 0), -1, "un départ");
   assert.equal(arrived(was, g("jack", "Ana", "Ordi", "Ordi", "Ordi"), 0), -1, "la partie commence");
