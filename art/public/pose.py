@@ -42,18 +42,26 @@ def curl(v, w, side, how):
     palm = np.cross(along, across) * (-1 if side == "r" else 1)  # out of the palm
     axis = np.cross(along, palm)
     moves = {}
+    free = how in ("souple", "plat")
     for f in FINGERS:
         R, at = np.eye(3), None
+        if f == "thumb" and free:  # beside the palm, and a fifth shorter: MakeHuman's stands out like a hook
+            d = unit(j["thumb_02" + s][0] - j["thumb_01" + s][0])
+            R = aim(d, palm, unit(along + 0.42 * across + 0.3 * palm), palm)
+            u = unit(j["thumb_03" + s][1] - j["thumb_02" + s][0])
+            R = R @ (np.eye(3) - 0.2 * np.outer(u, u))
         if f != "thumb":  # fingers side by side
             d = unit(j[f + "_02" + s][0] - j[f + "_01" + s][0])
             a_ = np.arctan2(np.dot(d, across), np.dot(d, along))
-            R = turn(np.cross(along, across), -0.8 * a_)
+            R = turn(np.cross(along, across), (-1.0 if free else -0.8) * a_)
         for k in (1, 2, 3):
             b = f"{f}_0{k}{s}"
             h = j[b][0]
             at = h if at is None else at + R @ (h - last)
             last = h
-            if f == "thumb":
+            if f == "thumb" and free:
+                R = R if k == 1 else R @ turn(np.cross(u, unit(palm - 0.8 * across)), 0.12)
+            elif f == "thumb":
                 R = turn(np.cross(unit(j[b][1] - j[b][0]), unit(palm * 0.6 + across * -1)), a[3] * (0.9 if k == 1 else 0.6)) @ R
             else:
                 R = turn(axis, -a[k - 1] * {"index": 0.85, "middle": 1, "ring": 1.08, "pinky": 1.12}[f]) @ R
@@ -209,9 +217,10 @@ class Body:
             goal, pole = [out * 0.045 * s, q[1] - 0.115 * s, q[2] - 0.085 * s], [out * 0.45, 0.2, -1]
             fingers, palm = [-out * 0.25, -0.1, 1], [0, 1, 0.1]
         elif name == "applaudit":
-            z, gap = chest + 0.035 * s, extra.get("ecart", 0.03)
+            # The right hand claps into the other one, a little higher and more upright: nobody claps like a mirror.
+            z, gap = chest + (0.035 if out > 0 else 0.05) * s, extra.get("ecart", 0.03)
             goal, pole = [out * (0.02 + gap) * s, self.front(z) - 0.2 * s, z], [out * 0.7, 0.3, -0.8]
-            fingers, palm = [-out * 0.12, -0.75, 0.7], [-out, 0, 0]
+            fingers, palm = [-out * 0.12, -0.8, 0.6] if out > 0 else [0.05, -0.6, 0.85], [-out, 0, 0]
         elif name == "bravo":
             goal, pole = [out * 1.25 * W, -0.12 * s, j["head"][0][2] + 0.3 * s], [out, -0.25, -0.2]
             fingers, palm = [out * 0.05, -0.05, 1], [0, -1, 0]
