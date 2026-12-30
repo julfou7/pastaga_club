@@ -115,6 +115,7 @@ import { faceOf } from "../lib/jacks.mjs";
 import { entranceOf, mapOf, maps } from "../lib/maps.mjs";
 import { cancelPendingLine, fx, hushPublic, neighbours, onLine, prepare, quiet, scene, setPlace, shout as shoutOut, speak } from "../lib/sound.mjs";
 import { createPublic } from "../lib/public.mjs";
+import { giveWay, playSeen, reactionOf } from "../lib/reaction.mjs";
 import { cheerOf, decisive, headline } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
 import { dropsWaiting } from "../lib/commentary-live.mjs";
@@ -122,7 +123,7 @@ import { createTally, modeOf } from "../lib/audit.mjs";
 import { deciders, isHalted, mayHalt } from "../lib/halt.mjs";
 import { createMeter, deviceOf, mayMeasure } from "../lib/meter.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
-import { calls } from "../lib/calls.mjs";
+import { calls, moodFor } from "../lib/calls.mjs";
 import { levelTag, series, seriesFor } from "../lib/collection.mjs";
 import { Boule } from "./Collection";
 import { isMissing } from "../lib/rescue.mjs";
@@ -920,6 +921,9 @@ export default function Board({
         ready: canPlay && seen && !blocked && !passing && !calling,
         // A throw that came in the meantime is played once the terrain shows.
         animate: anim && raised,
+        // Who the player hears after a throw: they do not always react together.
+        voiced: comments && !kid,
+        heard: crowd,
         // The shot to see again.
         review: replaying ? g.replay.id : null,
         // Someone else is throwing: the broadcast camera faces the thrower.
@@ -1031,7 +1035,8 @@ export default function Board({
     }
     if (!seen || commented.current === g.last.id) return;
     commented.current = g.last.id;
-    const cues = commentator().live(g);
+    const play = playSeen(g),
+      cues = giveWay(commentator().live(g, play), reactionOf(g, { heard: crowd }), play);
     spoken.current = comments ? cues.flatMap((cue) => cue.ids) : [];
     if (!comments || document.hidden) return;
     // A throw already over, after a reload: straight to the point.
@@ -1072,29 +1077,34 @@ export default function Board({
   const people = useRef(null),
     answered = useRef(),
     cheered = useRef();
+  // What someone shouts about the last throw, once. Returns whether anyone did.
+  function shoutAbout() {
+    answered.current = g.last.id;
+    people.current ??= createPublic();
+    const cue = !document.hidden && people.current.after(g, spoken.current);
+    if (!cue) return false;
+    const heard = shoutOut(cue);
+    // Someone made fun of the player: nobody encourages the next one, but the commentator may answer.
+    if (cue.answer) {
+      cheered.current = g.seq;
+      heard.then((whole) => {
+        const ids = whole && comments && !document.hidden && commentator().supporter(g, cue.answer);
+        if (ids) speak([{ ids, at: 0.2, patience: 1 }], true);
+      });
+    }
+    return true;
+  }
   useEffect(() => {
     if (!crowd || !seen || anim || charging || kid || drill) {
       hushPublic();
-      return;
+      // A beau coup: someone shouts with the applause, without waiting for the boules to stop.
+      if (!crowd || !seen || !anim || charging || kid || drill || moodFor(g.last?.call) !== "ole" || answered.current === g.last.id) return;
+      const start = court.current?.started() ?? performance.now(),
+        t = setTimeout(shoutAbout, Math.max(0, start + reactionOf(g, { voiced: comments }).at * 1000 - performance.now()));
+      return () => clearTimeout(t);
     }
     people.current ??= createPublic();
-    let wait = 0.7;
-    if (g.last && answered.current !== g.last.id) {
-      answered.current = g.last.id;
-      const cue = people.current.after(g, spoken.current);
-      if (cue) {
-        const heard = shoutOut(cue);
-        wait = 3.2;
-        // Someone made fun of the player: nobody encourages the next one, but the commentator may answer.
-        if (cue.answer) {
-          cheered.current = g.seq;
-          heard.then((whole) => {
-            const ids = whole && comments && !document.hidden && commentator().supporter(g, cue.answer);
-            if (ids) speak([{ ids, at: 0.2, patience: 1 }], true);
-          });
-        }
-      }
-    }
+    const wait = g.last && answered.current !== g.last.id && shoutAbout() ? 3.2 : 0.7;
     if (cheered.current === g.seq) return;
     const t = setTimeout(() => {
       cheered.current = g.seq;

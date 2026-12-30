@@ -313,6 +313,7 @@ Le commentateur et les boules passent avant tout (Julian, 24 décembre 2026). Le
 
 - **Les mains s'arrêtent les unes après les autres**, dans la dernière seconde environ, pendant que le son s'efface.
 - **Qui applaudit** : tous ceux qui ont les mains libres à La Ciotat, au parc du Candou et au terrain vague. Au Vieux-Port, de 45 % d'entre eux à 0-0 à tous quand l'enjeu est au plus haut. Au Pastaga Masters, de 85 % à tous. Tout le monde pour une victoire. Les autres lèvent leur verre ou hochent la tête.
+- **Ils partent juste après le choc** sur un beau tir, avec Dédé, avant lui ou après lui ([détail](GAMEPLAY.md#le-public)). L'animation des LED du Pastaga Masters, elle, attend l'arrêt des boules : elle dit à qui est le point.
 - **Une fin de mène prolonge les applaudissements du dernier coup**, sans que les mains retombent entre les deux.
 - **Un raté les arrête** en une demi-seconde environ. Une jauge aussi, quand elle fige le public (joueur visible dans le rond, appareil lent ou image télé) : une dernière image montre les mains baissées, et le son s'efface.
 - Pas de son, pas de mains : une boule qui prend le point sous 0,2 d'enjeu ne vaut qu'un hochement de tête, sauf au Pastaga Masters.
