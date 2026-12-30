@@ -113,9 +113,9 @@ test("Les ordis ont les boules de leur niveau, une ancienne partie garde l’asp
   assert.equal(seriesFor(g, 9, 1), "inox");
 });
 test("Un ordi n’a jamais des boules qui ressemblent à celles d’une personne, ni à celles des ordis d’en face", () => {
-  const steel = ["tonton", "inox", "brosse", "damas"],
+  const steel = ["tonton", "inox", "brosse", "damas", "brut", "miroir", "meteorite"],
     gold = ["bronze", "or", "laiton"],
-    black = ["noire", "mat", "lave"],
+    black = ["noire", "mat", "lave", "verre"],
     alike = (a, b) => a === b || [steel, gold, black].some((l) => l.includes(a) && l.includes(b)),
     bot = { bot: true, kit: 0 };
   for (const level of Object.keys(skills))
