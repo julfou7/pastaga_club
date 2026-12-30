@@ -278,7 +278,7 @@ Le commentateur et les boules passent avant tout (Julian, 24 décembre 2026). Le
 | Moment | Son |
 | --- | --- |
 | Tout le temps | Un fond très léger, propre à chaque terrain ([détail](#fonds-des-terrains)). Au Vieux-Port, il s'ajoute au public au loin |
-| Entre deux mènes, jusqu'au lancer du but, et à la fin de la partie | Au Vieux-Port, l'ambiance complète : huit passages de partie de pétanque de 17 ou 18 s, à 0,42, fondus l'un dans l'autre et tous entendus avant qu'un seul revienne. Le fond léger monte à 0,26. Au Pastaga Masters, [la musique](#musique-et-airs-du-pastaga-masters) |
+| Entre deux mènes, jusqu'au lancer du but, et à la fin de la partie | Au Vieux-Port, l'ambiance complète : quatre passages de partie de pétanque de 17 ou 18 s, à 0,42, fondus l'un dans l'autre et tous entendus avant qu'un seul revienne. Le fond léger monte à 0,26. Au Pastaga Masters, [la musique](#musique-et-airs-du-pastaga-masters) |
 | Une boule vient de s'arrêter, au Vieux-Port | Les mêmes passages, à 0,2, s'effacent après 5 s |
 | Un joueur dose ou lance | Seul le fond léger reste, au plus bas : le règlement demande le silence pendant un lancer. Au Masters, musique et airs s'arrêtent en moins d'une seconde |
 | On voit de près un joueur lancer | Sa semelle, son polo et un souffle à peine audible, juste au-dessus du fond ([détail](GAMEPLAY.md#le-lanceur)) |
@@ -341,12 +341,11 @@ Dans le menu, le bouton **Public** les coupe pour la partie en cours, sans touch
 
 La réaction à chaque coup est dans `moodFor` (`lib/calls.mjs`).
 
-La foule vient du Sud, parce que Julian veut une ambiance marseillaise (23 décembre 2026 ; la première foule parlait anglais). Sauf la partie de pétanque, ce sont de vraies prises de la collection Radio Aporee, indiquées comme appartenant au domaine public. Le lieu de chaque prise est vérifié, les paroles n'ont pas été transcrites.
+La foule vient du Sud, parce que Julian veut une ambiance marseillaise (23 décembre 2026 ; la première foule parlait anglais). Ce sont de vraies prises de la collection Radio Aporee, indiquées comme appartenant au domaine public. Le lieu de chaque prise est vérifié, les paroles n'ont pas été transcrites.
 
 | Son | Prises |
 | --- | --- |
 | Fond léger (`public-loin`) | Plusieurs moments superposés, filtrés pour sonner loin : [pétanque à Leucate](https://archive.org/details/aporee_72925_85142), et à Marseille, par JF Cavro, [volley au Club des Catalans](https://archive.org/details/aporee_73195_85476) et [marché de producteurs](https://archive.org/details/aporee_72998_85221) |
-| Passage (`fond-1` à `fond-4`) | Une partie de pétanque en France avec les joueurs qui discutent, par Félix Blume, fournie par Julian le 23 décembre 2026. Elle vient de [ZapSplat](https://www.zapsplat.com/license-agreement), compte gratuit : le crédit en bas des règles du jeu est obligatoire, et le fichier ne doit pas être redistribué seul |
 | Passage (`fond-5`, `fond-6`) | [La partie de boules, fin de journée](https://archive.org/details/aporee_62550_71976), au Puech dans les Cévennes, par JF Cavro |
 | Passage (`fond-7`, `fond-8`) | [Partie de pétanque à Leucate](https://archive.org/details/aporee_72925_85142) |
 | Applaudissements (`clap-1` à `clap-3`), bravos (`bravo-1`, `bravo-2`) | [Fin de spectacle à Sauve](https://archive.org/details/aporee_69882_81370), dans le Gard |

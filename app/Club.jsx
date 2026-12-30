@@ -535,11 +535,6 @@ function Teams({ g, local, me, away, edit, see, send, add, drop }) {
 function Credits() {
   return (
     <>
-      {/* Asked by ZapSplat's free licence. */}
-      <p className="note">
-        Fond sonore des grandes finales : Félix Blume, sur{" "}
-        <a href="https://www.zapsplat.com" target="_blank" rel="noreferrer">ZapSplat</a>.
-      </p>
       {/* ElevenLabs asks for this credit on its free plan. */}
       <p className="note">
         Au micro, Dédé la Mesure : voix de synthèse créée avec{" "}

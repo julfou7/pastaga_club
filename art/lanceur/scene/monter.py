@@ -69,7 +69,7 @@ def souffle(s, force):
 
 # Le fond : le public au loin et les cigales, qui se taisent un peu quand on lance et quand on parle
 fond = np.zeros_like(piste)
-for nom, force in (("public-loin.mp3", 0.24), ("cigales.mp3", 0.22), ("fond-3.mp3", 0.22)):
+for nom, force in (("public-loin.mp3", 0.24), ("cigales.mp3", 0.22), ("fond-5.mp3", 0.22)):
     poser(lire(nom)[int(2.0 * HZ):], 0, force, fond)
 baisse = np.ones(len(piste), np.float32)
 
