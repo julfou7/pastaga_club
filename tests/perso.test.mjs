@@ -6,7 +6,7 @@ import { serve } from "../lib/service.mjs";
 import { keptWith, numbersOf, skins } from "../lib/skins.mjs";
 import { database } from "./helpers.mjs";
 
-const all = { numbers: { level: 9, wins: 1e3, campagne: 24, cent: 100, defi: 365 }, kept: [] },
+const all = { numbers: { level: 9, titres: 1, wins: 1e3, campagne: 24, cent: 100, defi: 365 }, kept: [] },
   none = { numbers: numbersOf(), kept: [] };
 
 test("chaque emplacement est dans un seul onglet, ou sert de couleur à un autre", () => {

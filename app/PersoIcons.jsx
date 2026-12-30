@@ -208,7 +208,12 @@ export function Head({ look, bare, box = "4 -2 56 66", near }) {
 // ---- The clothes. `c`: their colour.
 const shirt = "M22 10L8 18L12 30L18 27L18 56L46 56L46 27L52 30L56 18L42 10C38 15 26 15 22 10Z",
   sleeves = "M22 10L10 17L6 48L14 49L18 30L18 56L46 56L46 30L50 49L58 48L54 17L42 10C38 15 26 15 22 10Z";
+const topClub = (base, accent, zip) => <><P fill={base} d={zip ? sleeves : shirt} /><path fill={accent} d="M13 16L22 10L46 28L46 38Z" /><path stroke="#122838" strokeWidth="3" d="M22 10Q32 21 42 10" />{zip && <path stroke="#122838" strokeWidth="2" d="M32 16V56" />}<circle cx="40" cy="20" r="3" fill="#ffc940" /></>;
 const tops = {
+  calanque: c => topClub(c,"#fbefca",false),
+  mistral: () => topClub("#fff","#c43136",true),
+  archipel: c => topClub(c,"#142844",true),
+  minuit: () => topClub("#162337","#e9b84a",true),
   polo: (c) => <><P fill={c} d={shirt} /><P fill="#fff" d="M22 10L32 20L42 10L38 7L26 7Z" /><P {...thin} d="M32 20L32 29" /></>,
   tshirt: (c) => <P fill={c} d={shirt} />,
   marcel: (c) => <P fill={c} d="M21 8L26 8C26 19 38 19 38 8L43 8C43 20 46 24 49 27L48 57L16 57L15 27C18 24 21 20 21 8Z" />,

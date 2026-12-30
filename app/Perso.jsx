@@ -1,30 +1,137 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Dices, Glasses, Lock, PartyPopper, PersonStanding, Scissors, Shirt, Smile, X } from "lucide-react";
 import { anyLook, goalFor, groups, groupsIn, has, lookOf, optionsIn, shortLook, tabs } from "../lib/perso.mjs";
+import { catalog } from "../lib/vestiaire.mjs";
+import { slots, isOwned, goalOf } from "../lib/skins.mjs";
 import { Head, OptionIcon } from "./PersoIcons";
 
 const icons = { corps: PersonStanding, visage: Smile, poil: Scissors, tenue: Shirt, plus: Glasses, attitude: PartyPopper },
   teams = ["#1274d4", "#f05e27"];
 
-// Where the character in 3D will stand (docs/PERSO-3D.md): it gets `look`, tried options included, and the group being
-// changed, to look closer at it. Until then, an empty place.
-function Stage() {
+const equipment = Object.fromEntries(slots);
+function Catalogue({ facts, look, choose, close }) {
+  const [route, filter] = useState("Tout"),
+    [query, search] = useState(""),
+    [line, select] = useState("essayage");
+  const rows = catalog.filter(
+    (item) =>
+      (line === "tout" || item.model === line || (line === "équipement" && !item.key)) &&
+      (route === "Tout" || route === item.route) &&
+      (item.name + " " + (groups[item.slot]?.name ?? equipment[item.slot])).toLowerCase().includes(query.toLowerCase().trim()),
+  );
+  return (
+    <div className="casier" role="dialog" aria-label="Catalogue du club">
+      <div className="shelf">
+        <b>Catalogue du club</b>
+        <button type="button" onClick={close} aria-label="Retour au vestiaire">
+          <X />
+        </button>
+      </div>
+      <div className="shelf">
+        <input placeholder="Rechercher" aria-label="Rechercher" value={query} onChange={(e) => search(e.target.value)} />
+        <select aria-label="Collection" value={line} onChange={(e) => select(e.target.value)}>
+          <option value="essayage">Essayage 3D</option>
+          <option value="équipement">Matériel</option>
+          <option value="tout">Tout le catalogue</option>
+        </select>
+      </div>
+      <div className="persochips">
+        {["Tout", "Départ", "Défis", "Tournoi", "Progression", "Premium", "Cadeau"].map((id) => (
+          <button key={id} type="button" aria-pressed={route === id} onClick={() => filter(id)}>
+            {id}
+          </button>
+        ))}
+      </div>
+      <small>{rows.length} choix · Essais gratuits, aucun achat</small>
+      <div key={line + route + query} className="shelfList">
+        {!rows.length && <p>Aucune pièce pour cette sélection.</p>}
+        {rows.map((item) => {
+          const { slot, key, id, how, name, model } = item;
+          const trial = model === "essayage";
+          const goal = how && goalOf(item, facts.numbers);
+          const info =
+            item.model === "à produire"
+              ? "Modèle à produire"
+              : item.route === "Premium"
+                ? "Premium · aperçu uniquement"
+                : goal && !isOwned(item, facts.numbers, facts.kept)
+                  ? goal.text
+                  : "Disponible";
+          return (
+            <button type="button" key={id} disabled={!trial} onClick={() => choose(slot, key)}>
+              {trial && <OptionIcon group={slot} id={key} look={look} team={teams[0]} />}
+              <span>
+                <small>
+                  {groups[slot]?.name ?? equipment[slot]} · {trial ? item.route : model === "équipement" ? "Mon joueur" : "À compléter"}
+                </small>
+                <b>{name}</b>
+                <small>{info}</small>
+              </span>
+              {trial && <strong>{look[slot] === key ? "Porté" : "Essayer"}</strong>}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Stage({ look, browse }) {
+  const canvas = useRef(null),
+    [back, flip] = useState(false),
+    [zoom, closeUp] = useState(false);
+  const [studio, setStudio] = useState(null),
+    [status, setStatus] = useState("Préparation du vestiaire…");
+  useEffect(() => {
+    let active = true,
+      room;
+    import("../lib/fitting.js")
+      .then(({ fitting }) => {
+        if (active) setStudio((room = fitting(canvas.current)));
+      })
+      .catch(() => setStatus("Aperçu 3D indisponible"));
+    return () => {
+      active = false;
+      room?.dispose();
+    };
+  }, []);
+  useEffect(() => {
+    if (!studio) return;
+    let active = true;
+    const draw = () => {
+      setStatus("Habillage…");
+      studio
+        .show(look, back, zoom)
+        .then((done) => {
+          if (active && done) setStatus("");
+        })
+        .catch(() => {
+          if (active) setStatus("Aperçu 3D indisponible");
+        });
+    };
+    const obs = new ResizeObserver(draw);
+    obs.observe(canvas.current);
+    return () => {
+      active = false;
+      obs.disconnect();
+    };
+  }, [studio, look, back, zoom]);
   return (
     <div className="persostage">
-      <svg viewBox="0 0 200 330" role="img" aria-label="Place du personnage en 3D">
-        <ellipse className="ring" cx="100" cy="304" rx="82" ry="17" />
-        <path
-          className="shape"
-          d="M100 12C119 12 127 27 125 44C124 57 117 66 113 71L114 80C133 84 146 90 150 108L159 170C160 180 147 182 145 173L135 124L133 184L128 292C128 302 107 302 107 292L101 200L99 200L93 292C93 302 72 302 72 292L67 184L65 124L55 173C53 182 40 180 41 170L50 108C54 90 67 84 86 80L87 71C83 66 76 57 75 44C73 27 81 12 100 12Z"
-        />
-        <text x="100" y="136">
-          Perso
-          <tspan x="100" dy="24">
-            en 3D
-          </tspan>
-        </text>
-      </svg>
+      <canvas ref={canvas} aria-label={back ? "Vue de dos" : "Vue de face"} />
+      {status && <span role="status">{status}</span>}
+      <div className="angles">
+        <button type="button" onClick={browse}>
+          Catalogue
+        </button>
+        <button type="button" onClick={() => flip(!back)}>
+          {back ? "Voir de face" : "Voir de dos"}
+        </button>
+        <button type="button" onClick={() => closeUp(!zoom)}>
+          {zoom ? "En pied" : "Détails"}
+        </button>
+      </div>
     </div>
   );
 }
@@ -32,7 +139,15 @@ function Stage() {
 const Dots = ({ to, value, pick }) => (
   <div className="persodots" role="group" aria-label="Couleur">
     {optionsIn(to).map(([id, o]) => (
-      <button key={id} type="button" aria-label={o.name} title={o.name} aria-pressed={value === id} style={{ "--dot": o.color }} onClick={() => pick(id)}>
+      <button
+        key={id}
+        type="button"
+        aria-label={o.name}
+        title={o.name}
+        aria-pressed={value === id}
+        style={{ "--dot": o.color }}
+        onClick={() => pick(id)}
+      >
         <i />
       </button>
     ))}
@@ -45,14 +160,16 @@ const shownTabs = () => Object.keys(tabs).filter((id) => groupsIn(id).length);
 // tried on, never kept. `look`: as kept on the device. `facts`: what the player did and won, see `has` in lib/perso.mjs.
 export function Perso({ look: kept, facts, keep, close }) {
   const [look, setLook] = useState(() => lookOf(kept, facts)),
-    [tab, setTab] = useState(() => shownTabs()[0]),
-    [group, setGroup] = useState(() => groupsIn(shownTabs()[0])[0]),
+    [tab, setTab] = useState("tenue"),
+    [group, setGroup] = useState("haut"),
     // The option tried on and not won yet: { group, id }.
     [tried, setTried] = useState(null);
+  const [open, browse] = useState(false);
   const list = useRef(null);
   const { options, tint, colours, team } = groups[group],
     shown = tried?.group === group ? tried.id : look[group],
     { name } = options[shown],
+    planned = catalog.find((item) => item.slot === group && item.key === shown)?.model === "à compléter",
     goal = tried && goalFor(group, shown, facts);
   function go(next, from = tab) {
     setTab(from);
@@ -60,10 +177,10 @@ export function Perso({ look: kept, facts, keep, close }) {
     setTried(null);
     list.current?.scrollTo(0, 0);
   }
-  function pick(id) {
-    if (!has(group, id, facts)) return setTried({ group, id });
+  function pick(id, slot = group) {
+    if (!has(slot, id, facts) || groups[slot].options[id].how?.kind === "shop") return setTried({ group: slot, id });
     setTried(null);
-    setLook({ ...look, [group]: id });
+    setLook({ ...look, [slot]: id });
   }
   return (
     <div className="perso" role="dialog" aria-modal="true" aria-label="Mon perso">
@@ -84,14 +201,21 @@ export function Perso({ look: kept, facts, keep, close }) {
           <Dices />
         </button>
       </header>
-      <Stage look={tried ? { ...look, [tried.group]: tried.id } : look} group={group} />
+      <Stage browse={() => browse(true)} look={tried ? { ...look, [tried.group]: tried.id } : look} />
       <section className={tint ? "tinted" : ""}>
         <nav aria-label="Catégories">
           {shownTabs().map((id) => {
             const Icon = icons[id],
               { name: title } = tabs[id];
             return (
-              <button key={id} type="button" aria-label={title} title={title} aria-pressed={tab === id} onClick={() => go(groupsIn(id)[0], id)}>
+              <button
+                key={id}
+                type="button"
+                aria-label={title}
+                title={title}
+                aria-pressed={tab === id}
+                onClick={() => go(groupsIn(id)[0], id)}
+              >
                 <Icon />
               </button>
             );
@@ -99,7 +223,11 @@ export function Perso({ look: kept, facts, keep, close }) {
         </nav>
         <div className="persochips" role="group" aria-label={tabs[tab].name}>
           {groupsIn(tab).map((id) => (
-            <button key={id} type="button" aria-pressed={group === id} onClick={(e) => {
+            <button
+              key={id}
+              type="button"
+              aria-pressed={group === id}
+              onClick={(e) => {
                 go(id);
                 e.currentTarget.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
               }}
@@ -109,8 +237,18 @@ export function Perso({ look: kept, facts, keep, close }) {
           ))}
         </div>
         <p className="personame" aria-live="polite">
-          <b>{name}</b>
-          {goal ? <small>{goal.text}{goal.n > 1 && ` · tu en es à ${goal.now}`}</small> : team && <small>Toujours à la couleur de ton équipe</small>}
+          <b>
+            {name}
+            {planned && !["base", "age", "carrure", "taille"].includes(group) && <small> · 3D à venir</small>}
+          </b>
+          {goal ? (
+            <small>
+              {options[shown].how?.kind === "shop" ? "Premium · aperçu uniquement" : goal.text}
+              {goal.n > 1 && ` · tu en es à ${goal.now}`}
+            </small>
+          ) : (
+            team && <small>Toujours à la couleur de ton équipe</small>
+          )}
         </p>
         <div className="persolist" ref={list}>
           {colours ? (
@@ -156,6 +294,21 @@ export function Perso({ look: kept, facts, keep, close }) {
           </button>
         </footer>
       </section>
+      {open && (
+        <Catalogue
+          look={look}
+          facts={facts}
+          close={() => browse(false)}
+          choose={(slot, key) => {
+            browse(false);
+            go(
+              slot,
+              Object.keys(tabs).find((k) => tabs[k].groups.includes(slot)),
+            );
+            pick(key, slot);
+          }}
+        />
+      )}
     </div>
   );
 }

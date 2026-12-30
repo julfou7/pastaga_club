@@ -2,9 +2,9 @@
 
 Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. Le suivi, étape par étape, est dans l'issue [#49](https://github.com/julfou7/pastaga_club/issues/49).
 
-- **Ce qui existe** : le menu « Mon perso » ([`app/Perso.jsx`](../app/Perso.jsx)), publié mais caché aux joueurs, avec une silhouette en pointillés à la place du personnage. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
-- **Ce qui manque** : les pièces ci-dessous en 3D, dans le menu puis en partie.
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 150 variantes et 86 couleurs. Un test vérifie que ce document les nomme toutes.
+- **Ce qui existe** : le menu « Mon perso » ([`app/Perso.jsx`](../app/Perso.jsx)), publié mais caché aux joueurs, avec [une première cabine 3D](VESTIAIRE.md). Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
+- **Ce qui manque** : les pièces signalées à compléter dans l’inventaire du vestiaire.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 154 variantes et 86 couleurs. Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -35,15 +35,9 @@ Un nom de variante par emplacement, toujours complet dans le menu :
 
 ## Brancher la 3D
 
-### Dans le menu, à la place de `Stage`
+### Dans le menu
 
-`Stage`, en haut de `app/Perso.jsx`, reçoit déjà `look` (pièce essayée comprise) et `group` (l'emplacement en cours). Le composant qui le remplace doit :
-
-1. charger son module à la demande (`import()`), comme `Showcase` dans `app/Collection.jsx` pour les boules, et garder la silhouette si WebGL manque ;
-2. dessiner sur fond transparent, le personnage debout et en entier dans la zone, qui change de taille selon l'écran ;
-3. le faire tourner sous le doigt, et cadrer de près selon `group` : la tête pour le nez, les pieds pour les chaussures ;
-4. montrer un changement en moins d'une demi-seconde ;
-5. ne rien redessiner quand rien ne bouge, et tout libérer à la fermeture (géométries, matières, images, contexte WebGL).
+Le composant `Stage` de `app/Perso.jsx` charge `lib/fitting.js` à l’ouverture. Il dessine sur fond transparent et redessine uniquement lors des changements de choix, de vue et de taille. Les deux boutons donnent le dos et le détail du buste. Restent le cadrage par zone, la rotation tactile continue, un repli illustré sans WebGL et les mesures sur téléphone physique.
 
 ### En partie
 
@@ -259,6 +253,10 @@ Le bandeau et les créoles de Nine, et les bermudas à carreaux et à fleurs, ne
 | Emplacement | Variante | Nom affiché | Obtention |
 | --- | --- | --- | --- |
 | `haut` | `polo` (départ) | Polo du club | libre |
+| `haut` | `calanque` | Polo Calanque | libre |
+| `haut` | `mistral` | Veste Mistral | 3 niveaux de tir |
+| `haut` | `archipel` | Sélection des Îles | 1 tournoi à deux gagné |
+| `haut` | `minuit` | Finale Minuit | premium en essai |
 | `haut` | `tshirt` | T-shirt | libre |
 | `haut` | `marcel` | Marcel | libre |
 | `haut` | `mariniere` | Marinière | niveau 2 |
