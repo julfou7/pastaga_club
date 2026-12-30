@@ -5,6 +5,7 @@ import { ChartNoAxesColumn, Check, ChevronRight, KeyRound, SlidersHorizontal, Tr
 import { gains, levelAt, levels, series } from "../lib/collection.mjs";
 import { campaign, isChampion } from "../lib/campagne.mjs";
 import { total } from "../lib/cent.mjs";
+import { gain as contract } from "../lib/contracts.mjs";
 import { goalOf, numbersOf, skins } from "../lib/skins.mjs";
 import { allowMeasure, mayMeasure } from "../lib/meter.mjs";
 import { Boule, Rank } from "./Collection";
@@ -133,7 +134,7 @@ function Rise({ level }) {
       <p>
         Chaque boule jouée rapporte {gains.boule} point d’expérience, une victoire {gains.win[13]} ({gains.win[7]} en
         partie courte), un carreau {gains.calls.carreau}, un biberon {gains.calls.biberon}, les autres beaux coups{" "}
-        {gains.calls.palet}. Le défi du jour et les campagnes comptent aussi. Il faut finir la partie.
+        {gains.calls.palet}, un contrat du bar {contract}. Le défi du jour et les campagnes comptent aussi. Il faut finir la partie.
       </p>
       <ol>
         {levels.map((l) => (
