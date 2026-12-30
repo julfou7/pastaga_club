@@ -8,7 +8,7 @@ const canvas = document.createElement('canvas'), planche = document.createElemen
 planche.width = W * times.length; planche.height = H * vues.length
 document.body.append(planche)
 const p = await plateau({ canvas, lieu: get('lieu', 'port'), W, H, tourne: get('tourne', '') === '1', foule: get('foule', '1') === '1' })
-const leger = get('leger', '') === '1', tout = 'peau,yeux,dents,ombre_yeux,cils,sourcils,cheveux,meches,chaussures,chaussettes' + (leger ? ',polo,bermuda' : '')
+const leger = get('leger', '') === '1', tout = 'peau,yeux,dents,ombre_yeux,cils,sourcils,chaussures,chaussettes' + (leger ? ',polo,bermuda' : ',cheveux,meches')
 const homme = await lanceur({ plateau: p, pieces: liste('pieces', tout), gestes: [geste], leger, base: get('base', '/data/'), ...(get('club', '') === 'fadas' ? { club: 'fadas', equipe: '#d8431a' } : {}) })
 for (const n of liste('tissus', '')) await homme.brut(n)
 // Pour chercher un défaut : ?sans=ombre,relief
