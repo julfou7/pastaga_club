@@ -514,6 +514,7 @@ function Stroke({ line, error, zones, ideal }) {
 }
 export default function Board({
   gestureId,
+  pointId = "",
   room,
   busy,
   send,
@@ -835,7 +836,7 @@ export default function Board({
     }
     setAimChoice({ ...kept, turn });
   }
-  const initialGesture = useRef(gestureId);
+  const initialGesture = useRef([gestureId, pointId]);
   useEffect(() => {
     let abort = false;
     Promise.all([import("../lib/court.js"), prepareScreen(wantsFast())])
@@ -856,7 +857,7 @@ export default function Board({
           g.map,
           setNear,
           setShowing,
-          initialGesture.current,
+          ...initialGesture.current,
         );
         setLoaded(true);
       })
@@ -872,8 +873,8 @@ export default function Board({
     };
   }, []);
   useEffect(() => {
-    if (loaded) court.current?.style(gestureId);
-  }, [loaded, gestureId]);
+    if (loaded) court.current?.style(gestureId, pointId);
+  }, [loaded, gestureId, pointId]);
   const seated = !local && !kid && me >= 0,
     talks = seated && chat,
     // Under the commands and the messages, the field of the chat.

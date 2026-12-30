@@ -116,7 +116,9 @@ Un vrai tir filmé devient un style : téléphone posé, corps entier, une seule
 4. Donne-lui son caractère dans `JEUX` (`geste.py`) : son rythme, sa visée, son bras libre et sa fin, que la vidéo coupe souvent. Une clé `None` rend la main à la capture ; ne touche ni au bras qui lance ni au corps autour du lâcher. Relance `regestes.py`.
 5. Ajoute le style dans `profiles` (`lib/gesture-profiles.mjs`), son image dans `public/gestes`, et monte le numéro de `files` dans `lib/lanceur.js`.
 
-Le tissu n'est simulé que pour `tire`. Pour les autres styles, `regestes.py` lit les plis de `tire` à l'instant où il est aussi penché (`tissu`), et [`manches.py`](manches.py) cherche les plis qui posent chaque manche autour de son bras.
+Un pointeur se fait de la même façon, avec un nom qui commence par `point-` et son caractère dans `POINTS` au lieu de `JEUX` : ses clés, à l'heure du geste, tiennent aussi l'attente et la fin, et `droit` le met debout. Il va dans `pointers` (`lib/gesture-profiles.mjs`). `python3 art/lanceur/regestes.py point-grue` ne refait que lui. Ses images viennent des mêmes commandes que celles du tir, plus bas, avec `:pointe:-7:0:0:grue`, `montre=2.5` et l'image 180, dans `point-grue.webp`.
+
+Le tissu n'est simulé que pour `tire`. Pour les autres styles, `regestes.py` lit les plis de `tire`, ou de `pointe` pour un pointeur accroupi, à l'instant où il est aussi penché (`tissu`), et [`manches.py`](manches.py) cherche les plis qui posent chaque manche autour de son bras.
 
 ## Voir le résultat
 
