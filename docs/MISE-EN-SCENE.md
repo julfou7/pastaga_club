@@ -53,7 +53,7 @@ Le Vieux-Port, de jour comme de nuit, se regarde comme une finale filmée pour l
 - **Quelques parodies de vraies marques s'y ajoutent**, dessinées dans `lib/brands.mjs` et posées par `sponsor` (`lib/scenery.js`) sur un panneau déjà peint. Julian, 27 décembre 2026 : « Pas partout, intelligemment ». Une seule par bout de terrain, là où la marque serait vraiment, jamais sur la bordure, et avec la lumière du lieu (`tint`) :
   - Vieux-Port, de jour et de nuit : RICARREAU côté port, DÉCATHLONG côté mairie ;
   - La Ciotat : ORANGINETTE, sur le mur du fond ;
-  - parc du Candou : COCHONNOU, sur la barrière du milieu, devant le pavillon ;
+  - parc du Candou : COCHONNOU, sur la barrière du milieu, devant le pavillon. Autour, quatre clins d'œil au coin demandés par Julian, au moins deux par bout : `barriers`, dans `lib/candou.js`, dit quel panneau est où. Les trois barrières du milieu sont celles qu'on voit sur téléphone ;
   - Pastaga Masters : PASTAG TV, qui diffuse le tournoi, sur les panneaux LED ;
   - terrain vague : aucune, personne ne paierait pour y être.
 
