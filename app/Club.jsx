@@ -2638,7 +2638,7 @@ export default function Club() {
         <GiftBox key={parcel.gift.id} name={user.name} {...parcel} opened={unwrap} wear={wearGift} close={() => showParcel(parcel.mode)} />
       )}
       {haul && (
-        <Haul haul={haul} bag={sac} name={user.name} taken={collection.taken} wear={putOn} close={() => setHaul(null)} />
+        <Haul haul={haul} name={user.name} taken={collection.taken} wear={putOn} close={() => setHaul(null)} />
       )}
       {dialog === "ardoise" && (
         <Panel title="L’ardoise du bar" kicker="Trois contrats" small close={leave}>

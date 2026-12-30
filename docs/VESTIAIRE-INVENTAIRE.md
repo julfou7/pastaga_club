@@ -6,37 +6,37 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 |---|---|---|---|---|---|
 | `poitrail:aucun` | Poitrine | Sans sponsor | Départ | Dès le départ | essayage |
 | `poitrail:tchatche` | Poitrine | TCHATCHE PIZZA | Départ | Dès le départ | essayage |
-| `poitrail:saint-pastaga` | Poitrine | SAINT-PASTAGA | Progression | Niveau 2 : Biberon | essayage |
-| `poitrail:carreausserie` | Poitrine | S·N CARREAUSSERIE | Défis | Niveau 3 de la campagne de tir | essayage |
+| `poitrail:saint-pastaga` | Poitrine | SAINT-PASTAGA | Progression | 2 900 points d’expérience | essayage |
+| `poitrail:carreausserie` | Poitrine | S·N CARREAUSSERIE | Défis | Niveau 5 de la campagne de tir | essayage |
 | `poitrail:vinoboulie` | Poitrine | VINOBOULIE | Progression | 3 victoires en multi | essayage |
-| `poitrail:cochonnou` | Poitrine | COCHONNOU | Progression | Niveau 4 : Licencié | essayage |
-| `poitrail:oranginette` | Poitrine | ORANGINETTE | Défis | Niveau 8 de la campagne de tir | essayage |
+| `poitrail:cochonnou` | Poitrine | COCHONNOU | Progression | 7 000 points d’expérience | essayage |
+| `poitrail:oranginette` | Poitrine | ORANGINETTE | Défis | Niveau 10 de la campagne de tir | essayage |
 | `poitrail:decathlong` | Poitrine | DÉCATHLONG | Progression | 10 victoires en multi | essayage |
-| `poitrail:ricarreau` | Poitrine | RICARREAU | Progression | Niveau 6 : As du palet | essayage |
+| `poitrail:ricarreau` | Poitrine | RICARREAU | Progression | 18 000 points d’expérience | essayage |
 | `poitrail:pastag-tv` | Poitrine | PASTAG TV | Défis | Niveau 16 de la campagne de tir | essayage |
 | `poitrail:epique` | Poitrine | L'ÉPIQUE | Progression | 25 victoires en multi | essayage |
 | `poitrail:obtus` | Poitrine | OBTUS | Tournoi | Gagner un tournoi à deux | essayage |
 | `dossard:aucun` | Dos | Sans sponsor | Départ | Dès le départ | essayage |
 | `dossard:tchatche` | Dos | TCHATCHE PIZZA | Départ | Dès le départ | essayage |
-| `dossard:saint-pastaga` | Dos | SAINT-PASTAGA | Progression | Niveau 2 : Biberon | essayage |
-| `dossard:carreausserie` | Dos | S·N CARREAUSSERIE | Défis | Niveau 3 de la campagne de tir | essayage |
+| `dossard:saint-pastaga` | Dos | SAINT-PASTAGA | Progression | 2 900 points d’expérience | essayage |
+| `dossard:carreausserie` | Dos | S·N CARREAUSSERIE | Défis | Niveau 5 de la campagne de tir | essayage |
 | `dossard:vinoboulie` | Dos | VINOBOULIE | Progression | 3 victoires en multi | essayage |
-| `dossard:cochonnou` | Dos | COCHONNOU | Progression | Niveau 4 : Licencié | essayage |
-| `dossard:oranginette` | Dos | ORANGINETTE | Défis | Niveau 8 de la campagne de tir | essayage |
+| `dossard:cochonnou` | Dos | COCHONNOU | Progression | 7 000 points d’expérience | essayage |
+| `dossard:oranginette` | Dos | ORANGINETTE | Défis | Niveau 10 de la campagne de tir | essayage |
 | `dossard:decathlong` | Dos | DÉCATHLONG | Progression | 10 victoires en multi | essayage |
-| `dossard:ricarreau` | Dos | RICARREAU | Progression | Niveau 6 : As du palet | essayage |
+| `dossard:ricarreau` | Dos | RICARREAU | Progression | 18 000 points d’expérience | essayage |
 | `dossard:pastag-tv` | Dos | PASTAG TV | Défis | Niveau 16 de la campagne de tir | essayage |
 | `dossard:epique` | Dos | L'ÉPIQUE | Progression | 25 victoires en multi | essayage |
 | `dossard:obtus` | Dos | OBTUS | Tournoi | Gagner un tournoi à deux | essayage |
 | `manches:aucun` | Manches | Sans sponsor | Départ | Dès le départ | essayage |
 | `manches:tchatche` | Manches | TCHATCHE PIZZA | Départ | Dès le départ | essayage |
-| `manches:saint-pastaga` | Manches | SAINT-PASTAGA | Progression | Niveau 2 : Biberon | essayage |
-| `manches:carreausserie` | Manches | S·N CARREAUSSERIE | Défis | Niveau 3 de la campagne de tir | essayage |
+| `manches:saint-pastaga` | Manches | SAINT-PASTAGA | Progression | 2 900 points d’expérience | essayage |
+| `manches:carreausserie` | Manches | S·N CARREAUSSERIE | Défis | Niveau 5 de la campagne de tir | essayage |
 | `manches:vinoboulie` | Manches | VINOBOULIE | Progression | 3 victoires en multi | essayage |
-| `manches:cochonnou` | Manches | COCHONNOU | Progression | Niveau 4 : Licencié | essayage |
-| `manches:oranginette` | Manches | ORANGINETTE | Défis | Niveau 8 de la campagne de tir | essayage |
+| `manches:cochonnou` | Manches | COCHONNOU | Progression | 7 000 points d’expérience | essayage |
+| `manches:oranginette` | Manches | ORANGINETTE | Défis | Niveau 10 de la campagne de tir | essayage |
 | `manches:decathlong` | Manches | DÉCATHLONG | Progression | 10 victoires en multi | essayage |
-| `manches:ricarreau` | Manches | RICARREAU | Progression | Niveau 6 : As du palet | essayage |
+| `manches:ricarreau` | Manches | RICARREAU | Progression | 18 000 points d’expérience | essayage |
 | `manches:pastag-tv` | Manches | PASTAG TV | Défis | Niveau 16 de la campagne de tir | essayage |
 | `manches:epique` | Manches | L'ÉPIQUE | Progression | 25 victoires en multi | essayage |
 | `manches:obtus` | Manches | OBTUS | Tournoi | Gagner un tournoi à deux | essayage |
@@ -53,11 +53,11 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `age:jeune` | Âge | La vingtaine | Départ | Dès le départ | à compléter |
 | `age:adulte` | Âge | La quarantaine | Départ | Dès le départ | essayage |
 | `age:ancien` | Âge | Papé ou mamé | Départ | Dès le départ | essayage |
-| `tete:ovale` | Forme | Ovale | Départ | Dès le départ | essayage |
-| `tete:ronde` | Forme | Ronde | Départ | Dès le départ | essayage |
-| `tete:carree` | Forme | Carrée | Départ | Dès le départ | essayage |
-| `tete:longue` | Forme | Longue | Départ | Dès le départ | essayage |
-| `tete:coeur` | Forme | En cœur | Départ | Dès le départ | essayage |
+| `tete:ovale` | Visage | Ovale | Départ | Dès le départ | essayage |
+| `tete:ronde` | Visage | Ronde | Départ | Dès le départ | essayage |
+| `tete:carree` | Visage | Carrée | Départ | Dès le départ | essayage |
+| `tete:longue` | Visage | Longue | Départ | Dès le départ | essayage |
+| `tete:coeur` | Visage | En cœur | Départ | Dès le départ | essayage |
 | `yeux:amande` | Yeux | En amande | Départ | Dès le départ | essayage |
 | `yeux:ronds` | Yeux | Ronds | Départ | Dès le départ | à compléter |
 | `yeux:tombants` | Yeux | Tombants | Départ | Dès le départ | à compléter |
@@ -121,81 +121,81 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `haut:mistral` | Haut | Veste Mistral | Défis | Niveau 3 de la campagne de tir | essayage |
 | `haut:archipel` | Haut | Sélection des Îles | Tournoi | Gagner un tournoi à deux | essayage |
 | `haut:minuit` | Haut | Finale Minuit | Premium | Aucun achat | essayage |
-| `haut:mariniere` | Haut | Marinière | Progression | Niveau 2 : Biberon | essayage |
-| `haut:chemise` | Haut | Chemise du dimanche | Progression | Niveau 3 : Bouliste du dimanche | à compléter |
-| `haut:fleurs` | Haut | Chemise à fleurs | Progression | Niveau 5 : Terreur du gravier | à compléter |
-| `haut:travail` | Haut | Veste de travail | Défis | Niveau 8 de la campagne de tir | à compléter |
-| `haut:survet` | Haut | Survêtement de champion | Progression | 25 victoires en multi | essayage |
-| `haut:retro` | Haut | Maillot rétro | Défis | 30 réussis aux 100 défis | essayage |
-| `haut:costume` | Haut | Costume de finale | Progression | 100 victoires en multi | à compléter |
+| `haut:mariniere` | Haut | Marinière | Progression | 1 500 points d’expérience | essayage |
+| `haut:chemise` | Haut | Chemise du dimanche | Progression | 5 500 points d’expérience | à compléter |
+| `haut:fleurs` | Haut | Chemise à fleurs | Progression | 11 000 points d’expérience | à compléter |
+| `haut:travail` | Haut | Veste de travail | Défis | Niveau 14 de la campagne de tir | à compléter |
+| `haut:survet` | Haut | Survêtement de champion | Progression | 40 victoires en multi | essayage |
+| `haut:retro` | Haut | Maillot rétro | Défis | 40 réussis aux 100 défis | essayage |
+| `haut:costume` | Haut | Costume de finale | Progression | 150 victoires en multi | à compléter |
 | `haut:peignoir` | Haut | Peignoir de boxeur | Premium | Aucun achat | à compléter |
 | `bas:bermuda` | Bas | Bermuda | Départ | Dès le départ | essayage |
 | `bas:short` | Bas | Short | Départ | Dès le départ | essayage |
 | `bas:jean` | Bas | Jean | Départ | Dès le départ | essayage |
 | `bas:jupe` | Bas | Jupe | Départ | Dès le départ | à compléter |
-| `bas:toile` | Bas | Pantalon de toile | Progression | Niveau 2 : Biberon | à compléter |
-| `bas:bain` | Bas | Short de bain | Progression | Niveau 3 : Bouliste du dimanche | à compléter |
-| `bas:survet` | Bas | Bas de survêtement | Progression | 10 victoires en multi | essayage |
+| `bas:toile` | Bas | Pantalon de toile | Progression | 10 000 points d’expérience | à compléter |
+| `bas:bain` | Bas | Short de bain | Progression | 160 contrats du bar remplis | à compléter |
+| `bas:survet` | Bas | Bas de survêtement | Progression | 15 victoires en multi | essayage |
 | `bas:velours` | Bas | Velours de papé | Défis | 10 réussis aux 100 défis | à compléter |
 | `pieds:baskets` | Chaussures | Baskets | Départ | Dès le départ | essayage |
 | `pieds:espadrilles` | Chaussures | Espadrilles | Départ | Dès le départ | à compléter |
 | `pieds:bouliste` | Chaussures | Espadrilles du bouliste | Départ | Dès le départ | essayage |
 | `pieds:obtus` | Chaussures | Baskets OBTUS | Tournoi | Gagner un tournoi à deux | essayage |
-| `pieds:claquettes` | Chaussures | Claquettes | Progression | Niveau 2 : Biberon | à compléter |
-| `pieds:mocassins` | Chaussures | Mocassins | Progression | Niveau 4 : Licencié | à compléter |
-| `pieds:sandales` | Chaussures | Sandales de curé | Progression | Niveau 6 : As du palet | à compléter |
+| `pieds:claquettes` | Chaussures | Claquettes | Progression | 4 400 points d’expérience | à compléter |
+| `pieds:mocassins` | Chaussures | Mocassins | Progression | 16 500 points d’expérience | à compléter |
+| `pieds:sandales` | Chaussures | Sandales de curé | Progression | 22 000 points d’expérience | à compléter |
 | `pieds:charentaises` | Chaussures | Charentaises | Défis | Défi du jour fini 7 fois | à compléter |
 | `pieds:palmes` | Chaussures | Palmes | Premium | Aucun achat | à compléter |
 | `chaussettes:basses` | Chaussettes | Basses | Départ | Dès le départ | essayage |
 | `chaussettes:aucune` | Chaussettes | Sans | Départ | Dès le départ | à compléter |
 | `chaussettes:hautes` | Chaussettes | Remontées | Départ | Dès le départ | à compléter |
-| `chaussettes:rayees` | Chaussettes | Rayées | Progression | Niveau 3 : Bouliste du dimanche | à compléter |
-| `chaussettes:depareillees` | Chaussettes | Dépareillées | Défis | Défi du jour fini 3 fois | à compléter |
+| `chaussettes:rayees` | Chaussettes | Rayées | Progression | 13 500 points d’expérience | à compléter |
+| `chaussettes:depareillees` | Chaussettes | Dépareillées | Défis | Défi du jour fini 5 fois | à compléter |
 | `chapeau:aucun` | Chapeau | Tête nue | Départ | Dès le départ | essayage |
 | `chapeau:casquette` | Chapeau | Casquette | Départ | Dès le départ | essayage |
 | `chapeau:bob` | Chapeau | Bob | Départ | Dès le départ | essayage |
-| `chapeau:beret` | Chapeau | Béret | Progression | Niveau 2 : Biberon | essayage |
-| `chapeau:paille` | Chapeau | Chapeau de paille | Progression | Niveau 4 : Licencié | à compléter |
+| `chapeau:beret` | Chapeau | Béret | Progression | 400 points d’expérience | essayage |
+| `chapeau:paille` | Chapeau | Chapeau de paille | Progression | 6 200 points d’expérience | à compléter |
 | `chapeau:visiere` | Chapeau | Visière | Défis | Niveau 4 de la campagne de tir | essayage |
-| `chapeau:bandana` | Chapeau | Bandana | Progression | Niveau 6 : As du palet | à compléter |
-| `chapeau:canotier` | Chapeau | Canotier | Défis | 20 réussis aux 100 défis | à compléter |
-| `chapeau:capeline` | Chapeau | Capeline | Progression | 10 victoires en multi | à compléter |
+| `chapeau:bandana` | Chapeau | Bandana | Progression | 250 contrats du bar remplis | à compléter |
+| `chapeau:canotier` | Chapeau | Canotier | Défis | 25 réussis aux 100 défis | à compléter |
+| `chapeau:capeline` | Chapeau | Capeline | Progression | 20 victoires en multi | à compléter |
 | `chapeau:helice` | Chapeau | Casquette à hélice | Défis | Défi du jour fini 14 fois | à compléter |
 | `chapeau:couronne` | Chapeau | Couronne du roi du carreau | Défis | Niveau 24 de la campagne de tir | à compléter |
 | `lunettes:aucune` | Lunettes | Sans | Départ | Dès le départ | essayage |
 | `lunettes:vue` | Lunettes | De vue | Départ | Dès le départ | essayage |
-| `lunettes:rondes` | Lunettes | Rondes | Progression | Niveau 2 : Biberon | essayage |
-| `lunettes:soleil` | Lunettes | De soleil | Progression | Niveau 3 : Bouliste du dimanche | essayage |
+| `lunettes:rondes` | Lunettes | Rondes | Progression | 2 300 points d’expérience | essayage |
+| `lunettes:soleil` | Lunettes | De soleil | Progression | 8 200 points d’expérience | essayage |
 | `lunettes:aviateur` | Lunettes | Aviateur | Défis | Niveau 12 de la campagne de tir | à compléter |
 | `lunettes:coeur` | Lunettes | En cœur | Défis | Défi du jour fini 21 fois | à compléter |
 | `lunettes:plongee` | Lunettes | Masque de plongée | Premium | Aucun achat | à compléter |
 | `cou:aucun` | Cou | Rien | Départ | Dès le départ | essayage |
-| `cou:serviette` | Cou | Serviette | Progression | Niveau 3 : Bouliste du dimanche | à compléter |
-| `cou:foulard` | Cou | Foulard | Progression | Niveau 5 : Terreur du gravier | à compléter |
+| `cou:serviette` | Cou | Serviette | Progression | 25 contrats du bar remplis | à compléter |
+| `cou:foulard` | Cou | Foulard | Progression | 120 contrats du bar remplis | à compléter |
 | `cou:sifflet` | Cou | Sifflet d’arbitre | Défis | 50 réussis aux 100 défis | à compléter |
-| `cou:chaine` | Cou | Chaîne en or | Progression | 50 victoires en multi | à compléter |
-| `cou:medaille` | Cou | Médaille de Fanny | Progression | Niveau 8 : Maître du Vieux-Port | à compléter |
+| `cou:chaine` | Cou | Chaîne en or | Progression | 70 victoires en multi | à compléter |
+| `cou:medaille` | Cou | Médaille de Fanny | Progression | 28 000 points d’expérience | à compléter |
 | `poignet:aucun` | Poignet | Rien | Départ | Dès le départ | essayage |
 | `poignet:bracelet` | Poignet | Bracelet brésilien | Départ | Dès le départ | essayage |
-| `poignet:eponge` | Poignet | Bandeau éponge | Progression | Niveau 4 : Licencié | essayage |
-| `poignet:montre` | Poignet | Montre | Progression | Niveau 5 : Terreur du gravier | essayage |
-| `poignet:or` | Poignet | Montre en or | Progression | 75 victoires en multi | essayage |
+| `poignet:eponge` | Poignet | Bandeau éponge | Progression | 60 contrats du bar remplis | essayage |
+| `poignet:montre` | Poignet | Montre | Progression | 15 000 points d’expérience | essayage |
+| `poignet:or` | Poignet | Montre en or | Progression | 80 victoires en multi | essayage |
 | `ceinture:aucun` | Ceinture | Rien | Départ | Dès le départ | essayage |
 | `ceinture:chiffon` | Ceinture | Chiffonnette | Départ | Dès le départ | essayage |
-| `ceinture:banane` | Ceinture | Banane | Progression | Niveau 4 : Licencié | à compléter |
-| `ceinture:metre` | Ceinture | Mètre | Progression | Niveau 7 : Roi du carreau | essayage |
-| `ceinture:aimant` | Ceinture | Ramasse-boules | Défis | Niveau 16 de la campagne de tir | essayage |
-| `ceinture:sacoche` | Ceinture | Sacoche en cuir | Progression | 25 victoires en multi | essayage |
+| `ceinture:banane` | Ceinture | Banane | Progression | 90 contrats du bar remplis | à compléter |
+| `ceinture:metre` | Ceinture | Mètre | Progression | 300 contrats du bar remplis | essayage |
+| `ceinture:aimant` | Ceinture | Ramasse-boules | Défis | Niveau 18 de la campagne de tir | essayage |
+| `ceinture:sacoche` | Ceinture | Sacoche en cuir | Progression | 30 victoires en multi | essayage |
 | `humeur:souriant` | Humeur | Souriant | Départ | Dès le départ | essayage |
 | `humeur:concentre` | Humeur | Concentré | Départ | Dès le départ | à compléter |
 | `humeur:ronchon` | Humeur | Ronchon | Départ | Dès le départ | à compléter |
 | `humeur:malin` | Humeur | Malin | Départ | Dès le départ | à compléter |
 | `victoire:poings` | Victoire | Poings levés | Départ | Dès le départ | essayage |
 | `victoire:baiser` | Victoire | Baiser au public | Départ | Dès le départ | à compléter |
-| `victoire:danse` | Victoire | Petite danse | Progression | Niveau 5 : Terreur du gravier | à compléter |
-| `victoire:glissade` | Victoire | Glissade à genoux | Progression | 50 victoires en multi | à compléter |
+| `victoire:danse` | Victoire | Petite danse | Progression | 200 contrats du bar remplis | à compléter |
+| `victoire:glissade` | Victoire | Glissade à genoux | Progression | 90 victoires en multi | à compléter |
 | `victoire:sieste` | Victoire | Sieste | Défis | Défi du jour fini 30 fois | à compléter |
-| `victoire:trompette` | Victoire | Trompette de Fanny | Défis | 100 réussis aux 100 défis | à compléter |
+| `victoire:trompette` | Victoire | Trompette de Fanny | Défis | 90 réussis aux 100 défis | à compléter |
 | `plage` | Boules | Boules de plage | Départ | Dès le départ | équipement |
 | `tonton` | Boules | Le coffre de tonton | Progression | Niveau 2 : Biberon | équipement |
 | `pape` | Boules | Les vieilles du papé | Progression | Niveau 3 : Bouliste du dimanche | équipement |
@@ -254,6 +254,8 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `pliant` | Rond | Rouge, pliant | Progression | Niveau 5 : Terreur du gravier | équipement |
 | `abeille` | Rond | Noir et jaune, pliant | Progression | Niveau 7 : Roi du carreau | équipement |
 | `tricolore` | Rond | Tricolore, pliant | Progression | Niveau 8 : Maître du Vieux-Port | équipement |
+| `zinc` | Rond | Le zinc | Progression | 10 contrats du bar remplis | équipement |
+| `ardoise` | Rond | L’ardoise | Progression | 40 contrats du bar remplis | équipement |
 | `menthe` | Rond | Menthe à l’eau | Cadeau | Défi du jour fini 3 fois | équipement |
 | `solaire` | Rond | Cadran solaire | Cadeau | 7 situations marquées au défi du jour | équipement |
 | `cible` | Rond | La cible | Cadeau | Niveau 8 de la campagne de tir | équipement |
@@ -261,26 +263,26 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `finaliste` | Rond | Finaliste | Cadeau | Jouer une finale du tournoi à deux | équipement |
 | `laurier` | Rond | Couronne de laurier | Cadeau | 200 étoiles aux 100 défis | équipement |
 | `but-terrain` | Cochonnet | Le tout pourri | Départ | Dès le départ | équipement |
-| `but-decathlong` | Cochonnet | DÉCATHLONG premier prix | Progression | Niveau 3 : Bouliste du dimanche | équipement |
+| `but-decathlong` | Cochonnet | DÉCATHLONG premier prix | Progression | 900 points d’expérience | équipement |
 | `but-obtus` | Cochonnet | OBTUS réglementaire | Progression | 15 parties finies en multi | équipement |
 | `but-obtus-rouge` | Cochonnet | OBTUS rouge | Cadeau | Niveau 20 de la campagne de tir | équipement |
 | `but-cochonnou` | Cochonnet | COCHONNOU | Progression | 30 parties finies en multi | équipement |
-| `but-oranginette` | Cochonnet | ORANGINETTE | Progression | Niveau 5 : Terreur du gravier | équipement |
+| `but-oranginette` | Cochonnet | ORANGINETTE | Progression | 12 500 points d’expérience | équipement |
 | `but-fanny` | Cochonnet | La Fanny | Progression | 3 Fannys reçues en multi | équipement |
 | `but-fluo` | Cochonnet | Vert fluo | Progression | 60 parties finies en multi | équipement |
-| `but-epique` | Cochonnet | L’ÉPIQUE | Progression | Niveau 7 : Roi du carreau | équipement |
+| `but-epique` | Cochonnet | L’ÉPIQUE | Progression | 20 000 points d’expérience | équipement |
 | `but-ricarreau` | Cochonnet | RICARREAU | Progression | 15 carreaux en multi | équipement |
 | `but-rose` | Cochonnet | Rose fluo | Progression | 20 biberons en multi | équipement |
-| `but-tricolore` | Cochonnet | Tricolore | Progression | 50 victoires en multi | équipement |
+| `but-tricolore` | Cochonnet | Tricolore | Progression | 55 victoires en multi | équipement |
 | `but-marbre` | Cochonnet | Le marbré | Progression | 300 tirs réussis en multi | équipement |
 | `but-coq` | Cochonnet | Le coq | Progression | 100 victoires en multi | équipement |
 | `sac-porte-boules` | Sacoche | Le porte-boules de la plage | Départ | Dès le départ | équipement |
 | `sac-valisette` | Sacoche | Valisette « Jeu de boules » | Départ | Dès le départ | équipement |
 | `sac-coffret` | Sacoche | Le coffret en bois | Départ | Dès le départ | équipement |
-| `sac-decathlong` | Sacoche | Trousse DÉCATHLONG | Progression | Niveau 3 : Bouliste du dimanche | équipement |
-| `sac-chaussette` | Sacoche | La chaussette de foot | Progression | Niveau 5 : Terreur du gravier | équipement |
-| `sac-toile` | Sacoche | Toile OBTUS | Progression | Niveau 8 : Maître du Vieux-Port | équipement |
-| `sac-concours` | Sacoche | Mallette de concours | Progression | 50 victoires en multi | équipement |
-| `sac-cuir` | Sacoche | Sacoche en cuir du papé | Progression | 100 victoires en multi | équipement |
+| `sac-decathlong` | Sacoche | Trousse DÉCATHLONG | Progression | 3 600 points d’expérience | équipement |
+| `sac-chaussette` | Sacoche | La chaussette de foot | Progression | 9 000 points d’expérience | équipement |
+| `sac-toile` | Sacoche | Toile OBTUS | Progression | 25 000 points d’expérience | équipement |
+| `sac-concours` | Sacoche | Mallette de concours | Progression | 60 victoires en multi | équipement |
+| `sac-cuir` | Sacoche | Sacoche en cuir du papé | Progression | 130 victoires en multi | équipement |
 | `maillot-club` | Maillot | Le polo du club | Départ | Dès le départ | équipement |
 | `maillot-prenom` | Maillot | Maillot de champion | Cadeau | Gagner un tournoi à deux | équipement |
