@@ -325,7 +325,7 @@ export function Player({ look: kept, facts, name, worn, wear, gesture, chooseGes
           )}
         </p>
         <div className="persolist" ref={list}>
-          <div className={"persogrid " + (throws[row] ? (row === "pointage" ? "films row" : "films") : tiles.length < 4 ? "few" : "")} role="group" aria-label={nameOf(row)}>
+          <div className={"persogrid " + (throws[row] ? "films" : tiles.length < 4 ? "few" : "")} role="group" aria-label={nameOf(row)}>
             {tiles.map((t) => (
               <button
                 key={t.id}

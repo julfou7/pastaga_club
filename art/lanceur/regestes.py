@@ -236,13 +236,12 @@ if __name__ == "__main__":
             g = geste.capte(sq, m, tirs[nom], b["r"][round(-debut * IPS)], jeu, point=True)
             ecrire_tir(P, nom, {**tables(g), **manches(M, P, g, point=True), **tissu_point(os_, debut, g)}, "pointe", plis)
             print("%-12s lâcher à %.1f cm, réglages %s, %.0f Ko" % (nom, 100 * g["reste"], g["regle"].round(1), (JEU / f"tirs/{nom}.bin").stat().st_size / 1024), flush=True)
-        if seuls:
-            sys.exit()
-        gestes = {n: geste.GESTES[n](sq, m) for n in ("tire", "aerien")}
-        ecrire(P, {n: {**tables(g), **({**manches(M, P, g), **tissu(R, g)} if n != "tire" else {})} for n, g in gestes.items()})
+        gestes = {} if seuls else {n: geste.GESTES[n](sq, m) for n in ("tire", "aerien")}
+        if gestes:
+            ecrire(P, {n: {**tables(g), **({**manches(M, P, g), **tissu(R, g)} if n != "tire" else {})} for n, g in gestes.items()})
         print("%.0f Ko" % ((JEU / "gestes.bin").stat().st_size / 1024))
         for nom, tir in tirs.items():
-            if nom in geste.POINTS:
+            if nom in geste.POINTS or (seuls and nom not in seuls):
                 continue
             jeu = geste.JEUX.get(nom, {})
             fini = geste.rythme(jeu)[1]

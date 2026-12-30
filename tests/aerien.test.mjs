@@ -70,7 +70,7 @@ test("Le gaucher aérien a son propre geste, avec les mêmes instants que le tir
 test("Chaque style capté lâche la boule au même instant et au même endroit, et a son image", async () => {
   const { tire } = pack.head.gestes, usual = (await handOf("tire"))(0);
   const own = Object.values(profiles).filter(({ clip }) => !(clip in pack.head.gestes));
-  assert.equal(own.length, 8);
+  assert.equal(own.length, 9);
   for (const { clip, hand } of own) {
     assert.ok(["left", "right"].includes(hand));
     const tables = tablesOf(unpack(new Uint8Array(gunzipSync(await readFile(new URL(`../public/lanceur/tirs/${clip}.bin`, import.meta.url)))).buffer), async () => {});
@@ -124,7 +124,7 @@ test("On pointe de la main avec laquelle on tire, et sans style choisi, rien ne 
 
 test("Chaque style de pointage lâche la boule au même instant, d’où part celle d’un geste de même hauteur, et a son image", async () => {
   const { pointe } = pack.head.gestes;
-  assert.equal(pointed.length, 4);
+  assert.equal(pointed.length, 7);
   for (const { id, clip, tables } of pointed) {
     // Who points standing lets it go where a shot leaves.
     const stands = !!pointers[id].head, usual = (await handOf(stands ? "tire" : "pointe"))(0),
