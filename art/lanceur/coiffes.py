@@ -221,7 +221,7 @@ class Atelier:
         x, y, z = v.T
         plein = c.barbe(v)
         mous = c.moustache(v, 0.034)
-        nu = 1 - c.levres(v, 0.0016)
+        nu = 1 - c.levres(v, 0.0032)
         tour = np.maximum(plein, mous) * nu * P.tete * ~self.oreilles
         bas = lisse(bouche + 0.008, menton + 0.004, z) * lisse(c.O[1] - 0.03, c.O[1] - 0.080, y)
         centre = lisse(0.032, 0.022, np.abs(x))
@@ -256,14 +256,16 @@ class Atelier:
             return self.ecrire("barbe-" + nom, {"duvet": fur(duvet * (d > 0.05), 0.80 * d, 2, sombre=0.7), "poil": plante(d, combien, longs, leve, **o), **plus}, (0.72 + 0.22 * lisse(0.5, 1.0, d)) * d, {**im, "barbe": (512, 84)})
         plus = {}
         B, X = lu(bas), lambda p: np.abs(p[:, 0])
-        court = lambda p: 1 - 0.38 * (p[:, 2] > bouche + 0.002) * lisse(0.036, 0.026, X(p))  # au-dessus de la lèvre, rien ne tombe dans la bouche
+        levre = lambda p: (p[:, 2] > bouche + 0.002) * lisse(0.036, 0.026, X(p)) * (p[:, 1] < r.bouche["l"][1] + 0.01)
+        # Au-dessus de la lèvre, elle a du corps mais rien ne tombe dans la bouche : ce qui pousse près du bord est plus court.
+        court = lambda p: 1 - levre(p) * np.clip(1 - (p[:, 2] - bouche - 0.0035) / 0.0100, 0.05, 0.62)
         if nom == "courte":
-            return entiere(tour, 1300, lambda p: (0.0082 + 0.0050 * B(p)) * court(p), lambda p: 21 + 13 * B(p))
+            return entiere(tour, 1300, lambda p: (0.0082 + 0.0050 * B(p)) * court(p), lambda p: 21 + 13 * B(p) + 17 * levre(p))
         if nom == "longue":
-            return entiere(tour, 1250, lambda p: (0.0092 + 0.0300 * B(p) ** 1.3 * lisse(0.064, 0.014, X(p)) + 0.009 * B(p)) * court(p), lambda p: 23 + 27 * B(p), duvet=0.0030, segments=4, courbe=1.0, large=lambda p: 0.0088 + 0.0035 * B(p), desordre=0.20, serre=0.25)
+            return entiere(tour, 1250, lambda p: (0.0092 + 0.0300 * B(p) ** 1.3 * lisse(0.064, 0.014, X(p)) + 0.009 * B(p)) * court(p), lambda p: 23 + 27 * B(p) + 15 * levre(p), duvet=0.0018, segments=4, courbe=1.0, large=lambda p: 0.0088 + 0.0035 * B(p), desordre=0.20, serre=0.25)
         if nom == "bouc":
             d = np.maximum(np.maximum(bouc, mous), coins) * nu * P.tete
-            return entiere(d, 620, lambda p: (0.0090 + 0.0130 * B(p) * lisse(0.030, 0.008, X(p))) * court(p), lambda p: 24 + 18 * B(p), segments=3, serre=0.2)
+            return entiere(d, 620, lambda p: (0.0090 + 0.0130 * B(p) * lisse(0.030, 0.008, X(p))) * court(p), lambda p: 24 + 18 * B(p) + 13 * levre(p), segments=3, serre=0.2)
         if nom == "moustache":
             d = c.moustache(v, 0.036) * nu * P.tete
             return entiere(np.clip(1.15 * d, 0, 1), 520, lambda p: 0.0105 + 0.0050 * np.clip(X(p) / 0.034, 0, 1), lambda p: np.full(len(p), 33.0), duvet=0.0024, segments=3, courbe=1.2, large=0.0078, desordre=0.16)
@@ -353,14 +355,14 @@ class Atelier:
         tete = lambda p: lisse(e + 0.035, e + 0.085, p[:, 2])
         avant = lambda p: lisse(c.O[1] - 0.02, c.O[1] - 0.085, p[:, 1])
         if nom == "rase":
-            d, m = naissance(casse=0.0030)
+            d, m = naissance(casse=0.0045)
             tout = (P.tete & ~self.oreilles)
 
             def ras(p):
-                k = lisse(-0.002, 0.009, d(p)) * tout[proche(p)] * (p[:, 2] > e - 0.080)
+                k = np.clip((d(p) + 0.003) / (0.011 + 0.012 * lisse(74, 60, np.abs(c.azimut(p)))), 0, 1) ** 1.3 * tout[proche(p)] * (p[:, 2] > e - 0.080)
                 return 0.0022 * (k > 0.02), 0.88 * k
             poil = fourrure_fine(P, ras, rayonne, couper=1, c=c, plan="rosace", maille=0.024)
-            return self.ecrire("coupe-rase", {"poil": (poil, {"matiere": "fourrure", "image": "poils", "couches": 4, "penche": 0.35, "frise": 0.0, "plein": 0.0})}, 0.82 * m, self.poil())
+            return self.ecrire("coupe-rase", {"poil": (poil, {"matiere": "fourrure", "image": "poils", "couches": 4, "penche": 0.35, "frise": 0.0, "plein": 0.0})}, 0.82 * m * np.clip((d(v) + 0.003) / (0.011 + 0.012 * lisse(74, 60, np.abs(c.azimut(v)))), 0, 1), self.poil())
         def cotes(ligne, front=-0.35):
             """Le peigne d'une coupe à raie : du trait vers les deux côtés, un peu en arrière."""
             def sens(p):
