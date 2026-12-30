@@ -2811,3 +2811,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-30 | Les joueurs qui ne lancent pas attendent au bord du terrain avec leur perso, presque immobiles quand quelqu'un se prépare, chuchotent entre partenaires et viennent voir le jeu en fin de mène. Un emoji du chat s'affiche dans une bulle au-dessus du perso de son auteur (#55). |
 | 2026-12-30 | L'image du parc du Candou, au chargement, dans le choix du terrain, la roulette et l'image à partager, montre les nouveaux sponsors et le public d'aujourd'hui (#245). |
 | 2026-12-30 | Une notification prévient celui qui a quitté l'écran du salon quand quelqu'un arrive, et le ramène à sa place. Le salon propose de l'activer (#246). |
+| 2026-12-30 | Vieux-Port et La Ciotat : le public a les mêmes mains qu'au Pastaga Masters, avec cinq doigts de près comme de loin (#251). |
