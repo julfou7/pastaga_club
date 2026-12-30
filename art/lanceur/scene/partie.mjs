@@ -15,6 +15,7 @@
 //   personne=1 (sans « moi » : la première place est à une personne, et le film commence quand un ordi a une boule à tirer. « Ralenti » est donc proposé ensuite)
 //   place=0 (sans « moi » : le second lancer du film est celui de cette place, de 0 à 5, que l'on voit de près)
 //   profil=1 (écrit les plus longs travaux de la page pendant le film, et ce qui les occupe)
+//   rivaux=Riton,Nanar (les adversaires : ces joueurs du tournoi, avec leur tête)
 //   film=1 (écrit toutes les images et le son dans <nom>.film, que monter_jeu.py assemble ; avec « moi », dès la visée)  qualite=88 (celle des images)
 //   mesure=1 (sans rien filmer, ce qui ralentirait : l'heure de chaque image du terrain, et les plus longues attentes, avant et après l'arrêt de la seconde jauge)
 //   sons=1 (avec « mesure » : chaque bruit du jeu, son heure et sa force)  sobre=1 (pour quelqu'un qui demande moins de mouvements)
@@ -23,21 +24,27 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { browser } from './serveur.mjs'
 import * as jeu from '../../../lib/game.mjs'
+import { drawCup, rivalOf } from '../../../lib/tournoi.mjs'
 import { startCent } from '../../../lib/cent.mjs'
 import { playView, watchShot } from '../../../lib/cameras.mjs'
 import { sweepOf, sweetSpot } from '../../../lib/physics.mjs'
 
 const [out, nom, ...reste] = process.argv.slice(2),
-  o = { terrain: 'port', taille: 2, coups: 2, mene: 1, ecran: '390x844x2', duree: 12, pas: 0.4, colonnes: 8, attente: 6, rendu: 'haute', garde: 0, adresse: 'http://127.0.0.1:5190', ralenti: 1, journal: 0, chaud: 0, defi: 0, coup: '', score: '', touche: 0, moi: '', visee: '', cochonnet: 0, ecart: '0,0', humains: 1, profil: 0, film: 0, qualite: 88, mesure: 0, sons: 0, sobre: 0, habitue: '', revoir: 0, tous: 0, personne: 0, place: '', ...Object.fromEntries(reste.map((r) => [r.slice(0, r.indexOf('=')), r.slice(r.indexOf('=') + 1)])) },
+  o = { terrain: 'port', taille: 2, coups: 2, mene: 1, ecran: '390x844x2', duree: 12, pas: 0.4, colonnes: 8, attente: 6, rendu: 'haute', garde: 0, adresse: 'http://127.0.0.1:5190', ralenti: 1, journal: 0, chaud: 0, defi: 0, coup: '', score: '', touche: 0, moi: '', visee: '', cochonnet: 0, ecart: '0,0', humains: 1, rivaux: '', profil: 0, film: 0, qualite: 88, mesure: 0, sons: 0, sobre: 0, habitue: '', revoir: 0, tous: 0, personne: 0, place: '', ...Object.fromEntries(reste.map((r) => [r.slice(0, r.indexOf('=')), r.slice(r.indexOf('=') + 1)])) },
   [W, H, D = 1] = o.ecran.split('x').map(Number)
 
 // Les lancers dans l'ordre de lib/physics.mjs, la touche de chacun, et la part du chemin où la boule doit tomber.
 const lancers = ['pointer', 'portee', 'fer', 'raspaille', 'rouler'], touches = [2, 3, 4, 5, 1], chutes = [0.72, 0.95, 1, 1, 0.53]
 // Une partie entre ordis, déjà commencée. Avec « moi », elle s'arrête au tour de la première place.
-export function partie({ terrain, taille, coups, mene, score, coup, defi, moi, humains, cochonnet, tous, personne, place }) {
+export function partie({ terrain, taille, coups, mene, score, coup, defi, moi, humains, cochonnet, tous, personne, place, rivaux }) {
   if (+defi) return { g: startCent('Nora', +defi, 0, { mirror: !moi }) }
   const g = jeu.lobby(+taille, terrain, 13, 'national')
   g.players = g.players.map((_, i) => ((moi || +personne) && i < +humains ? { ...jeu.bot(i), name: ['Nora', 'Karim', 'Lou'][i], bot: false } : jeu.bot(i)))
+  if (rivaux) {
+    rivaux.split(',').forEach((name, i) => (g.players[2 * i + 1] = { ...jeu.bot(2 * i + 1), name }))
+    g.cup = drawCup()
+    g.cup.teams[rivalOf(g.cup)] = rivaux.split(',')
+  }
   jeu.start(g)
   const tour = () => {
     if (g.tracing) jeu.perform(g, { action: 'circle', spot: jeu.automaticCircle() }, g.turn)
