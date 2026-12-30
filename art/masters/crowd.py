@@ -1,15 +1,15 @@
 """The public of the back rows: the people of lib/gens.js, seated, photographed one by one from several sides. The game
 shows these pictures on cards (lib/masters.js), where nobody could tell them from the real figures of the front rows.
-run.py -- crowd.py, then run.py -- crowd.py mains for the same people who clap, hands together then apart. Columns and rows of the picture: see `cells` in lib/masters.js."""
+run.py -- crowd.py, then run.py -- crowd.py mains for the same people who clap, hands together, half open, then open. Columns and rows of the picture: see `cells` in lib/masters.js."""
 import bpy, gzip, json, math, os, sys, numpy as np
 from mathutils import Matrix, Quaternion, Vector
 P = "../../public/gens/"; b = gzip.decompress(open(P + "gens.bin", "rb").read()); n = int.from_bytes(b[:4], "little"); head = json.loads(b[4:4 + n]); at0 = 4 + n
 def nums(q): return np.frombuffer(b, q[2], q[1], at0 + q[0])
 WHO = ["marcel", "nadia", "gerard", "sylvie", "lucien", "aminata", "theo", "patrick", "ines", "karim", "moussa", "bruno", "rene", "mei", "manon", "leo"]
 CLAP = "mains" in sys.argv
-TURNS, POSES = [-70, -35, 0, 35, 70], ["applaudit1", "applaudit2"] if CLAP else ["assis1", "assis3"]
+TURNS, POSES = [-70, -35, 0, 35, 70], ["applaudit1", "entre", "applaudit2"] if CLAP else ["assis1", "assis3"]
 ARMS = {i for i, name in enumerate(head["bones"]) if name[:-1] in ("clavicle_", "upperarm_", "lowerarm_", "hand_")}
-W, H, COLS, ROWS = 128, 176, 16, 10; WIDE = 1.0; TALL = WIDE * H / W; FOOT = -.02   # metres of a card, from under the feet
+W, H, COLS = 160, 220, 16; ROWS = len(WHO) * len(TURNS) * len(POSES) // COLS; WIDE = 1.0; TALL = WIDE * H / W; FOOT = -.02   # metres of a card, from under the feet
 
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = "CYCLES"
 bpy.ops.preferences.addon_enable(module="cycles"); q = bpy.context.preferences.addons["cycles"].preferences; q.compute_device_type = "OPTIX"; q.get_devices(); sc.cycles.device = "GPU"
@@ -24,8 +24,12 @@ sun((0, 1, -.35), 2.0, (1, .95, .86)); sun((.3, .2, -1), 1.3, (.8, .93, 1)); sun
 m = bpy.data.materials.new("people"); m.use_nodes = True; T = m.node_tree; T.nodes.clear(); t = T.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(os.path.abspath(P + "gens.webp")); s = T.nodes.new("ShaderNodeBsdfPrincipled"); s.inputs["Roughness"].default_value = .8; s.inputs["Specular IOR Level"].default_value = .2
 o_ = T.nodes.new("ShaderNodeOutputMaterial"); T.links.new(t.outputs[0], s.inputs[0]); T.links.new(t.outputs[1], s.inputs["Alpha"]); T.links.new(s.outputs[0], o_.inputs[0])
 names, parents = head["bones"], head["parents"]
+def between(poses):
+    """Half way between the two hands together and apart, as the game turns the arms from one to the other."""
+    a, b = (np.array(poses[k]["q"]).reshape(-1, 4) for k in ("applaudit1", "applaudit2")); b = np.where((a * b).sum(1, keepdims=True) < 0, -b, b); q = a + b
+    return {**poses["applaudit1"], "q": (q / np.linalg.norm(q, axis=1, keepdims=True)).ravel().tolist()}
 def figure(who, pose):
-    one = head["people"][who]; part = one["levels"][0]; arms = one["poses"][pose]; pose = one["poses"]["assis1"] if CLAP else arms; J = [Vector(j) for j in one["joints"]]; G = []
+    one = head["people"][who]; part = one["levels"][0]; arms = between(one["poses"]) if pose == "entre" else one["poses"][pose]; pose = one["poses"]["assis1"] if CLAP else arms; J = [Vector(j) for j in one["joints"]]; G = []
     for k, j in enumerate(J):
         x, y, z, w_ = (arms if k in ARMS else pose)["q"][4 * k:4 * k + 4]; own = Quaternion((w_, x, y, z)).to_matrix().to_4x4(); up = parents[k]
         G.append(G[up] @ Matrix.Translation(j - J[up]) @ own if up >= 0 else Matrix.Translation(j + Vector(pose["at"])) @ own)
