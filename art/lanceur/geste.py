@@ -559,6 +559,69 @@ def aerien(sq, mains, **plus):
     return tire(sq, mains, courbes=courbes, **plus)
 
 
+def capte(sq, mains, tir, lacher=None):
+    """Un tir relevé sur une vidéo (capter.py, tirs.json), posé sur la base de `tire` : elle garde les mains, le regard, l'avant et
+    l'après. `lacher` : la place où la boule doit partir. Le bras et le bassin y vont, le moins possible."""
+    T = np.array(tir["t"])
+    regle = np.zeros(5)  # bras (degrés), écart (degrés), buste (degrés), bassin (centimètres, deux sens)
+
+    def courbes(t, c, deg, p, debut, fin):
+        entre_, sort = max(T[0], -2.5), min(T[-1], 1.0)
+        part = p((entre_ - 0.75, 0), (entre_ + 0.1, 1), (sort - 0.2, 1), (1.36, 0), lisse=0.03)
+        pres, large = (np.exp(-0.5 * (t / l) ** 2) for l in (0.16, 0.3))
+        sur = lambda nom: flou(np.interp(t, T, tir[nom]), t, 0.018)
+        out = {}
+        for nom in tir:
+            if nom in ("t", "bassin_x", "bassin_y"):
+                continue
+            x = sur(nom)
+            if nom == "bras_r_angle":
+                x = x + regle[0] * pres
+            if nom == "bras_r_ecart":
+                x = x + regle[1] * pres
+            if nom == "dos_penche":
+                x = x + regle[2] * pres
+            if "long" not in nom and nom != "jambes":
+                x = rad(x)
+            base = np.broadcast_to(np.asarray(c.get(nom, 0.0), float), t.shape)
+            out[nom] = base + (x - base) * part
+        b = np.stack([sur("bassin_x") + regle[3] / 100 * large, sur("bassin_y") + regle[4] / 100 * large], 1)
+        b = np.clip(b, [-0.12, -0.12], [0.1, 0.2])
+        out["bassin"] = c["bassin"] + (b - c["bassin"]) * part[:, None]
+        # Les pieds pivotent sur la pointe avec les hanches, quand les talons sont levés
+        for s_, repos in (("l", 20), ("r", 10)):
+            leve = np.clip(out[f"talon_{s_}"] / rad(18), 0, 1)
+            out[f"pied_{s_}_ouvre"] = rad(repos) + SENS[s_] * 0.55 * np.clip(out["bassin_lacet"], rad(-20), rad(50)) * leve
+        return out
+
+    faire = lambda: tire(sq, mains, courbes=courbes)
+    g = faire()
+    if lacher is None:
+        return g
+    i0 = int(np.argmin(np.abs(g["t"])))
+    pas, poids, borne = np.array([4.0, 4, 4, 2, 2]), np.array([10.0, 6, 4, 3, 5]), np.array([24, 14, 20, 7, 18])
+    mieux = None
+    for _ in range(12):
+        e = g["boule"][i0] - lacher
+        if mieux is None or np.linalg.norm(e) < mieux[0]:
+            mieux = np.linalg.norm(e), regle.copy(), g
+        if mieux[0] < 0.012:
+            break
+        garde, A = regle.copy(), []
+        for k in range(5):
+            regle[:] = garde
+            regle[k] += pas[k]
+            A.append((faire()["boule"][i0] - g["boule"][i0]) / pas[k])
+        # L'écart à ce qui a été capté reste le plus petit possible
+        A = np.array(A).T * poids
+        x = np.linalg.solve(A.T @ A + np.eye(5) * 2e-5, A.T @ (A @ (garde / poids) - e))
+        regle[:] = np.clip(garde + np.clip(x * poids - garde, -6, 6), -borne, borne)
+        g = faire()
+    _, regle, g = mieux
+    g["regle"], g["reste"] = regle, float(np.linalg.norm(g["boule"][i0] - lacher))
+    return g
+
+
 def unit_mix(a, b, k, depuis_):
     """D'un point regardé à l'autre, en tournant plutôt qu'en ligne droite."""
     da, db = np.asarray(a, float) - depuis_, np.asarray(b, float) - depuis_

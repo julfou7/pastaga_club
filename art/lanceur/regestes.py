@@ -12,6 +12,7 @@ import geste
 from squelette import DOIGTS, NUM, OS, PARENT, SENS, Squelette, depuis, dot, quat, unit
 
 JEU = Path(__file__).resolve().parents[2] / "public/lanceur"
+TIRS = Path(__file__).resolve().parent / "tirs.json"
 IPS = 30
 # Du monde de geste.py (z en haut, il regarde vers -y) à celui du jeu (y en haut, il regarde vers +z).
 C = np.array([[1.0, 0, 0], [0, 0, 1], [0, -1, 0]])
@@ -143,6 +144,20 @@ def ecrire(P, neufs):
     (JEU / "gestes.bin").write_bytes(gzip.compress(struct.pack("<I", len(h)) + h + b"".join(brut), 9, mtime=0))
 
 
+def ecrire_tir(P, nom, neuf):
+    """Un style de tir dans son propre fichier, tirs/<nom>.bin : ses os seulement. Le jeu prend les mimiques et les plis de `tire`."""
+    tete, brut, n = {"gestes": {nom: dict(P.tete["gestes"]["tire"])}, "tables": {}}, [], 0
+    for quoi, (d, plus) in neuf.items():
+        b = ecarts(d, plus["genre"], plus["ordre"])
+        tete["tables"][f"{nom}.{quoi}"] = {"forme": list(d.shape), **plus, "ou": n}
+        brut.append(b)
+        n += len(b)
+    h = json.dumps(tete, separators=(",", ":")).encode()
+    h += b" " * (-len(h) % 4)
+    (JEU / "tirs").mkdir(exist_ok=True)
+    (JEU / f"tirs/{nom}.bin").write_bytes(gzip.compress(struct.pack("<I", len(h)) + h + b"".join(brut), 9, mtime=0))
+
+
 def degres(A, B):
     return np.degrees(np.arccos(np.clip((np.einsum("kij,kij->k", A, B) - 1) / 2, -1, 1)))
 
@@ -162,3 +177,7 @@ if __name__ == "__main__":
     else:
         ecrire(P, {n: tables(geste.GESTES[n](sq, m)) for n in ("tire", "aerien")})
         print("%.0f Ko" % ((JEU / "gestes.bin").stat().st_size / 1024))
+        for nom, tir in json.loads(TIRS.read_text()).items():
+            g = geste.capte(sq, m, tir, boule["r"][192])
+            ecrire_tir(P, nom, tables(g))
+            print("%-12s lâcher à %.1f cm, réglages %s, %.0f Ko" % (nom, 100 * g["reste"], g["regle"].round(1), (JEU / f"tirs/{nom}.bin").stat().st_size / 1024))
