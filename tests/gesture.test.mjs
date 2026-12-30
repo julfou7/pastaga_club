@@ -257,7 +257,7 @@ test("Les fichiers du lanceur contiennent tout ce que le jeu lui demande", async
 test("Vu de dos, le lanceur a quatre fois moins de triangles, sur les mêmes points", async () => {
   let near = 0,
     far = 0;
-  for (const [file, pieces] of Object.entries({ corps: ["peau"], coiffure: ["cheveux"], pieds: ["chaussures", "chaussettes"], polo: ["polo"], bermuda: ["bermuda"] })) {
+  for (const [file, pieces] of Object.entries({ corps: ["peau"], "coiffes/coupe-court": ["cheveux"], pieds: ["chaussures", "chaussettes"], polo: ["polo"], bermuda: ["bermuda"] })) {
     const pack = tablesOf(await read(file), async () => {});
     for (const piece of pieces) {
       const points = pack.head.tables[piece + ".points"].forme[0],

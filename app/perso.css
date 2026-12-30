@@ -6,11 +6,15 @@
   display: grid;
   grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   color: var(--ink);
+  /* Drawn again behind the character: `backdrop` in lib/mirror.js. */
   background:
     radial-gradient(ellipse 90% 60% at 50% 38%, #fff3c9 0, #fff3c900 70%),
     linear-gradient(#58b7e8, #bfe6f2 46%, #e9d3a0 46.300%, #d9bd84);
 }
 .perso header {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -20,6 +24,7 @@
   font: 1.75rem/1 var(--display);
 }
 .perso header .round {
+  pointer-events: auto;
   width: 46px;
   height: 46px;
 }
@@ -36,23 +41,36 @@
   inset: 0;
   padding: 6px 0;
 }
-.persostage .ring {
-  fill: none;
-  stroke: #ff5630;
-  stroke-width: 6;
+/* Goes on under the title, so that nothing of him is cut there. */
+.persostage canvas {
+  --title: calc(max(12px, env(safe-area-inset-top)) + 46px);
+  position: absolute;
+  inset: calc(-1 * var(--title)) 0 0;
+  width: 100%;
+  height: calc(100% + var(--title));
+  opacity: 0;
+  transition: opacity 0.25s;
+  touch-action: pan-y;
+  cursor: grab;
 }
+.persostage.there canvas {
+  opacity: 1;
+}
+/* His place, until he is there. */
 .persostage .shape {
-  fill: #fff8;
-  stroke: var(--ink);
-  stroke-width: 2.5;
-  stroke-dasharray: 8 7;
-  stroke-linecap: round;
+  fill: #fff6;
 }
-/* Goes away with the 3D. */
-.persostage text {
-  text-anchor: middle;
-  font: 20px var(--display);
-  fill: var(--ink);
+.persostage.there svg {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.persostage:not(.there, .none) svg {
+  animation: persowait 1.4s ease-in-out infinite alternate;
+}
+@keyframes persowait {
+  to {
+    opacity: 0.45;
+  }
 }
 .perso section {
   display: grid;
