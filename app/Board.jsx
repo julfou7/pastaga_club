@@ -1680,7 +1680,7 @@ export default function Board({
       // A click on a boule marks it, and aims there as anywhere else.
       const noted = e.pointerType === "mouse" && marking && note(e.clientX, e.clientY, 12);
       // Never onto a boule: hitting its middle is the skill.
-      if (pick && !noted?.lens) setAim(pick);
+      if (pick && !noted?.lens && !court.current.onWindow(e.clientX, e.clientY)) setAim(pick);
     }
     settle();
   }

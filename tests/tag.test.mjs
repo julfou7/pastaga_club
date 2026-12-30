@@ -1,10 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { jackFollow, screenAt } from "../lib/cameras.mjs";
+import { playView } from "../lib/cameras.mjs";
 import { keepOnLine, lensPlace, placeTag, slideIn, tag } from "../lib/tag.mjs";
 
 const area = { left: 6, right: 406, top: 130, bottom: 650 },
   boule = { x: 200, y: 400, r: 8 };
+// Where a spot of the ground is on screen, for a view that turns towards the jack.
+function project({ x, y, z, yaw, pitch, fov }, spot, W, H) {
+  const focal = H / 2 / Math.tan((fov * Math.PI) / 360),
+    [dx, dz] = [spot.x - x, spot.z - z],
+    ahead = dx * Math.sin(yaw) + dz * Math.cos(yaw),
+    depth = ahead * Math.cos(pitch) + y * Math.sin(pitch);
+  return { x: W / 2 + (focal * (dx * Math.cos(yaw) - dz * Math.sin(yaw))) / depth, y: H / 2 + focal * Math.tan(Math.atan2(y, ahead) - pitch) };
+}
 const hides = (p, o) =>
   Math.abs(p.x - o.x) < tag.w / 2 + o.r && Math.abs(p.y - o.y) < tag.h / 2 + o.r;
 
@@ -82,12 +91,23 @@ test("Pendant que la caméra suit le cochonnet, les distances de 6 et 10 m gliss
       }
 });
 
-test("Sur téléphone, la petite vue remonte puis rétrécit pour laisser la place à ce qui s’écrit dessous", () => {
-  assert.deepEqual(lensPlace(165, 915, Infinity), { h: 165, y: 458 });
-  for (const [h, H, floor] of [[165, 915, 600], [128, 640, 392], [144, 740, 470]]) {
-    const { h: high, y } = lensPlace(h, H, floor);
-    assert.ok(y + high <= floor + 1 && y >= Math.round(H * 0.43) && high >= h * 0.75 - 1, JSON.stringify([h, H, floor, high, y]));
-  }
+test("Sur téléphone, la petite fenêtre est en haut, sous le score, et ne cache ni le cochonnet ni une boule", () => {
+  for (const [W, H] of [[412, 892], [412, 750], [390, 844], [360, 740], [360, 640]])
+    for (const top of [112, 152])
+      for (const [h, wide] of [[Math.min(W * 0.335, H * 0.155), 1.45], [Math.min(W * 0.4, H * 0.2), 1]])
+        for (const x of [-1, 0, 1])
+          for (const z of [6.25, 8, 10.25]) {
+            const view = playView({ x, z }, true, H),
+              around = [[0, 0], [0.4, 0.5], [-0.6, 0.2], [0.3, -0.8]].map(([a, b]) => ({ ...project(view, { x: x + a, z: z + b }, W, H), r: 7 })),
+              box = lensPlace(h, wide, W, top, around),
+              where = JSON.stringify([W, H, top, h, x, z, box]);
+            assert.ok(box.x >= 8 && box.x + box.w <= W - 7 && box.y === top && box.h >= 0.66 * h && box.h <= h + 1, where);
+            // On the smallest phones, under the two lines of the training, it may only pass over what is far behind.
+            if (H > 700 || top < 120) for (const p of around) assert.ok(p.y - p.r >= box.y + box.h || p.x + p.r < box.x || p.x - p.r > box.x + box.w, where);
+          }
+  // On the right, where no message comes, unless a boule is in the way there.
+  assert.ok(lensPlace(138, 1.45, 412, 110, []).x > 200);
+  assert.equal(lensPlace(138, 1.45, 412, 110, [{ x: 330, y: 180, r: 6 }]).x, 8);
 });
 
 test("Une étiquette plus large, avec la distance, reste dans l’écran et n’en cache pas plus", () => {
