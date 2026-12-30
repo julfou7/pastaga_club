@@ -168,8 +168,8 @@ Tous les terrains ont un public fabriqué dans Blender comme leur décor. À La 
 Seule la vue de secours sans WebGL utilise ces personnages. Dans les tribunes, les tontons en sabots et en marinière se mêlent au reste du public. La distribution reste stable quand la caméra change ou qu’un joueur se reconnecte.
 
 - Les tailles, les carrures et les tenues varient. Deux voisins proches ont des visages différents. La majorité des spectateurs gardent les mains libres. Certains tiennent une bière, une bouteille d’eau ou un sandwich.
-- Au repos, ils respirent, se penchent, discutent, boivent ou mangent. Pendant le lancer, les regards suivent la boule et les bustes se penchent vers la piste. Un carreau déclenche des applaudissements, des bras levés et des verres levés. Un point suscite une réaction plus discrète. Un raté fait baisser la tête ou porter la main à la tempe.
-- Le temps écoulé détermine les gestes. Chaque spectateur a son propre délai de réaction. En mode de réduction des animations, une pose fixe remplace chaque mouvement. Le zoom suspend les mouvements de repos. Les réactions sonores restent propres aux grandes finales.
+- Au repos, ils respirent, se penchent, discutent, boivent ou mangent. Pendant le lancer, les regards suivent la boule et les bustes se penchent vers la piste. Un carreau déclenche des applaudissements, des bras levés et des verres levés. Une boule qui prend le point, la fin d'une mène et la victoire font [applaudir](#applaudissements) aussi. Un raté fait baisser la tête ou porter la main à la tempe.
+- Le temps écoulé détermine les gestes. Chaque spectateur a son propre délai de réaction. En mode de réduction des animations, une pose fixe remplace chaque mouvement. Le zoom suspend les mouvements de repos.
 
 ### Rendu
 
@@ -285,7 +285,27 @@ Le commentateur et les boules passent avant tout (Julian, 24 décembre 2026). Le
 - Seuls les fonds en boucle et les passages d’ambiance baissent au contact. Les chocs contre la planche, le but ou un caillou et les frottements ne déclenchent pas cette baisse. Chaque nouveau contact qui la déclenche remplace la consigne précédente. La transition est progressive (`stepBack` dans `lib/sound.mjs`, constante de temps de 0,06 s à la baisse, 0,4 s au retour ou 0,5 s pour le carreau).
 - Les [bruits de boules](GAMEPLAY.md#bruits-et-aspect-des-boules) vont directement au mixage général et en parallèle vers un écho de 0,45 s qui commence à 11 ms. Gain de cet envoi : 0,12 au Candou, à La Ciotat et au terrain vague, 0,2 au Vieux-Port de jour comme de nuit, 0,3 au Masters. Le bouton **Public** laisse les boules audibles. Le volume général actif est de 0,75 avant le compresseur (seuil −5 dB, coude 4 dB, rapport 12:1, attaque 2 ms, relâchement 120 ms).
 
-**À La Ciotat, au parc du Candou et au terrain vague**, pas de foule : les mêmes moments, aux mêmes volumes, avec quelques personnes qui applaudissent dehors (`mains-1` à `mains-3`), par-dessus le petit air de fin de mène ou de victoire. Pas d'ovation : 0,5 pour une victoire. Un « Bravo ! » lointain et sourd (`yonder`, coupé au-dessus de 2 200 Hz, à 0,1 plus 0,2 fois l'enjeu, 0,3 pour une victoire) suit un beau coup sur deux et chaque victoire. Il vient des voix du public. Réglages : `villagers` et `applaud`, dans `lib/sound.mjs`.
+**À La Ciotat, au parc du Candou et au terrain vague**, pas de foule : les mêmes moments, aux mêmes volumes, avec quelques personnes qui applaudissent dehors (`mains-1` à `mains-3`), par-dessus le petit air de fin de mène ou de victoire. Pas d'ovation : 0,5 pour une victoire. Un « Bravo ! » lointain et sourd (`yonder`, coupé au-dessus de 2 200 Hz, à 0,1 plus 0,2 fois l'enjeu, 0,3 pour une victoire) suit un beau coup sur deux et chaque victoire. Il vient des voix du public. Réglages : `applauseFor`, dans `lib/applause.mjs`, et `villagers`, dans `lib/sound.mjs`.
+
+### Applaudissements
+
+**On entend applaudir quand on voit applaudir, et jamais autrement** (Julian, 30 décembre 2026 : « ça doit être synchro »). Le son et les gestes lisent les mêmes valeurs, dans `applauseFor` (`lib/applause.mjs`) : les prises à jouer, la durée et la part du public qui participe.
+
+| Moment | Durée |
+| --- | --- |
+| Beau coup, boule qui prend le point, fin de mène | 4,4 s |
+| Beau coup dans une grande finale, enjeu au-dessus de 0,4 | 6,2 s |
+| Beau coup dans une grande finale, enjeu au-dessus de 0,75 | 8,5 s |
+| Victoire dans une grande finale | 10 s |
+| Victoire ailleurs | 4,4 s |
+
+- **Les mains s'arrêtent les unes après les autres**, dans la dernière seconde environ, pendant que le son s'efface.
+- **Qui applaudit** : tous ceux qui ont les mains libres à La Ciotat, au parc du Candou et au terrain vague. Au Vieux-Port, de 45 % d'entre eux à 0-0 à tous quand l'enjeu est au plus haut. Au Pastaga Masters, de 85 % à tous. Tout le monde pour une victoire. Les autres lèvent leur verre ou hochent la tête.
+- **Une fin de mène prolonge les applaudissements du dernier coup**, sans que les mains retombent entre les deux.
+- **Un raté les arrête** en une demi-seconde environ. Une jauge aussi, quand elle fige le public (joueur visible dans le rond, appareil lent ou image télé) : une dernière image montre les mains baissées, et le son s'efface.
+- Pas de son, pas de mains : une boule qui prend le point sous 0,2 d'enjeu ne vaut qu'un hochement de tête, sauf au Pastaga Masters.
+- **Les rangs du fond du Pastaga Masters applaudissent aussi.** Ce sont des images : `mains.webp` montre les mêmes personnes, mains jointes puis écartées (`art/masters/crowd.py mains`). Un téléphone télécharge 327 Ko de plus, un ordinateur 452 Ko.
+- Un nouveau moment d'applaudissements passe par `stir` ou `applaud` dans `lib/court.js`, jamais par le son seul.
 
 ### Les voix du public
 
@@ -298,7 +318,7 @@ Des spectateurs parlent et rient, en plus des applaudissements (Julian, 26 et 27
 - **Trois voix**, générées avec ElevenLabs : un homme et une femme avec l'accent marseillais, un homme sans accent. Au Vieux-Port, de jour comme de nuit, seulement les deux Marseillais (Julian, 26 décembre 2026 : « de l'accent marseillais à gogo »). Au Candou et au terrain vague, la femme et l'homme sans accent. Au Pastaga Masters et à La Ciotat, les trois. Julian les trouvait trop jeunes (27 décembre 2026) : elles sont abaissées d'environ 2 demi-tons et ralenties de 7 à 9 %.
 - Une première série d'« allez » faite avec un générateur de bruits sonnait faux (Julian, 26 décembre 2026) : ils sont dits par des voix parlées, courts et adressés à quelqu'un.
 
-**L'enjeu** va de 0 à 1 (`stakes`, dans `lib/stakes.mjs`). Il suit le score de l'équipe en tête, et compte environ deux fois plus quand les deux équipes sont à égalité : 0 à 0-0, 0,5 à 6-6 en 13, 0,45 à 12-3, 1 à 12-12. L'entraînement, le tir de précision, le défi du jour et les 100 défis restent à 0,3, sauf les défis qui se jouent en fin de partie : leur score compte comme en partie. Les gestes le suivent aussi : à 0-0 environ une personne sur huit réagit, tout le public à partir de 0,88.
+**L'enjeu** va de 0 à 1 (`stakes`, dans `lib/stakes.mjs`). Il suit le score de l'équipe en tête, et compte environ deux fois plus quand les deux équipes sont à égalité : 0 à 0-0, 0,5 à 6-6 en 13, 0,45 à 12-3, 1 à 12-12. L'entraînement, le tir de précision, le défi du jour et les 100 défis restent à 0,3, sauf les défis qui se jouent en fin de partie : leur score compte comme en partie. Les gestes le suivent aussi : après un raté, ou une boule qui prend le point sans applaudissements, environ une personne sur huit réagit à 0-0, tout le public à partir de 0,88.
 
 Dans le menu, le bouton **Public** les coupe pour la partie en cours, sans toucher aux boules ni au commentateur. Une fin de mène et une victoire prennent alors les petits airs des terrains calmes.
 

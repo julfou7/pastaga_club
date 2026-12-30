@@ -115,7 +115,7 @@ import { faceOf } from "../lib/jacks.mjs";
 import { entranceOf, mapOf, maps } from "../lib/maps.mjs";
 import { cancelPendingLine, fx, hushPublic, neighbours, onLine, prepare, quiet, scene, setPlace, shout as shoutOut, speak } from "../lib/sound.mjs";
 import { createPublic } from "../lib/public.mjs";
-import { cheerOf, decisive, headline, stakes } from "../lib/stakes.mjs";
+import { cheerOf, decisive, headline } from "../lib/stakes.mjs";
 import { createCommentator } from "../lib/commentary.mjs";
 import { dropsWaiting } from "../lib/commentary-live.mjs";
 import { createTally, modeOf } from "../lib/audit.mjs";
@@ -1285,11 +1285,15 @@ export default function Board({
     praised.current = g.id + g.seq + stage;
     if (drill) return;
     // A lost level has nothing to celebrate.
+    const ended = (what) => {
+      fx(what);
+      court.current?.applaud(what);
+    };
     if (kid && g.phase === "won") {
-      fx("win");
+      ended("win");
       if (isParty(g, me)) fx("party");
-    } else if (g.phase === "won") (!tir?.level || standingOf(g).passed) && fx("win");
-    else if (cent ? !cent.mirror && outcomeOf(g) : !tir || g.result.points) fx("score", { heat: stakes(g) });
+    } else if (g.phase === "won") (!tir?.level || standingOf(g).passed) && ended("win");
+    else if (cent ? !cent.mirror && outcomeOf(g) : !tir || g.result.points) ended("score");
   }, [stopped, stage === "won"]);
   // Twenty shots in a row: the next one comes by itself, unless a window is open. The same in training.
   const tirDone = tir && stopped && stage === "end",
