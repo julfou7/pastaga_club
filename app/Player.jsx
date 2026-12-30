@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, BadgeCheck, Check, Dices, Lock, Pencil, PersonStanding, Shirt, Smile, Undo2, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, Dices, Lock, LayoutGrid, Pencil, PersonStanding, Shirt, SlidersHorizontal, Smile, Undo2, X } from "lucide-react";
 import { gestures } from "../lib/gesture-profiles.mjs";
-import { anyLook, goalFor, groups, groupsIn as allGroupsIn, has, hides, lookOf, offered, optionsIn as allOptionsIn, shortLook, tabs } from "../lib/perso.mjs";
+import { anyLook, dials, dialsIn, eyesOf, goalFor, groups, groupsIn as allGroupsIn, has, hides, lookOf, offered, optionsIn as allOptionsIn, shortLook, tabs } from "../lib/perso.mjs";
 import { entrances, quipOf, steps } from "../lib/quips.mjs";
 import { goalOf, inSlot, isOwned, slots } from "../lib/skins.mjs";
 import { shirts } from "../lib/shirts.mjs";
@@ -25,7 +25,14 @@ const Throw = () => (
     <circle cx="19" cy="6" r="2.300" fill="currentColor" stroke="none" />
   </svg>
 );
-const icons = { corps: PersonStanding, tete: Smile, tenue: Shirt, sponsors: BadgeCheck, jeu: Balls, geste: Throw },
+// A head of hair, seen from the side of the comb.
+const Hair = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5.500 13V14C5.500 18.500 8.500 21.500 12 21.500C15.500 21.500 18.500 18.500 18.500 14V13" />
+    <path fill="currentColor" d="M4.500 13C2.500 6 7 2.500 12.500 2.500C18 2.500 21.500 6.500 19.500 13C18.500 11.500 18 10.500 17.500 9C14 10 9.500 9.500 7.500 8C6.500 10 5.500 11.500 4.500 13Z" />
+  </svg>
+);
+const icons = { corps: PersonStanding, visage: Smile, tete: Hair, tenue: Shirt, sponsors: BadgeCheck, jeu: Balls, geste: Throw },
   team = "#1274d4",
   // Only what changes something in 3D.
   optionsIn = (group) => allOptionsIn(group, offered),
@@ -39,6 +46,7 @@ function menuOf(all) {
     [top, ...clothes] = rows("tenue");
   return [
     ["corps", rows("corps")],
+    ["visage", rows("visage")],
     ["tete", rows("tete")],
     ["tenue", [top, "maillot", ...clothes]],
     ["sponsors", rows("sponsors")],
@@ -119,14 +127,37 @@ function Stage({ look, row, gear, name, style, spin, children }) {
 const Dots = ({ to, value, pick }) => (
   <div className="persodots" role="group" aria-label="Couleur">
     {optionsIn(to).map(([id, o]) => (
-      <button key={id} type="button" aria-label={o.name} title={o.name} aria-pressed={value === id} style={{ "--dot": o.color }} onClick={() => pick(id)}>
+      <button key={id} type="button" aria-label={o.name} title={o.name} aria-pressed={value === id} style={{ "--dot": to === "regard" ? `linear-gradient(90deg, ${eyesOf(id)[1]} 50%, ${eyesOf(id)[0]} 0)` : o.color }} onClick={() => pick(id)}>
         <i />
       </button>
     ))}
   </div>
 );
 
-// « Mon joueur »: everything that is seen of the player, on one screen, in six steps that open in any order, then their
+// The finer settings of a row, in place of its tiles. The middle is what was chosen.
+const Dials = ({ row, look, set }) => (
+  <div className="persodials">
+    {dialsIn(row).map((id) => {
+      const { name, ends, least = -10 } = dials[id],
+        value = look[id] ?? 0;
+      return (
+        <div key={id}>
+          <small>{ends[0]}</small>
+          <b>{name}</b>
+          <small>{ends[1]}</small>
+          <input
+            type="range" aria-label={name} min={least} max="10" step="1" value={value}
+            aria-valuetext={value ? `${value > 0 ? ends[1] : ends[0]}, ${Math.abs(value)} sur 10` : "Au milieu"}
+            style={{ "--at": `${((value - least) / (10 - least)) * 100}%`, "--zero": `${(-least / (10 - least)) * 100}%` }}
+            onChange={(e) => set(id, Number(e.target.value))}
+          />
+        </div>
+      );
+    })}
+  </div>
+);
+
+// « Mon joueur »: everything that is seen of the player, on one screen, in seven steps that open in any order, then their
 // entrance. One row of choices at a time, and the player above, changed at once. What is theirs is put on and kept as soon as it is touched. Something still to win is
 // only tried on. `look`: as kept on the device. `facts`: what the player did and won, see `has` in lib/perso.mjs. `worn`:
 // the id worn in each slot of lib/skins.mjs, `wear` changes it. `start`: the row it opens at.
@@ -142,6 +173,8 @@ export function Player({ look: kept, facts, name, worn, wear, gesture, chooseGes
     // Who they were before the dice.
     [before, setBefore] = useState(null),
     [seen, setSeen] = useState([]),
+    // The finer settings of the row are open.
+    [fine, setFine] = useState(false),
     [spin, setSpin] = useState(0),
     // The entrance: what is said of them, or null.
     [entrance, setEntrance] = useState(null),
@@ -154,7 +187,8 @@ export function Player({ look: kept, facts, name, worn, wear, gesture, chooseGes
   const at = menu.findIndex(([, some]) => some.includes(row)),
     [tab, rows] = menu[at],
     next = menu[at + 1],
-    thing = isThing(row);
+    thing = isThing(row),
+    dialled = !thing && dialsIn(row).length > 0;
   useEffect(() => {
     function key(e) {
       if (e.key !== "Escape") return;
@@ -204,6 +238,7 @@ export function Player({ look: kept, facts, name, worn, wear, gesture, chooseGes
     setEntrance(null);
     setRow(to);
     setTried(null);
+    setFine(false);
     list.current?.scrollTo(0, 0);
   }
   function change(next) {
@@ -290,7 +325,7 @@ export function Player({ look: kept, facts, name, worn, wear, gesture, chooseGes
           </button>
         </section>
       ) : (
-      <section className={tint ? "tinted" : ""}>
+      <section className={tint && !fine ? "tinted" : ""}>
         <nav aria-label="Étapes">
           {menu.map(([id, [first]]) => {
             const Icon = icons[id];
@@ -318,11 +353,17 @@ export function Player({ look: kept, facts, name, worn, wear, gesture, chooseGes
               {shown.goal.n > 1 && ` · tu en es à ${shown.goal.now}`}
             </small>
           ) : (
-            shown.note && <small>{shown.note}</small>
+            !fine && shown.note && <small>{shown.note}</small>
           )}
         </p>
+        {dialled && (
+          <button type="button" className="persofine" aria-pressed={fine} onClick={() => { setTried(null); setFine(!fine); }}>
+            {fine ? <LayoutGrid /> : <SlidersHorizontal />}
+            {fine ? "Modèles" : "Régler"}
+          </button>
+        )}
         <div className="persolist" ref={list}>
-          <div className={"persogrid " + (row === "geste" ? "films" : tiles.length < 4 ? "few" : "")} role="group" aria-label={nameOf(row)}>
+          {fine && dialled ? <Dials row={row} look={drawn} set={(id, v) => change({ ...look, [id]: v })} /> : <div className={"persogrid " + (row === "geste" ? "films" : tiles.length < 4 ? "few" : "")} role="group" aria-label={nameOf(row)}>
             {tiles.map((t) => (
               <button
                 key={t.id}
@@ -341,9 +382,9 @@ export function Player({ look: kept, facts, name, worn, wear, gesture, chooseGes
                 )}
               </button>
             ))}
-          </div>
+          </div>}
         </div>
-        {tint && <Dots to={tint} value={drawn[tint]} pick={(id) => change({ ...look, [tint]: id })} />}
+        {tint && !fine && <Dots to={tint} value={drawn[tint]} pick={(id) => change({ ...look, [tint]: id })} />}
         {later && <p className="persolater">En ligne, ça change à la prochaine partie.</p>}
         <button type="button" className="btn gold" onClick={() => (next ? go(next[1][0]) : present())}>
           {next ? steps[next[0]].name : "Et voilà !"}
