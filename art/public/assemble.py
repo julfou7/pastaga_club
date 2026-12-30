@@ -2,7 +2,7 @@
 import gzip, json, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from gens import GENS, TENUES, recipe
 
 BONES = ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head", *(b + s for s in ("_l", "_r") for b in ("clavicle", "upperarm", "lowerarm", "hand")),
@@ -22,6 +22,17 @@ def quaternion(m):
     return [x, y, z, w] if w >= 0 else [-x, -y, -z, -w]
 
 
+def hands(d, size):
+    """Where the hands are in the picture, from 0 to 1 from the forearm to the fingers."""
+    k, uv = d["w0"][:, [BONES.index("hand_l"), BONES.index("hand_r")]].sum(1) * (d["kind0"] == 3), d["uv0"] * size
+    im = Image.new("F", (size, size))
+    draw = ImageDraw.Draw(im)
+    for t in d["i0"].reshape(-1, 3):
+        if k[t].max() > 0.05:
+            draw.polygon([tuple(q) for q in uv[t]], fill=float(k[t].mean()), outline=float(k[t].mean()))
+    return np.asarray(im)
+
+
 def picture(file):
     """Colour under the soft light of the sky, spread past the edges of what is cut out."""
     d = np.load(file)
@@ -35,6 +46,8 @@ def picture(file):
                 s += r * m
                 n += m
         light, on = np.where(n > 0, s / np.maximum(n, 1), 0), n > 0
+    # At rest the palms look at the ground and the fingers hide each other: kept as it is, this shade makes brown gloves.
+    light += hands(d, SIZE // 2) * 0.65 * np.maximum(0, 0.95 * np.percentile(light[light > 0], 80) - light) * on
     light = np.asarray(Image.fromarray(light).resize((SIZE, SIZE), Image.BILINEAR))
     lit = np.clip(light / np.percentile(light[light > 0], 80), 0.18, 1.15)
     c = np.clip(c * (0.3 + 0.7 * lit)[..., None], 0, 1)
