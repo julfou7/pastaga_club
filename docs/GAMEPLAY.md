@@ -202,7 +202,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 
 ### Marques inventées
 
-Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un vrai logo. Fichiers, images des logos et couleurs : [MARQUES.md](MARQUES.md).
+Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un vrai logo. La fiche de chaque sponsor (identifiant, métier, slogan, logo, couleurs, présence devant un enfant) : [MARQUES.md](MARQUES.md).
 
 **Avec un logo** :
 
@@ -213,15 +213,19 @@ Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un
 | **DÉCATHLONG** | Le magasin de sport, pour le matériel premier prix | Le Vieux-Port, côté mairie. Cochonnet, [trousse](#sacoches), visière de [Fanny](#chacun-sa-tête) |
 | **COCHONNOU** | Le saucisson, dont la ficelle finit sur un cochonnet | Parc du Candou, barrière du milieu. Cochonnet |
 | **ORANGINETTE** | La boisson à l'orange | La Ciotat, mur du fond. Cochonnet |
-| **RICARREAU** | Le pastis, son soleil est strié comme une boule | Le Vieux-Port, côté port. Cochonnet |
+| **RICARREAU** | Le pastis, son soleil est strié comme une boule | Le Vieux-Port, côté port. Cochonnet. **Jamais quand un enfant joue** : NAVETTES PEUT-ÊTRE (« Des biscuits, quand on arrive ») prend la place de son panneau |
 | **PASTAG TV** | La chaîne du club | Panneaux du Pastaga Masters |
+| **SAINT-PASTAGA** | La grande fête de Carmaux et son concours de pétanque (« Carmaux, sa fête, ses boules ») | Parc du Candou, barrière du milieu, devant les arcades |
+| **TCHATCHE PIZZA** | Une pizzeria de Carmaux (« livrée tiède, racontée chaude ») | Parc du Candou, une barrière à chaque bout |
+| **VINOBOULIE** | Des vignerons du Tarn (« les vignerons de la boule ») | Parc du Candou, devant le pavillon. **Jamais quand un enfant joue** |
+| **S·N CARREAUSSERIE** | Un marchand de voitures des environs d'Albi (« on prend la place de l'autre ») | Parc du Candou, devant les arcades |
 
 **Des enseignes, sans logo**, dans les décors :
 
 | Terrain | Marques |
 | --- | --- |
 | Le Vieux-Port, jour et nuit | SARDINE TRANSPORTS (« On bloque le port, pas votre colis »), ANIS MÉDISANT (« Il délie les langues »), LE GRAND CAGNARD, SAVON LA GLISSADE (« Lave tout, sauf une Fanny »), BAR DES MAUVAIS PERDANTS |
-| Parc du Candou | COUP D'GRISOU (« le biscuit qui pète sous la dent »), VERRES KASSÉ (« fragile depuis toujours »), CHAUFFAGE LE MINEUR (« on va le chercher au fond »), BOULANGERIE LA GALERIE (« des miches qui viennent du fond ») |
+| Parc du Candou, sur les barrières des coins | COUP D'GRISOU (« le biscuit qui pète sous la dent »), CHAUFFAGE LE MINEUR (« on va le chercher au fond »), GARAGE DU TERRIL (« on remonte toujours la pente »), BOULANGERIE LA GALERIE (« des miches qui viennent du fond »). VERRES KASSÉ (« fragile depuis toujours ») remplace VINOBOULIE quand un enfant joue |
 | Le terrain vague | PROMO-LOT (« Bientôt 40 pavillons », livraison été 2009), GARAGE ÇATOUSSE (« On répare, on sait pas quoi ») |
 | La Ciotat | CHANTIER TANQUÉ (« Des bateaux qui bougent pas »), CINÉ L'ARRIVÉE DU BUS (« Il a toujours du retard »), BOULANGERIE LA CROÛTE (« Du pain sur la planche ») |
 
@@ -2760,3 +2764,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-29 | L'écran blanc en anglais « This page couldn't load » disparaît. Le jeu attend ses fichiers et se recharge tout seul, puis affiche au besoin un écran en français qui ramène à la partie (#211). |
 | 2026-12-30 | Le public applaudit exactement tant qu'on l'entend, sur tous les terrains, y compris en fin de mène, à la victoire et dans les rangs du fond du Pastaga Masters (#220). |
 | 2026-12-30 | Chacun garde son propre perso, à toutes les places, à chaque tour du tournoi et chez tous les joueurs. Un perso est tiré au hasard à la création du compte, ou une fois pour un compte existant, puis gardé (#219). |
+| 2026-12-30 | Parc du Candou : quatre clins d'œil au coin, SAINT-PASTAGA, TCHATCHE PIZZA, VINOBOULIE et S·N CARREAUSSERIE. Tous les panneaux des barrières sont nets, même de près. Pas de panneau de vin quand un enfant joue, ni celui de RICARREAU au Vieux-Port (#227). |
