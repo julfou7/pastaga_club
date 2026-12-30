@@ -12,6 +12,7 @@
 //   taille : 1, 2 ou 3 joueurs par équipe, 2 d'habitude. rivaux=Riton,Nanar : les adversaires, des joueurs du tournoi.
 //   but=x,z : la place du cochonnet pendant que tu vises, et des boules autour de lui avec lui. court=1 : une boule courte dans l'axe.
 //   mene : 1 ou 2, un bout ou l'autre. rond=x,z : la place du rond. cadres=1 : la place des bandeaux.
+//   geste=aerien : ton style de tir, dans « moi », « vise », « cochonnet » et « jet ».
 //   cout=1 : ce que coûte une image tant que l'on vise, au lieu d'une planche. sans=1 : le jeu sans le lanceur.
 import * as jeu from '/lib/game.mjs'
 import { portrait, watchShot } from '/lib/cameras.mjs'
@@ -65,6 +66,7 @@ const base = partie(+get('coups', 5))
 
 // ---- L'écran
 const court = createCourt($('terrain'), $('hud'), $('fond'), () => {}, terrain)
+court.style(get('geste', ''))
 async function pose_ecran([W, H, D = 1]) {
   Object.defineProperty(window, 'devicePixelRatio', { value: D, configurable: true })
   ecran.style.cssText = `width:${W}px;height:${H}px`

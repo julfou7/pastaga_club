@@ -1987,8 +1987,9 @@ Tout ce qui change l'aspect du joueur, sur un seul écran (Julian, 29 décembre 
 - **« À toi » puis « À gagner »** : ce que l'on a d'abord, le reste en pâle avec sa condition. Un objet à gagner se touche aussi : il s'affiche en grand, dit ce qu'il demande et où l'on en est, avec une barre (Julian, 27 décembre 2026). Il ne remplace pas ce qui est mis.
 - En haut, l'objet en grand : une boule tourne sous le doigt, un rond se voit d'en haut, un cochonnet et une sacoche de face, un maillot de dos.
 - **Le style de tir** (`gestures`, `lib/gesture-profiles.mjs`) : deux films côte à côte, et on touche celui qu'on veut. Un appareil réglé pour réduire les animations montre une image fixe.
-  - **Le classique**, de la main droite, au départ.
-  - **Le gaucher aérien**, de la main gauche, le bras très haut derrière. Il est ouvert à tout le monde.
+  - **Le classique**, de la main droite, au départ : il vise le bras tendu devant lui, puis la main recule jusqu'à hauteur d'épaule. C'est aussi le tir des ordis et des autres joueurs.
+  - **Le gaucher aérien**, de la main gauche : ramassé, la boule basse, il monte la main plus haut que sa tête derrière lui, puis finit le bras au ciel. Il est ouvert à tout le monde. Au point et au cochonnet, c'est le geste de tous, en miroir.
+  - **Dans les deux, tout le corps tire** (#260) : les jambes plient pendant que le bras recule, poussent au lâcher, le talon arrière se lève, et l'autre bras équilibre. La boule part au même instant et du même endroit, à 5 cm près.
   - Le style vaut pour le tir, le pointage et le cochonnet de son propre joueur, dès le lancer suivant. Il ne change ni la trajectoire ni la difficulté. Il reste sur l'appareil (`pc-geste`), et les autres joueurs en ligne ne le voient pas. L'[entraînement](#entraînement) montre toujours le gaucher.
 
 ### Mon perso
@@ -2814,5 +2815,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-30 | Une notification prévient celui qui a quitté l'écran du salon quand quelqu'un arrive, et le ramène à sa place. Le salon propose de l'activer (#246). |
 | 2026-12-30 | Vieux-Port et La Ciotat : le public a les mêmes mains qu'au Pastaga Masters, avec cinq doigts de près comme de loin (#251). |
 | 2026-12-30 | Vestiaire d’essai, catalogue des pièces, vues de face et de dos et quatre hauts de club. Aucun achat ni changement de la simulation (#226). |
+| 2026-12-30 | Les deux styles de tir sont refaits : les jambes plient puis poussent, les épaules tournent, la main libre équilibre. Le gaucher aérien a son propre geste, la main plus haut que la tête derrière lui et le bras au ciel à la fin. Mêmes instants, même trajectoire, même difficulté (#260). |
 | 2026-12-30 | Essai des onze sponsors sur trois emplacements et écusson fictif de compétition (#232). |
 | 2026-12-30 | Vestiaire d’essai, deux chaussures avec zoom par pied. Les espadrilles du bouliste sont libres et les baskets OBTUS se gagnent avec le titre en tournoi à deux. Aucune incidence sur le jeu (#244). |

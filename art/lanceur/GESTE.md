@@ -37,6 +37,20 @@ Durées en vitesse réelle : haut du balancier vers la verticale 0,28 s, puis 0,
 
 Le lâcher vient quand la tangente du cercle donne la direction voulue : un bras à 42° en avant envoie la boule à environ 40° vers le haut.
 
+### Ce que font les deux tirs du jeu
+
+Depuis le 30 décembre 2026, tout le corps participe (#260). Angles du bras depuis la verticale, genou à 0° quand la jambe est tendue.
+
+| | Le classique | Le gaucher aérien |
+| --- | --- | --- |
+| Visée | Bras devant à 80°, coude souple, il dose en baissant un peu la main. Genoux à 30° | Boule basse devant lui, buste penché de 20°. Genoux à 37° |
+| Haut du balancier | 86° en arrière, buste à 39°, genoux à 50° | 117° en arrière, la main plus haute que la tête, buste à 50°, genoux à 53° |
+| Lâcher | 47° en avant, les jambes poussent | Pareil |
+| Fin | Bras à 108°, talon arrière levé de 34°, puis la main retombe | Bras à 136°, talon arrière levé de 44° |
+| Main libre | Coude souple. Elle pend quand le bras recule, puis part 60° en arrière | Coude replié, elle monte dans le dos, puis se détend 92° en arrière au lâcher |
+
+La flexion des jambes et le bras libre écarté suivent les conseils de [Decathlon](https://conseilsport.decathlon.fr/comment-bien-tirer-a-la-petanque-les-techniques-a-maitriser) : genoux fléchis pour absorber l'énergie au lâcher, bras libre écarté pour compenser l'élan de l'autre, recul lent puis retour qui accélère. Les valeurs exactes sont des choix d'animation.
+
 ## Le point, accroupi
 
 - Sur la pointe des pieds, talons levés, surtout le gauche. Appui sur la jambe droite. Genou droit haut et devant, genou gauche plus bas et vers l'extérieur.
