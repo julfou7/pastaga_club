@@ -93,6 +93,7 @@ Les trois profils de 730, 710 et 690 g modifient la vitesse de départ, la roule
 | [lib/howto.mjs](lib/howto.mjs) | Textes de « Comment jouer », dessins dans [app/HowTo.jsx](app/HowTo.jsx) |
 | [lib/collection.mjs](lib/collection.mjs) | Niveaux, expérience et séries de boules, écrans dans [app/Collection.jsx](app/Collection.jsx) |
 | [lib/stats.mjs](lib/stats.mjs) | Statistiques des parties finies, écran dans [app/Profile.jsx](app/Profile.jsx) |
+| [lib/share.mjs](lib/share.mjs) | Menu de partage du téléphone, ou liste d’applis ([app/Share.jsx](app/Share.jsx)) |
 | [lib/recap.mjs](lib/recap.mjs) | Résumé d’une partie à partager, image dessinée par [lib/postcard.js](lib/postcard.js), écran dans [app/Recap.jsx](app/Recap.jsx) |
 | [lib/boules.js](lib/boules.js) | Aspect 3D des boules, vignettes dessinées par [scripts/vignettes.mjs](scripts/vignettes.mjs) |
 | [lib/jacks.mjs](lib/jacks.mjs) | Cochonnets à gagner et leur couleur sur chaque terrain, peints par [lib/jack-skin.js](lib/jack-skin.js) |

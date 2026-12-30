@@ -116,6 +116,8 @@ import { attemptOf, daysBefore, daysOf, isDone, joinDays, numberOf, scoreOf, sta
 import { DefiRules, DefiSetup } from "./Defi";
 import { kidMapOf, kidMaps } from "../lib/kid.mjs";
 import { isKept, momentOf, offersOf, worthAsking } from "../lib/solos.mjs";
+import { roomCall } from "../lib/share.mjs";
+import { useShare } from "./Share";
 import { followView } from "../lib/view.mjs";
 import { cupLife, isCup, isFinal, isOpenCup } from "../lib/tournoi.mjs";
 import { CallMate, CupIntro, CupLobby } from "./Cup";
@@ -790,6 +792,7 @@ export default function Club() {
   // Room where a friend expects this player, who is already in another game.
   const [called, setCalled] = useState(null);
   const pop = (s) => sealed.current || tell(s);
+  const [shareIt, shareList] = useShare(pop);
   const tell = (s) => {
     noticeSet(s);
     clearTimeout(noticeTimer.current);
@@ -1834,23 +1837,11 @@ export default function Club() {
     }
     return true;
   }
-  async function invite() {
-    const link = location.origin + location.pathname + "?salon=" + room.code;
-    try {
-      if (navigator.share && matchMedia("(pointer:coarse)").matches) {
-        await navigator.share({
-          title: "Pastaga Club",
-          text: "Une pétanque ? Code " + room.code,
-          url: link,
-        });
-        return;
-      }
-      await navigator.clipboard.writeText(link);
-      pop("Lien copié, fais tourner !");
-    } catch (e) {
-      if (e.name !== "AbortError") setDialog("link");
-    }
-  }
+  const invite = () =>
+    shareIt(
+      roomCall(room.code, isCup(room.game), location.origin + location.pathname + "?salon=" + room.code),
+      "Lien copié, fais tourner !",
+    );
   // Teammates by role, for the player being edited.
   // Online, the teams may be drawn again while the dressing room is open: the seat follows the player.
   const edited = edit && (local ? edit.i : me),
@@ -2716,17 +2707,7 @@ export default function Club() {
           </button>
         </Panel>
       )}
-      {dialog === "link" && room && (
-        <Panel title="Lien du salon" small close={() => open(null)}>
-          <input
-            aria-label="Lien d’invitation"
-            readOnly
-            autoFocus
-            onFocus={(e) => e.target.select()}
-            value={location.origin + location.pathname + "?salon=" + room.code}
-          />
-        </Panel>
-      )}
+      {shareList}
       <div className={"toast " + (notice ? "show" : "")} role="status">
         {notice}
       </div>

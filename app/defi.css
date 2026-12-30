@@ -34,15 +34,6 @@
 .pearls .won {
   background: var(--sun);
 }
-.sharetext {
-  width: 100%;
-  padding: 10px 12px;
-  color: var(--ink);
-  background: white;
-  border: 2px solid var(--ink);
-  border-radius: 12px;
-  resize: none;
-}
 .defifriends {
   display: grid;
   gap: 8px;
