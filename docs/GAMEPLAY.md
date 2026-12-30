@@ -202,7 +202,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 
 ### Marques inventées
 
-Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un vrai logo. Fichiers, images des logos et couleurs : [MARQUES.md](MARQUES.md).
+Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un vrai logo. La fiche de chaque sponsor (identifiant, métier, slogan, logo, couleurs, présence devant un enfant) : [MARQUES.md](MARQUES.md).
 
 **Avec un logo** :
 
@@ -213,15 +213,19 @@ Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un
 | **DÉCATHLONG** | Le magasin de sport, pour le matériel premier prix | Le Vieux-Port, côté mairie. Cochonnet, [trousse](#sacoches), visière de [Fanny](#chacun-sa-tête) |
 | **COCHONNOU** | Le saucisson, dont la ficelle finit sur un cochonnet | Parc du Candou, barrière du milieu. Cochonnet |
 | **ORANGINETTE** | La boisson à l'orange | La Ciotat, mur du fond. Cochonnet |
-| **RICARREAU** | Le pastis, son soleil est strié comme une boule | Le Vieux-Port, côté port. Cochonnet |
+| **RICARREAU** | Le pastis, son soleil est strié comme une boule | Le Vieux-Port, côté port. Cochonnet. **Jamais quand un enfant joue** : NAVETTES PEUT-ÊTRE (« Des biscuits, quand on arrive ») prend la place de son panneau |
 | **PASTAG TV** | La chaîne du club | Panneaux du Pastaga Masters |
+| **SAINT-PASTAGA** | La grande fête de Carmaux et son concours de pétanque (« Carmaux, sa fête, ses boules ») | Parc du Candou, barrière du milieu, devant les arcades |
+| **TCHATCHE PIZZA** | Une pizzeria de Carmaux (« livrée tiède, racontée chaude ») | Parc du Candou, une barrière à chaque bout |
+| **VINOBOULIE** | Des vignerons du Tarn (« les vignerons de la boule ») | Parc du Candou, devant le pavillon. **Jamais quand un enfant joue** |
+| **S·N CARREAUSSERIE** | Un marchand de voitures des environs d'Albi (« on prend la place de l'autre ») | Parc du Candou, devant les arcades |
 
 **Des enseignes, sans logo**, dans les décors :
 
 | Terrain | Marques |
 | --- | --- |
 | Le Vieux-Port, jour et nuit | SARDINE TRANSPORTS (« On bloque le port, pas votre colis »), ANIS MÉDISANT (« Il délie les langues »), LE GRAND CAGNARD, SAVON LA GLISSADE (« Lave tout, sauf une Fanny »), BAR DES MAUVAIS PERDANTS |
-| Parc du Candou | COUP D'GRISOU (« le biscuit qui pète sous la dent »), VERRES KASSÉ (« fragile depuis toujours »), CHAUFFAGE LE MINEUR (« on va le chercher au fond »), BOULANGERIE LA GALERIE (« des miches qui viennent du fond ») |
+| Parc du Candou, sur les barrières des coins | COUP D'GRISOU (« le biscuit qui pète sous la dent »), CHAUFFAGE LE MINEUR (« on va le chercher au fond »), GARAGE DU TERRIL (« on remonte toujours la pente »), BOULANGERIE LA GALERIE (« des miches qui viennent du fond »). VERRES KASSÉ (« fragile depuis toujours ») remplace VINOBOULIE quand un enfant joue |
 | Le terrain vague | PROMO-LOT (« Bientôt 40 pavillons », livraison été 2009), GARAGE ÇATOUSSE (« On répare, on sait pas quoi ») |
 | La Ciotat | CHANTIER TANQUÉ (« Des bateaux qui bougent pas »), CINÉ L'ARRIVÉE DU BUS (« Il a toujours du retard »), BOULANGERIE LA CROÛTE (« Du pain sur la planche ») |
 
@@ -530,7 +534,7 @@ Entre ordis du même niveau, les mènes finies en but nul restent entre 0 et 9 %
 
 - Une fois toutes les boules jouées, chaque boule mieux placée que la meilleure boule adverse vaut 1 point. L'écart se mesure entre les bords de la boule et du cochonnet.
 - Si les meilleures boules des deux équipes sont à égalité, la mène est nulle.
-- **Suspens** : le score affiché, le « +n » à côté de lui, le bandeau « a le point », celui des panneaux au bord du terrain, le résultat de la mène, le nom du coup, l'annonce de la marque par le commentateur et la réaction du public attendent l'arrêt de toutes les boules, plus 0,75 s. En ligne aussi, où chaque joueur voit d'abord le lancer jusqu'au bout. Pendant le lancer, le « +n », le bandeau et l'étoile du mode enfant restent ceux d'avant le lancer, puis changent d'un coup à l'arrêt (Julian, 26 décembre 2026). Trois choses suivent les boules en direct, car elles se voient déjà sur le terrain : l'étiquette « Le point », le claquement d'un [carreau](#bruits-et-aspect-des-boules) et la [voix](#commentateur) sur le geste, qui ne dit jamais le résultat de la mène avant l'heure.
+- **Suspens** : le score affiché, le « +n » à côté de lui, le bandeau « a le point », celui des panneaux au bord du terrain, le résultat de la mène, le nom du coup, l'annonce de la marque par le commentateur et les applaudissements pour une boule qui prend le point attendent l'arrêt de toutes les boules, plus 0,75 s. En ligne aussi, où chaque joueur voit d'abord le lancer jusqu'au bout. Pendant le lancer, le « +n », le bandeau et l'étoile du mode enfant restent ceux d'avant le lancer, puis changent d'un coup à l'arrêt (Julian, 26 décembre 2026). Quatre choses suivent les boules en direct, car elles se voient déjà sur le terrain : l'étiquette « Le point », le claquement d'un [carreau](#bruits-et-aspect-des-boules), la [réaction du public](#le-public) à un beau coup ou à un raté, et la [voix](#commentateur) sur le geste, qui ne dit jamais le résultat de la mène avant l'heure.
 - **But nul** : la mène s'arrête si le cochonnet sort ou se retrouve à moins de 3 m du rond. Si une seule équipe a encore des boules, elle marque 1 point par boule restante. Sinon, la mène est nulle.
 
 ## La boule décisive
@@ -1095,6 +1099,7 @@ Sur tous les terrains, **Dédé la Mesure**, un vieux râleur à la voix rocaill
   | Résultat de la mène ou de la partie, marque, points d'un tir de précision | Avec le score affiché, 0,75 s après l'arrêt de toutes les boules |
 
   - **Le choc d'un tir sonne seul pendant 0,35 s** (`ring`, `lib/commentary-live.mjs`), puis Dédé réagit (Julian, 28 décembre 2026 : sa voix couvrait le bruit du carreau). Une phrase encore en cours s'arrête au choc, et l'annonce d'un tir finit avant.
+  - **Sur un beau tir, le public passe parfois avant lui** : la phrase du choc part alors 0,9 s plus tard ([détail](#le-public)).
   - **Un tir réussi se dit à chaque fois, juste après le choc**, même si Dédé vient de parler, même sur la dernière boule de la mène et au tir de précision. La gagne, les points ou le résultat suivent à leur instant.
   - La voix et le choc partent sur la même horloge. Le jeu saute le silence au début des enregistrements, rattrape le temps de calcul du lancer et le retard du haut-parleur annoncé par le navigateur (0,3 s au plus), et charge les phrases possibles d'un tir pendant que le joueur vise.
   - **« Elle l'avait, et elle l'a plus ! »** : quand la boule jouée tient le point au moins 0,3 s en roulant, puis le rend à l'autre équipe.
@@ -1218,6 +1223,14 @@ Après une vanne de Dédé, seules une ou quelques personnes rient, partout. Cin
 **Un rire reste un peu moins fort que les applaudissements d'un beau coup**, sur tous les terrains (Julian, 27 décembre 2026) : 80 % de leur volume, soit de 0,06 à 0-0 à 0,4 quand l'enjeu est au plus haut. Au Pastaga Masters, applaudissements et rires sont plus nourris : de 0,28 à 0,7 pour les uns, de 0,22 à 0,56 pour les autres. Une moquerie va de 0,4 à 0,8.
 
 **On voit applaudir ceux qu'on entend**, sur tous les terrains (Julian, 30 décembre 2026) : les mains et le son commencent et finissent ensemble, après un beau coup, une boule qui prend le point, une fin de mène et une victoire. De 4,4 s à 10 s pour une victoire en grande finale. Un raté les arrête, une jauge aussi quand elle fige le public. Durées et part du public : [MISE-EN-SCENE.md](MISE-EN-SCENE.md#applaudissements).
+
+**Le public réagit à ce qu'il vient de voir, sans attendre l'arrêt des boules** (Julian, 30 décembre 2026 : applaudir 3 s après un carreau n'est pas naturel). Sur tous les terrains (`lib/reaction.mjs`) :
+
+- **Carreau, palet, contre, carambolage** : le choc sonne seul pendant 0,35 s, puis, au hasard et à parts égales, Dédé et le public réagissent ensemble, le public d'abord et Dédé 0,9 s après, ou Dédé d'abord et le public 0,9 s après. Tous les joueurs entendent le même ordre. Si l'un des deux est coupé, l'autre part aussitôt. Sous 0,3 d'enjeu, sauf au Pastaga Masters, les applaudissements s'entendent à peine : Dédé ne les attend pas.
+- **Biberon, bec** : quand Dédé peut le dire, boule arrêtée ou point acquis.
+- **Raté** : les gestes partent quand le raté se voit. Les moqueries et les rires attendent l'arrêt des boules.
+- **Boule qui prend le point, fin de mène, victoire** : à l'arrêt des boules, comme le score.
+- Un « Joli ! » après un beau coup part avec les applaudissements, ou à la fin de la phrase de Dédé.
 
 **Hors des grandes finales, on applaudit comme à la campagne** (Julian, 27 décembre 2026) : à La Ciotat, au parc du Candou et au terrain vague, une poignée de personnes en plein air, au même volume que ci-dessus. Elles applaudissent un beau coup, une fin de mène, une victoire, et une boule qui prend le point dès 0,2 d'enjeu. Après un beau coup, une fois sur deux, et après chaque victoire, un « Bravo ! » arrive de loin, 0,8 à 1,8 s plus tard. Le détail est dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md#son).
 
@@ -2761,3 +2774,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-30 | Le public applaudit exactement tant qu'on l'entend, sur tous les terrains, y compris en fin de mène, à la victoire et dans les rangs du fond du Pastaga Masters (#220). |
 | 2026-12-30 | Chacun garde son propre perso, à toutes les places, à chaque tour du tournoi et chez tous les joueurs. Un perso est tiré au hasard à la création du compte, ou une fois pour un compte existant, puis gardé (#219). |
 | 2026-12-30 | Vestiaire d’essai, catalogue des pièces, vues de face et de dos et quatre hauts de club. Aucun achat ni changement de la simulation (#226). |
+| 2026-12-30 | Parc du Candou : quatre clins d'œil au coin, SAINT-PASTAGA, TCHATCHE PIZZA, VINOBOULIE et S·N CARREAUSSERIE. Tous les panneaux des barrières sont nets, même de près. Pas de panneau de vin quand un enfant joue, ni celui de RICARREAU au Vieux-Port (#227). |
+| 2026-12-30 | Après un beau coup, le public réagit 0,35 s après le choc au lieu d'attendre l'arrêt des boules, avec Dédé, avant lui ou après lui (#235). |
+| 2026-12-30 | Pastaga Masters : le public a de vraies mains, même quand la caméra zoome, et applaudit sans saccades jusqu'au fond de la salle. À la victoire, le baiser se fait du bout des doigts, avec un pouce de taille normale, pour tous les joueurs (#238). |

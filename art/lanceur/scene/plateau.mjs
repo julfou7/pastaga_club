@@ -129,7 +129,7 @@ export async function plateau({ canvas, lieu = 'port', W, H, tourne = false, ron
     dessiner(cam, time, { flou = 0.5, net = 3, regarde = [0, 0, -7], etat = {}, avant } = {}) {
       const crowd = { time, now: time, calm: false, plan: false, rolling: false, target: { x: regarde[0], z: -regarde[2] }, age: 9, heat: 1, entry: 1, gauging: false, wide: false, aim: 0, ...etat }
       cam.updateProjectionMatrix(); cam.updateMatrixWorld()
-      scenery.update?.({ g, rolling: crowd.rolling, time, calm: false, plan: false, turned: tourne, eye: cam.position, now: time, gauging: false, entry: 1, wide: false, aim: 0 })
+      scenery.update?.({ g, rolling: crowd.rolling, time, calm: false, plan: false, mood: crowd, turned: tourne, eye: cam.position, now: time, gauging: false, entry: 1, wide: false, aim: 0 })
       air.update({ ...crowd, turned: tourne })
       const { x, z } = crowd.target
       if (foule) fans.update(cam, tourne ? { ...crowd, target: { x: -x, z: 15 - z } } : crowd)

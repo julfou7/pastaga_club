@@ -1,0 +1,116 @@
+<!doctype html>
+<!-- Les panneaux des barrières du parc du Candou, dessinés pour le jeu. panneaux.mjs en fait public/candou/panneaux.webp, et les logos seuls dans docs/marques, sans ce qui est « paper ».
+     Des clins d'œil : jamais un vrai nom, un vrai logo ni un numéro de téléphone. -->
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Pacifico; src: url(FONTS/Pacifico-Regular.ttf); }
+  @font-face { font-family: Kaushan; src: url(FONTS/KaushanScript-Regular.ttf); }
+  @font-face { font-family: Racing; src: url(FONTS/RacingSansOne-Regular.ttf); }
+  @font-face { font-family: Quicksand; src: url("FONTS/Quicksand.ttf"); font-weight: 300 700; }
+  @font-face { font-family: Nunito; src: url("FONTS/Nunito.ttf"); font-weight: 200 1000; }
+  @font-face { font-family: Lilita; src: url(LILITA); }
+  body { margin: 0; width: 2048px; display: grid; grid-template-columns: 1024px 1024px; }
+  svg { display: block; width: 1024px; height: 256px; }
+  text { text-anchor: middle; }
+  .small { font: 900 40px Nunito; }
+  .fat { font: 400 92px Lilita; letter-spacing: 2px; }
+</style>
+<svg style="position:absolute;width:0;height:0">
+  <defs>
+    <radialGradient id="steel" cx=".36" cy=".3" r=".8">
+      <stop offset="0" stop-color="#fff" /><stop offset=".3" stop-color="#cfd6de" /><stop offset=".75" stop-color="#7f8a97" /><stop offset="1" stop-color="#4a5460" />
+    </radialGradient>
+    <!-- A boule of 100 across, with its grooves. -->
+    <g id="boule">
+      <circle r="50" fill="url(#steel)" />
+      <g fill="none" stroke="#3d4650" stroke-width="3.5" transform="rotate(-24)">
+        <path d="M-48-13Q0 6 48-13M-49 7Q0 27 49 7M-36-34Q0-20 36-34M-39 31Q0 48 39 31" />
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<!-- 1. La fête -->
+<svg viewBox="0 0 1024 256" data-logo="saint-pastaga">
+  <rect class="paper" width="1024" height="256" fill="#fff9ec" />
+  <g id="flags" class="paper"></g>
+  <text x="512" y="146" font-family="Pacifico" font-size="118" fill="#d3141f">Saint-Pastaga</text>
+  <rect x="204" y="191" width="616" height="50" rx="25" fill="#17377d" />
+  <text x="512" y="227" font-size="31" style="font-family:Nunito;font-weight:900;letter-spacing:1px" fill="#fff">CARMAUX, SA FÊTE, SES BOULES</text>
+  <use href="#boule" transform="translate(98 172) scale(1.05)" />
+  <circle cx="160" cy="207" r="17" fill="#ffc52e" />
+  <use href="#boule" transform="translate(926 172) scale(1.05)" />
+  <circle cx="864" cy="207" r="17" fill="#ffc52e" />
+</svg>
+
+<!-- 2. La pizzeria -->
+<svg viewBox="0 0 1024 256" data-logo="tchatche">
+  <rect class="paper" width="1024" height="256" fill="#fffdf6" />
+  <g id="awning" class="paper"></g>
+  <g font-family="Kaushan" font-size="126">
+    <g transform="rotate(-3 590 140)">
+      <text x="600" y="164" fill="#17171b" xml:space="preserve"><tspan fill="#d0202e">T</tspan>chatche <tspan fill="#d0202e">P</tspan>izza</text>
+    </g>
+  </g>
+  <text class="small" x="600" y="230" fill="#0c7a45">livrée tiède, racontée chaude</text>
+  <!-- A pizza with boules for olives. -->
+  <g id="pizza" transform="translate(126 154)">
+    <circle r="72" fill="#d9943f" /><circle r="61" fill="#d8321f" /><circle r="57" fill="#f8cf62" />
+    <g stroke="#d9943f" stroke-width="4"><path d="M-57 0H57M-28-49L28 49M28-49L-28 49" /></g>
+    <use href="#boule" transform="translate(-4 -34) scale(.27)" /><use href="#boule" transform="translate(33 -14) scale(.27)" />
+    <use href="#boule" transform="translate(-34 -14) scale(.27)" /><use href="#boule" transform="translate(-28 24) scale(.27)" />
+    <use href="#boule" transform="translate(28 26) scale(.27)" /><circle cx="0" cy="4" r="9" fill="#c81e1e" /><circle cx="1" cy="38" r="8" fill="#2d8a3e" />
+  </g>
+</svg>
+
+<!-- 3. Les vignerons -->
+<svg viewBox="0 0 1024 256" data-logo="vinoboulie">
+  <rect class="paper" width="1024" height="256" fill="#1b1a1d" />
+  <!-- A bunch of boules, in a ring of the club. -->
+  <g transform="translate(172 128)">
+    <g fill="none" stroke-width="13"><circle r="98" stroke="#ee2a86" /></g>
+    <g id="grapes"></g>
+    <path d="M4-52C2-66 10-76 22-80" fill="none" stroke="#9aa35a" stroke-width="7" stroke-linecap="round" />
+    <path d="M2-58C-14-82-44-80-50-62C-36-48-14-46 2-58Z" fill="#8fbf3f" />
+  </g>
+  <text x="634" y="142" font-family="Quicksand" font-weight="700" font-size="124" fill="#fff">vino<tspan fill="#ff4b9d">boulie</tspan></text>
+  <text x="634" y="204" font-family="Quicksand" font-weight="700" font-size="44" fill="#e6e2ea">les vignerons de la boule</text>
+</svg>
+
+<!-- 4. Les voitures -->
+<svg viewBox="0 0 1024 256" data-logo="carreausserie">
+  <rect class="paper" width="1024" height="256" fill="#f4f7fb" />
+  <rect class="paper" y="236" width="1024" height="20" fill="#ffc61a" />
+  <!-- A small car, a boule on the roof. -->
+  <g transform="translate(40 58)">
+    <path d="M6 112C4 82 24 74 60 68C84 34 104 22 148 22C190 22 208 36 232 66C268 70 284 82 284 112Z" fill="#17337d" />
+    <path d="M84 68C98 46 112 38 138 38V68ZM150 38C180 38 192 48 208 68H150Z" fill="#cfe4f7" />
+    <circle cx="74" cy="114" r="27" fill="#11151f" /><circle cx="74" cy="114" r="12" fill="#ffc61a" />
+    <circle cx="222" cy="114" r="27" fill="#11151f" /><circle cx="222" cy="114" r="12" fill="#ffc61a" />
+    <use href="#boule" transform="translate(146 -4) scale(.52)" />
+  </g>
+  <g font-family="Racing" font-size="142" fill="#17337d">
+    <text x="596" y="124">S</text><text x="732" y="124">N</text>
+  </g>
+  <circle cx="664" cy="76" r="19" fill="#ffc61a" />
+  <text x="664" y="186" style="font:400 66px Lilita;letter-spacing:3px" fill="#17337d">CARREAUSSERIE</text>
+  <text x="664" y="224" style="font:900 34px Nunito" fill="#b67800">on prend la place de l’autre</text>
+</svg>
+
+<!-- 5 à 8. Les enseignes d'avant, redessinées pour être nettes -->
+<svg viewBox="0 0 1024 256"><rect width="1024" height="256" fill="#0b5d56" /><text class="fat" x="512" y="134" fill="#f6fffb">VERRES KASSÉ</text><text class="small" x="512" y="196" fill="#f6fffb">fragile depuis toujours</text></svg>
+<svg viewBox="0 0 1024 256"><rect width="1024" height="256" fill="#c9222f" /><text class="fat" x="512" y="130" fill="#fff6e6" style="font-size:80px">BOULANGERIE LA GALERIE</text><text class="small" x="512" y="192" fill="#fff6e6">des miches qui viennent du fond</text></svg>
+<svg viewBox="0 0 1024 256"><rect width="1024" height="256" fill="#5b2418" /><path d="M0 0H1024V17H0ZM0 239H1024V256H0Z" fill="#ffd35c" /><text class="fat" x="512" y="132" fill="#ffd35c">COUP D’GRISOU</text><text class="small" x="512" y="194" fill="#ffd35c">le biscuit qui pète sous la dent</text></svg>
+<svg viewBox="0 0 1024 256"><rect width="1024" height="256" fill="#17191f" /><text class="fat" x="512" y="134" fill="#ff8a3c" style="font-size:84px">CHAUFFAGE LE MINEUR</text><text class="small" x="512" y="196" fill="#fff">on va le chercher au fond</text></svg>
+<svg viewBox="0 0 1024 256"><rect width="1024" height="256" fill="#f7f3e6" /><path d="M0 0H1024V17H0ZM0 239H1024V256H0Z" fill="#c33a22" /><text class="fat" x="512" y="132" fill="#1e4f8f">GARAGE DU TERRIL</text><text class="small" x="512" y="194" fill="#c33a22">on remonte toujours la pente</text></svg>
+<svg viewBox="0 0 1024 256"></svg>
+<script>
+  const put = (id, html) => (document.getElementById(id).innerHTML = html);
+  // Bunting: a string along the top, flags of the colours of a fair.
+  const colours = ["#d3141f", "#ffc52e", "#1f63b5", "#1e9a52", "#f0762b"];
+  put("flags", '<path d="M0 6Q256 34 512 6T1024 6" fill="none" stroke="#7b6a52" stroke-width="3"/>' +
+    Array.from({ length: 24 }, (_, i) => { const x = 8 + i * 43, y = 6 + 14 * Math.abs(Math.sin((x / 512) * Math.PI)) * (x < 512 ? 1 : -1) * (x < 512 ? 1 : 0); return `<path d="M${x} ${y}h34l-17 34z" fill="${colours[i % 5]}"/>`; }).join(""));
+  // Awning: green, white, red.
+  put("awning", Array.from({ length: 16 }, (_, i) => `<path d="M${i * 64} 0h64v26a32 20 0 0 1-64 0z" fill="${["#0c8a4c", "#ffffff", "#d0202e"][i % 3]}" stroke="#00000018" stroke-width="2"/>`).join(""));
+  put("grapes", [[-36, -28], [0, -28], [36, -28], [-18, 4], [18, 4], [0, 36]].map(([x, y], i) => `<g transform="translate(${x} ${y + 6}) scale(.37)"><circle r="50" fill="${i % 2 ? "#8b3aa6" : "#a34cc0"}"/><g fill="none" stroke="#4d1763" stroke-width="5" transform="rotate(-24)"><path d="M-48-13Q0 6 48-13M-49 7Q0 27 49 7"/></g><circle cx="-17" cy="-20" r="9" fill="#fff" opacity=".75"/></g>`).join(""));
+</script>

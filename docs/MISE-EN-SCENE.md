@@ -53,7 +53,7 @@ Le Vieux-Port, de jour comme de nuit, se regarde comme une finale filmée pour l
 - **Quelques parodies de vraies marques s'y ajoutent**, dessinées dans `lib/brands.mjs` et posées par `sponsor` (`lib/scenery.js`) sur un panneau déjà peint. Julian, 27 décembre 2026 : « Pas partout, intelligemment ». Une seule par bout de terrain, là où la marque serait vraiment, jamais sur la bordure, et avec la lumière du lieu (`tint`) :
   - Vieux-Port, de jour et de nuit : RICARREAU côté port, DÉCATHLONG côté mairie ;
   - La Ciotat : ORANGINETTE, sur le mur du fond ;
-  - parc du Candou : COCHONNOU, sur la barrière du milieu, devant le pavillon ;
+  - parc du Candou : COCHONNOU, sur la barrière du milieu, devant le pavillon. Autour, quatre clins d'œil au coin demandés par Julian, au moins deux par bout : `barriers`, dans `lib/candou.js`, dit quel panneau est où. Les trois barrières du milieu sont celles qu'on voit sur téléphone ;
   - Pastaga Masters : PASTAG TV, qui diffuse le tournoi, sur les panneaux LED ;
   - terrain vague : aucune, personne ne paierait pour y être.
 
@@ -158,7 +158,7 @@ Tous les terrains ont un public fabriqué dans Blender comme leur décor. À La 
 - `people` (`lib/candou.js`, `lib/port.js`, `lib/vague.js`, `lib/ciotat.js`) dit qui se tient où. En tribune et derrière les barrières du pavillon, les mêmes reviennent dans une autre attitude et d'autres couleurs (`dye`).
 - La lumière (`air`) reprend le soleil du décor : les taches de soleil passent sur les gens comme sur le sol, un liseré clair suit leur contour à contre-jour, et la peau laisse passer un peu de rouge au bord de l'ombre. La nuit, elle vient des deux paires de projecteurs.
 - **Leur ombre est la vraie**, dessinée une fois par image depuis le soleil (`shades`, `lib/gens.js`). Elle n'assombrit que les taches de soleil, nette aux pieds et floue à la tête. Derrière les barrières, il n'y en a pas : elle ne se verrait pas.
-- Trois niveaux de détail selon la distance : environ 7 000 triangles à moins de 9,50 m, 2 100 jusqu'à 16 m, 650 au-delà. Manon garde ses 2 100 triangles de loin : avec moins, ses cheveux restent et son corps disparaît (`assemble.py`). Au Vieux-Port, où la foule est plus dense, ces distances sont de 6,50 m et 11 m (`steps`). L'image des couleurs est plus petite sur téléphone.
+- Trois niveaux de détail selon la distance, zoom de la caméra compris (`nearness`, `lib/gens.js`) : environ 8 000 triangles à moins de 9,50 m, 4 000 jusqu'à 16 m, 2 000 au-delà, avec les cinq doigts à chaque niveau. Les tenues de Marseille gardent encore les anciens : 7 000, 2 100 et 650, sans doigts de loin. Leur Manon garde ses 2 100 triangles de loin : avec moins, ses cheveux restent et son corps disparaît (`assemble.py`). Au Vieux-Port, où la foule est plus dense, ces distances sont de 6,50 m et 11 m (`steps`), au Pastaga Masters de 7 m et 15 m. L'image des couleurs est plus petite sur téléphone.
 - Ils respirent, bougent un peu et suivent la boule du regard, avec les mêmes réactions que les silhouettes ci-dessous (`gesture`) : applaudir, lever les bras, porter la main à la tempe, boire, lever son verre. Une main prise par une boule, un téléphone ou une canne ne fait rien d'autre.
 - Des rayons de soleil et une brume légère (`dust`, `lib/candou.js`) passent sous les feuilles, loin du joueur. Ils ne s'affichent pas dans la vue du dessus.
 - Quand les fichiers de `public/gens` changent, change `version` dans `lib/gens.js`.
@@ -301,10 +301,11 @@ Le commentateur et les boules passent avant tout (Julian, 24 décembre 2026). Le
 
 - **Les mains s'arrêtent les unes après les autres**, dans la dernière seconde environ, pendant que le son s'efface.
 - **Qui applaudit** : tous ceux qui ont les mains libres à La Ciotat, au parc du Candou et au terrain vague. Au Vieux-Port, de 45 % d'entre eux à 0-0 à tous quand l'enjeu est au plus haut. Au Pastaga Masters, de 85 % à tous. Tout le monde pour une victoire. Les autres lèvent leur verre ou hochent la tête.
+- **Ils partent juste après le choc** sur un beau tir, avec Dédé, avant lui ou après lui ([détail](GAMEPLAY.md#le-public)). L'animation des LED du Pastaga Masters, elle, attend l'arrêt des boules : elle dit à qui est le point.
 - **Une fin de mène prolonge les applaudissements du dernier coup**, sans que les mains retombent entre les deux.
 - **Un raté les arrête** en une demi-seconde environ. Une jauge aussi, quand elle fige le public (joueur visible dans le rond, appareil lent ou image télé) : une dernière image montre les mains baissées, et le son s'efface.
 - Pas de son, pas de mains : une boule qui prend le point sous 0,2 d'enjeu ne vaut qu'un hochement de tête, sauf au Pastaga Masters.
-- **Les rangs du fond du Pastaga Masters applaudissent aussi.** Ce sont des images : `mains.webp` montre les mêmes personnes, mains jointes puis écartées (`art/masters/crowd.py mains`). Un téléphone télécharge 327 Ko de plus, un ordinateur 452 Ko.
+- **Les rangs du fond du Pastaga Masters applaudissent aussi.** Ce sont des images : `mains.webp` montre les mêmes personnes, mains jointes, à moitié ouvertes puis écartées (`art/masters/crowd.py mains`). Chaque image fond dans la suivante, et chacun commence et finit en 0,3 s : rien ne saute. Elles commencent au quatrième rang, les trois premiers sont en volume.
 - Un nouveau moment d'applaudissements passe par `stir` ou `applaud` dans `lib/court.js`, jamais par le son seul.
 
 ### Les voix du public
