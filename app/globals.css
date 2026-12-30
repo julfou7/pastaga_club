@@ -31,6 +31,7 @@
 @import "./halt.css";
 @import "./cup.css";
 @import "./perso.css";
+@import "./scrollbar.css";
 :root {
   --ink: #071c43;
   --deep: #061737;
