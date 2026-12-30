@@ -788,7 +788,7 @@ def sous_les_habits(v, J):
 
 
 def fixe(dossiers, sortie):
-    """Ce qui ne dépend pas de la simulation : corps.bin, coiffure.bin, pieds.bin."""
+    """Ce qui ne dépend pas de la simulation : corps.bin, pieds.bin."""
     os.makedirs(sortie, exist_ok=True)
     sq = Squelette()
     J = sq.J
@@ -801,12 +801,12 @@ def fixe(dossiers, sortie):
     for nom in ("yeux", "dents", "ombre_yeux", "cils", "sourcils"):
         tri += simple(P, dossiers, nom)
     P.ecrire(sortie + "/corps.bin")
-    for fichier, noms in (("coiffure", ("cheveux", "meches")), ("pieds", ("chaussures", "chaussettes"))):
+    for fichier, noms in (("pieds", ("chaussures", "chaussettes")),):
         P = Paquet()
         for nom in noms:
             tri += simple(P, dossiers, nom)
         P.ecrire(f"{sortie}/{fichier}.bin")
-    print("%d triangles pour le corps, les cheveux et les pieds" % tri)
+    print("%d triangles pour le corps et les pieds" % tri)
 
 
 def paquet(habits, travail, sortie):
@@ -834,7 +834,7 @@ def paquet(habits, travail, sortie):
 
 
 def images(dossiers, sortie):
-    for nom, cote, q in (("peau_couleur", 2048, 80), ("peau_relief", 2048, 72), ("peau_matiere", 1024, 72), ("cils", 256, 80), ("sourcils", 256, 80), ("cheveux", 512, 78), ("cheveux_relief", 512, 70), ("meches", 512, 80),
+    for nom, cote, q in (("peau_couleur", 2048, 80), ("peau_relief", 2048, 72), ("peau_matiere", 1024, 72), ("cils", 256, 80), ("sourcils", 256, 80),
                          ("polo_couleur_cigales", 1024, 84), ("polo_couleur_fadas", 1024, 84), ("polo_relief", 1024, 78), ("bermuda_couleur", 1024, 76), ("bermuda_relief", 1024, 76), ("maille", 128, 80), ("serge", 128, 80),
                          ("chaussures_couleur", 1024, 80), ("chaussures_relief", 1024, 74), ("chaussures_matiere", 512, 72), ("chaussettes_couleur", 256, 80), ("chaussettes_relief", 256, 76)):
         image(dossiers, nom, sortie, cote, q)

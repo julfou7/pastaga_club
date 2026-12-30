@@ -114,6 +114,63 @@ def bob(c, dossier, colonnes=64, bord=0.056):
                          nappe(dessus, (125 + np.sin(a)[None] * k * 250) / 512, 1 - (387 + np.cos(a)[None] * k * 250) / 512, T.o - T.z * 9))), T
 
 
+def casquette(c, dossier, colonnes=64, avance=0.070):
+    """La casquette : six pans cousus, un bouton au sommet, une longue visière à peine courbe et le logo du jeu devant."""
+    T = Tour(c, 0.050, 0.006)
+    a = tours(colonnes)
+    r0 = T.crane(a, 0.0) + 0.0036
+    H = T.sommet + 0.011
+    q = np.linspace(0, 1, 10)
+    hs = H * np.sin(q * np.pi / 2) ** 0.92
+    devant_ = np.clip(np.cos(a), 0, 1)
+    r = r0[None] * (np.cos(q[:-1] * np.pi / 2) ** np.linspace(0.50, 0.62, 9))[:, None] * (1 + 0.02 * devant_[None] ** 2)
+    r = np.maximum(r, T.crane(a[None], np.minimum(hs[:-1], T.sommet - 0.002)[:, None]) + 0.0032)
+    P = np.concatenate([T.monde(a[None], r, hs[:-1, None]), np.broadcast_to(T.o + T.z * H, (1, colonnes + 1, 3))])
+    P[:, -1] = P[:, 0]
+    bouton = tube(T.o + np.outer([H - 0.002, H + 0.0022, H + 0.0034], T.z), [0.0062, 0.0058, 0.0030], 9, u=0.02, v=0.98)
+    t = np.linspace(-1, 1, 25)[None]
+    b = t * np.radians(66)
+    r1 = np.interp(b, a, r[0]) - 0.0004
+    long = avance * np.sqrt(np.clip(1 - np.abs(t) ** 2.8, 0, 1))
+    k = np.linspace(0, 1, 6)[:, None]
+    vers = unit(np.stack([0.26 * t, -np.ones_like(t)], -1))
+    x, y = np.sin(b) * r1 + vers[..., 0] * long * k, -np.cos(b) * r1 + vers[..., 1] * long * k
+    z = 0.002 - 0.13 * long * k - 0.016 * t ** 2 * k ** 0.8 - 2.2 * (long * k) ** 2
+    lame = lambda d: T.o + x[..., None] * T.x + y[..., None] * T.y + (z + d)[..., None] * T.z
+    F = Feuille(512, 512)
+    s_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=-1).mean(1))])
+    tour, haut, D = longueur(P[0]), s_[-1], 6
+    face = longueur(P[0, colonnes // 2 - D:colonnes // 2 + D + 1])
+
+    def pans(s, u):
+        q_, clair = grain(s, 31)
+        p, o = piqure(u - 0.0060, s)
+        q_, clair = q_ + p, clair * o
+        pan = tour / 6
+        d = np.abs((s % pan) - pan / 2)  # la couture entre deux pans, et ses deux rangs de fil
+        fente = np.exp(-((d / 0.0011) ** 2))
+        p, o = piqure(d - 0.0034, u)
+        q_, clair = q_ - 0.0006 * fente + p, clair * o * (1 - 0.35 * fente)
+        e = np.hypot((s % pan) - 0.004 * 0 - pan * 0.98 * (s % pan > pan / 2), u - haut * 0.56)
+        q_, clair = q_ + 0.0008 * np.exp(-(((e - 0.0038) / 0.0013) ** 2)), clair * (1 - 0.75 * lisse(0.0032, 0.0018, e))
+        i = logo("obtus", s, u, (tour / 2, 0.038), 0.080)
+        return q_, clair, encre(i, "#25304f"), i
+
+    def lame_(s, u):
+        q_, clair = grain(s, 9)
+        for m in (0.0035, 0.012, 0.0205, 0.029, 0.0375, 0.046):
+            p, o = piqure(u - m, s, 0.0055, 0.0014)
+            q_, clair = q_ + p, clair * o
+        return q_, clair * 0.93, 1.0, 0.0
+    F.tour(0, 250, tour, face, haut, pans)
+    F.bande(0, 258, 512, 512, (0.19, avance), lame_)
+    F.ecrire(dossier, "chapeau")
+    U, V = 0.5 + 0.5 * t, (512 - 258 - 252 * k) / 512
+    calotte = nappe(P, devant(colonnes, D)[None], 1 - (250 - 250 * s_[:, None] / haut) / 512, T.o + T.z * 0.03)
+    return coller(souder(calotte), bouton, nappe(lame(0.0012), U, V, T.o - T.z * 9), nappe(lame(-0.0012), U, V, T.o + T.z * 9),
+                  nappe(np.stack([lame(0.0012)[-1], lame(-0.0012)[-1]]), U, np.full((1, 1), 1 / 512), T.o)), T
+
+
 def beret(c, dossier, colonnes=60):
     """Le béret : un tour serré, une galette de feutre plus large que la tête, qui tombe d'un côté, et sa petite queue."""
     T = Tour(c, 0.060, 0.004)
@@ -239,7 +296,11 @@ def creoles(c, rayon=0.0130, gros=0.0012):
     return coller(*out)
 
 
-def rondes(c, P, rayon=0.0268, gros=0.0021):
+# Les montures : la taille des verres, et leur forme (2 : rond ou ovale ; plus : de plus en plus carré)
+MONTURES = {"rondes": dict(rayon=0.0268), "vue": dict(rayon=0.0258, hauteur=0.68, carre=3.6, gros=0.0017), "soleil": dict(rayon=0.0282, hauteur=0.80, carre=3.0, gros=0.0022)}
+
+
+def rondes(c, P, rayon=0.0268, gros=0.0021, hauteur=1.0, carre=2.0):
     """De grosses lunettes rondes : deux cercles, le pont, les branches jusque derrière les oreilles, et leurs verres."""
     e, o, v = c.oeil, c.oreille, P["v"]
     g = np.linspace(0, 2 * np.pi, 28, endpoint=False)
@@ -247,7 +308,7 @@ def rondes(c, P, rayon=0.0268, gros=0.0021):
     incline, galbe = np.radians(7), np.radians(5)
 
     def rond(s, y, r=rayon):
-        x, z = np.cos(g) * r, np.sin(g) * r
+        x, z = (np.sign(f(g)) * np.abs(f(g)) ** (2 / carre) * r * k for f, k in ((np.cos, 1), (np.sin, hauteur)))
         # Chaque verre suit le visage : un peu tourné vers la tempe, le bas plus près des joues
         return np.stack([x * np.cos(galbe) + s * demi, y + x * s * np.sin(galbe) - np.sin(incline) * z, z * np.cos(incline) + e[2] - 0.0035], -1)
     visage = v[(np.abs(v[:, 2] - e[2]) < 0.05) & (v[:, 1] < c.O[1] - 0.02)]

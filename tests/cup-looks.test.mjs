@@ -1,9 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { cupLooks } from "../lib/cup-looks.mjs";
 import { players } from "../lib/joueurs.mjs";
 import { dressOf, personsOf } from "../lib/people.mjs";
 import { shapeOf } from "../lib/cup-shape.js";
+import { filesOf, made, none, roofOf } from "../lib/coiffe.js";
+import { groups } from "../lib/perso.mjs";
 
 test("Le casting couvre exactement les 25 pointeurs et 25 tireurs sans dupliquer leurs silhouettes", () => {
   assert.deepEqual(Object.keys(cupLooks), Object.keys(players));
@@ -50,24 +54,58 @@ test("Les volumes sont reproductibles et épargnent les mains et les pieds au re
   }
 });
 
-test("Les coupes partagent un seul maillage et les six titulaires gardent leur tenue", async () => {
-  const { hairOf } = await import("../lib/cup-hair.js");
-  const { mesh, style } = hairOf();
-  const original = [], cuts = new Set(), panels = new Set();
+test("Chacun des cinquante a sa tête, faite de pièces qui existent, d’une seule couleur", () => {
+  const original = [], panels = new Set(), heads = new Set();
   for (const look of Object.values(cupLooks)) {
-    if (!look.detail) {
+    if (!look.coiffe) {
       original.push(look.name);
       continue;
     }
     panels.add(look.detail.panel);
-    cuts.add(look.detail.cut);
-    if (look.detail.cut === "cap") continue;
-    style(look);
-    assert.ok(mesh.count <= mesh.instanceMatrix.count);
-    assert.ok(mesh.instanceMatrix.array.every(Number.isFinite));
-    assert.ok(mesh.instanceColor.array.every(Number.isFinite));
+    const { tint, body } = players[look.name],
+      { coupe, barbe, chapeau, lunettes, poils } = look.coiffe;
+    // La barbe et les sourcils prennent la couleur des cheveux.
+    assert.match(tint.hair, /^#[0-9a-f]{6}$/, look.name);
+    assert.equal(poils, undefined);
+    for (const [slot, name] of Object.entries({ coupe, barbe, chapeau, lunettes })) if (!none.has(name)) assert.ok(made[slot].includes(name), `${look.name} : ${name}`);
+    heads.add([body, coupe, barbe, chapeau, lunettes, tint.hair].join());
   }
   assert.deepEqual(original, ["Zézette", "Marius", "Fanny", "Tonton Jo", "Jo le Bar", "Nine"]);
   assert.equal(panels.size, 5);
-  assert.equal(cuts.size, 8);
+  assert.equal(heads.size, 44);
+});
+
+test("Chaque pièce de la bibliothèque a son fichier et ses images", () => {
+  const folder = new URL("../public/lanceur/coiffes/", import.meta.url),
+    all = Object.entries(made).flatMap(([slot, names]) => names.map((name) => `${slot}-${name}.bin`));
+  assert.deepEqual(readdirSync(folder).filter((f) => f.endsWith(".bin")).sort(), all.sort());
+  const used = new Set();
+  for (const file of all) {
+    const raw = gunzipSync(readFileSync(new URL(file, folder))),
+      { pieces, images } = JSON.parse(raw.subarray(4, 4 + raw.readUInt32LE(0)).toString());
+    assert.ok(Object.keys(pieces).length, file);
+    for (const name of Object.keys(images)) {
+      used.add(name + ".webp");
+      assert.ok(existsSync(new URL(name + ".webp", folder)), `${file} : ${name}`);
+    }
+  }
+  assert.deepEqual(readdirSync(folder).filter((f) => f.endsWith(".webp")).sort(), [...used].sort());
+});
+
+test("Tout ce que « Mon perso » propose sur la tête donne quelque chose à voir", () => {
+  for (const coupe of Object.keys(groups.coupe.options)) assert.equal(filesOf({ coupe }).length, coupe === "chauve" ? 0 : 1, coupe);
+  for (const barbe of Object.keys(groups.barbe.options)) assert.equal(filesOf({ barbe }).length, barbe === "aucune" ? 0 : 1, barbe);
+  // Une mèche sur le front ne tient pas sous une casquette.
+  assert.deepEqual(filesOf({ coupe: "raie", chapeau: "casquette" }), ["coupe-court", "chapeau-casquette"]);
+});
+
+test("Le chapeau aplatit ce qui est dessous, et rien d’autre", () => {
+  // Un toit au-dessus de la tête, à 10 cm du milieu.
+  const fine = [], index = [];
+  for (let i = 0; i < 40; i++) for (let k = 0; k < 40; k++) fine.push((i - 20) / 150, 0.1, (k - 20) / 150);
+  for (let i = 0; i < 39; i++) for (let k = 0; k < 39; k++) index.push(i * 40 + k, i * 40 + k + 1, i * 40 + k + 40);
+  const room = roofOf([{ p: fine, index }], [0, 0, 0]);
+  assert.ok(Math.abs(room(0.001, 0.12, 0.001).least - 0.1) < 0.01);
+  assert.equal(room(0, 0.3, 0), null);
+  assert.equal(room(0.1, -0.05, 0).least, Infinity);
 });

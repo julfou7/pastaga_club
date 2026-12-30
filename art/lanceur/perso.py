@@ -21,6 +21,8 @@ def reglage(name):
         return corps.target(name)
     pack, name = name.split(":")
     out = np.zeros((corps.COUNT, 3), np.float32)
+    if os.environ.get("LANCEUR_SANS_PACKS") and not os.path.exists(SOURCES + PACK[pack] + name + ".target"):
+        return out  # moins de 2 mm : assez juste pour peindre et pour coiffer, jamais pour refaire un corps
     for line in open(SOURCES + PACK[pack] + name + ".target", encoding="utf8"):
         w = line.split()
         if len(w) == 4 and w[0][0] != "#":
@@ -53,8 +55,7 @@ GENS = {
     # Marius, le papé : trapu, le ventre rond, de gros avant-bras et des mollets secs.
     "marius": {
         "haut": 1.69, "epaule": 0.012, "tenue": {"couleurs": {"sourcils": "#d2ccc2", "bermuda": "#9a8c72", "chaussures": "#a8835c"}, "sans": ["cheveux", "meches"], "imprime": "carreaux",
-            "pieces": {"coupe": {"matiere": "meches", "image": "meches", "couleur": "#e9e5dc"}, "barbe": {"matiere": "meches", "image": "meches", "couleur": "#e9e5dc"},
-                       "chapeau": {"matiere": "tissu", "image": "chapeau_couleur", "relief": "chapeau_relief", "couleur": "#26262a", "duvet": 0.6, "pas": 24, "force": 0.25}},
+            "pieces": {"chapeau": {"matiere": "tissu", "image": "chapeau_couleur", "relief": "chapeau_relief", "couleur": "#26262a", "duvet": 0.6, "pas": 24, "force": 0.25}},
             "images": {"chapeau_couleur": (256, 78), "chapeau_relief": (256, 74), "bermuda_couleur": (640, 76)}},
         "homme": 1, "age": 61, "muscle": 0.62, "poids": 0.8, "taille": 0.42, "proportions": 0.35,
         "traits": {
@@ -83,8 +84,8 @@ GENS = {
     # Fanny : la trentaine, sportive, le visage ovale.
     "fanny": {
         "haut": 1.68, "main": 0.86, "tenue": {"couleurs": {"sourcils": "#4a2c1c", "bermuda": "#f0ece2"}, "sans": ["cheveux", "meches"],
-            "pieces": {"coupe": {"matiere": "meches", "image": "coupe", "couleur": "#74513a"}, "chapeau": {"matiere": "tissu", "image": "chapeau_couleur", "relief": "chapeau_relief", "couleur": "#efe6cf"}},
-            "images": {"coupe": (512, 80), "chapeau_couleur": (512, 80), "chapeau_relief": (256, 72)}},
+            "pieces": {"chapeau": {"matiere": "tissu", "image": "chapeau_couleur", "relief": "chapeau_relief", "couleur": "#efe6cf"}},
+            "images": {"chapeau_couleur": (512, 80), "chapeau_relief": (256, 72)}},
         "sourcils": (0.62, 0.0016), "cils": 0.45,
         "homme": 0, "age": 33, "muscle": 0.62, "poids": 0.47, "taille": 0.52, "proportions": 0.8,
         "traits": {
@@ -102,7 +103,7 @@ GENS = {
     # Jo le Bar : une armoire. Le crâne rasé, une grosse barbe noire, le nez cassé.
     "jo": {
         "haut": 1.81, "epaule": 0.026, "tenue": {"couleurs": {"sourcils": "#17110d", "bermuda": "#2b2d31", "chaussures": "#3b3a3c"}, "sans": ["cheveux", "meches"],
-            "pieces": {"barbe": {"matiere": "meches", "image": "meches", "couleur": "#332a25"}}},
+            "pieces": {}},
         "homme": 1, "age": 44, "muscle": 0.8, "poids": 0.74, "taille": 0.55, "proportions": 0.45,
         "traits": {
             "stomach/stomach-pregnant-incr": 0.2, "stomach/stomach-tone-decr": 0.2, "torso/torso-muscle-pectoral-incr": 0.3, "arms/@upperarm-muscle-incr": 0.35, "arms/@lowerarm-muscle-incr": 0.5, "arms/@lowerarm-scale-horiz-incr": 0.12, "arms/@lowerarm-scale-depth-incr": 0.12,
@@ -120,8 +121,8 @@ GENS = {
     # Zézette : la soixantaine, ronde, les joues pleines.
     "zezette": {
         "haut": 1.58, "main": 0.92, "tenue": {"couleurs": {"sourcils": "#5a2a1c", "bermuda": "#27405f", "chaussures": "#d9566a"}, "sans": ["cheveux", "meches"], "imprime": "fleurs",
-            "pieces": {"coupe": {"matiere": "meches", "image": "coupe", "couleur": "#b3511f"}, "lunettes": {"matiere": "dur", "couleur": "#5db58d"}, "verres": {"matiere": "verre", "couleur": "#e4efe9", "force": 0.16}},
-            "images": {"coupe": (512, 80), "bermuda_couleur": (640, 76)}},
+            "pieces": {"lunettes": {"matiere": "dur", "couleur": "#5db58d"}, "verres": {"matiere": "verre", "couleur": "#e4efe9", "force": 0.16}},
+            "images": {"bermuda_couleur": (640, 76)}},
         "homme": 0, "age": 62, "muscle": 0.42, "poids": 0.86, "taille": 0.4, "proportions": 0.3,
         "traits": {
             "stomach/stomach-pregnant-incr": 0.3, "stomach/stomach-tone-decr": 0.3, "neck/neck-double-incr": 0.6, "neck/neck-scale-vert-decr": 0.3, "neck/neck-scale-horiz-incr": 0.2,
@@ -137,8 +138,7 @@ GENS = {
     # Tonton Jo : grand, sec, tanné par le soleil, un long nez et de grandes oreilles.
     "tonton": {
         "haut": 1.85, "epaule": 0.008, "tenue": {"couleurs": {"sourcils": "#6d5f54", "bermuda": "#5b7c9e", "chaussures": "#39496b"}, "sans": ["cheveux", "meches"],
-            "pieces": {"coupe": {"matiere": "meches", "image": "meches", "couleur": "#a8a4a1"}, "barbe": {"matiere": "meches", "image": "meches", "couleur": "#a8a4a1"},
-                       "chapeau": {"matiere": "tissu", "image": "chapeau_couleur", "relief": "chapeau_relief", "couleur": "#e9c93a"}},
+            "pieces": {"chapeau": {"matiere": "tissu", "image": "chapeau_couleur", "relief": "chapeau_relief", "couleur": "#e9c93a"}},
             "images": {"chapeau_couleur": (512, 80), "chapeau_relief": (256, 72)}},
         "homme": 1, "age": 57, "muscle": 0.44, "poids": 0.24, "taille": 0.62, "proportions": 0.4,
         "traits": {
@@ -155,8 +155,8 @@ GENS = {
     # Nine : la benjamine, fine et vive, la peau brune.
     "nine": {
         "haut": 1.72, "main": 0.85, "tenue": {"couleurs": {"sourcils": "#120c09", "bermuda": "#1d1d22", "chaussures": "#ffffff"}, "sans": ["cheveux", "meches"],
-            "pieces": {"coupe": {"matiere": "meches", "image": "coupe", "couleur": "#4d423c"}, "bandeau": {"matiere": "tissu", "image": "bandeau_couleur", "relief": "bandeau_relief", "couleur": "#9a86c0"}, "creoles": {"matiere": "dur", "couleur": "#d8a23a", "rugueux": 0.3}},
-            "images": {"coupe": (512, 80), "bandeau_couleur": (512, 80), "bandeau_relief": (256, 72)}},
+            "pieces": {"bandeau": {"matiere": "tissu", "image": "bandeau_couleur", "relief": "bandeau_relief", "couleur": "#9a86c0"}, "creoles": {"matiere": "dur", "couleur": "#d8a23a", "rugueux": 0.3}},
+            "images": {"bandeau_couleur": (512, 80), "bandeau_relief": (256, 72)}},
         "sourcils": (0.65, 0.0016), "cils": 0.45,
         "homme": 0, "age": 23, "muscle": 0.64, "poids": 0.42, "taille": 0.6, "proportions": 0.85, "origine": {"african": 1},
         "traits": {
