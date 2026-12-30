@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Plus,
   Minus,
@@ -1127,6 +1127,7 @@ export default function Board({
   useEffect(() => {
     if (comments && active && loaded && stage === "play") prepare(commentator().ready(g));
   }, [comments, active, loaded, stage, sound, g.last?.id]);
+  const headOf = useCallback((seat) => court.current?.headOf(seat) ?? null, []);
   // He also answers the chat, once the boules have stopped.
   const heard = useRef({});
   useEffect(() => {
@@ -2023,7 +2024,7 @@ export default function Board({
       {seated && <Attendance g={g} me={me} away={room.away} crew={crew} busy={!!flying || !!charging} see={see} />}
       {talks && (
         <>
-          {!charging && <Bursts players={g.players} shown={reactions.shown} />}
+          {!charging && <Bursts players={g.players} shown={reactions.shown} headOf={headOf} />}
           {fold ? (
             <TalkBar
               me={me}
