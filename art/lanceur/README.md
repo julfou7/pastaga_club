@@ -96,6 +96,8 @@ blender -b -P scene/monter.py -- film ../../public/sons film.mp4
 node scene/serveur.mjs 'cout.html' images 1440 3120           # ce qu'il coûte à l'image
 ```
 
+Dans les pages `leger`, l'homme de base n'a pas de cheveux : ils sont dans la bibliothèque. Pour les voir, `famille.html`.
+
 Les joueurs côte à côte, dessinés par le code du jeu avec les fichiers de `public/lanceur` : `scene/famille.html`, dont les réglages sont en tête de [`famille.mjs`](scene/famille.mjs).
 
 ```sh
