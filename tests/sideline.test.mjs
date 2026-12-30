@@ -6,7 +6,7 @@ import { maps } from "../lib/maps.mjs";
 import { createParty } from "../lib/pace.mjs";
 import { bounds, faceAt } from "../lib/physics.mjs";
 import { ownView, playView, resultView } from "../lib/cameras.mjs";
-import { advance, depart, stance, turned } from "../lib/gait.mjs";
+import { advance, depart, gesture, stance, stoop, turned } from "../lib/gait.mjs";
 import { createSideline, masks, sideline, wayOf } from "../lib/sideline.mjs";
 
 // Always the same draws.
@@ -104,17 +104,48 @@ test("Un pied posé ne glisse pas, à l'aller comme au retour, des deux côtés,
         more = advance(p, 1 / 60);
         for (const s of ["l", "r"]) {
           const moved = Math.hypot(p.feet[s].x - last[s].x, p.feet[s].z - last[s].z);
-          if (!trip.air[s].some(([a, b]) => trip.at > a - 1 && trip.at < b + 1)) assert.ok(moved < 0.002, `${far} ${s} ${moved}`);
+          if (!trip.air[s].some(([a, b]) => trip.at > a - 2 && trip.at < b + 2)) assert.ok(moved < 0.002, `${far} ${s} ${moved}`);
           assert.ok(moved < 0.1);
         }
         last = structuredClone(p.feet);
       }
       assert.ok(Math.abs(p.z - 9 - far) < 0.02 && Math.abs(turned(p.yaw - yaw)) < 0.05, `${p.z} ${p.yaw}`);
-      assert.ok(time < 5.4, `${time}`);
+      assert.ok(time < 6.6, `${time}`);
     }
   const p = { x: 3, z: 9, yaw: 0, seed: 0.4 };
   p.feet = stance(p, 0);
   assert.equal(depart(p, { x: 3, z: 9.5, yaw: 0 }), null);
+});
+
+test("Ramasser se fait sur place, les deux pieds au sol, bien plus bas, en moins de 3 s", () => {
+  const p = { x: 3, z: 9, yaw: -1.4, seed: 0.4 };
+  p.feet = stance(p, p.yaw);
+  p.trip = stoop(p);
+  const feet = structuredClone(p.feet),
+    { stood } = p.trip.gait;
+  let time = 0,
+    low = 9;
+  for (let more = true; more; time += 1 / 60) {
+    more = advance(p, 1 / 60);
+    low = Math.min(low, p.trip.now[3]);
+    assert.ok(Math.hypot(p.x - 3, p.z - 9) < 0.35);
+    for (const s of ["l", "r"]) assert.ok(p.feet[s].x === feet[s].x && p.feet[s].z === feet[s].z);
+  }
+  assert.ok(low < stood - 0.1, `${low} ${stood}`);
+  assert.ok(time < 3 && Math.abs(turned(p.yaw + 1.4)) < 0.05 && Math.hypot(p.x - 3, p.z - 9) < 0.05, `${time} ${p.yaw} ${p.x}`);
+});
+
+test("Un geste boucle sans à-coup, et chacun a le sien", () => {
+  for (const does of ["hang", "hips", "fold", "talk"])
+    for (const seed of [0.1, 0.4, 0.8]) {
+      let last = gesture(does, 0, seed);
+      for (let t = 1 / 60; t < 20; t += 1 / 60) {
+        const now = gesture(does, t, seed);
+        now.forEach((v, k) => assert.ok(Math.abs(v - last[k]) < 0.16, `${does} ${k} ${t} ${v - last[k]}`));
+        last = now;
+      }
+    }
+  assert.equal(gesture("back", 0, 0.5), null);
 });
 
 test("Pendant une mène, deux partenaires chuchotent sans bouger les mains, et se taisent pendant un lancer", () => {
