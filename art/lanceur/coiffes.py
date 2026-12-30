@@ -136,6 +136,10 @@ def makehuman(nom, sq, P, c, sommet=0.0035):
     x["n"] = normales(x["v"], x["f"], s)
     # Les normales suivent la tête : une mèche isolée ne brille pas comme une plaque
     x["n"] = unit(0.55 * x["n"] * np.sign((x["n"] * (x["v"] - c.O)).sum(1, keepdims=True) + 1e-9) + 0.45 * unit(x["v"] - c.O))
+    # Chaque triangle tourné vers l'extérieur : vu de dos, il s'éclaire comme le dedans de la tête, et fait un trou sombre dans la mèche
+    t = x["v"][x["f"]]
+    dedans = (np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]) * (t.mean(1) - c.O)).sum(1) < 0
+    x["f"] = np.where(dedans[:, None], x["f"][:, ::-1], x["f"])
     x["a_fil"], x["a_ton"] = fils(x) @ C.T, np.ones(len(x["v"]))
     return x
 
