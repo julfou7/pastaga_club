@@ -567,24 +567,41 @@ def capte(sq, mains, tir, lacher=None):
 
     def courbes(t, c, deg, p, debut, fin):
         entre_, sort = max(T[0], -2.5), min(T[-1], 1.0)
-        part = p((entre_ - 0.75, 0), (entre_ + 0.1, 1), (sort - 0.2, 1), (1.36, 0), lisse=0.03)
+        part = p((entre_ - 0.75, 0), (entre_ + 0.1, 1), (sort - 0.06, 1), (min(sort + 0.55, 1.36), 0), lisse=0.03)
         pres, large = (np.exp(-0.5 * (t / l) ** 2) for l in (0.16, 0.3))
         sur = lambda nom: flou(np.interp(t, T, tir[nom]), t, 0.018)
         out = {}
         for nom in tir:
-            if nom in ("t", "bassin_x", "bassin_y"):
+            if nom in ("t", "bassin_x", "bassin_y") or nom[7:] in ("angle", "ecart", "coude"):
                 continue
             x = sur(nom)
-            if nom == "bras_r_angle":
-                x = x + regle[0] * pres
-            if nom == "bras_r_ecart":
-                x = x + regle[1] * pres
             if nom == "dos_penche":
                 x = x + regle[2] * pres
             if "long" not in nom and nom != "jambes":
                 x = rad(x)
             base = np.broadcast_to(np.asarray(c.get(nom, 0.0), float), t.shape)
             out[nom] = base + (x - base) * part
+        # Un bras tendu sur le côté n'a plus d'angle sûr : les bras se mélangent par leur direction et celle du coude
+        for s_ in "rl":
+            dehors = SENS[s_]
+            noms = [f"bras_{s_}_{k}" for k in ("angle", "ecart", "coude")]
+
+            def sens(th, ph, w):
+                d = np.stack([dehors * np.sin(ph), -np.sin(th) * np.cos(ph), -np.cos(th) * np.cos(ph)], -1)
+                e = np.stack([dehors * np.sin(w), np.cos(th) * np.cos(w), -np.sin(th) * np.cos(w)], -1)
+                return d, unit(e - d * (e * d).sum(1, keepdims=True))
+            tenu = [np.stack([np.interp(t, T, x[:, k]) for k in range(3)], 1) for x in sens(*(rad(np.array(tir[n])) for n in noms))]
+            repos = sens(*(np.broadcast_to(np.asarray(c[n], float), t.shape) for n in noms))
+            d, e = (unit(flou(x * (1 - part[:, None]) + y * part[:, None], t, k)) for x, y, k in zip(repos, tenu, (0.02, 0.06)))
+            i0 = int(np.argmin(np.abs(t)))
+            th = np.unwrap(np.arctan2(-d[:, 1], -d[:, 2]))
+            th -= 2 * np.pi * np.round((th[i0] - rad(40 if s_ == "r" else -50)) / (2 * np.pi))
+            ar = np.stack([0 * th, np.cos(th), -np.sin(th)], -1)
+            de = np.array([dehors, 0, 0.0]) - d * d[:, :1] * dehors
+            w = np.unwrap(np.arctan2((e * de).sum(1) / np.maximum((de ** 2).sum(1), 0.01), (e * ar).sum(1)))
+            out[noms[0]] = th + (rad(regle[0]) * pres if s_ == "r" else 0)
+            out[noms[1]] = np.arcsin(np.clip(d[:, 0] * dehors, -1, 1)) + (rad(regle[1]) * pres if s_ == "r" else 0)
+            out[noms[2]] = w
         b = np.stack([sur("bassin_x") + regle[3] / 100 * large, sur("bassin_y") + regle[4] / 100 * large], 1)
         b = np.clip(b, [-0.12, -0.12], [0.1, 0.2])
         out["bassin"] = c["bassin"] + (b - c["bassin"]) * part[:, None]

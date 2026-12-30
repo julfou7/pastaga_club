@@ -51,7 +51,7 @@ def mesurer(chemin, gauche, lache, lisse=1.0):
         arriere, dehors = np.stack([0 * th, np.cos(th), -np.sin(th)], -1), np.array([out, 0, 0.0])
         dehors = dehors - (u * dehors).sum(1, keepdims=True) * u
         # Un bras presque tendu ne dit pas de quel côté va son coude
-        plie = gaussian_filter1d(np.stack([(k * arriere).sum(1), (k * dehors).sum(1)]) + np.array([[0.02], [0.01]]), 2, axis=1, mode="nearest")
+        plie = gaussian_filter1d(np.stack([(k * arriere).sum(1), (k * dehors).sum(1) / np.maximum((dehors ** 2).sum(1), 0.01)]) + np.array([[0.02], [0.01]]), 2, axis=1, mode="nearest")
         o[f"bras_{c}_angle"] = np.degrees(th)
         o[f"bras_{c}_ecart"] = np.degrees(np.arcsin(np.clip(u[:, 0] * out, -1, 1)))
         o[f"bras_{c}_long"] = np.clip(n / (np.linalg.norm(e - a, axis=1).mean() + np.linalg.norm(b - e, axis=1).mean()), 0.5, 0.99)

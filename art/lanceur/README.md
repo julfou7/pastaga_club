@@ -105,6 +105,15 @@ Les plis des habits restent ceux du tir simulé, instant par instant. Un corps b
 
 **Quand un geste bouge dans le temps**, reprends aussi les secondes écrites dans `lib/gesture.mjs` : le début, la visée et la fin de chaque geste, et ses trois moments forts.
 
+### Ajouter un style de tir
+
+Un vrai tir filmé devient un style : téléphone posé, corps entier, une seule personne dans l'image.
+
+1. [GEM-X](https://github.com/NVlabs/GEM-X) (NVIDIA) en tire un mouvement en 3D, un `.npz`. Ni la vidéo, ni ce fichier ne vont dans le dépôt, ni le nom de la personne.
+2. `python3 art/lanceur/capter.py phare tir.npz droite 69 57` en relève les angles dans `tirs.json`. Les deux nombres sont l'image du lâcher et celle du haut du balancier.
+3. `python3 art/lanceur/regestes.py` écrit `public/lanceur/tirs/phare.bin` (24 Ko, chargé seulement par qui s'en sert). `capte` (`geste.py`) pose ces angles sur notre tir, qui garde les doigts, le regard, l'avant et l'après. Il règle le bras et le bassin, le moins possible, pour que la boule parte du même endroit.
+4. Ajoute le style dans `profiles` (`lib/gesture-profiles.mjs`), son image dans `public/gestes`, et monte le numéro de `files` dans `lib/lanceur.js`.
+
 ## Voir le résultat
 
 `scene/serveur.mjs` ouvre une page dans un Chrome sans fenêtre et range les images.
