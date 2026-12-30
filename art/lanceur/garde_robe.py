@@ -155,7 +155,13 @@ class Tailleur(Couture):
                 v_ = v_[v_ != num[i]]
                 if len(v_):
                     num[i] = np.bincount(v_).argmax()
-        self.num = num
+        self.num, self.cotes = num, (e, q)
+        v = self.lignes(v, faces)
+        move(ob, v)
+
+    def lignes(self, v, faces):
+        """Lisse les lignes de couture, et le tissu tout près."""
+        (e, q), num = self.cotes, self.num
         a_, b_ = num[q[:, 0]], num[q[:, 1]]
         manche, cote = e[(a_ != b_) & (np.maximum(a_, b_) > 1)], e[(a_ != b_) & (np.maximum(a_, b_) < 2)]
         deg = np.bincount(np.concatenate([manche, cote]).ravel(), minlength=len(v))
@@ -170,9 +176,11 @@ class Tailleur(Couture):
                 v[ici] += (m[ici] / 2 - v[ici]) * (0.5 if tour % 2 == 0 else -0.3)
             fixe |= d > 0
         pres = np.zeros(len(v), bool)
-        pres[a[(deg[a] > 0).any(1)].ravel()] = True
+        for f in faces:
+            if deg[f].any():
+                pres[f] = True
         v = lisser(v, faces, np.where(pres & (deg == 0), 0.0, 1.0), 6)
-        move(ob, v)
+        return v
 
     def patron(self, ob):
         """Met à plat : devant, dos, deux manches. Les places restent en mètres dans une couche `patron`."""
@@ -277,7 +285,7 @@ class Tailleur(Couture):
         apply(ob)
         q, v = points(leger), points(ob)[: len(leger.data.vertices)]
         assert np.linalg.norm(q - v, axis=1).max() < 0.02
-        move(leger, v)
+        move(leger, self.lignes(v, [list(p.vertices) for p in leger.data.polygons]))  # la division les a bougées
         return leger
 
     def bas_droit(self, q, faces):
