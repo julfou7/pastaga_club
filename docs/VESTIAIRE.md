@@ -44,6 +44,8 @@ Depuis la fin décembre 2026, un haut peut avoir sa vraie coupe, taillée et cou
 | `haut:emesse-sweat` | Sweat Émesse | `capuche` | ÉMESSE | Brun, grand logo et slogan au dos | Brassard | 35 victoires en multi |
 | `haut:obtus-doudoune` | Doudoune Obtus | `doudoune` | OBTUS | Sans manches, noire, matelassée, sur un haut écru | Brassard | 75 réussis aux 100 défis |
 
+[Les sept hauts, de face et de dos](../art/lanceur/garde-robe.jpg)
+
 - **Une touche de couleur d'équipe, pas plus** (Julian, 30 décembre 2026) : le vêtement garde ses couleurs, l'équipe se lit sur une bande, un flanc ou un brassard. Jamais le bleu ni l'orange des équipes ailleurs.
 - **Un objet se mérite** (#285) : chaque nouveau haut a son propre palier, loin des autres, jamais le niveau du joueur. `tests/rhythm.test.mjs` refuse deux objets sur le même palier.
 - **La veste Mistral garde son identifiant.** Qui l'a gagnée la garde, avec la nouvelle coupe.
