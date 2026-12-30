@@ -256,13 +256,14 @@ class Atelier:
             return self.ecrire("barbe-" + nom, {"duvet": fur(duvet * (d > 0.05), 0.80 * d, 2, sombre=0.7), "poil": plante(d, combien, longs, leve, **o), **plus}, (0.72 + 0.22 * lisse(0.5, 1.0, d)) * d, {**im, "barbe": (512, 84)})
         plus = {}
         B, X = lu(bas), lambda p: np.abs(p[:, 0])
+        court = lambda p: 1 - 0.38 * (p[:, 2] > bouche + 0.002) * lisse(0.036, 0.026, X(p))  # au-dessus de la lèvre, rien ne tombe dans la bouche
         if nom == "courte":
-            return entiere(tour, 1300, lambda p: 0.0082 + 0.0050 * B(p), lambda p: 21 + 13 * B(p))
+            return entiere(tour, 1300, lambda p: (0.0082 + 0.0050 * B(p)) * court(p), lambda p: 21 + 13 * B(p))
         if nom == "longue":
-            return entiere(tour, 1250, lambda p: 0.0092 + 0.0300 * B(p) ** 1.3 * lisse(0.064, 0.014, X(p)) + 0.009 * B(p), lambda p: 23 + 27 * B(p), duvet=0.0030, segments=4, courbe=1.0, large=lambda p: 0.0088 + 0.0035 * B(p), desordre=0.20, serre=0.25)
+            return entiere(tour, 1250, lambda p: (0.0092 + 0.0300 * B(p) ** 1.3 * lisse(0.064, 0.014, X(p)) + 0.009 * B(p)) * court(p), lambda p: 23 + 27 * B(p), duvet=0.0030, segments=4, courbe=1.0, large=lambda p: 0.0088 + 0.0035 * B(p), desordre=0.20, serre=0.25)
         if nom == "bouc":
             d = np.maximum(np.maximum(bouc, mous), coins) * nu * P.tete
-            return entiere(d, 620, lambda p: 0.0090 + 0.0130 * B(p) * lisse(0.030, 0.008, X(p)), lambda p: 24 + 18 * B(p), segments=3, serre=0.2)
+            return entiere(d, 620, lambda p: (0.0090 + 0.0130 * B(p) * lisse(0.030, 0.008, X(p))) * court(p), lambda p: 24 + 18 * B(p), segments=3, serre=0.2)
         if nom == "moustache":
             d = c.moustache(v, 0.036) * nu * P.tete
             return entiere(np.clip(1.15 * d, 0, 1), 520, lambda p: 0.0105 + 0.0050 * np.clip(X(p) / 0.034, 0, 1), lambda p: np.full(len(p), 33.0), duvet=0.0024, segments=3, courbe=1.2, large=0.0078, desordre=0.16)
@@ -360,12 +361,12 @@ class Atelier:
                 return 0.0022 * (k > 0.02), 0.88 * k
             poil = fourrure_fine(P, ras, rayonne, couper=1, c=c, plan="rosace", maille=0.024)
             return self.ecrire("coupe-rase", {"poil": (poil, {"matiere": "fourrure", "image": "poils", "couches": 4, "penche": 0.35, "frise": 0.0, "plein": 0.0})}, 0.82 * m, self.poil())
-        def cotes(ligne):
+        def cotes(ligne, front=-0.35):
             """Le peigne d'une coupe à raie : du trait vers les deux côtés, un peu en arrière."""
             def sens(p):
                 r = unit(p - c.O)
-                k = tete(p)
-                s = np.stack([np.sign(p[:, 0] - ligne) * k + 0.10 * np.sign(p[:, 0]) * (1 - k), 0.55 * np.ones(len(p)) - 0.35 * k * avant(p), -1.05 * (1 - k) - 0.15 * k], -1)
+                k = np.maximum(tete(p), lisse(64, 46, np.abs(c.azimut(p))) * lisse(e + 0.010, e + 0.036, p[:, 2]))  # sur le front, jamais vers le bas
+                s = np.stack([np.sign(p[:, 0] - ligne) * k + 0.10 * np.sign(p[:, 0]) * (1 - k), 0.55 * np.ones(len(p)) + front * k * avant(p), -1.05 * (1 - k) - 0.15 * k], -1)
                 return s - r * (s * r).sum(1, keepdims=True)
             return sens
 
@@ -398,8 +399,8 @@ class Atelier:
             return homme(1150, lambda p: recule(p, ecarte=0.35), longs=lambda p: 0.020 + 0.048 * tete(p), haut=lambda p: 0.0045 + 0.0120 * tete(p) + 0.0200 * tete(p) * avant(p) * lisse(0.062, 0.030, np.abs(p[:, 0])),
                          leve=lambda p: 18 + 52 * tete(p) * avant(p), large=lambda p: 0.0095 + 0.0030 * tete(p), segments=6, colle=0.65, desordre=0.10, touffe=0.40, combien_touffes=90, fines=0.10)
         if nom == "brosse":  # debout sur le dessus, ras sur les côtés
-            return homme(1350, lambda p: rayonne(p, 0.7), longs=lambda p: 0.0085 + 0.0135 * tete(p) + 0.006 * tete(p) * avant(p), haut=lambda p: 0.004 + 0.021 * tete(p),
-                         leve=lambda p: 20 + 48 * tete(p), large=lambda p: 0.0085 + 0.001 * tete(p), segments=3, colle=0.0, desordre=0.24, touffe=0.20, combien_touffes=160, fines=0.20, inertie=0.8, rare=0.8)
+            return homme(1500, lambda p: rayonne(p, 1.1), longs=lambda p: 0.0095 + 0.0140 * tete(p) + 0.008 * tete(p) * avant(p), haut=lambda p: 0.004 + 0.021 * tete(p),
+                         leve=lambda p: 18 + 44 * tete(p), large=lambda p: 0.0095 + 0.001 * tete(p), segments=3, colle=0.0, desordre=0.24, touffe=0.20, combien_touffes=160, fines=0.20, inertie=0.8, rare=2.0, fondu=0.030)
         if nom == "couronne":  # dégarni : le tour seulement, et il s'éclaircit vers le haut
             haut_ = lambda p: c.ligne(COURONNE, c.azimut(p)) - (p[:, 2] - e) + 0.006 * bruit(p, 150, 29, 2)
             return homme(900, lambda p: rayonne(p, 0.0), couronne=haut_, fondu=0.034, rare=0.10, longs=lambda p: np.full(len(p), 0.021), haut=lambda p: np.full(len(p), 0.0060),
@@ -421,7 +422,7 @@ class Atelier:
         def visage(x, ouvre=60.0):
             """De longs cheveux ne passent jamais devant le visage : ils s'écartent sur les tempes."""
             a = c.azimut(x)
-            manque = np.maximum(ouvre + 10 * lisse(e - 0.02, e - 0.10, x[:, 2]) - np.abs(a), 0) * lisse(e + 0.055, e + 0.015, x[:, 2]) * np.where(a == 0, 0, np.sign(a))
+            manque = np.maximum(ouvre + 10 * lisse(e - 0.02, e - 0.10, x[:, 2]) - np.abs(a), 0) * lisse(e + 0.034, e - 0.004, x[:, 2]) * np.where(a == 0, 0, np.sign(a))
             k = np.radians(manque)
             u, w = x[:, 0], x[:, 1] - c.O[1]
             return np.stack([u * np.cos(k) - w * np.sin(k), c.O[1] + u * np.sin(k) + w * np.cos(k), x[:, 2]], -1)
@@ -447,7 +448,7 @@ class Atelier:
         m = m * (0.55 + 0.45 * lisse(0.0, 0.010, d(v)))
         if nom in ("carre", "long"):
             au_dos = nom == "long"
-            x = pousse(860 if au_dos else 900, d, m, cotes(0.022), raie=0.022, longs=lambda p: np.full(len(p), 0.2), haut=lambda p: 0.0060 + 0.0085 * tete(p) * lisse(0.0, 0.025, np.abs(p[:, 0] - 0.022)) + 0.019 * oreille(p),
+            x = pousse(860 if au_dos else 900, d, m, cotes(0.022, 0.7), raie=0.022, rare=2.2, fondu=0.020, longs=lambda p: np.full(len(p), 0.2), haut=lambda p: 0.0060 + 0.0085 * tete(p) * lisse(0.0, 0.025, np.abs(p[:, 0] - 0.022)) + 0.019 * oreille(p),
                        leve=24, large=lambda p: 0.0165 + 0.0020 * tete(p), segments=10 if au_dos else 7, colle=0.7, desordre=0.07, touffe=0.30, combien_touffes=90, fines=0.0, pend=True, fin=(e - 0.27, 0.48) if au_dos else (e - 0.102, 0.27),
                        garde=derriere if au_dos else visage, poids=pese, vague=0.0035 if au_dos else 0.0, periode=0.085, racine=0.62)
             return self.ecrire("coupe-" + nom, {"cheveux": x}, 0.96 * m, {"meches": (512, 84)})

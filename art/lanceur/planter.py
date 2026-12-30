@@ -44,7 +44,8 @@ def image_meches(chemin, N=512, graine=3, onde=0.0):
                 serre = rng.uniform(0.10, 0.60) * (1.0 if rang == 0 else 0.8)  # comme elle se resserre vers sa pointe
                 x = x0 + (cible - x0) * serre * t ** 1.7 + penche * t + rng.normal(0, 0.05) * t ** 2 + (0.012 + onde) * np.sin(t * rng.uniform(4, 8) + rng.uniform(0, 6.3))
                 ton = np.clip(touffes[int(np.clip(x0, 0, 0.999) * 9)] * rng.uniform(0.62, 1.12), 0.22, 0.95)
-                brins.append((np.clip(x, 0.035, 0.965) * L, t * fin * H, rng.uniform(*gros), ton))
+                debut = 0.085 * rng.random() ** 1.3  # les racines ne s'alignent pas
+                brins.append((np.clip(x, 0.035, 0.965) * L, (debut + t * (fin - debut)) * H, rng.uniform(*gros), ton))
             a, l = _peindre(brins, L, H, 5)
             A[rang * H:(rang + 1) * H, b * L:(b + 1) * L], B[rang * H:(rang + 1) * H, b * L:(b + 1) * L] = a, l
     B = remplir(B, A > 0.3)
@@ -148,6 +149,8 @@ def planter(P, f, c, densite, combien, rng, sens, longs, haut, large=0.010, leve
     propre = unit(propre * np.sign((propre * dehors).sum(-1, keepdims=True) + 1e-9))
     fine = (rng.random(M) < fines) | (not pend) & (bord < rng.uniform(0.35, 0.95, M))
     W = ((large(p) if callable(large) else large) * rng.uniform(0.75, 1.20, M))[:, None] * (1 - (0.10 if pend else 0.38) * t ** 2)[None] * np.where(fine, 0.85, 1)[:, None]
+    if lisiere is not None:  # au bord, une mèche ne déborde pas de la lisière
+        W = np.minimum(W, 0.0045 + 1.7 * np.maximum(lisiere(p), 0)[:, None] + 0.004 * t[None])
     # La racine est dans l'ombre des autres, la pointe au soleil
     clair = rng.uniform(*ton, M)[:, None] * (racine + (1.10 - racine) * lisse(0, 0.75, t))[None] * (0.80 + 0.26 * couche)[:, None]
     clair = clair * (1 + 0.10 * bruit(p, 140, 5, 2))[:, None] + (1 - bord)[:, None] * 0.10
