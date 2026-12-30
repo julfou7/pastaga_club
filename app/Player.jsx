@@ -294,7 +294,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture,
         <button className="round" aria-label="Fermer" onClick={close}>
           <X />
         </button>
-        <h2 key={entrance ? "fin" : tab}>{entrance ? title : row === "pointage" ? "Et tu pointes comment ?" : steps[tab].ask}</h2>
+        <h2 key={entrance ? "fin" : tab}>{entrance ? title : { pointage: "Et tu pointes comment ?", humeur: "Et tu fais quelle tête ?" }[row] ?? steps[tab].ask}</h2>
         {!entrance && (
           <button className="round dice" aria-label="Au hasard" title="Au hasard" onClick={roll}>
             <Dices key={spin} />

@@ -2025,7 +2025,7 @@ Tout ce qui se voit du joueur, sur un seul écran, à composer étape par étape
 | **Tenue** | Tu mets quoi ? | Haut, dos ([Maillot de champion](#cadeaux-exclusifs)), bas, chaussures, poignet, ceinture |
 | **Sponsors** | Qui paie le maillot ? | Poitrine, dos, manches |
 | **Boules** | Tu joues avec quoi ? | Boules, rond, [cochonnet](#cochonnets-à-gagner), [sacoche](#sacoches) |
-| **Style** | Et tu tires comment ? Au pointage : Et tu pointes comment ? | Style de tir, style de pointage, humeur |
+| **Style** | Et tu tires comment ? Au pointage : Et tu pointes comment ? À l’humeur : Et tu fais quelle tête ? | Style de tir, style de pointage, humeur |
 
 - **Le bouton jaune mène à l'étape suivante**, et une pression sur une étape y va tout de suite, dans n'importe quel ordre. Les étapes vues passent en jaune. Une seule ligne de choix à la fois.
 - **Son joueur est toujours là, au-dessus des choix, à gauche sur un ordinateur.** Il change à chaque choix et tourne sur lui-même. Il tourne aussi sous le doigt. La vue se rapproche du visage, du buste ou des pieds selon la ligne. Le dos se montre tout seul pour les lignes « Dos ». Des boules, un rond, un cochonnet ou une sacoche s'affichent aussi en grand à côté de lui.
