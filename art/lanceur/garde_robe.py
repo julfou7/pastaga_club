@@ -10,7 +10,7 @@ from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import perso
-from squelette import Squelette
+from squelette import OS, Squelette
 from atelier import ARMS, NAMES, apply, index, normals, piece, points, move, smooth, weights
 from couture import ENCOCHE, tours
 from habits import Couture, boucles, chemin, deplier, lisser, poids, trianguler
@@ -42,9 +42,10 @@ def sur_le_bras(v, j, s):
 
 
 class Tailleur(Couture):
-    def coque(self, manche=0.62, ourlet=0.105, aise=0.017, aise_bras=0.24, droit=0.92, col=0.012, pente=0.62, evase=1.0, nom="haut"):
+    def coque(self, manche=0.62, ourlet=0.105, aise=0.017, aise_bras=0.24, droit=0.92, col=0.012, pente=0.62, tube=None, nom="haut"):
         """Le vêtement sans ses pièces cousues. `manche` : jusqu'où va la manche (1 le coude, 2 le poignet, 0 sans). `col` et
-        `pente` : la hauteur et l'inclinaison de l'encolure. `aise_bras` : de combien la manche est plus large que le bras."""
+        `pente` : la hauteur et l'inclinaison de l'encolure. `aise_bras` : de combien la manche est plus large que le bras.
+        `tube` : le rayon d'une manche ample, en haut du bras, au coude et au-dessus du poignet."""
         ob, j, s = self.cloth(nom, None), self.j, self.size
         for side in "lr":
             if manche > 0:
@@ -67,11 +68,14 @@ class Tailleur(Couture):
         v = v + n * (aise * (0.45 + 0.55 * bas) * (1 - 0.75 * pres) * s)[:, None]
         for side in "lr":
             t, axe = sur_le_bras(v, j, side)
-            k = arm * (v[:, 0] * j["upperarm_" + side][0][0] > 0) * smooth(0.10, 0.62, t)
+            k = arm * (v[:, 0] * j["upperarm_" + side][0][0] > 0) * (smooth(0.04, 0.40, t) if tube else smooth(0.10, 0.62, t))
             r = v - axe
             large = np.linalg.norm(r, axis=1, keepdims=True)
             # Une manche longue est un tube : elle ne suit ni le muscle ni le coude, et garde sa largeur jusqu'au poignet
-            veut = np.maximum(large * (1 + aise_bras), (0.050 - 0.009 * np.clip(t - 1, 0, 1)[:, None]) * (1 + aise_bras) * evase if manche > 1 else 0)
+            if tube:  # elle s'affine de l'épaule au poignet, sans quoi elle fait un ballon à l'avant-bras
+                veut = np.maximum(large + 0.012, np.interp(t, [0.3, 1, 1.75], tube)[:, None])
+            else:
+                veut = np.maximum(large * (1 + aise_bras), (0.050 - 0.009 * np.clip(t - 1, 0, 1)[:, None]) * (1 + aise_bras) if manche > 1 else 0)
             v = v + r / np.maximum(large, 1e-6) * (veut - large) * k[:, None] + np.array([0, 0, -0.010]) * (k * (t < 1.7))[:, None]
         v = self.straight(v, arm, z, droit)
         # Les raccords s'effacent, et le tissu enjambe le creux du dos et des fesses au lieu d'y descendre
@@ -222,6 +226,18 @@ class Tailleur(Couture):
             a, b = epaule["lr"[int(k) - 2]]
             return a - j["lowerarm_" + "lr"[int(k) - 2]][1]
         uv, num, vert, tri = deplier(ob, panneau, coupes, haut)
+        # La hauteur d'un point, sur une manche, est sa vraie place le long du bras : une bande se rejoint à la couture
+        q, zero = points(ob), np.zeros(len(ob.data.vertices))
+        for k, s in enumerate("lr"):
+            l = np.unique(tri[num == 2 + k])
+            if not len(l):
+                continue
+            t = lisser(sur_le_bras(q, j, s)[0][:, None], [list(p.vertices) for p in ob.data.polygons], zero, 40, 0.5)[vert[l], 0]  # le coude s'arrondit
+            a, b = (np.linalg.norm(j[o + s][1] - j[o + s][0]) for o in ("upperarm_", "lowerarm_"))
+            y = -np.where(t < 1, a * t, a + b * (t - 1))
+            la = t > 0.3
+            y += np.mean(uv[l, 1][la] - y[la])
+            uv[l, 1] += (y - uv[l, 1]) * smooth(0.02, 0.30, t)
         me = ob.data
         me.uv_layers[0].data.foreach_set("uv", uv.astype(np.float32).ravel())
         if "piece" in me.attributes:
@@ -316,6 +332,17 @@ class Tailleur(Couture):
         # Le bas pend d'un seul tenant : il ne se partage pas d'un coup entre les deux cuisses
         haut = smooth(self.j["spine_03"][0][2] - 0.10, self.j["spine_03"][0][2] - 0.25, q[:, 2]) * (np.abs(q[:, 0]) < 0.24)
         w = lisser(w, f, 1 - haut, 90)
+        # La manche tient au bras : si le buste la retient trop loin de l'épaule, elle s'écrase dès que le bras se lève
+        buste = [i for i, n in enumerate(OS) if n.startswith(("spine", "pelvis", "ventre", "clavicle"))]
+        manche = np.isin(np.arange(len(q)), f[num >= 2])
+        for s in "lr":
+            e = OS.index("upperarm_" + s)
+            t, _ = sur_le_bras(q, self.j, s)
+            k = smooth(0.10, 0.62, t) * (q[:, 0] * self.j["upperarm_" + s][0][0] > 0) * manche
+            d = w[:, buste] * k[:, None]
+            w[:, buste] -= d
+            w[:, e] += d.sum(1)
+        w = lisser(w, f, 1 - smooth(0.17, 0.22, np.abs(q[:, 0])) * smooth(self.j["spine_03"][0][2] - 0.12, self.j["spine_03"][0][2], q[:, 2]), 12)
         return {"v": q, "f": f, "uv": uv.reshape(-1, 3, 2).astype(float), "w": w / w.sum(1, keepdims=True), "piece": num}
 
 
@@ -370,9 +397,9 @@ COUPES = {
     # Marinière : col bateau, manches trois quarts passées
     "bateau": dict(manche=1.72, ourlet=0.085, aise=0.016, aise_bras=0.20, col=-0.012, pente=0.40, plis=0.02, raide=3),
     # Sweat à capuche : large, il blouse sur le bord-côte
-    "capuche": dict(manche=1.93, ourlet=0.10, aise=0.031, aise_bras=0.42, evase=1.14, col=0.006, pente=0.62, plis=0.035, raide=9, bord=0.058, poignet=0.20, masse=0.4),
+    "capuche": dict(manche=1.93, ourlet=0.10, aise=0.031, tube=(0.069, 0.058, 0.046), col=0.006, pente=0.62, plis=0.035, raide=9, bord=0.058, poignet=0.20, masse=0.4),
     # Veste zippée, col montant
-    "veste": dict(manche=1.95, ourlet=0.10, aise=0.026, aise_bras=0.32, evase=1.05, col=0.010, pente=0.60, plis=0.025, raide=7, bord=0.045, poignet=0.15, masse=0.3),
+    "veste": dict(manche=1.95, ourlet=0.10, aise=0.026, tube=(0.066, 0.055, 0.045), col=0.010, pente=0.60, plis=0.025, raide=7, bord=0.045, poignet=0.15, masse=0.3),
     # Chemise d'été : ample, droite, manches courtes et larges
     "chemise": dict(manche=0.74, ourlet=0.10, aise=0.028, aise_bras=0.52, droit=1.0, col=0.004, pente=0.85, plis=0.018, raide=4),
     # Sous la doudoune : un tee-shirt à manches longues

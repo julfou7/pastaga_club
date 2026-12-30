@@ -49,7 +49,7 @@ Depuis la fin décembre 2026, un haut peut avoir sa vraie coupe, taillée et cou
 - **Une touche de couleur d'équipe, pas plus** (Julian, 30 décembre 2026) : le vêtement garde ses couleurs, l'équipe se lit sur une bande, un flanc ou un brassard. Jamais le bleu ni l'orange des équipes ailleurs.
 - **Un objet se mérite** (#285) : chaque nouveau haut a son propre palier, loin des autres, jamais le niveau du joueur. `tests/rhythm.test.mjs` refuse deux objets sur le même palier.
 - **La veste Mistral garde son identifiant.** Qui l'a gagnée la garde, avec la nouvelle coupe.
-- **Les places du texte et des sponsors** : poitrine, dos et manches, comme sur le polo. Un sponsor choisi au dos prend la place du dessin du dos, le nom de l'équipe reste au-dessus sur la Mistral.
+- **Les places du texte et des sponsors** : poitrine, dos et manches, comme sur le polo. Un sponsor choisi au dos prend la place du dessin du dos, le nom de l'équipe reste au-dessus sur la Mistral. Avec le « Maillot de champion », « CHAMPION DU PASTAGA » et le nom du joueur prennent la place de l'équipe et du dessin du dos, sur les sept.
 - **Si une coupe n'arrive pas** (réseau coupé), le polo reste porté.
 
 ### Ajouter un modèle, ou une coupe
