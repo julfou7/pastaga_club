@@ -5,6 +5,7 @@ import { gestures, pointings } from "../lib/gesture-profiles.mjs";
 import { anyLook, goalFor, groups, groupsIn as allGroupsIn, has, hides, lookOf, offered, optionsIn as allOptionsIn, shortLook, tabs } from "../lib/perso.mjs";
 import { entrances, quipOf, steps } from "../lib/quips.mjs";
 import { goalOf, inSlot, isOwned, slots } from "../lib/skins.mjs";
+import { tellSouvenir } from "../lib/souvenirs.mjs";
 import { shirts } from "../lib/shirts.mjs";
 import { fx } from "../lib/sound.mjs";
 import { Head, OptionIcon } from "./PersoIcons";
@@ -132,7 +133,7 @@ const Dots = ({ to, value, pick }) => (
 // entrance. One row of choices at a time, and the player above, changed at once. What is theirs is put on and kept as soon as it is touched. Something still to win is
 // only tried on. `look`: as kept on the device. `facts`: what the player did and won, see `has` in lib/perso.mjs. `worn`:
 // the id worn in each slot of lib/skins.mjs, `wear` changes it. `start`: the row it opens at.
-export function Player({ look: kept, facts, name, worn, wear, gesture, chooseGesture, pointing, choosePointing, start, later, keep, close }) {
+export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture, chooseGesture, pointing, choosePointing, start, later, keep, close }) {
   // Trial of what is not drawn in the game yet: localStorage "pc-bientot" to true.
   const [all] = useState(() => localStorage.getItem("pc-bientot") === "true"),
     [menu] = useState(() => menuOf(all)),
@@ -197,6 +198,8 @@ export function Player({ look: kept, facts, name, worn, wear, gesture, chooseGes
   // What is theirs comes first.
   tiles = [...tiles.filter((t) => !t.goal), ...tiles.filter((t) => t.goal)];
   const shown = tiles.find((t) => t.id === (tried ?? own)) ?? tiles[0],
+    // Where and how it was won, when the device knows.
+    won = row === "geste" ? null : tellSouvenir(souvenir?.(thing ? shown.id : `${row}:${shown.id}`)),
     tint = thing || (row === "pieds" && ["bouliste", "obtus"].includes(shown.id)) ? null : groups[row].tint,
     dressed = useMemo(() => (tried && !thing ? { ...look, [row]: tried } : look), [look, tried, row, thing]),
     shirt = row === "maillot" ? shown.id : worn.maillot;
@@ -323,6 +326,7 @@ export function Player({ look: kept, facts, name, worn, wear, gesture, chooseGes
           ) : (
             shown.note && <small>{shown.note}</small>
           )}
+          {!shown.goal && won && <small className="memory">{won}</small>}
         </p>
         <div className="persolist" ref={list}>
           <div className={"persogrid " + (throws[row] ? "films" : tiles.length < 4 ? "few" : "")} role="group" aria-label={nameOf(row)}>

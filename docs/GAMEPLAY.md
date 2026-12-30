@@ -136,6 +136,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 ### Rond de lancer
 
 - Sept ronds OBTUS (`lib/rings.mjs`), d'après les modèles du commerce : **pliants** à huit segments (tricolore, noir et jaune, rouge) et **rigides** (corail, jaune, rouge, vert). Tous font 50 cm à l'intérieur et 56,6 cm à l'extérieur : **le choix ne change rien aux lancers**. Tout le monde commence avec le corail ; les autres se débloquent avec les [niveaux](#niveaux-et-collection-de-boules).
+- S'y ajoutent deux ronds gagnés avec les [contrats du bar](#la-sacoche-lardoise-et-plus-que), « Le zinc » (rigide, gris clair) et « L'ardoise » (pliant, anthracite et crème).
 - S'y ajoutent cinq ronds [offerts](#cadeaux-exclusifs), de même taille : deux rigides (menthe, lavande) et trois pliants (cadran solaire, cible, laurier).
 - Le rond se choisit dans [« Mon joueur »](#mon-joueur), ou avant une partie dans « Ma boule et mon rond ». Les ronds à débloquer y sont montrés avec leur niveau. L'appareil retient le dernier choisi. Sans choix, ou si le rond choisi n'est pas encore débloqué, on joue avec le corail, sur tous les terrains. Une partie où personne n'a de rond prend aussi le corail.
 - **Hors ligne**, le rond choisi sert à toutes les mènes. Il sert aussi au tir de précision, au défi du jour et aux 100 défis.
@@ -812,6 +813,31 @@ Demandés par Julian le 27 décembre 2026. Des boules, des ronds, un cochonnet e
 - Un paquet ouvert est noté sur l'appareil (`pc-cadeaux`). Sur un autre appareil du même compte, il se rouvre une fois. Le cadeau, lui, suit le compte.
 - Dédé ne dit rien du premier lancer avec un rond offert, et aucune carte ne l'annonce aux autres.
 - Six séries de boules sont prévues, à 7 et 30 défis du jour, aux niveaux 16 et 24 du tir, à 50 et 100 défis réussis. Tant que leur rendu manque (`soon`), le jeu les cache, sans paquet ni barre. Celui qui a déjà fait ce qu'il faut les recevra ce jour-là.
+
+## La sacoche, l'ardoise et « Plus que… »
+
+Pour donner envie de rejouer (#286). **Rien n'est à vendre, rien n'est tiré au sort et rien ne change un lancer.** Règles dans `lib/contracts.mjs`, `lib/souvenirs.mjs` et `nearest` (`lib/skins.mjs`), écrans dans `app/Haul.jsx` et `app/Slate.jsx`.
+
+**La sacoche à ouvrir**
+
+- Quand une partie ou une épreuve fait gagner quelque chose, **la [sacoche](#sacoches) du joueur glisse à l'écran**, 1,5 s après l'arrêt de la dernière boule. Il tire la fermeture éclair et sort ses objets un par un : boules, rond, cochonnet, sacoche, vêtement, accessoire ou sponsor.
+- Chaque objet se met tout de suite ou reste pour plus tard. Un sponsor, gagné pour la poitrine, le dos et les manches à la fois, ne compte que pour un objet et se met à la poitrine.
+- Les [cadeaux exclusifs](#cadeaux-exclusifs) gardent leur paquet, ouvert avant la sacoche.
+- **Elle n'attend personne** : si la revanche part ou si le joueur quitte, ce qu'il n'a pas sorti l'attend à la fin de la partie suivante. Les objets sont à lui de toute façon.
+- Ce qui était déjà gagné avant l'arrivée de la sacoche, ou sur un autre appareil du même compte, n'y est pas (`pc-vus`).
+
+**Le souvenir** : chaque objet gagné garde le jour, le terrain, le score et le plus beau coup du joueur dans la partie, avec sa distance : « Vieux-Port · 13-11 · Carreau à 9,2 m ». Il se lit en sortant l'objet de la sacoche, puis dans [« Mon joueur »](#mon-joueur). Du plus beau au moins beau : carreau, carambolage, biberon, palet, contre, bec. La distance va du rond à l'endroit visé pour un tir, à la boule arrêtée sinon. Une épreuve solo ne garde que son nom. Il reste sur l'appareil (`pc-souvenirs`), et les objets plus anciens n'en ont pas.
+
+**L'ardoise du bar** : trois contrats à la fois, à remplir en jouant une partie normale, hors ligne ou en ligne. Elle s'ouvre sous « Mon joueur » à l'accueil, et depuis la fin de partie.
+
+- **Un contrat rempli rapporte 5 points d'expérience** et compte pour deux ronds : **« Le zinc » à 10 contrats, « L'ardoise » à 40**. Un autre prend aussitôt sa place.
+- **Il compte aussi dans une partie perdue.** Aucun ne demande de perdre, de rater ou de quitter. Une partie quittée ne remplit rien.
+- Les dix-huit contrats viennent toujours dans le même ordre, les plus faciles d'abord : finir une partie en 13, gagner une mène de 3 points, 3 tirs réussis, la première mène, 2 mènes de suite, un bec ou un contre, un palet ou un carreau, gagner, moins de 60 cm du but en moyenne sur 5 boules pointées au moins, aucune boule nulle ni nari sur 6 boules au moins, finir au Vieux-Port, au Candou, à La Ciotat, au terrain vague ou au Pastaga Masters, battre des ordis Club ou National, 3 mènes de suite, finir une partie en ligne avec quelqu'un. Une mène nulle ne coupe pas une série.
+- **On peut en changer un**, puis un autre après chaque partie finie. Les six derniers remplis ou changés ne reviennent pas tout de suite.
+- Aucune date limite. Le compte reste sur l'appareil (`pc-contrats`), mais les ronds gagnés suivent le compte Google.
+- Rien au tir de précision, aux 100 défis, au défi du jour, à l'entraînement, ni quand un enfant joue.
+
+**« Plus que 2 carreaux »** : l'objet le plus proche, en gris, avec sa barre et ce qui manque. Un à la fin d'une partie, sauf si un contrat vient d'être rempli, trois sur l'ardoise, de préférence gagnés de trois façons différentes. Ni les cadeaux exclusifs, ni ce que rapporte une Fanny reçue n'y sont.
 
 ## Les 100 défis
 
@@ -1744,7 +1770,7 @@ Deux choix pour jouer, demandés par Julian le 25 décembre 2026 : **Solo** et *
 
 | Menu | Entrées |
 | --- | --- |
-| **Accueil** | Solo et Multi, puis Mon joueur. Rien d'autre dessous. |
+| **Accueil** | Solo et Multi, puis Mon joueur, et en petit [L'ardoise du bar](#la-sacoche-lardoise-et-plus-que). |
 | **Solo** | Contre les ordis (la partie [hors ligne](#hors-ligne-et-en-ligne)), [Entraînement](#entraînement), [Défi du jour](#défi-du-jour), [Les 100 défis](#les-100-défis), d'où s'ouvre le [tir de précision](#tir-de-précision). |
 | **Multi** | Créer un salon, Rejoindre, [Tournoi à deux](#tournoi-à-deux), [Amis](#amis-et-invitations). |
 
@@ -1827,7 +1853,7 @@ Deux choix pour jouer, demandés par Julian le 25 décembre 2026 : **Solo** et *
   - **Une phrase** selon la partie, différente pour le gagnant et le perdant : Fanny, remontée, un point d'écart, large, ordinaire, et défaite contre des ordis. Elle se lit, elle ne s'entend pas (`lib/final.mjs`).
   - **Trois boutons de la même forme** (Julian, 27 décembre 2026) : rejouer, plus grand et seul en jaune, puis « Partager » et « Quitter » côte à côte. En ligne, « Non merci » prend la place de « Quitter ».
   - **Deux petits ronds dans le décor** : une règle dans le coin ouvre les mesures, et après une Fanny, une bouche qui gigote sur la marche des perdants la rejoue.
-  - **L'expérience** tient sur une ligne : le niveau, la barre et le total gagné. Un appui montre le détail. Un nouveau niveau, ses boules et son rond ressortent sur fond jaune.
+  - **L'expérience** tient sur une ligne : le niveau, la barre et le total gagné. Un appui montre le détail. Un nouveau niveau ressort sur fond jaune. Ses boules et son rond sont dans la [sacoche](#la-sacoche-lardoise-et-plus-que). Dessous, une seule ligne : le contrat rempli, sinon « Plus que 2 carreaux », qui ouvre l'ardoise.
   - Un appareil qui réduit les animations n'a ni confettis ni mouvement.
 - **Hors ligne, ou seul en ligne avec des ordis** : « On remet ça ! » après une victoire, « La revanche ! » après une défaite. Elle part aussitôt.
 - **En ligne, dès qu'il y a au moins deux personnes, chacun répond** : « On rejoue ! » ou « Non merci ». Le capitaine n'a pas de rôle particulier.
@@ -1926,13 +1952,14 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 | Niveau de la [campagne de tir](#campagne-de-tir), la première fois | 5, ou 10 pour le dernier d'une étape |
 | Un des [100 défis](#les-100-défis), la première fois | 5, ou 10 pour le dernier d'un palier |
 | Défi du jour fini | 10, plus 3 par point |
+| [Contrat du bar](#la-sacoche-lardoise-et-plus-que) rempli | 5 |
 
 - **Chaque niveau est plus long que le précédent.** Une partie normale en 13 points rapporte environ 45, donc à peu près 5 parties pour le niveau 2, 13 pour le 3, 26 pour le 4, 43 pour le 5, 70 pour le 6, 110 pour le 7, 170 pour le 8 et 260 pour le 9. C'est une moyenne mesurée en faisant jouer l'ordi à toutes les places : une victoire ou de beaux coups font aller plus vite.
 - Aucun mode n'est un raccourci : une partie courte rapporte environ la moitié d'une normale, et une série de tir de précision surtout selon ses points.
 - **Il faut finir la partie.** Une partie quittée ne rapporte pas d'expérience. Chaque partie compte une seule fois, même après avoir rechargé la page ; la revanche en est une autre.
 - Seules comptent les boules que la personne a jouées elle-même, jamais celles de l'ordi qui l'a remplacée. Une partie contre des ordis rapporte autant.
 - **Hors ligne**, l'expérience va au joueur de l'appareil.
-- [La fin de partie](#fin-de-partie-et-revanche) montre l'expérience gagnée, le nouveau niveau, les boules et le rond débloqués.
+- [La fin de partie](#fin-de-partie-et-revanche) montre l'expérience gagnée et le nouveau niveau. Les boules et le rond débloqués sont dans la [sacoche](#la-sacoche-lardoise-et-plus-que).
 - **Les boules se choisissent dans [« Mon joueur »](#mon-joueur)**, avec le rond, le cochonnet, la sacoche, le maillot et le style de tir. Sans choix du joueur, le jeu prend la plus belle série débloquée.
 - **Boules, ronds, cochonnets et sacoches viennent d'un même catalogue** (`lib/skins.mjs`), avec leur condition : un niveau, des parties en multi ou un [cadeau](#cadeaux-exclusifs). Rien n'est à vendre et rien ne change un lancer.
 - **Ce qui est gagné le reste**, même si les stats repartent de zéro ou si une condition change ensuite. La liste est sur l'appareil, et suit le compte Google : celles de deux appareils se réunissent.
@@ -2463,6 +2490,7 @@ Un fichier du jeu qui arrive mal suffit à empêcher l'écran de s'afficher. Cel
 | Défi du jour : situations, tirage, texte à partager | `lib/defi.mjs`, écrans dans `app/Defi.jsx` |
 | Tournoi à deux : tours, scores, tirage du tableau, force des équipes (`strength`), surprises (`upset`), durée (`cupLife`) ; les cinquante joueurs, leur précision (`precision`) et leur façon de jouer (`way`) | `lib/tournoi.mjs` ; `lib/joueurs.mjs`. Écrans dans `app/Cup.jsx`, retour au tournoi dans `lib/cups.mjs`, pause automatique dans `isDeserted` (`lib/halt.mjs`) |
 | Maillots | `lib/shirts.mjs`, dessin dans `app/Shirt.jsx`, nom sur le polo dans `letter` (`lib/lanceur.js`) |
+| Sacoche de fin de partie, contrats, souvenirs, « Plus que… » | `lib/contracts.mjs`, `lib/souvenirs.mjs`, `nearest` dans `lib/skins.mjs`, écrans `app/Haul.jsx` et `app/Slate.jsx` |
 | Cadeaux exclusifs : prochain cadeau, paquets | `lib/gifts.mjs`, écrans dans `app/Gift.jsx`, conditions dans `lib/skins.mjs` et `lib/rings.mjs` |
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, ce qu'un tir change dans la mène dans `lib/verdict.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, ce que Dédé remarque entre deux lancers dans `lib/commentary-story.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
@@ -2883,4 +2911,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-30 | Le gaucher aérien suit maintenant un vrai tir, capté en 3D : buste couché, jambes presque droites, hanches qui s'ouvrent au lâcher, fin sur la pointe des pieds et les deux bras en l'air. Mêmes instants, même trajectoire, même difficulté (#265). |
 | 2026-12-30 | Dix styles de tir au lieu de deux dans « Mon joueur » : huit nouveaux gestes, au balancier relevé sur de vrais tirs filmés, chacun avec sa visée, son autre bras, sa fin et son rythme. Les manches du polo suivent le bras, aussi chez le gaucher aérien. Mêmes instants, même trajectoire, même difficulté (#270). |
 | 2026-12-30 | Sur téléphone, la petite fenêtre passe en haut de l'écran et ne cache plus le joueur. Le joueur n'est plus jamais transparent : la caméra monte un peu pour voir par-dessus lui. Après un tir d'entraînement, il reste dans le rond au lieu de se retrouver au bord du terrain (#271). |
-| 2026-12-30 | Sept styles de pointage au choix dans « Mon joueur », en plus du classique : cinq accroupis, deux debout, au lancer relevé sur de vrais points filmés. Chacun a son attente, son autre bras, sa fin et son rythme, et garde la main du style de tir. Même trajectoire, même difficulté Un onzième style de tir, l'équerre (#280). |
+| 2026-12-30 | Fin de partie : le joueur ouvre sa sacoche pour découvrir ce qu'il a gagné, chaque objet garde le terrain, le score et le plus beau coup. L'ardoise du bar propose trois contrats, et « Plus que 2 carreaux » montre l'objet le plus proche. Deux ronds à gagner avec les contrats (#286). |
+| 2026-12-30 | Sept styles de pointage au choix dans « Mon joueur », en plus du classique : cinq accroupis, deux debout, au lancer relevé sur de vrais points filmés. Chacun a son attente, son autre bras, sa fin et son rythme, et garde la main du style de tir. Même trajectoire, même difficulté. Un onzième style de tir, l'équerre (#280). |
