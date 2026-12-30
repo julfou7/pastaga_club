@@ -5,7 +5,7 @@
 //     Ou un de ses moments : entree:<seconde de l'ouverture>, carreau:<seconde>, victoire:<seconde>, avec « p » si c'est à toi.
 //     Ou ton propre lancer : moi:<lancer, de 0 à 4, ou « carreau »>:<seconde du geste, ou « vise »>.
 //     Pendant que tu vises : vise:<lancer, de 0 à 4>:<ce que tu fais>, avec « x/z » pour l'endroit visé, « rien » avant de viser, « >n@ms » pour
-//     un autre lancer choisi il y a tant de ms.
+//     un autre lancer choisi il y a tant de ms. « jauge@ms » : la jauge tourne depuis tant de ms.
 //     Le cochonnet : cochonnet:<force, de 0 à 1, ou rien>:<direction x> tant que tu le tires, puis jet:<force, ou « ordi »>:<seconde, 0 au lâcher>.
 //     Le sol du Pastaga Masters : sol:<carreau, tir ou point>:<lancer> au début de ton tour, ou sol:fin:<seconde> après la mène.
 //     À la fin d'une prise, un numéro de siège, de 0 à 5 : qui lance (lib/people.mjs), comme tire:0:-0.7:3 ou victoire:1::4.
@@ -193,6 +193,7 @@ function pendant(style, quoi) {
   }
   if (get('court', '') === '1') { const j = jeu.jack(depart), b = depart.balls.find((b) => b.k !== 3 && !b.out); b.x = j.x * 0.4 + 0.02; b.z = j.z * 0.4 }
   const { g, aim } = lancer(depart, +style), vue = (plus) => montre(g, { canPlay: true, rival: false, ...plus })
+  if (quoi?.startsWith('jauge@')) { vue({ aim: { ...aim, idle: false } }); passe(1600); court.gauge(true); passe(+quoi.slice(6)); return }
   if (quoi === 'rien') { vue({ aim: { ...aim, idle: true } }); passe(1600); return }
   if (quoi?.startsWith('>')) {
     const [autre, ms] = quoi.slice(1).split('@').map(Number)
