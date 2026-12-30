@@ -4,8 +4,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { bot, bots } from "../lib/game.mjs";
 import { startCent } from "../lib/cent.mjs";
-import { startDefi } from "../lib/defi.mjs";
-import { people, personOf, personsOf } from "../lib/people.mjs";
+import { bodyOf, dressOf, people, personOf, personsOf } from "../lib/people.mjs";
+import { newLook, sentLook } from "../lib/perso.mjs";
 import { unpack } from "../lib/pack.mjs";
 import { tablesOf } from "../lib/tables.mjs";
 
@@ -27,27 +27,57 @@ test("Chaque ordi a toujours la même tête, à son nom", () => {
   });
 });
 
-test("Dans une partie, deux joueurs n’ont jamais la même tête, personnes comprises", () => {
-  for (const size of [2, 4, 6])
-    for (let who = 0; who < 1 << size; who++) {
-      const g = game(...Array.from({ length: size }, (_, i) => (who & (1 << i) ? person("J" + i) : bot(i)))),
-        heads = g.players.map((_, i) => personOf(g, i));
-      assert.equal(new Set(heads).size, size, JSON.stringify(heads));
-      assert.deepEqual(new Set(personsOf(g)), new Set(heads));
-      // The one who plays from the first seat is the usual man.
-      assert.equal(heads[0], who & 1 ? "" : "marius");
-    }
+const ana = { ...person("Ana"), perso: { base: "femme", coupe: "carre", cheveux: "roux", poils: "roux" } };
+
+test("Une personne a le même perso à toutes les places, quels que soient les autres", () => {
+  for (let n = 0; n < 50; n++) {
+    const me = { ...person("Léo"), perso: sentLook(newLook()) },
+      seen = new Set();
+    for (const size of [2, 4, 6]) for (let i = 0; i < size; i++) seen.add(dressOf(game(...Array.from({ length: size }, (_, k) => (k === i ? me : k % 2 ? ana : bot(k)))), i).look);
+    // Le même objet, sinon il serait rhabillé à chaque image.
+    assert.equal(seen.size, 1);
+    // Chez un autre joueur, après le réseau.
+    assert.equal(dressOf(JSON.parse(JSON.stringify(game(me))), 0).look, [...seen][0]);
+    assert.equal(personOf(game(me), 0), bodyOf(me.perso));
+  }
+});
+
+test("Sans perso envoyé, il vient du prénom : le même partout, et pas celui d’un autre", () => {
+  const of = (name, i = 0) => dressOf(game(...Array.from({ length: 4 }, (_, k) => (k === i ? { ...person(name), perso: {} } : bot(k)))), i);
+  for (const i of [1, 2, 3]) assert.deepEqual(of("Ludo", i), of("Ludo"));
+  assert.notDeepEqual(of("Ludo").look, of("Julian").look);
+});
+
+test("La barbe et les cheveux ont la même couleur, dans tout ce que reçoit la 3D", () => {
+  const { tint, look } = dressOf(game(ana), 0);
+  assert.equal(tint.hair, "#b3511f");
+  assert.equal(look.coiffe.cheveux, tint.hair);
+  assert.equal(look.coiffe.poils, tint.hair);
+  for (let n = 0; n < 500; n++) {
+    const { tint, look } = dressOf(game({ ...person("x"), perso: sentLook(newLook()) }), 0);
+    for (const colour of [...Object.values(tint), look.coiffe.chapeaucol, look.coiffe.lunettescol]) assert.match(colour, /^#[0-9a-f]{6}$/);
+    assert.ok(look.height >= 154 && look.height <= 188);
+  }
+});
+
+test("Le nom dans le dos est toujours celui du joueur qui porte le maillot", () => {
+  const julian = { ...person("Julian"), maillot: "maillot-prenom", perso: { base: "homme" } };
+  for (const players of [[julian, bot(1), ana, bot(3)], [ana, bot(1), julian, bot(3)]]) {
+    const g = game(...players);
+    for (const i of [0, 2]) assert.equal(dressOf(g, i).text, g.players[i] === julian ? "Julian" : "");
+    assert.equal(personOf(g, players.indexOf(ana)), "fanny");
+  }
 });
 
 test("On va chercher d’abord celui qui joue, et personne pour une place vide", () => {
-  const g = { turn: 3, players: [person("Ana"), null, bot(2), bot(3)] };
-  assert.deepEqual(personsOf(g), ["zezette", "", "jo"]);
+  const g = { turn: 3, players: [ana, null, bot(2), bot(3)] };
+  assert.deepEqual(personsOf(g), ["zezette", "fanny", "jo"]);
 });
 
 test("L’ordi qui remplace un joueur parti a sa tête à lui, et le résultat garde celle du joueur", () => {
-  const left = { ...bot(0), standIn: true };
+  const left = { ...bot(0), perso: ana.perso, standIn: true };
   assert.equal(personOf(game(left, bot(1)), 0), "marius");
-  assert.equal(personOf(game({ ...left, name: "Ana", gone: "adult" }, bot(1)), 0), "");
+  assert.equal(personOf(game({ ...left, name: "Ana", gone: "adult" }, bot(1)), 0), "fanny");
 });
 
 test("Dans un défi, Dédé a le corps de tout le monde, et un adversaire sans boule n’est pas téléchargé", () => {
@@ -55,13 +85,14 @@ test("Dans un défi, Dédé a le corps de tout le monde, et un adversaire sans b
   for (let n = 1; n <= 100; n++)
     for (const mirror of [false, true]) {
       const g = startCent("Ana", n, 0, { mirror });
-      assert.equal(personOf(g, 0), "");
-      assert.deepEqual(personsOf(g), g.left[1] ? ["", "fanny"] : [""], `défi ${n}`);
+      if (!mirror) g.players[0].perso = ana.perso;
+      const me = mirror ? "" : "fanny";
+      assert.equal(personOf(g, 0), me);
+      assert.deepEqual(personsOf(g), g.left[1] && mirror ? ["", "fanny"] : [me], `défi ${n}`);
       busy += g.left[1] > 0;
     }
   // In some of them, the other side still has boules.
   assert.ok(busy > 0 && busy < 200, `${busy}`);
-  assert.deepEqual(personsOf(startDefi("Ana", "port", 5)), [""]);
 });
 
 test("Les fichiers de chacun vont sur le corps de la base, et ses images sont là", async () => {

@@ -80,8 +80,9 @@ const isFurther = ({ cent, etoiles }, { passed, stars }) => (cent ?? 0) > (passe
 // comes back from Google, with the screen they left, `found(record)` when the account knows a better
 // one. `campaign` and `foundCampaign`: same thing for the levels passed, `hundred` and `foundHundred` for « Les 100 défis ». `days` and `foundDays`: same thing for the daily challenges played. `daily()` gives the finished challenge of the day, { n, points }, or null. `book` and
 // `foundBook`: same as `record` and `found`, for the experience and the figures. `named(name)`
-// gives the nickname. `settled()`: ends once the online game of this device is back on screen.
-export function useFriends({ pop, playing, record, campaign, foundCampaign, hundred, foundHundred, days, foundDays, book, daily, back, found, foundBook, named, settled }) {
+// gives the nickname. `perso()` gives the character of this device, { perso, changed }, and `foundPerso(look)` takes the one of the
+// account. `settled()`: ends once the online game of this device is back on screen.
+export function useFriends({ pop, playing, record, campaign, foundCampaign, hundred, foundHundred, days, foundDays, book, daily, perso, foundPerso, back, found, foundBook, named, settled }) {
   const [me, setMe] = useState(null),
     [bell, setBell] = useState(""),
     [busy, setBusy] = useState(false),
@@ -105,6 +106,8 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
   function take(data) {
     setMe(data);
     named(data.name);
+    // Changed on this device meanwhile: the account does not know yet, and hears of it next (`keepPerso`).
+    if (data.perso && !perso().changed) foundPerso(data.perso);
     setBell(bellState());
     if (data.google && data.tir > record.current) found(data.tir);
     if (data.google && data.campagne > campaign.current) foundCampaign(data.campagne);
@@ -125,7 +128,7 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
     if (!token || Date.now() - last.current < pause) return;
     last.current = Date.now();
     try {
-      const data = await sync(token, take(await ask(token, "list")));
+      const data = await sync(token, await tell(token));
       // Browsers renew their address from time to time, without telling anyone.
       if (read(bellKey) && bellState() === "granted") {
         const sub = await subscribe(data.key);
@@ -134,6 +137,14 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
     } catch (e) {
       if (e.status === 404) forget();
     }
+  }
+  // Asks for the list, with the character of this device.
+  async function tell(token) {
+    const sent = perso(),
+      data = take(await ask(token, "list", sent));
+    // Changed again in the meantime: the latest one still has to go.
+    if (sent.changed && data.perso && JSON.stringify(perso().perso) === JSON.stringify(sent.perso)) foundPerso(data.perso);
+    return data;
   }
   // What was played without network, or before the nickname.
   async function sync(token, data) {
@@ -169,7 +180,7 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
       const token = known ?? newSecret();
       let data;
       try {
-        data = await ask(token, "google", { ...pass, ...best() });
+        data = await ask(token, "google", { ...pass, ...best(), perso: perso().perso });
       } catch (e) {
         // The pass is worth nothing any more: start again from Google.
         if (e.status === 401) setPending(null);
@@ -265,6 +276,14 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
       last.current = 0;
       return refresh();
     },
+    // « Mon perso » was changed. Nothing to say if it fails: the next opening sends it.
+    async keepPerso() {
+      const token = read(secretKey);
+      if (!token) return;
+      try {
+        await tell(token);
+      } catch {}
+    },
     // The attempt of the day is over: the friends may know, and their points can show.
     async keepDefi(result) {
       if (!me) return;
@@ -288,7 +307,7 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
     create: (name) =>
       run(async () => {
         const token = newSecret();
-        const data = await ask(token, "create", { name });
+        const data = await ask(token, "create", { name, perso: perso().perso });
         write(secretKey, token);
         take(data);
         sync(token, data).catch(() => {});

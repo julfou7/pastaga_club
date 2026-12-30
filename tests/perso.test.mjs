@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { anyLook, goalFor, groups, groupsIn, has, lookOf, missing, onTrial, optionsIn, ready, sentLook, shortLook, tabs, usual, wardrobe } from "../lib/perso.mjs";
+import { anyLook, newLook, goalFor, groups, groupsIn, has, lookOf, missing, onTrial, optionsIn, ready, sentLook, shortLook, tabs, usual, wardrobe } from "../lib/perso.mjs";
 import { serve } from "../lib/service.mjs";
 import { keptWith, numbersOf, skins } from "../lib/skins.mjs";
 import { database } from "./helpers.mjs";
@@ -60,6 +60,19 @@ test("au hasard, seulement ce qu'on a", () => {
     assert.deepEqual(lookOf(look, none), look);
   }
 });
+test("un nouveau joueur reçoit un perso qui se tient, sans rien à gagner", () => {
+  const seen = new Set();
+  for (let i = 0; i < 2000; i++) {
+    const look = newLook();
+    seen.add(JSON.stringify(look));
+    assert.deepEqual(lookOf(look, none), look);
+    assert.deepEqual(lookOf(sentLook(look), none), look);
+    assert.equal(look.poils, look.cheveux);
+    assert.ok(look.base === "homme" || look.barbe === "aucune");
+    assert.ok(!["mer", "rose"].includes(look.cheveux));
+  }
+  assert.ok(seen.size > 1990);
+});
 test("la liste donnée à la 3D nomme chaque emplacement et chaque variante", () => {
   const text = readFileSync(new URL("../docs/PERSO-3D.md", import.meta.url), "utf8");
   for (const [id, g] of Object.entries(groups))
@@ -75,8 +88,11 @@ test("en ligne, le perso part avec les boules et suit un changement dans le salo
       (await serve(new Request("http://localhost/api/club", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, action, ...op }) }), db)).json();
   const made = await call(ana, "create", { size: 1, name: "Ana", level: 1, boules: "plage", perso: { coupe: "afro", haut: "peignoir", nez: "rien" } });
   assert.deepEqual(made.game.players[0].perso, { coupe: "afro" });
-  const next = await call(ana, "kit", { code: made.code, version: made.version, name: "Ana", kit: 0, level: 1, boules: "plage", perso: {} });
-  assert.deepEqual(next.game.players[0].perso, {});
+  const next = await call(ana, "kit", { code: made.code, version: made.version, name: "Ana", kit: 0, level: 1, boules: "plage", perso: { base: "homme" } });
+  assert.deepEqual(next.game.players[0].perso, { base: "homme" });
+  // Changer de rôle, ou un jeu resté ouvert qui n'envoie rien, ne fait pas perdre son perso.
+  const role = await call(ana, "kit", { code: made.code, version: next.version, name: "Ana", kit: 2, level: 1, boules: "plage" });
+  assert.deepEqual(role.game.players[0].perso, { base: "homme" });
 });
 test("une option sans modèle disparaît du menu et de tous les persos", () => {
   const state = { launched: true, gone: ["haut:marcel", "humeur:concentre", "humeur:ronchon", "humeur:malin"] };

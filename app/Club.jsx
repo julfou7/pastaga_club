@@ -86,7 +86,7 @@ import { follow } from "../lib/live.mjs";
 import { InstallCard, InstallSteps, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
 import { BackCard, BackList, FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
-import { ready as isPersoReady, lookOf, onTrial, shortLook } from "../lib/perso.mjs";
+import { isLook, ready as isPersoReady, newLook, onTrial, sentLook, wornLook } from "../lib/perso.mjs";
 import { Perso } from "./Perso";
 import { profileOf } from "../lib/gesture-profiles.mjs";
 import { Gear, Profile, ProfileRow } from "./Profile";
@@ -815,6 +815,13 @@ export default function Club() {
     foundDays: keepDays,
     book: collection.known,
     foundBook: collection.found,
+    // The character on this device, and whether the player changed it since the account heard of it.
+    perso: () => ({ perso: prefs("perso", null), changed: prefs("perso-neuf", false) === true }),
+    foundPerso: (look) => {
+      save("perso", look);
+      save("perso-neuf", false);
+      setPerso(look);
+    },
     daily: () => {
       const game = attemptOf(prefs("defi", null));
       return game && isDone(game) ? { n: game.defi.n, points: scoreOf(game) } : null;
@@ -897,7 +904,10 @@ export default function Club() {
     setJacket(prefs("but", null));
     setShirt(prefs("maillot", null));
     setBag(prefs("sac", null));
-    setPerso(prefs("perso", null));
+    // Without a nickname, someone at random stays on this device. With one, the account knows who (`foundPerso`).
+    let someone = prefs("perso", null);
+    if (!isLook(someone) && !friendSecret()) save("perso", (someone = sentLook(newLook())));
+    setPerso(someone);
     const gesture = new URLSearchParams(location.search).get("geste") ?? prefs("geste", "");
     setGestureId(profileOf(gesture) ? gesture : "");
     setPersoTrial(onTrial(location.search, localStorage));
@@ -1079,7 +1089,7 @@ export default function Club() {
     but,
     maillot,
     sac,
-    perso: shortLook(lookOf(perso, collection.earned())),
+    ...wornLook(perso, collection.earned()),
     ...collection.news({ boules: collection.set, rond }),
   });
   // Without a computer, the seat stays free: the game is then played without it.
@@ -1136,7 +1146,7 @@ export default function Club() {
     const [p, ...others] = game.players;
     return p.bot
       ? game
-      : { ...game, players: [{ ...p, level: collection.level, boules, maillot, sac }, ...others] };
+      : { ...game, players: [{ ...p, level: collection.level, boules, maillot, sac, ...wornLook(prefs("perso", null), collection.earned()) }, ...others] };
   }
   // Brings the profile to the seat of this player, once it is closed. On one device, the first seat:
   // its ring serves every mène. A room that has started keeps what everyone came with.
@@ -1152,7 +1162,7 @@ export default function Club() {
       but,
       maillot,
       sac,
-      perso: shortLook(lookOf(perso, collection.earned())),
+      ...wornLook(perso, collection.earned()),
       ...collection.news({ boules: collection.set, rond }),
       // A ring already presented in this game stays so.
       ...(local && live && p.rond === rond && { rondNew: p.rondNew }),
@@ -1800,6 +1810,7 @@ export default function Club() {
       but,
       maillot,
       sac,
+      ...wornLook(perso, collection.earned()),
       ...collection.news({ boules: collection.set, rond }),
     };
     if (local) {
@@ -2484,6 +2495,8 @@ export default function Club() {
           keep={(look) => {
             setPerso(look);
             save("perso", look);
+            save("perso-neuf", true);
+            friends.keepPerso();
             leave();
           }}
         />

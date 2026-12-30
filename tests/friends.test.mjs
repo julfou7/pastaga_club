@@ -1,3 +1,4 @@
+import { bodyOf } from "../lib/people.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { era } from "../lib/stats.mjs";
@@ -291,4 +292,41 @@ test("Le niveau et les stats d’un ami se voient seulement s’il a un compte",
   // Someone who only asked sees nothing.
   await call(eve, "create", { name: "Eve" });
   assert.deepEqual((await call(eve, "add", { name: "Ben" })).waiting, ["Ben"]);
+});
+
+test("Un perso est tiré à la création du compte, puis gardé sur tous les appareils", async (t) => {
+  const { db, call } = await club(t),
+    { perso } = await call(ana, "list");
+  assert.ok(["homme", "femme"].includes(perso.base));
+  for (let n = 0; n < 5; n++) assert.deepEqual((await call(ana, "list")).perso, perso);
+  // Un appareil resté sur un autre perso ne remplace pas celui du compte.
+  assert.deepEqual((await call(ana, "list", { perso: { base: "homme", coupe: "mulet" } })).perso, perso);
+  // Un choix du joueur, oui. Rien d'inconnu ne passe.
+  const chosen = { base: "femme", coupe: "tresse" };
+  assert.deepEqual((await call(ana, "list", { perso: { ...chosen, nez: "faux", truc: 1 }, changed: true })).perso, chosen);
+  assert.deepEqual((await call(ana, "list", { perso: null, changed: true })).perso, chosen);
+  // Le perso que l'appareil montrait déjà devient celui du compte.
+  const cleo = "c".repeat(64);
+  assert.deepEqual((await call(cleo, "create", { name: "Cléo", perso: chosen })).perso, chosen);
+  // Un compte d'avant en reçoit un, une seule fois.
+  await db.prepare("UPDATE players SET perso=NULL WHERE name=?").bind("Ben").run();
+  const first = (await call(ben, "list")).perso;
+  assert.deepEqual((await call(ben, "list")).perso, first);
+});
+
+test("Deux amis ne reçoivent pas le même corps", async (t) => {
+  const { db, call, befriend } = await club(t);
+  await befriend();
+  for (let n = 0; n < 60; n++) {
+    await db.prepare("UPDATE players SET perso=NULL WHERE name=?").bind("Ben").run();
+    assert.notEqual(bodyOf((await call(ben, "list")).perso), bodyOf((await call(ana, "list")).perso));
+  }
+});
+
+test("Dans un salon, chacun a le perso de son compte, même depuis un appareil qui ne l’a pas encore", async (t) => {
+  const { call, room } = await club(t),
+    persos = [(await call(ana, "list")).perso, (await call(ben, "list")).perso],
+    made = await room("a".repeat(32), { action: "create", cup: true, name: "Ana", kit: 0, friend: ana }),
+    { game } = await room("b".repeat(32), { action: "join", code: made.code, name: "Ben", kit: 2, friend: ben });
+  assert.deepEqual([game.players[0].perso, game.players[2].perso], persos);
 });
