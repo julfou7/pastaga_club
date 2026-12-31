@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { anyLook, dials, dialsIn, newLook, goalFor, groups, groupsIn, has, hides, lookOf, missing, offered, optionsIn, ready, sentLook, shortLook, tabs, usual, wardrobe } from "../lib/perso.mjs";
+import { anyLook, clearedFor, plainFor, dials, dialsIn, newLook, goalFor, groups, groupsIn, has, hides, lookOf, missing, offered, optionsIn, ready, sentLook, shortLook, tabs, usual, wardrobe } from "../lib/perso.mjs";
 import { filesOf } from "../lib/coiffe.js";
+import { habits } from "../lib/garde-robe.mjs";
 import { figureFor } from "../lib/people.mjs";
 import { entrances, quipOf, steps } from "../lib/quips.mjs";
 import { serve } from "../lib/service.mjs";
@@ -150,7 +151,7 @@ test("ce qui manque existe, et n'est jamais le départ", () => {
 });
 test("chaque choix montré change le perso en 3D, et chaque choix qui ne change rien est caché", () => {
   // Un homme et une femme, avec de quoi voir la couleur d'un chapeau, de lunettes ou d'une barbe.
-  const bases = ["homme", "femme"].map((base) => ({ ...usual, base, barbe: "courte", chapeau: "bob", lunettes: "vue" })),
+  const bases = ["homme", "femme"].map((base) => ({ ...usual, base, barbe: "courte", chapeau: "bob", lunettes: "vue", tatouage: "ancre" })),
     drawn = (look) => {
       const { name, tint, look: { key: _, ...rest } } = figureFor(look);
       for (const slot of ["coupe", "barbe", "chapeau", "lunettes"]) rest[slot] = filesOf({ [slot]: rest.coiffe[slot] }).join();
@@ -170,4 +171,26 @@ test("chaque étape a son nom et sa question, et chaque choix visible du corps, 
   assert.ok(entrances.length > 3);
   for (const id of ["corps", "visage", "tete", "tenue", "sponsors"])
     for (const row of groupsIn(id, offered)) for (const [option] of optionsIn(row, offered)) assert.ok(quipOf(row, option), `${row}:${option}`);
+});
+test("rien de ce qui est porté ne cache ce que l'on choisit, et rien n'est perdu", () => {
+  const worn = { ...usual, coupe: "long", barbe: "longue", chapeau: "bob", lunettes: "soleil", haut: "survet", bas: "jean", poignet: "bracelet", ceinture: "sacoche" };
+  for (const row of ["tete", "menton", "nez", "yeux", "sourcils", "bouche", "oreilles", "signe", "coupe", "barbe", "humeur", "peau", "bronzage"]) {
+    const { look } = clearedFor(row, worn);
+    assert.deepEqual([look.chapeau, look.lunettes], ["aucun", "aucune"], row);
+  }
+  for (const row of ["menton", "bouche", "tete", "signe"]) assert.equal(clearedFor(row, worn).look.barbe, "aucune", row);
+  assert.equal(clearedFor("oreilles", worn).look.coupe, "chignon");
+  assert.equal(clearedFor("tatouage", worn).look.haut, "polo");
+  assert.equal(clearedFor("tatouage", { ...worn, tatoulieu: "molletdroit" }).look.bas, "bermuda");
+  assert.deepEqual(clearedFor("coupe", worn).off, ["chapeau", "lunettes"]);
+  // Ce que l'on est en train de choisir se voit toujours, et le perso gardé ne change pas.
+  for (const { groups: rows } of Object.values(tabs)) for (const row of rows) for (const [id] of optionsIn(row, offered)) assert.equal(clearedFor(row, { ...worn, [row]: id }).look[row], id, row);
+  assert.equal(worn.chapeau, "bob");
+  assert.deepEqual(clearedFor("coupe", usual), { look: usual, off: [] });
+  // Un nouveau vêtement à manches longues ou à col haut s'enlève aussi.
+  const long = ["veste", "capuche", "sweat", "bateau", "doudoune", "polo-long"];
+  for (const [haut, { coupe }] of Object.entries(habits)) assert.equal(clearedFor("tatouage", { ...worn, haut }).look.haut !== haut, long.includes(coupe), haut);
+  // Les vignettes aussi.
+  for (const row of ["menton", "tete", "oreilles", "chapeau", "peau"]) assert.equal(plainFor(row, worn).barbe, "aucune", row);
+  assert.equal(plainFor("oreilles", worn).coupe, "court");
 });
