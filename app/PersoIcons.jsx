@@ -311,7 +311,32 @@ const shirt = "M22 10L8 18L12 30L18 27L18 56L46 56L46 27L52 30L56 18L42 10C38 15
   sleeves = "M22 10L10 17L6 48L14 49L18 30L18 56L46 56L46 30L50 49L58 48L54 17L42 10C38 15 26 15 22 10Z";
 const topClub = (base, accent, zip) => <><P fill={base} d={zip ? sleeves : shirt} /><path fill={accent} d="M13 16L22 10L46 28L46 38Z" /><path stroke="#122838" strokeWidth="3" d="M22 10Q32 21 42 10" />{zip && <path stroke="#122838" strokeWidth="2" d="M32 16V56" />}<circle cx="40" cy="20" r="3" fill="#ffc940" /></>;
 const hoodie = (base, trim, mark) => <><P fill={base} d={sleeves} /><P fill={trim} d="M20 11C22 3 42 3 44 11C40 22 24 22 20 11Z" /><P fill={ink} stroke="none" d="M25 10C27 6 37 6 39 10C36 15 28 15 25 10Z" /><P {...thin} d="M29 19L29 30M35 19L35 30M23 50L26 41L38 41L41 50" />{mark}</>;
+// A zipped jacket with a high collar. `panel`: the part in the other colour.
+const jacket = (base, accent, mark, panel, zip = "#cfd2d6") => <><P fill={base} d={sleeves} />{accent && <P fill={accent} d={panel} />}{mark}<P fill={base} d="M23 5L41 5L42 12C38 16 26 16 22 12Z" /><path stroke={zip} strokeWidth="2.200" d="M32 6V56" /></>,
+  collared = (base, collar, mark, arms = base) => <><P fill={arms} d={shirt} /><P fill={base} stroke="none" d="M19 14H45V54.500H19Z" />{mark}<P fill="none" d={shirt} /><P fill={collar} d="M22 10L32 20L42 10L38 7L26 7Z" /></>,
+  buttoned = (base, cut, mark) => <><P fill={base} d={cut} />{mark}<P fill="none" d={cut} /><P fill={base} d="M24 9L32 20L40 9L43 14L36 24L32 20L28 24L21 14Z" /><P {...thin} d="M32 20L32 56" /></>;
 const tops = {
+  "fede-veste": () => jacket("#16233f", "#c43136", <P {...thin} stroke="#f3eee0" strokeWidth="2.200" d="M18 40L32 46L46 40" />, "M18 40L32 46L46 40L46 56L18 56Z"),
+  "fede-polo": () => collared("#f3eee0", "#16233f", <><P fill="#16233f" d="M22 10L8 18L12 30L18 27L18 25L46 25L46 27L52 30L56 18L42 10L32 20Z" /><path stroke="#c43136" strokeWidth="2" d="M18 27H46" /></>),
+  "fede-tshirt": () => <><P fill="#c43136" d={shirt} /><P fill="#16233f" stroke="#f3eee0" strokeWidth="1.600" d="M18 24L46 44L46 54L18 34Z" /><P fill="none" d={shirt} /></>,
+  "ms-polo": () => collared("#f6f5f1", "#1c2436", <><path fill="#1c2436" d="M18 34H46V42H18Z" /><path stroke="#c43136" strokeWidth="1.800" d="M18 44.500H46" /></>),
+  "ms-veste": () => <>{jacket("#1c2436", null, <P {...thin} stroke="#f6f5f1" strokeWidth="1.800" d="M37 30L39.500 24L41 28L43.500 24L44 30" />)}<P fill="#5d6675" d="M18 13L10 17L6 48L14 49L18 30Z" /><P fill="#5d6675" d="M46 13L54 17L58 48L50 49L46 30Z" /></>,
+  "elderape-veste": () => jacket("#17191d", "#dfe64a", null, "M22 10L10 17L9 26L18 30L18 40L46 26L55 26L54 17L42 10C38 15 26 15 22 10Z"),
+  "elderape-tshirt": () => <><P fill="#17191d" d={shirt} /><P fill="#dfe64a" stroke="none" d="M22.500 13L19 17V42H45V17L41.500 13C37 17 27 17 22.500 13Z" /><path stroke="#17191d" strokeWidth="2" d="M19 38H45" /><P fill="#17191d" stroke="none" d="M26 30C29 25 35 24 39 26L36 31Z" /></>,
+  "obtus-tshirt": () => <><P fill="#1b1d22" d={shirt} /><path stroke="#ffef12" strokeWidth="6" d="M22 32H42" /></>,
+  "obtus-polo": () => collared("#ecc52c", "#1b1d22", <><P fill="#1b1d22" d="M18 42L46 42L46 56L18 56Z" /><path stroke="#1b1d22" strokeWidth="1.800" d="M18 38.500H46" /></>, "#1b1d22"),
+  "obtus-veste": () => jacket("#24272d", "#4d535c", <path stroke="#ecc52c" strokeWidth="2" d="M18 27H46" />, "M18 27L46 27L46 56L18 56Z", "#ecc52c"),
+  "decathlong-veste": () => jacket("#8f979e", "#e9e7e0", null, "M22 10L10 17Q32 38 54 17L42 10C38 15 26 15 22 10Z"),
+  "shiltonton-zippe": () => hoodie("#e9e0cc", "#d6cbb2", <><path stroke="#2c3d66" strokeWidth="2.400" d="M32 20V56" /><path stroke="#2c3d66" strokeWidth="3.600" d="M18 54.500H46" /></>),
+  "fer-zippe": () => hoodie("#c4203a", "#a3182e", <><path stroke="#f3eee0" strokeWidth="2.200" d="M32 20V56" /><circle cx="40" cy="28" r="3" fill="none" stroke="#fff" strokeWidth="1.800" /></>),
+  "petard-barres": () => <><P fill="#f3f2ee" d={shirt} /><path stroke="#4b5260" strokeWidth="2.600" d="M27 28H37M24 38H40" /><path stroke="#2f6a94" strokeWidth="2.600" d="M22 33H29" /><path stroke="#d2574a" strokeWidth="2.600" d="M35 33H42" /></>,
+  carreaux: () => buttoned("#b63a33", sleeves, <path stroke="#2a1d20" strokeWidth="2.600" opacity=".75" d="M24 14V56M40 14V56M18 26H46M18 36H46M18 46H46M10 24L17 27M8 36L15 38M54 24L47 27M56 36L49 38" />),
+  chemise: () => buttoned("#f4f1e8", sleeves, <path stroke="#8d9db8" strokeWidth="1.300" d="M22 14V56M26 16V56M38 16V56M42 14V56M12 20V46M52 20V46" />),
+  travail: () => buttoned("#3a4a63", sleeves, <P {...thin} stroke="#8fa0b8" d="M21 28H29V37H21ZM35 28H43V37H35Z" />),
+  vichy: () => buttoned("#f6f3ea", shirt, <path stroke="#4f8a5b" strokeWidth="2.600" opacity=".6" d="M21 14V56M27 16V56M37 16V56M43 14V56M18 23H46M18 30H46M18 37H46M18 44H46M18 51H46M11 21L16 27M53 21L48 27" />),
+  diagonale: () => collared("#1f4f45", "#f3eee0", <P fill="#f3eee0" stroke="#e3b23c" strokeWidth="1.800" d="M18 26L46 42L46 51L18 35Z" />, "#1f4f45"),
+  raye: () => <><P fill="#e8dcc0" d={sleeves} /><path stroke="#7a2f3d" strokeWidth="5" d="M18 27H46M18 38H46M18 49H46M9 27L18 29M8 40L15 41M55 27L46 29M56 40L49 41" /><P fill="none" d={sleeves} /><P fill="#f6f3ea" d="M22 10L32 20L42 10L38 7L26 7Z" /></>,
+  annees90: () => <><P fill="#2e2350" d={shirt} /><path fill="#e0468a" d="M22 24L29 24L25.500 30Z" /><circle cx="39" cy="28" r="3" fill="none" stroke="#f0c93f" strokeWidth="1.800" /><P {...thin} stroke="#37b8a4" strokeWidth="2" d="M22 38L26 42L30 38L34 42" /><path fill="#f3eee0" d="M37 46A4 4 0 0 0 45 46Z" /><path fill="#f0c93f" d="M22 47L29 48L25 53Z" /><path stroke="#e0468a" strokeWidth="2" d="M38 36H44M38 39H44" /></>,
   "fede-sweat": () => hoodie("#16233f", "#f3eee0", <P stroke="none" fill="#c43136" d="M18 28L32 35L46 28L46 31L32 38L18 31Z" />),
   "emesse-sweat": () => hoodie("#1c2436", "#2a3450", <P {...thin} stroke="#f6f5f1" strokeWidth="1.8" d="M38 28L41 22L42 26L45 22L45 28M38 30L46 30" />),
   "ms-tshirt": () => <><P fill="#1c2436" d={shirt} /><P {...thin} stroke="#f6f5f1" strokeWidth="2.200" d="M24 38L28 29L31 35L35 29L35 37M24 41L41 41" /><circle cx="42" cy="39" r="3" fill="#f6f5f1" /></>,
@@ -331,9 +356,7 @@ const tops = {
   tshirt: (c) => <P fill={c} d={shirt} />,
   marcel: (c) => <P fill={c} d="M21 8L26 8C26 19 38 19 38 8L43 8C43 20 46 24 49 27L48 57L16 57L15 27C18 24 21 20 21 8Z" />,
   mariniere: (c) => <><P fill="#fff" d={sleeves} /><g stroke={c} strokeWidth="3" fill="none"><path d="M18 24L46 24M18 31L46 31M18 38L46 38M18 45L46 45M18 52L46 52M9 28L17 30M8 36L16 38M7 43L15 45M55 28L47 30M56 36L48 38M57 43L49 45" /></g><P {...thin} strokeWidth="2.200" d={sleeves} /></>,
-  chemise: (c) => <><P fill={c} d={sleeves} /><P fill="#fff" d="M24 9L32 18L40 9L43 14L36 23L32 18L28 23L21 14Z" /><P {...thin} d="M32 20L32 56M37 30L43 30L43 36L37 36Z" /></>,
   fleurs: (c) => <><P fill={c} d={shirt} /><g fill="#fff"><path d="M24 26l3 2 3-2-1 4 2 3-4 0-2 3-1-4-3-2 3-1zM38 40l3 2 3-2-1 4 2 3-4 0-2 3-1-4-3-2 3-1zM23 45l2 1 2-1-1 3 1 2-3 0-1 2-1-3-2-1 2-1zM40 24l2 1 2-1-1 3 1 2-3 0-1 2-1-3-2-1 2-1z" /></g><P fill="#fff" d="M24 9L32 20L40 9L43 14L36 24L32 20L28 24L21 14Z" /></>,
-  travail: (c) => <><P fill={c} d={sleeves} /><P {...thin} d="M24 11L32 20L40 11M32 20L32 56M21 40L29 40L29 50L21 50ZM35 40L43 40L43 50L35 50ZM36 27L43 27L43 34L36 34Z" /></>,
   survet: (c) => <><P fill={c} d={sleeves} /><P {...thin} stroke="#fff" strokeWidth="2.600" d="M15 18L11 46M49 18L53 46" /><P fill="#fff" d="M25 8L39 8L39 15L25 15Z" /><P {...thin} d="M32 15L32 56" /></>,
   retro: (c) => <><P fill={c} d={shirt} /><P fill="#fff" stroke="none" d="M19 28L45 28L45 38L19 38Z" /><text x="32" y="51" textAnchor="middle" fontSize="12" fontFamily="var(--display)" fill="#fff">13</text><P {...thin} strokeWidth="2.200" d={shirt} /></>,
   costume: (c) => <><P fill={c} d={sleeves} /><P fill="#fff" d="M25 9L32 34L39 9C36 13 28 13 25 9Z" /><P fill={ink} d="M32 16L27 13L27 20ZM32 16L37 13L37 20Z" strokeWidth="1" /><P {...thin} d="M25 9L22 22L32 36L42 22L39 9M32 36L32 56" /></>,

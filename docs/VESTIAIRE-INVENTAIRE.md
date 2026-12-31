@@ -179,9 +179,9 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `haut:archipel` | Haut | Sélection des Îles | Tournoi | Gagner un tournoi à deux | essayage |
 | `haut:minuit` | Haut | Finale Minuit | Premium | Aucun achat | essayage |
 | `haut:mariniere` | Haut | Marinière | Progression | 1 500 points d’expérience | essayage |
-| `haut:chemise` | Haut | Chemise du dimanche | Progression | 5 500 points d’expérience | à compléter |
+| `haut:chemise` | Haut | Chemise du dimanche | Progression | 5 500 points d’expérience | essayage |
 | `haut:fleurs` | Haut | Chemise à fleurs | Progression | 11 000 points d’expérience | essayage |
-| `haut:travail` | Haut | Veste de travail | Défis | Niveau 14 de la campagne de tir | à compléter |
+| `haut:travail` | Haut | Veste de travail | Défis | Niveau 14 de la campagne de tir | essayage |
 | `haut:survet` | Haut | Survêtement de champion | Progression | 40 victoires en multi | essayage |
 | `haut:retro` | Haut | Maillot rétro | Défis | 40 réussis aux 100 défis | essayage |
 | `haut:costume` | Haut | Costume de finale | Progression | 150 victoires en multi | à compléter |
@@ -197,6 +197,25 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `haut:petard-violet` | Haut | T-shirt Club Pétard | Progression | 3 200 points d’expérience | essayage |
 | `haut:fer-sweat` | Haut | Sweat Au Fer | Progression | 140 contrats du bar remplis | essayage |
 | `haut:obtus-doudoune` | Haut | Doudoune Obtus | Défis | 75 réussis aux 100 défis | essayage |
+| `haut:carreaux` | Haut | Chemise à carreaux | Progression | 6 600 points d’expérience | essayage |
+| `haut:decathlong-veste` | Haut | Coupe-vent Décathlong | Progression | 55 contrats du bar remplis | essayage |
+| `haut:obtus-tshirt` | Haut | T-shirt Obtus | Progression | 80 contrats du bar remplis | essayage |
+| `haut:vichy` | Haut | Chemisette vichy | Progression | 8 600 points d’expérience | essayage |
+| `haut:ms-polo` | Haut | Polo MS Pastaga | Progression | 75 victoires en multi | essayage |
+| `haut:raye` | Haut | Polo de rugbyman | Progression | 10 500 points d’expérience | essayage |
+| `haut:fede-tshirt` | Haut | T-shirt de la fédé | Défis | Niveau 17 de la campagne de tir | essayage |
+| `haut:petard-barres` | Haut | T-shirt Club Pétard à barres | Progression | 115 contrats du bar remplis | essayage |
+| `haut:annees90` | Haut | Maillot années 90 | Progression | 13 000 points d’expérience | essayage |
+| `haut:obtus-polo` | Haut | Polo Obtus | Progression | 145 contrats du bar remplis | essayage |
+| `haut:fede-polo` | Haut | Polo de la fédé | Défis | Niveau 18 de la campagne de tir | essayage |
+| `haut:diagonale` | Haut | Polo à écharpe | Progression | 15 700 points d’expérience | essayage |
+| `haut:elderape-tshirt` | Haut | T-shirt Eldérape | Progression | 165 contrats du bar remplis | essayage |
+| `haut:ms-veste` | Haut | Veste MS Pastaga | Progression | 125 victoires en multi | essayage |
+| `haut:fer-zippe` | Haut | Sweat zippé Au Fer | Progression | 230 contrats du bar remplis | essayage |
+| `haut:elderape-veste` | Haut | Coupe-vent Eldérape | Progression | 205 contrats du bar remplis | essayage |
+| `haut:obtus-veste` | Haut | Softshell Obtus | Progression | 270 contrats du bar remplis | essayage |
+| `haut:fede-veste` | Haut | Veste de la fédé | Défis | Niveau 23 de la campagne de tir | essayage |
+| `haut:shiltonton-zippe` | Haut | Sweat zippé Shiltonton | Progression | 180 victoires en multi | essayage |
 | `bas:bermuda` | Bas | Bermuda | Départ | Dès le départ | essayage |
 | `bas:short` | Bas | Short | Départ | Dès le départ | essayage |
 | `bas:jean` | Bas | Jean | Départ | Dès le départ | essayage |
@@ -303,7 +322,7 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `lunettes:plongee` | Lunettes | Masque de plongée | Premium | Aucun achat | à compléter |
 | `boucle:aucune` | Boucles d’oreilles | Sans | Départ | Dès le départ | essayage |
 | `boucle:puce` | Boucles d’oreilles | Puce | Départ | Dès le départ | essayage |
-| `boucle:anneau` | Boucles d’oreilles | Anneau | Progression | 6 700 points d’expérience | essayage |
+| `boucle:anneau` | Boucles d’oreilles | Anneau | Progression | 7 300 points d’expérience | essayage |
 | `bouclecote:deux` | undefined | Les deux | Départ | Dès le départ | essayage |
 | `bouclecote:gauche` | undefined | À gauche | Départ | Dès le départ | essayage |
 | `bouclecote:droite` | undefined | À droite | Départ | Dès le départ | essayage |
@@ -313,18 +332,18 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `cou:foulard` | Cou | Foulard | Progression | 120 contrats du bar remplis | à compléter |
 | `cou:sifflet` | Cou | Sifflet d’arbitre | Défis | 50 réussis aux 100 défis | essayage |
 | `cou:chaine` | Cou | Chaîne en or | Progression | 70 victoires en multi | essayage |
-| `cou:cochonnet` | Cou | Pendentif cochonnet | Progression | 55 contrats du bar remplis | essayage |
+| `cou:cochonnet` | Cou | Pendentif cochonnet | Progression | 65 contrats du bar remplis | essayage |
 | `cou:cigale` | Cou | Pendentif cigale | Progression | 135 victoires en multi | essayage |
 | `cou:medaille` | Cou | Médaille de Fanny | Progression | 28 000 points d’expérience | essayage |
 | `poignet:aucun` | Poignet | Rien | Départ | Dès le départ | essayage |
 | `poignet:bracelet` | Poignet | Bracelet brésilien | Départ | Dès le départ | essayage |
 | `poignet:festival` | Poignet | Bracelets de festival | Départ | Dès le départ | essayage |
 | `poignet:eponge` | Poignet | Bandeau éponge | Progression | 60 contrats du bar remplis | essayage |
-| `poignet:digitale` | Poignet | Montre à quartz | Progression | 80 contrats du bar remplis | essayage |
+| `poignet:digitale` | Poignet | Montre à quartz | Progression | 70 contrats du bar remplis | essayage |
 | `poignet:cuir` | Poignet | Montre en cuir | Défis | Niveau 6 de la campagne de tir | essayage |
-| `poignet:gourmette` | Poignet | Gourmette | Progression | 75 victoires en multi | essayage |
+| `poignet:gourmette` | Poignet | Gourmette | Progression | 80 victoires en multi | essayage |
 | `poignet:montre` | Poignet | Montre en acier | Progression | 15 000 points d’expérience | essayage |
-| `poignet:or` | Poignet | Montre en or | Progression | 80 victoires en multi | essayage |
+| `poignet:or` | Poignet | Montre en or | Progression | 145 victoires en multi | essayage |
 | `poignetcote:gauche` | undefined | À gauche | Départ | Dès le départ | essayage |
 | `poignetcote:droite` | undefined | À droite | Départ | Dès le départ | essayage |
 | `bague:aucune` | Bague | Sans | Départ | Dès le départ | essayage |

@@ -486,6 +486,13 @@ def sweat(h, F, bas, cou, poignet):
     h.poche = [0.155, 0.098, 0.055, haut]
 
 
+def zippe(h, F, bas, cou, poignet):
+    """Le sweat à capuche ouvert par une fermeture, qui coupe la poche en deux."""
+    sweat(h, F, bas, cou, poignet)
+    F.zone[:, 1] = 0
+    zip_(F, h)
+
+
 def sweat_rond(h, F, bas, cou, poignet):
     """Le même sans capuche ni poche : un bord-côte au ras du cou."""
     corps = np.isin(F.piece, (0, 1)) * 1.0
@@ -580,6 +587,24 @@ def chemise(h, F, bas, cou, poignet):
     F.piqure(d - 0.0028, F.x + F.y)
 
 
+def chemise_longue(h, F, bas, cou, poignet):
+    """La même, une seconde poche et un poignet droit, boutonné."""
+    chemise(h, F, bas, cou, np.ones(len(bas)))
+    J = h.sq.J
+    long = np.linalg.norm(np.subtract(J["hand_l"], J["lowerarm_l"])) * h.but["poignet"]
+    bras = (~np.isin(F.piece, (0, 1))) * 1.0
+    F.H += 0.0008 * lisse(long + 0.0005, long - 0.0005, poignet) * bras
+    F.fente((poignet - long) + 1.0 * (bras < 0.5), 0.0006, 0.0012, 0.38)
+    F.piqure((poignet - long + 0.003) + 1.0 * (bras < 0.5), F.x), F.piqure((poignet - 0.004) + 1.0 * (bras < 0.5), F.x)
+    # La poche de droite
+    x, z = F.P[:, 0], F.P[:, 2]
+    a, b = np.abs(x + 0.082) - 0.050, np.abs(z - (h.cou[2] - 0.185)) - 0.055 - 0.010 * (1 - np.abs(x + 0.082) / 0.05) * (z < h.cou[2] - 0.185)
+    d = np.where(F.piece == 0, -np.maximum(a, b), -1.0)
+    F.H += 0.0007 * lisse(-0.0006, 0.0006, d)
+    F.clair *= 1 - 0.22 * np.exp(-((d / 0.0011) ** 2))
+    F.piqure(d - 0.0028, F.x + F.y)
+
+
 def polo(h, F, bas, cou, poignet):
     """Une patte à deux boutons sous l'ouverture, un bord-côte au bout des manches."""
     corps = np.isin(F.piece, (0, 1)) * 1.0
@@ -651,6 +676,8 @@ def doudoune(h, F, bas, cou, poignet):
 FAIRE = {
     "chemise": (lambda h: (h.bas_et_manches(), col_chemise(h)), chemise),
     **{nom: (lambda h: (h.bas_et_manches(), col_chemise(h, True)), polo) for nom in ("polo-court", "polo-long")},
+    "chemise-longue": (lambda h: (h.bas_et_manches(), col_chemise(h)), chemise_longue),
+    "zippe": (lambda h: (h.bas_et_manches(), capuche(h)), zippe),
     "doudoune": (lambda h: (h.bas_et_manches(), col_montant(h, 0.058, 0.007, 0.0002, 1.0)), doudoune),
     "tshirt": (lambda h: h.bas_et_manches(), ras_du_cou()),
     "bateau": (lambda h: h.bas_et_manches(), bateau),
@@ -668,7 +695,7 @@ if __name__ == "__main__":
             cou = sq.J["neck_01"]
             l, fin = ({**d, **avec_manches(matelasse(d, float(l["bas"]), cou), dict(np.load(f"{src}/sous{q}.npz")))} for d, q in ((dict(l), ""), (fin, "_fin")))
         places = range_patron(l, fin)
-        h = Piece(decoupe(l, places), sq, places, {**{k: float(l[k]) for k in ("bas", "bord", "poignet", "manche")}, "ouvert": nom == "chemise" or nom.startswith("polo")})
+        h = Piece(decoupe(l, places), sq, places, {**{k: float(l[k]) for k in ("bas", "bord", "poignet", "manche")}, "ouvert": nom.startswith("chemise") or nom.startswith("polo")})
         coudre, dessins = FAIRE[nom]
         coudre(h)
         finir(nom, h, decoupe(fin, places), sortie, dessins)

@@ -409,12 +409,16 @@ COUPES = {
     "bateau": dict(manche=1.72, ourlet=0.085, aise=0.016, aise_bras=0.20, col=-0.012, pente=0.40, plis=0.02, raide=3),
     # Sweat à capuche : large, il blouse sur le bord-côte
     "capuche": dict(manche=1.93, ourlet=0.10, aise=0.031, tube=(0.065, 0.047, 0.038), col=0.006, pente=0.62, plis=0.035, raide=9, bord=0.058, poignet=0.20, masse=0.4),
+    # Le même, ouvert par une fermeture
+    "zippe": dict(manche=1.93, ourlet=0.10, aise=0.031, tube=(0.065, 0.047, 0.038), col=0.006, pente=0.62, plis=0.035, raide=9, bord=0.058, poignet=0.20, masse=0.4),
     # Le même, ras du cou
     "sweat": dict(manche=1.93, ourlet=0.10, aise=0.031, tube=(0.065, 0.047, 0.038), col=0.0, pente=0.70, plis=0.035, raide=9, bord=0.058, poignet=0.20, masse=0.4),
     # Veste zippée, col montant
     "veste": dict(manche=1.95, ourlet=0.10, aise=0.026, tube=(0.063, 0.046, 0.038), col=0.010, pente=0.60, plis=0.025, raide=7, bord=0.045, poignet=0.15, masse=0.3),
     # Chemise d'été : ample, droite, manches courtes et larges
     "chemise": dict(manche=0.74, ourlet=0.10, aise=0.028, aise_bras=0.52, droit=1.0, col=0.004, pente=0.85, plis=0.018, raide=4),
+    # La même à manches longues, un poignet boutonné
+    "chemise-longue": dict(manche=1.93, ourlet=0.10, aise=0.026, tube=(0.062, 0.046, 0.038), droit=0.9, col=0.004, pente=0.72, plis=0.020, raide=5, poignet=0.16),
     # Polo : comme la chemise, plus près du corps, un bord-côte au bout des manches
     "polo-court": dict(manche=0.74, ourlet=0.095, aise=0.021, aise_bras=0.34, droit=0.6, col=0.004, pente=0.78, plis=0.016, raide=4),
     "polo-long": dict(manche=1.93, ourlet=0.095, aise=0.021, tube=(0.060, 0.045, 0.037), droit=0.6, col=0.004, pente=0.70, plis=0.018, raide=4, poignet=0.20),
@@ -434,7 +438,7 @@ def faire(nom, out, sq):
     trianguler(b)
     c.under.append(b)
     ob = c.coque(**p)
-    if nom == "chemise" or nom.startswith("polo"):  # le col s'ouvre en V
+    if nom.startswith("chemise") or nom.startswith("polo"):  # le col s'ouvre en V
         z = c.j["neck_01"][0][2]
         c.encoche(ob, z + ENCOCHE[0], z + ENCOCHE[1], ENCOCHE[2])
     c.patron(ob)
