@@ -397,6 +397,15 @@
   object-position: 50% 30%;
   border-radius: 12px;
 }
+.persogrid.films:not(:has(> :nth-child(4))) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.persogrid.films:not(:has(> :nth-child(4))) button {
+  height: 150px;
+}
+.films img.turned {
+  transform: scaleX(-1);
+}
 .persogrid.five {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }

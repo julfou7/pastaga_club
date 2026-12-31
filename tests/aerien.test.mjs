@@ -4,7 +4,8 @@ import { breathAt, idleAt, lead, tensionAt } from "../lib/gesture.mjs";
 import { ownView } from "../lib/cameras.mjs";
 import { access, readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-import { gestures, pointerOf, pointers, pointings, profileOf, profiles, styleOf } from "../lib/gesture-profiles.mjs";
+import { gestures, handOf as playsWith, libres, mains, manyOf, pointerOf, pointers, pointings, profileOf, profiles, styleOf, wordOf } from "../lib/gesture-profiles.mjs";
+import { freeArms } from "../lib/allure.js";
 import { unpack } from "../lib/pack.mjs";
 import { tablesOf } from "../lib/tables.mjs";
 
@@ -153,5 +154,41 @@ test("En visant, chacun va de son attente à sa visée, et s’arrête avant de 
     assert.ok(calm < -lead / 1000);
     assert.equal(idleAt(0, "pointe", calm), -7);
     assert.ok(Math.abs(far(calm) - calm) < 0.01);
+  }
+});
+
+test("La main et la main libre se choisissent avec tous les styles, sans changer le geste", async () => {
+  assert.deepEqual(manyOf("phare+gauche+dos"), { style: "phare", main: "gauche", libre: "dos" });
+  assert.equal(wordOf(manyOf("+dos")), "+dos");
+  // What a device kept before, and what nobody can choose.
+  for (const id of ["", ...Object.keys(profiles)]) assert.equal(wordOf(manyOf(id)), id);
+  for (const odd of [null, undefined, "inconnu", "inconnu+pied", "__proto__+constructor"]) assert.equal(profileOf(odd), null);
+  assert.equal(profileOf("+droite"), null);
+  assert.equal(profileOf("aerien+gauche"), profiles.aerien);
+  for (const { id: style } of gestures) for (const { id: main } of mains) for (const { id: libre } of libres) {
+    const kept = wordOf({ style, main, libre }), profile = profileOf(kept), hand = { droite: "right", gauche: "left" }[main] ?? profiles[style]?.hand ?? "right";
+    assert.equal(playsWith(kept), hand, kept);
+    // The same object each time: his file is asked for once.
+    assert.equal(profileOf(kept), profile);
+    if (!profile) continue;
+    assert.equal(profile.hand, hand, kept);
+    assert.equal(profile.clip, profiles[style]?.clip ?? null, kept);
+    assert.equal(profile.libre ?? "", libre, kept);
+    // The usual gesture has no habits of its own: neither the breath nor the last look.
+    assert.equal(!!profile.ritual, !!style, kept);
+    const jack = styleOf(profile, null, true), point = pointerOf("grue", profile);
+    assert.deepEqual([jack.hand, jack.libre ?? "", jack.clip], [hand, libre, null], kept);
+    assert.deepEqual([point.hand, point.libre ?? "", point.clip], [hand, libre, pointers.grue.clip], kept);
+  }
+  for (const { id } of libres) await access(new URL(`../public/gestes/libre${id && "-" + id}.webp`, import.meta.url));
+});
+
+test("Le bras libre va où on le demande, et ses os existent", async () => {
+  const corps = tablesOf(unpack(new Uint8Array(gunzipSync(await readFile(new URL("../public/lanceur/corps.bin", import.meta.url)))).buffer), async () => {});
+  assert.deepEqual(Object.keys(freeArms), libres.map(({ id }) => id).filter(Boolean));
+  for (const { turns } of Object.values(freeArms)) for (const [bone, turn] of Object.entries(turns)) {
+    // Never the arm that throws.
+    assert.ok(corps.head.noms.includes(bone) && bone.endsWith("_l"), bone);
+    assert.ok(Math.abs(Math.hypot(...turn) - 1) < 0.01, bone);
   }
 });
