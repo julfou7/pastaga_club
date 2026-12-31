@@ -49,6 +49,8 @@ TRAITS = {
     "oreille_plus": {"ears/@ear-scale-incr": 0.7},
     "ecart_moins": {"ears/@ear-wing-decr": 0.7},
     "ecart_plus": {"ears/@ear-wing-incr": 1.0},
+    "lobe_moins": {"ears/@ear-lobe-decr": 1.0},
+    "lobe_plus": {"ears/@ear-lobe-incr": 1.0},
     # la bouche
     "bouche_fine": {"mouth/mouth-upperlip-volume-decr": 0.9, "mouth/mouth-lowerlip-volume-decr": 0.9, "mouth/mouth-upperlip-height-decr": 0.35, "mouth/mouth-lowerlip-height-decr": 0.3},
     "bouche_pleine": {"mouth/mouth-upperlip-volume-incr": 0.9, "mouth/mouth-lowerlip-volume-incr": 0.75, "mouth/mouth-upperlip-height-incr": 0.5, "mouth/mouth-cupidsbow-incr": 0.3},

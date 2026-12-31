@@ -346,8 +346,8 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `bouclecote:droite` | undefined | À droite | Départ | Dès le départ | essayage |
 | `cou:aucun` | Cou | Rien | Départ | Dès le départ | essayage |
 | `cou:cordon` | Cou | Cordon de lunettes | Départ | Dès le départ | essayage |
-| `cou:serviette` | Cou | Serviette | Progression | 25 contrats du bar remplis | à compléter |
-| `cou:foulard` | Cou | Foulard | Progression | 120 contrats du bar remplis | à compléter |
+| `cou:serviette` | Cou | Serviette | Progression | 25 contrats du bar remplis | essayage |
+| `cou:foulard` | Cou | Foulard | Progression | 120 contrats du bar remplis | essayage |
 | `cou:sifflet` | Cou | Sifflet d’arbitre | Défis | 50 réussis aux 100 défis | essayage |
 | `cou:chaine` | Cou | Chaîne en or | Progression | 70 victoires en multi | essayage |
 | `cou:cochonnet` | Cou | Pendentif cochonnet | Progression | 65 contrats du bar remplis | essayage |
@@ -369,7 +369,7 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `bague:chevaliere` | Bague | Chevalière | Défis | Défi du jour fini 40 fois | essayage |
 | `ceinture:aucun` | Ceinture | Rien | Départ | Dès le départ | essayage |
 | `ceinture:chiffon` | Ceinture | Chiffonnette | Départ | Dès le départ | essayage |
-| `ceinture:banane` | Ceinture | Banane | Progression | 90 contrats du bar remplis | à compléter |
+| `ceinture:banane` | Ceinture | Banane | Progression | 90 contrats du bar remplis | essayage |
 | `ceinture:metre` | Ceinture | Mètre | Progression | 300 contrats du bar remplis | essayage |
 | `ceinture:aimant` | Ceinture | Ramasse-boules | Défis | Niveau 18 de la campagne de tir | essayage |
 | `ceinture:sacoche` | Ceinture | Sacoche en cuir | Progression | 30 victoires en multi | essayage |
