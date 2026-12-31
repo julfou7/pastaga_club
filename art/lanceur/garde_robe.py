@@ -409,6 +409,8 @@ COUPES = {
     "bateau": dict(manche=1.72, ourlet=0.085, aise=0.016, aise_bras=0.20, col=-0.012, pente=0.40, plis=0.02, raide=3),
     # Sweat à capuche : large, il blouse sur le bord-côte
     "capuche": dict(manche=1.93, ourlet=0.10, aise=0.031, tube=(0.065, 0.047, 0.038), col=0.006, pente=0.62, plis=0.035, raide=9, bord=0.058, poignet=0.20, masse=0.4),
+    # Le même, ras du cou
+    "sweat": dict(manche=1.93, ourlet=0.10, aise=0.031, tube=(0.065, 0.047, 0.038), col=0.0, pente=0.70, plis=0.035, raide=9, bord=0.058, poignet=0.20, masse=0.4),
     # Veste zippée, col montant
     "veste": dict(manche=1.95, ourlet=0.10, aise=0.026, tube=(0.063, 0.046, 0.038), col=0.010, pente=0.60, plis=0.025, raide=7, bord=0.045, poignet=0.15, masse=0.3),
     # Chemise d'été : ample, droite, manches courtes et larges

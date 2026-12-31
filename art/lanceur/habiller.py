@@ -482,6 +482,17 @@ def sweat(h, F, bas, cou, poignet):
     h.poche = [0.155, 0.098, 0.055, haut]
 
 
+def sweat_rond(h, F, bas, cou, poignet):
+    """Le même sans capuche ni poche : un bord-côte au ras du cou."""
+    corps = np.isin(F.piece, (0, 1)) * 1.0
+    ras_du_cou(0.021)(h, F, np.ones(len(bas)), cou, np.ones(len(bas)))
+    bord_cote(F, bas, h.but["bord"], F.x, corps)
+    J = h.sq.J
+    long = np.linalg.norm(np.subtract(J["hand_l"], J["lowerarm_l"])) * h.but["poignet"]
+    bord_cote(F, poignet, long, F.x, 1 - corps)
+    F.zone[:, 2] = lisse(0.0214, 0.0206, cou)
+
+
 def zip_(F, h, col=True, demi=0.0032):
     """La fermeture, au milieu : deux bandes, des dents, une piqûre."""
     x, z = F.P[:, 0], F.P[:, 2]
@@ -640,6 +651,7 @@ FAIRE = {
     "tshirt": (lambda h: h.bas_et_manches(), ras_du_cou()),
     "bateau": (lambda h: h.bas_et_manches(), bateau),
     "capuche": (lambda h: (h.bas_et_manches(), capuche(h)), sweat),
+    "sweat": (lambda h: h.bas_et_manches(), sweat_rond),
     "veste": (lambda h: (h.bas_et_manches(), col_montant(h)), veste),
 }
 

@@ -229,7 +229,15 @@ const topClub = (base, accent, zip) => <><P fill={base} d={zip ? sleeves : shirt
 const hoodie = (base, trim, mark) => <><P fill={base} d={sleeves} /><P fill={trim} d="M20 11C22 3 42 3 44 11C40 22 24 22 20 11Z" /><P fill={ink} stroke="none" d="M25 10C27 6 37 6 39 10C36 15 28 15 25 10Z" /><P {...thin} d="M29 19L29 30M35 19L35 30M23 50L26 41L38 41L41 50" />{mark}</>;
 const tops = {
   "fede-sweat": () => hoodie("#16233f", "#f3eee0", <P stroke="none" fill="#c43136" d="M18 28L32 35L46 28L46 31L32 38L18 31Z" />),
-  "emesse-sweat": () => hoodie("#6b4a3a", "#7d5a48", <g fill="#f3eee0"><circle cx="41" cy="26" r="2" /><circle cx="41" cy="31" r="2" /></g>),
+  "emesse-sweat": () => hoodie("#1c2436", "#2a3450", <P {...thin} stroke="#f6f5f1" strokeWidth="1.8" d="M38 28L41 22L42 26L45 22L45 28M38 30L46 30" />),
+  "ms-tshirt": () => <><P fill="#1c2436" d={shirt} /><P {...thin} stroke="#f6f5f1" strokeWidth="2.200" d="M24 38L28 29L31 35L35 29L35 37M24 41L41 41" /><circle cx="42" cy="39" r="3" fill="#f6f5f1" /></>,
+  "elderape-polo": () => <><P fill="#4b4f57" d={shirt} /><P fill="#17191d" d="M18 27L46 27L46 56L18 56Z" /><P fill="#4b4f57" d="M22 10L32 20L42 10L38 7L26 7Z" /><P fill="#f6f5f1" stroke="none" d="M35 33C37 30 42 29 45 31L43 34Z" /></>,
+  "shiltonton-polo": () => <><P fill="#a9c3e6" d={sleeves} /><P fill="#a9c3e6" d="M22 10L32 20L42 10L38 7L26 7Z" /><P {...thin} stroke="#6480b8" strokeWidth="4" d="M23 32L41 32" /><circle cx="28" cy="38" r="1.6" fill="#25408f" /><circle cx="32" cy="38" r="1.6" fill="#fff" /><circle cx="36" cy="38" r="1.6" fill="#c8303a" /></>,
+  "shiltonton-chemisette": () => <><P fill="#1b1d33" d={shirt} /><P fill="#2b2e4c" d="M24 9L32 20L40 9L43 14L36 24L32 20L28 24L21 14Z" /><P {...thin} stroke="#8d93ad" d="M32 20L32 56" /><path stroke="#c8303a" strokeWidth="2" d="M29.500 23V34" /><circle cx="40" cy="30" r="3.400" fill="#f6f5f1" /></>,
+  "petard-port": () => <><P fill="#f3f2ee" d={shirt} /><circle cx="32" cy="35" r="9" fill="none" stroke="#1d3350" strokeWidth="2.200" /><P {...thin} stroke="#1d3350" d="M25 37L30 31L32 26L34 31L39 37M26 40L38 40" /></>,
+  "petard-sweat": () => <><P fill="#1f2f55" d={sleeves} /><P {...thin} stroke="#f6f5f1" strokeWidth="3" d="M24 33Q32 23 40 33" /></>,
+  "petard-violet": () => <><P fill="#5b36a8" d={shirt} /><P fill="#f6f5f1" d="M29 30L35 30L35 45L29 45Z" /><P {...thin} stroke="#ffc940" strokeWidth="2" d="M32 30Q32 25 36 24" /></>,
+  "fer-sweat": () => hoodie("#c9ccd2", "#b9bdc5", <><path stroke="#2f4391" strokeWidth="2" d="M21 34h7M21 38h7" /><path stroke="#fff" strokeWidth="2" d="M28.500 34h7M28.500 38h7" /><path stroke="#c22a35" strokeWidth="2" d="M36 34h7M36 38h7" /></>),
   "obtus-doudoune": () => <><P fill="#e8e2d2" d={sleeves} /><P fill="#23272e" d="M23 9L17 18L18 56L46 56L47 18L41 9Z" /><P {...thin} stroke="#6b7280" d="M18 25L46 25M18 33L46 33M18 41L46 41M18 49L46 49" /><path stroke="#c8333a" strokeWidth="2.6" d="M32 10V56" /></>,
   calanque: c => topClub(c,"#fbefca",false),
   mistral: () => topClub("#fff","#c43136",true),

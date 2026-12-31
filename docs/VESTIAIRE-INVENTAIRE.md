@@ -142,7 +142,15 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `haut:costume` | Haut | Costume de finale | Progression | 150 victoires en multi | à compléter |
 | `haut:peignoir` | Haut | Peignoir de boxeur | Premium | Aucun achat | à compléter |
 | `haut:fede-sweat` | Haut | Sweat de la fédé | Défis | Niveau 20 de la campagne de tir | essayage |
-| `haut:emesse-sweat` | Haut | Sweat Émesse | Progression | 35 victoires en multi | essayage |
+| `haut:emesse-sweat` | Haut | Sweat MS Pastaga | Progression | 35 victoires en multi | essayage |
+| `haut:ms-tshirt` | Haut | T-shirt MS Pastaga | Progression | 45 victoires en multi | essayage |
+| `haut:elderape-polo` | Haut | Polo Eldérape | Progression | 180 contrats du bar remplis | essayage |
+| `haut:shiltonton-polo` | Haut | Polo Shiltonton | Progression | 120 victoires en multi | essayage |
+| `haut:shiltonton-chemisette` | Haut | Chemisette Shiltonton | Défis | Niveau 22 de la campagne de tir | essayage |
+| `haut:petard-port` | Haut | T-shirt Vieux-Port | Progression | 75 contrats du bar remplis | essayage |
+| `haut:petard-sweat` | Haut | Sweat Club Pétard | Défis | 60 réussis aux 100 défis | essayage |
+| `haut:petard-violet` | Haut | T-shirt Club Pétard | Progression | 3 200 points d’expérience | essayage |
+| `haut:fer-sweat` | Haut | Sweat Au Fer | Progression | 140 contrats du bar remplis | essayage |
 | `haut:obtus-doudoune` | Haut | Doudoune Obtus | Défis | 75 réussis aux 100 défis | essayage |
 | `bas:bermuda` | Bas | Bermuda | Départ | Dès le départ | essayage |
 | `bas:short` | Bas | Short | Départ | Dès le départ | essayage |

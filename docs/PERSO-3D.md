@@ -323,7 +323,15 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `haut` | `costume` | Costume de finale | 150 victoires en multi |
 | `haut` | `peignoir` | Peignoir de boxeur | bientôt |
 | `haut` | `fede-sweat` | Sweat de la fédé | niveau 20 de la campagne de tir |
-| `haut` | `emesse-sweat` | Sweat Émesse | 35 victoires en multi |
+| `haut` | `emesse-sweat` | Sweat MS Pastaga | 35 victoires en multi |
+| `haut` | `ms-tshirt` | T-shirt MS Pastaga | 45 victoires en multi |
+| `haut` | `elderape-polo` | Polo Eldérape | 180 contrats du bar remplis |
+| `haut` | `shiltonton-polo` | Polo Shiltonton | 120 victoires en multi |
+| `haut` | `shiltonton-chemisette` | Chemisette Shiltonton | niveau 22 de la campagne de tir |
+| `haut` | `petard-port` | T-shirt Vieux-Port | 75 contrats du bar remplis |
+| `haut` | `petard-sweat` | Sweat Club Pétard | 60 réussis aux 100 défis |
+| `haut` | `petard-violet` | T-shirt Club Pétard | 3 200 points d’expérience |
+| `haut` | `fer-sweat` | Sweat Au Fer | 140 contrats du bar remplis |
 | `haut` | `obtus-doudoune` | Doudoune Obtus | 75 réussis aux 100 défis |
 | `bas` | `bermuda` (départ) | Bermuda | libre |
 | `bas` | `short` | Short | libre |
