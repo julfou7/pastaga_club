@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { bot, bots } from "../lib/game.mjs";
+import { bot, bots, startKid } from "../lib/game.mjs";
 import { startCent } from "../lib/cent.mjs";
 import { bodyOf, dressOf, people, personOf, personsOf } from "../lib/people.mjs";
 import { newLook, sentLook } from "../lib/perso.mjs";
@@ -98,12 +98,13 @@ test("Dans un défi, Dédé a le corps de tout le monde, et un adversaire sans b
 test("Les fichiers de chacun vont sur le corps de la base, et ses images sont là", async () => {
   const base = Object.assign({}, ...["corps", "polo", "bermuda"].map((name) => read(name).head.tables)),
     { noms: bones } = read("corps").head;
-  for (const name of people) {
+  for (const name of [...people, "enfant"]) {
     const pack = read(name),
       { taille, haut, gros = {}, images, pieces, tables } = pack.head,
       open = tablesOf(pack, async () => {});
     // From the smallest to the tallest, with a hat: what the tests of the cameras are made for.
-    assert.ok(taille > 0.85 && haut >= Math.max(taille, 0.9) && haut <= 1.09, `${name} ${taille} ${haut}`);
+    if (name === "enfant") assert.ok(taille > 0.7 && taille < 0.8 && haut >= taille && haut < 0.85, `${name} ${taille} ${haut}`);
+    else assert.ok(taille > 0.85 && haut >= Math.max(taille, 0.9) && haut <= 1.09, `${name} ${taille} ${haut}`);
     for (const [bone, much] of Object.entries(gros)) assert.ok(bones.includes(bone) && much > 0.6 && much < 1.8, `${name} ${bone} ${much}`);
     for (const image of Object.keys(images)) assert.ok(existsSync(file(`${name}_${image}.webp`)), `${name}_${image}`);
     // Its points are those of the usual man, moved: as many of them.
@@ -120,4 +121,39 @@ test("Les fichiers de chacun vont sur le corps de la base, et ses images sont l�
       assert.ok(few.length < faces.length && few.every((i) => i < points), `${name} ${piece} de loin`);
     }
   }
+});
+
+test("La place d’un enfant a un corps d’enfant, le même chez tout le monde et toute la partie", () => {
+  const seen = new Set();
+  for (let n = 0; n < 200; n++) {
+    const g = { ...startKid("candou", true), id: `partie ${n}` },
+      { look } = dressOf(g, 0);
+    assert.equal(personOf(g, 0), "enfant");
+    // The parent keeps their own.
+    assert.notEqual(personOf(g, 1), "enfant");
+    // As the other devices receive it, and after some throws.
+    assert.equal(dressOf({ ...JSON.parse(JSON.stringify(g)), seq: 9 }, 0).look, look);
+    // The one of the adult who owns the device is never shown instead.
+    const lent = { ...g, kid: undefined, players: [{ ...g.players[0], kid: true, perso: newLook() }, g.players[1]] };
+    assert.equal(dressOf(lent, 0).look, look);
+    assert.ok(!look.coiffe.barbe && look.height === 132, JSON.stringify(look));
+    for (const brand of ["ricarreau", "vinoboulie"]) assert.ok(!JSON.stringify(look).toLowerCase().includes(brand), brand);
+    // Once they have left, their boules keep the same body.
+    assert.equal(dressOf({ ...g, players: [{ ...bot(0), gone: "kid" }, g.players[1]] }, 0).look, look);
+    seen.add(look);
+  }
+  assert.equal(seen.size, 4);
+});
+
+test("Un adulte ne peut pas avoir le corps d’un enfant, quoi que son appareil envoie", () => {
+  assert.ok(!people.includes("enfant"));
+  const dressed = (perso, more = {}) => personOf({ id: "a", players: [{ name: "Ana", perso, ...more }, bot(1)] }, 0);
+  for (let n = 0; n < 500; n++) assert.notEqual(dressed(newLook()), "enfant");
+  for (const slot of Object.keys(newLook())) {
+    const sent = sentLook({ ...newLook(), [slot]: "enfant" });
+    assert.notEqual(sent?.[slot], "enfant", slot);
+    assert.notEqual(dressed(sent), "enfant", slot);
+  }
+  assert.notEqual(dressed(undefined, { name: "enfant" }), "enfant");
+  for (const { name } of bots) assert.notEqual(personOf({ id: "a", players: [{ name, bot: true }] }, 0), "enfant");
 });

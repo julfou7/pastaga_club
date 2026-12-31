@@ -4,7 +4,7 @@ Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. 
 
 - **Ce qui existe** : les étapes Corps, Visage, Tête, Tenue et Sponsors de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 265 variantes, 91 couleurs et [25 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 279 variantes, 91 couleurs et [25 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -113,7 +113,8 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 
 | Emplacement | Variantes faites | Poids de chacune, image comprise |
 | --- | --- | --- |
-| `coupe` | `court`, `rase`, `brosse`, `raie`, `banane`, `boucles`, `afro`, `locks`, `couronne`, `carre`, `long`, `queue`, `chignon`, `tresse`, et `epis`, `ondes` pour le tournoi. `chauve` n'a besoin de rien. `mulet` montre `court` | 68 à 323 Ko, puis 73 Ko en commun |
+| `coupe` | `court`, `rase`, `brosse`, `raie`, `banane`, `boucles`, `afro`, `locks`, `couronne`, `carre`, `long`, `queue`, `chignon`, `tresse`, et `epis`, `ondes` pour le tournoi. `chauve` n'a besoin de rien | 68 à 323 Ko, puis 73 Ko en commun |
+| `coupe`, prises chez Mint ([`mint.py`](../art/lanceur/mint.py)) | `mulet`, `rockeur`, `gomine`, `rideau`, `frisettes`, `crete`, `bol`, `ebouriffe`, `nattes`, `garconne`, `frange`, `ondulee`, `pompons`, `couettes`, `frisee` : des mèches épaisses, en une seule matière opaque (`sculptee`), 11 000 à 15 000 triangles, 890 à 2 200 de loin | 115 à 211 Ko |
 | `barbe` | toutes | 26 à 304 Ko, puis 97 Ko en commun |
 | `chapeau` | `casquette`, `bob`, `beret`, `visiere`, et `bandeau` | 44 à 124 Ko |
 | `lunettes` | `rondes`, `vue`, `soleil` | 2 300 points d’expérience |
@@ -148,7 +149,7 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 ## Par quoi commencer
 
 1. Le personnage actuel dans le menu : fait (#228).
-2. `base`, `peau`, `carrure`, `age`, puis `coupe` et `barbe` : ce sont elles qui rendent chacun reconnaissable. `GENS`, dans [`art/lanceur/perso.py`](../art/lanceur/perso.py), décrit déjà sept corps par des nombres : trois femmes et quatre hommes, de 23 à 62 ans, de 1,58 à 1,85 m.
+2. `base`, `peau`, `carrure`, `age`, puis `coupe` et `barbe` : ce sont elles qui rendent chacun reconnaissable. `GENS`, dans [`art/lanceur/perso.py`](../art/lanceur/perso.py), décrit déjà sept corps par des nombres : trois femmes et quatre hommes, de 23 à 62 ans, de 1,58 à 1,85 m. Le corps d'enfant (`art/lanceur/enfant.py`) n'en est pas un : il vient de la place `kid`, et aucune valeur de `perso` ne doit y mener.
 3. Les pièces libres : trois hauts, quatre bas, deux paires de chaussures, trois sortes de chaussettes avec « sans », la casquette, le bob, les lunettes de vue, le bracelet, la chiffonnette.
 4. Le `look` en partie.
 5. Les pièces à gagner, celles des niveaux 2 à 5 d'abord.
@@ -303,18 +304,32 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `coupe` | `rase` | Rasée | libre |
 | `coupe` | `brosse` | En brosse | libre |
 | `coupe` | `raie` | Raie sur le côté | libre |
+| `coupe` | `rideau` | Rideau | libre |
+| `coupe` | `gomine` | Gominée | libre |
 | `coupe` | `banane` | Banane | libre |
+| `coupe` | `rockeur` | Grande banane | libre |
 | `coupe` | `boucles` | Bouclée | libre |
+| `coupe` | `frisettes` | Boucles folles | libre |
 | `coupe` | `afro` | Afro | libre |
+| `coupe` | `crete` | Crête | libre |
+| `coupe` | `bol` | Coupe au bol | libre |
 | `coupe` | `locks` | Locks | libre |
+| `coupe` | `nattes` | Nattes collées | libre |
 | `coupe` | `mulet` | Nuque longue | libre |
 | `coupe` | `couronne` | Couronne de papé | libre |
 | `coupe` | `chauve` | Crâne poli | libre |
+| `coupe` | `garconne` | Garçonne | libre |
 | `coupe` | `carre` | Carré | libre |
+| `coupe` | `frange` | Carré à frange | libre |
 | `coupe` | `long` | Longue | libre |
+| `coupe` | `ondulee` | Ondulée | libre |
+| `coupe` | `ebouriffe` | Mi-longue ébouriffée | libre |
 | `coupe` | `queue` | Queue de cheval | libre |
+| `coupe` | `frisee` | Queue frisée | libre |
 | `coupe` | `chignon` | Chignon | libre |
+| `coupe` | `pompons` | Deux pompons | libre |
 | `coupe` | `tresse` | Tresse | libre |
+| `coupe` | `couettes` | Couettes tressées | libre |
 | `barbe` | `aucune` (départ) | Rasé de près | libre |
 | `barbe` | `jours` | Trois jours | libre |
 | `barbe` | `courte` | Courte | libre |

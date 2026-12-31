@@ -122,18 +122,32 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `coupe:rase` | Coupe | Rasée | Départ | Dès le départ | essayage |
 | `coupe:brosse` | Coupe | En brosse | Départ | Dès le départ | essayage |
 | `coupe:raie` | Coupe | Raie sur le côté | Départ | Dès le départ | essayage |
+| `coupe:rideau` | Coupe | Rideau | Départ | Dès le départ | essayage |
+| `coupe:gomine` | Coupe | Gominée | Départ | Dès le départ | essayage |
 | `coupe:banane` | Coupe | Banane | Départ | Dès le départ | essayage |
+| `coupe:rockeur` | Coupe | Grande banane | Départ | Dès le départ | essayage |
 | `coupe:boucles` | Coupe | Bouclée | Départ | Dès le départ | essayage |
+| `coupe:frisettes` | Coupe | Boucles folles | Départ | Dès le départ | essayage |
 | `coupe:afro` | Coupe | Afro | Départ | Dès le départ | essayage |
+| `coupe:crete` | Coupe | Crête | Départ | Dès le départ | essayage |
+| `coupe:bol` | Coupe | Coupe au bol | Départ | Dès le départ | essayage |
 | `coupe:locks` | Coupe | Locks | Départ | Dès le départ | essayage |
-| `coupe:mulet` | Coupe | Nuque longue | Départ | Dès le départ | à compléter |
+| `coupe:nattes` | Coupe | Nattes collées | Départ | Dès le départ | essayage |
+| `coupe:mulet` | Coupe | Nuque longue | Départ | Dès le départ | essayage |
 | `coupe:couronne` | Coupe | Couronne de papé | Départ | Dès le départ | essayage |
 | `coupe:chauve` | Coupe | Crâne poli | Départ | Dès le départ | essayage |
+| `coupe:garconne` | Coupe | Garçonne | Départ | Dès le départ | essayage |
 | `coupe:carre` | Coupe | Carré | Départ | Dès le départ | essayage |
+| `coupe:frange` | Coupe | Carré à frange | Départ | Dès le départ | essayage |
 | `coupe:long` | Coupe | Longue | Départ | Dès le départ | essayage |
+| `coupe:ondulee` | Coupe | Ondulée | Départ | Dès le départ | essayage |
+| `coupe:ebouriffe` | Coupe | Mi-longue ébouriffée | Départ | Dès le départ | essayage |
 | `coupe:queue` | Coupe | Queue de cheval | Départ | Dès le départ | essayage |
+| `coupe:frisee` | Coupe | Queue frisée | Départ | Dès le départ | essayage |
 | `coupe:chignon` | Coupe | Chignon | Départ | Dès le départ | essayage |
+| `coupe:pompons` | Coupe | Deux pompons | Départ | Dès le départ | essayage |
 | `coupe:tresse` | Coupe | Tresse | Départ | Dès le départ | essayage |
+| `coupe:couettes` | Coupe | Couettes tressées | Départ | Dès le départ | essayage |
 | `barbe:aucune` | Barbe | Rasé de près | Départ | Dès le départ | essayage |
 | `barbe:jours` | Barbe | Trois jours | Départ | Dès le départ | essayage |
 | `barbe:courte` | Barbe | Courte | Départ | Dès le départ | essayage |
