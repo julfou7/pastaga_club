@@ -83,3 +83,43 @@ test("L’ordi qui remplace quelqu’un garde sa boule gravée, au nom de celui 
     [left] = JSON.parse(row.data).game.players;
   assert.deepEqual([left.standIn, left.boules, left.atelier], [true, "mat", { stries: "croix", nom: "droit", texte: "Fanette" }]);
 });
+test("Une triplette compte ses parties, une par matière et par poids", () => {
+  let sets = {};
+  for (let i = 0; i < 3; i++) sets = atelier.withSetGame(sets, "mat", 1);
+  sets = atelier.withSetGame(sets, "mat", 0);
+  assert.deepEqual(sets, { "mat-1": [3, 0], "mat-0": [1, 0] });
+  assert.deepEqual(atelier.wiped(sets, "mat", 1)["mat-1"], [3, 3]);
+  assert.deepEqual(atelier.wiped(sets, "or", 1), sets);
+  for (const id of Object.keys(series)) assert.deepEqual(atelier.setsOf({ [`${id}-2`]: [1, 0] }), { [`${id}-2`]: [1, 0] }, id);
+});
+test("Rien d’inconnu n’entre dans le compte des parties", () => {
+  for (const raw of [null, "mat", [], { "mat-3": [2, 0] }, { "rien-1": [2, 0] }, { "mat-1": 4 }, { "mat-1": [-2, 0] }, { "mat-1": [1.5, 0] }, { "constructor-1": [2, 0] }]) assert.deepEqual(atelier.setsOf(raw), {});
+  assert.deepEqual(atelier.setsOf({ "mat-1": [4, 9] }), { "mat-1": [4, 4] });
+  assert.deepEqual(atelier.setsOf({ "mat-1": [1e9, 0] }), { "mat-1": [9999, 0] });
+});
+test("Entre deux appareils, le plus grand nombre de parties gagne", () => {
+  const one = { "mat-1": [12, 5], "or-0": [3, 0] },
+    two = { "mat-1": [9, 9] };
+  assert.deepEqual(atelier.joinSets(one, two), { "mat-1": [12, 9], "or-0": [3, 0] });
+  assert.ok(atelier.isUsedMore(one, two) && atelier.isUsedMore(two, one) && !atelier.isUsedMore(one, atelier.joinSets(one, two)));
+});
+test("L’usure monte avec les parties, s’arrête à 150, et le chiffon tient dix parties", () => {
+  const at = (games, wiped = 0) => atelier.drawnFor({ parties: atelier.partiesOf({ "mat-1": [games, wiped] }, "mat") }, 1);
+  assert.equal(at(0), undefined);
+  assert.deepEqual(at(150, 150), { usure: 1, chiffon: 1 });
+  assert.deepEqual(at(400), { usure: 1, chiffon: 0 });
+  assert.deepEqual(at(40, 35), { usure: 0.45, chiffon: 0.5 });
+  assert.ok(at(8).usure > at(1).usure);
+  assert.deepEqual([0, 7, 8, 40, 149, 150].map(atelier.ageOf), ["Sortie d’usine", "Sortie d’usine", "Bien en main", "Elle a du vécu", "Elle a du vécu", "Boule de légende"]);
+  assert.deepEqual([0, 8, 40, 150, 900].map((n) => Math.round(3 * atelier.gaugeOf(n))), [0, 1, 2, 3, 3]);
+  // Another weight is another set, and a boule only worn is not an engraved one.
+  assert.equal(atelier.drawnFor({ parties: [[0, 0], [9, 0], [0, 0]] }, 0), undefined);
+  assert.ok(!atelier.isEngraved(at(40)) && atelier.isEngraved({ stries: "croix" }));
+});
+test("L’usure passe en ligne avec la gravure, ou sans elle, et rien d’autre", () => {
+  const parties = [[0, 0], [42, 3], [0, 0]];
+  assert.deepEqual(atelier.workFrom({ parties }), { parties });
+  assert.deepEqual(atelier.workFrom({ stries: "croix", parties, usure: 1 }), { stries: "croix", parties });
+  assert.deepEqual(atelier.workFrom({ parties: [[1e6, 80], "x", null] }), { parties: [[150, 10], [0, 0], [0, 0]] });
+  for (const bad of ["x", [[4, 0]], [[0, 0], [0, 0], [0, 0]]]) assert.equal(atelier.workFrom({ parties: bad }), null);
+});

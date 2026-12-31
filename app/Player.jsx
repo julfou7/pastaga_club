@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, BadgeCheck, Check, Dices, Lock, LayoutGrid, Pencil, PersonStanding, Shirt, SlidersHorizontal, Smile, Undo2, X } from "lucide-react";
-import { lettersOf, noms, places, workOf } from "../lib/atelier.mjs";
+import { ArrowRight, BadgeCheck, Check, Dices, Lock, LayoutGrid, Pencil, PersonStanding, Shirt, SlidersHorizontal, Smile, Sparkles, Undo2, X } from "lucide-react";
+import { ageOf, drawnFor, gaugeOf, lettersOf, noms, partiesOf, places, setsOf, workOf } from "../lib/atelier.mjs";
+import { kits } from "../lib/physics.mjs";
 import { gestures, pointings } from "../lib/gesture-profiles.mjs";
 import { anyLook, dials, clearedFor, plainFor, dialsIn, eyesOf, goalFor, groups, groupsIn as allGroupsIn, has, hides, lookOf, offered, optionsIn as allOptionsIn, shortLook, tabs } from "../lib/perso.mjs";
 import { bottoms } from "../lib/garde-robe-bas.mjs";
@@ -165,6 +166,21 @@ const Hollows = ({ value, tried, facts, pick }) => (
   </div>
 );
 
+// How far the set on the bench has come, and the cloth, once it was played with. The marks stay, only the shine comes back.
+const Wear = ({ games, clean, gram, wipe }) => (
+  <div className="wear">
+    <p>
+      <b>{ageOf(games)}</b>
+      <small>{gram} g · {games.toLocaleString("fr-FR")} partie{games > 1 ? "s" : ""}</small>
+      <span className="xpbar"><i style={{ width: 100 * gaugeOf(games) + "%" }} /></span>
+    </p>
+    <button type="button" disabled={clean} onClick={wipe}>
+      <Sparkles />
+      {clean ? "Elle brille" : "Passer au chiffon"}
+    </button>
+  </div>
+);
+
 // The finer settings of a row, in place of its tiles. The middle is what was chosen.
 const Dials = ({ row, look, set }) => (
   <div className="persodials">
@@ -192,8 +208,8 @@ const Dials = ({ row, look, set }) => (
 // entrance. One row of choices at a time, and the player above, changed at once. What is theirs is put on and kept as soon as it is touched. Something still to win is
 // only tried on. `look`: as kept on the device. `facts`: what the player did and won, see `has` in lib/perso.mjs. `worn`:
 // the id worn in each slot of lib/skins.mjs, `wear` changes it. `workshop`: the choices
-// of the workshop, `engrave` changes them. `start`: the row it opens at.
-export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop, engrave, gesture, chooseGesture, pointing, choosePointing, start, later, keep, close }) {
+// of the workshop, `engrave` changes them. `sets`: the games played with each triplette, `wipe` makes one shine again. `start`: the row it opens at.
+export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop, engrave, sets, wipe, gesture, chooseGesture, pointing, choosePointing, start, later, keep, close }) {
   // Trial of what is not drawn in the game yet: localStorage "pc-bientot" to true.
   const [all] = useState(() => localStorage.getItem("pc-bientot") === "true"),
     [menu] = useState(() => menuOf(all)),
@@ -203,6 +219,8 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
     // What is tried on and not won yet, in this row.
     [tried, setTried] = useState(null),
     [hollow, setHollow] = useState(null),
+    // The weight on the bench, or null for the one most played with.
+    [heavy, setHeavy] = useState(null),
     // Who they were before the dice.
     [before, setBefore] = useState(null),
     [seen, setSeen] = useState([]),
@@ -285,9 +303,14 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
     benched = !entrance && Object.hasOwn(bench, row),
     ink = hollow ?? work.creux,
     on = cut ? { ...work, creux: ink, [row]: shown.item.key } : work,
+    // The set on the bench: one of theirs wears the games it played.
+    boules = row === "boules" ? shown.id : worn.boules,
+    played = row === "boules" && shown.goal ? [0, 0, 0] : [0, 1, 2].map((k) => setsOf(sets)[`${boules}-${k}`]?.[0] ?? 0),
+    kit = heavy !== null && played[heavy] ? heavy : played.some(Boolean) ? played.indexOf(Math.max(...played)) : 1,
     letters = row === "nom" && !entrance ? noms[on.nom].most : 0,
     field = on.nom === "initiales" ? "initiales" : "surnom",
     // A hollow still to win says what it asks, like a tile.
+    weighed = row === "boules" && played.filter(Boolean).length > 1,
     asks = hollow ? skins[`creux-${hollow}`] : null,
     said = asks ? { name: asks.name, goal: goalOf(asks, facts.numbers) } : shown,
     tint = thing || (row === "pieds" && ["bouliste", "obtus"].includes(shown.id)) || (row === "bas" && bottoms[shown.id] && bottoms[shown.id].fond !== "choix") ? null : groups[row].tint,
@@ -386,7 +409,10 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
         {benched ? (
           row === "boules" && shown.item.soon ? <Large item={shown.item} /> : (
             <>
-              <Bench look={{ set: row === "boules" ? shown.id : worn.boules, kit: 1, team: 0, no: 2, name: title, work: workOf(on) ?? undefined }} face={bench[row]} />
+              <Bench look={{ set: boules, kit, team: 0, no: 2, name: title, work: drawnFor({ ...workOf(on), ...(played[kit] && { parties: partiesOf(sets, boules) }) }, kit) }} face={bench[row]} />
+              {row === "boules" && played[kit] > 0 && (
+                <Wear games={played[kit]} clean={setsOf(sets)[`${boules}-${kit}`][1] === played[kit]} gram={kits[kit].gram} wipe={() => { fx("cloth", { near: 1 }); wipe(boules, kit); }} />
+              )}
               {letters > 0 && (
                 <input
                   key={field} type="text" className="letters" aria-label={field === "initiales" ? "Tes initiales" : "Ton nom gravé"} maxLength={letters} autoComplete="off" autoCapitalize="characters" spellCheck="false" enterKeyHint="done"
@@ -413,7 +439,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
           </button>
         </section>
       ) : (
-      <section className={(tint && !fine) || row === "poincon" || row === "nom" ? "tinted" : ""}>
+      <section className={(tint && !fine) || row === "poincon" || row === "nom" || weighed ? "tinted" : ""}>
         <nav aria-label="Étapes">
           {menu.map(([id, [first]]) => {
             const Icon = icons[id];
@@ -475,6 +501,13 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
         </div>
         {tint && !fine && <Dots to={tint} value={drawn[tint]} pick={(id) => change({ ...look, [tint]: id })} />}
         {(row === "poincon" || row === "nom") && <Hollows value={work.creux} tried={hollow} facts={facts} pick={pickHollow} />}
+        {weighed && (
+          <div className="persowords weights" role="group" aria-label="Quelle triplette">
+            {[2, 1, 0].filter((k) => played[k]).map((k) => (
+              <button key={k} type="button" aria-pressed={kit === k} onClick={() => setHeavy(k)}>{kits[k].gram} g</button>
+            ))}
+          </div>
+        )}
         {later && <p className="persolater">En ligne, ça change à la prochaine partie.</p>}
         <button type="button" className="btn gold" onClick={() => (next ? go(next[1][0]) : present())}>
           {next ? steps[next[0]].name : "Et voilà !"}
