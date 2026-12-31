@@ -8,13 +8,13 @@ Les pièces se choisissent dans « Mon joueur », ouvert à tous depuis l’accu
 
 Le jeu avait 150 variantes de personnage dans six onglets, 86 couleurs et 88 références de matériel. Parmi celles-ci, 44 étaient utilisables dans Mon joueur (7 séries de boules, 13 cercles, 14 cochonnets, 8 sacs dont le cuir, la toile et la mallette de concours, 2 maillots). Les 44 autres étaient déclarées à venir (16 finitions et décors de boules, 12 motifs de gravure, 8 encres, 8 striages). Les tenues avaient des icônes. Le corps porté en partie et les teintes étaient déjà sélectionnés par le profil.
 
-La branche ajoute quatre hauts, la cabine et une vue transversale. Les **317 entrées** ne représentent pas 280 maillages. Les couleurs sont exclues de ce total.
+La branche ajoute quatre hauts, la cabine et une vue transversale. Les **334 entrées** ne représentent pas 280 maillages. Les couleurs sont exclues de ce total.
 
 | Statut | Nombre | Portée |
 |---|---:|---|
-| Essayage | 183 | Choix rendus dans le miroir et sur le lanceur, y compris les modèles de coiffes déjà intégrés et les retraits d’accessoires |
+| Essayage | 205 | Choix rendus dans le miroir et sur le lanceur, y compris les modèles de coiffes déjà intégrés et les retraits d’accessoires |
 | Équipement | 46 | Références existantes à choisir dans Mon joueur, consultables ici |
-| À compléter | 44 | Icônes ou approximation du corps, détails 3D à terminer. La liste comprend aussi les attitudes |
+| À compléter | 39 | Icônes ou approximation du corps, détails 3D à terminer. La liste comprend aussi les attitudes |
 | À produire | 44 | Matériel encore masqué dans le jeu. Son entrée dans la liste ne le débloque pas |
 
 ## Les quatre hauts

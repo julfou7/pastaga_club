@@ -4,7 +4,7 @@ Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. 
 
 - **Ce qui existe** : les étapes Corps, Visage, Tête, Tenue et Sponsors de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 205 variantes, 91 couleurs et [22 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 244 variantes, 91 couleurs et [25 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -130,6 +130,8 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 - **`public/lanceur/traits.bin`** (90 Ko) : 50 formes, écrites par [`traits.py`](../art/lanceur/traits.py), les mêmes pour tous les corps. Chacune ne garde que les points qui bougent. Le fichier ne se télécharge que si quelqu'un dans la partie en a besoin.
 - **`lib/traits.js`** les ajoute à la peau, aux yeux, aux cils et aux sourcils, puis recalcule la lumière de la peau. `lib/coiffe.js` fait suivre les cheveux, la barbe et les lunettes.
 - **Une seule fois, quand quelqu'un s'habille**, jamais à chaque image.
+- **Les marques de la peau** (#301) : `public/lanceur/marques.webp` (108 Ko), une seule image pour tout le monde, écrite par [`marques.py`](../art/lanceur/marques.py) et téléchargée seulement si quelqu'un en porte. En haut, le visage : rousseur, rides, rougeurs. En bas à gauche, ce que le soleil atteint. En bas à droite, les dessins. `lib/marks.mjs` traduit les choix, `lib/skin-marks.js` les peint dans le shader de la peau : aucune image par joueur, et rien n'est lu pour qui n'en a pas. Le shader n'est pas dans un `.mjs` : la compilation y met des espaces insécables.
+- **Un gaucher est dessiné en miroir** : `turned` remet chaque marque du bon côté.
 - **Le ventre et les épaules** (`lib/cup-shape.js`) suivent les os. Un vêtement avec de bons poids d'os suit tout seul. Les bras gardent leur longueur : seule leur attache s'écarte.
 - **Les bornes** : corpulence de -26 à +20 en tout (-34 pour la mamé « Sec comme un sarment », déjà ainsi), ventre d'environ 10 cm au plus, 2,2 cm par épaule au plus, taille de 1,52 à 1,93 m, un trait à 1,8 fois sa forme au plus. `tests/proportions.test.mjs` les vérifie aux extrêmes.
 
@@ -190,6 +192,19 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `peau` | `p8` | Foncée `#5c3520` | libre |
 | `peau` | `p9` | Ébène `#412618` | libre |
 | `peau` | `p10` | Coup de soleil `#e8897a` | libre |
+| `bronzage` | `aucun` (départ) | Aucune marque | libre |
+| `bronzage` | `teeshirt` | Marque du tee-shirt | libre |
+| `bronzage` | `lunettes` | Marque des lunettes | libre |
+| `bronzage` | `boulodrome` | Été au boulodrome | libre |
+| `tatouage` | `aucun` (départ) | Aucun | libre |
+| `tatouage` | `ancre` | Ancre | libre |
+| `tatouage` | `cigale` | Cigale | libre |
+| `tatouage` | `soleil` | Soleil | libre |
+| `tatouage` | `boules` | Boules croisées | libre |
+| `tatoulieu` | `brasdroit` (départ) | Bras droit | libre |
+| `tatoulieu` | `brasgauche` | Bras gauche | libre |
+| `tatoulieu` | `molletdroit` | Mollet droit | libre |
+| `tatoulieu` | `molletgauche` | Mollet gauche | libre |
 
 ### Visage
 
@@ -239,10 +254,14 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `oreilles` | `grandes` | Bien décollées | libre |
 | `signe` | `aucun` (départ) | Aucun | libre |
 | `signe` | `rousseur` | Taches de rousseur | libre |
-| `signe` | `grain` | Grain de beauté | libre |
-| `signe` | `rides` | Rides du sourire | libre |
 | `signe` | `joues` | Joues rouges | libre |
-| `signe` | `cicatrice` | Cicatrice | libre |
+| `signe` | `rides` | Rides du sourire | libre |
+| `signe` | `grain` | Grain de beauté, joue gauche | libre |
+| `signe` | `graindroit` | Grain de beauté, joue droite | libre |
+| `signe` | `grainlevre` | Grain de beauté, près des lèvres | libre |
+| `signe` | `cicatrice` | Cicatrice au sourcil | libre |
+| `signe` | `pansement` | Pansement sur la joue | libre |
+| `signe` | `doigt` | Pansement au doigt | libre |
 
 ### Les réglages fins
 
@@ -272,6 +291,9 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `levres` | Bouche | Lèvres | Fines | Pulpeuses | -10 à 10 |
 | `oreilletaille` | Oreilles | Taille | Petites | Grandes | -10 à 10 |
 | `oreilleecart` | Oreilles | Écart | Collées | Décollées | -10 à 10 |
+| `rousseurs` | Signes | Taches de rousseur | Aucune | Partout | 0 à 10 |
+| `plis` | Signes | Rides | Aucune | Marquées | 0 à 10 |
+| `rougeur` | Signes | Joues et nez rouges | Non | Coup de chaud | 0 à 10 |
 
 ### Cheveux
 

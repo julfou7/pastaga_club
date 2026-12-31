@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, BadgeCheck, Check, Dices, Lock, LayoutGrid, Pencil, PersonStanding, Shirt, SlidersHorizontal, Smile, Undo2, X } from "lucide-react";
 import { gestures, pointings } from "../lib/gesture-profiles.mjs";
-import { anyLook, dials, dialsIn, eyesOf, goalFor, groups, groupsIn as allGroupsIn, has, hides, lookOf, offered, optionsIn as allOptionsIn, shortLook, tabs } from "../lib/perso.mjs";
+import { anyLook, dials, clearedFor, plainFor, dialsIn, eyesOf, goalFor, groups, groupsIn as allGroupsIn, has, hides, lookOf, offered, optionsIn as allOptionsIn, shortLook, tabs } from "../lib/perso.mjs";
 import { bottoms } from "../lib/garde-robe-bas.mjs";
 import { entrances, quipOf, steps } from "../lib/quips.mjs";
 import { goalOf, inSlot, isOwned, slots } from "../lib/skins.mjs";
@@ -62,7 +62,7 @@ function menuOf(all) {
 // The player as in the game, dressed again with each choice. `look`: tried options included. `row`: what is being changed,
 // to look closer at it. The outline holds the place until they are there, or where 3D does not work. `children`: what is
 // shown large beside them. `spin`: one more each time they turn round, to show off.
-function Stage({ look, row, gear, name, style, point = null, spin, children }) {
+function Stage({ look, off, row, gear, name, style, point = null, spin, children }) {
   const canvas = useRef(null),
     mirror = useRef(null),
     [state, setState] = useState("wait"),
@@ -77,7 +77,7 @@ function Stage({ look, row, gear, name, style, point = null, spin, children }) {
     shoe = row === "pieds" && ["bouliste", "obtus"].includes(look.pieds),
     { set, ring } = gear,
     behind = view === "back" || (view === "auto" && ["maillot", "dossard"].includes(row)),
-    turns = ["base", "carrure", "reglage", "taille", "haut", "maillot", "bas", "ceinture", "poitrail", "dossard", "manches"].includes(row);
+    turns = ["base", "carrure", "reglage", "taille", "bronzage", "haut", "maillot", "bas", "ceinture", "poitrail", "dossard", "manches"].includes(row);
   useEffect(() => {
     let gone = false;
     import("../lib/mirror.js")
@@ -117,6 +117,7 @@ function Stage({ look, row, gear, name, style, point = null, spin, children }) {
       </svg>
       {state !== "none" && <canvas key={life} ref={canvas} role="img" aria-label="Ton joueur" />}
       {changing && state === "there" && <p className="changing" role="status">En cabine…</p>}
+      {!changing && off.length > 0 && state === "there" && <p className="cleared">Sans {off.join(" ni ")}</p>}
       {children && <div key={row} className="persothing">{children}</div>}
       {state === "there" && (turns || shoe) && (
         <div className="angles">
@@ -128,7 +129,13 @@ function Stage({ look, row, gear, name, style, point = null, spin, children }) {
   );
 }
 
-const Dots = ({ to, value, pick }) => (
+const Dots = ({ to, value, pick }) => !groups[to].colours ? (
+  <div className="persowords" role="group" aria-label="Endroit">
+    {optionsIn(to).map(([id, o]) => (
+      <button key={id} type="button" aria-pressed={value === id} onClick={() => pick(id)}>{o.name}</button>
+    ))}
+  </div>
+) : (
   <div className="persodots" role="group" aria-label="Couleur">
     {optionsIn(to).map(([id, o]) => (
       <button key={id} type="button" aria-label={o.name} title={o.name} aria-pressed={value === id} style={{ "--dot": to === "regard" ? `linear-gradient(90deg, ${eyesOf(id)[1]} 50%, ${eyesOf(id)[0]} 0)` : o.color }} onClick={() => pick(id)}>
@@ -224,10 +231,11 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture,
   } else {
     // Something without a model yet, from a draw or an older menu, looks like the first option.
     own = hides(row, drawn[row], offered) ? groups[row].first : drawn[row];
+    const plain = plainFor(row, drawn);
     tiles = optionsIn(row).map(([id, o]) => ({
       id, name: o.name, note: quipOf(row, id),
       goal: has(row, id, facts) && o.how?.kind !== "shop" ? null : goalFor(row, id, facts),
-      icon: groups[row].colours ? <Head look={{ ...drawn, [row]: id }} bare /> : <OptionIcon group={row} id={id} look={drawn} team={team} />,
+      icon: groups[row].colours ? <Head look={{ ...plain, [row]: id }} bare /> : <OptionIcon group={row} id={id} look={plain} team={team} />,
     }));
   }
   // What is theirs comes first.
@@ -237,6 +245,8 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture,
     won = throws[row] ? null : tellSouvenir(souvenir?.(thing ? shown.id : `${row}:${shown.id}`)),
     tint = thing || (row === "pieds" && ["bouliste", "obtus"].includes(shown.id)) || (row === "bas" && bottoms[shown.id] && bottoms[shown.id].fond !== "choix") ? null : groups[row].tint,
     dressed = useMemo(() => (tried && !thing ? { ...look, [row]: tried } : look), [look, tried, row, thing]),
+    // Without what would hide the choice, until the next row.
+    cleared = useMemo(() => (entrance ? { look: dressed, off: [] } : clearedFor(row, dressed)), [dressed, row, entrance]),
     shirt = row === "maillot" ? shown.id : worn.maillot;
 
   function go(to) {
@@ -308,7 +318,8 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture,
         )}
       </header>
       <Stage
-        look={dressed}
+        look={cleared.look}
+        off={cleared.off}
         row={entrance ? "fin" : fine && row === "carrure" ? "reglage" : row}
         spin={spin}
         gear={{ set: row === "boules" && !shown.item.soon ? shown.id : worn.boules, ring: row === "rond" ? shown.id : worn.rond }}
@@ -371,7 +382,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture,
           </button>
         )}
         <div className="persolist" ref={list}>
-          {fine && dialled ? <Dials row={row} look={drawn} set={(id, v) => change({ ...look, [id]: v })} /> : <div className={"persogrid " + (throws[row] ? "films" : tiles.length < 4 ? "few" : "")} role="group" aria-label={nameOf(row)}>
+          {fine && dialled ? <Dials row={row} look={drawn} set={(id, v) => change({ ...look, [id]: v })} /> : <div className={"persogrid " + (throws[row] ? "films" : tiles.length < 4 ? "few" : tiles.length === 5 && tint && !groups[tint].colours ? "five" : "")} role="group" aria-label={nameOf(row)}>
             {tiles.map((t) => (
               <button
                 key={t.id}
