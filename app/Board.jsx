@@ -9,7 +9,7 @@ import {
   VolumeX,
   BookOpen,
   ZoomIn,
-  ZoomOut,
+  LocateFixed,
   Ruler,
   LogOut,
   Menu,
@@ -783,6 +783,11 @@ export default function Board({
     }
     if (drag.current?.moved && !drag.current.look) setAimChoice((aim) => aim && { ...aim, sliding: false });
     drag.current = null;
+  }
+  // Back to the usual view, whatever had enlarged it: the button, the wheel or two fingers.
+  function recentre() {
+    court.current?.widen();
+    setZoom(false);
   }
   const moveCircle = (to) => setCircle({ game: g.id, spot: circleAt(to) });
   function releaseGate() {
@@ -1712,7 +1717,7 @@ export default function Board({
         return;
       }
       if (e.key.toLowerCase() === "z" && near) {
-        court.current?.widen();
+        recentre();
         return;
       }
       if (e.key.toLowerCase() === "z" && active && !tracing(g) && !kid) {
@@ -1890,16 +1895,16 @@ export default function Board({
         <span aria-hidden>Stats</span>
       </button>
     ),
-    zoomTool = (
-      <button
-        className="round"
-        aria-label={near ? "Revenir à la vue normale" : zoom ? "Vue du cercle" : "Zoomer sur le jeu"}
-        aria-pressed={zoom || near}
-        disabled={!near && (!active || tracing(g))}
-        onClick={() => (near ? court.current?.widen() : setZoom(!zoom))}
-      >
-        {zoom || near ? <ZoomOut /> : <ZoomIn />}
-        <span aria-hidden>{near ? "Retour" : "Loupe"}</span>
+    // Yellow, so that whoever is lost in an enlarged picture sees it at once: the usual view in one touch.
+    zoomTool = zoom || near ? (
+      <button className="round recentre" aria-label="Remettre la caméra en place" title="Remettre la caméra en place" onClick={recentre}>
+        <LocateFixed />
+        <span aria-hidden>Retour</span>
+      </button>
+    ) : (
+      <button className="round" aria-label="Zoomer sur le jeu" disabled={!active || tracing(g)} onClick={() => setZoom(true)}>
+        <ZoomIn />
+        <span aria-hidden>Loupe</span>
       </button>
     ),
     measureTool = (
@@ -2101,6 +2106,11 @@ export default function Board({
               )}
             </span>
           )}
+        </div>
+      )}
+      {near && !active && !anim && !panel && (
+        <div className="side" role="group" aria-label="Outils">
+          {zoomTool}
         </div>
       )}
       {active && !compact && !kid && (

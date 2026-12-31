@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -363,7 +364,7 @@ test("Accroupi devant la caméra, il laisse voir le cochonnet au-dessus de sa t�
         }
 });
 
-test("Toujours opaque, il ne cache ni le cochonnet, ni une boule, ni le repère : la caméra monte juste assez", () => {
+test("Toujours opaque, il ne cache ni le cochonnet, ni une boule : la caméra monte juste assez", () => {
   // From the smallest to the tallest, crouched or standing.
   for (const [W, H] of [[412, 892], [412, 750], [390, 844], [360, 640], [915, 412], [1440, 900]])
     for (const foot of [0, 58])
@@ -373,10 +374,10 @@ test("Toujours opaque, il ne cache ni le cochonnet, ni une boule, ni le repère 
             const narrow = W / H < 0.83,
               jack = { x, z },
               short = { x: 0.78 * x, z: 0.78 * z },
-              mark = { x: 0.7 * x, z: 0.7 * z, wide: true },
+              near = { x: 0.7 * x, z: 0.7 * z },
               where = JSON.stringify([W, H, foot, tall, x, z]);
             let last = 0;
-            for (const things of [[], [jack], [jack, short], [jack, short, mark]]) {
+            for (const things of [[], [jack], [jack, short], [jack, short, near]]) {
               const y = overHead(jack, narrow, H, foot, 0, tall, things),
                 cam = playView(jack, narrow, H, foot, 0, y),
                 head = seen(cam, { x: 0, y: tall, z: 0 }, W / H);
@@ -391,10 +392,16 @@ test("Toujours opaque, il ne cache ni le cochonnet, ni une boule, ni le repère 
             const cam = playView(jack, narrow, H, foot, 0, overHead(jack, narrow, H, foot, 0, tall, [jack]));
             assert.ok(seen(cam, jack, W / H).y > seen(cam, { x: 0, y: tall, z: 0 }, W / H).y, where);
           }
-  // Beside him, a boule asks for nothing. A marker does not make the camera move when it slides across.
+  // Beside him, a boule asks for nothing.
   assert.equal(overHead({ x: 0, z: 8 }, true, 892, 0, 0, 1.86, [{ x: 1.2, z: 5 }]), 3);
-  const over = (x) => overHead({ x: 0, z: 8 }, true, 892, 0, 0, 1.86, [{ x, z: 5, wide: true }]);
-  assert.ok(over(0) > 3 && over(0) === over(1.2));
+  assert.ok(overHead({ x: 0, z: 8 }, true, 892, 0, 0, 1.86, [{ x: 0, z: 5 }]) > 3);
+});
+
+test("Déplacer la cible ne fait jamais monter ni descendre la caméra", () => {
+  const code = readFileSync(new URL("../lib/court.js", import.meta.url), "utf8"),
+    eye = code.slice(code.indexOf("function eyeNow("), code.indexOf("// The camera of the Vieux-Port"));
+  assert.ok(eye.includes("overHead("));
+  assert.doesNotMatch(eye, /aim\.[xz]|pings/);
 });
 
 test("Trois fois sur quatre on le voit d’abord, et le plan garde sa place", () => {
