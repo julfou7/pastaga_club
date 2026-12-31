@@ -74,6 +74,11 @@
   background: none;
   color: var(--w);
   font: 400 1rem/1.15 var(--display);
+  transition: opacity 0.2s;
+}
+/* Just come up: it does not answer yet. */
+.board .stepin:disabled {
+  opacity: 0.45;
 }
 /* Asked for, while the others answer. */
 .board .call .wanted {

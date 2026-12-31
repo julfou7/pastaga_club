@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { jackFollow, screenAt } from "../lib/cameras.mjs";
 import { playView } from "../lib/cameras.mjs";
-import { keepOnLine, lensPlace, placeTag, slideIn, tag } from "../lib/tag.mjs";
+import { keepsClear, keepOnLine, lensPlace, placeTag, slideIn, tag } from "../lib/tag.mjs";
 
 const area = { left: 6, right: 406, top: 130, bottom: 650 },
   boule = { x: 200, y: 400, r: 8 };
@@ -127,4 +127,15 @@ test("l'étiquette d'un enfant, plus grande, évite aussi le cochonnet et ses vo
       p = placeTag(boule, [o], area, -1, w, h);
     assert.ok(Math.abs(p.x - o.x) >= w / 2 + o.r || Math.abs(p.y - o.y) >= h / 2 + o.r, `angle ${i}`);
   }
+});
+
+test("l'étiquette d'une marque et son trait ne passent pas sur le cochonnet", () => {
+  const mark = { x: 200, y: 400 },
+    jack = { x: 202, y: 370 },
+    box = (x, y) => ({ x, y, w: 90, h: 26 });
+  // Au-dessus de la marque : l'étiquette, ou seulement son trait, le cache.
+  assert.ok(!keepsClear(jack, 10, box(200, 366), mark));
+  assert.ok(!keepsClear(jack, 10, box(200, 320), mark));
+  assert.ok(keepsClear(jack, 10, box(200, 434), mark));
+  assert.ok(keepsClear(jack, 10, box(290, 400), mark));
 });

@@ -161,7 +161,9 @@ import { isParty, KidControls, KidEnd, KidPass, KidScore, KidStroke, useKidCast 
 // A child presses long and often. In the child mode, a gauge that just started does not stop (ms), and lifting the
 // finger only counts once the needle nears the green.
 const jitter = 350,
-  longPress = 700;
+  longPress = 700,
+  // How far a finger moves before it aims, in points.
+  slack = 10;
 const idleAfter = 9000; // ms without a throw before the commentator tells a story
 const warning = 5; // seconds left when the player is warned by a sound
 // Time on screen of what is said about a throw, in ms. The next one is played meanwhile.
@@ -513,6 +515,21 @@ function Stopped({ name, at, zone, best = 0, ends: [under, over] }) {
   );
 }
 const sides = ["À gauche", "À droite"];
+// Takes the turn from a teammate. It comes up where the players have just been voting or throwing, sometimes under a finger
+// already on its way: it only answers once it has been in sight for a while.
+const armedAfter = 1500;
+function StepIn({ busy, take, children }) {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setArmed(true), armedAfter);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <button type="button" className="stepin" disabled={busy || !armed} onClick={take}>
+      {children}
+    </button>
+  );
+}
 // Both gauges of the last throw.
 function Stroke({ line, error, zones, ideal }) {
   return (
@@ -657,7 +674,9 @@ export default function Board({
     lying = useMedia(sideways),
     fold = useMedia(folded);
   const [shout, setShout] = useState(null);
-  const [stroke, setStroke] = useState(null);
+  const [stroke, setStroke] = useState(null),
+    // When the actions of a phone were unfolded, or "": see `spell`.
+    [unfolded, setUnfolded] = useState("");
   const [tip, setTip] = useState(null),
     tipsSeen = useRef(new Set());
   // The shot whose slow motion this screen has shown, and the shot that can still be seen again, since when.
@@ -667,6 +686,8 @@ export default function Board({
   const anim = !!g.last && played !== g.last.id,
     flying = anim && g.last,
     replaying = seen && !anim && isReplayed(g) && reviewed !== g.replay.id;
+  // Asked for during a throw, the measures wait for the boules: they would tell the end.
+  const measuring = panel === "measure" && !anim && !replaying;
   // Everyone agreed to stop. The last throw is seen to its end first.
   const halted = !local && isHalted(g),
     still = halted && !anim && !replaying,
@@ -969,12 +990,12 @@ export default function Board({
         // How long a computer takes before it throws. Online, the server decides and the news takes a moment to come.
         pause: Math.max(local ? pauseOf(g) : 600, waitOf(g)),
         hail: hailing,
-        measure: panel === "measure",
+        measure: measuring,
         // The screen of a child, and the faces that « Le point » shows there.
         child: kid,
         cast: kidCast,
       });
-  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, posted, hailing, helps, seen, blocked, passing, calling, replaying, panel === "measure", kid, kidCast]);
+  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, posted, hailing, helps, seen, blocked, passing, calling, replaying, measuring, kid, kidCast]);
   function raise() {
     court.current?.reveal();
     setRaisedFor(g.id);
@@ -1626,9 +1647,16 @@ export default function Board({
     setCharging("rest");
     court.current.pull(0, 0);
   }
+  // The gesture starts to aim from here: the marker does not jump by what the finger has already done. The first one of
+  // a boule keeps it under the finger.
+  function taken(start, e) {
+    const { clientX: x, clientY: y } = e,
+      { at } = start;
+    return { ...start, x, y, t: e.timeStamp, at: start.first ? { x: at.x + x - start.x, y: at.y + y - start.y } : at };
+  }
   function move(e) {
     if (pinching(e)) return;
-    const start = drag.current;
+    let start = drag.current;
     if (start && e.pointerId === start.id && Math.hypot(e.clientX - start.x, e.clientY - start.y) >= 6) clearTimeout(hold.current);
     if (start?.look) {
       if (e.pointerId !== start.id || !court.current?.enlarged) return;
@@ -1657,16 +1685,20 @@ export default function Board({
     // A press that has just marked does not aim if the finger only slips before it leaves. Further, it is a slow
     // gesture that aims: the marker moves from where it is, without a jump.
     if (start.noted && !start.slid) {
-      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) >= 16)
-        drag.current = { ...start, x: e.clientX, y: e.clientY, t: e.timeStamp, slid: true };
+      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) >= 16) drag.current = { ...taken(start, e), slid: true };
       return;
+    }
+    if (!start.moved && !start.slid) {
+      // A finger is never quite still: a simple touch must not aim.
+      const loose = e.pointerType === "touch" && !little;
+      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < (loose ? slack : 4)) return;
+      if (loose) start = drag.current = taken(start, e);
     }
     const dx = e.clientX - start.x,
       dy = e.clientY - start.y;
-    if (Math.hypot(dx, dy) < 4 && !start.moved) return;
     if (stage === "jack") {
       // Placed by hand, the jack takes the camera along: it moves by a set distance.
-      start.moved = true;
+      drag.current = { ...start, moved: true };
       const scale = 0.013 * Math.max(1, 700 / innerHeight);
       setAim({ x: start.a.x + dx * scale, z: start.a.z - dy * scale * 1.55 });
       return;
@@ -1716,11 +1748,15 @@ export default function Board({
       // Let go far from any boule to shoot, the marker leaves: there is nothing to throw at.
       else if (shooting && moved) setAimChoice({ ...startAim(g), style: 2, seq: g.seq, turn });
     } else if (!drag.current.moved && !drag.current.noted && may && !charging) {
-      const pick = court.current.pick(e.clientX, e.clientY);
-      // A click on a boule only marks it: a marker put there would aim for the player. Beside it, or by dragging, they aim.
-      const noted = e.pointerType === "mouse" && marking && note(e.clientX, e.clientY, 12);
-      // Where the player points, never brought onto a boule: hitting its middle is the skill.
-      if (pick && !noted && !court.current.onWindow(e.clientX, e.clientY)) setAim(pick);
+      if (little) {
+        // The jack that a child places.
+        const pick = court.current.pick(e.clientX, e.clientY);
+        if (pick && !court.current.onWindow(e.clientX, e.clientY)) setAim(pick);
+      } else {
+        // Only a drag aims (Julian, 2026-12-31): a click marks the boule under it, and elsewhere a touch only says how to aim.
+        court.current.wake();
+        if (!(e.pointerType === "mouse" && marking && note(e.clientX, e.clientY, 12))) setHint(true);
+      }
     }
     settle();
   }
@@ -1945,8 +1981,9 @@ export default function Board({
       <button
         className="round"
         aria-label="Mesurer les boules"
-        disabled={!active || !!charging || !rank.length}
-        onClick={() => setPanel("measure")}
+        disabled={!(active || anim) || !!charging || !rank.length}
+        aria-pressed={anim && panel === "measure"}
+        onClick={() => setPanel(panel === "measure" ? "" : "measure")}
       >
         <Ruler />
         <span aria-hidden>Mètre</span>
@@ -1968,8 +2005,10 @@ export default function Board({
     // On a phone, one button under the thumb, on the side that the magnifier leaves free, unfolds everything. Between
     // two mènes, the menu alone stays at the top.
     single = compact && !stopped && !replaying,
-    thumbs = compact && active && !charging && (
-      <Actions key={g.seq} back={(zoom || near) && zoomTool} roles={changes ? stateOf(g, roleSeat) : ""} news={update}>
+    // They stay unfolded while the others throw, and fold when this player's turn comes, then at each of their throws.
+    spell = [g.id, g.round, canPlay ? "seq" + g.seq : g.left?.[viewer]].join(),
+    thumbs = compact && (active || anim) && !charging && (
+      <Actions open={unfolded === spell} setOpen={(open) => setUnfolded(open ? spell : "")} back={(zoom || near) && zoomTool} roles={changes ? stateOf(g, roleSeat) : ""} news={update}>
         {!kid && statsTool}
         {!!rank.length && measureTool}
         {zoomTool}
@@ -1984,7 +2023,7 @@ export default function Board({
   return (
     <div
       ref={root}
-      className={"board" + (finale ? " finale" : "") + (sky[g.map] ?? "") + (compact ? " compact" : "") + (duel ? "" : " squad") + (panel === "measure" ? " measuring" : "")}
+      className={"board" + (finale ? " finale" : "") + (sky[g.map] ?? "") + (compact ? " compact" : "") + (duel ? "" : " squad") + (measuring ? " measuring" : "")}
       style={{ "--listed": listed, "--foot": foot + "px" }}
     >
       <div ref={back} className="vista"></div>
@@ -1992,7 +2031,7 @@ export default function Board({
       <canvas
         className={"hud " + (may ? "drag" : "")}
         ref={hud}
-        aria-label="Boulodrome en 3D. Touche le terrain ou glisse pour viser, molette ou deux doigts pour voir de plus près, touche Z pour zoomer et espace pour lancer. Pour le cochonnet, tire en arrière et lâche. En début de partie, glisse le rond où tu veux."
+        aria-label="Boulodrome en 3D. Glisse pour viser, molette ou deux doigts pour voir de plus près, touche Z pour zoomer et espace pour lancer. Pour le cochonnet, tire en arrière et lâche. En début de partie, glisse le rond où tu veux."
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
@@ -2147,7 +2186,7 @@ export default function Board({
           {zoomTool}
         </div>
       )}
-      {active && !compact && !kid && (
+      {(active || anim) && !compact && !kid && (
         <div className="side" role="group" aria-label="Outils">
           {!tir && !laid && statsTool}
           {zoomTool}
@@ -2213,18 +2252,16 @@ export default function Board({
           </span>}
           {forcer >= 0 && <Forced g={g} me={me} />}
           {stepIn && (
-            <button
-              className="stepin"
-              disabled={busy}
-              onClick={() => cast(!g.call)}
-            >
+            <StepIn key={g.seq + ":" + turn + g.call} busy={busy} take={() => cast(!g.call)}>
               {g.call ? "On pointe, j’y vais" : "On tire, j’y vais"}
-            </button>
+            </StepIn>
           )}
         </div>
       )}
       {verdict && <Verdict g={g} />}
       {kept && !verdict && (stroke.green ? <KidStroke {...stroke} /> : <Stroke {...stroke} />)}
+      {/* While someone else throws, the actions stay where they were. */}
+      {anim && !kept && !kid && !verdict && thumbs && <div className="watch aloft">{thumbs}</div>}
       {anim && !kept && !kid && !verdict && (
         <div className="watch flight">
           {flying.standIn ? (
@@ -2296,7 +2333,7 @@ export default function Board({
               <span className="tips">
                 <Hand size={17} />
                 {call(aiming.idle
-                  ? shooting ? (!touching && spots.some((p) => p.seat === mark) ? "Glisse pour viser" : "Touche pour viser") : "Touche où elle tombe"
+                  ? shooting ? "Glisse pour viser" : "Glisse pour viser où elle tombe"
                   : shooting ? "Glisse pour ajuster" : "Choisis où elle tombe")}
               </span>
             )}
@@ -2470,7 +2507,7 @@ export default function Board({
       )}
       {panel === "cup" && <BracketPanel g={g} close={() => setPanel("")} />}
       {panel === "recap" && <Recap g={g} close={() => setPanel("")} />}
-      {panel === "measure" && <Measure g={g} close={() => setPanel("")} mark={measured} />}
+      {measuring && <Measure g={g} close={() => setPanel("")} mark={measured} />}
       {panel === "turn" && tir && <TirSheet g={g} close={() => setPanel("")} />}
       {panel === "turn" && drill && <DrillPanel g={g} send={send} close={() => setPanel("")} />}
       {panel === "turn" && !tir && !drill && (
