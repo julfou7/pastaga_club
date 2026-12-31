@@ -153,3 +153,11 @@ body:has(.toast.show) .rolestill {
 .toast:empty {
   visibility: hidden;
 }
+/* While a boule rolls, the actions stay at the height they have over the line of the turn. */
+.board .watch.aloft {
+  height: 46px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
