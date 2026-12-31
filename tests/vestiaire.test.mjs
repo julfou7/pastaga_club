@@ -100,35 +100,41 @@ test("Le maillot des adultes devient familial sans changer le profil ni le cache
 });
 
 import { cupWardrobe } from "../lib/cup-shape.js";
-test("Le pantalon descend à la cheville, reste sur la jambe et rend le bermuda en partant", () => {
-  const joints = ["thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r", "pelvis"],
-    body = { index: (key) => joints.indexOf(key) },
-    who = { rest: new Float32Array([0.11, 0.93, 0, 0.15, 0.51, 0.03, 0.19, 0.07, 0.015, -0.11, 0.93, 0, -0.15, 0.51, 0.03, -0.19, 0.07, 0.015, 0, 0.94, 0]) },
-    geometry = new T.BufferGeometry();
-  geometry.setAttribute("position", new T.Float32BufferAttribute([0.24, 0.53, 0.04, 0.06, 0.53, 0.04, 0.18, 0.9, 0.01], 3));
-  geometry.setAttribute("skinIndex", new T.Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0], 4));
-  geometry.setAttribute("skinWeight", new T.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4));
-  geometry.setIndex([0, 1, 2]);
-  const mesh = new T.SkinnedMesh(geometry, new T.MeshStandardMaterial());
-  mesh.bind(new T.Skeleton([new T.Bone()]), new T.Matrix4());
-  const root = new T.Group(),
-    kit = clubKit(root, { bermuda: { mesh } });
-  for (const bas of ["survet", "jean"]) {
-    kit.wear({ ...usual, bas }, who, body);
-    assert.equal(mesh.visible, false);
-    const legs = root.children[0].children.find((m) => m.isSkinnedMesh).geometry.attributes;
-    // Au bas : la cheville, une jambe étroite, portée par le mollet seul.
-    for (const i of [0, 1]) {
-      assert.ok(legs.position.getY(i) < 0.1);
-      assert.ok(Math.abs(legs.position.getX(i) - 0.19) < 0.08);
-      assert.equal(legs.skinIndex.getX(i), 1);
-    }
-    // La taille ne bouge pas.
-    assert.ok(Math.abs(legs.position.getY(2) - 0.9) < 1e-6);
-    kit.wear(null);
-    assert.equal(mesh.visible, true);
+import { existsSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import { bottoms, isLong, toiles } from "../lib/garde-robe-bas.mjs";
+import { tissus } from "../lib/garde-robe.mjs";
+import { hides, offered } from "../lib/perso.mjs";
+const cutFile = (name) => {
+  const raw = gunzipSync(readFileSync(new URL(`../public/lanceur/habits/bas-${name}.bin`, import.meta.url)));
+  return JSON.parse(raw.subarray(4, 4 + raw.readUInt32LE(0)).toString());
+};
+test("Chaque bas a sa coupe, son tissu et sa place dans le vestiaire, sans la couleur d’une équipe", () => {
+  for (const [id, model] of Object.entries(bottoms)) {
+    assert.ok(groups.bas.options[id], id);
+    assert.ok(!hides("bas", id, offered), id);
+    for (const end of [".bin", "_relief.webp", "_ombre.webp", "_zones.webp"]) assert.ok(existsSync(new URL(`../public/lanceur/habits/bas-${model.coupe}${end}`, import.meta.url)), id + end);
+    assert.ok(tissus[model.tissu] ?? toiles[model.tissu], id);
+    assert.doesNotMatch(JSON.stringify(model), /0d62bf|d8431a/i, id);
   }
-  kit.dispose();
+  // Tout ce qui se montre à la ligne des bas a son modèle : les deux du corps de base, ou une coupe.
+  for (const id of Object.keys(groups.bas.options)) if (!hides("bas", id, offered)) assert.ok(["bermuda", "short"].includes(id) || bottoms[id], id);
+});
+test("Une jambe à plat a son côté au milieu, l’avant de l’une à gauche et de l’autre à droite", () => {
+  for (const name of new Set(Object.values(bottoms).map(({ coupe }) => coupe))) {
+    const { patron: { cote, boites, reperes } } = cutFile(name);
+    for (const [leg, back] of [["jambe_g", 1], ["jambe_d", -1]]) {
+      const [x, y, w, h] = boites[leg];
+      assert.ok(x > 0 && y > 0 && x + w < cote && y + h < cote, name);
+      assert.ok(Math.abs(x + w / 2 - reperes[leg][0]) < 0.01, name);
+      assert.equal(reperes[leg][2], back);
+    }
+    assert.ok(boites.jambe_g[0] + boites.jambe_g[2] < boites.jambe_d[0], name);
+  }
+});
+test("Le mollet ne rentre que sous un bas qui descend à la cheville", () => {
+  for (const bas of ["jean", "survet", "cargo", "ms-jogging"]) assert.ok(isLong(bas), bas);
+  for (const bas of ["bermuda", "short", "bain", "fede-bermuda", undefined, "toString"]) assert.ok(!isLong(bas), String(bas));
 });
 
 test("La manche de veste reste continue au coude plié et disparaît avec le polo", () => {

@@ -4,7 +4,7 @@ Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. 
 
 - **Ce qui existe** : les étapes Corps, Visage, Tête, Tenue et Sponsors de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 247 variantes, 91 couleurs et [25 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 258 variantes, 91 couleurs et [25 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -142,7 +142,7 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 - Chaque vêtement va à toutes les carrures, toutes les tailles et aux deux bases.
 - Chaque coupe a une version aplatie sous un chapeau. Le bandana et la visière laissent voir le reste des cheveux.
 - `poils` teinte la barbe et les sourcils.
-- `jean` garde son bleu délavé et ignore `bascol`. `paille`, `canotier` et `couronne` ignorent `chapeaucol`.
+- `bascol` teinte le bermuda, le short, le jean, le pantalon de toile et le velours. Les autres bas ont leurs couleurs. `paille`, `canotier` et `couronne` ignorent `chapeaucol`.
 - **Aucun avantage en jeu** : la taille et la carrure ne changent ni la hauteur du lâcher, ni la trajectoire, ni la durée des gestes. La caméra monte seulement assez pour voir par-dessus lui (`overHead`, `lib/cameras.mjs`).
 - Pas de vraie marque, de vrai club ni de vraie personne. Sources libres, licence notée dans `art/lanceur/README.md`, qui liste aussi les fichiers à ne pas utiliser.
 
@@ -378,6 +378,17 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `bas` | `bain` | Short de bain | 160 contrats du bar remplis |
 | `bas` | `survet` | Bas de survêtement | 15 victoires en multi |
 | `bas` | `velours` | Velours de papé | 10 réussis aux 100 défis |
+| `bas` | `decathlong-short` | Short Décathlong | 50 contrats du bar remplis |
+| `bas` | `ms-jogging` | Jogging MS Pastaga | 65 victoires en multi |
+| `bas` | `cargo` | Pantalon cargo | 3 900 points d’expérience |
+| `bas` | `obtus-short` | Short Obtus | 110 contrats du bar remplis |
+| `bas` | `petard-bermuda` | Bermuda Club Pétard | 70 réussis aux 100 défis |
+| `bas` | `elderape-pantalon` | Pantalon Eldérape | 5 000 points d’expérience |
+| `bas` | `fede-bermuda` | Bermuda de la fédé | Niveau 15 de la campagne de tir |
+| `bas` | `fer-jogging` | Jogging Au Fer | 220 contrats du bar remplis |
+| `bas` | `obtus-survet` | Bas de survêt Obtus | 110 victoires en multi |
+| `bas` | `fede-pantalon` | Pantalon de la fédé | Niveau 21 de la campagne de tir |
+| `bas` | `shiltonton-bermuda` | Bermuda Shiltonton | 140 victoires en multi |
 | `pieds` | `baskets` (départ) | Baskets | libre |
 | `pieds` | `espadrilles` | Espadrilles | libre |
 | `pieds` | `bouliste` | Espadrilles du bouliste | libre |
