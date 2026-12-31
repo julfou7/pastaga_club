@@ -65,7 +65,11 @@ class Tete:
         self.qui = np.flatnonzero(w[:, [NUM["head"], NUM["neck_01"]]].sum(1) > 0.4)
         self.S, self.N = self.v[self.qui], self.n[self.qui]
         self.arbre = cKDTree(self.S)
-        self.oeil = L.reels("yeux.points")[:, 1].mean()
+        yeux = L.reels("yeux.points") @ C
+        self.oeil = yeux[:, 2].mean()
+        oreille = self.S[np.abs(self.S[:, 0]) > np.abs(self.S[:, 0]).max() - 0.008, 1].mean()
+        # Devant l'oreille et sous l'œil : la joue, où aucun cheveu ne pousse
+        self.joue = lambda p: (p[:, 2] < self.oeil + 0.005) & ((p[:, 1] - oreille) / (yeux[:, 1].mean() - oreille) > 0.22)
 
     def caler(self, leur):
         """Taille, place et bascule de leur tête, sans la tourner, puis ce qu'il reste à bouger autour de chaque point."""
@@ -128,6 +132,7 @@ def poser(nom, tete, sortie, dossier):
     # Le crâne ne perce nulle part, même entre deux points
     _, k = tete.arbre.query(p, k=4)
     haut = ((p[:, None] - tete.S[k]) * tete.N[k]).sum(-1).mean(1)
+    f = f[~((haut < 0.004) & tete.joue(p))[f].any(1)]  # une mèche entrée dans la joue en ressortirait en tache
     # Ce qui est trop bas remonte sans que les mèches changent d'ordre : elles se mêleraient
     monte = np.where(haut < 0.008, 0.002 + 0.006 * (np.maximum(haut, -0.008) + 0.008) / 0.016 - haut, 0) * (haut > -0.03)
     p = p + monte[:, None] * lisse_normale(tete, k)
@@ -137,7 +142,7 @@ def poser(nom, tete, sortie, dossier):
     d, _ = pres.query(tete.S)
     autour = [p[q].mean(0) - x if len(q) else np.full(3, 1.0) for q, x in zip(pres.query_ball_point(tete.S, 0.03), tete.S)]
     autour = np.array(autour) - (np.array(autour) * tete.N).sum(1, keepdims=True) * tete.N
-    sous = np.clip((0.022 - d) / 0.010, 0, 1) * np.clip((0.0125 - np.linalg.norm(autour, axis=1)) / 0.005, 0, 1) * 0.92
+    sous = ~tete.joue(tete.S) * np.clip((0.022 - d) / 0.010, 0, 1) * np.clip((0.0125 - np.linalg.norm(autour, axis=1)) / 0.005, 0, 1) * 0.92
     w = np.zeros((len(p), len(OS)))
     w[:, NUM["head"]] = 1
     if longue:  # ce qui descend sous la nuque suit à moitié le dos
