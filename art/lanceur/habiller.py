@@ -521,8 +521,8 @@ def bateau(h, F, bas, cou, poignet):
     ras_du_cou(0.011)(h, F, bas, cou, poignet)
 
 
-def col_chemise(h):
-    """Un col de chemise d'été, ouvert, et des boutons jusqu'en bas."""
+def col_chemise(h, polo=False):
+    """Un col de chemise d'été, ouvert, et des boutons jusqu'en bas, ou deux sous l'ouverture pour un polo."""
     z = h.cou[2]
     L = h.encolure
     L = np.roll(L, -int(np.argmin(h.v[L][:, 2])))
@@ -535,7 +535,7 @@ def col_chemise(h):
     Polo.col(h, True)
     h.but = but  # `Polo.col` y range autre chose
     h.ourler(L, fin=True)
-    for zb in np.arange(z + ENCOCHE[1] - 0.022, h.but["bas"] + 0.05, -0.082):
+    for zb in z + ENCOCHE[1] - np.array([0.008, 0.036]) if polo else np.arange(z + ENCOCHE[1] - 0.022, h.but["bas"] + 0.05, -0.082):
         k = np.flatnonzero((np.abs(h.v[:, 0]) < 0.03) & (np.abs(h.v[:, 2] - zb) < 0.03) & (h.v[:, 1] < h.cou[1]))
         c, n, pres = h.sur(np.array([[0.0, h.v[k, 1].min(), zb]]))
         c, n = c[0], n[0]
@@ -563,6 +563,24 @@ def chemise(h, F, bas, cou, poignet):
     F.H += 0.0007 * lisse(-0.0006, 0.0006, d)
     F.clair *= 1 - 0.22 * np.exp(-((d / 0.0011) ** 2))
     F.piqure(d - 0.0028, F.x + F.y)
+
+
+def polo(h, F, bas, cou, poignet):
+    """Une patte à deux boutons sous l'ouverture, un bord-côte au bout des manches."""
+    corps = np.isin(F.piece, (0, 1)) * 1.0
+    F.piqure(bas - 0.018 + 1.0 * (corps < 0.5), F.x), F.piqure(bas - 0.0215 + 1.0 * (corps < 0.5), F.x + 0.0017)
+    F.H += 0.0004 * lisse(0.0195, 0.0175, bas) * corps
+    J = h.sq.J
+    long = np.linalg.norm(np.subtract(J["hand_l"], J["lowerarm_l"])) * h.but["poignet"]
+    bord_cote(F, poignet, long or 0.022, F.x, 1 - corps)
+    x, z = np.where(F.piece == 0, F.P[:, 0], 1.0), F.P[:, 2]
+    fond = h.cou[2] + ENCOCHE[1] - 0.054
+    dd = np.minimum(0.0165 - np.abs(x), z - fond)
+    F.H += 0.0009 * lisse(-0.0004, 0.0004, dd)
+    F.clair *= 1 - 0.25 * np.exp(-((dd / 0.0011) ** 2))
+    F.piqure(dd - 0.0028, F.x + F.y)
+    # Le carré de couture qui ferme la patte
+    F.piqure(np.where(dd > 0, z - fond - 0.012, 1.0), F.x)
 
 
 PAS = 0.056
@@ -617,6 +635,7 @@ def doudoune(h, F, bas, cou, poignet):
 
 FAIRE = {
     "chemise": (lambda h: (h.bas_et_manches(), col_chemise(h)), chemise),
+    **{nom: (lambda h: (h.bas_et_manches(), col_chemise(h, True)), polo) for nom in ("polo-court", "polo-long")},
     "doudoune": (lambda h: (h.bas_et_manches(), col_montant(h, 0.058, 0.007, 0.0002, 1.0)), doudoune),
     "tshirt": (lambda h: h.bas_et_manches(), ras_du_cou()),
     "bateau": (lambda h: h.bas_et_manches(), bateau),
@@ -633,7 +652,7 @@ if __name__ == "__main__":
             cou = sq.J["neck_01"]
             l, fin = ({**d, **avec_manches(matelasse(d, float(l["bas"]), cou), dict(np.load(f"{src}/sous{q}.npz")))} for d, q in ((dict(l), ""), (fin, "_fin")))
         places = range_patron(l, fin)
-        h = Piece(decoupe(l, places), sq, places, {**{k: float(l[k]) for k in ("bas", "bord", "poignet", "manche")}, "ouvert": nom == "chemise"})
+        h = Piece(decoupe(l, places), sq, places, {**{k: float(l[k]) for k in ("bas", "bord", "poignet", "manche")}, "ouvert": nom == "chemise" or nom.startswith("polo")})
         coudre, dessins = FAIRE[nom]
         coudre(h)
         finir(nom, h, decoupe(fin, places), sortie, dessins)
