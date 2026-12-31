@@ -4,7 +4,7 @@ Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. 
 
 - **Ce qui existe** : les étapes Corps, Visage, Tête, Tenue et Sponsors de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 372 variantes, 115 couleurs et [29 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 380 variantes, 115 couleurs et [29 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -537,6 +537,14 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `chapeau` | `elderape-casquette` | Casquette Eldérape | 190 contrats du bar remplis |
 | `chapeau` | `shiltonton-casquette` | Casquette Shiltonton | 160 victoires en multi |
 | `chapeau` | `fer-casquette` | Casquette Au Fer | 240 contrats du bar remplis |
+| `porthaut` | `droit` (départ) | Comme il tombe | libre |
+| `porthaut` | `rentre` | Rentré | libre |
+| `porthaut` | `col` | Col relevé | libre |
+| `porthaut` | `manches` | Manches retroussées | libre |
+| `porthaut` | `rentrecol` | Rentré, col relevé | libre |
+| `porthaut` | `rentremanches` | Rentré, manches retroussées | libre |
+| `porthaut` | `colmanches` | Col relevé, manches retroussées | libre |
+| `porthaut` | `total` | La totale | libre |
 | `port` | `droit` (départ) | Visière devant | libre |
 | `port` | `envers` | À l’envers | libre |
 | `port` | `travers` | De travers | libre |

@@ -310,6 +310,14 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `chapeau:elderape-casquette` | Chapeau | Casquette Eldérape | Progression | 190 contrats du bar remplis | essayage |
 | `chapeau:shiltonton-casquette` | Chapeau | Casquette Shiltonton | Progression | 160 victoires en multi | essayage |
 | `chapeau:fer-casquette` | Chapeau | Casquette Au Fer | Progression | 240 contrats du bar remplis | essayage |
+| `porthaut:droit` | Façon de porter | Comme il tombe | Départ | Dès le départ | essayage |
+| `porthaut:rentre` | Façon de porter | Rentré | Départ | Dès le départ | essayage |
+| `porthaut:col` | Façon de porter | Col relevé | Départ | Dès le départ | essayage |
+| `porthaut:manches` | Façon de porter | Manches retroussées | Départ | Dès le départ | essayage |
+| `porthaut:rentrecol` | Façon de porter | Rentré, col relevé | Départ | Dès le départ | essayage |
+| `porthaut:rentremanches` | Façon de porter | Rentré, manches retroussées | Départ | Dès le départ | essayage |
+| `porthaut:colmanches` | Façon de porter | Col relevé, manches retroussées | Départ | Dès le départ | essayage |
+| `porthaut:total` | Façon de porter | La totale | Départ | Dès le départ | essayage |
 | `port:droit` | Façon de porter | Visière devant | Départ | Dès le départ | essayage |
 | `port:envers` | Façon de porter | À l’envers | Départ | Dès le départ | essayage |
 | `port:travers` | Façon de porter | De travers | Départ | Dès le départ | essayage |
