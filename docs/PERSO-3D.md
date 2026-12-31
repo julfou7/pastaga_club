@@ -4,7 +4,7 @@ Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. 
 
 - **Ce qui existe** : les étapes Corps, Visage, Tête, Tenue et Flocage de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 411 variantes, 115 couleurs et [29 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 411 variantes, 115 couleurs et [30 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -102,7 +102,7 @@ Mètres, les pieds au sol, `y` vers le haut, `z` vers l'avant, `x` vers **sa gau
 | `bas` | `pelvis`, `thigh`, `calf` | selon les poids |
 | `pieds`, `chaussettes` | `foot`, `ball`, `calf` | cheville à ±0,192 ; 0,071 ; 0,015 |
 
-Les bijoux (`poignet`, `cou` sauf serviette et foulard, `boucle`, `bague`, `ceinture` sauf banane) n'ont pas de fichier : `lib/bijoux.js` les fabrique et cherche lui-même la peau ou le tissu sous chacun, au repos. `boucle` tient à `head`, `bague` à la première phalange de l'annulaire ou de l'auriculaire gauche.
+Les bijoux (`poignet`, `cou`, `boucle`, `bague`, `ceinture`) n'ont pas de fichier : `lib/bijoux.js` les fabrique et cherche lui-même la peau ou le tissu sous chacun, au repos. `boucle` tient à `head`, `bague` à la première phalange de l'annulaire ou de l'auriculaire gauche. La serviette, le foulard et la banane sont des tissus posés sur ce qui dépasse le plus, la peau ou le haut, et chaque point suit les os de l'endroit où il repose.
 
 - Le squelette a 61 os, communs à tout le monde. Leurs noms et leurs parents sont dans [`art/lanceur/squelette.py`](../art/lanceur/squelette.py) et dans l'en-tête de `corps.bin`. **Garde-les** : les gestes s'écrivent en angles et s'adaptent à une autre carrure.
 - Les semelles actuelles soulèvent le corps de 1,6 cm (`sole`). D'autres chaussures peuvent demander une autre valeur.
@@ -308,6 +308,7 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `levres` | Bouche | Lèvres | Fines | Pulpeuses | -10 à 10 |
 | `oreilletaille` | Oreilles | Taille | Petites | Grandes | -10 à 10 |
 | `oreilleecart` | Oreilles | Écart | Collées | Décollées | -10 à 10 |
+| `oreillelobe` | Oreilles | Lobe | Attaché | Libre | -10 à 10 |
 | `rousseurs` | Signes | Taches de rousseur | Aucune | Partout | 0 à 10 |
 | `plis` | Signes | Rides | Aucune | Marquées | 0 à 10 |
 | `rougeur` | Signes | Joues et nez rouges | Non | Coup de chaud | 0 à 10 |

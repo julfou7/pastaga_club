@@ -484,7 +484,7 @@ const lobe = (skin, art) => <><P fill={skin} d="M22 8C40 0 54 12 48 28C45 36 42 
 const strip = <P fill="#6d4a2d" d="M4 12L60 12L60 21L4 21Z" />;
 const belt = {
   chiffon: <>{strip}<P fill="#f3efe2" d="M22 17L42 17L46 54L38 50L32 57L26 50L18 54Z" /><P {...thin} stroke="#d2222c" d="M20.500 43L43.500 43M21 38L43 38" /></>,
-  banane: <><P fill="#26262a" d="M3 20L61 20L61 27L3 27Z" /><P fill="#9a86c0" d="M12 20C22 16 42 16 52 20C56 34 50 46 32 47C14 46 8 34 12 20Z" /><P {...thin} d="M16 28L48 28L46 32" /></>,
+  banane: <><P fill="#26262a" d="M3 20L61 20L61 27L3 27Z" /><P fill="#8a6fc0" d="M12 20C22 16 42 16 52 20C56 34 50 46 32 47C14 46 8 34 12 20Z" /><path d="M15 29L49 29L47 34" fill="none" stroke="#f2b632" strokeWidth="2.800" strokeLinecap="round" /></>,
   metre: <>{strip}<P fill="#ffca1c" d="M17 24L43 24C48 24 48 29 48 33L48 54L17 54Z" /><circle {...line} cx="31" cy="39" r="8" fill="#fff" /><P fill="#fff" d="M48 48L60 48L60 54L48 54Z" /></>,
   aimant: <>{strip}<P {...thin} strokeWidth="2.600" d="M32 21L32 42" /><P fill="#d2222c" d="M26 38L38 38L38 44L26 44Z" /><circle {...line} cx="32" cy="53" r="9" fill="#aeb6bf" /><P {...thin} d="M25 50C29 52 35 52 39 50" /></>,
   sacoche: <>{<P fill="none" stroke={ink} strokeWidth="2.600" d="M14 28C18 -2 46 -2 50 28" />}<P fill="#a5672f" d="M10 24L54 24L54 56L10 56Z" /><P fill="#8b5225" d="M10 24L54 24L54 34C48 44 16 44 10 34Z" /><P fill="#ffca1c" d="M28 37L36 37L36 45L28 45Z" /></>,

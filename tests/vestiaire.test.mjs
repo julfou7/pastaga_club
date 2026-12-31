@@ -287,10 +287,10 @@ test("Les espadrilles du bouliste au sol sur les deux chevilles, puis restitutio
 
 test("Le catalogue suit les modèles du miroir sans redessiner ses coiffes", () => {
   const hasModel = (slot, key) => catalog.find((item) => item.slot === slot && item.key === key)?.model === "essayage";
-  for (const [slot, key] of [["coupe", "afro"], ["coupe", "tresse"], ["chapeau", "beret"], ["barbe", "longue"], ["haut", "mistral"], ["pieds", "bouliste"], ["poignet", "montre"]]) {
+  for (const [slot, key] of [["coupe", "afro"], ["coupe", "tresse"], ["chapeau", "beret"], ["barbe", "longue"], ["haut", "mistral"], ["pieds", "bouliste"], ["poignet", "montre"], ["ceinture", "banane"]]) {
     assert.ok(hasModel(slot, key), slot + ":" + key);
   }
-  for (const [slot, key] of [["haut", "peignoir"], ["pieds", "palmes"], ["ceinture", "banane"]]) assert.ok(!hasModel(slot, key));
+  for (const [slot, key] of [["haut", "peignoir"], ["pieds", "palmes"], ["lunettes", "plongee"]]) assert.ok(!hasModel(slot, key));
   const figure = figureOf({ ...usual, coupe: "afro", barbe: "longue", haut: "mistral", pieds: "bouliste" });
   assert.equal(figure.look.coiffe.coupe, "afro");
   assert.equal(figure.look.coiffe.barbe, "longue");
