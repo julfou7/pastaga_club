@@ -8,6 +8,7 @@ import { replaysLeft } from "../lib/replay.mjs";
 import { Salon } from "../lib/salon.mjs";
 import { offersOf, worthAsking } from "../lib/solos.mjs";
 import { closeRound, cupLife, dealRound, drawCup } from "../lib/tournoi.mjs";
+import { roleOf, stageOf } from "../lib/game.mjs";
 import { database } from "./helpers.mjs";
 
 globalThis.WebSocketRequestResponsePair ??= class {};
@@ -142,19 +143,71 @@ test("« Au hasard » : un seul tirage, au lancement, et rien ne le dit avant", 
   assert.deepEqual(kits((await room()).game), kits(game));
 });
 
-test("Le tirage des rôles : une chance sur deux, gardé aux tours suivants", () => {
+test("Le tirage des rôles : une chance sur deux, refait à chaque tour, et des rôles choisis restent", () => {
   const given = [0.2, 0.8].map((random) => {
     const g = { phase: "lobby", lot: true, cup: drawCup(), players: [{ name: "Ana", kit: 0 }, null, { name: "Ben", kit: 2 }, null] };
     dealRound(g, () => random);
     const kits = [0, 2].map((i) => g.players[i].kit);
     closeRound(g.cup, true);
     g.phase = "won";
-    dealRound(g);
+    // Un échange pendant la partie ne vaut plus une fois les rôles tirés à nouveau.
+    g.players[0].role = 2 - g.players[0].kit;
+    dealRound(g, () => 1 - random);
+    assert.equal(g.lot, "drawn");
+    assert.equal(g.players[0].role, undefined);
+    assert.deepEqual([0, 2].map((i) => g.players[i].kit), [...kits].reverse());
+    // Le même tirage peut redonner le même rôle.
+    closeRound(g.cup, true);
+    g.phase = "won";
+    dealRound(g, () => 1 - random);
+    assert.deepEqual([0, 2].map((i) => g.players[i].kit), [...kits].reverse());
+    delete g.lot;
+    closeRound(g.cup, true);
+    g.phase = "won";
+    dealRound(g, () => random);
     assert.equal(g.lot, undefined);
-    assert.deepEqual([0, 2].map((i) => g.players[i].kit), kits);
+    assert.deepEqual([0, 2].map((i) => g.players[i].kit), [...kits].reverse());
     return kits;
   });
   assert.deepEqual(given, [[0, 2], [2, 0]]);
+});
+
+test("Entre deux tours, on choisit son rôle ou « Au hasard », comme dans le salon", async (t) => {
+  const { call, edit, room } = await cup(t);
+  const roles = (g) => [0, 2].map((i) => roleOf(g.players[i]));
+  await edit(finish(true));
+  const { version } = await call(ana, { action: "poll" });
+  // Un rôle pris à la main donne l’autre à l’équipier, sans rien lui demander.
+  for (const kit of [0, 2]) {
+    const { game } = await call(ana, { action: "kit", kit, version });
+    assert.deepEqual(roles(game), [kit, 2 - kit]);
+    assert.equal(game.lot, undefined);
+  }
+  assert.equal((await call(ana, { action: "kit", kit: 1, version })).status, 400);
+  // Ben était prêt : il le redit quand les rôles changent, pas quand rien ne change.
+  await call(ben, { action: "again", version });
+  await call(ana, { action: "kit", kit: 2, version });
+  assert.equal((await room()).game.answers[2], true);
+  const { game } = await call(ana, { action: "lot", version });
+  assert.equal(game.lot, true);
+  assert.equal(game.answers[2], null);
+  assert.equal(game.phase, "won");
+  await call(ana, { action: "again", version });
+  const next = (await call(ben, { action: "again", version })).game;
+  assert.equal(next.cup.round, 1);
+  assert.equal(next.lot, "drawn");
+  assert.deepEqual(roles(next).sort(), [0, 2]);
+  assert.equal(stageOf(next), "Quart de finale en 7");
+  // « Au hasard » reste, jusqu’à un choix à la main.
+  await edit(finish(true));
+  assert.equal((await room()).game.lot, "drawn");
+  const fixed = (await call(ben, { action: "kit", kit: 0, version })).game;
+  assert.equal(fixed.lot, undefined);
+  await call(ana, { action: "again", version });
+  const semi = (await call(ben, { action: "again", version })).game;
+  assert.deepEqual(roles(semi), [2, 0]);
+  assert.deepEqual([semi.players[0].kit, semi.lot, stageOf(semi)], [2, undefined, "Demi-finale en 13"]);
+  assert.equal((await call(ana, { action: "lot", version: 0 })).status, 409);
 });
 
 test("Un joueur s’en va : la partie s’arrête d’elle-même, et repart quand les deux sont prêts", async (t) => {

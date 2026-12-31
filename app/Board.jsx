@@ -37,7 +37,7 @@ import { HaltCall, HaltScreen, useHalt, useHaltNews } from "./Halt";
 import { MeneEnd } from "./Mene";
 import { Replay, ReplayButton } from "./Replay";
 import { Actions } from "./Actions";
-import { RoleCall, roleNews, RolesAgain, RolesDoor, RolesPanel, RolesTool, RoleStill, stateOf } from "./Roles";
+import { RoleCall, roleNews, RolePick, RolesAgain, RolesDoor, RolesPanel, RolesTool, RoleStill, stateOf } from "./Roles";
 import { Countdown, Forced, Vote, waitText } from "./Vote";
 import {
   teams,
@@ -51,6 +51,7 @@ import {
   planOf,
   isPlanAgreed,
   goalOf,
+  stageOf,
   hurry,
   turnTime,
   handOver,
@@ -101,7 +102,7 @@ import {
   isShot,
   sweepOf,
 } from "../lib/physics.mjs";
-import { asked } from "../lib/rematch.mjs";
+import { asked, isRefused } from "../lib/rematch.mjs";
 import { askTime, replaysLeft, isReplayed, mayReplay, waitOf } from "../lib/replay.mjs";
 import { gather, helping, holdFor, isSame, standing } from "../lib/pings.mjs";
 import { FaceOff } from "./Rivals";
@@ -306,7 +307,7 @@ function TopScore({ g, score, mine, me, seated, away, actor, tossing, live, flyi
         </div>
       ))}
       <div className="goal">
-        <span>Premier à {goalOf(g.goal)}</span>
+        <span>{stageOf(g)}</span>
         <span>Mène {g.round}</span>
       </div>
     </div>
@@ -2448,7 +2449,11 @@ export default function Board({
           gain={gain}
           rivals={duel && !local ? <FaceOff g={g} me={me} rivals={room.rivals} /> : isCup(g) && <CupNext g={g} />}
           vote={voting && <Rematch g={g} me={me} away={room.away} busy={busy} send={send} leave={leave} held={!!panel || blocked} see={see} share={() => setPanel("recap")} call={callMate} />}
-          roles={changes && <RolesAgain g={g} seat={roleSeat} busy={busy} answer={answerRoles} open={openRoles} />}
+          roles={
+            isCup(g) && voting
+              ? !isRefused(g) && <RolePick g={g} seat={me} busy={busy} pick={(kit) => send({ action: "kit", kit })} draw={() => send({ action: "lot" })} />
+              : changes && <RolesAgain g={g} seat={roleSeat} busy={busy} answer={answerRoles} open={openRoles} />
+          }
           again={host && (() => send({ action: "again" }))}
           busy={busy}
           fanny={fanny && (() => setFeted(""))}
