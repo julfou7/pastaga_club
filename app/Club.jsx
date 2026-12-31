@@ -2519,6 +2519,8 @@ export default function Club() {
           wear={(slot, id) => ({ boules: collection.choose, rond: chooseRing, but: chooseJacket, maillot: chooseShirt, sac: chooseBag })[slot](id)}
           workshop={collection.workshop}
           engrave={collection.engrave}
+          sets={collection.sets}
+          wipe={collection.wipe}
           gesture={gestureId}
           chooseGesture={chooseGesture}
           pointing={pointId}

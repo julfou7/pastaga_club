@@ -3,7 +3,7 @@
 // It stays at the bottom, so that the boules remain in sight. Styles: mene.css.
 import { Check, WifiOff } from "lucide-react";
 import { Fragment, useEffect, useState } from "react";
-import { goalOf } from "../lib/game.mjs";
+import { stageOf } from "../lib/game.mjs";
 import { isKeen, lateFor, leastPause, patience } from "../lib/pause.mjs";
 import { isCut, Named } from "./Presence";
 
@@ -36,7 +36,7 @@ function Rest({ since }) {
 function noteOf(g) {
   const { team, reason } = g.result;
   if (reason === "But nul") return team < 0 ? "But nul, personne ne marque" : "But nul : 1 point par boule restante";
-  return team < 0 ? "Égalité, personne ne marque" : `Premier à ${goalOf(g.goal)}`;
+  return team < 0 ? "Égalité, personne ne marque" : stageOf(g);
 }
 // Who wants to go on: a ring before the name, ticked once they have pressed « Continuer ».
 function Ready({ g, i, away }) {

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   lobby, start, begin, bot, remaining, jack, throwBall,
   automatic, points, adjudicate, foe, goalOf, sizeOf, perform, assignRoles, lineup, autoplay, myTeam,
-  levels, levelOf, levelName, startAim, scoreShown, standingShown, ranking, nullBoules, isAsked, isVoted, isVoting, votesOf, closeVote,
+  levels, levelOf, levelName, startAim, scoreShown, standingShown, pointsShown, durationFor, verdictOn, ranking, nullBoules, isAsked, isVoted, isVoting, votesOf, closeVote,
   forcerOf, wasForced
 } from "../lib/game.mjs";
 import { missOf } from "../lib/plan.mjs";
@@ -54,6 +54,13 @@ test("Le score affiché attend l'arrêt des boules, partie gagnée comprise", ()
     assert.deepEqual(scoreShown(g, false), g.score);
     assert.deepEqual(points(standingShown(g, true)), held);
     assert.deepEqual(points(standingShown(g, false)), points(g));
+    // À l'arrêt de la dernière boule, les points sont déjà ceux de la mène, et ils restent seuls un moment.
+    assert.deepEqual(pointsShown(g, true), held);
+    if (g.result) {
+      assert.deepEqual([pointsShown(g, false).team, pointsShown(g, false).n], [g.result.team, g.result.n]);
+      assert.equal(verdictOn(g), 900);
+      assert.equal(durationFor(g) - durationFor({ ...g, result: null }), 900);
+    } else assert.equal(verdictOn(g), 0);
     if (String(before) !== String(g.score)) ends++;
   }
   assert.ok(ends > 1);
