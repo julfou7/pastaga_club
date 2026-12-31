@@ -132,21 +132,25 @@ Le tissu n'est simulé que pour `tire`. Pour les autres styles, `regestes.py` li
 node loin.mjs ../../public/lanceur/habits           # en dernier : la version de loin
 ```
 
-`zippe` est le tissu de `capuche`, cousu avec une fermeture. `chemise-longue` est `chemise` à manches longues.
+`zippe` est le tissu de `capuche`, cousu avec une fermeture. `chemise-longue` est `chemise` à manches longues. `polo-zip` est le tissu de `polo-court`. `gilet` se pose sur `tshirt`, comme la doudoune sur `sous` : il faut avoir simulé les deux.
+
+`marcel` découvre les épaules, où le corps du jeu n'a pas de peau. `epaules` (`habiller.py`) l'ajoute au fichier : les mailles du corps de base qui manquent à `corps.bin`, plus deux rangs glissés dessous pour fermer les fentes. Elle porte la matière de la peau du joueur (`lib/lanceur.js`), et sa couleur vient d'un coin uni du haut du bras. Sous le tissu, elle rentre puis s'arrête : rien ne perce quand le bras se lève.
 
 Les coutures et les bords se lissent après la simulation, sinon l'emmanchure fait des dents. Sur une manche, la hauteur du patron est la vraie place le long du bras : une bande se rejoint à la couture. Les manches tournent avec le bras par `rounded` (`lib/habit.js`), sinon elles se serrent en haut du bras levé. Le bas ne suit la cuisse qu'à moitié (`hung`), sinon il s'enroule autour d'elle chez un joueur accroupi.
 
 ### Les bas à leur propre coupe
 
-[`bas.py`](bas.py) monte chaque jambe rang par rang autour du corps de base, puis la laisse tomber en tissu. [`habiller_bas.py`](habiller_bas.py) coud (ourlets, chevilles à côtes, poches), dessine le relief et écrit `public/lanceur/habits/bas-<coupe>.bin`. Une demi-minute pour les cinq.
+[`bas.py`](bas.py) monte chaque jambe rang par rang autour du corps de base, puis la laisse tomber en tissu. [`habiller_bas.py`](habiller_bas.py) coud (ourlets, chevilles à côtes, poches), dessine le relief et écrit `public/lanceur/habits/bas-<coupe>.bin`. Une demi-minute pour toutes, sauf la jupe, plus longue.
 
 ```sh
-LANCEUR_SANS_PACKS=1 python bas.py /tmp/bas                                            # les cinq coupes, simulées
+LANCEUR_SANS_PACKS=1 python bas.py /tmp/bas                                            # toutes les coupes, simulées
 LANCEUR_SANS_PACKS=1 python habiller_bas.py /tmp/bas ../../public/lanceur/habits       # cousues et rangées
 node loin.mjs ../../public/lanceur/habits                                              # en dernier : la version de loin
 ```
 
 Une jambe est une nappe ouverte à l'entrejambe : le côté est au milieu de sa feuille, droit, à l'échelle vraie. Une bande sur la couture ou un logo sur la cuisse se placent donc en mètres, depuis le côté et depuis le sol. Le vêtement léger est un point sur deux du vêtement simulé, les plis fins restent dans l'image de relief. Un bas est tenu par la peau seule, et la taille n'a pas d'ourlet : elle percerait sous le haut.
+
+`jupe` est une cloche d'un seul tenant, cousue par `habiller_bas.py` avec `dessous`, un petit short : il faut les deux dans le dossier. Le haut du short bouge avec la jupe et se tient trois centimètres en dedans, sinon il la perce à la hanche.
 
 ### Les chaussures et les chaussettes
 

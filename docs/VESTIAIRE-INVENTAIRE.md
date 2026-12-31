@@ -215,7 +215,7 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `haut:polo` | Haut | Polo du club | Départ | Dès le départ | essayage |
 | `haut:calanque` | Haut | Polo Calanque | Départ | Dès le départ | essayage |
 | `haut:tshirt` | Haut | T-shirt | Départ | Dès le départ | essayage |
-| `haut:marcel` | Haut | Marcel | Départ | Dès le départ | à compléter |
+| `haut:marcel` | Haut | Marcel | Départ | Dès le départ | essayage |
 | `haut:mistral` | Haut | Veste Mistral | Défis | Niveau 3 de la campagne de tir | essayage |
 | `haut:archipel` | Haut | Sélection des Îles | Tournoi | Gagner un tournoi à deux | essayage |
 | `haut:minuit` | Haut | Finale Minuit | Premium | Aucun achat | essayage |
@@ -257,10 +257,19 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `haut:obtus-veste` | Haut | Softshell Obtus | Progression | 270 contrats du bar remplis | essayage |
 | `haut:fede-veste` | Haut | Veste de la fédé | Défis | Niveau 23 de la campagne de tir | essayage |
 | `haut:shiltonton-zippe` | Haut | Sweat zippé Shiltonton | Progression | 180 victoires en multi | essayage |
+| `haut:petard-marcel` | Haut | Débardeur Club Pétard | Progression | 135 contrats du bar remplis | essayage |
+| `haut:elderape-marcel` | Haut | Débardeur Eldérape | Progression | 175 victoires en multi | essayage |
+| `haut:fede-marcel` | Haut | Débardeur de la fédé | Progression | 185 contrats du bar remplis | essayage |
+| `haut:ms-zip` | Haut | Polo zippé MS Pastaga | Progression | 165 victoires en multi | essayage |
+| `haut:obtus-zip` | Haut | Polo zippé Obtus | Progression | 195 contrats du bar remplis | essayage |
+| `haut:elderape-zip` | Haut | Polo zippé Eldérape | Progression | 245 contrats du bar remplis | essayage |
+| `haut:fer-gilet` | Haut | Gilet Au Fer | Progression | 255 contrats du bar remplis | essayage |
+| `haut:fede-gilet` | Haut | Gilet de la fédé | Progression | 155 victoires en multi | essayage |
+| `haut:shiltonton-gilet` | Haut | Gilet Shiltonton | Progression | 190 victoires en multi | essayage |
 | `bas:bermuda` | Bas | Bermuda | Départ | Dès le départ | essayage |
 | `bas:short` | Bas | Short | Départ | Dès le départ | essayage |
 | `bas:jean` | Bas | Jean | Départ | Dès le départ | essayage |
-| `bas:jupe` | Bas | Jupe | Départ | Dès le départ | à compléter |
+| `bas:jupe` | Bas | Jupe | Départ | Dès le départ | essayage |
 | `bas:toile` | Bas | Pantalon de toile | Progression | 10 000 points d’expérience | essayage |
 | `bas:bain` | Bas | Short de bain | Progression | 160 contrats du bar remplis | essayage |
 | `bas:survet` | Bas | Bas de survêtement | Progression | 15 victoires en multi | essayage |
@@ -276,6 +285,9 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `bas:obtus-survet` | Bas | Bas de survêt Obtus | Progression | 110 victoires en multi | essayage |
 | `bas:fede-pantalon` | Bas | Pantalon de la fédé | Défis | Niveau 21 de la campagne de tir | essayage |
 | `bas:shiltonton-bermuda` | Bas | Bermuda Shiltonton | Progression | 140 victoires en multi | essayage |
+| `bas:jupe-fleurs` | Bas | Jupe à fleurs | Progression | 125 contrats du bar remplis | essayage |
+| `bas:fede-jupe` | Bas | Jupe de la fédé | Progression | 175 contrats du bar remplis | essayage |
+| `bas:kilt` | Bas | Kilt du cousin | Progression | 19 000 points d’expérience | essayage |
 | `pieds:baskets` | Chaussures | Baskets | Départ | Dès le départ | essayage |
 | `pieds:espadrilles` | Chaussures | Espadrilles | Départ | Dès le départ | essayage |
 | `pieds:bouliste` | Chaussures | Espadrilles du bouliste | Départ | Dès le départ | essayage |

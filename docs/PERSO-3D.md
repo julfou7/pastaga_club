@@ -4,7 +4,7 @@ Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. 
 
 - **Ce qui existe** : les étapes Corps, Visage, Tête, Tenue et Flocage de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 411 variantes, 115 couleurs et [30 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 423 variantes, 115 couleurs et [30 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -426,6 +426,15 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `haut` | `obtus-veste` | Softshell Obtus | 270 contrats du bar remplis |
 | `haut` | `fede-veste` | Veste de la fédé | Niveau 23 de la campagne de tir |
 | `haut` | `shiltonton-zippe` | Sweat zippé Shiltonton | 180 victoires en multi |
+| `haut` | `petard-marcel` | Débardeur Club Pétard | 135 contrats du bar remplis |
+| `haut` | `elderape-marcel` | Débardeur Eldérape | 175 victoires en multi |
+| `haut` | `fede-marcel` | Débardeur de la fédé | 185 contrats du bar remplis |
+| `haut` | `ms-zip` | Polo zippé MS Pastaga | 165 victoires en multi |
+| `haut` | `obtus-zip` | Polo zippé Obtus | 195 contrats du bar remplis |
+| `haut` | `elderape-zip` | Polo zippé Eldérape | 245 contrats du bar remplis |
+| `haut` | `fer-gilet` | Gilet Au Fer | 255 contrats du bar remplis |
+| `haut` | `fede-gilet` | Gilet de la fédé | 155 victoires en multi |
+| `haut` | `shiltonton-gilet` | Gilet Shiltonton | 190 victoires en multi |
 | `bas` | `bermuda` (départ) | Bermuda | libre |
 | `bas` | `short` | Short | libre |
 | `bas` | `jean` | Jean | libre |
@@ -445,6 +454,9 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `bas` | `obtus-survet` | Bas de survêt Obtus | 110 victoires en multi |
 | `bas` | `fede-pantalon` | Pantalon de la fédé | Niveau 21 de la campagne de tir |
 | `bas` | `shiltonton-bermuda` | Bermuda Shiltonton | 140 victoires en multi |
+| `bas` | `jupe-fleurs` | Jupe à fleurs | 125 contrats du bar remplis |
+| `bas` | `fede-jupe` | Jupe de la fédé | 175 contrats du bar remplis |
+| `bas` | `kilt` | Kilt du cousin | 19 000 points d’expérience |
 | `pieds` | `baskets` (départ) | Baskets | libre |
 | `pieds` | `espadrilles` | Espadrilles | libre |
 | `pieds` | `bouliste` | Espadrilles du bouliste | libre |

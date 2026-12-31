@@ -72,18 +72,30 @@ Depuis la fin décembre 2026, un haut peut avoir sa vraie coupe, taillée et cou
 | `haut:obtus-veste` | Softshell Obtus | `veste` | OBTUS | Gris, haut et manches noirs, fermeture et filet jaunes | Brassard | 270 contrats du bar remplis |
 | `haut:fede-veste` | Veste de la fédé | `veste` | FF PASTAGA | Marine et rouge en chevron, galon sur les manches, écusson, nom au dos | Brassard | Niveau 23 de la campagne de tir |
 | `haut:shiltonton-zippe` | Sweat zippé Shiltonton | `zippe` | SHILTONTON | Écru, bords et cordons bleu passé, « Trophée de Tonton » au dos | Brassard | 180 victoires en multi |
+| `haut:marcel` | Marcel | `marcel` | Aucune | Blanc à fines côtes | Biais du col et des bras | Dès le départ |
+| `haut:petard-marcel` | Débardeur Club Pétard | `marcel` | CLUB PÉTARD | Violet sombre, le pétard devant et au dos | Biais du col et des bras | 135 contrats du bar remplis |
+| `haut:elderape-marcel` | Débardeur Eldérape | `marcel` | ELDÉRAPE | Jaune, bas noir, filet gris, logo devant et au dos | Biais du col et des bras | 175 victoires en multi |
+| `haut:fede-marcel` | Débardeur de la fédé | `marcel` | FF PASTAGA | Marine, bandes rouge et ivoire, nom devant et au dos | Biais du col et des bras | 185 contrats du bar remplis |
+| `haut:ms-zip` | Polo zippé MS Pastaga | `polo-zip` | MS PASTAGA | Blanc, haut en biais et manches marine, rond au dos | Bord des manches | 165 victoires en multi |
+| `haut:obtus-zip` | Polo zippé Obtus | `polo-zip` | OBTUS | Rouge, bas et manches noirs, fermeture jaune | Bord des manches | 195 contrats du bar remplis |
+| `haut:elderape-zip` | Polo zippé Eldérape | `polo-zip` | ELDÉRAPE | Écru, écharpe jaune, manches noires | Bord des manches | 245 contrats du bar remplis |
+| `haut:fer-gilet` | Gilet Au Fer | `gilet` | PÉTANQUE AU FER | Gris anthracite sur un T-shirt rouge, logo blanc au dos | Bord des manches | 255 contrats du bar remplis |
+| `haut:fede-gilet` | Gilet de la fédé | `gilet` | FF PASTAGA | Marine à chevron sur un T-shirt ivoire, col et fermeture rouges, écusson, nom au dos | Bord des manches | 155 victoires en multi |
+| `haut:shiltonton-gilet` | Gilet Shiltonton | `gilet` | SHILTONTON | Beige gansé de bleu sur un T-shirt écru, « Trophée de Tonton » au dos | Bord des manches | 190 victoires en multi |
 
-[Les quinze premiers](../art/lanceur/garde-robe.jpg) · [les vingt et un suivants](../art/lanceur/garde-robe-hauts-2.jpg), de face et de dos
+[Les quinze premiers](../art/lanceur/garde-robe.jpg) · [les vingt et un suivants](../art/lanceur/garde-robe-hauts-2.jpg) · [débardeurs, polos zippés, gilets et jupes](../art/lanceur/garde-robe-jupes-gilets.jpg), de face et de dos
 
 - **Une touche de couleur d'équipe, pas plus** (Julian, 30 décembre 2026) : le vêtement garde ses couleurs, l'équipe se lit sur une bande, un flanc ou un brassard. Jamais le bleu ni l'orange des équipes ailleurs en grand. Le bleu ciel du polo Shiltonton vient de la photo donnée par Julian, bien plus pâle que celui des Cigales.
 - **Un objet se mérite** (#285) : chaque nouveau haut a son propre palier, loin des autres, jamais le niveau du joueur. `tests/rhythm.test.mjs` refuse deux objets sur le même palier.
 - **La veste Mistral garde son identifiant.** Qui l'a gagnée la garde, avec la nouvelle coupe.
 - **Les places du texte et des sponsors** (voir aussi [le flocage](#le-flocage-dun-haut)) : poitrine, dos et manches, comme sur le polo. Un sponsor choisi au dos prend la place du dessin du dos, le nom de l'équipe reste au-dessus sur la Mistral. Avec le « Maillot de champion », « CHAMPION DU PASTAGA » et le nom du joueur prennent la place de l'équipe et du dessin du dos, sur tous.
+- **Le débardeur apporte la peau des épaules**, que le corps du jeu n'a pas sous ses manches. Elle prend la teinte, le grain et les marques de celui qui la porte. Un visage au bronzage de tee-shirt garde ses épaules pâles.
+- **Le gilet se porte sur un T-shirt** dont on voit les manches.
 - **Si une coupe n'arrive pas** (réseau coupé), le polo reste porté.
 
 ## Les bas à leur propre coupe
 
-Même principe que les hauts : cinq **coupes** (`jogging`, `pantalon`, `cargo`, `bermuda`, `short`) et seize **modèles** peints dans le navigateur (`lib/garde-robe-bas.mjs`, `lib/peinture-bas.js`). Le bermuda et le short du départ restent ceux du corps de base.
+Même principe que les hauts : six **coupes** (`jogging`, `pantalon`, `cargo`, `bermuda`, `short`, `jupe`) et vingt **modèles** peints dans le navigateur (`lib/garde-robe-bas.mjs`, `lib/peinture-bas.js`). Le bermuda et le short du départ restent ceux du corps de base.
 
 | Identifiant | Nom | Coupe | Marque | Dessin | Comment le gagner |
 |---|---|---|---|---|---|
@@ -103,12 +115,16 @@ Même principe que les hauts : cinq **coupes** (`jogging`, `pantalon`, `cargo`, 
 | `bas:fede-bermuda` | Bermuda de la fédé | `bermuda` | FF PASTAGA | Noir, filet blanc sur le côté, écusson et nom en bas | Niveau 15 de la campagne de tir |
 | `bas:fede-pantalon` | Pantalon de la fédé | `jogging` | FF PASTAGA | Marine, bandes rouge et ivoire, écusson | Niveau 21 de la campagne de tir |
 | `bas:shiltonton-bermuda` | Bermuda Shiltonton | `bermuda` | SHILTONTON | Beige, revers gansé tricolore, broderie | 140 victoires en multi |
+| `bas:jupe` | Jupe | `jupe` | Aucune | Teinte au choix, deux poches, un petit short sombre dessous | Dès le départ |
+| `bas:jupe-fleurs` | Jupe à fleurs | `jupe` | Aucune | Crème, petites fleurs rouges et jaunes | 125 contrats du bar remplis |
+| `bas:fede-jupe` | Jupe de la fédé | `jupe` | FF PASTAGA | Marine, bandes rouge et ivoire en bas | 175 contrats du bar remplis |
+| `bas:kilt` | Kilt du cousin | `jupe` | Aucune | Carreaux rouges, verts et marine, fil jaune, plis derrière | 19 000 points d'expérience |
 
-[Les seize bas](../art/lanceur/garde-robe-bas.jpg)
+[Les seize premiers](../art/lanceur/garde-robe-bas.jpg) · [les quatre jupes](../art/lanceur/garde-robe-jupes-gilets.jpg)
 
 - **Aucune couleur d'équipe sur un bas** : elle se lit déjà sur le haut.
 - **Si une coupe n'arrive pas** (réseau coupé), le bermuda reste porté.
-- **La jupe** attend encore son modèle.
+- **La jupe a un petit short cousu dessous** : quand on s'accroupit, c'est lui qu'on voit. Homme ou femme la porte.
 
 ## Les chaussures et chaussettes à leur propre forme
 
