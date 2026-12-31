@@ -4,7 +4,7 @@ Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. 
 
 - **Ce qui existe** : les étapes Corps, Visage, Tête, Tenue et Flocage de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 441 variantes, 115 couleurs et [30 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 477 variantes, 115 couleurs et [30 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -120,7 +120,7 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `barbe` | toutes, et les quatre qui ont leur propre moustache une seconde fois, la lèvre rasée (`courte_nue`) | 17 à 304 Ko, puis 97 Ko en commun |
 | `moustache` | `fine`, `brosse`, `croc`, `fer`, à leur nom ; `moustache`, `guidon`, `gauloise` dans `barbe-…`, où elles étaient avant | 86 à 179 Ko |
 | `chapeau` | tous, en 16 formes : `casquette`, `filet` (chacune aussi `envers` et `travers`), `bob`, `beret`, `visiere`, `bonnet`, `pompon`, `marin`, `gavroche`, `bandana`, `paille`, `canotier`, `capeline`, `helice`, `couronne`, et `bandeau` pour le tournoi. [Les modèles](VESTIAIRE.md#les-couvre-chefs-et-lunettes-à-leur-propre-forme) sont peints dessus | 36 à 160 Ko, les trois façons de porter partagent leurs images |
-| `lunettes` | toutes sauf `plongee`, en 11 formes : `rondes`, `vue`, `soleil`, `aviateur`, `coeur`, `etoile`, `papillon`, `epaisse`, `mouche`, `lecture`, `sport` | 14 à 19 Ko |
+| `lunettes` | toutes sauf `plongee`, en 16 formes : `carree`, `octogone`, `fleur`, `pixels`, `geante`, `rondes`, `vue`, `soleil`, `aviateur`, `coeur`, `etoile`, `papillon`, `epaisse`, `mouche`, `lecture`, `sport` | 14 à 19 Ko |
 
 - **Cheveux et barbes sont plantés mèche par mèche** ([`planter.py`](../art/lanceur/planter.py)) : des rubans étroits qui poussent de la peau dans le sens du peigne, plus fins et plus rares à la lisière. Julian a refusé la version d'avant, des coques pleines et des barbes en à-plat (30 décembre 2026). N'y reviens pas.
 - **Un duvet très court** est dessous (`fourrure`) : la peau elle-même, dessinée plusieurs fois de plus en plus haut. Il fait à lui seul la barbe de trois jours.
@@ -510,6 +510,24 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `chaussettes` | `losanges` | Losanges de papé | 14 200 points d’expérience |
 | `chaussettes` | `petard-chaussettes` | Chaussettes Club Pétard | 55 réussis aux 100 défis |
 | `chaussettes` | `obtus-chaussettes` | Chaussettes Obtus | 130 contrats du bar remplis |
+| `chaussettes` | `decathlong-chaussettes` | Chaussettes Décathlong | 75 parties finies en multi |
+| `chaussettes` | `cochonnets` | Boules et cochonnets | 42 carreaux en multi |
+| `chaussettes` | `laine` | Laine de mamé | 40 carreaux ou palets en multi |
+| `chaussettes` | `olives` | Olives | 75 étoiles aux 100 défis |
+| `chaussettes` | `citrons` | Citrons | 72 réussis aux 100 défis |
+| `chaussettes` | `elderape-chaussettes` | Chaussettes Eldérape | 200 tirs réussis en multi |
+| `chaussettes` | `damier` | Damier | 220 parties finies en multi |
+| `chaussettes` | `noel` | De Noël | Défi du jour fini 60 fois |
+| `chaussettes` | `shiltonton-chaussettes` | Chaussettes Shiltonton | 195 victoires en multi |
+| `chaussettes` | `obtus-hautes` | Hautes Obtus | 480 tirs réussis en multi |
+| `chaussettes` | `fede-blanches` | Blanches de la fédé | Niveau 21 de la campagne de tir |
+| `chaussettes` | `sardines` | Sardines | 90 carreaux en multi |
+| `chaussettes` | `ms-hautes` | Hautes MS Pastaga | 220 victoires en multi |
+| `chaussettes` | `fer-chaussettes` | Chaussettes Au Fer | 310 contrats du bar remplis |
+| `chaussettes` | `arbitre` | D’arbitre | 320 contrats du bar remplis |
+| `chaussettes` | `flammes` | Flammes | 850 tirs réussis en multi |
+| `chaussettes` | `trouees` | Trouées | 350 parties finies en multi |
+| `chaussettes` | `cigales` | Cigales | 29 000 points d’expérience |
 | `poignet` | `aucun` (départ) | Rien | libre |
 | `poignet` | `bracelet` | Bracelet brésilien | libre |
 | `poignet` | `festival` | Bracelets de festival | libre |
@@ -595,6 +613,24 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `lunettes` | `elderape-sport` | Sport Eldérape | 210 contrats du bar remplis |
 | `lunettes` | `petard-etoile` | Étoiles Club Pétard | 95 réussis aux 100 défis |
 | `lunettes` | `shiltonton-soleil` | Soleil Shiltonton | 200 victoires en multi |
+| `lunettes` | `comptable` | De comptable | 150 parties finies en multi |
+| `lunettes` | `marguerite` | Marguerites | Défi du jour fini 35 fois |
+| `lunettes` | `lecture-tata` | De lecture de tata | Défi du jour fini 50 fois |
+| `lunettes` | `elderape-soleil` | Soleil Eldérape | 350 tirs réussis en multi |
+| `lunettes` | `geantes` | Géantes | 60 carreaux en multi |
+| `lunettes` | `octogonales` | Octogonales | 140 étoiles aux 100 défis |
+| `lunettes` | `petard-fleur` | Fleurs Club Pétard | 165 étoiles aux 100 défis |
+| `lunettes` | `rondes-vertes` | Rondes de rockeur | 21 000 points d’expérience |
+| `lunettes` | `ms-vue` | Vue MS Pastaga | 185 victoires en multi |
+| `lunettes` | `fede-vue` | Vue de la fédé | 275 contrats du bar remplis |
+| `lunettes` | `aviateur-nuit` | Aviateur de nuit | 24 000 points d’expérience |
+| `lunettes` | `pixels` | Pixels | 275 parties finies en multi |
+| `lunettes` | `fer-soleil` | Soleil Au Fer | 290 contrats du bar remplis |
+| `lunettes` | `decathlong-vue` | Vue Décathlong | 295 contrats du bar remplis |
+| `lunettes` | `obtus-sport` | Sport Obtus | 620 tirs réussis en multi |
+| `lunettes` | `mouches-star` | Mouches de star | 100 carreaux en multi |
+| `lunettes` | `shiltonton-vue` | Vue Shiltonton | 240 victoires en multi |
+| `lunettes` | `sport-1987` | Sport de 1987 | 27 000 points d’expérience |
 | `lunettes` | `plongee` | Masque de plongée | bientôt |
 | `boucle` | `aucune` (départ) | Sans | libre |
 | `boucle` | `puce` | Puce | libre |

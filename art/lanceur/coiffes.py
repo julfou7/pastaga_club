@@ -377,7 +377,7 @@ class Atelier:
         for x in pieces.values():
             x["w"] = np.zeros((len(x["v"]), len(OS)))
             x["w"][:, NUM["head"]] = 1
-        clair = nom in ("rondes", "vue", "lecture", "papillon")
+        clair = nom in ("rondes", "vue", "lecture", "papillon", "carree")
         verre = {"matiere": "verre", "couleur": "#e4efe9" if clair else "#17181c", "force": 0.08 if clair else 0.86}
         self.ecrire("lunettes-" + nom, {n: (x, verre if n == "verres" else {"matiere": "dur", "couleur": "#1b1716"}) for n, x in pieces.items()})
 

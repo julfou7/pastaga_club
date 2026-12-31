@@ -376,6 +376,22 @@ def coeur(r):
     return np.stack([x, z + 1.5], -1) * r / 16
 
 
+def anguleux(points, pas=0.0028):
+    """Un contour qui passe tout droit d'un point à l'autre, coins vifs."""
+    P = np.asarray(points, float)
+    return np.concatenate([a + (b - a) * np.linspace(0, 1, max(1, round(float(np.linalg.norm(b - a)) / pas)), endpoint=False)[:, None] for a, b in zip(P, np.roll(P, -1, 0))])
+
+
+def octogone(l, h, coin=0.45):
+    return anguleux([(l, h * coin), (l * coin, h), (-l * coin, h), (-l, h * coin), (-l, -h * coin), (-l * coin, -h), (l * coin, -h), (l, -h * coin)])
+
+
+def fleur(r, n=6, creux=0.20):
+    g = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    k = r * (1 - creux + creux * np.abs(np.cos(n * g / 2 + np.pi / 2)) ** 0.7)
+    return np.stack([k * np.cos(g), k * np.sin(g)], -1)
+
+
 # x vers la tempe, z vers le haut, en mètres
 FORMES = {
     "aviateur": dict(forme=tour_de([(-0.021, 0.014), (0.0, 0.0185), (0.022, 0.0165), (0.0275, 0.004), (0.021, -0.014), (0.004, -0.0215), (-0.014, -0.016), (-0.023, -0.001)]), gros=0.0012, pont="double", branche=0.0011),
@@ -385,6 +401,11 @@ FORMES = {
     "epaisse": dict(forme=tour_de([(-0.0235, 0.0125), (0.0, 0.0150), (0.0270, 0.0165), (0.0265, 0.002), (0.0205, -0.0145), (0.0, -0.0170), (-0.0185, -0.0125), (-0.0235, 0.0)]), gros=0.0029, branche=0.0025),
     "mouche": dict(forme=ovale(0.0330, 0.0300, 2.2), gros=0.0020),
     "lecture": dict(forme=tour_de([(-0.021, 0.004), (-0.010, 0.0052), (0.010, 0.0052), (0.021, 0.004), (0.017, -0.007), (0.0, -0.0125), (-0.017, -0.007)]), gros=0.0011, bas=0.013, avant=0.007, branche=0.0011),
+    "carree": dict(forme=tour_de([(-0.0215, 0.0085), (-0.0190, 0.0108), (0.0, 0.0112), (0.0225, 0.0112), (0.0250, 0.0085), (0.0235, -0.0080), (0.0205, -0.0112), (0.0, -0.0118), (-0.0175, -0.0112), (-0.0205, -0.0080)]), gros=0.0017, branche=0.0016),
+    "octogone": dict(forme=octogone(0.0225, 0.0195), gros=0.0012, pont="double", branche=0.0011),
+    "fleur": dict(forme=fleur(0.0310), gros=0.0023),
+    "pixels": dict(forme=anguleux([(-0.0215, 0.0120), (0.0310, 0.0120), (0.0310, 0.0045), (0.0235, 0.0045), (0.0235, -0.0030), (0.0160, -0.0030), (0.0160, -0.0105), (-0.0065, -0.0105), (-0.0065, -0.0030), (-0.0140, -0.0030), (-0.0140, 0.0045), (-0.0215, 0.0045)]), gros=0.0024, branche=0.0028),
+    "geante": dict(forme=ovale(0.0325, 0.0290, 3.6), gros=0.0036, branche=0.0030),
     "sport": dict(forme=None, gros=0.0020),
 }
 
