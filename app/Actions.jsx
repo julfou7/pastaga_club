@@ -1,14 +1,14 @@
 "use client";
 // On a phone, one button holds every action of a turn (Julian, 2026-12-28), under the thumb. Styles: actions.css.
 import { Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { rolesMark } from "./Roles";
 
 // `back`: shown beside the button while the view is close, so that one press leaves it. `roles`: what the team is deciding
 // about them, marked on the button too. `news`: a new version of the game waits in the menu. `children`: the actions.
-export function Actions({ back, roles = "", news, children }) {
-  const [open, setOpen] = useState(false),
-    mark = rolesMark(roles);
+// `open`: unfolded, which the page remembers from one throw to the next.
+export function Actions({ open, setOpen, back, roles = "", news, children }) {
+  const mark = rolesMark(roles);
   useEffect(() => {
     if (!open) return;
     // Before the game hears it, which would open the menu.

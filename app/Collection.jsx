@@ -13,14 +13,14 @@ import {
 } from "../lib/collection.mjs";
 import { isAhead, isQuit, statsOf, withGame, withQuit } from "../lib/stats.mjs";
 import { newsOf, unlocked } from "../lib/news.mjs";
-import { places, workOf } from "../lib/atelier.mjs";
+import { isUsedMore, joinSets, partiesOf, places, setsOf, wiped, withSetGame, workOf } from "../lib/atelier.mjs";
 import { usualBag } from "../lib/bags.mjs";
 import { isOwned, isRicher, joinKept, keptOf, keptWith, nearest, numbersOf, skins, wornIn } from "../lib/skins.mjs";
 import { wardrobe, wornLook } from "../lib/perso.mjs";
 import { countStars, passedOf as centOf, starsOf } from "../lib/cent.mjs";
 import { passedOf } from "../lib/campagne.mjs";
 import { playedOf, situationsOf } from "../lib/defi.mjs";
-import { contracts, gain as contractGain, settle, slateOf, swap } from "../lib/contracts.mjs";
+import { contracts, isCounted, gain as contractGain, settle, slateOf, swap } from "../lib/contracts.mjs";
 import { souvenirOf, souvenirsOf } from "../lib/souvenirs.mjs";
 import { placements } from "../lib/sponsors.mjs";
 import { Reached } from "./Slate";
@@ -96,17 +96,26 @@ function haulOf({ kept }) {
 }
 const seriesWith = (id, facts, xp) => wornIn("boules", id, facts, seriesOf(null, xp));
 const isWorkshop = (item) => !!item && (Object.hasOwn(places, item.slot) || (item.slot === "boules" && !item.exclusive && !!series[item.id]?.how));
-// What is engraved on their boules, out of what they won.
+// What the others see of their boules: what is engraved, out of what they won, and how much they played.
+const boulesWith = (choice, facts, sets, set) => {
+  const parties = partiesOf(sets, set),
+    work = workWith(choice, facts);
+  return parties ? { ...work, parties } : work;
+};
 const workWith = (choice, facts) => workOf(choice, (slot, key) => isOwned(skins[`${slot}-${key}`], facts.numbers, facts.kept));
 export function useCollection() {
   const [book, setBook] = useState({ xp: 0, stats: statsOf(), done: [], last: null, fresh: [] }),
     [choice, setChoice] = useState(null),
     [workshop, setWorkshop] = useState({}),
+    // The games played with each triplette: see `setsOf` in lib/atelier.mjs.
+    [sets, setSets] = useState({}),
     [facts, setFacts] = useState({ numbers: numbersOf(), kept: [] });
-  const known = useRef({ xp: 0, stats: statsOf(), kept: [] });
+  const known = useRef({ xp: 0, stats: statsOf(), kept: [], triplettes: {} });
   function show(next) {
     const now = merits();
-    known.current = { ...next, kept: now.kept };
+    const worn = setsOf(read("triplettes"));
+    known.current = { ...next, kept: now.kept, triplettes: worn };
+    setSets(worn);
     setBook(next);
     setFacts(now);
   }
@@ -132,7 +141,13 @@ export function useCollection() {
     set,
     // The choices of the workshop, as kept on the device, and what they make of the boules.
     workshop,
-    atelier: workWith(workshop, facts),
+    atelier: boulesWith(workshop, facts, sets, set),
+    sets,
+    // The shine comes back, the marks stay.
+    wipe(id, kit) {
+      write("triplettes", wiped(read("triplettes"), id, kit));
+      show(ledger());
+    },
     engrave(change) {
       const next = { ...workshop, ...change };
       setFacts(merits());
@@ -158,7 +173,7 @@ export function useCollection() {
       const { xp, stats, fresh } = ledger(),
         now = merits(),
         look = { boules: seriesWith(read("boules"), now, xp), rond: wornIn("rond", read("rond"), now, "corail"), but: wornIn("but", read("but"), now, "but-terrain"), maillot: wornIn("maillot", read("maillot"), now, "maillot-club"), sac: wornIn("sac", read("sac"), now, usualBag) };
-      return { stats, level: levelAt(xp).n, ...look, atelier: workWith(read("atelier"), now), ...wornLook(read("perso"), now), ...newsOf(fresh, look) };
+      return { stats, level: levelAt(xp).n, ...look, atelier: boulesWith(read("atelier"), now, read("triplettes"), look.boules), ...wornLook(read("perso"), now), ...newsOf(fresh, look) };
     },
     news: (look) => newsOf(book.fresh, look),
     // Everyone has seen them.
@@ -177,6 +192,7 @@ export function useCollection() {
         stats = statsOf(account.stats),
         waiting = haulOf(merits()).flatMap(({ ids }) => ids);
       if (isRicher(account.kept, read("kept"))) write("kept", joinKept(read("kept"), account.kept));
+      if (isUsedMore(account.triplettes, read("triplettes"))) write("triplettes", joinSets(read("triplettes"), account.triplettes));
       keep({
         ...mine,
         xp: Math.max(mine.xp, xpOf(account.xp)),
@@ -195,6 +211,8 @@ export function useCollection() {
         list = [...earned(g, i), ...met.map((id) => [`Contrat « ${contracts[id].text} »`, contractGain])],
         next = xpOf(now.xp + sum(list));
       write("contrats", slate);
+      const { boules, kit } = g.players[i];
+      if (boules && isCounted(g, i)) write("triplettes", withSetGame(read("triplettes"), boules, kit));
       keep({
         xp: next,
         stats: local ? now.stats : withGame(now.stats, g, i),

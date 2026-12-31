@@ -7,6 +7,7 @@ import { isInstalled, platform } from "../lib/install.mjs";
 import { daysOf, joinDays } from "../lib/defi.mjs";
 import { isAhead } from "../lib/stats.mjs";
 import { isRicher } from "../lib/skins.mjs";
+import { isUsedMore } from "../lib/atelier.mjs";
 import { cupText } from "../lib/tournoi.mjs";
 import { Balance } from "./Presence";
 import { InstallSteps } from "./Install";
@@ -98,6 +99,7 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
     xp: book.current.xp,
     stats: book.current.stats,
     kept: book.current.kept,
+    triplettes: book.current.triplettes,
   });
   const last = useRef(0),
     calm = useRef(true);
@@ -114,7 +116,7 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
     if (data.google && data.campagne > campaign.current) foundCampaign(data.campagne);
     if (data.google && isFurther(data, hundred.current)) foundHundred(data.cent, data.etoiles);
     if (data.google && joinDays(data.jours, days.current) !== days.current) foundDays(data.jours);
-    if (data.google && (data.xp > book.current.xp || isAhead(data.stats, book.current.stats) || isRicher(data.kept, book.current.kept)))
+    if (data.google && (data.xp > book.current.xp || isAhead(data.stats, book.current.stats) || isRicher(data.kept, book.current.kept) || isUsedMore(data.triplettes, book.current.triplettes)))
       foundBook(data);
     return data;
   }
@@ -149,8 +151,8 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
   }
   // What was played without network, or before the nickname.
   async function sync(token, data) {
-    const { xp, stats, kept } = book.current;
-    if (data.google && (record.current > data.tir || campaign.current > data.campagne || isFurther({ cent: hundred.current.passed, etoiles: hundred.current.stars }, { passed: data.cent, stars: data.etoiles }) || joinDays(data.jours, days.current) !== daysOf(data.jours) || xp > data.xp || isAhead(stats, data.stats) || isRicher(kept, data.kept)))
+    const { xp, stats, kept, triplettes } = book.current;
+    if (data.google && (record.current > data.tir || campaign.current > data.campagne || isFurther({ cent: hundred.current.passed, etoiles: hundred.current.stars }, { passed: data.cent, stars: data.etoiles }) || joinDays(data.jours, days.current) !== daysOf(data.jours) || xp > data.xp || isAhead(stats, data.stats) || isRicher(kept, data.kept) || isUsedMore(triplettes, data.triplettes)))
       data = take(await ask(token, "record", best()));
     const today = daily();
     if (today && data.defi === null) data = take(await ask(token, "defi", today));
