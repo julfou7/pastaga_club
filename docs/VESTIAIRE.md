@@ -256,3 +256,7 @@ Dans **Mon joueur → Tenue → Chaussures**, choisir les Espadrilles du boulist
 - `lib/club-shoes.js` construit les espadrilles du bouliste par sections à la demande. Les dessins de toile, de corde, de maille et les graduations sont générés localement. Les références du commerce ont servi à observer les proportions. Aucun visuel commercial ne figure dans les textures.
 - Chaque chaussure suit sa cheville avec la hauteur de semelle existante de 16 mm. Les accessoires sont solidaires de la chaussure et ne créent aucun objet de jeu. Le bout reste rigide pendant la flexion des orteils.
 - Pour refaire la planche, utiliser `window.prises()` dans `/scene/chaussures.html`. Pour le terrain, ajouter `&pieds=bouliste&bas=short` à la commande ci-dessus. Les deux manches longues partagent désormais un patron de l’épaule au poignet. Un seul écusson sponsor est imprimé à l’avant de chaque épaule.
+
+## Les rayons du menu
+
+Les longues lignes de « Mon joueur » se rangent par rayons (`lib/rayons.mjs`). Un nouveau modèle rejoint son rayon tout seul par sa coupe. Une nouvelle coupe, ou un modèle sans coupe, se déclare dans `aisles` : `tests/rayons.test.mjs` échoue si un modèle n'est dans aucun rayon ou dans deux.
