@@ -21,7 +21,7 @@ const pieces = {
   bermuda: { bermuda: [0.0032, 0.05] },
 }
 // Ce que chacun est seul à porter, selon sa matière. Un ruban de cheveux perd des rangs, jamais de largeur : c'est un bord partout.
-const siens = { coiffure: [0.0024, 0.12], meches: [0.002, 0.12], tissu: [0.0022, 0.06], dur: [0.0016, 0.05] }
+const siens = { metal: [0.0016, 0.05], coiffure: [0.0024, 0.12], meches: [0.002, 0.12], tissu: [0.0022, 0.06], dur: [0.0016, 0.05] }
 const lire = (nom) => { const brut = gunzipSync(readFileSync(join(dossier, nom + '.bin'))); return { brut, taille: brut.readUInt32LE(0) } }
 for (const f of readdirSync(dossier).filter((f) => f.endsWith('.bin') && !pieces[f.slice(0, -4)])) {
   const nom = f.slice(0, -4), { brut, taille } = lire(nom), a_lui = JSON.parse(brut.subarray(4, 4 + taille).toString()).pieces
