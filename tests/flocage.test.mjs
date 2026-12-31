@@ -25,11 +25,12 @@ test("le Maillot de champion passe au-dessus, et reste comme avant tout seul", (
   const alone = game(person("Ludo", {}, champion));
   assert.equal(words(alone, 0), null);
   assert.deepEqual(printsOf(alone), [{ team: 0, text: "Ludo" }]);
-  assert.deepEqual(printsOf(game(person("Ludo", { numero: "n7" }, champion), bot(1))), [{ team: 0, text: " " }]);
+  assert.deepEqual(printsOf(game(person("Ludo", { numero: "n7" }, champion), bot(1))), [{ team: 0, text: " " }, { team: 1, text: " " }]);
 });
-test("ni un ordi, ni un enfant, ni quelqu’un sans choix n’a rien dans le dos", () => {
-  const g = game({ ...person("Léo", all), kid: true }, bot(1), person("Ana"));
-  for (const i of [0, 1, 2]) {
+test("ni un enfant, ni quelqu’un sans choix, ni un ordi sans numéro n’a rien dans le dos", () => {
+  const g = game({ ...person("Léo", all), kid: true }, bot(1), person("Ana"), bot(3));
+  assert.deepEqual(words(g, 1), ["FANNY", "13"]);
+  for (const i of [0, 2, 3]) {
     assert.equal(words(g, i), null);
     assert.equal(dressOf(g, i).look?.tenue.ecusson, undefined);
   }
