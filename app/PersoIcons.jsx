@@ -1,4 +1,5 @@
 import { placements, partners } from "../lib/sponsors.mjs";
+import { crests, numberOf } from "../lib/flocage.mjs";
 // The small drawings of the menu « Mon joueur »: one for each option. Flat on purpose, they only name what the 3D shows.
 import { useId } from "react";
 import { waysOf } from "../lib/garde-robe.mjs";
@@ -569,7 +570,12 @@ export function OptionIcon({ group, id, look, team }) {
   if (group === "age") return <span className="persoage">{ages[id]}<i>ans</i></span>;
   if (group === "humeur")
     return box(<><circle {...line} cx="32" cy="33" r="26" fill="#ffca1c" /><circle cx="23.500" cy="32" r="3" fill={ink} /><circle cx="40.500" cy="32" r="3" fill={ink} />{moods[id]}</>);
+  if (group === "ecusson") return id === "aucun" ? box(<><P fill={team} d={shirt} /><circle {...line} cx="42" cy="31" r="4.500" fill="#f3eee0" /></>) : box(<g transform="translate(32 32) scale(0.6)">{id === "federation" ? <><path d="M0 -49L44 -30V24L0 49L-44 24V-30Z" fill="#ffd16c" /><path d="M0 -44L39 -27V21L0 44L-39 21V-27Z" fill="#0b2345" /><path d="M-8 9Q-25 -3 -34 11Q-29 -10 -13 -3Q-25 -16 -36 -7Q-27 -27 -9 -11Q-18 -25 -28 -21Q-12 -36 -3 -9L3 6Z" fill="#438fff" /><path d="M-20 -9Q-2 3 5 -19Q7 -30 21 -24L26 -17L19 -15Q21 15 3 13Q-11 12 -20 -9" fill="#fff9e9" /><path d="M5 -23Q1 -31 8 -30Q11 -40 16 -31Q25 -36 21 -25Q13 -29 5 -23M19 -14Q31 -14 24 -6Q20 -5 19 -14" fill="#eb3443" /></> : crests[id].map(([d, fill, stroke, w], i) => <path key={i} d={d} fill={fill ?? "none"} stroke={stroke ?? "none"} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />)}</g>);
   if (id === groups[group].none && group !== "barbe" && group !== "signe") return box(bans);
+  if (["nomdos", "numero", "role"].includes(group)) {
+    const words = group === "numero" ? numberOf(id) : group === "nomdos" ? "TOI" : { pointeur: "POINT", milieu: "MILIEU", tireur: "TIR" }[id];
+    return box(<><P fill={team} d={shirt} /><text x="32" y={group === "numero" ? 42 : 38} textAnchor="middle" fill="#f3eee0" fontFamily="'Lilita One', sans-serif" fontSize={group === "numero" ? [0, 25, 21, 15][words.length] : [0, 0, 0, 14, 0, 10, 8.5][words.length]}>{words}</text></>);
+  }
   if (Object.hasOwn(placements,group)) {
     const {paper,src}=partners[id];
     return box(<><rect x="0" y="14" width="64" height="36" rx="5" fill={paper}/><image x="2" y="16" width="60" height="32" href={src}/></>);

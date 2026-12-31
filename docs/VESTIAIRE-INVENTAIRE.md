@@ -40,6 +40,37 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `manches:pastag-tv` | Manches | PASTAG TV | Défis | Niveau 16 de la campagne de tir | essayage |
 | `manches:epique` | Manches | L'ÉPIQUE | Progression | 25 victoires en multi | essayage |
 | `manches:obtus` | Manches | OBTUS | Tournoi | Gagner un tournoi à deux | essayage |
+| `nomdos:aucun` | Nom au dos | Sans nom | Départ | Dès le départ | essayage |
+| `nomdos:prenom` | Nom au dos | Mon pseudo | Progression | 8 victoires en multi | essayage |
+| `numero:aucun` | Numéro | Sans numéro | Départ | Dès le départ | essayage |
+| `numero:n0` | Numéro | Numéro 0 | Départ | Dès le départ | essayage |
+| `numero:n1` | Numéro | Numéro 1 | Départ | Dès le départ | essayage |
+| `numero:n3` | Numéro | Numéro 3 | Départ | Dès le départ | essayage |
+| `numero:n7` | Numéro | Numéro 7 | Départ | Dès le départ | essayage |
+| `numero:n9` | Numéro | Numéro 9 | Départ | Dès le départ | essayage |
+| `numero:n10` | Numéro | Numéro 10 | Départ | Dès le départ | essayage |
+| `numero:n11` | Numéro | Numéro 11 | Départ | Dès le départ | essayage |
+| `numero:n13` | Numéro | Numéro 13 | Départ | Dès le départ | essayage |
+| `numero:n18` | Numéro | Numéro 18 | Départ | Dès le départ | essayage |
+| `numero:n22` | Numéro | Numéro 22 | Départ | Dès le départ | essayage |
+| `numero:n31` | Numéro | Numéro 31 | Départ | Dès le départ | essayage |
+| `numero:n64` | Numéro | Numéro 64 | Départ | Dès le départ | essayage |
+| `numero:n81` | Numéro | Numéro 81 | Départ | Dès le départ | essayage |
+| `numero:n99` | Numéro | Numéro 99 | Départ | Dès le départ | essayage |
+| `numero:n690` | Numéro | Numéro 690 | Départ | Dès le départ | essayage |
+| `numero:n710` | Numéro | Numéro 710 | Départ | Dès le départ | essayage |
+| `numero:n730` | Numéro | Numéro 730 | Départ | Dès le départ | essayage |
+| `role:aucun` | Rôle au dos | Sans rôle | Départ | Dès le départ | essayage |
+| `role:pointeur` | Rôle au dos | Pointeur | Départ | Dès le départ | essayage |
+| `role:milieu` | Rôle au dos | Milieu | Départ | Dès le départ | essayage |
+| `role:tireur` | Rôle au dos | Tireur | Départ | Dès le départ | essayage |
+| `ecusson:aucun` | Écusson | Celui d’origine | Départ | Dès le départ | essayage |
+| `ecusson:boules` | Écusson | Écusson aux deux boules | Départ | Dès le départ | essayage |
+| `ecusson:cigale` | Écusson | Écusson à la cigale | Progression | 15 contrats du bar remplis | essayage |
+| `ecusson:soleil` | Écusson | Écusson au soleil | Défis | 28 réussis aux 100 défis | essayage |
+| `ecusson:ancre` | Écusson | Écusson à l’ancre | Progression | 105 contrats du bar remplis | essayage |
+| `ecusson:etoile` | Écusson | Écusson à l’étoile | Progression | 145 victoires en multi | essayage |
+| `ecusson:federation` | Écusson | Écusson de la fédé | Progression | 285 contrats du bar remplis | essayage |
 | `base:homme` | Base | Homme | Départ | Dès le départ | essayage |
 | `base:femme` | Base | Femme | Départ | Dès le départ | essayage |
 | `carrure:sec` | Carrure | Sec comme un sarment | Départ | Dès le départ | essayage |

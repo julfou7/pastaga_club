@@ -1,4 +1,5 @@
 "use client";
+import { placements } from "../lib/sponsors.mjs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, BadgeCheck, Check, Dices, Lock, LayoutGrid, Pencil, PersonStanding, Shirt, SlidersHorizontal, Smile, Sparkles, Store, Tags, Undo2, X } from "lucide-react";
 import { ageOf, drawnFor, gaugeOf, lettersOf, noms, partiesOf, places, setsOf, workOf } from "../lib/atelier.mjs";
@@ -46,13 +47,13 @@ const icons = { corps: PersonStanding, visage: Smile, tete: Hair, tenue: Shirt, 
   team = "#1274d4",
   // Only what changes something in 3D.
   optionsIn = (group) => allOptionsIn(group, offered),
-  slotNames = { ...Object.fromEntries(slots), boules: "Matière", maillot: "Dos", geste: "Style de tir", pointage: "Style de pointage" },
+  slotNames = { ...Object.fromEntries(slots), boules: "Matière", maillot: "Maillot", geste: "Style de tir", pointage: "Style de pointage" },
   // The rows where he shows a throw.
   throws = { geste: gestures, pointage: pointings },
   // The rows of the workshop (lib/atelier.mjs), and the side of the boule each one is about: see `facing` in lib/gravure.js.
   bench = { boules: null, stries: 5, poincon: 1, nom: 0, repere: 4 },
   isThing = (row) => Object.hasOwn(slotNames, row),
-  nameOf = (row) => slotNames[row] ?? groups[row].name;
+  nameOf = (row) => slotNames[row] ?? (Object.hasOwn(placements, row) ? `Sponsor ${placements[row].toLowerCase()}` : groups[row].name);
 // The steps and their rows: the groups of the character (lib/perso.mjs), and the slots of what goes with them (lib/skins.mjs).
 // `all`: what is not drawn in the game yet too.
 function menuOf(all) {
@@ -62,8 +63,8 @@ function menuOf(all) {
     ["corps", rows("corps")],
     ["visage", rows("visage")],
     ["tete", rows("tete")],
-    ["tenue", [top, way, "maillot", ...clothes]],
-    ["sponsors", rows("sponsors")],
+    ["tenue", [top, way, ...clothes]],
+    ["sponsors", ["maillot", ...rows("sponsors")]],
     ["jeu", slots.map(([slot]) => slot).filter((slot) => slot !== "maillot" && slot !== "creux" && inSlot(slot, all).length)],
     ["geste", ["geste", "pointage", ...rows("geste")]],
   ];
@@ -72,7 +73,7 @@ function menuOf(all) {
 // The player as in the game, dressed again with each choice. `look`: tried options included. `row`: what is being changed,
 // to look closer at it. The outline holds the place until they are there, or where 3D does not work. `children`: what is
 // shown large beside them, or in their place when `alone`. `spin`: one more each time they turn round, to show off.
-function Stage({ look, off, row, gear, name, style, point = null, spin, alone, children }) {
+function Stage({ look, off, row, gear, name, called, style, point = null, spin, alone, children }) {
   const canvas = useRef(null),
     mirror = useRef(null),
     [state, setState] = useState("wait"),
@@ -86,8 +87,8 @@ function Stage({ look, off, row, gear, name, style, point = null, spin, alone, c
     setView = (next) => setSide({ row, view: next }),
     shoe = row === "pieds" && look.pieds === "bouliste",
     { set, ring } = gear,
-    behind = view === "back" || (view === "auto" && ["maillot", "dossard"].includes(row)),
-    turns = ["base", "carrure", "reglage", "taille", "bronzage", "haut", "porthaut", "maillot", "bas", "ceinture", "poitrail", "dossard", "manches"].includes(row);
+    behind = view === "back" || (view === "auto" && ["maillot", "nomdos", "numero", "role", "dossard"].includes(row)),
+    turns = ["base", "carrure", "reglage", "taille", "bronzage", "haut", "porthaut", "maillot", "bas", "ceinture", "nomdos", "numero", "role", "ecusson", "poitrail", "dossard", "manches"].includes(row);
   useEffect(() => {
     let gone = false;
     import("../lib/mirror.js")
@@ -113,7 +114,7 @@ function Stage({ look, off, row, gear, name, style, point = null, spin, alone, c
       mirror.current = null;
     };
   }, [life]);
-  useEffect(() => mirror.current?.show(look, row, view, { set, ring }, name, style, point), [state, look, row, view, set, ring, name, style, point]);
+  useEffect(() => mirror.current?.show(look, row, view, { set, ring }, name, style, point, called), [state, look, row, view, set, ring, name, style, point, called]);
   useEffect(() => {
     if (spin) mirror.current?.spin();
   }, [spin]);
@@ -422,6 +423,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
         spin={spin}
         gear={{ set: worn.boules, ring: row === "rond" ? shown.id : worn.rond }}
         name={shirts[shirt].named ? title : ""}
+        called={title}
         style={entrance || row === "pointage" ? gesture : row === "geste" ? shown.id : null}
         point={!entrance && row === "pointage" ? shown.id : null}
         alone={benched}
