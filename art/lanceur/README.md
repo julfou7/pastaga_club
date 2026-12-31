@@ -203,6 +203,8 @@ ffmpeg -i images/pose146.jpg -vf "crop=480:600:0:0" -q:v 78 ../../public/gestes/
 ffmpeg -i images/pose146.jpg -vf "crop=480:600:480:0" -q:v 78 ../../public/gestes/aerien.webp
 ```
 
+Les images de la ligne « Main libre » (`public/gestes/libre*.webp`) : `famille.html?gens=:tire:-0.8:0:-0.35,:tire:-0.8:0:-0.35:%2Bdos,:tire:-0.8:0:-0.35:%2Btendue&seul=1&vues=dos&lieu=port&tourne=1&montre=1.65&w=1440&h=600`, coupée en trois.
+
 Deux autres outils montrent le jeu lui-même. Leur en-tête liste les réglages.
 
 ```sh

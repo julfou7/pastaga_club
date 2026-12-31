@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, BadgeCheck, Check, Dices, Lock, LayoutGrid, Pencil, PersonStanding, Shirt, SlidersHorizontal, Smile, Sparkles, Store, Tags, Undo2, X } from "lucide-react";
 import { ageOf, drawnFor, gaugeOf, lettersOf, noms, partiesOf, places, setsOf, workOf } from "../lib/atelier.mjs";
 import { kits } from "../lib/physics.mjs";
-import { gestures, pointings } from "../lib/gesture-profiles.mjs";
+import { gestures, handOf, libres, mains, manyOf, pointings, wordOf } from "../lib/gesture-profiles.mjs";
 import { anyLook, dials, clearedFor, plainFor, dialsIn, eyesOf, goalFor, groups, groupsIn as allGroupsIn, has, hides, lookOf, offered, optionsIn as allOptionsIn, shortLook, tabs } from "../lib/perso.mjs";
 import { wayShown, waysOf } from "../lib/garde-robe.mjs";
 import { bottoms } from "../lib/garde-robe-bas.mjs";
@@ -47,9 +47,11 @@ const icons = { corps: PersonStanding, visage: Smile, tete: Hair, tenue: Shirt, 
   team = "#1274d4",
   // Only what changes something in 3D.
   optionsIn = (group) => allOptionsIn(group, offered),
-  slotNames = { ...Object.fromEntries(slots), boules: "Matière", maillot: "Maillot", geste: "Style de tir", pointage: "Style de pointage" },
+  slotNames = { ...Object.fromEntries(slots), boules: "Matière", maillot: "Maillot", geste: "Style de tir", pointage: "Style de pointage", main: "Main", libre: "Main libre" },
   // The rows where he shows a throw.
-  throws = { geste: gestures, pointage: pointings },
+  throws = { geste: gestures, pointage: pointings, main: mains, libre: libres },
+  // The hand he plays with is said in the name and the note of a style, and its picture is turned over.
+  handed = { left: "gauche", right: "droite" },
   // The rows of the workshop (lib/atelier.mjs), and the side of the boule each one is about: see `facing` in lib/gravure.js.
   bench = { boules: null, stries: 5, poincon: 1, nom: 0, repere: 4 },
   isThing = (row) => Object.hasOwn(slotNames, row),
@@ -66,7 +68,7 @@ function menuOf(all) {
     ["tenue", [top, way, ...clothes]],
     ["sponsors", ["maillot", ...rows("sponsors")]],
     ["jeu", slots.map(([slot]) => slot).filter((slot) => slot !== "maillot" && slot !== "creux" && inSlot(slot, all).length)],
-    ["geste", ["geste", "pointage", ...rows("geste")]],
+    ["geste", ["geste", "pointage", "main", "libre", ...rows("geste")]],
   ];
 }
 
@@ -287,11 +289,24 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
       return [slot, Object.hasOwn(list, key ?? "") && owns(skins[`${slot}-${key}`]) ? key : Object.keys(list)[0]];
     })),
     cut = Object.hasOwn(places, row),
-    drawn = stranger ?? look;
+    drawn = stranger ?? look,
+    hands = manyOf(gesture);
   let tiles, own;
   if (throws[row]) {
-    own = row === "geste" ? gesture : pointing;
-    tiles = throws[row].map(({ id, name, note, film }) => ({ id, name, note, goal: null, icon: <img src={`/gestes/${film}.webp`} width="480" height="600" alt="" /> }));
+    own = row === "pointage" ? pointing : hands[row === "geste" ? "style" : row];
+    tiles = throws[row].map(({ id, name, note, film }) => {
+      // Those of the hands show the style he has.
+      const word = row === "geste" ? id : hands.style,
+        picture = film ?? (row === "libre" ? `libre${id && "-" + id}` : throws.geste.find((one) => one.id === hands.style).film),
+        filmed = row === "geste" || row === "main" ? handOf(word) : "right",
+        shows = row === "main" && id ? handOf(wordOf({ style: word, main: id })) : handOf(wordOf({ ...hands, style: word, ...(row === "main" && { main: "" }) }));
+      return {
+        id, goal: null,
+        name: row === "geste" && id === "aerien" && shows === "right" ? "L’aérien" : name,
+        note: row === "geste" ? note.replace(/main (droite|gauche)/, `main ${handed[shows]}`) : note,
+        icon: <img src={`/gestes/${picture}.webp`} className={shows === filmed ? "" : "turned"} width="480" height="600" alt="" />,
+      };
+    });
   } else if (thing) {
     own = cut ? `${row}-${work[row]}` : row === "boules" ? (trial ?? worn.boules) : worn[row];
     tiles = inSlot(row, all).map((item) => ({
@@ -361,7 +376,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
     if (!throws[row] && !benched && (tried ?? own) !== id) setSpin(spin + 1);
     if (goal) return setTried(id);
     setTried(null);
-    if (throws[row]) return (row === "geste" ? chooseGesture : choosePointing)(id);
+    if (throws[row]) return row === "pointage" ? choosePointing(id) : chooseGesture(wordOf({ ...hands, [row === "geste" ? "style" : row]: id }));
     if (!thing) return change({ ...look, [row]: id });
     // Not in the game yet: only seen here.
     if (item.soon) return setTrial(id);
@@ -404,7 +419,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
         <button className="round" aria-label="Fermer" onClick={close}>
           <X />
         </button>
-        <h2 key={entrance ? "fin" : tab}>{entrance ? title : { pointage: "Et tu pointes comment ?", humeur: "Et tu fais quelle tête ?" }[row] ?? steps[tab].ask}</h2>
+        <h2 key={entrance ? "fin" : tab}>{entrance ? title : { pointage: "Et tu pointes comment ?", main: "Tu joues de quelle main ?", libre: "Et l’autre main ?", humeur: "Et tu fais quelle tête ?" }[row] ?? steps[tab].ask}</h2>
         {!entrance && (
           <button className="round dice" aria-label="Au hasard" title="Au hasard" onClick={roll}>
             <Dices key={spin} />
@@ -424,7 +439,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
         gear={{ set: worn.boules, ring: row === "rond" ? shown.id : worn.rond }}
         name={shirts[shirt].named ? title : ""}
         called={title}
-        style={entrance || row === "pointage" ? gesture : row === "geste" ? shown.id : null}
+        style={entrance || throws[row] ? gesture : null}
         point={!entrance && row === "pointage" ? shown.id : null}
         alone={benched}
       >
