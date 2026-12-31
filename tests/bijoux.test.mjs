@@ -67,3 +67,17 @@ test("le côté choisi est le bon, la gauche du joueur étant du côté des x po
   const both = boxOf({ boucle: "anneau" });
   assert.ok(both.max.x > 0.05 && both.min.x < -0.05);
 });
+test("la serviette, le foulard et la banane sont posés devant, au bon étage, et des deux côtés", () => {
+  const boxOf = (wears) => {
+    const [g] = Object.values(made(wears));
+    g.computeBoundingBox();
+    return g.boundingBox;
+  };
+  const towel = boxOf({ cou: "serviette" }), scarf = boxOf({ cou: "foulard" }), pouch = boxOf({ ceinture: "banane" });
+  for (const box of [towel, scarf, pouch]) assert.ok(box.max.x > 0.05 && box.min.x < -0.05);
+  // Over the polo of this body, 18 cm from its middle.
+  assert.ok(towel.max.z > 0.18 && pouch.max.z > 0.2);
+  assert.ok(towel.min.y < 1.25 && towel.min.y > 0.98, `serviette ${towel.min.y}`);
+  assert.ok(scarf.min.y > 1.3 && scarf.max.y < 1.56, `foulard ${scarf.min.y} ${scarf.max.y}`);
+  assert.ok(pouch.min.y > 0.85 && pouch.max.y < 1.1, `banane ${pouch.min.y} ${pouch.max.y}`);
+});
