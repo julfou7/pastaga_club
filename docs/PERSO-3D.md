@@ -522,6 +522,14 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `chapeau` | `elderape-casquette` | Casquette Eldérape | 190 contrats du bar remplis |
 | `chapeau` | `shiltonton-casquette` | Casquette Shiltonton | 160 victoires en multi |
 | `chapeau` | `fer-casquette` | Casquette Au Fer | 240 contrats du bar remplis |
+| `porthaut` | `droit` (départ) | Comme il tombe | libre |
+| `porthaut` | `rentre` | Rentré | libre |
+| `porthaut` | `col` | Col relevé | libre |
+| `porthaut` | `manches` | Manches retroussées | libre |
+| `porthaut` | `rentrecol` | Rentré, col relevé | libre |
+| `porthaut` | `rentremanches` | Rentré, manches retroussées | libre |
+| `porthaut` | `colmanches` | Col relevé, manches retroussées | libre |
+| `porthaut` | `total` | La totale | libre |
 | `port` | `droit` (départ) | Visière devant | libre |
 | `port` | `envers` | À l’envers | libre |
 | `port` | `travers` | De travers | libre |

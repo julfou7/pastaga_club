@@ -5,6 +5,7 @@ import { ageOf, drawnFor, gaugeOf, lettersOf, noms, partiesOf, places, setsOf, w
 import { kits } from "../lib/physics.mjs";
 import { gestures, pointings } from "../lib/gesture-profiles.mjs";
 import { anyLook, dials, clearedFor, plainFor, dialsIn, eyesOf, goalFor, groups, groupsIn as allGroupsIn, has, hides, lookOf, offered, optionsIn as allOptionsIn, shortLook, tabs } from "../lib/perso.mjs";
+import { wayShown, waysOf } from "../lib/garde-robe.mjs";
 import { bottoms } from "../lib/garde-robe-bas.mjs";
 import { shoes, socks, tinted } from "../lib/garde-robe-pieds.mjs";
 import { glasses, hats, tintedHead, turns as turnsRound } from "../lib/garde-robe-tete.mjs";
@@ -56,12 +57,12 @@ const icons = { corps: PersonStanding, visage: Smile, tete: Hair, tenue: Shirt, 
 // `all`: what is not drawn in the game yet too.
 function menuOf(all) {
   const rows = (id) => allGroupsIn(id, offered),
-    [top, ...clothes] = rows("tenue");
+    [top, way, ...clothes] = rows("tenue");
   return [
     ["corps", rows("corps")],
     ["visage", rows("visage")],
     ["tete", rows("tete")],
-    ["tenue", [top, "maillot", ...clothes]],
+    ["tenue", [top, way, "maillot", ...clothes]],
     ["sponsors", rows("sponsors")],
     ["jeu", slots.map(([slot]) => slot).filter((slot) => slot !== "maillot" && slot !== "creux" && inSlot(slot, all).length)],
     ["geste", ["geste", "pointage", ...rows("geste")]],
@@ -86,7 +87,7 @@ function Stage({ look, off, row, gear, name, style, point = null, spin, alone, c
     shoe = row === "pieds" && look.pieds === "bouliste",
     { set, ring } = gear,
     behind = view === "back" || (view === "auto" && ["maillot", "dossard"].includes(row)),
-    turns = ["base", "carrure", "reglage", "taille", "bronzage", "haut", "maillot", "bas", "ceinture", "poitrail", "dossard", "manches"].includes(row);
+    turns = ["base", "carrure", "reglage", "taille", "bronzage", "haut", "porthaut", "maillot", "bas", "ceinture", "poitrail", "dossard", "manches"].includes(row);
   useEffect(() => {
     let gone = false;
     import("../lib/mirror.js")
@@ -243,9 +244,9 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
     chips = useRef(null),
     title = name || "Marcel";
   const at = menu.findIndex(([, some]) => some.includes(row)),
-    // Which way a cap is worn is only asked of a cap.
+    // Which way a cap is worn is only asked of a cap, and a top that can only fall has no ways either.
     [tab, whole] = menu[at],
-    rows = whole.filter((id) => id !== "port" || id === row || turnsRound(look.chapeau)),
+    rows = whole.filter((id) => id !== "port" || id === row || turnsRound(look.chapeau)).filter((id) => id !== "porthaut" || id === row || waysOf(look.haut).length > 1),
     next = menu[at + 1],
     thing = isThing(row),
     dialled = !thing && dialsIn(row).length > 0;
@@ -301,8 +302,9 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
     // Something without a model yet, from a draw or an older menu, looks like the first option.
     own = hides(row, drawn[row], offered) ? groups[row].first : drawn[row];
     const plain = plainFor(row, drawn);
+    if (row === "porthaut") own = wayShown(drawn.haut, own);
     // A shaved lip only shows under a beard, and the cord of the glasses holds glasses.
-    tiles = optionsIn(row).filter(([id]) => own === id || !((row === "moustache" && id === "aucune" && !hasLip(drawn.barbe)) || (id === "cordon" && drawn.lunettes === "aucune"))).map(([id, o]) => ({
+    tiles = optionsIn(row).filter(([id]) => row !== "porthaut" || waysOf(drawn.haut).includes(id)).filter(([id]) => own === id || !((row === "moustache" && id === "aucune" && !hasLip(drawn.barbe)) || (id === "cordon" && drawn.lunettes === "aucune"))).map(([id, o]) => ({
       id, name: row === "moustache" && id === "avec" && !hasLip(drawn.barbe) ? "Sans moustache" : o.name, note: quipOf(row, id),
       goal: has(row, id, facts) && o.how?.kind !== "shop" ? null : goalFor(row, id, facts),
       icon: groups[row].colours ? <Head look={{ ...plain, [row]: id }} bare /> : <OptionIcon group={row} id={id} look={plain} team={team} />,

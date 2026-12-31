@@ -1,5 +1,6 @@
 import { placements, partners } from "../lib/sponsors.mjs";
 // The small drawings of the menu « Mon joueur »: one for each option. Flat on purpose, they only name what the 3D shows.
+import { waysOf } from "../lib/garde-robe.mjs";
 import { lips } from "../lib/beards.mjs";
 import { eyesOf, groups } from "../lib/perso.mjs";
 import { shoes as shoeModels, socks as sockModels, tinted } from "../lib/garde-robe-pieds.mjs";
@@ -308,6 +309,7 @@ export function Head({ look, bare, box = "4 -2 56 66", near }) {
 
 // ---- The clothes. `c`: their colour.
 const shirt = "M22 10L8 18L12 30L18 27L18 56L46 56L46 27L52 30L56 18L42 10C38 15 26 15 22 10Z",
+  rolled = "M22 10L10 17L6.500 38L15 40L18 30L18 56L46 56L46 30L49 40L57.500 38L54 17L42 10C38 15 26 15 22 10Z",
   sleeves = "M22 10L10 17L6 48L14 49L18 30L18 56L46 56L46 30L50 49L58 48L54 17L42 10C38 15 26 15 22 10Z";
 const topClub = (base, accent, zip) => <><P fill={base} d={zip ? sleeves : shirt} /><path fill={accent} d="M13 16L22 10L46 28L46 38Z" /><path stroke="#122838" strokeWidth="3" d="M22 10Q32 21 42 10" />{zip && <path stroke="#122838" strokeWidth="2" d="M32 16V56" />}<circle cx="40" cy="20" r="3" fill="#ffc940" /></>;
 const hoodie = (base, trim, mark) => <><P fill={base} d={sleeves} /><P fill={trim} d="M20 11C22 3 42 3 44 11C40 22 24 22 20 11Z" /><P fill={ink} stroke="none" d="M25 10C27 6 37 6 39 10C36 15 28 15 25 10Z" /><P {...thin} d="M29 19L29 30M35 19L35 30M23 50L26 41L38 41L41 50" />{mark}</>;
@@ -542,6 +544,12 @@ export function OptionIcon({ group, id, look, team }) {
   }
   if (group === "bronzage" && id !== "lunettes") return box(<>{arm(colour(look, "peau"), id === "boulodrome" ? "#c0562f" : "#b9713f", team)}{id === "boulodrome" && <circle cx="51" cy="13" r="6" fill="#ffca1c" stroke={ink} strokeWidth="2" />}</>);
   if (group === "tatouage") return box(<><circle {...line} cx="32" cy="32" r="27" fill={colour(look, "peau")} /><g fill="none" stroke={["p7", "p8", "p9"].includes(look.peau) ? "#1c120e" : "#33454f"} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">{inks[id]}</g></>);
+  if (group === "porthaut") {
+    const [has, up] = [(way) => waysOf(look.haut).includes(way), (...ways) => ways.includes(id) || id === "total"],
+      raised = up("manches", "rentremanches", "colmanches"),
+      cut = raised ? rolled : has("manches") ? sleeves : shirt;
+    return box(<><P fill={team} d={cut} />{raised && <P fill="#f3eee0" d="M6.500 33L16 35L15 41L5.500 39ZM57.500 33L48 35L49 41L58.500 39Z" />}{up("rentre", "rentrecol", "rentremanches") && <P fill="#d8c08c" d="M15 43L49 43L51 62L34 62L32 53L30 62L13 62Z" />}{has("col") && <P fill="#f3eee0" d={up("col", "rentrecol", "colmanches") ? "M22 13L18 2L29 7L32 19L35 7L46 2L42 13L32 23Z" : "M22 10L32 20L42 10L38 7L26 7Z"} />}</>);
+  }
   if (group === "port") {
     const [c, peak] = [colour(look, "chapeaucol"), <P key="v" fill={colour(look, "chapeaucol")} d="M14 40C22 32 42 32 50 40C54 45 52 50 47 48C38 43 26 43 17 48C12 50 10 45 14 40Z" />];
     return box(<><P fill={c} d="M12 40C12 20 21 12 32 12C43 12 52 20 52 40C41 34 23 34 12 40Z" /><P {...thin} d="M32 12L32 35" />{id === "droit" ? peak : id === "travers" ? <P fill={c} d="M10 40C16 33 30 32 38 35C30 40 20 47 9 50C4 50 5 44 10 40Z" /> : <P fill="none" strokeWidth="2.600" d="M23 36C25 28 39 28 41 36" />}</>);

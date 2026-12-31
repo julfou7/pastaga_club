@@ -151,7 +151,7 @@ test("une option sans modèle disparaît du menu et de tous les persos", () => {
   // Une ligne entière, sauf son départ.
   assert.deepEqual(optionsIn("haut", { launched: true, gone: ["haut"] }).map(([id]) => id), ["polo"]);
   // Un seul modèle, mais plusieurs couleurs : la ligne reste.
-  assert.deepEqual(groupsIn("tenue", { launched: true, gone: ["haut", "bas", "pieds", "chaussettes", "chausscol", "poignet", "poignetcote", "bague", "ceinture", "cou"] }), ["bas", "pieds"]);
+  assert.deepEqual(groupsIn("tenue", { launched: true, gone: ["haut", "porthaut", "bas", "pieds", "chaussettes", "chausscol", "poignet", "poignetcote", "bague", "ceinture", "cou"] }), ["bas", "pieds"]);
   // Avant la mise en ligne, un perso gardé ne perd rien.
   assert.ok(optionsIn("haut", { ...state, launched: false }).some(([id]) => id === "marcel"));
 });
