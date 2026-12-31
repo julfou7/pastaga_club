@@ -146,7 +146,7 @@ Même principe que les hauts : six **coupes** (`jogging`, `pantalon`, `cargo`, `
 
 ## Les chaussures et chaussettes à leur propre forme
 
-Même principe : huit **formes** de chaussures (`basket`, `montante`, `course`, `espadrille`, `mocassin`, `charentaise`, `claquette`, `sandale`), trois hauteurs de chaussettes (`socquette`, `basse`, `haute`), et quarante-huit **modèles** peints dans le navigateur (`lib/garde-robe-pieds.mjs`, `lib/peinture-pieds.js`). Les baskets et les chaussettes basses du départ restent celles du corps de base, les espadrilles du bouliste ont [leur section](#les-chaussures-du-bouliste).
+Même principe : huit **formes** de chaussures (`basket`, `montante`, `course`, `espadrille`, `mocassin`, `charentaise`, `claquette`, `sandale`), trois hauteurs de chaussettes (`socquette`, `basse`, `haute`), et soixante-six **modèles** peints dans le navigateur (`lib/garde-robe-pieds.mjs`, `lib/peinture-pieds.js`). Les baskets et les chaussettes basses du départ restent celles du corps de base, les espadrilles du bouliste ont [leur section](#les-chaussures-du-bouliste).
 
 | Identifiant | Nom | Forme | Marque | Dessin | Comment les gagner |
 |---|---|---|---|---|---|
@@ -171,6 +171,24 @@ Même principe : huit **formes** de chaussures (`basket`, `montante`, `course`, 
 | `pieds:fer-montantes` | Montantes Au Fer | `montante` | PÉTANQUE AU FER | Noires, lacets et logo rouges | 260 contrats du bar remplis |
 | `pieds:bicolores` | Mocassins bicolores | `mocassin` | Aucune | Vernis noir, plateau ivoire | Niveau 23 de la campagne de tir |
 | `pieds:shiltonton-mocassins` | Mocassins Shiltonton | `mocassin` | SHILTONTON | Daim marine, bride et talon camel | 170 victoires en multi |
+| `pieds:ms-claquettes` | Claquettes MS Pastaga | `claquette` | MS PASTAGA | Semelle marine, bride blanche, logo | 110 parties finies en multi |
+| `pieds:decathlong-claquettes` | Claquettes Décathlong | `claquette` | DÉCATHLONG | Grises, logo blanc | 135 parties finies en multi |
+| `pieds:marinieres` | Espadrilles marinières | `espadrille` | Aucune | Rayures marine et ivoire | 62 réussis aux 100 défis |
+| `pieds:lavande` | Espadrilles lavande | `espadrille` | Aucune | Lavande, bout et talon vert tendre | Défi du jour fini 65 fois |
+| `pieds:elderape-claquettes` | Claquettes Eldérape | `claquette` | ELDÉRAPE | Semelle noire, bride jaune, logo | 280 tirs réussis en multi |
+| `pieds:fede-course` | Course de la fédé | `course` | FF PASTAGA | Blanches, bout marine, talon rouge, écusson | Niveau 19 de la campagne de tir |
+| `pieds:petard-baskets` | Baskets Club Pétard | `basket` | CLUB PÉTARD | Violettes, lacets et talon jaunes, logo | 88 réussis aux 100 défis |
+| `pieds:ms-baskets` | Baskets MS Pastaga | `basket` | MS PASTAGA | Cuir blanc, talon marine, logo | 205 victoires en multi |
+| `pieds:charentaises-tata` | Charentaises de tata | `charentaise` | Aucune | Feutre violet à carreaux roses | Défi du jour fini 90 fois |
+| `pieds:obtus-montantes` | Montantes Obtus | `montante` | OBTUS | Noires, semelle, talon et lacets jaunes, logo | 315 contrats du bar remplis |
+| `pieds:obtus-course` | Course Obtus | `course` | OBTUS | Noires, semelle et vague jaunes, logo | 580 tirs réussis en multi |
+| `pieds:daim-framboise` | Mocassins framboise | `mocassin` | Aucune | Daim framboise, semelle ivoire | 26 000 points d’expérience |
+| `pieds:peintre-baskets` | Baskets de peintre | `basket` | Aucune | Toile écrue, taches de peinture | 335 contrats du bar remplis |
+| `pieds:elderape-baskets` | Baskets Eldérape | `basket` | ELDÉRAPE | Gris sombre, semelle, talon et langue jaunes, logo | 340 contrats du bar remplis |
+| `pieds:vernies` | Vernies de mariage | `mocassin` | Aucune | Noires, vernies, semelle bordeaux | 190 étoiles aux 100 défis |
+| `pieds:fer-course` | Course Au Fer | `course` | PÉTANQUE AU FER | Rouges, bout et éclair noirs, logo | 350 contrats du bar remplis |
+| `pieds:shiltonton-baskets` | Baskets Shiltonton | `basket` | SHILTONTON | Cuir ivoire, talon marine, œillets cognac, broderie | 270 victoires en multi |
+| `pieds:leopard` | Montantes léopard | `montante` | Aucune | Toile léopard, talon noir | 130 carreaux en multi |
 
 | Identifiant | Nom | Forme | Marque | Dessin | Comment les gagner |
 |---|---|---|---|---|---|
@@ -202,7 +220,7 @@ Même principe : huit **formes** de chaussures (`basket`, `montante`, `course`, 
 | `chaussettes:trouees` | Trouées | `haute` | Aucune | Ivoire chiné, trois trous et un raccommodage | 350 parties finies en multi |
 | `chaussettes:cigales` | Cigales | `haute` | Aucune | Cigales brunes sur fond paille | 29 000 points d’expérience |
 
-[Les chaussures et les chaussettes, de face et de dos](../art/lanceur/garde-robe-pieds.jpg) · [les dix-huit chaussettes suivantes](../art/lanceur/garde-robe-chaussettes-2.jpg)
+[Les chaussures et les chaussettes, de face et de dos](../art/lanceur/garde-robe-pieds.jpg) · [les dix-huit chaussures suivantes](../art/lanceur/garde-robe-chaussures-2.jpg) · [les dix-huit chaussettes suivantes](../art/lanceur/garde-robe-chaussettes-2.jpg)
 
 - **Aucune couleur d'équipe** aux pieds, comme pour les bas.
 - **Claquettes et sandales laissent voir la chaussette**, avec sa couleur.
@@ -242,6 +260,24 @@ Même principe : une **forme** par sorte de chapeau (`public/lanceur/coiffes/cha
 | `chapeau:elderape-casquette` | Casquette Eldérape | `casquette` | ELDÉRAPE | Noire, visière jaune, logo blanc | 190 contrats du bar remplis |
 | `chapeau:shiltonton-casquette` | Casquette Shiltonton | `casquette` | SHILTONTON | Écrue, visière bleu passé, broderie | 160 victoires en multi |
 | `chapeau:fer-casquette` | Casquette Au Fer | `casquette` | PÉTANQUE AU FER | Noire, visière et logo rouges | 240 contrats du bar remplis |
+| `chapeau:decathlong-bob` | Bob Décathlong | `bob` | DÉCATHLONG | Gris, bord foncé, logo blanc | 90 parties finies en multi |
+| `chapeau:bonnet-mame` | Bonnet de mamé | `pompon` | Aucune | Violet, raies de couleur, pompon jaune | 80 carreaux ou palets en multi |
+| `chapeau:leopard-bob` | Bob léopard | `bob` | Aucune | Imprimé léopard | Défi du jour fini 55 fois |
+| `chapeau:pasteque` | Bob pastèque | `bob` | Aucune | Rouge à pépins, bord vert | 110 carreaux en multi |
+| `chapeau:sombrero` | Sombrero | `sombrero` | Aucune | Paille à très large bord, galon de couleur | Défi du jour fini 75 fois |
+| `chapeau:obtus-bob` | Bob Obtus | `bob` | OBTUS | Noir, liseré jaune, logo | 450 tirs réussis en multi |
+| `chapeau:fede-bob` | Bob de la fédé | `bob` | FF PASTAGA | Marine, liseré rouge, écusson | 305 contrats du bar remplis |
+| `chapeau:ms-visiere` | Visière MS Pastaga | `visiere` | MS PASTAGA | Blanche, visière marine, logo | 215 victoires en multi |
+| `chapeau:melon` | Chapeau melon | `melon` | Aucune | Noir, ruban gris | 180 étoiles aux 100 défis |
+| `chapeau:feutre` | Feutre gris | `feutre` | Aucune | Gris, ruban noir, pli au sommet | 23 000 points d’expérience |
+| `chapeau:toque` | Toque de cuistot | `toque` | Aucune | Blanche, haute, plissée | 325 parties finies en multi |
+| `chapeau:elderape-bonnet` | Bonnet Eldérape | `bonnet` | ELDÉRAPE | Noir, revers jaune, logo | 750 tirs réussis en multi |
+| `chapeau:fer-filet` | Casquette à filet Au Fer | `filet` | PÉTANQUE AU FER | Rouge, façade noire, logo | 330 contrats du bar remplis |
+| `chapeau:shiltonton-bonnet` | Bonnet Shiltonton | `bonnet` | SHILTONTON | Écru, revers marine, broderie | 260 victoires en multi |
+| `chapeau:hautdeforme` | Haut-de-forme | `hautdeforme` | Aucune | Noir, ruban bordeaux | 120 carreaux en multi |
+| `chapeau:routier` | Casquette de routier | `filet` | Aucune | Verte, façade crème, bord jaune | 375 parties finies en multi |
+| `chapeau:chasse` | Casquette de chasseur | `casquette` | Aucune | Camouflage kaki | 1 000 tirs réussis en multi |
+| `chapeau:shiltonton-feutre` | Feutre Shiltonton | `feutre` | SHILTONTON | Écru, ruban marine, broderie | 250 victoires en multi |
 
 | Identifiant | Nom | Forme | Marque | Dessin | Comment les gagner |
 |---|---|---|---|---|---|
@@ -276,7 +312,7 @@ Même principe : une **forme** par sorte de chapeau (`public/lanceur/coiffes/cha
 | `lunettes:shiltonton-vue` | Vue Shiltonton | `octogone` | Aucune | Dorées, branches écaille, verres clairs | 240 victoires en multi |
 | `lunettes:sport-1987` | Sport de 1987 | `sport` | Aucune | Rose et menthe, verre violet | 27 000 points d’expérience |
 
-[Les couvre-chefs et les lunettes](../art/lanceur/garde-robe-tete.jpg) · [les dix-huit lunettes suivantes](../art/lanceur/garde-robe-lunettes-2.jpg)
+[Les couvre-chefs et les lunettes](../art/lanceur/garde-robe-tete.jpg) · [les dix-huit chapeaux suivants](../art/lanceur/garde-robe-chapeaux-2.jpg) · [les dix-huit lunettes suivantes](../art/lanceur/garde-robe-lunettes-2.jpg)
 
 - **Aucune couleur d'équipe** sur la tête, comme pour les bas et les pieds.
 - **La teinte au choix** ne va qu'à la casquette, au bob, au béret, à la visière et au bonnet, et aux lunettes de vue, rondes et de soleil. Les autres gardent leurs couleurs, et le menu cache la palette.

@@ -4,7 +4,7 @@ Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. 
 
 - **Ce qui existe** : les étapes Corps, Visage, Tête, Tenue et Flocage de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 477 variantes, 115 couleurs et [30 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 513 variantes, 115 couleurs et [30 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -119,7 +119,7 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `coupe`, prises chez Mint ([`mint.py`](../art/lanceur/mint.py)) | `mulet`, `rockeur`, `gomine`, `rideau`, `frisettes`, `crete`, `bol`, `ebouriffe`, `nattes`, `garconne`, `frange`, `ondulee`, `pompons`, `couettes`, `frisee` : des mèches épaisses, en une seule matière opaque (`sculptee`), 11 000 à 15 000 triangles, 890 à 2 200 de loin | 115 à 211 Ko |
 | `barbe` | toutes, et les quatre qui ont leur propre moustache une seconde fois, la lèvre rasée (`courte_nue`) | 17 à 304 Ko, puis 97 Ko en commun |
 | `moustache` | `fine`, `brosse`, `croc`, `fer`, à leur nom ; `moustache`, `guidon`, `gauloise` dans `barbe-…`, où elles étaient avant | 86 à 179 Ko |
-| `chapeau` | tous, en 16 formes : `casquette`, `filet` (chacune aussi `envers` et `travers`), `bob`, `beret`, `visiere`, `bonnet`, `pompon`, `marin`, `gavroche`, `bandana`, `paille`, `canotier`, `capeline`, `helice`, `couronne`, et `bandeau` pour le tournoi. [Les modèles](VESTIAIRE.md#les-couvre-chefs-et-lunettes-à-leur-propre-forme) sont peints dessus | 36 à 160 Ko, les trois façons de porter partagent leurs images |
+| `chapeau` | tous, en 21 formes : `feutre`, `melon`, `hautdeforme`, `sombrero`, `toque`, `casquette`, `filet` (chacune aussi `envers` et `travers`), `bob`, `beret`, `visiere`, `bonnet`, `pompon`, `marin`, `gavroche`, `bandana`, `paille`, `canotier`, `capeline`, `helice`, `couronne`, et `bandeau` pour le tournoi. [Les modèles](VESTIAIRE.md#les-couvre-chefs-et-lunettes-à-leur-propre-forme) sont peints dessus | 36 à 160 Ko, les trois façons de porter partagent leurs images |
 | `lunettes` | toutes sauf `plongee`, en 16 formes : `carree`, `octogone`, `fleur`, `pixels`, `geante`, `rondes`, `vue`, `soleil`, `aviateur`, `coeur`, `etoile`, `papillon`, `epaisse`, `mouche`, `lecture`, `sport` | 14 à 19 Ko |
 
 - **Cheveux et barbes sont plantés mèche par mèche** ([`planter.py`](../art/lanceur/planter.py)) : des rubans étroits qui poussent de la peau dans le sens du peigne, plus fins et plus rares à la lisière. Julian a refusé la version d'avant, des coques pleines et des barbes en à-plat (30 décembre 2026). N'y reviens pas.
@@ -499,6 +499,24 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `pieds` | `fer-montantes` | Montantes Au Fer | 260 contrats du bar remplis |
 | `pieds` | `bicolores` | Mocassins bicolores | Niveau 23 de la campagne de tir |
 | `pieds` | `shiltonton-mocassins` | Mocassins Shiltonton | 170 victoires en multi |
+| `pieds` | `ms-claquettes` | Claquettes MS Pastaga | 110 parties finies en multi |
+| `pieds` | `decathlong-claquettes` | Claquettes Décathlong | 135 parties finies en multi |
+| `pieds` | `marinieres` | Espadrilles marinières | 62 réussis aux 100 défis |
+| `pieds` | `lavande` | Espadrilles lavande | Défi du jour fini 65 fois |
+| `pieds` | `elderape-claquettes` | Claquettes Eldérape | 280 tirs réussis en multi |
+| `pieds` | `fede-course` | Course de la fédé | Niveau 19 de la campagne de tir |
+| `pieds` | `petard-baskets` | Baskets Club Pétard | 88 réussis aux 100 défis |
+| `pieds` | `ms-baskets` | Baskets MS Pastaga | 205 victoires en multi |
+| `pieds` | `charentaises-tata` | Charentaises de tata | Défi du jour fini 90 fois |
+| `pieds` | `obtus-montantes` | Montantes Obtus | 315 contrats du bar remplis |
+| `pieds` | `obtus-course` | Course Obtus | 580 tirs réussis en multi |
+| `pieds` | `daim-framboise` | Mocassins framboise | 26 000 points d’expérience |
+| `pieds` | `peintre-baskets` | Baskets de peintre | 335 contrats du bar remplis |
+| `pieds` | `elderape-baskets` | Baskets Eldérape | 340 contrats du bar remplis |
+| `pieds` | `vernies` | Vernies de mariage | 190 étoiles aux 100 défis |
+| `pieds` | `fer-course` | Course Au Fer | 350 contrats du bar remplis |
+| `pieds` | `shiltonton-baskets` | Baskets Shiltonton | 270 victoires en multi |
+| `pieds` | `leopard` | Montantes léopard | 130 carreaux en multi |
 | `chaussettes` | `basses` (départ) | Basses | libre |
 | `chaussettes` | `aucune` | Sans | libre |
 | `chaussettes` | `hautes` | Remontées | libre |
@@ -586,6 +604,24 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `chapeau` | `elderape-casquette` | Casquette Eldérape | 190 contrats du bar remplis |
 | `chapeau` | `shiltonton-casquette` | Casquette Shiltonton | 160 victoires en multi |
 | `chapeau` | `fer-casquette` | Casquette Au Fer | 240 contrats du bar remplis |
+| `chapeau` | `decathlong-bob` | Bob Décathlong | 90 parties finies en multi |
+| `chapeau` | `bonnet-mame` | Bonnet de mamé | 80 carreaux ou palets en multi |
+| `chapeau` | `leopard-bob` | Bob léopard | Défi du jour fini 55 fois |
+| `chapeau` | `pasteque` | Bob pastèque | 110 carreaux en multi |
+| `chapeau` | `sombrero` | Sombrero | Défi du jour fini 75 fois |
+| `chapeau` | `obtus-bob` | Bob Obtus | 450 tirs réussis en multi |
+| `chapeau` | `fede-bob` | Bob de la fédé | 305 contrats du bar remplis |
+| `chapeau` | `ms-visiere` | Visière MS Pastaga | 215 victoires en multi |
+| `chapeau` | `melon` | Chapeau melon | 180 étoiles aux 100 défis |
+| `chapeau` | `feutre` | Feutre gris | 23 000 points d’expérience |
+| `chapeau` | `toque` | Toque de cuistot | 325 parties finies en multi |
+| `chapeau` | `elderape-bonnet` | Bonnet Eldérape | 750 tirs réussis en multi |
+| `chapeau` | `fer-filet` | Casquette à filet Au Fer | 330 contrats du bar remplis |
+| `chapeau` | `shiltonton-bonnet` | Bonnet Shiltonton | 260 victoires en multi |
+| `chapeau` | `hautdeforme` | Haut-de-forme | 120 carreaux en multi |
+| `chapeau` | `routier` | Casquette de routier | 375 parties finies en multi |
+| `chapeau` | `chasse` | Casquette de chasseur | 1 000 tirs réussis en multi |
+| `chapeau` | `shiltonton-feutre` | Feutre Shiltonton | 250 victoires en multi |
 | `porthaut` | `droit` (départ) | Comme il tombe | libre |
 | `porthaut` | `rentre` | Rentré | libre |
 | `porthaut` | `col` | Col relevé | libre |

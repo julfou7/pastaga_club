@@ -120,12 +120,29 @@ def tresse(pas=0.0062):
     return dessin
 
 
+def feutre_(gros=0.00025):
+    """Du feutre : un grain très fin, sans fil."""
+    def dessin(s, t):
+        n = bruit_blanc(512, 78, 2, 6)[:s.shape[0], :s.shape[1]]
+        return 0.3 * gros * n, 0.955 + 0.03 * n, 1.0, 0.0
+    return dessin
+
+
+def plisse(pas=0.011):
+    """Une toile froncée, des plis debout."""
+    def dessin(s, t):
+        x = np.abs((s / pas) % 1 - 0.5) * 2
+        k = lisse(0.040, 0.052, t)
+        return 0.0016 * k * (1 - x ** 2), 0.97 - 0.30 * k * x ** 3, 1.0, 0.0
+    return dessin
+
+
 def a_bord(c, dossier, plan, H, profil, bord, pente, ondes=0.0, releve=0.0, creux=0.0, colonnes=64, dessin=None, plat=False, pas=0.0062, serre=0.0045):
     """Un chapeau à bord. `profil` : [(hauteur, rayon)] en parts de la calotte ; `bord` : sa largeur devant et sur les côtés ; `pente` :
     de combien il tombe ; `ondes` : sa souplesse ; `releve` : ses côtés remontés ; `creux` : le pli du sommet."""
     T = Tour(c, *plan)
     a = tours(colonnes)
-    paille = tresse(pas)
+    paille = dessin or tresse(pas)
     r0 = T.crane(a, 0.0) + serre
     H = T.sommet + H
     hs, k = np.array(profil).T
@@ -171,6 +188,26 @@ def canotier(c, d):
 
 def capeline(c, d):
     return a_bord(c, d, (0.050, 0.004), 0.014, [(0, 1), (0.14, 1.0), (0.42, 0.975), (0.68, 0.92), (0.88, 0.82), (1, 0.66)], (0.105, 0.115, 0.110), 14, 0.022, pas=0.0046)
+
+
+def feutre(c, d):
+    return a_bord(c, d, (0.052, 0.012), 0.020, [(0, 1), (0.10, 1.0), (0.40, 0.965), (0.70, 0.93), (0.90, 0.87), (0.97, 0.80), (1, 0.70)], (0.056, 0.050, 0.050), 6, 0.002, 0.016, 0.026, dessin=feutre_())
+
+
+def melon(c, d):
+    return a_bord(c, d, (0.056, 0.020), 0.018, [(0, 1), (0.15, 1.01), (0.40, 1.0), (0.62, 0.95), (0.80, 0.85), (0.92, 0.70), (1, 0.48)], (0.040, 0.038, 0.040), 2, releve=0.016, dessin=feutre_())
+
+
+def hautdeforme(c, d):
+    return a_bord(c, d, (0.058, 0.024), 0.078, [(0, 1), (0.08, 1.0), (0.35, 0.965), (0.65, 0.965), (0.90, 1.01), (0.98, 1.03), (1, 1.0)], (0.046, 0.044, 0.046), 2, releve=0.018, plat=True, dessin=feutre_(0.00012))
+
+
+def sombrero(c, d):
+    return a_bord(c, d, (0.054, 0.016), 0.060, [(0, 1), (0.12, 1.0), (0.35, 0.93), (0.60, 0.80), (0.82, 0.64), (0.95, 0.50), (1, 0.38)], (0.140, 0.150, 0.145), -7, 0.004, 0.012, pas=0.0070)
+
+
+def toque(c, d):
+    return a_bord(c, d, (0.056, 0.018), 0.074, [(0, 1), (0.10, 1.0), (0.27, 1.0), (0.33, 1.05), (0.50, 1.16), (0.72, 1.23), (0.90, 1.18), (0.97, 1.05), (1, 0.86)], (0.0016, 0.0016, 0.0016), 0, dessin=plisse())
 
 
 def bonnet(c, dossier, pompon=False, revers=0.036, court=False, colonnes=64):
@@ -335,7 +372,7 @@ CHAPEAUX = {
     "envers": lambda c, d: casquette(c, d, np.pi), "travers": lambda c, d: casquette(c, d, np.radians(-48)),
     "filet": lambda c, d: casquette(c, d, 0, True), "filetenvers": lambda c, d: casquette(c, d, np.pi, True), "filettravers": lambda c, d: casquette(c, d, np.radians(-48), True),
     "helice": lambda c, d: casquette(c, d, 0, avance=0.052, helice=True),
-    "paille": paille, "canotier": canotier, "capeline": capeline, "bonnet": bonnet, "pompon": lambda c, d: bonnet(c, d, True), "marin": lambda c, d: bonnet(c, d, revers=0.030, court=True),
+    "paille": paille, "canotier": canotier, "feutre": feutre, "melon": melon, "hautdeforme": hautdeforme, "sombrero": sombrero, "toque": toque, "capeline": capeline, "bonnet": bonnet, "pompon": lambda c, d: bonnet(c, d, True), "marin": lambda c, d: bonnet(c, d, revers=0.030, court=True),
     "gavroche": gavroche, "bandana": bandana, "couronne": couronne,
 }
 
