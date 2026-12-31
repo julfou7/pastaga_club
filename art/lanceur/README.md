@@ -143,6 +143,17 @@ node loin.mjs ../../public/lanceur/habits                                       
 
 Une jambe est une nappe ouverte à l'entrejambe : le côté est au milieu de sa feuille, droit, à l'échelle vraie. Une bande sur la couture ou un logo sur la cuisse se placent donc en mètres, depuis le côté et depuis le sol. Le vêtement léger est un point sur deux du vêtement simulé, les plis fins restent dans l'image de relief. Un bas est tenu par la peau seule, et la taille n'a pas d'ourlet : elle percerait sous le haut.
 
+### Les chaussures et les chaussettes
+
+[`souliers.py`](souliers.py) monte chaque forme section par section autour du pied du corps de base, sans Blender ni simulation : dessus, semelle, languette, lacets, brides. Il dessine le relief et écrit `public/lanceur/habits/pieds-<forme>.bin` et `chaussette-<hauteur>.bin`.
+
+```sh
+LANCEUR_SANS_PACKS=1 python souliers.py ../../public/lanceur/habits            # toutes, ou seulement celles nommées ensuite
+node loin.mjs ../../public/lanceur/habits                  # en dernier : la version de loin
+```
+
+Tout est en millimètres le long d'un pied droit : du talon à la pointe, vers l'autre pied, et vers le haut, la semelle 16 mm sous le zéro. La feuille a le pied droit en bas et le gauche au-dessus, aux mêmes places : les images de relief n'en gardent qu'une moitié. Une chaussure basse s'arrête sous la cheville. Une montante plus haute que `monte` percerait l'ourlet des pantalons.
+
 ## Voir le résultat
 
 `scene/serveur.mjs` ouvre une page dans un Chrome sans fenêtre et range les images.

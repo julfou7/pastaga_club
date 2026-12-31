@@ -89,12 +89,62 @@ Même principe que les hauts : cinq **coupes** (`jogging`, `pantalon`, `cargo`, 
 - **Si une coupe n'arrive pas** (réseau coupé), le bermuda reste porté.
 - **La jupe** attend encore son modèle.
 
+## Les chaussures et chaussettes à leur propre forme
+
+Même principe : huit **formes** de chaussures (`basket`, `montante`, `course`, `espadrille`, `mocassin`, `charentaise`, `claquette`, `sandale`), trois hauteurs de chaussettes (`socquette`, `basse`, `haute`), et trente **modèles** peints dans le navigateur (`lib/garde-robe-pieds.mjs`, `lib/peinture-pieds.js`). Les baskets et les chaussettes basses du départ restent celles du corps de base, les espadrilles du bouliste ont [leur section](#les-chaussures-du-bouliste).
+
+| Identifiant | Nom | Forme | Marque | Dessin | Comment les gagner |
+|---|---|---|---|---|---|
+| `pieds:espadrilles` | Espadrilles | `espadrille` | Aucune | Teinte au choix, bout ivoire, semelle de corde | Dès le départ |
+| `pieds:montantes` | Montantes en toile | `montante` | Aucune | Teinte au choix, bout et semelle ivoire, boule sur la cheville | Dès le départ |
+| `pieds:obtus` | Baskets OBTUS | `basket` | OBTUS | Noires, logo jaune, filet rouge sur la semelle | 1 titre en tournoi à deux |
+| `pieds:claquettes` | Claquettes | `claquette` | Aucune | Bleu marine clair, deux bandes ivoire | 4 400 points d'expérience |
+| `pieds:mocassins` | Mocassins | `mocassin` | Aucune | Cuir marron patiné | 16 500 points d'expérience |
+| `pieds:sandales` | Sandales de curé | `sandale` | Aucune | Lanières de cuir, boucle dorée | 22 000 points d'expérience |
+| `pieds:charentaises` | Charentaises | `charentaise` | Aucune | Feutre à carreaux rouges, talon bordeaux | 7 jours de défi |
+| `pieds:decathlong-marche` | Marche Décathlong | `course` | DÉCATHLONG | Grises, la vague du T-shirt, petit logo | 30 contrats du bar remplis |
+| `pieds:obtus-claquettes` | Claquettes Obtus | `claquette` | OBTUS | Noires, OBTUS en jaune sur la bride | 28 victoires en multi |
+| `pieds:catalanes` | Espadrilles catalanes | `espadrille` | Aucune | Rayures jaunes et rouges, talon rouge, semelle de corde | 35 réussis aux 100 défis |
+| `pieds:petard-montantes` | Montantes Club Pétard | `montante` | CLUB PÉTARD | Violettes, bout ivoire, logo sur la cheville | 45 réussis aux 100 défis |
+| `pieds:salle` | Baskets de salle usées | `basket` | Aucune | Cuir écru usé, deux bandes et talon verts, semelle de gomme | 95 contrats du bar remplis |
+| `pieds:ms-course` | Course MS Pastaga | `course` | MS PASTAGA | Marine, éclair gris, talon blanc, logo | 85 victoires en multi |
+| `pieds:fede-baskets` | Baskets de la fédé | `basket` | FF PASTAGA | Blanches, bandes marine et rouge, écusson, talon marine | Niveau 17 de la campagne de tir |
+| `pieds:petard-claquettes` | Claquettes Club Pétard | `claquette` | CLUB PÉTARD | Semelle ivoire, bride violette, logo | 10 jours de défi |
+| `pieds:fluo` | Course fluo de tonton | `course` | Aucune | Rose, jaune et vert d'eau, lacets jaunes | 7 600 points d'expérience |
+| `pieds:elderape-course` | Course Eldérape | `course` | ELDÉRAPE | Noires, éclair, talon et lacets jaunes | 170 contrats du bar remplis |
+| `pieds:shiltonton-espadrilles` | Espadrilles Shiltonton | `espadrille` | SHILTONTON | Écrues, bout et talon bleu passé, broderie | 85 réussis aux 100 défis |
+| `pieds:fer-montantes` | Montantes Au Fer | `montante` | PÉTANQUE AU FER | Noires, lacets et logo rouges | 260 contrats du bar remplis |
+| `pieds:bicolores` | Mocassins bicolores | `mocassin` | Aucune | Vernis noir, plateau ivoire | Niveau 23 de la campagne de tir |
+| `pieds:shiltonton-mocassins` | Mocassins Shiltonton | `mocassin` | SHILTONTON | Daim marine, bride et talon camel | 170 victoires en multi |
+
+| Identifiant | Nom | Forme | Marque | Dessin | Comment les gagner |
+|---|---|---|---|---|---|
+| `chaussettes:hautes` | Remontées | `haute` | Aucune | Teinte au choix, sous le genou | Dès le départ |
+| `chaussettes:socquettes` | Socquettes | `socquette` | Aucune | Teinte au choix, dépassent à peine de la chaussure | Dès le départ |
+| `chaussettes:rayees` | Rayées | `haute` | Aucune | Ivoire, larges rayures rouges | 13 500 points d'expérience |
+| `chaussettes:depareillees` | Dépareillées | `haute` | Aucune | Pois sur fond rose à droite, rayures jaunes sur fond vert à gauche | 5 jours de défi |
+| `chaussettes:fede-chaussettes` | Chaussettes de la fédé | `haute` | FF PASTAGA | Marine, anneaux rouge et ivoire, écusson | Niveau 11 de la campagne de tir |
+| `chaussettes:ms-chaussettes` | Chaussettes MS Pastaga | `basse` | MS PASTAGA | Blanches, logo marine | 22 victoires en multi |
+| `chaussettes:losanges` | Losanges de papé | `haute` | Aucune | Losanges brique sur fond olive | 14 200 points d'expérience |
+| `chaussettes:petard-chaussettes` | Chaussettes Club Pétard | `haute` | CLUB PÉTARD | Ivoire, anneau violet, logo | 55 réussis aux 100 défis |
+| `chaussettes:obtus-chaussettes` | Chaussettes Obtus | `basse` | OBTUS | Noires, anneau rouge, logo | 130 contrats du bar remplis |
+
+[Les chaussures et les chaussettes, de face et de dos](../art/lanceur/garde-robe-pieds.jpg)
+
+- **Aucune couleur d'équipe** aux pieds, comme pour les bas.
+- **Claquettes et sandales laissent voir la chaussette**, avec sa couleur.
+- **Sous un pantalon** : la chaussette haute devient basse, et la montante devient une basket sous un pantalon large. Elles perceraient l'ourlet.
+- **Une paire de chaque côté** : le pied gauche reprend la moitié de l'image du pied droit, et les logos restent lisibles chez un gaucher.
+- **Si une forme n'arrive pas** (réseau coupé), les baskets et les chaussettes du départ restent portées.
+- **Les palmes et « Sans » chaussettes** attendent leur modèle.
+
 ### Ajouter un modèle, ou une coupe
 
 1. **Un modèle** : une entrée dans `habits` (`lib/garde-robe.mjs`) avec sa coupe, ses teintes et ses `couches` ; sa ligne dans `lib/perso.mjs` avec sa condition, son icône, sa phrase dans `lib/quips.mjs`, sa ligne ici. Une marque passe d'abord par [MARQUES.md](MARQUES.md), son logo va dans `lib/marques-habits.mjs`.
 2. **Une coupe** : `COUPES` dans `art/lanceur/garde_robe.py` pour le patron et le tombé, `FAIRE` dans `art/lanceur/habiller.py` pour les coutures, le relief et le fichier. Voir [le mode d'emploi](../art/lanceur/README.md#les-hauts-à-leur-propre-coupe).
 3. **Un bas** : les mêmes étapes avec `bottoms` (`lib/garde-robe-bas.mjs`), `art/lanceur/bas.py` et `art/lanceur/habiller_bas.py`. Voir [le mode d'emploi](../art/lanceur/README.md#les-bas-à-leur-propre-coupe).
-4. Regarder debout, au tir, accroupi, chez un gaucher aérien, sur un petit et un grand gabarit, homme et femme.
+4. **Des chaussures ou des chaussettes** : les mêmes étapes avec `shoes` et `socks` (`lib/garde-robe-pieds.mjs`) et `art/lanceur/souliers.py`. Voir [le mode d'emploi](../art/lanceur/README.md#les-chaussures-et-les-chaussettes).
+5. Regarder debout, au tir, accroupi, chez un gaucher aérien, sur un petit et un grand gabarit, homme et femme.
 
 ## Production
 
@@ -119,12 +169,12 @@ Dans **Mon joueur → Sponsors**, choisir Poitrine, Dos ou Manches, puis une ens
 
 ## Les chaussures du bouliste
 
-Dans **Mon joueur → Tenue → Chaussures**, choisir les Espadrilles du bouliste ou les Baskets OBTUS, puis utiliser le bouton **Pied gauche / Pied droit** pour inspecter les accessoires. Les deux créations ont leurs propres matériaux et masquent le choix de teinte sans effacer la couleur des baskets d’origine.
+Dans **Mon joueur → Tenue → Chaussures**, choisir les Espadrilles du bouliste, puis utiliser le bouton **Pied gauche / Pied droit** pour inspecter les accessoires. Elles ont leurs propres matériaux et masquent le choix de teinte sans effacer la couleur des baskets d’origine. Les baskets OBTUS ont été refaites avec [les autres chaussures](#les-chaussures-et-chaussettes-à-leur-propre-forme) : la planche montre les anciennes.
 
 [Les deux paires sur le rig](../art/lanceur/chaussures.jpg) · [Le terrain de face et de dos](../art/lanceur/maillots.jpg)
 
 - Les espadrilles du bouliste sont libres. La poche droite accueille un cochonnet de 30 mm et celle de gauche un petit aimant à boucle. Les graduations sont décoratives. Les espadrilles simples gardent leur identifiant historique.
-- Les baskets noires OBTUS partagent la condition du sponsor. Une victoire en tournoi à deux permet de les porter, sans obligation de mettre le logo sur le maillot. Le dessin des lettres vient de `lib/obtus.mjs`.
-- `lib/club-shoes.js` construit chaque chaussure par sections à la demande. Les dessins de toile, de corde, de maille et les graduations sont générés localement. Les références du commerce ont servi à observer les proportions. Aucun visuel commercial ne figure dans les textures.
+- Les baskets OBTUS partagent la condition du sponsor. Une victoire en tournoi à deux permet de les porter, sans obligation de mettre le logo sur le maillot. Le dessin des lettres vient de `lib/obtus.mjs`.
+- `lib/club-shoes.js` construit les espadrilles du bouliste par sections à la demande. Les dessins de toile, de corde, de maille et les graduations sont générés localement. Les références du commerce ont servi à observer les proportions. Aucun visuel commercial ne figure dans les textures.
 - Chaque chaussure suit sa cheville avec la hauteur de semelle existante de 16 mm. Les accessoires sont solidaires de la chaussure et ne créent aucun objet de jeu. Le bout reste rigide pendant la flexion des orteils.
-- Pour refaire la planche, utiliser `window.prises()` dans `/scene/chaussures.html`. Pour le terrain, ajouter `&pieds=bouliste,obtus&bas=short` à la commande ci-dessus. Les deux manches longues partagent désormais un patron de l’épaule au poignet. Un seul écusson sponsor est imprimé à l’avant de chaque épaule.
+- Pour refaire la planche, utiliser `window.prises()` dans `/scene/chaussures.html`. Pour le terrain, ajouter `&pieds=bouliste&bas=short` à la commande ci-dessus. Les deux manches longues partagent désormais un patron de l’épaule au poignet. Un seul écusson sponsor est imprimé à l’avant de chaque épaule.

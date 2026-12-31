@@ -4,6 +4,7 @@ import { ArrowRight, BadgeCheck, Check, Dices, Lock, LayoutGrid, Pencil, PersonS
 import { gestures, pointings } from "../lib/gesture-profiles.mjs";
 import { anyLook, dials, clearedFor, plainFor, dialsIn, eyesOf, goalFor, groups, groupsIn as allGroupsIn, has, hides, lookOf, offered, optionsIn as allOptionsIn, shortLook, tabs } from "../lib/perso.mjs";
 import { bottoms } from "../lib/garde-robe-bas.mjs";
+import { shoes, socks, tinted } from "../lib/garde-robe-pieds.mjs";
 import { entrances, quipOf, steps } from "../lib/quips.mjs";
 import { goalOf, inSlot, isOwned, slots } from "../lib/skins.mjs";
 import { tellSouvenir } from "../lib/souvenirs.mjs";
@@ -74,7 +75,7 @@ function Stage({ look, off, row, gear, name, style, point = null, spin, children
     [changing, setChanging] = useState(false);
   const view = side.row === row ? side.view : "auto",
     setView = (next) => setSide({ row, view: next }),
-    shoe = row === "pieds" && ["bouliste", "obtus"].includes(look.pieds),
+    shoe = row === "pieds" && look.pieds === "bouliste",
     { set, ring } = gear,
     behind = view === "back" || (view === "auto" && ["maillot", "dossard"].includes(row)),
     turns = ["base", "carrure", "reglage", "taille", "bronzage", "haut", "maillot", "bas", "ceinture", "poitrail", "dossard", "manches"].includes(row);
@@ -243,7 +244,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture,
   const shown = tiles.find((t) => t.id === (tried ?? own)) ?? tiles[0],
     // Where and how it was won, when the device knows.
     won = throws[row] ? null : tellSouvenir(souvenir?.(thing ? shown.id : `${row}:${shown.id}`)),
-    tint = thing || (row === "pieds" && ["bouliste", "obtus"].includes(shown.id)) || (row === "bas" && bottoms[shown.id] && bottoms[shown.id].fond !== "choix") ? null : groups[row].tint,
+    tint = thing || (row === "pieds" && (shown.id === "bouliste" || (shoes[shown.id] && !tinted(shoes[shown.id])))) || (row === "chaussettes" && (shown.id === "basses" || (socks[shown.id] && !tinted(socks[shown.id])))) || (row === "bas" && bottoms[shown.id] && bottoms[shown.id].fond !== "choix") ? null : groups[row].tint,
     dressed = useMemo(() => (tried && !thing ? { ...look, [row]: tried } : look), [look, tried, row, thing]),
     // Without what would hide the choice, until the next row.
     cleared = useMemo(() => (entrance ? { look: dressed, off: [] } : clearedFor(row, dressed)), [dressed, row, entrance]),
