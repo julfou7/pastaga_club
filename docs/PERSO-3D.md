@@ -4,7 +4,7 @@ Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. 
 
 - **Ce qui existe** : les étapes Corps, Visage, Tête, Tenue et Sponsors de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 272 variantes, 102 couleurs et [27 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 293 variantes, 102 couleurs et [27 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -411,17 +411,38 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `pieds` | `baskets` (départ) | Baskets | libre |
 | `pieds` | `espadrilles` | Espadrilles | libre |
 | `pieds` | `bouliste` | Espadrilles du bouliste | libre |
+| `pieds` | `montantes` | Montantes en toile | libre |
 | `pieds` | `obtus` | Baskets OBTUS | 1 titre en tournoi à deux |
-| `pieds` | `claquettes` | Claquettes | 4 400 points d’expérience |
-| `pieds` | `mocassins` | Mocassins | 16 500 points d’expérience |
-| `pieds` | `sandales` | Sandales de curé | 22 000 points d’expérience |
+| `pieds` | `claquettes` | Claquettes | 4 400 points d’expérience |
+| `pieds` | `mocassins` | Mocassins | 16 500 points d’expérience |
+| `pieds` | `sandales` | Sandales de curé | 22 000 points d’expérience |
 | `pieds` | `charentaises` | Charentaises | 7 jours de défi |
 | `pieds` | `palmes` | Palmes | bientôt |
+| `pieds` | `decathlong-marche` | Marche Décathlong | 30 contrats du bar remplis |
+| `pieds` | `obtus-claquettes` | Claquettes Obtus | 28 victoires en multi |
+| `pieds` | `catalanes` | Espadrilles catalanes | 35 réussis aux 100 défis |
+| `pieds` | `petard-montantes` | Montantes Club Pétard | 45 réussis aux 100 défis |
+| `pieds` | `salle` | Baskets de salle usées | 95 contrats du bar remplis |
+| `pieds` | `ms-course` | Course MS Pastaga | 85 victoires en multi |
+| `pieds` | `fede-baskets` | Baskets de la fédé | Niveau 17 de la campagne de tir |
+| `pieds` | `petard-claquettes` | Claquettes Club Pétard | défi du jour fini 16 fois |
+| `pieds` | `fluo` | Course fluo de tonton | 9 500 points d’expérience |
+| `pieds` | `elderape-course` | Course Eldérape | 170 contrats du bar remplis |
+| `pieds` | `shiltonton-espadrilles` | Espadrilles Shiltonton | 85 réussis aux 100 défis |
+| `pieds` | `fer-montantes` | Montantes Au Fer | 260 contrats du bar remplis |
+| `pieds` | `bicolores` | Mocassins bicolores | Niveau 23 de la campagne de tir |
+| `pieds` | `shiltonton-mocassins` | Mocassins Shiltonton | 170 victoires en multi |
 | `chaussettes` | `basses` (départ) | Basses | libre |
 | `chaussettes` | `aucune` | Sans | libre |
 | `chaussettes` | `hautes` | Remontées | libre |
-| `chaussettes` | `rayees` | Rayées | 13 500 points d’expérience |
+| `chaussettes` | `socquettes` | Socquettes | libre |
+| `chaussettes` | `rayees` | Rayées | 13 500 points d’expérience |
 | `chaussettes` | `depareillees` | Dépareillées | défi du jour fini 5 fois |
+| `chaussettes` | `fede-chaussettes` | Chaussettes de la fédé | Niveau 11 de la campagne de tir |
+| `chaussettes` | `ms-chaussettes` | Chaussettes MS Pastaga | 22 victoires en multi |
+| `chaussettes` | `losanges` | Losanges de papé | 14 200 points d’expérience |
+| `chaussettes` | `petard-chaussettes` | Chaussettes Club Pétard | 55 réussis aux 100 défis |
+| `chaussettes` | `obtus-chaussettes` | Chaussettes Obtus | 130 contrats du bar remplis |
 
 ### Accessoires
 

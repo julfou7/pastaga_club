@@ -217,19 +217,40 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `bas:fede-pantalon` | Bas | Pantalon de la fédé | Défis | Niveau 21 de la campagne de tir | essayage |
 | `bas:shiltonton-bermuda` | Bas | Bermuda Shiltonton | Progression | 140 victoires en multi | essayage |
 | `pieds:baskets` | Chaussures | Baskets | Départ | Dès le départ | essayage |
-| `pieds:espadrilles` | Chaussures | Espadrilles | Départ | Dès le départ | à compléter |
+| `pieds:espadrilles` | Chaussures | Espadrilles | Départ | Dès le départ | essayage |
 | `pieds:bouliste` | Chaussures | Espadrilles du bouliste | Départ | Dès le départ | essayage |
+| `pieds:montantes` | Chaussures | Montantes en toile | Départ | Dès le départ | essayage |
 | `pieds:obtus` | Chaussures | Baskets OBTUS | Tournoi | Gagner un tournoi à deux | essayage |
-| `pieds:claquettes` | Chaussures | Claquettes | Progression | 4 400 points d’expérience | à compléter |
-| `pieds:mocassins` | Chaussures | Mocassins | Progression | 16 500 points d’expérience | à compléter |
-| `pieds:sandales` | Chaussures | Sandales de curé | Progression | 22 000 points d’expérience | à compléter |
-| `pieds:charentaises` | Chaussures | Charentaises | Défis | Défi du jour fini 7 fois | à compléter |
+| `pieds:claquettes` | Chaussures | Claquettes | Progression | 4 400 points d’expérience | essayage |
+| `pieds:mocassins` | Chaussures | Mocassins | Progression | 16 500 points d’expérience | essayage |
+| `pieds:sandales` | Chaussures | Sandales de curé | Progression | 22 000 points d’expérience | essayage |
+| `pieds:charentaises` | Chaussures | Charentaises | Défis | Défi du jour fini 7 fois | essayage |
 | `pieds:palmes` | Chaussures | Palmes | Premium | Aucun achat | à compléter |
+| `pieds:decathlong-marche` | Chaussures | Marche Décathlong | Progression | 30 contrats du bar remplis | essayage |
+| `pieds:obtus-claquettes` | Chaussures | Claquettes Obtus | Progression | 28 victoires en multi | essayage |
+| `pieds:catalanes` | Chaussures | Espadrilles catalanes | Défis | 35 réussis aux 100 défis | essayage |
+| `pieds:petard-montantes` | Chaussures | Montantes Club Pétard | Défis | 45 réussis aux 100 défis | essayage |
+| `pieds:salle` | Chaussures | Baskets de salle usées | Progression | 95 contrats du bar remplis | essayage |
+| `pieds:ms-course` | Chaussures | Course MS Pastaga | Progression | 85 victoires en multi | essayage |
+| `pieds:fede-baskets` | Chaussures | Baskets de la fédé | Défis | Niveau 17 de la campagne de tir | essayage |
+| `pieds:petard-claquettes` | Chaussures | Claquettes Club Pétard | Défis | Défi du jour fini 16 fois | essayage |
+| `pieds:fluo` | Chaussures | Course fluo de tonton | Progression | 9 500 points d’expérience | essayage |
+| `pieds:elderape-course` | Chaussures | Course Eldérape | Progression | 170 contrats du bar remplis | essayage |
+| `pieds:shiltonton-espadrilles` | Chaussures | Espadrilles Shiltonton | Défis | 85 réussis aux 100 défis | essayage |
+| `pieds:fer-montantes` | Chaussures | Montantes Au Fer | Progression | 260 contrats du bar remplis | essayage |
+| `pieds:bicolores` | Chaussures | Mocassins bicolores | Défis | Niveau 23 de la campagne de tir | essayage |
+| `pieds:shiltonton-mocassins` | Chaussures | Mocassins Shiltonton | Progression | 170 victoires en multi | essayage |
 | `chaussettes:basses` | Chaussettes | Basses | Départ | Dès le départ | essayage |
 | `chaussettes:aucune` | Chaussettes | Sans | Départ | Dès le départ | à compléter |
-| `chaussettes:hautes` | Chaussettes | Remontées | Départ | Dès le départ | à compléter |
-| `chaussettes:rayees` | Chaussettes | Rayées | Progression | 13 500 points d’expérience | à compléter |
-| `chaussettes:depareillees` | Chaussettes | Dépareillées | Défis | Défi du jour fini 5 fois | à compléter |
+| `chaussettes:hautes` | Chaussettes | Remontées | Départ | Dès le départ | essayage |
+| `chaussettes:socquettes` | Chaussettes | Socquettes | Départ | Dès le départ | essayage |
+| `chaussettes:rayees` | Chaussettes | Rayées | Progression | 13 500 points d’expérience | essayage |
+| `chaussettes:depareillees` | Chaussettes | Dépareillées | Défis | Défi du jour fini 5 fois | essayage |
+| `chaussettes:fede-chaussettes` | Chaussettes | Chaussettes de la fédé | Défis | Niveau 11 de la campagne de tir | essayage |
+| `chaussettes:ms-chaussettes` | Chaussettes | Chaussettes MS Pastaga | Progression | 22 victoires en multi | essayage |
+| `chaussettes:losanges` | Chaussettes | Losanges de papé | Progression | 14 200 points d’expérience | essayage |
+| `chaussettes:petard-chaussettes` | Chaussettes | Chaussettes Club Pétard | Défis | 55 réussis aux 100 défis | essayage |
+| `chaussettes:obtus-chaussettes` | Chaussettes | Chaussettes Obtus | Progression | 130 contrats du bar remplis | essayage |
 | `chapeau:aucun` | Chapeau | Tête nue | Départ | Dès le départ | essayage |
 | `chapeau:casquette` | Chapeau | Casquette | Départ | Dès le départ | essayage |
 | `chapeau:bob` | Chapeau | Bob | Départ | Dès le départ | essayage |

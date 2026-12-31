@@ -332,13 +332,13 @@ def images(nom, h, F, fro, sortie, N):
     zones = remplir(np.where(T.masque[..., None], T.image(F.zone), 0), masque)
     im(zones).resize((1024, 1024), Image.LANCZOS).quantize(48).convert("RGB").save(f"{sortie}/{nom}_zones.webp", lossless=True, quality=100, method=6)
 
-def paquet(nom, h, V, n, sortie, boites, reperes, table):
+def paquet(nom, h, V, n, sortie, boites, reperes, table, cote=COTE):
     """Le maillage et son patron. `table` : les points que chacun suit, et leurs parts."""
     P_ = Paquet()
     boites = {k: [float("%.4f" % a) for a in b] for k, b in [*boites.items(), *h.cousu.items()]}
     P_.tete["pieces"] = {"habit": {"matiere": "tissu"}}
     P_.tete["images"] = {f"{nom}_relief": 0, f"{nom}_ombre": 0, f"{nom}_zones": 0}
-    P_.tete["patron"] = {"cote": COTE, "boites": boites, "reperes": reperes}
+    P_.tete["patron"] = {"cote": cote, "boites": boites, "reperes": reperes}
     ranger(P_, "habit", V, n, h.uv, h.faces, h.poids)
     # `ranger` réordonne les points : on refait le même ordre
     from alleger import morton
