@@ -12,7 +12,7 @@ import { serve } from "../lib/service.mjs";
 import { keptWith, numbersOf, skins } from "../lib/skins.mjs";
 import { database } from "./helpers.mjs";
 
-const all = { numbers: { level: 9, xp: 1e6, contrats: 1e3, titres: 1, wins: 1e3, campagne: 24, cent: 100, defi: 365 }, kept: [] },
+const all = { numbers: { level: 9, xp: 1e6, contrats: 1e3, titres: 1, wins: 1e3, games: 1e3, campagne: 24, cent: 100, defi: 365 }, kept: [] },
   none = { numbers: numbersOf(), kept: [] };
 
 test("chaque emplacement est dans un seul onglet, ou sert de couleur à un autre", () => {
@@ -28,7 +28,7 @@ test("le départ existe et il est libre partout", () => {
   }
 });
 test("le corps, le visage, les cheveux et les couleurs sont toujours libres", () => {
-  const body = [...tabs.corps.groups, ...tabs.visage.groups, ...tabs.tete.groups.filter((id) => !["chapeau", "lunettes"].includes(id))];
+  const body = [...tabs.corps.groups, ...tabs.visage.groups, ...tabs.tete.groups.filter((id) => !["chapeau", "lunettes", "boucle", "bouclecote"].includes(id))];
   for (const [id, g] of Object.entries(groups))
     if (body.includes(id) || g.colours) for (const o of Object.values(g.options)) assert.equal(o.how, undefined, id);
 });
@@ -151,7 +151,7 @@ test("une option sans modèle disparaît du menu et de tous les persos", () => {
   // Une ligne entière, sauf son départ.
   assert.deepEqual(optionsIn("haut", { launched: true, gone: ["haut"] }).map(([id]) => id), ["polo"]);
   // Un seul modèle, mais plusieurs couleurs : la ligne reste.
-  assert.deepEqual(groupsIn("tenue", { launched: true, gone: ["haut", "bas", "pieds", "chaussettes", "chausscol", "poignet", "ceinture", "cou"] }), ["bas", "pieds"]);
+  assert.deepEqual(groupsIn("tenue", { launched: true, gone: ["haut", "bas", "pieds", "chaussettes", "chausscol", "poignet", "poignetcote", "bague", "ceinture", "cou"] }), ["bas", "pieds"]);
   // Avant la mise en ligne, un perso gardé ne perd rien.
   assert.ok(optionsIn("haut", { ...state, launched: false }).some(([id]) => id === "marcel"));
 });

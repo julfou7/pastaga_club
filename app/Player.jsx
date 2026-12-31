@@ -297,8 +297,8 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
     // Something without a model yet, from a draw or an older menu, looks like the first option.
     own = hides(row, drawn[row], offered) ? groups[row].first : drawn[row];
     const plain = plainFor(row, drawn);
-    // A shaved lip only shows under a beard.
-    tiles = optionsIn(row).filter(([id]) => row !== "moustache" || id !== "aucune" || own === id || hasLip(drawn.barbe)).map(([id, o]) => ({
+    // A shaved lip only shows under a beard, and the cord of the glasses holds glasses.
+    tiles = optionsIn(row).filter(([id]) => own === id || !((row === "moustache" && id === "aucune" && !hasLip(drawn.barbe)) || (id === "cordon" && drawn.lunettes === "aucune"))).map(([id, o]) => ({
       id, name: row === "moustache" && id === "avec" && !hasLip(drawn.barbe) ? "Sans moustache" : o.name, note: quipOf(row, id),
       goal: has(row, id, facts) && o.how?.kind !== "shop" ? null : goalFor(row, id, facts),
       icon: groups[row].colours ? <Head look={{ ...plain, [row]: id }} bare /> : <OptionIcon group={row} id={id} look={plain} team={team} />,
@@ -323,7 +323,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
     weighed = row === "boules" && played.filter(Boolean).length > 1,
     asks = hollow ? skins[`creux-${hollow}`] : null,
     said = asks ? { name: asks.name, goal: goalOf(asks, facts.numbers) } : shown,
-    tint = thing || (row === "moustache" && !ownLip(drawn)) || (row === "pieds" && (shown.id === "bouliste" || (shoes[shown.id] && !tinted(shoes[shown.id])))) || (row === "chaussettes" && (shown.id === "basses" || (socks[shown.id] && !tinted(socks[shown.id])))) || (row === "bas" && bottoms[shown.id] && bottoms[shown.id].fond !== "choix") || (row === "chapeau" && hats[shown.id] && !tintedHead(hats[shown.id])) || (row === "lunettes" && glasses[shown.id] && !tintedHead(glasses[shown.id])) ? null : groups[row].tint,
+    tint = thing || (row === "moustache" && !ownLip(drawn)) || (["poignet", "boucle"].includes(row) && shown.id === groups[row].none) || (row === "pieds" && (shown.id === "bouliste" || (shoes[shown.id] && !tinted(shoes[shown.id])))) || (row === "chaussettes" && (shown.id === "basses" || (socks[shown.id] && !tinted(socks[shown.id])))) || (row === "bas" && bottoms[shown.id] && bottoms[shown.id].fond !== "choix") || (row === "chapeau" && hats[shown.id] && !tintedHead(hats[shown.id])) || (row === "lunettes" && glasses[shown.id] && !tintedHead(glasses[shown.id])) ? null : groups[row].tint,
     dressed = useMemo(() => (tried && !thing ? { ...look, [row]: tried } : look), [look, tried, row, thing]),
     // Without what would hide the choice, until the next row.
     cleared = useMemo(() => (entrance ? { look: dressed, off: [] } : clearedFor(row, dressed)), [dressed, row, entrance]),
