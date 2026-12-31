@@ -262,7 +262,7 @@ class Atelier:
             """Un duvet ras, dans l'ombre, puis les poils."""
             d = casser(D)
             poil = plante(d, combien, longs, leve, **o)
-            if nom in ("moustache", *MOUSTACHES):  # l'ourlet de la lèvre avance : les poils passent devant, jamais dedans
+            if nom in ("moustache", "guidon", "gauloise", *MOUSTACHES):  # l'ourlet de la lèvre avance : les poils passent devant, jamais dedans
                 q = poil[0]["v"]
                 devant = lisse(0.030, 0.022, np.abs(q[:, 0])) * lisse(bouche - 0.002, bouche + 0.003, q[:, 2]) * lisse(bouche + 0.016, bouche + 0.011, q[:, 2])
                 q[:, 1] -= 0.0030 * devant
@@ -281,8 +281,8 @@ class Atelier:
             return entiere(d, 620, lambda p: (0.0090 + 0.0130 * B(p) * lisse(0.030, 0.008, X(p))) * court(p), lambda p: 24 + 18 * B(p) + 13 * levre(p), segments=3, serre=0.2)
         # Ces trois-là poussent la lèvre rasée : leur moustache est une autre pièce
         if nom == "capitaine":  # pleine, ronde, aussi épaisse aux joues qu'au menton
-            d = plein * rasee * nu * P.tete * ~self.oreilles * lisse(menton - 0.030, menton - 0.016, z + 0.55 * np.maximum(y - c.O[1] + 0.075, 0))
-            return entiere(d, 1350, lambda p: 0.0125 + 0.0130 * B(p), lambda p: 34 + 16 * B(p), duvet=0.0022, segments=4, courbe=0.9, large=lambda p: 0.0088 + 0.0025 * B(p), desordre=0.20, serre=0.05)
+            d = plein * rasee * nu * P.tete * ~self.oreilles * lisse(menton - 0.017, menton - 0.007, z + 0.55 * np.maximum(y - c.O[1] + 0.075, 0))
+            return entiere(d, 1350, lambda p: (0.0125 + 0.0130 * B(p)) * (0.45 + 0.55 * lisse(menton - 0.010, menton + 0.004, p[:, 2])), lambda p: 34 + 16 * B(p), duvet=0.0022, segments=4, courbe=0.9, large=lambda p: 0.0088 + 0.0025 * B(p), desordre=0.20, serre=0.05)
         if nom == "collier":  # une bande le long de la mâchoire, d'une patte à l'autre
             loin = np.hypot(x * 0.80, z - bouche - 0.004)
             d = plein * np.maximum(lisse(0.036, 0.042, loin), lisse(c.O[1] - 0.050, c.O[1] - 0.035, y)) * rasee * nu * P.tete * ~self.oreilles
