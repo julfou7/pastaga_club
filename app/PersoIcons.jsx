@@ -1,5 +1,6 @@
 import { placements, partners } from "../lib/sponsors.mjs";
 // The small drawings of the menu « Mon joueur »: one for each option. Flat on purpose, they only name what the 3D shows.
+import { lips } from "../lib/beards.mjs";
 import { eyesOf, groups } from "../lib/perso.mjs";
 import { shoes as shoeModels, socks as sockModels, tinted } from "../lib/garde-robe-pieds.mjs";
 
@@ -30,6 +31,10 @@ const chins = {
 const crop = "M15 33C12 17 21 9 33 9C45 9 52 18 49 33C47 29 46 26 44 23C36 25 27 24 22 21C19 25 17 28 15 33Z";
 const hairs = {
   court: { front: crop },
+  degrade: { front: "M19 27C16 16 23 8 33 8C43 8 48 16 45 27C44 23 42 21 40 20C34 22 27 21 23 20C21 22 20 24 19 27Z", mark: "M16.500 31L17.500 25M47.500 31L46.500 25" },
+  militaire: { front: "M18 25L18 16L22 11L42 11L46 16L46 25C44 21 42 20 40 19.500L24 19.500C22 20 20 21 18 25Z", mark: "M16.500 31L17.500 25M47.500 31L46.500 25" },
+  zero: { front: "M17 29C15 18 23 13.500 32 13.500C41 13.500 49 18 47 29C45 22 40 19 32 19C24 19 19 22 17 29Z", soft: true },
+  calvitie: { front: "M16 33C12 21 17 13 23 11C21 15 22 18 19 23C18 26 17 29 16 33ZM48 33C52 21 47 13 41 11C43 15 42 18 45 23C46 26 47 29 48 33ZM27 11C30 9 34 9 37 11C35 14 34 15 32 15C30 15 29 14 27 11Z" },
   rase: { front: "M16 31C14 18 22 12.500 32 12.500C42 12.500 50 18 48 31C46 26 45 23 42 21C35 19 29 19 22 21C19 23 18 26 16 31Z", soft: true },
   brosse: { front: "M16 31L15 17L19 19L20 10L25 14L28 7L32 12L37 7L39 14L45 10L45 19L49 17L48 31C46 26 45 24 43 22C36 21 28 21 21 22C19 24 18 27 16 31Z" },
   raie: { front: "M15 33C12 18 20 9 32 9C45 9 51 18 49 33C47 28 46 24 44 21C36 22 28 20 23 14C23 20 19 27 15 33Z" },
@@ -57,6 +62,7 @@ const hairs = {
   carre: { back: "M32 8C48 8 53 20 52 33L53 48C48 50 44 49 42 47L22 47C20 49 16 50 11 48L12 33C11 20 16 8 32 8Z", front: "M15 33C12 17 21 9 32 9C43 9 52 17 49 33L46 26L18 26Z" },
   long: { back: "M32 7C49 7 53 20 52 33L55 60C49 63 45 62 42 60L22 60C19 62 15 63 9 60L12 33C11 20 15 7 32 7Z", front: "M15 34C12 17 21 8 32 8C43 8 52 17 49 34C46 28 40 22 33 15C28 22 19 27 15 34Z" },
   queue: { back: "M44 12C56 8 62 20 57 32C56 40 58 44 55 48C49 44 47 34 47 24Z", front: crop },
+  chignonbas: { back: "M32 44C41 44 46 48 46 54C46 60 41 62 32 62C23 62 18 60 18 54C18 48 23 44 32 44Z", front: "M15 33C12 17 21 9 32 9C43 9 52 17 49 33C46 25 40 20 32 16C24 20 18 25 15 33Z" },
   chignon: { back: "M32 -1C39 -1 42 4 41 8C40 13 36 14 32 14C28 14 24 13 23 8C22 4 25 -1 32 -1Z", front: "M15 33C12 17 21 9 32 9C43 9 52 17 49 33C46 27 40 21 32 17C24 21 18 27 15 33Z" },
   tresse: { front: "M15 34C12 17 21 8 32 8C43 8 52 17 49 34C46 28 40 22 33 15C28 22 19 27 15 34Z", over: "M46 34C52 34 53 39 50 41C54 43 53 48 50 49C53 51 52 56 49 57L48 62L45 57C42 55 42 51 45 49C41 47 42 43 45 41C42 39 42 35 46 34Z" },
 };
@@ -65,10 +71,19 @@ const beards = {
   courte: { d: "M16 34C18 39 20 41 24 40C28 37.500 36 37.500 40 40C44 41 46 39 48 34C48 48 41 56 32 56C23 56 16 48 16 34ZM28 44C30 43 34 43 36 44C35 47 29 47 28 44Z" },
   longue: { d: "M16 34C18 39 20 41 24 40C28 37.500 36 37.500 40 40C44 41 46 39 48 34C50 50 41 64 32 64C23 64 14 50 16 34ZM28 44C30 43 34 43 36 44C35 47 29 47 28 44Z" },
   bouc: { d: "M27 48C30 50 34 50 37 48C38 54 35 59 32 59C29 59 26 54 27 48Z" },
+  capitaine: { d: "M14 33C17 39 20 42 25 43C28 46 36 46 39 43C44 42 47 39 50 33C54 48 46 63 32 63C18 63 10 48 14 33Z" },
+  collier: { d: "M16 32C17 41 20 51 32 51C44 51 47 41 48 32C51 47 43 58 32 58C21 58 13 47 16 32Z" },
+  imperiale: { d: "M29 48.500C31 49.500 33 49.500 35 48.500C35 54 33.500 60 32 62C30.500 60 29 54 29 48.500Z" },
+  pattes: { d: "M15.500 30L20 30C21 36 21 42 23 46C19 45 16 40 15.500 30ZM48.500 30L44 30C43 36 43 42 41 46C45 45 48 40 48.500 30Z" },
+};
+const moustaches = {
+  fine: { d: "M23 43C26 41 30 40.500 32 41.500C34 40.500 38 41 41 43C38 42.500 34 42.500 32 43C30 42.500 26 42.500 23 43Z" },
+  brosse: { d: "M22 44.500C22 40 27 38 32 38C37 38 42 40 42 44.500C36 43.500 28 43.500 22 44.500Z" },
+  croc: { d: "M32 40C36 38.500 39 41.500 42.500 40.500C45.500 39.500 47 36 46.500 30C49.500 37 48 43 43.500 44C39 45 35 43.500 32 42.500C29 43.500 25 45 20.500 44C16 43 14.500 37 17.500 30C17 36 18.500 39.500 21.500 40.500C25 41.500 28 38.500 32 40Z" },
+  fer: { d: "M21 55C20 47 21 39 32 39C43 39 44 47 43 55L38.500 55C38.500 48 38 44 35 43C33 42.500 31 42.500 29 43C26 44 25.500 48 25.500 55Z" },
   moustache: { d: "M23 43C24 38.500 29 38 32 40C35 38 40 38.500 41 43C38 43 35 43.500 32 42.500C29 43.500 26 43 23 43Z" },
   guidon: { d: "M32 40C35 37.500 39 41 42 41C45 41 46 38 45 36C49 38 47 45 42 45C38 45 35 44 32 42.500C29 44 26 45 22 45C17 45 15 38 19 36C18 38 19 41 22 41C25 41 29 37.500 32 40Z" },
   gauloise: { d: "M22 53C20 47 22 39 32 39.500C42 39 44 47 42 53C39 53 39 47 37 44C34 42.500 30 42.500 27 44C25 47 25 53 22 53Z" },
-  pattes: { d: "M15.500 30L20 30C21 36 21 42 23 46C19 45 16 40 15.500 30ZM48.500 30L44 30C43 36 43 42 41 46C45 45 48 40 48.500 30Z" },
 };
 const cap = (c, peak = c, mark, front) => (
     <>
@@ -244,6 +259,9 @@ export function Head({ look, bare, box = "4 -2 56 66", near }) {
     hairy = colour(look, "poils"),
     { back, front, over, mark, soft, edge } = hairs[look.coupe] ?? {},
     beard = beards[look.barbe],
+    // The beards drawn whole have theirs.
+    lip = moustaches[look.moustache !== "avec" ? look.moustache : lips[look.barbe]],
+    lipped = colour(look, "moustachecol") ?? hairy,
     ear = { petites: 3.2, moyennes: 4.4, longues: 5.8, grandes: 6.8 }[look.oreilles],
     brow = brows[look.sourcils],
     hat = !bare && hats[look.chapeau],
@@ -265,6 +283,8 @@ export function Head({ look, bare, box = "4 -2 56 66", near }) {
       {look.signe === "rides" && twice(<P {...thin} strokeWidth="1.300" d="M16.500 32L18.500 33M17 35.500L19 35M26 41C24.500 43 24 45 24.500 47" />)}
       {look.signe === "cicatrice" && <P {...thin} stroke="#a8453c" d="M38 25L43 39M37.500 30L41 28.500M39.500 35.500L43 34" />}
       {beard && <path d={beard.d} fill={hairy} fillRule="evenodd" opacity={beard.soft ? 0.42 : 1} {...(beard.soft ? {} : { ...line, strokeWidth: 1.8 })} />}
+      {beard && look.moustache !== "avec" && ["jours", "courte", "longue"].includes(look.barbe) && <path d="M22 44C22 39 27 37 32 37C37 37 42 39 42 44Z" fill={skin} />}
+      {lip && <path d={lip.d} fill={lipped} {...line} strokeWidth="1.800" />}
       {twice(...(look.regard === "siens" ? ["#5b3720", "#5b3720"] : [...eyesOf(look.regard)].reverse()).map((iris) => (
         <>
           <path d={eyes[look.yeux]} fill="#fff" stroke={ink} strokeWidth="1.500" />

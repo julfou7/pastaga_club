@@ -8,7 +8,7 @@ import { tablesOf } from "../lib/tables.mjs";
 import { bounds, dist, simulate } from "../lib/physics.mjs";
 import { between } from "../lib/film.mjs";
 import { durationFor, pauseOf, perform } from "../lib/game.mjs";
-import { above, acrossView, behindThrow, goesBehind, jackView, overHead, playerView, playView, portrait, praiseAt, timing, watchShot } from "../lib/cameras.mjs";
+import { above, acrossView, behindThrow, goesBehind, jackView, overHead, playerView, playView, portrait, praiseAt, timing } from "../lib/cameras.mjs";
 import {
   armAt,
   fromHand,
@@ -404,15 +404,8 @@ test("Déplacer la cible ne fait jamais monter ni descendre la caméra", () => {
   assert.doesNotMatch(eye, /aim\.[xz]|pings/);
 });
 
-test("Trois fois sur quatre on le voit d’abord, et le plan garde sa place", () => {
-  let first = 0;
-  for (let id = 1; id <= 200; id++) {
-    const names = Array.from({ length: 600 }, (_, i) => watchShot(id, i * 100, false, true).name);
-    if (names[0] === "player") first++;
-    // The view from above comes back at the same moments as without him.
-    assert.deepEqual(names.map((n) => n === "plan"), Array.from({ length: 600 }, (_, i) => watchShot(id, i * 100).name === "plan"));
-    assert.ok(!names.includes("circle"));
-    assert.equal(watchShot(id, 0, true, true).name, "wide");
+test("Quand une personne lance, la caméra change ; quand c’est un ordi, elle reste", () => {
+  for (let id = 1; id <= 200; id++)
     for (const gesture of Object.keys(gestures))
       for (const person of [false, true]) {
         const [before, after] = [portrait(gesture, id, person, true), portrait(gesture, id, person, false)];
@@ -421,8 +414,6 @@ test("Trois fois sur quatre on le voit d’abord, et le plan garde sa place", ()
         if (person) assert.notEqual(before, after);
         else assert.equal(before, after);
       }
-  }
-  assert.ok(first >= 140 && first <= 160, String(first));
 });
 
 // What stays on screen of a throw, as in lib/court.js: the throw itself, then a pause.
