@@ -5,6 +5,7 @@ import { gestures, pointings } from "../lib/gesture-profiles.mjs";
 import { anyLook, dials, clearedFor, plainFor, dialsIn, eyesOf, goalFor, groups, groupsIn as allGroupsIn, has, hides, lookOf, offered, optionsIn as allOptionsIn, shortLook, tabs } from "../lib/perso.mjs";
 import { bottoms } from "../lib/garde-robe-bas.mjs";
 import { entrances, quipOf, steps } from "../lib/quips.mjs";
+import { hasLip } from "../lib/beards.mjs";
 import { goalOf, inSlot, isOwned, slots } from "../lib/skins.mjs";
 import { tellSouvenir } from "../lib/souvenirs.mjs";
 import { shirts } from "../lib/shirts.mjs";
@@ -129,7 +130,7 @@ function Stage({ look, off, row, gear, name, style, point = null, spin, children
   );
 }
 
-const Dots = ({ to, value, pick }) => !groups[to].colours ? (
+const Dots = ({ to, value, look, pick }) => !groups[to].colours ? (
   <div className="persowords" role="group" aria-label="Endroit">
     {optionsIn(to).map(([id, o]) => (
       <button key={id} type="button" aria-pressed={value === id} onClick={() => pick(id)}>{o.name}</button>
@@ -138,8 +139,8 @@ const Dots = ({ to, value, pick }) => !groups[to].colours ? (
 ) : (
   <div className="persodots" role="group" aria-label="Couleur">
     {optionsIn(to).map(([id, o]) => (
-      <button key={id} type="button" aria-label={o.name} title={o.name} aria-pressed={value === id} style={{ "--dot": to === "regard" ? `linear-gradient(90deg, ${eyesOf(id)[1]} 50%, ${eyesOf(id)[0]} 0)` : o.color }} onClick={() => pick(id)}>
-        <i />
+      <button key={id} type="button" aria-label={o.name} title={o.name} aria-pressed={value === id} style={{ "--dot": to === "regard" ? `linear-gradient(90deg, ${eyesOf(id)[1]} 50%, ${eyesOf(id)[0]} 0)` : o.color ?? groups.poils.options[look.poils].color }} onClick={() => pick(id)}>
+        <i>{!o.color && "="}</i>
       </button>
     ))}
   </div>
@@ -242,8 +243,9 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture,
     // Something without a model yet, from a draw or an older menu, looks like the first option.
     own = hides(row, drawn[row], offered) ? groups[row].first : drawn[row];
     const plain = plainFor(row, drawn);
-    tiles = optionsIn(row).map(([id, o]) => ({
-      id, name: o.name, note: quipOf(row, id),
+    // A shaved lip only shows under a beard.
+    tiles = optionsIn(row).filter(([id]) => row !== "moustache" || id !== "aucune" || own === id || hasLip(drawn.barbe)).map(([id, o]) => ({
+      id, name: row === "moustache" && id === "avec" && !hasLip(drawn.barbe) ? "Sans moustache" : o.name, note: quipOf(row, id),
       goal: has(row, id, facts) && o.how?.kind !== "shop" ? null : goalFor(row, id, facts),
       icon: groups[row].colours ? <Head look={{ ...plain, [row]: id }} bare /> : <OptionIcon group={row} id={id} look={plain} team={team} />,
     }));
@@ -412,7 +414,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture,
             ))}
           </div>}
         </div>
-        {tint && !fine && <Dots to={tint} value={drawn[tint]} pick={(id) => change({ ...look, [tint]: id })} />}
+        {tint && !fine && <Dots to={tint} value={drawn[tint]} look={drawn} pick={(id) => change({ ...look, [tint]: id })} />}
         {later && <p className="persolater">En ligne, ça change à la prochaine partie.</p>}
         <button type="button" className="btn gold" onClick={() => (next ? go(next[1][0]) : present())}>
           {next ? steps[next[0]].name : "Et voilà !"}
