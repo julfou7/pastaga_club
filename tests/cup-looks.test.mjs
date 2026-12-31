@@ -94,7 +94,13 @@ test("Chaque pièce de la bibliothèque a son fichier et ses images", () => {
 
 test("Tout ce que « Mon perso » propose sur la tête donne quelque chose à voir", () => {
   for (const coupe of Object.keys(groups.coupe.options)) assert.equal(filesOf({ coupe }).length, coupe === "chauve" ? 0 : 1, coupe);
-  for (const barbe of Object.keys(groups.barbe.options)) assert.equal(filesOf({ barbe }).length, barbe === "aucune" ? 0 : 1, barbe);
+  for (const barbe of Object.keys(groups.barbe.options)) assert.equal(filesOf({ barbe }).length, barbe === "aucune" ? 0 : ["capitaine", "imperiale"].includes(barbe) ? 2 : 1, barbe);
+  for (const moustache of Object.keys(groups.moustache.options)) assert.equal(filesOf({ moustache }).length, ["avec", "aucune"].includes(moustache) ? 0 : 1, moustache);
+  // Une autre moustache, ou aucune : la barbe laisse la lèvre nue.
+  assert.deepEqual(filesOf({ barbe: "courte" }), ["barbe-courte"]);
+  assert.deepEqual(filesOf({ barbe: "courte", moustache: "aucune" }), ["barbe-courte_nue"]);
+  assert.deepEqual(filesOf({ barbe: "longue", moustache: "croc" }), ["barbe-longue_nue", "moustache-croc"]);
+  assert.deepEqual(filesOf({ barbe: "capitaine", moustache: "guidon" }), ["barbe-capitaine", "barbe-guidon"]);
   // Une mèche sur le front ne tient pas sous une casquette.
   assert.deepEqual(filesOf({ coupe: "raie", chapeau: "casquette" }), ["coupe-court", "chapeau-casquette"]);
   assert.deepEqual(filesOf({ coupe: "afro", chapeau: "beret" }), ["coupe-boucles", "chapeau-beret"]);

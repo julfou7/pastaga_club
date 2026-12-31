@@ -119,7 +119,10 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `signe:pansement` | Signes | Pansement sur la joue | Départ | Dès le départ | essayage |
 | `signe:doigt` | Signes | Pansement au doigt | Départ | Dès le départ | essayage |
 | `coupe:court` | Coupe | Courte | Départ | Dès le départ | essayage |
+| `coupe:degrade` | Coupe | Dégradé | Départ | Dès le départ | essayage |
+| `coupe:militaire` | Coupe | Militaire | Départ | Dès le départ | essayage |
 | `coupe:rase` | Coupe | Rasée | Départ | Dès le départ | essayage |
+| `coupe:zero` | Coupe | Boule à zéro | Départ | Dès le départ | essayage |
 | `coupe:brosse` | Coupe | En brosse | Départ | Dès le départ | essayage |
 | `coupe:raie` | Coupe | Raie sur le côté | Départ | Dès le départ | essayage |
 | `coupe:rideau` | Coupe | Rideau | Départ | Dès le départ | essayage |
@@ -134,6 +137,7 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `coupe:locks` | Coupe | Locks | Départ | Dès le départ | essayage |
 | `coupe:nattes` | Coupe | Nattes collées | Départ | Dès le départ | essayage |
 | `coupe:mulet` | Coupe | Nuque longue | Départ | Dès le départ | essayage |
+| `coupe:calvitie` | Coupe | Un peu dégarnie | Départ | Dès le départ | essayage |
 | `coupe:couronne` | Coupe | Couronne de papé | Départ | Dès le départ | essayage |
 | `coupe:chauve` | Coupe | Crâne poli | Départ | Dès le départ | essayage |
 | `coupe:garconne` | Coupe | Garçonne | Départ | Dès le départ | essayage |
@@ -145,6 +149,7 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `coupe:queue` | Coupe | Queue de cheval | Départ | Dès le départ | essayage |
 | `coupe:frisee` | Coupe | Queue frisée | Départ | Dès le départ | essayage |
 | `coupe:chignon` | Coupe | Chignon | Départ | Dès le départ | essayage |
+| `coupe:chignonbas` | Coupe | Chignon bas | Départ | Dès le départ | essayage |
 | `coupe:pompons` | Coupe | Deux pompons | Départ | Dès le départ | essayage |
 | `coupe:tresse` | Coupe | Tresse | Départ | Dès le départ | essayage |
 | `coupe:couettes` | Coupe | Couettes tressées | Départ | Dès le départ | essayage |
@@ -152,11 +157,20 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `barbe:jours` | Barbe | Trois jours | Départ | Dès le départ | essayage |
 | `barbe:courte` | Barbe | Courte | Départ | Dès le départ | essayage |
 | `barbe:longue` | Barbe | Longue | Départ | Dès le départ | essayage |
+| `barbe:capitaine` | Barbe | De capitaine | Départ | Dès le départ | essayage |
+| `barbe:collier` | Barbe | En collier | Départ | Dès le départ | essayage |
 | `barbe:bouc` | Barbe | Bouc | Départ | Dès le départ | essayage |
-| `barbe:moustache` | Barbe | Moustache | Départ | Dès le départ | essayage |
-| `barbe:guidon` | Barbe | Guidon | Départ | Dès le départ | essayage |
-| `barbe:gauloise` | Barbe | Gauloise | Départ | Dès le départ | essayage |
+| `barbe:imperiale` | Barbe | Impériale | Départ | Dès le départ | essayage |
 | `barbe:pattes` | Barbe | Rouflaquettes | Départ | Dès le départ | essayage |
+| `moustache:avec` | Moustache | Naturelle | Départ | Dès le départ | essayage |
+| `moustache:aucune` | Moustache | Lèvre rasée | Départ | Dès le départ | essayage |
+| `moustache:fine` | Moustache | Fine | Départ | Dès le départ | essayage |
+| `moustache:moustache` | Moustache | Classique | Départ | Dès le départ | essayage |
+| `moustache:brosse` | Moustache | En brosse | Départ | Dès le départ | essayage |
+| `moustache:guidon` | Moustache | Guidon | Départ | Dès le départ | essayage |
+| `moustache:croc` | Moustache | En croc | Départ | Dès le départ | essayage |
+| `moustache:fer` | Moustache | Fer à cheval | Départ | Dès le départ | essayage |
+| `moustache:gauloise` | Moustache | Gauloise | Départ | Dès le départ | essayage |
 | `haut:polo` | Haut | Polo du club | Départ | Dès le départ | essayage |
 | `haut:calanque` | Haut | Polo Calanque | Départ | Dès le départ | essayage |
 | `haut:tshirt` | Haut | T-shirt | Départ | Dès le départ | essayage |
