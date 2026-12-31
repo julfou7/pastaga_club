@@ -1,5 +1,6 @@
 import { placements, partners } from "../lib/sponsors.mjs";
 // The small drawings of the menu « Mon joueur »: one for each option. Flat on purpose, they only name what the 3D shows.
+import { useId } from "react";
 import { lips } from "../lib/beards.mjs";
 import { eyesOf, groups } from "../lib/perso.mjs";
 import { shoes as shoeModels, socks as sockModels, tinted } from "../lib/garde-robe-pieds.mjs";
@@ -227,6 +228,13 @@ const brows = {
   epais: ["M19.500 26.500C22 25.500 25 25.500 28 26.300", 4.2],
   broussaille: ["M18.500 27.500L20 24.500L21.500 27L23 24L24.500 27L26 24.500L28.500 27", 2.2],
   mono: ["M19.500 26.500C24 25 28 26.500 32 27", 3.4],
+  encoche: ["M19.500 26.500L28 26", 3.6],
+};
+// A second colour, cut to the shape of the hair. `long`: whether it falls behind the face.
+const streaks = {
+  devant: () => <path d="M39 6C36 14 37 22 40 34" strokeWidth="7" />,
+  balayage: () => <path d="M20 6C15 18 14 34 13 56M28 6C25 14 23 20 21 30M36 6C38 14 41 20 43 30M44 6C49 18 50 34 51 56" strokeWidth="3" />,
+  pointes: (long) => <path d={long ? "M6 52L58 52" : "M12 10C22 5 42 5 52 10"} strokeWidth={long ? 18 : 12} />,
 };
 const noses = {
   droit: "M31 32L30 41C31 42.200 33.500 42.200 35 41",
@@ -264,11 +272,21 @@ export function Head({ look, bare, box = "4 -2 56 66", near }) {
     lipped = colour(look, "moustachecol") ?? hairy,
     ear = { petites: 3.2, moyennes: 4.4, longues: 5.8, grandes: 6.8 }[look.oreilles],
     brow = brows[look.sourcils],
+    own = useId(),
+    streak = look.coupe !== "chauve" && streaks[look.meche],
     hat = !bare && hats[look.chapeau],
     lens = !bare && glasses[look.lunettes];
+  const streaked = (shape, long) => streak && (
+    <g fill="none" stroke={colour(look, "mechecol")} strokeLinecap="round">
+      <clipPath id={own + long}><path d={shape} /></clipPath>
+      <g clipPath={`url(#${own + long})`}>{streak(long)}</g>
+      <path d={shape} {...line} />
+    </g>
+  );
   return (
     <svg viewBox={box} className={near ? "near" : undefined} aria-hidden="true">
       {back && <P fill={hair} d={back} />}
+      {back && streaked(back, !["afro", "frisettes", "crete", "pompons", "chignon"].includes(look.coupe))}
       <P fill={skin} d="M25 48L25 64L39 64L39 48Z" />
       {twice(<ellipse {...line} fill={skin} cx={look.oreilles === "grandes" ? 13 : 15.5} cy="35" rx={ear * 0.75} ry={ear * 1.15} />)}
       <P fill={skin} d={faces[look.tete]} />
@@ -296,6 +314,8 @@ export function Head({ look, bare, box = "4 -2 56 66", near }) {
       <P {...thin} strokeWidth="1.900" d={noses[look.nez]} />
       {!["courte", "longue"].includes(look.barbe) && <g transform={look.barbe !== "aucune" ? "translate(0 .8)" : undefined}>{mouths[look.bouche]}</g>}
       {front && !(hat && ["brosse", "banane", "rockeur", "crete"].includes(look.coupe)) && <path d={front} fill={hair} opacity={soft ? 0.6 : 1} {...(edge === false || soft ? {} : line)} />}
+      {front && !(back && look.meche === "pointes") && streaked(front, false)}
+      {look.sourcils === "encoche" && <path d="M43.500 23L41 29.500" fill="none" stroke={skin} strokeWidth="2.200" />}
       {mark && !hat && <P {...thin} strokeWidth="1.400" d={mark} />}
       {look.coupe === "chauve" && !hat && <P {...thin} stroke="#fffc" strokeWidth="2.600" d="M23 21C25 18.500 27 17.500 30 17.500" />}
       {over && <P fill={hair} d={over} />}
