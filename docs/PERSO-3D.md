@@ -4,7 +4,7 @@ Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. 
 
 - **Ce qui existe** : les étapes Corps, Visage, Tête, Tenue et Flocage de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 423 variantes, 115 couleurs et [30 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 441 variantes, 115 couleurs et [30 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -457,6 +457,24 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `bas` | `jupe-fleurs` | Jupe à fleurs | 125 contrats du bar remplis |
 | `bas` | `fede-jupe` | Jupe de la fédé | 175 contrats du bar remplis |
 | `bas` | `kilt` | Kilt du cousin | 19 000 points d’expérience |
+| `bas` | `decathlong-jogging` | Jogging Décathlong | 45 parties finies en multi |
+| `bas` | `ms-short` | Short MS Pastaga | 100 parties finies en multi |
+| `bas` | `elderape-short` | Short Eldérape | 150 tirs réussis en multi |
+| `bas` | `petard-jogging` | Jogging Club Pétard | 180 parties finies en multi |
+| `bas` | `rayures-bain` | Short de bain rayé | 35 carreaux en multi |
+| `bas` | `madras` | Bermuda madras | 100 étoiles aux 100 défis |
+| `bas` | `jupe-jean` | Jupe en jean | 125 étoiles aux 100 défis |
+| `bas` | `chasseur` | Cargo de chasseur | 400 tirs réussis en multi |
+| `bas` | `ms-jupe` | Jupe plissée MS Pastaga | 75 carreaux en multi |
+| `bas` | `ms-bermuda` | Bermuda MS Pastaga | 210 victoires en multi |
+| `bas` | `fede-short` | Short de la fédé | 215 contrats du bar remplis |
+| `bas` | `peintre` | Pantalon de peintre | 225 contrats du bar remplis |
+| `bas` | `obtus-bermuda` | Bermuda Obtus | 550 tirs réussis en multi |
+| `bas` | `mariage` | Pantalon de mariage | 200 parties finies en multi |
+| `bas` | `shiltonton-pantalon` | Pantalon Shiltonton | 230 victoires en multi |
+| `bas` | `fer-bermuda` | Bermuda Au Fer | 265 contrats du bar remplis |
+| `bas` | `rapiece` | Jean rapiécé | 280 contrats du bar remplis |
+| `bas` | `cuistot` | Pantalon de cuistot | 300 parties finies en multi |
 | `pieds` | `baskets` (départ) | Baskets | libre |
 | `pieds` | `espadrilles` | Espadrilles | libre |
 | `pieds` | `bouliste` | Espadrilles du bouliste | libre |
