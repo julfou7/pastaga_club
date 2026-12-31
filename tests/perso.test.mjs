@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { anyLook, clearedFor, plainFor, dials, dialsIn, newLook, goalFor, groups, groupsIn, has, hides, lookOf, missing, offered, optionsIn, ready, sentLook, shortLook, tabs, usual, wardrobe } from "../lib/perso.mjs";
 import { filesOf } from "../lib/coiffe.js";
+import { habits } from "../lib/garde-robe.mjs";
 import { figureFor } from "../lib/people.mjs";
 import { entrances, quipOf, steps } from "../lib/quips.mjs";
 import { serve } from "../lib/service.mjs";
@@ -186,6 +187,9 @@ test("rien de ce qui est porté ne cache ce que l'on choisit, et rien n'est perd
   for (const { groups: rows } of Object.values(tabs)) for (const row of rows) for (const [id] of optionsIn(row, offered)) assert.equal(clearedFor(row, { ...worn, [row]: id }).look[row], id, row);
   assert.equal(worn.chapeau, "bob");
   assert.deepEqual(clearedFor("coupe", usual), { look: usual, off: [] });
+  // Un nouveau vêtement à manches longues ou à col haut s'enlève aussi.
+  const long = ["veste", "capuche", "sweat", "bateau", "doudoune", "polo-long"];
+  for (const [haut, { coupe }] of Object.entries(habits)) assert.equal(clearedFor("tatouage", { ...worn, haut }).look.haut !== haut, long.includes(coupe), haut);
   // Les vignettes aussi.
   for (const row of ["menton", "tete", "oreilles", "chapeau", "peau"]) assert.equal(plainFor(row, worn).barbe, "aucune", row);
   assert.equal(plainFor("oreilles", worn).coupe, "court");

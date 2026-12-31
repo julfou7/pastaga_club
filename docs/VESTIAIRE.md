@@ -36,20 +36,28 @@ Depuis la fin décembre 2026, un haut peut avoir sa vraie coupe, taillée et cou
 
 | Identifiant | Nom | Coupe | Marque | Dessin | Couleur d'équipe | Comment le gagner |
 |---|---|---|---|---|---|---|
-| `haut:tshirt` | T-shirt | `tshirt` | TRAVERS | Bas anthracite, haut écru, vague entre les deux | La vague | Dès le départ |
+| `haut:tshirt` | T-shirt | `tshirt` | DÉCATHLONG | Bas anthracite, haut écru, vague entre les deux | La vague | Dès le départ |
 | `haut:mistral` | Veste Mistral | `veste` | FF PASTAGA | Ivoire et marine, liseré rouge, glissière, écusson | Bande sur les flancs | Niveau 3 de la campagne de tir |
 | `haut:mariniere` | Marinière | `bateau` | Aucune | Écru à rayures marine, manches trois-quarts | Brassard au poignet | 1 500 points d'expérience |
 | `haut:fleurs` | Chemise à fleurs | `chemise` | Aucune | Vert sombre, grandes fleurs, col ouvert et boutons | Bord des manches | 11 000 points d'expérience |
 | `haut:fede-sweat` | Sweat de la fédé | `capuche` | FF PASTAGA | Marine, chevron ivoire, liseré rouge, écusson, nom de la fédé au dos | Brassard | Niveau 20 de la campagne de tir |
-| `haut:emesse-sweat` | Sweat Émesse | `capuche` | ÉMESSE | Brun, grand logo et slogan au dos | Brassard | 35 victoires en multi |
+| `haut:emesse-sweat` | Sweat MS Pastaga | `capuche` | MS PASTAGA | Marine, logo sur la poitrine, rond usé au dos | Brassard | 35 victoires en multi |
+| `haut:ms-tshirt` | T-shirt MS Pastaga | `tshirt` | MS PASTAGA | Marine, rubans bleu, blanc, rouge sous le col, rond usé au dos | Bord des manches | 45 victoires en multi |
+| `haut:elderape-polo` | Polo Eldérape | `polo-court` | ELDÉRAPE | Noir, haut et manches gris chiné, boutons blancs | Bord des manches | 180 contrats du bar remplis |
+| `haut:shiltonton-polo` | Polo Shiltonton | `polo-long` | SHILTONTON | Bleu ciel, manches longues, col gansé de gris, grande broderie, étiquette noire | Bande au poignet | 120 victoires en multi |
+| `haut:shiltonton-chemisette` | Chemisette Shiltonton | `chemise` | SHILTONTON | Bleu nuit, ruban tricolore le long des boutons, écusson, « Trophée de Tonton » au dos | Bord des manches | Niveau 22 de la campagne de tir |
+| `haut:petard-port` | T-shirt Vieux-Port | `tshirt` | CLUB PÉTARD | Blanc, le Vieux-Port du jeu dans un rond | Bord des manches | 75 contrats du bar remplis |
+| `haut:petard-sweat` | Sweat Club Pétard | `sweat` | CLUB PÉTARD | Marine, ras du cou, nom en arc, le pétard au dos | Brassard | 60 réussis aux 100 défis |
+| `haut:petard-violet` | T-shirt Club Pétard | `tshirt` | CLUB PÉTARD | Violet, petit logo, le pétard au dos | Bord des manches | 3 200 points d'expérience |
+| `haut:fer-sweat` | Sweat Au Fer | `capuche` | PÉTANQUE AU FER | Gris chiné, trois rangées de barres bleu, blanc, rouge | Bande au poignet | 140 contrats du bar remplis |
 | `haut:obtus-doudoune` | Doudoune Obtus | `doudoune` | OBTUS | Sans manches, noire, matelassée, sur un haut écru | Brassard | 75 réussis aux 100 défis |
 
-[Les sept hauts, de face et de dos](../art/lanceur/garde-robe.jpg)
+[Les quinze hauts, de face et de dos](../art/lanceur/garde-robe.jpg)
 
-- **Une touche de couleur d'équipe, pas plus** (Julian, 30 décembre 2026) : le vêtement garde ses couleurs, l'équipe se lit sur une bande, un flanc ou un brassard. Jamais le bleu ni l'orange des équipes ailleurs.
+- **Une touche de couleur d'équipe, pas plus** (Julian, 30 décembre 2026) : le vêtement garde ses couleurs, l'équipe se lit sur une bande, un flanc ou un brassard. Jamais le bleu ni l'orange des équipes ailleurs en grand. Le bleu ciel du polo Shiltonton vient de la photo donnée par Julian, bien plus pâle que celui des Cigales.
 - **Un objet se mérite** (#285) : chaque nouveau haut a son propre palier, loin des autres, jamais le niveau du joueur. `tests/rhythm.test.mjs` refuse deux objets sur le même palier.
 - **La veste Mistral garde son identifiant.** Qui l'a gagnée la garde, avec la nouvelle coupe.
-- **Les places du texte et des sponsors** : poitrine, dos et manches, comme sur le polo. Un sponsor choisi au dos prend la place du dessin du dos, le nom de l'équipe reste au-dessus sur la Mistral. Avec le « Maillot de champion », « CHAMPION DU PASTAGA » et le nom du joueur prennent la place de l'équipe et du dessin du dos, sur les sept.
+- **Les places du texte et des sponsors** : poitrine, dos et manches, comme sur le polo. Un sponsor choisi au dos prend la place du dessin du dos, le nom de l'équipe reste au-dessus sur la Mistral. Avec le « Maillot de champion », « CHAMPION DU PASTAGA » et le nom du joueur prennent la place de l'équipe et du dessin du dos, sur tous.
 - **Si une coupe n'arrive pas** (réseau coupé), le polo reste porté.
 
 ### Ajouter un modèle, ou une coupe
