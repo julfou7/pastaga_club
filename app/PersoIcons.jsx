@@ -85,7 +85,38 @@ const moustaches = {
   guidon: { d: "M32 40C35 37.500 39 41 42 41C45 41 46 38 45 36C49 38 47 45 42 45C38 45 35 44 32 42.500C29 44 26 45 22 45C17 45 15 38 19 36C18 38 19 41 22 41C25 41 29 37.500 32 40Z" },
   gauloise: { d: "M22 53C20 47 22 39 32 39.500C42 39 44 47 42 53C39 53 39 47 37 44C34 42.500 30 42.500 27 44C25 47 25 53 22 53Z" },
 };
+const cap = (c, peak = c, mark, front) => (
+    <>
+      <P fill={c} d="M14 24C14 11 22 6 32 6C42 6 50 11 50 24C40 20 24 20 14 24Z" />
+      {front && <P fill={front} d="M22 21C21 13 25 7 32 6C39 7 43 13 42 21C36 20 28 20 22 21Z" />}
+      <P fill={peak} d="M14 24C24 19 40 19 50 24C54 27 53 30 49 29C40 25 24 25 15 29C11 30 10 27 14 24Z" />
+      {mark}
+    </>
+  ),
+  bucket = (c, edge, mark) => <><P fill={c} d="M19 20C19 9 24 6 32 6C40 6 45 9 45 20Z" /><P fill={edge} d="M19 19C27 22 37 22 45 19L54 29C42 34 22 34 10 29Z" />{mark}</>,
+  wool = (c, cuff, mark) => <><P fill={c} d="M16 20C15 8 22 2 32 2C42 2 49 8 48 20Z" /><P fill={cuff} d="M14 18C25 14 39 14 50 18L50 26C39 22 25 22 14 26Z" /><P {...thin} d="M23 16L23 23M29 15L29 22M35 15L35 22M41 16L41 23" />{mark}</>,
+  peakOnly = (c, peak, mark) => <><P fill={c} d="M14 20C24 14 40 14 50 20L50 25C40 21 24 21 14 25Z" /><P fill={peak} d="M14 24C24 19 40 19 50 24C54 28 53 32 49 31C40 26 24 26 15 31C11 32 10 28 14 24Z" />{mark}</>,
+  stroke = (colour, d) => <P {...thin} stroke={colour} strokeWidth="2.200" d={d} />;
 const hats = {
+  bonnet: (c) => wool(c, c),
+  marin: () => wool("#b8352f", "#b8352f"),
+  "fede-bonnet": () => <>{wool("#16233f", "#16233f", stroke("#c22a35", "M18 12Q32 8 46 12"))}<circle {...line} cx="32" cy="1" r="4.500" fill="#f3eee0" /></>,
+  "obtus-bonnet": () => wool("#24262b", "#24262b", stroke("#ffef12", "M27 19L37 19")),
+  gavroche: () => <><P fill="#8a7a63" d="M12 23C10 13 20 6 33 7C46 7 54 14 52 23C40 19 24 19 12 23Z" /><P {...thin} d="M22 11L20 20M32 8L32 19M42 10L44 20M14 16Q32 11 51 16" /><P fill="#7d6d57" d="M16 23C25 19 39 19 48 23C50 26 48 28 45 27C37 24 27 24 19 27C16 28 14 26 16 23Z" /></>,
+  "ms-casquette": () => cap("#16233f", "#16233f", stroke("#fff", "M27 17L29 11L32 15L35 11L37 17")),
+  "decathlong-casquette": () => cap("#8f979e", "#4d565f", stroke("#3643ba", "M25 15L39 15")),
+  "fede-casquette": () => cap("#16233f", "#c22a35", <P fill="#fff" stroke="#ffd16c" strokeWidth="1.500" d="M28 10L36 10L36 15L32 19L28 15Z" />),
+  "elderape-casquette": () => cap("#24262b", "#dfe64a", stroke("#fff", "M26 15Q32 10 38 14")),
+  "fer-casquette": () => cap("#2a2b2f", "#c22a35", <circle cx="32" cy="14" r="4" fill="none" stroke="#c22a35" strokeWidth="2.200" />),
+  "shiltonton-casquette": () => cap("#e7d9bb", "#2c3d66", stroke("#2c3d66", "M25 13L39 13M28 17L36 17")),
+  "obtus-filet": () => cap("#24262b", "#24262b", stroke("#24262b", "M26 15L38 15"), "#f3eee0"),
+  "petard-filet": () => cap("#5b36a8", "#5b36a8", stroke("#5b36a8", "M29 18L35 11"), "#f3eee0"),
+  "fleurs-bob": () => bucket("#23483d", "#23483d", <><circle cx="26" cy="13" r="3" fill="#e06a78" /><circle cx="37" cy="15" r="3" fill="#f0b35a" /><circle cx="20" cy="27" r="2.500" fill="#f3eee0" /><circle cx="43" cy="27" r="2.500" fill="#e06a78" /></>),
+  "ms-bob": () => bucket("#fff", "#16233f", stroke("#16233f", "M27 17L29 11L32 15L35 11L37 17")),
+  "petard-bob": () => bucket("#5b36a8", "#48298a", stroke("#f3eee0", "M29 17L35 10")),
+  "elderape-visiere": () => peakOnly("#24262b", "#dfe64a"),
+  croupier: () => peakOnly("#1f5b45", "#2f8f69"),
+  "fer-bandana": () => hats.bandana("#24252a"),
   casquette: (c) => (
     <>
       <P fill={c} d="M14 24C14 11 22 6 32 6C42 6 50 11 50 24C40 20 24 20 14 24Z" />
@@ -159,7 +190,21 @@ const hats = {
     </>
   ),
 };
+const frame = (shape, glass, colour, wide = 2.4) => <g fill={glass} stroke={colour} strokeWidth={wide} strokeLinejoin="round">{shape}</g>,
+  visor = <path d="M14 27L50 27C50 34 46 38 40 38C36 38 34 35 32 34C30 35 28 38 24 38C18 38 14 34 14 27Z" />,
+  thick = <path d="M16 28L30 28.500L29 36C27 39 20 39 18 36ZM48 28L34 28.500L35 36C37 39 44 39 46 36ZM29 29.500L35 29.500" />,
+  star = "M0 -7.500L2.200 -2.600L7.300 -2.300L3.400 1.200L4.600 6.300L0 3.500L-4.600 6.300L-3.400 1.200L-7.300 -2.300L-2.200 -2.600Z";
 const glasses = {
+  "decathlong-soleil": () => frame(visor, "#23262c", "#8f979e"),
+  "ms-sport": () => frame(visor, "#24406e", "#fff"),
+  "elderape-sport": () => frame(visor, "#a3702a", "#dfe64a"),
+  "obtus-soleil": () => <>{frame(thick, "#17181c", "#17181c", 3)}<path d="M12 29L17 29M47 29L52 29" stroke="#e9b838" strokeWidth="2.600" /></>,
+  "shiltonton-soleil": () => frame(thick, "#35512f", "#7a4a28", 3),
+  "fede-aviateur": () => frame(glasses.aviateur("#c3c7cc").props.children, "#1b2a4d", "#c3c7cc", 2),
+  lecture: () => frame(<path d="M17 33L30 33C30 38 27 41 23.500 41C20 41 17 38 17 33ZM47 33L34 33C34 38 37 41 40.500 41C44 41 47 38 47 33ZM30 34L34 34" />, "#fff6", "#a9823c", 2),
+  papillon: () => frame(<path d="M13 25C20 27 27 28 30 31C29 37 26 38 22 38C17 38 15 32 13 25ZM51 25C44 27 37 28 34 31C35 37 38 38 42 38C47 38 49 32 51 25ZM30 31L34 31" />, "#fff6", "#7a2f3d"),
+  mouche: () => frame(<><circle cx="23" cy="33" r="8" /><circle cx="41" cy="33" r="8" /></>, "#6f4322b0", "#6b3d22"),
+  "petard-etoile": () => frame(<><path transform="translate(23 33)" d={star} /><path transform="translate(41 33)" d={star} /></>, "#2f1d55c0", "#5b36a8", 2),
   vue: (c) => <g fill="#fff6" stroke={c} strokeWidth="2.600"><rect x="17.500" y="28" width="12" height="9.500" rx="3" /><rect x="34.500" y="28" width="12" height="9.500" rx="3" /><path d="M29.500 31L34.500 31" /></g>,
   rondes: (c) => <g fill="#fff6" stroke={c} strokeWidth="2.400"><circle cx="24" cy="32.500" r="6" /><circle cx="40" cy="32.500" r="6" /><path d="M30 32L34 32" /></g>,
   soleil: (c) => <g fill="#1d2a3a" stroke={c} strokeWidth="2.600"><path d="M16 28L30 28.500L29 36C27 39 20 39 18 36ZM48 28L34 28.500L35 36C37 39 44 39 46 36Z" /><path d="M29 29.500L35 29.500" /></g>,
@@ -474,6 +519,10 @@ export function OptionIcon({ group, id, look, team }) {
   }
   if (group === "bronzage" && id !== "lunettes") return box(<>{arm(colour(look, "peau"), id === "boulodrome" ? "#c0562f" : "#b9713f", team)}{id === "boulodrome" && <circle cx="51" cy="13" r="6" fill="#ffca1c" stroke={ink} strokeWidth="2" />}</>);
   if (group === "tatouage") return box(<><circle {...line} cx="32" cy="32" r="27" fill={colour(look, "peau")} /><g fill="none" stroke={["p7", "p8", "p9"].includes(look.peau) ? "#1c120e" : "#33454f"} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">{inks[id]}</g></>);
+  if (group === "port") {
+    const [c, peak] = [colour(look, "chapeaucol"), <P key="v" fill={colour(look, "chapeaucol")} d="M14 40C22 32 42 32 50 40C54 45 52 50 47 48C38 43 26 43 17 48C12 50 10 45 14 40Z" />];
+    return box(<><P fill={c} d="M12 40C12 20 21 12 32 12C43 12 52 20 52 40C41 34 23 34 12 40Z" /><P {...thin} d="M32 12L32 35" />{id === "droit" ? peak : id === "travers" ? <P fill={c} d="M10 40C16 33 30 32 38 35C30 40 20 47 9 50C4 50 5 44 10 40Z" /> : <P fill="none" strokeWidth="2.600" d="M23 36C25 28 39 28 41 36" />}</>);
+  }
   if (group === "signe" && id === "doigt") return box(<><P fill={colour(look, "peau")} d="M23 58L23 14Q23 7 32 7T41 14L41 58Z" /><P {...thin} strokeWidth="1.800" d="M27 13Q32 9 37 13M28 47L36 47" /><rect {...line} x="19" y="24" width="26" height="14" rx="4" fill="#d99a62" /><rect x="27" y="26.500" width="10" height="9" fill="#fbefdc" /></>);
   const flat = { haut: tops, bas: bottoms, pieds: shoes, chaussettes: socks }[group]?.[id];
   if (flat) return box(flat(group === "haut" ? team : ownColours(group, id) ? undefined : c));

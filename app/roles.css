@@ -39,6 +39,23 @@
   margin: 8px 0 0;
   text-align: center;
 }
+/* Between two rounds, the three buttons alone: the result already fills a phone. */
+.final .rolepick {
+  margin: 0;
+}
+.final .rolepick h3 {
+  display: none;
+}
+.final .rolepick .match-options button {
+  min-height: 44px;
+}
+.final .rolepick .match-options .lot {
+  flex-direction: row;
+  gap: 5px;
+}
+.final .rolepick .lot svg {
+  width: 20px;
+}
 /* Way in during a mène, with a mark: "!" to answer, an hourglass, then a tick until the next mène. */
 .rolestool i,
 .fold i {

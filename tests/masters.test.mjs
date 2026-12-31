@@ -2,16 +2,16 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { floorView, fromAbove, grandView, jackView, lensView, lowView, playView, readable, resultView, screenAt, topView, usualFov } from "../lib/cameras.mjs";
 import { anyMap, drawMap, entranceOf, maps, nightOf } from "../lib/maps.mjs";
-import { chances, handOf } from "../lib/odds.mjs";
+import { chances, handOf, isTelling } from "../lib/odds.mjs";
 import { counted, floorNews, plates, reading } from "../lib/show.js";
 import { era } from "../lib/stats.mjs";
 import { cheerOf, headline, retake } from "../lib/stakes.mjs";
 
 test("one against one, the floor shows the names of the players, not of the teams", () => {
   const players = ["Julian", "Fanny", "Marius", "Nine"].map((name) => ({ name, kit: 1 })),
-    end = { phase: "end", round: 2, result: { team: 0, n: 1 } };
-  assert.deepEqual(floorNews(game([3, 1], { ...end, size: 1, players: players.slice(0, 2) })).names, ["JULIAN", "FANNY"]);
-  assert.deepEqual(floorNews(game([3, 1], { ...end, players })).names, ["LES CIGALES", "LES FADAS"]);
+    end = { phase: "end", round: 2, result: { team: 0, n: 1 }, history: [{ team: 1, n: 1 }, { team: 0, n: 5 }], deeds: Array(4).fill({ calls: {} }) };
+  assert.deepEqual(floorNews(game([5, 1], { ...end, size: 1, players: players.slice(0, 2) })).names, ["JULIAN", "FANNY"]);
+  assert.deepEqual(floorNews(game([5, 1], { ...end, players })).names, ["LES CIGALES", "LES FADAS"]);
 });
 
 const roles = { 1: [1], 2: [0, 2], 3: [0, 1, 2] },
@@ -32,6 +32,15 @@ test("a computer waits for the entrance, only before the first throw of a game",
   assert.equal(entranceOf({ map: "masters", round: 2 }), 0);
   assert.equal(entranceOf({ map: "masters", round: 1, tir: {} }), 0);
   assert.equal(entranceOf({ map: "port", round: 1 }), 0);
+});
+
+test("no chances to win at the start of a game: two mènes won, then 5 points in 13 or 3 in 7", () => {
+  const at = (score, goal, menes = 2) =>
+    game(score, { goal, phase: "end", round: menes, result: { team: 1, n: 1 }, history: Array(menes).fill({ team: 1, n: 1 }), deeds: Array(4).fill({ calls: {} }) });
+  for (const [score, goal, menes, told] of [[[0, 1], 13, 1, false], [[0, 4], 13, 3, false], [[0, 5], 13, 1, false], [[0, 5], 13, 2, true], [[1, 2], 7, 3, false], [[0, 3], 7, 1, false], [[1, 3], 7, 3, true]]) {
+    assert.equal(isTelling(at(score, goal, menes)), told, `${score} en ${goal}`);
+    assert.equal(floorNews(at(score, goal, menes))?.kind, told ? "chances" : undefined);
+  }
 });
 
 test("the hall celebrates a shot that takes the point back, and no other", () => {

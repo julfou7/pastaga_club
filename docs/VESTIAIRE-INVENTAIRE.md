@@ -254,24 +254,56 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `chapeau:aucun` | Chapeau | Tête nue | Départ | Dès le départ | essayage |
 | `chapeau:casquette` | Chapeau | Casquette | Départ | Dès le départ | essayage |
 | `chapeau:bob` | Chapeau | Bob | Départ | Dès le départ | essayage |
+| `chapeau:bonnet` | Chapeau | Bonnet | Départ | Dès le départ | essayage |
 | `chapeau:beret` | Chapeau | Béret | Progression | 400 points d’expérience | essayage |
-| `chapeau:paille` | Chapeau | Chapeau de paille | Progression | 6 200 points d’expérience | à compléter |
+| `chapeau:paille` | Chapeau | Chapeau de paille | Progression | 6 200 points d’expérience | essayage |
 | `chapeau:visiere` | Chapeau | Visière | Défis | Niveau 4 de la campagne de tir | essayage |
-| `chapeau:bandana` | Chapeau | Bandana | Progression | 250 contrats du bar remplis | à compléter |
-| `chapeau:canotier` | Chapeau | Canotier | Défis | 25 réussis aux 100 défis | à compléter |
-| `chapeau:capeline` | Chapeau | Capeline | Progression | 20 victoires en multi | à compléter |
-| `chapeau:helice` | Chapeau | Casquette à hélice | Défis | Défi du jour fini 14 fois | à compléter |
-| `chapeau:couronne` | Chapeau | Couronne du roi du carreau | Défis | Niveau 24 de la campagne de tir | à compléter |
+| `chapeau:bandana` | Chapeau | Bandana | Progression | 250 contrats du bar remplis | essayage |
+| `chapeau:canotier` | Chapeau | Canotier | Défis | 25 réussis aux 100 défis | essayage |
+| `chapeau:capeline` | Chapeau | Capeline | Progression | 20 victoires en multi | essayage |
+| `chapeau:helice` | Chapeau | Casquette à hélice | Défis | Défi du jour fini 14 fois | essayage |
+| `chapeau:couronne` | Chapeau | Couronne du roi du carreau | Défis | Niveau 24 de la campagne de tir | essayage |
+| `chapeau:gavroche` | Chapeau | Casquette de papé | Progression | 1 900 points d’expérience | essayage |
+| `chapeau:ms-casquette` | Chapeau | Casquette MS Pastaga | Progression | 12 victoires en multi | essayage |
+| `chapeau:decathlong-casquette` | Chapeau | Casquette Décathlong | Progression | 20 contrats du bar remplis | essayage |
+| `chapeau:croupier` | Chapeau | Visière de croupier | Défis | 15 réussis aux 100 défis | essayage |
+| `chapeau:marin` | Chapeau | Bonnet de marin | Progression | 4 700 points d’expérience | essayage |
+| `chapeau:fede-casquette` | Chapeau | Casquette de la fédé | Défis | Niveau 9 de la campagne de tir | essayage |
+| `chapeau:petard-filet` | Chapeau | Casquette à filet Club Pétard | Progression | 45 contrats du bar remplis | essayage |
+| `chapeau:obtus-filet` | Chapeau | Casquette à filet Obtus | Progression | 68 contrats du bar remplis | essayage |
+| `chapeau:fede-bonnet` | Chapeau | Bonnet de la fédé | Défis | Niveau 13 de la campagne de tir | essayage |
+| `chapeau:ms-bob` | Chapeau | Bob MS Pastaga | Progression | 95 victoires en multi | essayage |
+| `chapeau:elderape-visiere` | Chapeau | Visière Eldérape | Progression | 100 contrats du bar remplis | essayage |
+| `chapeau:petard-bob` | Chapeau | Bob Club Pétard | Défis | 65 réussis aux 100 défis | essayage |
+| `chapeau:fleurs-bob` | Chapeau | Bob à fleurs | Progression | 11 700 points d’expérience | essayage |
+| `chapeau:obtus-bonnet` | Chapeau | Bonnet Obtus | Progression | 155 contrats du bar remplis | essayage |
+| `chapeau:fer-bandana` | Chapeau | Bandana Au Fer | Défis | 80 réussis aux 100 défis | essayage |
+| `chapeau:elderape-casquette` | Chapeau | Casquette Eldérape | Progression | 190 contrats du bar remplis | essayage |
+| `chapeau:shiltonton-casquette` | Chapeau | Casquette Shiltonton | Progression | 160 victoires en multi | essayage |
+| `chapeau:fer-casquette` | Chapeau | Casquette Au Fer | Progression | 240 contrats du bar remplis | essayage |
+| `port:droit` | Façon de porter | Visière devant | Départ | Dès le départ | essayage |
+| `port:envers` | Façon de porter | À l’envers | Départ | Dès le départ | essayage |
+| `port:travers` | Façon de porter | De travers | Départ | Dès le départ | essayage |
 | `lunettes:aucune` | Lunettes | Sans | Départ | Dès le départ | essayage |
 | `lunettes:vue` | Lunettes | De vue | Départ | Dès le départ | essayage |
 | `lunettes:rondes` | Lunettes | Rondes | Progression | 2 300 points d’expérience | essayage |
 | `lunettes:soleil` | Lunettes | De soleil | Progression | 8 200 points d’expérience | essayage |
-| `lunettes:aviateur` | Lunettes | Aviateur | Défis | Niveau 12 de la campagne de tir | à compléter |
-| `lunettes:coeur` | Lunettes | En cœur | Défis | Défi du jour fini 21 fois | à compléter |
+| `lunettes:aviateur` | Lunettes | Aviateur | Défis | Niveau 12 de la campagne de tir | essayage |
+| `lunettes:coeur` | Lunettes | En cœur | Défis | Défi du jour fini 21 fois | essayage |
+| `lunettes:decathlong-soleil` | Lunettes | Soleil Décathlong | Progression | 35 contrats du bar remplis | essayage |
+| `lunettes:lecture` | Lunettes | De lecture | Progression | 5 850 points d’expérience | essayage |
+| `lunettes:obtus-soleil` | Lunettes | Soleil Obtus | Progression | 85 contrats du bar remplis | essayage |
+| `lunettes:papillon` | Lunettes | Papillon de mamé | Défis | Défi du jour fini 25 fois | essayage |
+| `lunettes:ms-sport` | Lunettes | Sport MS Pastaga | Progression | 105 victoires en multi | essayage |
+| `lunettes:fede-aviateur` | Lunettes | Aviateur de la fédé | Défis | Niveau 19 de la campagne de tir | essayage |
+| `lunettes:mouche` | Lunettes | Grosses mouches | Progression | 17 200 points d’expérience | essayage |
+| `lunettes:elderape-sport` | Lunettes | Sport Eldérape | Progression | 210 contrats du bar remplis | essayage |
+| `lunettes:petard-etoile` | Lunettes | Étoiles Club Pétard | Défis | 95 réussis aux 100 défis | essayage |
+| `lunettes:shiltonton-soleil` | Lunettes | Soleil Shiltonton | Progression | 200 victoires en multi | essayage |
 | `lunettes:plongee` | Lunettes | Masque de plongée | Premium | Aucun achat | à compléter |
 | `boucle:aucune` | Boucles d’oreilles | Sans | Départ | Dès le départ | essayage |
 | `boucle:puce` | Boucles d’oreilles | Puce | Départ | Dès le départ | essayage |
-| `boucle:anneau` | Boucles d’oreilles | Anneau | Progression | 5 850 points d’expérience | essayage |
+| `boucle:anneau` | Boucles d’oreilles | Anneau | Progression | 6 700 points d’expérience | essayage |
 | `bouclecote:deux` | undefined | Les deux | Départ | Dès le départ | essayage |
 | `bouclecote:gauche` | undefined | À gauche | Départ | Dès le départ | essayage |
 | `bouclecote:droite` | undefined | À droite | Départ | Dès le départ | essayage |
@@ -281,15 +313,15 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `cou:foulard` | Cou | Foulard | Progression | 120 contrats du bar remplis | à compléter |
 | `cou:sifflet` | Cou | Sifflet d’arbitre | Défis | 50 réussis aux 100 défis | essayage |
 | `cou:chaine` | Cou | Chaîne en or | Progression | 70 victoires en multi | essayage |
-| `cou:cochonnet` | Cou | Pendentif cochonnet | Défis | 65 réussis aux 100 défis | essayage |
-| `cou:cigale` | Cou | Pendentif cigale | Défis | 80 réussis aux 100 défis | essayage |
+| `cou:cochonnet` | Cou | Pendentif cochonnet | Progression | 55 contrats du bar remplis | essayage |
+| `cou:cigale` | Cou | Pendentif cigale | Progression | 135 victoires en multi | essayage |
 | `cou:medaille` | Cou | Médaille de Fanny | Progression | 28 000 points d’expérience | essayage |
 | `poignet:aucun` | Poignet | Rien | Départ | Dès le départ | essayage |
 | `poignet:bracelet` | Poignet | Bracelet brésilien | Départ | Dès le départ | essayage |
 | `poignet:festival` | Poignet | Bracelets de festival | Départ | Dès le départ | essayage |
 | `poignet:eponge` | Poignet | Bandeau éponge | Progression | 60 contrats du bar remplis | essayage |
 | `poignet:digitale` | Poignet | Montre à quartz | Progression | 80 contrats du bar remplis | essayage |
-| `poignet:cuir` | Poignet | Montre en cuir | Défis | Niveau 13 de la campagne de tir | essayage |
+| `poignet:cuir` | Poignet | Montre en cuir | Défis | Niveau 6 de la campagne de tir | essayage |
 | `poignet:gourmette` | Poignet | Gourmette | Progression | 75 victoires en multi | essayage |
 | `poignet:montre` | Poignet | Montre en acier | Progression | 15 000 points d’expérience | essayage |
 | `poignet:or` | Poignet | Montre en or | Progression | 80 victoires en multi | essayage |
@@ -297,7 +329,7 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `poignetcote:droite` | undefined | À droite | Départ | Dès le départ | essayage |
 | `bague:aucune` | Bague | Sans | Départ | Dès le départ | essayage |
 | `bague:alliance` | Bague | Alliance | Départ | Dès le départ | essayage |
-| `bague:chevaliere` | Bague | Chevalière | Progression | 105 victoires en multi | essayage |
+| `bague:chevaliere` | Bague | Chevalière | Défis | Défi du jour fini 40 fois | essayage |
 | `ceinture:aucun` | Ceinture | Rien | Départ | Dès le départ | essayage |
 | `ceinture:chiffon` | Ceinture | Chiffonnette | Départ | Dès le départ | essayage |
 | `ceinture:banane` | Ceinture | Banane | Progression | 90 contrats du bar remplis | à compléter |

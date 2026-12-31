@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { anyLook, clearedFor, plainFor, dials, dialsIn, newLook, goalFor, groups, groupsIn, has, hides, lookOf, missing, offered, optionsIn, ready, sentLook, shortLook, tabs, usual, wardrobe } from "../lib/perso.mjs";
 import { filesOf } from "../lib/coiffe.js";
+import { glasses, hats } from "../lib/garde-robe-tete.mjs";
 import { habits } from "../lib/garde-robe.mjs";
 import { bottoms } from "../lib/garde-robe-bas.mjs";
 import { figureFor } from "../lib/people.mjs";
@@ -162,10 +163,12 @@ test("ce qui manque existe, et n'est jamais le départ", () => {
 });
 test("chaque choix montré change le perso en 3D, et chaque choix qui ne change rien est caché", () => {
   // Un homme et une femme, avec de quoi voir la couleur d'un chapeau, de lunettes ou d'une barbe.
-  const bases = ["homme", "femme"].map((base) => ({ ...usual, base, barbe: "courte", moustache: "croc", poils: base === "homme" ? "noir" : "roux", chapeau: "bob", lunettes: "vue", tatouage: "ancre" })),
+  const bases = ["homme", "femme"].map((base) => ({ ...usual, base, barbe: "courte", moustache: "croc", poils: base === "homme" ? "noir" : "roux", chapeau: "casquette", lunettes: "vue", tatouage: "ancre" })),
     drawn = (look) => {
       const { name, tint, look: { key: _, ...rest } } = figureFor(look);
-      for (const slot of ["coupe", "chapeau", "lunettes"]) rest[slot] = filesOf({ [slot]: rest.coiffe[slot] }).join();
+      for (const slot of ["coupe", "chapeau", "lunettes"]) rest[slot] = filesOf({ [slot]: rest.coiffe[slot], port: rest.coiffe.port }).join();
+      // Several models share a shape: what is painted on it counts.
+      rest.models = [hats[rest.coiffe.chapeau], glasses[rest.coiffe.lunettes]];
       rest.barbe = filesOf({ barbe: rest.coiffe.barbe, moustache: rest.coiffe.moustache }).filter((f) => !f.startsWith("coupe")).join();
       const { cheveux, poils, moustachecol, chapeaucol, lunettescol } = rest.coiffe;
       return JSON.stringify([name, tint, { ...rest, coiffe: { cheveux, poils, moustachecol, chapeaucol, lunettescol } }]);

@@ -285,3 +285,11 @@ test("Les objets gagnés suivent le compte et se réunissent", async () => {
   await call(ben, "create", { name: "Ben" });
   assert.deepEqual((await call(ben, "record", { kept: ["noire"] })).kept, []);
 });
+test("Les parties de chaque triplette suivent le compte, le plus grand nombre gagne", async () => {
+  const { call, google } = club();
+  assert.deepEqual((await google(phone, { name: "Ana", triplettes: { "mat-1": [12, 5] } })).triplettes, { "mat-1": [12, 5] });
+  assert.deepEqual((await google(computer, { triplettes: { "mat-1": [9, 9], "or-0": [3, 0] } })).triplettes, { "mat-1": [12, 9], "or-0": [3, 0] });
+  for (const triplettes of [{}, null, "or", { "mat-1": [2, 0] }]) assert.deepEqual((await call(phone, "record", { triplettes })).triplettes, { "mat-1": [12, 9], "or-0": [3, 0] });
+  await call(ben, "create", { name: "Ben" });
+  assert.deepEqual((await call(ben, "record", { triplettes: { "mat-1": [2, 0] } })).triplettes, {});
+});

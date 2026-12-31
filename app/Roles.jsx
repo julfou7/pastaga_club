@@ -233,11 +233,12 @@ function Places({ g, crew, seat, swap, busy, propose, answer, close }) {
   );
 }
 // Before the game, a role is taken at once: `pick` receives it.
-// `draw`: leaves them to the draw, before a tournament (`g.lot`). It is made at the start, and nobody has a role until then.
+// `draw`: leaves them to the draw, before a tournament and between two of its rounds (`g.lot`). It is made at the start, and nobody
+// has a role until then.
 export function RolePick({ g, seat, busy, pick, draw }) {
   const crew = g.players.filter((p, i) => p && i % 2 === seat % 2).length,
     { roles } = formats[g.gaps ? crew : g.size],
-    lot = g.lot === true,
+    lot = g.lot === true || (g.phase === "won" && !!g.lot),
     kit = lot ? null : roleOf(g.players[seat]);
   return (
     <div className="rolepick">
@@ -260,7 +261,7 @@ export function RolePick({ g, seat, busy, pick, draw }) {
           </button>
         )}
       </div>
-      {lot && <p className="lotsays">Réponse au lancement du tournoi !</p>}
+      {lot && g.phase === "lobby" && <p className="lotsays">Réponse au lancement du tournoi !</p>}
     </div>
   );
 }
