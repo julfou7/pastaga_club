@@ -91,7 +91,7 @@ import { Arrival } from "./Arrival";
 import { ArrivalBell, BackCard, BackList, FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
 import { isLook, newLook, sentLook, wornLook } from "../lib/perso.mjs";
 import { Player } from "./Player";
-import { pointers, profileOf } from "../lib/gesture-profiles.mjs";
+import { manyOf, pointers, wordOf } from "../lib/gesture-profiles.mjs";
 import { Gear, Profile, ProfileRow } from "./Profile";
 import { GiftBox, GiftCard } from "./Gift";
 import { Haul } from "./Haul";
@@ -924,7 +924,7 @@ export default function Club() {
     if (!isLook(someone) && !friendSecret()) save("perso", (someone = sentLook(newLook())));
     setPerso(someone);
     const gesture = new URLSearchParams(location.search).get("geste") ?? prefs("geste", "");
-    setGestureId(profileOf(gesture) ? gesture : "");
+    setGestureId(wordOf(manyOf(gesture)));
     const pointing = prefs("pointage", "");
     setPointId(Object.hasOwn(pointers, pointing) ? pointing : "");
     best.current = Number(prefs("tir", 0)) || 0;
