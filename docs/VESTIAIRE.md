@@ -95,7 +95,7 @@ Depuis la fin décembre 2026, un haut peut avoir sa vraie coupe, taillée et cou
 
 ## Les bas à leur propre coupe
 
-Même principe que les hauts : six **coupes** (`jogging`, `pantalon`, `cargo`, `bermuda`, `short`, `jupe`) et vingt **modèles** peints dans le navigateur (`lib/garde-robe-bas.mjs`, `lib/peinture-bas.js`). Le bermuda et le short du départ restent ceux du corps de base.
+Même principe que les hauts : six **coupes** (`jogging`, `pantalon`, `cargo`, `bermuda`, `short`, `jupe`) et trente-huit **modèles** peints dans le navigateur (`lib/garde-robe-bas.mjs`, `lib/peinture-bas.js`). Le bermuda et le short du départ restent ceux du corps de base.
 
 | Identifiant | Nom | Coupe | Marque | Dessin | Comment le gagner |
 |---|---|---|---|---|---|
@@ -119,8 +119,26 @@ Même principe que les hauts : six **coupes** (`jogging`, `pantalon`, `cargo`, `
 | `bas:jupe-fleurs` | Jupe à fleurs | `jupe` | Aucune | Crème, petites fleurs rouges et jaunes | 125 contrats du bar remplis |
 | `bas:fede-jupe` | Jupe de la fédé | `jupe` | FF PASTAGA | Marine, bandes rouge et ivoire en bas | 175 contrats du bar remplis |
 | `bas:kilt` | Kilt du cousin | `jupe` | Aucune | Carreaux rouges, verts et marine, fil jaune, plis derrière | 19 000 points d'expérience |
+| `bas:decathlong-jogging` | Jogging Décathlong | `jogging` | DÉCATHLONG | Gris chiné, côtés foncés à filet écru | 45 parties finies en multi |
+| `bas:ms-short` | Short MS Pastaga | `short` | MS PASTAGA | Blanc, bandes marine et rouge en bas | 100 parties finies en multi |
+| `bas:elderape-short` | Short Eldérape | `short` | ELDÉRAPE | Jaune, côtés noirs | 150 tirs réussis en multi |
+| `bas:petard-jogging` | Jogging Club Pétard | `jogging` | CLUB PÉTARD | Violet sombre, filets jaune et blanc, le pétard sur la cuisse | 180 parties finies en multi |
+| `bas:rayures-bain` | Short de bain rayé | `short` | Aucune | Rayures bordeaux et écrues | 35 carreaux en multi |
+| `bas:madras` | Bermuda madras | `bermuda` | Aucune | Carreaux verts et brique sur fond paille | 100 étoiles aux 100 défis |
+| `bas:jupe-jean` | Jupe en jean | `jupe` | Aucune | Toile de jean, surpiqûres orangées | 125 étoiles aux 100 défis |
+| `bas:chasseur` | Cargo de chasseur | `cargo` | Aucune | Camouflage kaki, grandes poches | 400 tirs réussis en multi |
+| `bas:ms-jupe` | Jupe plissée MS Pastaga | `jupe` | MS PASTAGA | Blanche, plissée, bandes marine et rouge en bas | 75 carreaux en multi |
+| `bas:ms-bermuda` | Bermuda MS Pastaga | `bermuda` | MS PASTAGA | Gris chiné, bord marine, logo sur la cuisse | 210 victoires en multi |
+| `bas:fede-short` | Short de la fédé | `short` | FF PASTAGA | Marine, côté rouge à filets ivoire, écusson | 215 contrats du bar remplis |
+| `bas:peintre` | Pantalon de peintre | `pantalon` | Aucune | Écru, taches de peinture | 225 contrats du bar remplis |
+| `bas:obtus-bermuda` | Bermuda Obtus | `bermuda` | OBTUS | Noir, poches de derrière et filet jaunes | 550 tirs réussis en multi |
+| `bas:mariage` | Pantalon de mariage | `pantalon` | Aucune | Gris anthracite à fines raies, pli marqué | 200 parties finies en multi |
+| `bas:shiltonton-pantalon` | Pantalon Shiltonton | `pantalon` | SHILTONTON | Écru, filet marine sur le côté, ourlet tricolore | 230 victoires en multi |
+| `bas:fer-bermuda` | Bermuda Au Fer | `bermuda` | PÉTANQUE AU FER | Rouge, côté noir, logo sur la cuisse | 265 contrats du bar remplis |
+| `bas:rapiece` | Jean rapiécé | `pantalon` | Aucune | Jean délavé, trois pièces cousues | 280 contrats du bar remplis |
+| `bas:cuistot` | Pantalon de cuistot | `pantalon` | Aucune | Pied-de-poule noir et blanc | 300 parties finies en multi |
 
-[Les seize premiers](../art/lanceur/garde-robe-bas.jpg) · [les quatre jupes](../art/lanceur/garde-robe-jupes-gilets.jpg)
+[Les seize premiers](../art/lanceur/garde-robe-bas.jpg) · [les quatre jupes](../art/lanceur/garde-robe-jupes-gilets.jpg) · [les dix-huit suivants](../art/lanceur/garde-robe-bas-2.jpg)
 
 - **Aucune couleur d'équipe sur un bas** : elle se lit déjà sur le haut.
 - **Si une coupe n'arrive pas** (réseau coupé), le bermuda reste porté.

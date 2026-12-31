@@ -288,6 +288,24 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `bas:jupe-fleurs` | Bas | Jupe à fleurs | Progression | 125 contrats du bar remplis | essayage |
 | `bas:fede-jupe` | Bas | Jupe de la fédé | Progression | 175 contrats du bar remplis | essayage |
 | `bas:kilt` | Bas | Kilt du cousin | Progression | 19 000 points d’expérience | essayage |
+| `bas:decathlong-jogging` | Bas | Jogging Décathlong | Progression | 45 parties finies en multi | essayage |
+| `bas:ms-short` | Bas | Short MS Pastaga | Progression | 100 parties finies en multi | essayage |
+| `bas:elderape-short` | Bas | Short Eldérape | Progression | 150 tirs réussis en multi | essayage |
+| `bas:petard-jogging` | Bas | Jogging Club Pétard | Progression | 180 parties finies en multi | essayage |
+| `bas:rayures-bain` | Bas | Short de bain rayé | Progression | 35 carreaux en multi | essayage |
+| `bas:madras` | Bas | Bermuda madras | Défis | 100 étoiles aux 100 défis | essayage |
+| `bas:jupe-jean` | Bas | Jupe en jean | Défis | 125 étoiles aux 100 défis | essayage |
+| `bas:chasseur` | Bas | Cargo de chasseur | Progression | 400 tirs réussis en multi | essayage |
+| `bas:ms-jupe` | Bas | Jupe plissée MS Pastaga | Progression | 75 carreaux en multi | essayage |
+| `bas:ms-bermuda` | Bas | Bermuda MS Pastaga | Progression | 210 victoires en multi | essayage |
+| `bas:fede-short` | Bas | Short de la fédé | Progression | 215 contrats du bar remplis | essayage |
+| `bas:peintre` | Bas | Pantalon de peintre | Progression | 225 contrats du bar remplis | essayage |
+| `bas:obtus-bermuda` | Bas | Bermuda Obtus | Progression | 550 tirs réussis en multi | essayage |
+| `bas:mariage` | Bas | Pantalon de mariage | Progression | 200 parties finies en multi | essayage |
+| `bas:shiltonton-pantalon` | Bas | Pantalon Shiltonton | Progression | 230 victoires en multi | essayage |
+| `bas:fer-bermuda` | Bas | Bermuda Au Fer | Progression | 265 contrats du bar remplis | essayage |
+| `bas:rapiece` | Bas | Jean rapiécé | Progression | 280 contrats du bar remplis | essayage |
+| `bas:cuistot` | Bas | Pantalon de cuistot | Progression | 300 parties finies en multi | essayage |
 | `pieds:baskets` | Chaussures | Baskets | Départ | Dès le départ | essayage |
 | `pieds:espadrilles` | Chaussures | Espadrilles | Départ | Dès le départ | essayage |
 | `pieds:bouliste` | Chaussures | Espadrilles du bouliste | Départ | Dès le départ | essayage |

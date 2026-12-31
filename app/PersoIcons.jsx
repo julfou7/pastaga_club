@@ -399,13 +399,33 @@ const tops = {
   costume: (c) => <><P fill={c} d={sleeves} /><P fill="#fff" d="M25 9L32 34L39 9C36 13 28 13 25 9Z" /><P fill={ink} d="M32 16L27 13L27 20ZM32 16L37 13L37 20Z" strokeWidth="1" /><P {...thin} d="M25 9L22 22L32 36L42 22L39 9M32 36L32 56" /></>,
   peignoir: (c) => <><P fill={c} d="M22 8L8 18L5 46L14 47L17 32L15 61L49 61L47 32L50 47L59 46L56 18L42 8Z" /><P fill="#fff" d="M22 8L32 34L42 8L47 12L34 40L30 40L17 12Z" /><P fill="#ffca1c" d="M17 39L47 39L47 45L17 45Z" /></>,
 };
+const stripe = (colour, d, wide = 2.6) => <path stroke={colour} strokeWidth={wide} d={d} />;
 const skirt = "M20 9L44 9L54 46C44 51 20 51 10 46Z";
 const legs = (end, wide = 0) => `M17 8L47 8L${50 + wide} ${end}L${35 - wide} ${end}L32 24L${29 + wide} ${end}L${14 - wide} ${end}Z`;
+const short = (base, mark) => <><P fill={base} d={legs(36, 2)} />{mark}<P fill="none" d={legs(36, 2)} /></>;
 const bottoms = {
   bermuda: (c) => <><P fill={c} d={legs(44)} /><P {...thin} d="M17 14L47 14M15 39L28 39M36 39L49 39" /></>,
   short: (c) => <><P fill={c} d={legs(34, 1)} /><P {...thin} d="M17 14L47 14" /></>,
   jean: (c) => <><P fill={c} d={legs(60)} /><P {...thin} stroke="#f0b04a" d="M18 13L46 13M20 14C20 20 24 21 27 20M44 14C44 20 40 21 37 20" /></>,
   "jupe-fleurs": () => <><P fill="#f1e6cf" d={skirt} /><g fill="#c9543f"><path d="M22 22c3-4 6-4 8 0-3-1-5-1-8 0zM35 31c3-4 6-4 8 0-3-1-5-1-8 0zM18 40c3-4 5-4 7 0-2-1-4-1-7 0z" /></g><P {...thin} stroke="#5f8a5a" d="M26 23L25 28M39 32L38 37M38 17L41 20" /></>,
+  "fede-short": () => short("#16233f", stripe("#c43136", "M19 11L15 34M45 11L49 34")),
+  "ms-short": () => short("#f6f5f1", stripe("#1c2436", "M14 30L30 30M35 30L50 30")),
+  "elderape-short": () => short("#dfe64a", stripe("#17191d", "M18 11L14 34M46 11L50 34", 5)),
+  "rayures-bain": () => short("#f3eee0", stripe("#8c2f3e", "M21 10L18 34M27 10L25 34M37 10L39 34M43 10L46 34")),
+  "ms-bermuda": () => <><P fill="#a9adb3" d={legs(44)} /><path stroke="#1c2436" strokeWidth="3" d="M15 42H29M36 42H49" /></>,
+  "obtus-bermuda": () => <><P fill="#2b2e34" d={legs(44)} /><P fill="#ecc52c" d="M20 18H28V27H20ZM37 18H45V27H37Z" /></>,
+  "fer-bermuda": () => <><P fill="#a3182e" d={legs(44)} /><path stroke="#1b1c20" strokeWidth="4" d="M19 11L16.500 43M45 11L47.500 43" /><circle cx="39" cy="33" r="3.500" fill="none" stroke="#fff" strokeWidth="1.800" /></>,
+  "madras": () => <><P fill="#e6d5a8" d={legs(44)} /><path stroke="#4f8a6b" strokeWidth="2.600" opacity=".7" d="M17 20H47M16 32H29M36 32H48M22 9L20 43M42 9L44 43" /><path stroke="#b5523f" strokeWidth="1.500" d="M17 25H47M16 38H29M36 38H48M27 9L25 43M37 9L39 43" /></>,
+  "decathlong-jogging": () => <><P fill="#747b83" d={legs(60, -1)} /><path stroke="#e9e7e0" strokeWidth="2" d="M20 11L18 57M44 11L46 57" /><path stroke="#3a3f47" strokeWidth="4" d="M15.500 57H28M36 57H48.500" /></>,
+  "petard-jogging": () => <><P fill="#4b2f7d" d={legs(60, -1)} /><path stroke="#ffc940" strokeWidth="2" d="M19 11L16.500 57M45 11L47.500 57" /><P fill="#f6f5f1" d="M39 24L43 24L43 33L39 33Z" /></>,
+  "shiltonton-pantalon": () => <><P fill="#e9e0cc" d={legs(60)} /><path stroke="#2c3d66" strokeWidth="2.200" d="M19 11L16 58M45 11L48 58" /><path stroke="#c22a35" strokeWidth="1.600" d="M15 55H28M36 55H49" /></>,
+  "mariage": () => <><P fill="#34373f" d={legs(60)} /><path stroke="#c9cbd2" strokeWidth="1.200" d="M20 10L17 58M24 10L21 58M28 10L25 58M44 10L47 58M40 10L43 58M36 10L39 58" /></>,
+  "cuistot": () => <><P fill="#f3f1ea" d={legs(60)} /><path stroke="#23272e" strokeWidth="2.600" strokeDasharray="2.600 2.600" d="M19 14H46M18 20H46M18 26H47M17 32H29M35 32H47M17 38H29M36 38H48M16 44H28M36 44H48M16 50H28M36 50H49M15 56H28M36 56H49" /></>,
+  "peintre": () => <><P fill="#ebe7dc" d={legs(60)} /><circle cx="22" cy="20" r="2.600" fill="#5f8a5a" /><circle cx="41" cy="26" r="3" fill="#c9543f" /><circle cx="24" cy="38" r="2" fill="#e3b23c" /><circle cx="43" cy="44" r="2.200" fill="#3f7f8a" /><circle cx="20" cy="50" r="1.800" fill="#6a4a7d" /></>,
+  "rapiece": () => <><P fill="#46536a" d={legs(60)} /><P fill="#8f2a2c" d="M37 33L46 32L47 42L38 43Z" /><P fill="#c8b48a" d="M19 20L26 20L26 28L19 28Z" /></>,
+  "chasseur": () => <><P fill="#7a7753" d={legs(60, 2)} /><path fill="#4c5538" d="M19 14q6-3 9 1t-4 4-5-5zM39 22q5-3 7 1t-3 5-4-6zM17 38q6-3 8 1t-3 5-5-6zM39 46q5-3 7 1t-3 5-4-6z" /><path fill="#3a3527" d="M38 12q4-2 5 1t-3 3-2-4zM20 27q4-2 5 1t-3 3-2-4zM42 36q4-2 5 1t-3 3-2-4z" /></>,
+  "ms-jupe": () => <><P fill="#f6f5f1" d={skirt} /><P {...thin} stroke="#a9adb3" d="M24 14L19 47M29 14L27 49M35 14L37 49M40 14L45 47" /><path stroke="#1c2436" strokeWidth="2.600" fill="none" d="M11 43C22 47 42 47 53 43" /></>,
+  "jupe-jean": () => <><P fill="#4d5d78" d={skirt} /><P {...thin} stroke="#d99a4e" d="M20 14H44M32 14V49M11.500 43C22 47 42 47 52.500 43" /></>,
   "fede-jupe": () => <><P fill="#16233f" d={skirt} /><path stroke="#c43136" strokeWidth="3" fill="none" d="M12 39C22 43 42 43 52 39" /><path stroke="#f3eee0" strokeWidth="1.800" fill="none" d="M11 42.500C22 46.500 42 46.500 53 42.500" /></>,
   kilt: () => <><P fill="#8f2a2c" d={skirt} /><path stroke="#16233f" strokeWidth="3.200" opacity=".8" fill="none" d="M17 22H47M13 36H51M26 9L22 49M38 9L42 49" /><path stroke="#e9c24a" strokeWidth="1.200" fill="none" d="M15 29H49M32 9V50" /><P fill="none" d={skirt} /></>,
   jupe: (c) => <><P fill={c} d={skirt} /><P {...thin} d="M20 15L44 15M25 16L20 48M39 16L44 48M32 16L32 49" /></>,
