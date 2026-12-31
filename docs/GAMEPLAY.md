@@ -2138,10 +2138,11 @@ Le personnage lui-même : les étapes Corps, Visage, Tête, Tenue et Sponsors de
   - « Signes », à l'étape Visage, un à la fois : taches de rousseur, joues rouges, rides, grain de beauté (joue gauche, joue droite ou près des lèvres), cicatrice au sourcil gauche, pansement sur la joue gauche ou à un doigt de la main droite. Les taches de rousseur, les rides et les rougeurs ont aussi leur curseur, et peuvent s'ajouter à un autre signe.
   - « Bronzage », à l'étape Corps : la marque du tee-shirt sur les bras, le cou et au-dessus des chaussettes, la marque des lunettes, ou « Été au boulodrome », les deux avec le nez et les joues rougis.
   - « Tatouage », à l'étape Corps : ancre, cigale, soleil ou boules croisées, sur un avant-bras ou un mollet, à droite ou à gauche. Une manche longue ou un pantalon le cache. Il reste du même côté chez un gaucher.
-- **25 réglages fins** (`dials`, `lib/perso.mjs`), libres pour tout le monde, en 21 crans, ou 11 pour le ventre, le double menton, les taches de rousseur, les rides et les rougeurs :
+- **27 réglages fins** (`dials`, `lib/perso.mjs`), libres pour tout le monde, en 21 crans, ou 11 pour le ventre, le double menton, les taches de rousseur, les rides, les rougeurs, les cheveux blancs et les poils blancs :
   - corps : taille (4 % de moins à 4 % de plus), corpulence, ventre (environ 10 cm au plus, moins sur une forte carrure), épaules (2,2 cm de chaque côté au plus) ;
   - peau : plus claire ou plus foncée, plus rosée ou plus dorée ;
-  - visage : mâchoire, pommettes, hauteur du menton, double menton, longueur, largeur et pointe du nez, taille, écart et inclinaison des yeux, hauteur et épaisseur des sourcils, largeur de la bouche, lèvres, taille et écart des oreilles, taches de rousseur, rides, joues et nez rouges.
+  - visage : mâchoire, pommettes, hauteur du menton, double menton, longueur, largeur et pointe du nez, taille, écart et inclinaison des yeux, hauteur et épaisseur des sourcils, largeur de la bouche, lèvres, taille et écart des oreilles, taches de rousseur, rides, joues et nez rouges ;
+  - tête : cheveux blancs, poils blancs.
 - **Aucun extrême ne casse un perso** : la carrure et la corpulence réunies restent entre les deux carrures les plus marquées, et la taille entre 1,52 m et 1,93 m.
 - **Chacun a gardé son perso** à l'arrivée de ces choix (#300) : rien ne change tant qu'on n'y touche pas.
 - **Le jean et le bas de survêtement** ont leur vraie coupe, comme les autres [bas](#mon-joueur). Le sponsor de poitrine est en face de la cigale, à la même hauteur. Ce qui pend à la ceinture est posé sur la hanche, quelle que soit la carrure.
