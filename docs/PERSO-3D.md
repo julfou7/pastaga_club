@@ -4,7 +4,7 @@ Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. 
 
 - **Ce qui existe** : les étapes Corps, Visage, Tête, Tenue et Sponsors de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 293 variantes, 102 couleurs et [27 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 311 variantes, 102 couleurs et [27 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -97,10 +97,12 @@ Mètres, les pieds au sol, `y` vers le haut, `z` vers l'avant, `x` vers **sa gau
 | Yeux, repère pour `lunettes` | `eye_l`, `eye_r` | ±0,029 ; 1,622 ; 0,128 |
 | `cou` | `neck_01`, puis `spine_03` pour ce qui pend | 0 ; 1,492 ; 0,014 |
 | `haut` | `spine_01` à `spine_03`, `clavicle`, `upperarm`, `lowerarm` | selon les poids |
-| `poignet` | `lowerarm_tw2_l` et `hand_l`, **à gauche** : la main droite lance | main à 0,492 ; 1,080 ; 0,203 |
+| `poignet` | `lowerarm_l` ou `lowerarm_r` selon `poignetcote`, à gauche au départ | main à 0,492 ; 1,080 ; 0,203 |
 | `ceinture` | `pelvis`, sur le côté gauche | 0 ; 0,940 ; 0,007 |
 | `bas` | `pelvis`, `thigh`, `calf` | selon les poids |
 | `pieds`, `chaussettes` | `foot`, `ball`, `calf` | cheville à ±0,192 ; 0,071 ; 0,015 |
+
+Les bijoux (`poignet`, `cou` sauf serviette et foulard, `boucle`, `bague`, `ceinture` sauf banane) n'ont pas de fichier : `lib/bijoux.js` les fabrique et cherche lui-même la peau ou le tissu sous chacun, au repos. `boucle` tient à `head`, `bague` à la première phalange de l'annulaire gauche ou de l'auriculaire droit.
 
 - Le squelette a 61 os, communs à tout le monde. Leurs noms et leurs parents sont dans [`art/lanceur/squelette.py`](../art/lanceur/squelette.py) et dans l'en-tête de `corps.bin`. **Garde-les** : les gestes s'écrivent en angles et s'adaptent à une autre carrure.
 - Les semelles actuelles soulèvent le corps de 1,6 cm (`sole`). D'autres chaussures peuvent demander une autre valeur.
@@ -443,6 +445,29 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `chaussettes` | `losanges` | Losanges de papé | 14 200 points d’expérience |
 | `chaussettes` | `petard-chaussettes` | Chaussettes Club Pétard | 55 réussis aux 100 défis |
 | `chaussettes` | `obtus-chaussettes` | Chaussettes Obtus | 130 contrats du bar remplis |
+| `poignet` | `aucun` (départ) | Rien | libre |
+| `poignet` | `bracelet` | Bracelet brésilien | libre |
+| `poignet` | `festival` | Bracelets de festival | libre |
+| `poignet` | `eponge` | Bandeau éponge | 60 contrats du bar remplis |
+| `poignet` | `digitale` | Montre à quartz | 80 contrats du bar remplis |
+| `poignet` | `cuir` | Montre en cuir | niveau 13 de la campagne de tir |
+| `poignet` | `gourmette` | Gourmette | 75 victoires en multi |
+| `poignet` | `montre` | Montre en acier | 15 000 points d’expérience |
+| `poignet` | `or` | Montre en or | 80 victoires en multi |
+| `poignetcote` | `gauche` (départ) | À gauche | libre |
+| `poignetcote` | `droite` | À droite | libre |
+| `bague` | `aucune` (départ) | Sans | libre |
+| `bague` | `alliance` | Alliance | libre |
+| `bague` | `chevaliere` | Chevalière | 105 victoires en multi |
+| `cou` | `aucun` (départ) | Rien | libre |
+| `cou` | `cordon` | Cordon de lunettes | libre |
+| `cou` | `serviette` | Serviette | 25 contrats du bar remplis |
+| `cou` | `foulard` | Foulard | 120 contrats du bar remplis |
+| `cou` | `sifflet` | Sifflet d’arbitre | 50 réussis aux 100 défis |
+| `cou` | `chaine` | Chaîne en or | 70 victoires en multi |
+| `cou` | `cochonnet` | Pendentif cochonnet | 65 réussis aux 100 défis |
+| `cou` | `cigale` | Pendentif cigale | 80 réussis aux 100 défis |
+| `cou` | `medaille` | Médaille de Fanny | 28 000 points d’expérience |
 
 ### Accessoires
 
@@ -466,17 +491,12 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `lunettes` | `aviateur` | Aviateur | niveau 12 de la campagne de tir |
 | `lunettes` | `coeur` | En cœur | 21 jours de défi |
 | `lunettes` | `plongee` | Masque de plongée | bientôt |
-| `cou` | `aucun` (départ) | Rien | libre |
-| `cou` | `serviette` | Serviette | 25 contrats du bar remplis |
-| `cou` | `foulard` | Foulard | 120 contrats du bar remplis |
-| `cou` | `sifflet` | Sifflet d’arbitre | 50 réussis aux 100 défis |
-| `cou` | `chaine` | Chaîne en or | 70 victoires en multi |
-| `cou` | `medaille` | Médaille de Fanny | 28 000 points d’expérience |
-| `poignet` | `aucun` (départ) | Rien | libre |
-| `poignet` | `bracelet` | Bracelet brésilien | libre |
-| `poignet` | `eponge` | Bandeau éponge | 60 contrats du bar remplis |
-| `poignet` | `montre` | Montre | 15 000 points d’expérience |
-| `poignet` | `or` | Montre en or | 80 victoires en multi |
+| `boucle` | `aucune` (départ) | Sans | libre |
+| `boucle` | `puce` | Puce | libre |
+| `boucle` | `anneau` | Anneau | 5 850 points d’expérience |
+| `bouclecote` | `deux` (départ) | Les deux | libre |
+| `bouclecote` | `gauche` | À gauche | libre |
+| `bouclecote` | `droite` | À droite | libre |
 | `ceinture` | `aucun` (départ) | Rien | libre |
 | `ceinture` | `chiffon` | Chiffonnette | libre |
 | `ceinture` | `banane` | Banane | 90 contrats du bar remplis |
