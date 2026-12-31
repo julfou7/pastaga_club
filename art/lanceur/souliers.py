@@ -80,7 +80,7 @@ class Nu:
         for y in np.linspace(0, 1, pas):
             if y < 0.3:
                 k = y / 0.3
-                o, a = np.array([56 + 44 * k, -16 - 1.5 * k, 62 - 20 * k]), np.radians(12 + 78 * k)
+                o, a = np.array([56 + 44 * k, -16 - 1.5 * k, 70 - 28 * k]), np.radians(12 + 78 * k)
             else:
                 k = (y - 0.3) / 0.7
                 s_ = 100 + 161 * np.sin(k * np.pi / 2)
@@ -100,7 +100,7 @@ class Nu:
         n = np.cross(dv, du)
         n *= np.sign((n * (S - S.mean(1, keepdims=True))).sum((1, 2), keepdims=True) + 1e-9)
         # Le haut rentre dans la chaussette de la cheville
-        S = S + unit(n + 1e-9) * np.interp(np.arange(pas), [0, 1, 4], [-3.0, -1.0, 2.7])[:, None, None]
+        S = S + unit(n + 1e-9) * np.interp(np.arange(pas), [0, 1, 3], [-2.0, 1.0, 2.7])[:, None, None]
         S[..., 2] = np.maximum(S[..., 2], 0.8)
         self.S = S
         self.debut = int(np.ceil(0.3 * (pas - 1)))

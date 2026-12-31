@@ -330,6 +330,24 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `pieds:fer-montantes` | Chaussures | Montantes Au Fer | Progression | 260 contrats du bar remplis | essayage |
 | `pieds:bicolores` | Chaussures | Mocassins bicolores | Défis | Niveau 23 de la campagne de tir | essayage |
 | `pieds:shiltonton-mocassins` | Chaussures | Mocassins Shiltonton | Progression | 170 victoires en multi | essayage |
+| `pieds:ms-claquettes` | Chaussures | Claquettes MS Pastaga | Progression | 110 parties finies en multi | essayage |
+| `pieds:decathlong-claquettes` | Chaussures | Claquettes Décathlong | Progression | 135 parties finies en multi | essayage |
+| `pieds:marinieres` | Chaussures | Espadrilles marinières | Défis | 62 réussis aux 100 défis | essayage |
+| `pieds:lavande` | Chaussures | Espadrilles lavande | Défis | Défi du jour fini 65 fois | essayage |
+| `pieds:elderape-claquettes` | Chaussures | Claquettes Eldérape | Progression | 280 tirs réussis en multi | essayage |
+| `pieds:fede-course` | Chaussures | Course de la fédé | Défis | Niveau 19 de la campagne de tir | essayage |
+| `pieds:petard-baskets` | Chaussures | Baskets Club Pétard | Défis | 88 réussis aux 100 défis | essayage |
+| `pieds:ms-baskets` | Chaussures | Baskets MS Pastaga | Progression | 205 victoires en multi | essayage |
+| `pieds:charentaises-tata` | Chaussures | Charentaises de tata | Défis | Défi du jour fini 90 fois | essayage |
+| `pieds:obtus-montantes` | Chaussures | Montantes Obtus | Progression | 315 contrats du bar remplis | essayage |
+| `pieds:obtus-course` | Chaussures | Course Obtus | Progression | 580 tirs réussis en multi | essayage |
+| `pieds:daim-framboise` | Chaussures | Mocassins framboise | Progression | 26 000 points d’expérience | essayage |
+| `pieds:peintre-baskets` | Chaussures | Baskets de peintre | Progression | 335 contrats du bar remplis | essayage |
+| `pieds:elderape-baskets` | Chaussures | Baskets Eldérape | Progression | 340 contrats du bar remplis | essayage |
+| `pieds:vernies` | Chaussures | Vernies de mariage | Défis | 190 étoiles aux 100 défis | essayage |
+| `pieds:fer-course` | Chaussures | Course Au Fer | Progression | 350 contrats du bar remplis | essayage |
+| `pieds:shiltonton-baskets` | Chaussures | Baskets Shiltonton | Progression | 270 victoires en multi | essayage |
+| `pieds:leopard` | Chaussures | Montantes léopard | Progression | 130 carreaux en multi | essayage |
 | `chaussettes:basses` | Chaussettes | Basses | Départ | Dès le départ | essayage |
 | `chaussettes:aucune` | Chaussettes | Sans | Départ | Dès le départ | à compléter |
 | `chaussettes:hautes` | Chaussettes | Remontées | Départ | Dès le départ | essayage |
@@ -389,6 +407,24 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `chapeau:elderape-casquette` | Chapeau | Casquette Eldérape | Progression | 190 contrats du bar remplis | essayage |
 | `chapeau:shiltonton-casquette` | Chapeau | Casquette Shiltonton | Progression | 160 victoires en multi | essayage |
 | `chapeau:fer-casquette` | Chapeau | Casquette Au Fer | Progression | 240 contrats du bar remplis | essayage |
+| `chapeau:decathlong-bob` | Chapeau | Bob Décathlong | Progression | 90 parties finies en multi | essayage |
+| `chapeau:bonnet-mame` | Chapeau | Bonnet de mamé | Progression | 80 carreaux ou palets en multi | essayage |
+| `chapeau:leopard-bob` | Chapeau | Bob léopard | Défis | Défi du jour fini 55 fois | essayage |
+| `chapeau:pasteque` | Chapeau | Bob pastèque | Progression | 110 carreaux en multi | essayage |
+| `chapeau:sombrero` | Chapeau | Sombrero | Défis | Défi du jour fini 75 fois | essayage |
+| `chapeau:obtus-bob` | Chapeau | Bob Obtus | Progression | 450 tirs réussis en multi | essayage |
+| `chapeau:fede-bob` | Chapeau | Bob de la fédé | Progression | 305 contrats du bar remplis | essayage |
+| `chapeau:ms-visiere` | Chapeau | Visière MS Pastaga | Progression | 215 victoires en multi | essayage |
+| `chapeau:melon` | Chapeau | Chapeau melon | Défis | 180 étoiles aux 100 défis | essayage |
+| `chapeau:feutre` | Chapeau | Feutre gris | Progression | 23 000 points d’expérience | essayage |
+| `chapeau:toque` | Chapeau | Toque de cuistot | Progression | 325 parties finies en multi | essayage |
+| `chapeau:elderape-bonnet` | Chapeau | Bonnet Eldérape | Progression | 750 tirs réussis en multi | essayage |
+| `chapeau:fer-filet` | Chapeau | Casquette à filet Au Fer | Progression | 330 contrats du bar remplis | essayage |
+| `chapeau:shiltonton-bonnet` | Chapeau | Bonnet Shiltonton | Progression | 260 victoires en multi | essayage |
+| `chapeau:hautdeforme` | Chapeau | Haut-de-forme | Progression | 120 carreaux en multi | essayage |
+| `chapeau:routier` | Chapeau | Casquette de routier | Progression | 375 parties finies en multi | essayage |
+| `chapeau:chasse` | Chapeau | Casquette de chasseur | Progression | 1 000 tirs réussis en multi | essayage |
+| `chapeau:shiltonton-feutre` | Chapeau | Feutre Shiltonton | Progression | 250 victoires en multi | essayage |
 | `porthaut:droit` | Façon de porter | Comme il tombe | Départ | Dès le départ | essayage |
 | `porthaut:rentre` | Façon de porter | Rentré | Départ | Dès le départ | essayage |
 | `porthaut:col` | Façon de porter | Col relevé | Départ | Dès le départ | essayage |
