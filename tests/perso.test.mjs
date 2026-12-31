@@ -113,8 +113,18 @@ test("chaque réglage fin change le perso en 3D, des deux côtés, et le documen
 });
 test("le tirage ne pousse aucun réglage au bout et ne cumule pas les traits marqués", () => {
   for (let i = 0; i < 1000; i++) for (const [look, most, far] of [[anyLook(none), 3, 5], [newLook(), 2, 3]]) {
-    for (const [id, { row }] of Object.entries(dials)) assert.ok(Math.abs(look[id] ?? 0) <= (tabs.corps.groups.includes(row) ? 5 : far), id);
+    for (const [id, { row }] of Object.entries(dials)) assert.ok(Math.abs(look[id] ?? 0) <= (tabs.corps.groups.includes(row) || ["blancs", "poilsblancs"].includes(id) ? 5 : far), id);
     assert.ok(["menton", "nez", "yeux", "sourcils", "bouche", "oreilles"].filter((id) => look[id] !== usual[id]).length <= most, "trop de traits marqués");
+  }
+});
+test("une moustache d’avant, rangée parmi les barbes, garde la même tête", () => {
+  for (const id of ["moustache", "guidon", "gauloise"]) {
+    const old = { base: "homme", barbe: id, poils: "roux" };
+    assert.deepEqual(shortLook(old), { base: "homme", moustache: id, poils: "roux" }.base === usual.base ? { moustache: id, poils: "roux" } : { base: "homme", moustache: id, poils: "roux" });
+    const { coiffe } = figureFor(old).look;
+    assert.deepEqual([coiffe.barbe, coiffe.moustache, coiffe.moustachecol], ["aucune", id, coiffe.poils]);
+    assert.equal(lookOf(old, all).moustache, id);
+    assert.equal(sentLook(old).moustache, id);
   }
 });
 test("en ligne, le perso part avec les boules et suit un changement dans le salon", async () => {
@@ -152,12 +162,13 @@ test("ce qui manque existe, et n'est jamais le départ", () => {
 });
 test("chaque choix montré change le perso en 3D, et chaque choix qui ne change rien est caché", () => {
   // Un homme et une femme, avec de quoi voir la couleur d'un chapeau, de lunettes ou d'une barbe.
-  const bases = ["homme", "femme"].map((base) => ({ ...usual, base, barbe: "courte", chapeau: "bob", lunettes: "vue", tatouage: "ancre" })),
+  const bases = ["homme", "femme"].map((base) => ({ ...usual, base, barbe: "courte", moustache: "croc", poils: base === "homme" ? "noir" : "roux", chapeau: "bob", lunettes: "vue", tatouage: "ancre" })),
     drawn = (look) => {
       const { name, tint, look: { key: _, ...rest } } = figureFor(look);
-      for (const slot of ["coupe", "barbe", "chapeau", "lunettes"]) rest[slot] = filesOf({ [slot]: rest.coiffe[slot] }).join();
-      const { cheveux, poils, chapeaucol, lunettescol } = rest.coiffe;
-      return JSON.stringify([name, tint, { ...rest, coiffe: { cheveux, poils, chapeaucol, lunettescol } }]);
+      for (const slot of ["coupe", "chapeau", "lunettes"]) rest[slot] = filesOf({ [slot]: rest.coiffe[slot] }).join();
+      rest.barbe = filesOf({ barbe: rest.coiffe.barbe, moustache: rest.coiffe.moustache }).filter((f) => !f.startsWith("coupe")).join();
+      const { cheveux, poils, moustachecol, chapeaucol, lunettescol } = rest.coiffe;
+      return JSON.stringify([name, tint, { ...rest, coiffe: { cheveux, poils, moustachecol, chapeaucol, lunettescol } }]);
     };
   for (const [group, { options }] of Object.entries(groups)) {
     const ids = Object.keys(options),
@@ -201,4 +212,11 @@ test("aucun effet de l’écran ne rend la promesse de scrollTo à React, qui pl
   const text = readFileSync(new URL("../app/Player.jsx", import.meta.url), "utf8");
   assert.doesNotMatch(text, /return [^;\n]*\.scroll(To|By|IntoView)\(/);
   assert.doesNotMatch(text, /useEffect\(\(\) => [^{\n]*\.scroll(To|By|IntoView)\(/);
+});
+
+test("les couleurs de la moustache ne sont proposées que si la 3D les montre", async () => {
+  const { ownLip } = await import("../lib/beards.mjs"),
+    { filesOf, isMoustache } = await import("../lib/coiffe.js");
+  for (const barbe of Object.keys(groups.barbe.options))
+    for (const moustache of Object.keys(groups.moustache.options)) assert.equal(ownLip({ barbe, moustache }), filesOf({ barbe, moustache }).some(isMoustache), `${barbe} ${moustache}`);
 });
