@@ -5,6 +5,8 @@ Fiche de chaque sponsor : métier, slogan, logo, couleurs, fichiers et endroits.
 ## Règles
 
 - **Des parodies, à la façon de GTA** (Julian, 23 décembre 2026) : une marque connue, un détail changé, un clin d'œil à la pétanque. Jamais un vrai nom ni un vrai fichier de logo.
+- **On devine la vraie marque du premier coup d'œil** (Julian, 31 décembre 2026) : un nom très proche, la même construction de logo et les mêmes couleurs, mais redessinés, avec un détail de pétanque.
+- **Chaque logo existe en deux versions** (Julian, 31 décembre 2026), dans [marques](marques) : `nom.png` à fond transparent, et `nom-fond.png` avec son fond.
 - **Respecte l'orthographe et les couleurs du tableau.** Ne redessine pas un logo qui existe déjà.
 - **RICARREAU et VINOBOULIE sont des clins d'œil à un alcool** : ils restent hors du mode enfant et des parties où joue un enfant.
 - **Avant de vendre un objet qui porte une parodie**, fais vérifier son nom et son logo : plus il ressemble au vrai, plus c'est risqué, surtout pour un alcool.
@@ -27,7 +29,7 @@ Fiche de chaque sponsor : métier, slogan, logo, couleurs, fichiers et endroits.
 | `vinoboulie` | **VINOBOULIE** | Vignerons du Tarn | les vignerons de la boule | **Non**, `kasse` prend sa place |
 | `carreausserie` | **S·N CARREAUSSERIE** | Marchand de voitures près d'Albi | on prend la place de l'autre | Oui |
 
-Les logos sont des images de 1 000 points de large, sur fond transparent, dans [marques](marques).
+Les logos sont des images de 1 000 points de large, dans [marques](marques), chacune en deux versions. Le tableau montre celle à fond transparent.
 
 | Identifiant | Logo | Code | Couleurs | Où on le voit |
 | --- | --- | --- | --- | --- |
@@ -43,9 +45,23 @@ Les logos sont des images de 1 000 points de large, sur fond transparent, dans [
 | `vinoboulie` | [vinoboulie.png](marques/vinoboulie.png) | [`panneaux.html`](../art/candou/panneaux/panneaux.html) | Fond `#1b1a1d`, blanc, rose `#ff4b9d`. Lettres blanches : fond sombre obligatoire | Parc du Candou, devant le pavillon |
 | `carreausserie` | [carreausserie.png](marques/carreausserie.png) | [`panneaux.html`](../art/candou/panneaux/panneaux.html) | Bleu `#17337d`, jaune `#ffc61a` | Parc du Candou, devant les arcades |
 
-- Après un changement des sept premiers, relance `node scripts/marques.mjs`. Pour les quatre du parc du Candou, `node art/candou/panneaux/panneaux.mjs` ([mode d'emploi](../art/candou/README.md)).
+- Après un changement des sept premiers, ou d'une marque de vêtements, relance `node scripts/marques.mjs`, qui refait aussi toutes les versions avec fond. Pour les quatre du parc du Candou, d'abord `node art/candou/panneaux/panneaux.mjs` ([mode d'emploi](../art/candou/README.md)).
 - Sur les terrains, ils sont posés par `sponsor` (`lib/scenery.js`), ou par `barriers` (`lib/candou.js`) pour les quatre du parc du Candou : la liste des places est dans [GAMEPLAY.md](GAMEPLAY.md#marques-inventées), leur règle dans [MISE-EN-SCENE.md](MISE-EN-SCENE.md).
 - **Sur les [joueurs](GAMEPLAY.md#chacun-sa-tête)**, brodées ou imprimées par [`art/lanceur`](../art/lanceur/README.md) à partir de ces images : OBTUS, en encre `#25304f`, sur le bob de Tonton Jo, et DÉCATHLONG sur la visière de Fanny. N'y mets ni RICARREAU, à cause de sa règle ci-dessus, ni une grande surface du rouge de COCHONNOU ou de l'orange d'ORANGINETTE : c'est presque la couleur des Fadas.
+
+## Les marques de vêtements
+
+Elles signent des habits, sans panneau ni place de sponsor pour l'instant. Logos dessinés par le code, dans `lib/marques-habits.mjs` (`drawBrand`). Les lettres viennent de polices libres, en tracés dans `lib/lettres-marques.mjs`. Noms cherchés sur le web le 31 décembre 2026 : aucune marque de sport ni de pétanque trouvée à ce nom.
+
+| Identifiant | Nom | Métier | Slogan | Logo | Vu par un enfant | Où on la voit |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ms-pastaga` | **MS PASTAGA** | Fabricant de boules et de tenues, le rival d'OBTUS | On y va tous les dimanches | [M et S d'un seul fil](marques/ms-pastaga.png) qui finit sur une boule, un cochonnet dans le creux du M. [Rond usé](marques/ms-pastaga-rond.png) pour les dos. Marine `#14264a` | Oui | Sweat et T-shirt MS Pastaga |
+| `elderape` | **ELDÉRAPE** | Tenues de sport | Aucun | [Minuscules penchées et fendues](marques/elderape.png), sous une boule qui dérape. Noir `#111111` | Oui | Polo Eldérape |
+| `shiltonton` | **SHILTONTON** | Sportswear chic, haut de gamme | Sportswear de Tonton | [Capitales à empattements et leur ombre](marques/shiltonton.png). [Brodé](marques/shiltonton-brode.png), [écusson](marques/shiltonton-trophee.png), [dos de chemisette](marques/shiltonton-dos.png). Bleu nuit `#1c2436` | Oui | Polo et chemisette Shiltonton |
+| `club-petard` | **CLUB PÉTARD** | Marque de club, à la française | Aucun | [Un pétard de fête qui joue](marques/club-petard.png), le nom en arc. [Le Vieux-Port du jeu dans un rond](marques/club-petard-port.png). Marine `#14264a` | Oui | T-shirt Vieux-Port, sweat et T-shirt Club Pétard |
+| `au-fer` | **PÉTANQUE AU FER** | Tenues de club | Aucun | [Une boule qui sort de la forge, puis FER](marques/au-fer.png). L'encre du vêtement | Oui | Sweat Au Fer |
+
+Le pétard est un pétard à mèche, rien d'autre : ne lui ajoute aucun autre sens, les enfants le voient. DÉCATHLONG signe aussi le T-shirt de départ, OBTUS la doudoune, et la fédération fictive FF PASTAGA (`lib/federation.mjs`) la veste Mistral et le sweat de la fédé.
 
 ## Les sponsors sans logo
 

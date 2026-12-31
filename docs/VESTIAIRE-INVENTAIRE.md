@@ -53,42 +53,71 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `age:jeune` | Âge | La vingtaine | Départ | Dès le départ | à compléter |
 | `age:adulte` | Âge | La quarantaine | Départ | Dès le départ | essayage |
 | `age:ancien` | Âge | Papé ou mamé | Départ | Dès le départ | essayage |
+| `bronzage:aucun` | Bronzage | Aucune marque | Départ | Dès le départ | essayage |
+| `bronzage:teeshirt` | Bronzage | Marque du tee-shirt | Départ | Dès le départ | essayage |
+| `bronzage:lunettes` | Bronzage | Marque des lunettes | Départ | Dès le départ | essayage |
+| `bronzage:boulodrome` | Bronzage | Été au boulodrome | Départ | Dès le départ | essayage |
+| `tatouage:aucun` | Tatouage | Aucun | Départ | Dès le départ | essayage |
+| `tatouage:ancre` | Tatouage | Ancre | Départ | Dès le départ | essayage |
+| `tatouage:cigale` | Tatouage | Cigale | Départ | Dès le départ | essayage |
+| `tatouage:soleil` | Tatouage | Soleil | Départ | Dès le départ | essayage |
+| `tatouage:boules` | Tatouage | Boules croisées | Départ | Dès le départ | essayage |
+| `tatoulieu:brasdroit` | undefined | Bras droit | Départ | Dès le départ | essayage |
+| `tatoulieu:brasgauche` | undefined | Bras gauche | Départ | Dès le départ | essayage |
+| `tatoulieu:molletdroit` | undefined | Mollet droit | Départ | Dès le départ | essayage |
+| `tatoulieu:molletgauche` | undefined | Mollet gauche | Départ | Dès le départ | essayage |
 | `tete:ovale` | Visage | Ovale | Départ | Dès le départ | essayage |
 | `tete:ronde` | Visage | Ronde | Départ | Dès le départ | essayage |
 | `tete:carree` | Visage | Carrée | Départ | Dès le départ | essayage |
 | `tete:longue` | Visage | Longue | Départ | Dès le départ | essayage |
 | `tete:coeur` | Visage | En cœur | Départ | Dès le départ | essayage |
+| `tete:rectangle` | Visage | Rectangulaire | Départ | Dès le départ | essayage |
+| `tete:losange` | Visage | En losange | Départ | Dès le départ | essayage |
+| `menton:naturel` | Menton | Naturel | Départ | Dès le départ | essayage |
+| `menton:fin` | Menton | Fin | Départ | Dès le départ | essayage |
+| `menton:large` | Menton | Large | Départ | Dès le départ | essayage |
+| `menton:fendu` | Menton | Fendu | Départ | Dès le départ | essayage |
+| `menton:galoche` | Menton | En galoche | Départ | Dès le départ | essayage |
 | `yeux:amande` | Yeux | En amande | Départ | Dès le départ | essayage |
-| `yeux:ronds` | Yeux | Ronds | Départ | Dès le départ | à compléter |
-| `yeux:tombants` | Yeux | Tombants | Départ | Dès le départ | à compléter |
-| `yeux:plisses` | Yeux | Plissés | Départ | Dès le départ | à compléter |
-| `yeux:brides` | Yeux | Bridés | Départ | Dès le départ | à compléter |
+| `yeux:ronds` | Yeux | Ronds | Départ | Dès le départ | essayage |
+| `yeux:tombants` | Yeux | Tombants | Départ | Dès le départ | essayage |
+| `yeux:plisses` | Yeux | Mi-clos | Départ | Dès le départ | essayage |
+| `yeux:brides` | Yeux | Bridés | Départ | Dès le départ | essayage |
+| `yeux:enfonces` | Yeux | Enfoncés | Départ | Dès le départ | essayage |
 | `sourcils:droits` | Sourcils | Droits | Départ | Dès le départ | essayage |
-| `sourcils:fins` | Sourcils | Fins | Départ | Dès le départ | à compléter |
-| `sourcils:arques` | Sourcils | Arqués | Départ | Dès le départ | à compléter |
-| `sourcils:epais` | Sourcils | Épais | Départ | Dès le départ | à compléter |
+| `sourcils:fins` | Sourcils | Fins | Départ | Dès le départ | essayage |
+| `sourcils:arques` | Sourcils | Arqués | Départ | Dès le départ | essayage |
+| `sourcils:epais` | Sourcils | Épais | Départ | Dès le départ | essayage |
 | `sourcils:broussaille` | Sourcils | En broussaille | Départ | Dès le départ | à compléter |
-| `sourcils:mono` | Sourcils | Monosourcil | Départ | Dès le départ | à compléter |
+| `sourcils:mono` | Sourcils | Monosourcil | Départ | Dès le départ | essayage |
 | `nez:droit` | Nez | Droit | Départ | Dès le départ | essayage |
-| `nez:retrousse` | Nez | Retroussé | Départ | Dès le départ | à compléter |
+| `nez:retrousse` | Nez | Retroussé | Départ | Dès le départ | essayage |
 | `nez:long` | Nez | Long | Départ | Dès le départ | essayage |
-| `nez:aquilin` | Nez | Aquilin | Départ | Dès le départ | à compléter |
+| `nez:aquilin` | Nez | Aquilin | Départ | Dès le départ | essayage |
 | `nez:large` | Nez | Large | Départ | Dès le départ | essayage |
 | `nez:patate` | Nez | En patate | Départ | Dès le départ | essayage |
+| `nez:busque` | Nez | Busqué | Départ | Dès le départ | essayage |
+| `nez:epate` | Nez | Épaté | Départ | Dès le départ | essayage |
+| `nez:trompette` | Nez | En trompette | Départ | Dès le départ | essayage |
 | `bouche:moyenne` | Bouche | Moyenne | Départ | Dès le départ | essayage |
-| `bouche:fine` | Bouche | Fine | Départ | Dès le départ | à compléter |
-| `bouche:pleine` | Bouche | Pleine | Départ | Dès le départ | à compléter |
-| `bouche:large` | Bouche | Large | Départ | Dès le départ | à compléter |
-| `bouche:coin` | Bouche | En coin | Départ | Dès le départ | à compléter |
+| `bouche:fine` | Bouche | Fine | Départ | Dès le départ | essayage |
+| `bouche:pleine` | Bouche | Pleine | Départ | Dès le départ | essayage |
+| `bouche:large` | Bouche | Large | Départ | Dès le départ | essayage |
+| `bouche:coin` | Bouche | En coin | Départ | Dès le départ | essayage |
 | `oreilles:moyennes` | Oreilles | Moyennes | Départ | Dès le départ | essayage |
-| `oreilles:petites` | Oreilles | Petites | Départ | Dès le départ | à compléter |
-| `oreilles:grandes` | Oreilles | Bien décollées | Départ | Dès le départ | à compléter |
+| `oreilles:petites` | Oreilles | Petites | Départ | Dès le départ | essayage |
+| `oreilles:longues` | Oreilles | Grandes | Départ | Dès le départ | essayage |
+| `oreilles:grandes` | Oreilles | Bien décollées | Départ | Dès le départ | essayage |
 | `signe:aucun` | Signes | Aucun | Départ | Dès le départ | essayage |
-| `signe:rousseur` | Signes | Taches de rousseur | Départ | Dès le départ | à compléter |
-| `signe:grain` | Signes | Grain de beauté | Départ | Dès le départ | à compléter |
-| `signe:rides` | Signes | Rides du sourire | Départ | Dès le départ | à compléter |
-| `signe:joues` | Signes | Joues rouges | Départ | Dès le départ | à compléter |
-| `signe:cicatrice` | Signes | Cicatrice | Départ | Dès le départ | à compléter |
+| `signe:rousseur` | Signes | Taches de rousseur | Départ | Dès le départ | essayage |
+| `signe:joues` | Signes | Joues rouges | Départ | Dès le départ | essayage |
+| `signe:rides` | Signes | Rides du sourire | Départ | Dès le départ | essayage |
+| `signe:grain` | Signes | Grain de beauté, joue gauche | Départ | Dès le départ | essayage |
+| `signe:graindroit` | Signes | Grain de beauté, joue droite | Départ | Dès le départ | essayage |
+| `signe:grainlevre` | Signes | Grain de beauté, près des lèvres | Départ | Dès le départ | essayage |
+| `signe:cicatrice` | Signes | Cicatrice au sourcil | Départ | Dès le départ | essayage |
+| `signe:pansement` | Signes | Pansement sur la joue | Départ | Dès le départ | essayage |
+| `signe:doigt` | Signes | Pansement au doigt | Départ | Dès le départ | essayage |
 | `coupe:court` | Coupe | Courte | Départ | Dès le départ | essayage |
 | `coupe:rase` | Coupe | Rasée | Départ | Dès le départ | essayage |
 | `coupe:brosse` | Coupe | En brosse | Départ | Dès le départ | essayage |
@@ -116,19 +145,30 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `barbe:pattes` | Barbe | Rouflaquettes | Départ | Dès le départ | essayage |
 | `haut:polo` | Haut | Polo du club | Départ | Dès le départ | essayage |
 | `haut:calanque` | Haut | Polo Calanque | Départ | Dès le départ | essayage |
-| `haut:tshirt` | Haut | T-shirt | Départ | Dès le départ | à compléter |
+| `haut:tshirt` | Haut | T-shirt | Départ | Dès le départ | essayage |
 | `haut:marcel` | Haut | Marcel | Départ | Dès le départ | à compléter |
 | `haut:mistral` | Haut | Veste Mistral | Défis | Niveau 3 de la campagne de tir | essayage |
 | `haut:archipel` | Haut | Sélection des Îles | Tournoi | Gagner un tournoi à deux | essayage |
 | `haut:minuit` | Haut | Finale Minuit | Premium | Aucun achat | essayage |
 | `haut:mariniere` | Haut | Marinière | Progression | 1 500 points d’expérience | essayage |
 | `haut:chemise` | Haut | Chemise du dimanche | Progression | 5 500 points d’expérience | à compléter |
-| `haut:fleurs` | Haut | Chemise à fleurs | Progression | 11 000 points d’expérience | à compléter |
+| `haut:fleurs` | Haut | Chemise à fleurs | Progression | 11 000 points d’expérience | essayage |
 | `haut:travail` | Haut | Veste de travail | Défis | Niveau 14 de la campagne de tir | à compléter |
 | `haut:survet` | Haut | Survêtement de champion | Progression | 40 victoires en multi | essayage |
 | `haut:retro` | Haut | Maillot rétro | Défis | 40 réussis aux 100 défis | essayage |
 | `haut:costume` | Haut | Costume de finale | Progression | 150 victoires en multi | à compléter |
 | `haut:peignoir` | Haut | Peignoir de boxeur | Premium | Aucun achat | à compléter |
+| `haut:fede-sweat` | Haut | Sweat de la fédé | Défis | Niveau 20 de la campagne de tir | essayage |
+| `haut:emesse-sweat` | Haut | Sweat MS Pastaga | Progression | 35 victoires en multi | essayage |
+| `haut:ms-tshirt` | Haut | T-shirt MS Pastaga | Progression | 45 victoires en multi | essayage |
+| `haut:elderape-polo` | Haut | Polo Eldérape | Progression | 180 contrats du bar remplis | essayage |
+| `haut:shiltonton-polo` | Haut | Polo Shiltonton | Progression | 120 victoires en multi | essayage |
+| `haut:shiltonton-chemisette` | Haut | Chemisette Shiltonton | Défis | Niveau 22 de la campagne de tir | essayage |
+| `haut:petard-port` | Haut | T-shirt Vieux-Port | Progression | 75 contrats du bar remplis | essayage |
+| `haut:petard-sweat` | Haut | Sweat Club Pétard | Défis | 60 réussis aux 100 défis | essayage |
+| `haut:petard-violet` | Haut | T-shirt Club Pétard | Progression | 3 200 points d’expérience | essayage |
+| `haut:fer-sweat` | Haut | Sweat Au Fer | Progression | 140 contrats du bar remplis | essayage |
+| `haut:obtus-doudoune` | Haut | Doudoune Obtus | Défis | 75 réussis aux 100 défis | essayage |
 | `bas:bermuda` | Bas | Bermuda | Départ | Dès le départ | essayage |
 | `bas:short` | Bas | Short | Départ | Dès le départ | essayage |
 | `bas:jean` | Bas | Jean | Départ | Dès le départ | essayage |
@@ -187,9 +227,10 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `ceinture:aimant` | Ceinture | Ramasse-boules | Défis | Niveau 18 de la campagne de tir | essayage |
 | `ceinture:sacoche` | Ceinture | Sacoche en cuir | Progression | 30 victoires en multi | essayage |
 | `humeur:souriant` | Humeur | Souriant | Départ | Dès le départ | essayage |
-| `humeur:concentre` | Humeur | Concentré | Départ | Dès le départ | à compléter |
-| `humeur:ronchon` | Humeur | Ronchon | Départ | Dès le départ | à compléter |
-| `humeur:malin` | Humeur | Malin | Départ | Dès le départ | à compléter |
+| `humeur:concentre` | Humeur | Concentré | Départ | Dès le départ | essayage |
+| `humeur:ronchon` | Humeur | Ronchon | Départ | Dès le départ | essayage |
+| `humeur:malin` | Humeur | Malin | Départ | Dès le départ | essayage |
+| `humeur:doute` | Humeur | Dubitatif | Départ | Dès le départ | essayage |
 | `victoire:poings` | Victoire | Poings levés | Départ | Dès le départ | essayage |
 | `victoire:baiser` | Victoire | Baiser au public | Départ | Dès le départ | à compléter |
 | `victoire:danse` | Victoire | Petite danse | Progression | 200 contrats du bar remplis | à compléter |

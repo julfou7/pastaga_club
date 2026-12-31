@@ -56,7 +56,7 @@ test("La barbe et les cheveux ont la même couleur, dans tout ce que reçoit la 
   for (let n = 0; n < 500; n++) {
     const { tint, look } = dressOf(game({ ...person("x"), perso: sentLook(newLook()) }), 0);
     for (const colour of [...Object.values(tint), look.coiffe.chapeaucol, look.coiffe.lunettescol]) assert.match(colour, /^#[0-9a-f]{6}$/);
-    assert.ok(look.height >= 154 && look.height <= 188);
+    assert.ok(look.height >= 152 && look.height <= 193);
   }
 });
 

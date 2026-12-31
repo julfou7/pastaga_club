@@ -1,6 +1,6 @@
 import { placements, partners } from "../lib/sponsors.mjs";
 // The small drawings of the menu « Mon joueur »: one for each option. Flat on purpose, they only name what the 3D shows.
-import { groups } from "../lib/perso.mjs";
+import { eyesOf, groups } from "../lib/perso.mjs";
 
 const ink = "#071c43",
   line = { stroke: ink, strokeWidth: 2.2, strokeLinejoin: "round", strokeLinecap: "round" },
@@ -16,6 +16,15 @@ const faces = {
   carree: "M32 14C43 14 48 19 48 30L47 43C46 49 40 53 32 53C24 53 18 49 17 43L16 30C16 19 21 14 32 14Z",
   longue: "M32 11C42 11 46 20 46 31C46 46 39 57 32 57C25 57 18 46 18 31C18 20 22 11 32 11Z",
   coeur: "M32 14C45 14 50 22 49 31C47 43 37 54 32 54C27 54 17 43 15 31C14 22 19 14 32 14Z",
+  rectangle: "M32 11C43 11 46.500 16 46.500 28L46.500 45C46 53 40 57 32 57C24 57 18 53 17.500 45L17.500 28C17.500 16 21 11 32 11Z",
+  losange: "M32 13C39 13 43 18 46 26L50 34C49 42 38 55 32 55C26 55 15 42 14 34L18 26C21 18 25 13 32 13Z",
+};
+// The chin, over the face.
+const chins = {
+  fin: "M20 45C24 50 28 56 32 57C36 56 40 50 44 45",
+  large: "M18 43C18 51 22 56.500 27 56.500L37 56.500C42 56.500 46 51 46 43",
+  fendu: "M19 44C21 51 26 55 32 55C38 55 43 51 45 44",
+  galoche: "M19 43C20 50 23 53 25 55C27 61 37 61 39 55C41 53 44 50 45 43",
 };
 const crop = "M15 33C12 17 21 9 33 9C45 9 52 18 49 33C47 29 46 26 44 23C36 25 27 24 22 21C19 25 17 28 15 33Z";
 const hairs = {
@@ -134,6 +143,7 @@ const eyes = {
   tombants: "M20 34C21 30 25 29.500 28.500 31.500C27 35 23 36 20 34Z",
   plisses: "M19.500 32.500C22 31 26 31 28.500 32.500C26 33.800 22 33.800 19.500 32.500Z",
   brides: "M19 31.500C22 30 26 31 28.500 33.500C25 35 21 34.500 19 31.500Z",
+  enfonces: "M19.500 33C22 30.500 26 30.500 28.500 33C26 35 22 35 19.500 33Z",
 };
 const brows = {
   droits: ["M19.500 26.500L28 26", 2.6],
@@ -150,6 +160,9 @@ const noses = {
   aquilin: "M31 31C28 35 28.500 38 29 41.500C31 43 33 42.500 35 41.500",
   large: "M31 33L28 40C28 43 31 42 32 42C33 42 36 43 36 40",
   patate: "M30.500 34C26.500 38 27 43 32 43C37 43 37.500 38 33.500 36",
+  busque: "M32 29.500C27.500 33 27 37.500 28 41.500C30 44 33.500 43.500 35.500 41.500",
+  epate: "M31 34L26.500 40C26 43.500 30 42.500 32 42.500C34 42.500 38 43.500 37.500 40",
+  trompette: "M32 32C32 35 30.500 36.500 28 38C28.500 41.500 33 42 36 39.500",
 };
 const mouths = {
   moyenne: <P {...thin} strokeWidth="2.200" d="M27 46C30 48 34 48 37 46" />,
@@ -158,10 +171,10 @@ const mouths = {
   large: <P {...thin} strokeWidth="2.200" d="M23 45C28 49 36 49 41 45" />,
   coin: <P {...thin} strokeWidth="2.200" d="M27 47.500C31 48 35 47 38 43.500" />,
 };
-const twice = (shape) => (
+const twice = (shape, other = shape) => (
   <>
     {shape}
-    <g transform="matrix(-1 0 0 1 64 0)">{shape}</g>
+    <g transform="matrix(-1 0 0 1 64 0)">{other}</g>
   </>
 );
 // The whole head as it is chosen. `bare`: no hat nor glasses, to see what is under.
@@ -171,7 +184,7 @@ export function Head({ look, bare, box = "4 -2 56 66", near }) {
     hairy = colour(look, "poils"),
     { back, front, over, mark, soft, edge } = hairs[look.coupe] ?? {},
     beard = beards[look.barbe],
-    ear = { petites: 3.2, moyennes: 4.4, grandes: 6.8 }[look.oreilles],
+    ear = { petites: 3.2, moyennes: 4.4, longues: 5.8, grandes: 6.8 }[look.oreilles],
     brow = brows[look.sourcils],
     hat = !bare && hats[look.chapeau],
     lens = !bare && glasses[look.lunettes];
@@ -181,25 +194,32 @@ export function Head({ look, bare, box = "4 -2 56 66", near }) {
       <P fill={skin} d="M25 48L25 64L39 64L39 48Z" />
       {twice(<ellipse {...line} fill={skin} cx={look.oreilles === "grandes" ? 13 : 15.5} cy="35" rx={ear * 0.75} ry={ear * 1.15} />)}
       <P fill={skin} d={faces[look.tete]} />
+      {chins[look.menton] && <P fill={skin} d={chins[look.menton]} />}
+      {look.menton === "fendu" && <P {...thin} d="M32 50.500L32 53.500" />}
       {look.signe === "joues" && twice(<ellipse cx="22" cy="41" rx="4" ry="2.800" fill="#e2463a88" />)}
       {look.signe === "rousseur" && twice(<g fill="#a4562c"><circle cx="21" cy="39" r="1" /><circle cx="24.500" cy="38" r="1" /><circle cx="23" cy="41.500" r="1" /><circle cx="27" cy="40.500" r=".9" /></g>)}
       {look.signe === "grain" && <circle cx="39.500" cy="43" r="1.500" fill="#3a2016" />}
+      {look.signe === "graindroit" && <circle cx="24.500" cy="43" r="1.500" fill="#3a2016" />}
+      {look.signe === "grainlevre" && <circle cx="39.500" cy="45.500" r="1.400" fill="#3a2016" />}
+      {look.signe === "pansement" && <g transform="rotate(-14 42 40)"><rect {...thin} strokeWidth="1.300" x="35.500" y="37.500" width="13" height="5.400" rx="2.700" fill="#d99a62" /><rect x="39.600" y="38.200" width="4.800" height="4" fill="#fbefdc" /></g>}
       {look.signe === "rides" && twice(<P {...thin} strokeWidth="1.300" d="M16.500 32L18.500 33M17 35.500L19 35M26 41C24.500 43 24 45 24.500 47" />)}
       {look.signe === "cicatrice" && <P {...thin} stroke="#a8453c" d="M38 25L43 39M37.500 30L41 28.500M39.500 35.500L43 34" />}
       {beard && <path d={beard.d} fill={hairy} fillRule="evenodd" opacity={beard.soft ? 0.42 : 1} {...(beard.soft ? {} : { ...line, strokeWidth: 1.8 })} />}
-      {twice(
+      {twice(...(look.regard === "siens" ? ["#5b3720", "#5b3720"] : [...eyesOf(look.regard)].reverse()).map((iris) => (
         <>
           <path d={eyes[look.yeux]} fill="#fff" stroke={ink} strokeWidth="1.500" />
-          <circle cx="24.200" cy="32.500" r={look.yeux === "plisses" ? 1.3 : 2.1} fill={colour(look, "regard")} />
+          <circle cx="24.200" cy="32.500" r={look.yeux === "plisses" ? 1.3 : 2.1} fill={iris} />
+          {look.yeux === "enfonces" && <path d="M19 29.500C22 27.500 26 27.500 29 30" fill="none" stroke={dark} strokeWidth="2.200" />}
           <path d={brow[0]} fill="none" stroke={hairy} strokeWidth={brow[1]} strokeLinecap="round" strokeLinejoin="round" />
-        </>,
-      )}
+        </>
+      )))}
       <P {...thin} strokeWidth="1.900" d={noses[look.nez]} />
       {!["courte", "longue"].includes(look.barbe) && <g transform={look.barbe !== "aucune" ? "translate(0 .8)" : undefined}>{mouths[look.bouche]}</g>}
       {front && !(hat && ["brosse", "banane"].includes(look.coupe)) && <path d={front} fill={hair} opacity={soft ? 0.6 : 1} {...(edge === false || soft ? {} : line)} />}
       {mark && !hat && <P {...thin} strokeWidth="1.400" d={mark} />}
       {look.coupe === "chauve" && !hat && <P {...thin} stroke="#fffc" strokeWidth="2.600" d="M23 21C25 18.500 27 17.500 30 17.500" />}
       {over && <P fill={hair} d={over} />}
+      {["lunettes", "boulodrome"].includes(look.bronzage) && look.bronzed && <g fill="#fff" opacity=".6"><ellipse cx="24.500" cy="32.500" rx="6.500" ry="5" /><ellipse cx="39.500" cy="32.500" rx="6.500" ry="5" /><path d="M13 30L20 31L20 33L13 32ZM51 30L44 31L44 33L51 32ZM29 31L35 31L35 33L29 33Z" /></g>}
       {lens && lens(colour(look, "lunettescol"))}
       {hat && hat(colour(look, "chapeaucol"))}
     </svg>
@@ -210,7 +230,19 @@ export function Head({ look, bare, box = "4 -2 56 66", near }) {
 const shirt = "M22 10L8 18L12 30L18 27L18 56L46 56L46 27L52 30L56 18L42 10C38 15 26 15 22 10Z",
   sleeves = "M22 10L10 17L6 48L14 49L18 30L18 56L46 56L46 30L50 49L58 48L54 17L42 10C38 15 26 15 22 10Z";
 const topClub = (base, accent, zip) => <><P fill={base} d={zip ? sleeves : shirt} /><path fill={accent} d="M13 16L22 10L46 28L46 38Z" /><path stroke="#122838" strokeWidth="3" d="M22 10Q32 21 42 10" />{zip && <path stroke="#122838" strokeWidth="2" d="M32 16V56" />}<circle cx="40" cy="20" r="3" fill="#ffc940" /></>;
+const hoodie = (base, trim, mark) => <><P fill={base} d={sleeves} /><P fill={trim} d="M20 11C22 3 42 3 44 11C40 22 24 22 20 11Z" /><P fill={ink} stroke="none" d="M25 10C27 6 37 6 39 10C36 15 28 15 25 10Z" /><P {...thin} d="M29 19L29 30M35 19L35 30M23 50L26 41L38 41L41 50" />{mark}</>;
 const tops = {
+  "fede-sweat": () => hoodie("#16233f", "#f3eee0", <P stroke="none" fill="#c43136" d="M18 28L32 35L46 28L46 31L32 38L18 31Z" />),
+  "emesse-sweat": () => hoodie("#1c2436", "#2a3450", <P {...thin} stroke="#f6f5f1" strokeWidth="1.8" d="M38 28L41 22L42 26L45 22L45 28M38 30L46 30" />),
+  "ms-tshirt": () => <><P fill="#1c2436" d={shirt} /><P {...thin} stroke="#f6f5f1" strokeWidth="2.200" d="M24 38L28 29L31 35L35 29L35 37M24 41L41 41" /><circle cx="42" cy="39" r="3" fill="#f6f5f1" /></>,
+  "elderape-polo": () => <><P fill="#4b4f57" d={shirt} /><P fill="#17191d" d="M18 27L46 27L46 56L18 56Z" /><P fill="#4b4f57" d="M22 10L32 20L42 10L38 7L26 7Z" /><P fill="#f6f5f1" stroke="none" d="M35 33C37 30 42 29 45 31L43 34Z" /></>,
+  "shiltonton-polo": () => <><P fill="#a9c3e6" d={sleeves} /><P fill="#a9c3e6" d="M22 10L32 20L42 10L38 7L26 7Z" /><P {...thin} stroke="#6480b8" strokeWidth="4" d="M23 32L41 32" /><circle cx="28" cy="38" r="1.6" fill="#25408f" /><circle cx="32" cy="38" r="1.6" fill="#fff" /><circle cx="36" cy="38" r="1.6" fill="#c8303a" /></>,
+  "shiltonton-chemisette": () => <><P fill="#1b1d33" d={shirt} /><P fill="#2b2e4c" d="M24 9L32 20L40 9L43 14L36 24L32 20L28 24L21 14Z" /><P {...thin} stroke="#8d93ad" d="M32 20L32 56" /><path stroke="#c8303a" strokeWidth="2" d="M29.500 23V34" /><circle cx="40" cy="30" r="3.400" fill="#f6f5f1" /></>,
+  "petard-port": () => <><P fill="#f3f2ee" d={shirt} /><circle cx="32" cy="35" r="9" fill="none" stroke="#1d3350" strokeWidth="2.200" /><P {...thin} stroke="#1d3350" d="M25 37L30 31L32 26L34 31L39 37M26 40L38 40" /></>,
+  "petard-sweat": () => <><P fill="#1f2f55" d={sleeves} /><P {...thin} stroke="#f6f5f1" strokeWidth="3" d="M24 33Q32 23 40 33" /></>,
+  "petard-violet": () => <><P fill="#5b36a8" d={shirt} /><P fill="#f6f5f1" d="M29 30L35 30L35 45L29 45Z" /><P {...thin} stroke="#ffc940" strokeWidth="2" d="M32 30Q32 25 36 24" /></>,
+  "fer-sweat": () => hoodie("#c9ccd2", "#b9bdc5", <><path stroke="#2f4391" strokeWidth="2" d="M21 34h7M21 38h7" /><path stroke="#fff" strokeWidth="2" d="M28.500 34h7M28.500 38h7" /><path stroke="#c22a35" strokeWidth="2" d="M36 34h7M36 38h7" /></>),
+  "obtus-doudoune": () => <><P fill="#e8e2d2" d={sleeves} /><P fill="#23272e" d="M23 9L17 18L18 56L46 56L47 18L41 9Z" /><P {...thin} stroke="#6b7280" d="M18 25L46 25M18 33L46 33M18 41L46 41M18 49L46 49" /><path stroke="#c8333a" strokeWidth="2.6" d="M32 10V56" /></>,
   calanque: c => topClub(c,"#fbefca",false),
   mistral: () => topClub("#fff","#c43136",true),
   archipel: c => topClub(c,"#142844",true),
@@ -329,11 +361,12 @@ const moods = {
   concentre: <><P {...thin} strokeWidth="2.600" d="M27 45L37 45" /><P {...thin} strokeWidth="2.800" d="M18 25L28 28M46 25L36 28" /></>,
   ronchon: <><P {...thin} strokeWidth="2.600" d="M24 47C29 42 35 42 40 47" /><P {...thin} strokeWidth="2.800" d="M18 23L28 28M46 23L36 28" /></>,
   malin: <><P {...thin} strokeWidth="2.600" d="M25 44C31 48 37 46 41 40" /><P {...thin} strokeWidth="2.800" d="M18 27L28 27M46 22C42 20 38 21 36 24" /></>,
+  doute: <><P {...thin} strokeWidth="2.600" d="M25 46C29 43 34 43 39 45.500" /><P {...thin} strokeWidth="2.800" d="M18 21C21 18 25 18 28 21M46 27L36 27" /></>,
 };
 const ages = { jeune: "25", adulte: "45", ancien: "70" };
 // Where to look for what a choice changes on the head.
 const zooms = { yeux: "14 14 36 36", sourcils: "14 10 36 36", nez: "17 22 30 30", bouche: "18 30 28 28", signe: "12 17 40 40" },
-  whole = { tete: "9 5 46 54", oreilles: "7 5 50 54" };
+  whole = { tete: "9 5 46 54", menton: "14 28 36 36", oreilles: "7 5 50 54" };
 const box = (art) => <svg viewBox="0 0 64 64" aria-hidden="true">{art}</svg>;
 
 // The drawing of the option `id` of a group, on someone who already has `look`. `team`: the colour of the top.
@@ -352,10 +385,21 @@ export function OptionIcon({ group, id, look, team }) {
     const {paper,src}=partners[id];
     return box(<><rect x="0" y="14" width="64" height="36" rx="5" fill={paper}/><image x="2" y="16" width="60" height="32" href={src}/></>);
   }
+  if (group === "bronzage" && id !== "lunettes") return box(<>{arm(colour(look, "peau"), id === "boulodrome" ? "#c0562f" : "#b9713f", team)}{id === "boulodrome" && <circle cx="51" cy="13" r="6" fill="#ffca1c" stroke={ink} strokeWidth="2" />}</>);
+  if (group === "tatouage") return box(<><circle {...line} cx="32" cy="32" r="27" fill={colour(look, "peau")} /><g fill="none" stroke={["p7", "p8", "p9"].includes(look.peau) ? "#1c120e" : "#33454f"} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">{inks[id]}</g></>);
+  if (group === "signe" && id === "doigt") return box(<><P fill={colour(look, "peau")} d="M23 58L23 14Q23 7 32 7T41 14L41 58Z" /><P {...thin} strokeWidth="1.800" d="M27 13Q32 9 37 13M28 47L36 47" /><rect {...line} x="19" y="24" width="26" height="14" rx="4" fill="#d99a62" /><rect x="27" y="26.500" width="10" height="9" fill="#fbefdc" /></>);
   const flat = { haut: tops, bas: bottoms, pieds: shoes, chaussettes: socks }[group]?.[id];
   if (flat) return box(flat(group === "haut" ? team : c));
   const thing = { cou: neck, poignet: wrist, ceinture: belt }[group]?.[id];
   if (thing) return box(thing);
-  return <Head look={mine} bare={!["chapeau", "lunettes"].includes(group)} box={zooms[group] ?? whole[group]} near={!!zooms[group]} />;
+  return <Head look={group === "bronzage" ? { ...mine, bronzed: true } : mine} bare={!["chapeau", "lunettes"].includes(group)} box={zooms[group] ?? whole[group]} near={!!zooms[group]} />;
 }
+// A bare arm out of a sleeve, pale, then tanned.
+const arm = (skin, tan, top) => <><P fill={skin} d="M20 20L40 20L41 60L21 60Z" /><path fill={tan} d="M20.500 37L40.500 37L41 60L21 60Z" /><P {...thin} d="M20 20L21 60M40 20L41 60" /><P fill={top} d="M14 6L46 6L45 27L16 27Z" /></>,
+  inks = {
+    ancre: <><circle cx="32" cy="16" r="4" /><path d="M32 20L32 48M24 26L40 26M17 36C18 45 25 48 32 48C39 48 46 45 47 36" /></>,
+    cigale: <><path d="M26 17L38 17L38 25L32 47L26 25ZM26 24L17 45L24 50L30 36M38 24L47 45L40 50L34 36" /></>,
+    soleil: <><circle cx="32" cy="32" r="8" />{Array.from({ length: 8 }, (_, i) => <path key={i} d="M32 18L32 12" transform={`rotate(${45 * i} 32 32)`} />)}</>,
+    boules: <><circle cx="24" cy="36" r="10" /><circle cx="40" cy="36" r="10" /><circle cx="32" cy="18" r="3.500" /></>,
+  };
 const plainFigure = { base: "homme", carrure: "moyen", taille: "petit" };

@@ -2,9 +2,9 @@
 
 Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. Le suivi, étape par étape, est dans l'issue [#49](https://github.com/julfou7/pastaga_club/issues/49).
 
-- **Ce qui existe** : les étapes Corps, Tête, Tenue et Sponsors de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
+- **Ce qui existe** : les étapes Corps, Visage, Tête, Tenue et Sponsors de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 192 variantes et 86 couleurs. Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 233 variantes, 91 couleurs et [25 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -123,6 +123,18 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 - **La peau sous les cheveux et la barbe** prend leur teinte : chaque pièce dit laquelle (`sous`). Les images de peau n'ont ni cheveux ni barbe peints.
 - Les six ordis gardent leur propre chapeau, bandeau, lunettes et créoles, dans leur fichier.
 
+## Le visage et le corps à soi
+
+**La base ne change pas** : le corps du jeu vient déjà de MakeHuman, comme les modèles de MPFB2. Un visage s'obtient avec les formes du même MakeHuman (données CC0), jamais avec le code de MPFB2, qui est sous GPL.
+
+- **`public/lanceur/traits.bin`** (90 Ko) : 50 formes, écrites par [`traits.py`](../art/lanceur/traits.py), les mêmes pour tous les corps. Chacune ne garde que les points qui bougent. Le fichier ne se télécharge que si quelqu'un dans la partie en a besoin.
+- **`lib/traits.js`** les ajoute à la peau, aux yeux, aux cils et aux sourcils, puis recalcule la lumière de la peau. `lib/coiffe.js` fait suivre les cheveux, la barbe et les lunettes.
+- **Une seule fois, quand quelqu'un s'habille**, jamais à chaque image.
+- **Les marques de la peau** (#301) : `public/lanceur/marques.webp` (108 Ko), une seule image pour tout le monde, écrite par [`marques.py`](../art/lanceur/marques.py) et téléchargée seulement si quelqu'un en porte. En haut, le visage : rousseur, rides, rougeurs. En bas à gauche, ce que le soleil atteint. En bas à droite, les dessins. `lib/marks.mjs` traduit les choix, `lib/skin-marks.js` les peint dans le shader de la peau : aucune image par joueur, et rien n'est lu pour qui n'en a pas. Le shader n'est pas dans un `.mjs` : la compilation y met des espaces insécables.
+- **Un gaucher est dessiné en miroir** : `turned` remet chaque marque du bon côté.
+- **Le ventre et les épaules** (`lib/cup-shape.js`) suivent les os. Un vêtement avec de bons poids d'os suit tout seul. Les bras gardent leur longueur : seule leur attache s'écarte.
+- **Les bornes** : corpulence de -26 à +20 en tout (-34 pour la mamé « Sec comme un sarment », déjà ainsi), ventre d'environ 10 cm au plus, 2,2 cm par épaule au plus, taille de 1,52 à 1,93 m, un trait à 1,8 fois sa forme au plus. `tests/proportions.test.mjs` les vérifie aux extrêmes.
+
 ## Les règles
 
 - **La couleur de l'équipe se lit au premier regard.** Tous les hauts sont à la couleur de l'équipe : `#0d62bf` pour Les Cigales, `#d8431a` pour Les Fadas (`teams`, `lib/lanceur.js`). Les autres pièces n'ont ni ce bleu ni cet orange. Les rayures des chaussettes prennent aujourd'hui la couleur de l'équipe : elles prendront `chausscol`.
@@ -130,7 +142,7 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 - Chaque coupe a une version aplatie sous un chapeau. Le bandana et la visière laissent voir le reste des cheveux.
 - `poils` teinte la barbe et les sourcils.
 - `jean` garde son bleu délavé et ignore `bascol`. `paille`, `canotier` et `couronne` ignorent `chapeaucol`.
-- **Aucun avantage en jeu** : la taille et la carrure ne changent ni la hauteur du lâcher, ni la trajectoire, ni la vue, ni la durée des gestes.
+- **Aucun avantage en jeu** : la taille et la carrure ne changent ni la hauteur du lâcher, ni la trajectoire, ni la durée des gestes. La caméra monte seulement assez pour voir par-dessus lui (`overHead`, `lib/cameras.mjs`).
 - Pas de vraie marque, de vrai club ni de vraie personne. Sources libres, licence notée dans `art/lanceur/README.md`, qui liste aussi les fichiers à ne pas utiliser.
 
 ## Par quoi commencer
@@ -180,6 +192,19 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `peau` | `p8` | Foncée `#5c3520` | libre |
 | `peau` | `p9` | Ébène `#412618` | libre |
 | `peau` | `p10` | Coup de soleil `#e8897a` | libre |
+| `bronzage` | `aucun` (départ) | Aucune marque | libre |
+| `bronzage` | `teeshirt` | Marque du tee-shirt | libre |
+| `bronzage` | `lunettes` | Marque des lunettes | libre |
+| `bronzage` | `boulodrome` | Été au boulodrome | libre |
+| `tatouage` | `aucun` (départ) | Aucun | libre |
+| `tatouage` | `ancre` | Ancre | libre |
+| `tatouage` | `cigale` | Cigale | libre |
+| `tatouage` | `soleil` | Soleil | libre |
+| `tatouage` | `boules` | Boules croisées | libre |
+| `tatoulieu` | `brasdroit` (départ) | Bras droit | libre |
+| `tatoulieu` | `brasgauche` | Bras gauche | libre |
+| `tatoulieu` | `molletdroit` | Mollet droit | libre |
+| `tatoulieu` | `molletgauche` | Mollet gauche | libre |
 
 ### Visage
 
@@ -190,11 +215,19 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `tete` | `carree` | Carrée | libre |
 | `tete` | `longue` | Longue | libre |
 | `tete` | `coeur` | En cœur | libre |
+| `tete` | `rectangle` | Rectangulaire | libre |
+| `tete` | `losange` | En losange | libre |
+| `menton` | `naturel` (départ) | Naturel | libre |
+| `menton` | `fin` | Fin | libre |
+| `menton` | `large` | Large | libre |
+| `menton` | `fendu` | Fendu | libre |
+| `menton` | `galoche` | En galoche | libre |
 | `yeux` | `amande` (départ) | En amande | libre |
 | `yeux` | `ronds` | Ronds | libre |
 | `yeux` | `tombants` | Tombants | libre |
-| `yeux` | `plisses` | Plissés | libre |
+| `yeux` | `plisses` | Mi-clos | libre |
 | `yeux` | `brides` | Bridés | libre |
+| `yeux` | `enfonces` | Enfoncés | libre |
 | `sourcils` | `droits` (départ) | Droits | libre |
 | `sourcils` | `fins` | Fins | libre |
 | `sourcils` | `arques` | Arqués | libre |
@@ -207,6 +240,9 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `nez` | `aquilin` | Aquilin | libre |
 | `nez` | `large` | Large | libre |
 | `nez` | `patate` | En patate | libre |
+| `nez` | `busque` | Busqué | libre |
+| `nez` | `epate` | Épaté | libre |
+| `nez` | `trompette` | En trompette | libre |
 | `bouche` | `moyenne` (départ) | Moyenne | libre |
 | `bouche` | `fine` | Fine | libre |
 | `bouche` | `pleine` | Pleine | libre |
@@ -214,13 +250,50 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `bouche` | `coin` | En coin | libre |
 | `oreilles` | `moyennes` (départ) | Moyennes | libre |
 | `oreilles` | `petites` | Petites | libre |
+| `oreilles` | `longues` | Grandes | libre |
 | `oreilles` | `grandes` | Bien décollées | libre |
 | `signe` | `aucun` (départ) | Aucun | libre |
 | `signe` | `rousseur` | Taches de rousseur | libre |
-| `signe` | `grain` | Grain de beauté | libre |
-| `signe` | `rides` | Rides du sourire | libre |
 | `signe` | `joues` | Joues rouges | libre |
-| `signe` | `cicatrice` | Cicatrice | libre |
+| `signe` | `rides` | Rides du sourire | libre |
+| `signe` | `grain` | Grain de beauté, joue gauche | libre |
+| `signe` | `graindroit` | Grain de beauté, joue droite | libre |
+| `signe` | `grainlevre` | Grain de beauté, près des lèvres | libre |
+| `signe` | `cicatrice` | Cicatrice au sourcil | libre |
+| `signe` | `pansement` | Pansement sur la joue | libre |
+| `signe` | `doigt` | Pansement au doigt | libre |
+
+### Les réglages fins
+
+Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des nombres entiers, à plat dans le `look`, avec les variantes : `{ nez: "aquilin", nezlong: 4 }`. 0 ne s'écrit pas : c'est la variante telle quelle. Une version plus ancienne du jeu les ignore. Tous libres. Ce que vaut chaque cran est dans `lib/people.mjs` (`ends`, `frameFor`, `skinFor`).
+
+| Réglage | Ligne | Nom affiché | À gauche | À droite | Valeurs |
+| --- | --- | --- | --- | --- | --- |
+| `stature` | Taille | Taille | Plus petit | Plus grand | -10 à 10 |
+| `corpulence` | Carrure | Corpulence | Plus fin | Plus rond | -10 à 10 |
+| `ventre` | Carrure | Ventre | Plat | Profil apéro | 0 à 10 |
+| `epaules` | Carrure | Épaules | Étroites | Très larges | -10 à 10 |
+| `teint` | Peau | Teint | Plus clair | Plus foncé | -10 à 10 |
+| `soleil` | Peau | Nuance | Rosée | Dorée | -10 à 10 |
+| `machoire` | Visage | Mâchoire | Fine | Large | -10 à 10 |
+| `pommettes` | Visage | Pommettes | Creusées | Hautes | -10 à 10 |
+| `mentonlong` | Menton | Hauteur | Court | Long | -10 à 10 |
+| `bajoues` | Menton | Double menton | Aucun | Assumé | 0 à 10 |
+| `nezlong` | Nez | Longueur | Court | Long | -10 à 10 |
+| `nezlarge` | Nez | Largeur | Étroit | Large | -10 à 10 |
+| `nezpointe` | Nez | Pointe | Vers le bas | Vers le haut | -10 à 10 |
+| `oeiltaille` | Yeux | Taille | Petits | Grands | -10 à 10 |
+| `oeilecart` | Yeux | Écart | Rapprochés | Écartés | -10 à 10 |
+| `oeilpente` | Yeux | Inclinaison | Tombants | Relevés | -10 à 10 |
+| `sourcilhaut` | Sourcils | Hauteur | Bas | Hauts | -10 à 10 |
+| `sourcilepais` | Sourcils | Épaisseur | Fins | Fournis | -10 à 10 |
+| `bouchelarge` | Bouche | Largeur | Petite | Large | -10 à 10 |
+| `levres` | Bouche | Lèvres | Fines | Pulpeuses | -10 à 10 |
+| `oreilletaille` | Oreilles | Taille | Petites | Grandes | -10 à 10 |
+| `oreilleecart` | Oreilles | Écart | Collées | Décollées | -10 à 10 |
+| `rousseurs` | Signes | Taches de rousseur | Aucune | Partout | 0 à 10 |
+| `plis` | Signes | Rides | Aucune | Marquées | 0 à 10 |
+| `rougeur` | Signes | Joues et nez rouges | Non | Coup de chaud | 0 à 10 |
 
 ### Cheveux
 
@@ -271,6 +344,17 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `haut` | `retro` | Maillot rétro | 40 réussis aux 100 défis |
 | `haut` | `costume` | Costume de finale | 150 victoires en multi |
 | `haut` | `peignoir` | Peignoir de boxeur | bientôt |
+| `haut` | `fede-sweat` | Sweat de la fédé | niveau 20 de la campagne de tir |
+| `haut` | `emesse-sweat` | Sweat MS Pastaga | 35 victoires en multi |
+| `haut` | `ms-tshirt` | T-shirt MS Pastaga | 45 victoires en multi |
+| `haut` | `elderape-polo` | Polo Eldérape | 180 contrats du bar remplis |
+| `haut` | `shiltonton-polo` | Polo Shiltonton | 120 victoires en multi |
+| `haut` | `shiltonton-chemisette` | Chemisette Shiltonton | niveau 22 de la campagne de tir |
+| `haut` | `petard-port` | T-shirt Vieux-Port | 75 contrats du bar remplis |
+| `haut` | `petard-sweat` | Sweat Club Pétard | 60 réussis aux 100 défis |
+| `haut` | `petard-violet` | T-shirt Club Pétard | 3 200 points d’expérience |
+| `haut` | `fer-sweat` | Sweat Au Fer | 140 contrats du bar remplis |
+| `haut` | `obtus-doudoune` | Doudoune Obtus | 75 réussis aux 100 défis |
 | `bas` | `bermuda` (départ) | Bermuda | libre |
 | `bas` | `short` | Short | libre |
 | `bas` | `jean` | Jean | libre |
@@ -342,6 +426,7 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `humeur` | `concentre` | Concentré | libre |
 | `humeur` | `ronchon` | Ronchon | libre |
 | `humeur` | `malin` | Malin | libre |
+| `humeur` | `doute` | Dubitatif | libre |
 | `victoire` | `poings` (départ) | Poings levés | libre |
 | `victoire` | `baiser` | Baiser au public | libre |
 | `victoire` | `danse` | Petite danse | 200 contrats du bar remplis |
@@ -353,7 +438,7 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 
 | Emplacement | Teinte de | Couleurs |
 | --- | --- | --- |
-| `regard` | `yeux` | `noir` `#1d1411`, `brun` `#5b3720`, `noisette` `#94682f`, `vert` `#5f8a4a`, `bleu` `#3f83b8`, `gris` `#8296a3` |
+| `regard` | `yeux` | `siens` (départ, ceux du corps) `#b9a58c`, `noir` `#1d1411`, `brun` `#5b3720`, `noisette` `#94682f`, `ambre` `#c08a2e`, `vert` `#5f8a4a`, `bleu` `#3f83b8`, `gris` `#8296a3`, `bleugris` `#6d8fae`, `vairons` (bleu et brun) `#3f83b9`, `vairons2` (vert et ambre) `#5f8a4b` |
 | `cheveux` | `coupe` | `noir` `#1b1716`, `brun` `#3d2619`, `chatain` `#74513a`, `miel` `#a97a41`, `blond` `#dcb364`, `roux` `#b3511f`, `sel` `#7d7a78`, `blanc` `#e9e5dc`, `mer` `#2a8fb8`, `rose` `#e06a9a` |
 | `poils` | `barbe` | `noir` `#1b1716`, `brun` `#3d2619`, `chatain` `#74513a`, `miel` `#a97a41`, `blond` `#dcb364`, `roux` `#b3511f`, `sel` `#7d7a78`, `blanc` `#e9e5dc`, `mer` `#2a8fb8`, `rose` `#e06a9a` |
 | `bascol` | `bas` | `sable` `#c8b48a`, `ecru` `#efe6cf`, `kaki` `#6f7350`, `marine` `#25304f`, `gris` `#8b8f94`, `noir` `#26262a`, `tomette` `#8f4436`, `lavande` `#9a86c0`, `menthe` `#5db58d`, `citron` `#e9c93a` |

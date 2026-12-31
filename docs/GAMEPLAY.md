@@ -211,7 +211,7 @@ Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un
 | --- | --- | --- |
 | **OBTUS** | Le fabricant de boules | Boules, ronds et serviette partout, panneaux du Pastaga Masters, cochonnets réglementaire, vert et rose, bob de [Tonton Jo](#chacun-sa-tête) |
 | **L'ÉPIQUE** | Le quotidien sportif | Panneaux du Pastaga Masters, cochonnet |
-| **DÉCATHLONG** | Le magasin de sport, pour le matériel premier prix | Le Vieux-Port, côté mairie. Cochonnet, [trousse](#sacoches), visière de [Fanny](#chacun-sa-tête) |
+| **DÉCATHLONG** | Le magasin de sport, pour le matériel premier prix | Le Vieux-Port, côté mairie. Cochonnet, [trousse](#sacoches), visière de [Fanny](#chacun-sa-tête), T-shirt |
 | **COCHONNOU** | Le saucisson, dont la ficelle finit sur un cochonnet | Parc du Candou, barrière du milieu. Cochonnet |
 | **ORANGINETTE** | La boisson à l'orange | La Ciotat, mur du fond. Cochonnet |
 | **RICARREAU** | Le pastis, son soleil est strié comme une boule | Le Vieux-Port, côté port. Cochonnet. **Jamais quand un enfant joue** : NAVETTES PEUT-ÊTRE (« Des biscuits, quand on arrive ») prend la place de son panneau |
@@ -219,6 +219,11 @@ Le jeu a ses marques, des parodies à la façon de GTA, jamais un vrai nom ni un
 | **SAINT-PASTAGA** | La grande fête de Carmaux et son concours de pétanque (« Carmaux, sa fête, ses boules ») | Parc du Candou, barrière du milieu, devant les arcades |
 | **TCHATCHE PIZZA** | Une pizzeria de Carmaux (« livrée tiède, racontée chaude ») | Parc du Candou, une barrière à chaque bout |
 | **VINOBOULIE** | Des vignerons du Tarn (« les vignerons de la boule ») | Parc du Candou, devant le pavillon. **Jamais quand un enfant joue** |
+| **MS PASTAGA** | Le rival d'OBTUS, boules et tenues (« On y va tous les dimanches ») | Sweat et T-shirt MS Pastaga |
+| **ELDÉRAPE** | Les tenues de sport, dont la boule dérape | Polo Eldérape |
+| **SHILTONTON** | Le sportswear chic (« Sportswear de Tonton ») | Polo et chemisette Shiltonton |
+| **CLUB PÉTARD** | La marque de club, avec son pétard à mèche | T-shirt Vieux-Port, sweat et T-shirt Club Pétard |
+| **PÉTANQUE AU FER** | Les tenues de club, la boule sort de la forge | Sweat Au Fer |
 | **S·N CARREAUSSERIE** | Un marchand de voitures des environs d'Albi (« on prend la place de l'autre ») | Parc du Candou, devant les arcades |
 
 **Des enseignes, sans logo**, dans les décors :
@@ -2025,18 +2030,21 @@ Tout ce qui se voit du joueur, sur un seul écran, à composer étape par étape
 | Étape | Question | Lignes |
 | --- | --- | --- |
 | **Corps** | Qui entre en piste ? | Base, carrure, taille, âge, peau |
-| **Tête** | Montre ta tête ! | Coupe, barbe, chapeau, lunettes, visage, nez |
+| **Visage** | Montre ta bobine ! | Visage, menton, nez, yeux, sourcils, bouche, oreilles |
+| **Tête** | Et par-dessus ? | Coupe, barbe, chapeau, lunettes |
 | **Tenue** | Tu mets quoi ? | Haut, dos ([Maillot de champion](#cadeaux-exclusifs)), bas, chaussures, poignet, ceinture |
 | **Sponsors** | Qui paie le maillot ? | Poitrine, dos, manches |
 | **Boules** | Tu joues avec quoi ? | Boules, rond, [cochonnet](#cochonnets-à-gagner), [sacoche](#sacoches) |
-| **Style** | Et tu tires comment ? Au pointage : Et tu pointes comment ? | Style de tir, style de pointage |
+| **Style** | Et tu tires comment ? Au pointage : Et tu pointes comment ? À l’humeur : Et tu fais quelle tête ? | Style de tir, style de pointage, humeur |
 
 - **Le bouton jaune mène à l'étape suivante**, et une pression sur une étape y va tout de suite, dans n'importe quel ordre. Les étapes vues passent en jaune. Une seule ligne de choix à la fois.
-- **Son joueur est toujours là, au-dessus des choix, à gauche sur un ordinateur.** Il change à chaque choix et tourne sur lui-même. Il tourne aussi sous le doigt. La vue se rapproche du visage, du buste ou des pieds selon la ligne. Le dos se montre tout seul pour les lignes « Dos ». Des boules, un rond, un cochonnet ou une sacoche s'affichent aussi en grand à côté de lui.
+- **Son joueur est toujours là, au-dessus des choix, à gauche sur un ordinateur.** Il change à chaque choix et tourne sur lui-même. Il tourne aussi sous le doigt. La vue se rapproche du visage, du buste ou des pieds selon la ligne. Le dos se montre tout seul pour les lignes « Dos », le bras, le mollet ou la main pour un tatouage ou un pansement. Des boules, un rond, un cochonnet ou une sacoche s'affichent aussi en grand à côté de lui.
 - **Toucher ce que l'on a le met et le garde tout de suite**, sans bouton à valider. Ce que l'on a vient d'abord, le reste ensuite, en pâle avec sa condition.
 - **Une pièce fermée s'essaie** : elle se voit sur le joueur, avec ce qu'elle demande et où l'on en est. Elle n'est jamais gardée.
+- **« Régler »**, à droite du nom d'un choix, remplace les vignettes par un à trois curseurs, pour qui veut aller plus loin (Julian, 30 décembre 2026) (#300). Ils s'ajoutent au choix de la ligne, le milieu le laisse tel quel, et le joueur change pendant qu'on glisse, vu de trois quarts pour la carrure et le ventre. « Modèles » rend les vignettes.
+- **Rien ne cache ce que l'on choisit** (Julian, 31 décembre 2026) (#301) : le chapeau et les lunettes s'enlèvent pour la coupe, la barbe, la peau et le visage, la barbe pour le visage, le menton, la bouche, les signes et l'humeur. Les cheveux longs s'attachent pour les oreilles et les sponsors. Une manche longue devient un polo, un pantalon un bermuda, quand il couvre le bronzage, le tatouage, le poignet ou les chaussures. Une étiquette, en bas à gauche, dit ce qui manque, et les vignettes suivent la même règle. Tout revient à la ligne suivante : rien n'est retiré du perso (`clearedFor`, `lib/perso.mjs`).
 - **Une blague écrite** accompagne presque chaque choix. Dédé ne la dit pas.
-- **Le dé** tire un perso au hasard, parmi ce que l'on a : des inconnus défilent moins d'une seconde sur les choix, puis l'un d'eux reste. Les sponsors ne changent pas. Une flèche, sous le dé, rend le joueur d'avant.
+- **Le dé** tire un perso au hasard, parmi ce que l'on a : des inconnus défilent moins d'une seconde sur les choix, puis l'un d'eux reste. Les sponsors ne changent pas. Une flèche, sous le dé, rend le joueur d'avant. Pour que le visage reste agréable : trois traits marqués au plus (menton, nez, yeux, sourcils, bouche, oreilles), la moitié des curseurs du visage, à 5 crans au plus sur 10, pas de nez large sur un visage large, et les traits les plus typés (monosourcil, yeux vairons, menton en galoche, tatouage, cicatrice, pansement) sortent quatre fois moins. Une femme n'a pas de barbe au dé.
 - **L'entrée en piste** termine les étapes : le nom du joueur en grand, une phrase au hasard, des confettis, et il tire avec son style. « En piste ! » ferme, « Retoucher » revient à la première étape. La croix ferme à tout moment, et tout ce qui a été choisi est déjà gardé.
 - **Le style de tir** (`gestures`, `lib/gesture-profiles.mjs`) : son joueur tire en boucle, vu de côté, avec le style choisi.
   - **Le classique**, de la main droite, au départ : il vise le bras tendu devant lui, puis la main recule jusqu'à hauteur d'épaule. C'est aussi le tir des ordis et des autres joueurs.
@@ -2079,20 +2087,32 @@ Tout ce qui se voit du joueur, sur un seul écran, à composer étape par étape
 
 ### Mon perso
 
-Le personnage lui-même : les étapes Corps, Tête, Tenue et Sponsors de [« Mon joueur »](#mon-joueur) (Julian, 27 décembre 2026). Ouvert à tous depuis le 30 décembre 2026. En partie, chacun a déjà [son propre perso](#un-perso-pour-chacun).
+Le personnage lui-même : les étapes Corps, Visage, Tête, Tenue et Sponsors de [« Mon joueur »](#mon-joueur) (Julian, 27 décembre 2026). Ouvert à tous depuis le 30 décembre 2026. En partie, chacun a déjà [son propre perso](#un-perso-pour-chacun).
 
 - **C'est le vrai perso, le même qu'en partie** (Julian, 30 décembre 2026) (#228). Il est debout dans son rond, une de ses boules à la main, et respire. Une nouvelle coupe ou un autre corps se télécharge la première fois : l'ancien reste affiché jusque-là, avec « En cabine… ». Code : `lib/mirror.js`, `figureFor` (`lib/people.mjs`).
 - « Voir de dos » le retourne, et les deux nouvelles paires de chaussures s'inspectent pied par pied. La liste de toutes les pièces, faites ou à faire, est dans [VESTIAIRE.md](VESTIAIRE.md), plus dans le jeu.
 - Sans 3D, une silhouette le remplace.
-- **Seuls les choix qui se voient en 3D sont montrés** (`missing`, `lib/perso.mjs`) : base, carrure, taille, âge (45 ou 70 ans), peau, forme du visage, nez (droit, long, large, en patate), coupes sauf la nuque longue, barbes, vêtements du club, pantalon et short, bracelets, chiffonnette, mètre, aimant et sacoche, deux nouvelles paires de chaussures, casquette, bob, béret, visière, lunettes de vue, rondes et de soleil. Le reste attend son modèle : personne ne le porte ni ne l'envoie.
+- **Seuls les choix qui se voient en 3D sont montrés** (`missing`, `lib/perso.mjs`) : base, carrure, taille, âge (45 ou 70 ans), peau, bronzage, tatouage et sa place, signes, forme du visage, menton, nez, yeux et leur couleur, sourcils sauf la broussaille, bouche, oreilles, humeur, coupes sauf la nuque longue, barbes, vêtements du club, pantalon et short, bracelets, chiffonnette, mètre, aimant et sacoche, deux nouvelles paires de chaussures, casquette, bob, béret, visière, lunettes de vue, rondes et de soleil. Le reste attend son modèle : personne ne le porte ni ne l'envoie.
 - **La carrure change tout le corps ensemble** (#259) : buste, hanches, épaules, bras, jambes et cou, le ventre un peu plus vers l'avant. La taille perd au plus 22 % (« Sec comme un sarment » pour une mamé) et gagne au plus 18 % (« Bon vivant » pour une mamé). Les mains, les pieds, la tête et les os ne bougent pas : le geste et la prise de la boule sont les mêmes pour tous. La tête tient entre 7 et 8,2 fois dans la hauteur. Sur les deux visages déjà larges, « Ronde » et « Carrée » élargissent moitié moins. Code : `lib/cup-shape.js`, mesuré par `tests/proportions.test.mjs`.
+- **Un visage à soi** (#300) : 7 formes de visage, 5 mentons, 9 nez, 6 formes d'yeux, 5 sourcils, 5 bouches, 4 oreilles, 5 humeurs, 11 couleurs d'yeux dont deux paires vairons. « D'origine » garde les yeux du corps. Les cheveux, la barbe et les lunettes suivent le visage. Les formes viennent de MakeHuman, comme le corps.
+- **Les marques de la peau** (#301), libres pour tout le monde. Code : `lib/marks.mjs`.
+  - « Signes », à l'étape Visage, un à la fois : taches de rousseur, joues rouges, rides, grain de beauté (joue gauche, joue droite ou près des lèvres), cicatrice au sourcil gauche, pansement sur la joue gauche ou à un doigt de la main droite. Les taches de rousseur, les rides et les rougeurs ont aussi leur curseur, et peuvent s'ajouter à un autre signe.
+  - « Bronzage », à l'étape Corps : la marque du tee-shirt sur les bras, le cou et au-dessus des chaussettes, la marque des lunettes, ou « Été au boulodrome », les deux avec le nez et les joues rougis.
+  - « Tatouage », à l'étape Corps : ancre, cigale, soleil ou boules croisées, sur un avant-bras ou un mollet, à droite ou à gauche. Une manche longue ou un pantalon le cache. Il reste du même côté chez un gaucher.
+- **25 réglages fins** (`dials`, `lib/perso.mjs`), libres pour tout le monde, en 21 crans, ou 11 pour le ventre, le double menton, les taches de rousseur, les rides et les rougeurs :
+  - corps : taille (4 % de moins à 4 % de plus), corpulence, ventre (environ 10 cm au plus, moins sur une forte carrure), épaules (2,2 cm de chaque côté au plus) ;
+  - peau : plus claire ou plus foncée, plus rosée ou plus dorée ;
+  - visage : mâchoire, pommettes, hauteur du menton, double menton, longueur, largeur et pointe du nez, taille, écart et inclinaison des yeux, hauteur et épaisseur des sourcils, largeur de la bouche, lèvres, taille et écart des oreilles, taches de rousseur, rides, joues et nez rouges.
+- **Aucun extrême ne casse un perso** : la carrure et la corpulence réunies restent entre les deux carrures les plus marquées, et la taille entre 1,52 m et 1,93 m.
+- **Chacun a gardé son perso** à l'arrivée de ces choix (#300) : rien ne change tant qu'on n'y touche pas.
 - **Le jean et le bas de survêtement** prolongent le bermuda jusqu'à la cheville, à la forme de la jambe (`trousersOf`, `lib/club-kit.js`). Le sponsor de poitrine est en face de la cigale, à la même hauteur. Ce qui pend à la ceinture est posé sur la hanche, quelle que soit la carrure.
-- **192 variantes et 86 couleurs prévues.** La liste complète est dans [PERSO-3D.md](PERSO-3D.md).
+- **233 variantes et 91 couleurs prévues.** La liste complète est dans [PERSO-3D.md](PERSO-3D.md).
 - **Le corps, le visage, les cheveux, la barbe et les couleurs sont libres** pour tout le monde. Les sponsors, vêtements, accessoires et gestes de victoire se gagnent, par l'expérience, les contrats du bar, les victoires en multi, la campagne de tir, les 100 défis ou le défi du jour, avec les mêmes conditions que les [boules](#niveaux-et-collection-de-boules). Les pièces sans modèle restent à compléter et les essais premium ne se vendent pas.
 - **Sponsors indépendants** : poitrine, dos et manches, séparément ou sans sponsor. TCHATCHE PIZZA est disponible au départ et OBTUS après un titre en tournoi à deux. RICARREAU et VINOBOULIE disparaissent des tenues si un enfant joue. Le polo Calanque est libre, la veste Mistral demande trois niveaux de tir, la Sélection des Îles et les baskets OBTUS un titre du tournoi à deux. Les espadrilles du bouliste sont libres. Finale Minuit ne peut être qu’essayée.
-- **Le haut porte la couleur de l'équipe**, unie ou en empiècements. Aucune autre pièce n'en a le bleu ni l'orange.
+- **Quinze hauts ont leur vraie coupe** au lieu du polo repeint : T-shirt (libre), veste Mistral (niveau 3 de la campagne de tir), marinière (1 500 points d'expérience), chemise à fleurs (11 000 points d'expérience), sweat de la fédé (niveau 20 de la campagne de tir), sweat MS Pastaga (35 victoires en multi), T-shirt MS Pastaga (45 victoires en multi), polo Shiltonton (120 victoires en multi), polo Eldérape (180 contrats du bar), sweat Au Fer (140 contrats du bar), T-shirt Vieux-Port (75 contrats du bar), chemisette Shiltonton (niveau 22 de la campagne de tir), T-shirt Club Pétard (3 200 points d'expérience), sweat Club Pétard (60 réussis aux 100 défis) et doudoune Obtus (75 réussis aux 100 défis). Une coupe se télécharge la première fois qu'un joueur de la partie la porte, 190 à 360 Ko. Sans elle, il garde le polo. Fiches : [VESTIAIRE.md](VESTIAIRE.md#les-hauts-à-leur-propre-coupe).
+- **La couleur de l'équipe se lit sur le haut** : tout le polo ou ses empiècements, et **une seule touche** (bande, flanc ou brassard) sur les quinze hauts ci-dessus, qui gardent leurs couleurs (Julian, 30 décembre 2026). Aucune autre pièce n'a le bleu ni l'orange des équipes.
 - Le choix reste sur l'appareil et suit le pseudo sur les autres. En ligne, il part avec les boules et le rond, change aux mêmes moments, et [tout le monde le voit](#chacun-sa-tête). Sans réseau, il est envoyé à l'ouverture suivante.
-- Aucun effet sur le jeu.
+- Aucun effet sur le jeu. Un perso plus grand ne voit pas mieux : la caméra monte seulement assez pour voir [par-dessus lui](#le-lanceur), et la visée, les jauges et le lâcher sont les mêmes.
 
 #### Un perso pour chacun
 
@@ -2104,8 +2124,8 @@ Personne n'a à composer son perso pour en avoir un (Julian, 30 décembre 2026) 
   - sur l'appareil, à la première ouverture, pour qui joue sans pseudo.
 - **Le perso du compte est le même sur tous les appareils.** Seul un choix du joueur dans « Mon joueur » le change.
 - **Deux amis ne reçoivent pas le même corps**, tant qu'il en reste un de libre.
-- **Le tirage se tient** : homme ou femme à égalité, barbe de la couleur des cheveux et seulement pour un homme, coupe selon l'âge, cheveux gris ou blancs pour un papé ou une mamé, ni bleu ni rose. Rien de ce qui se gagne n'y est, ni ce qui n'a pas encore de modèle.
-- Un joueur dont le perso n'est pas connu, comme dans un salon ouvert avant cette règle ou une seconde personne sur le même appareil, en a un tiré de son prénom : le même à chaque fois et chez tout le monde.
+- **Le tirage se tient** : homme ou femme à égalité, barbe de la couleur des cheveux et seulement pour un homme, coupe selon l'âge, cheveux gris ou blancs pour un papé ou une mamé, ni bleu ni rose. Le visage est tiré aussi, avec une couleur d'yeux qui va avec la peau et les cheveux, deux traits marqués au plus et un curseur du visage sur trois, à 3 crans au plus (#300). Un sur deux environ a un grain de beauté ou des taches de rousseur, trois sur sept une marque de bronzage, un sur trois un tatouage (#301). Les extrêmes restent pour ceux qui les choisissent. Rien de ce qui se gagne n'y est, ni ce qui n'a pas encore de modèle.
+- Un joueur dont le perso n'est pas connu, comme dans un salon ouvert avant cette règle ou une seconde personne sur le même appareil, en a un tiré de son prénom : le même à chaque fois et chez tout le monde. Son visage reste simple, comme avant (#300).
 
 ### Aider à régler le jeu
 
@@ -2368,11 +2388,12 @@ Chaque ordi est une personne que l'on reconnaît au premier coup d'œil, toujour
   - homme jeune ou adulte : le corps de base, celui de Jo le Bar s'il est costaud, celui de Marius s'il est bon vivant ;
   - homme ancien : le corps de Tonton Jo s'il est sec ou mince, sinon celui de Marius ;
   - femme : le corps de Zézette si elle est ancienne ou bonne vivante, celui de Nine si sa peau est brune, foncée ou ébène, sinon celui de Fanny ;
-  - ses couleurs à lui pour les cheveux, la barbe, les sourcils, le chapeau, les lunettes, le bermuda et les chaussures, et sa taille : 3,5 % de moins pour « Petit format », 3 % de plus pour « Grande perche », entre 1,54 m et 1,88 m ;
+  - ses couleurs à lui pour les cheveux, la barbe, les sourcils, le chapeau, les lunettes, le bermuda et les chaussures, et sa taille : 3,5 % de moins pour « Petit format », 3 % de plus pour « Grande perche », puis 4 % de moins à 4 % de plus au curseur, entre 1,52 m et 1,93 m ;
+  - les traits de son visage, ses yeux, son ventre et ses épaules (#300) ;
   - sa coupe, sa barbe, son chapeau, ses lunettes et la couleur de sa peau (#218). Quelques modèles manquent encore (#49) : la nuque longue montre la coupe courte ; paille, bandana, canotier, capeline, hélice, couronne, aviateur, cœur et plongée ne montrent rien.
 - **Une seule couleur par tête** (Julian, 30 décembre 2026 : « les couleurs de barbe et cheveux sont pas synchro ») (#218). Les cheveux, la barbe, les sourcils et la peau qui est dessous prennent la même teinte, réglée par le jeu : rien n'est plus peint d'avance sur la peau. Seul un perso peut avoir une barbe d'une autre couleur, si on la choisit. Les sourcils et les racines sont plus foncés.
 - **Les cheveux et les barbes sont faits de mèches plantées une à une**, avec une lisière irrégulière et la bouche dégagée (Julian, 30 décembre 2026, devant la version d'avant : « ça te semble correct ? mdr ») (#218).
-- **Au repos, chacun a son air** (`mood`, `lib/cup-looks.mjs`) : un léger sourire et des sourcils plus ou moins hauts, réglés pour chacun des cinquante joueurs du tournoi, les mêmes pour tous les autres. Les rides du front dépendent de l'âge.
+- **Au repos, chacun a son air** (`mood`, `lib/cup-looks.mjs`) : un léger sourire et des sourcils plus ou moins hauts, réglés pour chacun des cinquante joueurs du tournoi, les mêmes pour tous les autres. Un perso peut choisir le sien : souriant, concentré, ronchon, malin ou dubitatif (#300). Les rides du front dépendent de l'âge.
 - **Les coupes, barbes, chapeaux et lunettes sont une bibliothèque commune** (`lib/coiffe.js`) : 17 coupes, 8 barbes, 5 chapeaux, 3 lunettes, que n'importe quel corps porte. Sous un chapeau, les cheveux s'aplatissent ; sous une casquette, un bob ou un béret, une coupe à mèche devient la coupe courte, et l'afro devient la coupe bouclée.
 - **Deux joueurs d'une même partie peuvent avoir le même corps**, avec d'autres couleurs. Un ordi peut aussi ressembler à une personne.
 - **L'ordi qui prend la place d'une personne partie** a sa tête à lui. Au résultat, celle de la personne revient, avec son prénom.
@@ -2380,7 +2401,7 @@ Chaque ordi est une personne que l'on reconnaît au premier coup d'œil, toujour
 - **Au [tournoi à deux](#tournoi-à-deux)**, les cinquante joueurs se partagent les six corps, chacun avec sa tête à lui : coupe, barbe, chapeau, lunettes, forme du visage et couleurs (#218). Les deux adversaires d'un tour n'ont jamais le même corps. Les deux personnes gardent leur perso, du premier tour à la finale.
 - **Dédé, dans un [coup miroir](#indices-et-coup-miroir), a le corps de base.**
 - Tous portent le polo de leur équipe. Rien d'autre sur eux n'en a le bleu ni l'orange.
-- **Le [Maillot de champion](#cadeaux-exclusifs)** écrit dans le dos « CHAMPION DU PASTAGA » et le nom du joueur, à la place du nom de l'équipe. La couleur reste celle de l'équipe. Il se met à la ligne « Dos » de l'étape Tenue de [« Mon joueur »](#mon-joueur), se voit dans toutes les parties, et tout le monde le voit en ligne.
+- **Le [Maillot de champion](#cadeaux-exclusifs)** écrit dans le dos « CHAMPION DU PASTAGA » et le nom du joueur, à la place du nom de l'équipe. La couleur reste celle de l'équipe. Il se met aussi sur les quinze hauts à leur vraie coupe, à la place de leur dessin du dos : eux gardent leurs couleurs. Il se met à la ligne « Dos » de l'étape Tenue de [« Mon joueur »](#mon-joueur), se voit dans toutes les parties, et tout le monde le voit en ligne.
 - **Aucun effet sur le jeu** : mêmes gestes, même durée, même trajectoire. Seule la caméra qui les filme se règle sur leur taille. Celle de la visée ne bouge pas.
 - **Seuls les joueurs de la partie se téléchargent**, 129 à 222 Ko pour son corps et ses habits, 400 Ko environ et 750 Ko au plus pour ce qu'il a sur la tête, une seule fois quand deux joueurs portent la même chose, l'un après l'autre après le corps de base, celui qui joue d'abord. Dans un défi, l'adversaire qui n'a plus de boule n'est pas téléchargé. Tant que l'un d'eux n'est pas prêt, son tour garde les vues habituelles, avec un rond vide.
 
@@ -2415,8 +2436,9 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
 
 **Marquer pendant son propre tour** (Julian, 29 décembre 2026 : « des fois on voit pas bien, donc on zoome »)
 
-- **À la souris** (Julian, 29 décembre 2026) : un **clic gauche sur une boule la marque**, un second l'enlève. Il faut cliquer à moins de 12 points de son centre, ou de 4 points de son bord si elle est plus grosse. Ce clic place aussi la visée, comme partout ailleurs, sauf dans la petite fenêtre de la loupe, où il marque seulement. Garder le bouton appuyé marque aussi le sol, sans viser.
-- **Au doigt** : un **appui long** de **0,45 s** sans bouger (`holdFor`), sur une boule adverse ou sur le sol, sans déplacer la visée. Un appui simple et un glissé visent comme avant.
+- **À la souris** (Julian, 29 décembre 2026) : un **clic gauche sur une boule la marque**, un second l'enlève. Il faut cliquer à moins de 12 points de son centre, ou de 4 points de son bord si elle est plus grosse. **Ce clic ne vise pas** (Julian, 31 décembre 2026 : « on ne déplace pas le viseur pile sur la boule, c'est de la triche ») : le viseur reste où il était, ou absent s'il n'est pas encore posé. Un clic à côté, ou un glissé, vise. Quand on tire sans avoir encore visé, la phrase du bas dit « Glisse pour viser » dès qu'une boule est marquée. Garder le bouton appuyé marque aussi le sol, sans viser.
+- **Au doigt** : un **appui long** de **0,45 s** sans bouger (`holdFor`), sur une boule adverse ou sur le sol, sans déplacer la visée, même si le doigt glisse un peu (moins de 16 points) avant de se lever. Au-delà, c'est un glissé : le viseur part d'où il était, sans saut. Un appui simple et un glissé visent comme avant.
+- **Le viseur n'est jamais attiré** par une boule ni par le but, hors [mode enfant](#mode-enfant) : il va là où l'on pointe.
 - **Dans toutes les vues** : la visée, la [vue rapprochée](#voir-de-plus-près), la Loupe et le **Mètre**. Dans le Mètre, un simple clic ou un simple appui sur une boule la marque, à moins de 18 points ; un appui ailleurs ferme le Mètre, comme avant. Un coéquipier peut aussi y montrer une boule à celui qui joue.
 - **Une boule adverse** est à tirer (« Je tire là »). **Une boule de son équipe**, marquée d'un clic ou dans le Mètre, montre où jouer (« Je joue ici »).
 - **Le but** a sa propre marque (Julian, 29 décembre 2026 : « mettre en évidence que c'est le but ») : un **viseur jaune** bordé de bleu nuit, avec quatre pointes, et l'étiquette jaune « **Tir au but !** », que voit aussi celui qui joue. Ses coéquipiers lisent son prénom devant. Le jaune n'est à aucune équipe. Il se marque par les mêmes gestes, en touchant plus juste, car on vise souvent à côté de lui : à moins de 7 points de son centre à la souris, 13 dans le Mètre, 14 au doigt, ou 3 points de son bord s'il est plus gros. Avec une boule collée au but, c'est la cible la plus proche du doigt ou du clic qui est marquée ; de près, on choisit facilement.
@@ -2922,3 +2944,8 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-30 | Les cadeaux tombent moins vite et se méritent : un niveau ne donne plus que ses boules et son rond, le reste a sa propre condition. Une partie sur douze environ en donne un hors ligne, une sur sept en ligne, au lieu de six objets dès le niveau 2. Rien n'est repris. La sacoche à ouvrir est en cuir, avec sa fermeture éclair (#319). |
 | 2026-12-30 | Sept styles de pointage au choix dans « Mon joueur », en plus du classique : cinq accroupis, deux debout, au lancer relevé sur de vrais points filmés. Chacun a son attente, son autre bras, sa fin et son rythme, et garde la main du style de tir. Même trajectoire, même difficulté. Un onzième style de tir, l'équerre (#280). |
 | 2026-12-30 | Le jeu ouvert annonce une arrivée dans le salon ou l'invitation d'un ami par un bandeau en haut de l'écran, avec un son. La notification a le soleil du jeu dans la barre du téléphone (#316). |
+| 2026-12-30 | Un visage et un corps à soi dans « Mon joueur » : une étape « Visage » (menton, yeux, sourcils, bouche et oreilles en plus, nouveaux visages et nez), la couleur des yeux, l'humeur, et 22 curseurs derrière « Régler », dont la taille, le ventre et les épaules. Le dé et les nouveaux joueurs en profitent, chacun garde son perso. Les cheveux longs et les moustaches n'ont plus de tache grise au soleil. Aucun effet sur le jeu (#300). |
+| 2026-12-30 | Sept hauts à leur vraie coupe : T-shirt, marinière et chemise à fleurs arrivent, la veste Mistral est refaite, et trois nouveaux se gagnent : sweat de la fédé, sweat Émesse, doudoune Obtus. Ils gardent leurs couleurs, avec une touche de celle de l'équipe (#323). |
+| 2026-12-31 | Des marques de vêtements qu'on reconnaît du premier coup d'œil : MS PASTAGA remplace ÉMESSE, DÉCATHLONG signe le T-shirt à la place de TRAVERS, ELDÉRAPE, SHILTONTON, CLUB PÉTARD et PÉTANQUE AU FER arrivent. Huit hauts de plus à gagner. Le sweat Émesse devient le sweat MS Pastaga : qui l'a gagné le garde (#323). |
+| 2026-12-31 | Des marques sur la peau dans « Mon joueur » : taches de rousseur, joues rouges, rides, grains de beauté, cicatrice, pansements, bronzage du bouliste et quatre tatouages à placer sur un bras ou un mollet. Trois curseurs de plus. Dans ce menu, rien ne cache plus ce que l'on choisit : chapeau, lunettes, barbe ou manches longues s'enlèvent le temps du choix. Tout est libre, chacun garde son perso, aucun effet sur le jeu (#301). |
+| 2026-12-31 | Marquer une boule ou le but d'un clic ne déplace plus le viseur dessus. Un clic à côté ou un glissé vise. Un appui long ne vise plus si le doigt glisse un peu avant de se lever (#331). |

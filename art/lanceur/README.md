@@ -34,6 +34,8 @@ Python 3.13 avec `numpy` et `pillow`. Les dossiers de travail sont hors du dép�
 | --- | --- | --- |
 | Le corps | [`corps.py`](corps.py), [`squelette.py`](squelette.py), [`sculpte.py`](sculpte.py) | La forme choisie dans `GENS`, 61 os, des articulations qui ne s'écrasent pas |
 | La peau | [`peau.py`](peau.py), [`texture.py`](texture.py), [`visage.py`](visage.py) | Le maillage allégé, une seule image pour tout le corps, le relief, les dents, les mimiques. La cuisse monte 22 cm au-dessus du genou, sous le bermuda, et ses os se partagent en douceur derrière le genou (`pli_du_genou`) : accroupi, rien ne se troue |
+| Les visages à soi | [`traits.py`](traits.py) | 50 formes de visage de MakeHuman, posées sur le corps de base et rangées dans un seul fichier, `traits.bin` : `python3 traits.py ../../public/lanceur`, en 10 secondes, sans Blender. Demande aussi `scipy`. Une nouvelle forme s'ajoute à `TRAITS`, puis à `features` ou `ends` dans `lib/people.mjs` |
+| Les marques de la peau | [`marques.py`](marques.py) | Taches de rousseur, rides, rougeurs, bronzage, tatouages, pansement et cicatrice, dessinés ici dans une seule image, `marques.webp` : `python3 marques.py ../../public/lanceur`, en 12 secondes, sans Blender. Il écrit aussi où poser chaque dessin, à recopier dans `lib/marks.mjs`. |
 | Les chaussures | [`chaussures.py`](chaussures.py) | À lacets, et les chaussettes |
 | Coupes, barbes, chapeaux, lunettes | [`coiffes.py`](coiffes.py), [`planter.py`](planter.py), [`chapeaux.py`](chapeaux.py) | La bibliothèque que tous les corps se partagent, sur la tête de l'homme de base. `planter.py` plante les mèches une par une et dessine leurs images |
 | Les gestes | [`geste.py`](geste.py), puis les mains vides dans `lib/lanceur.js` (`celebrate`, `fitDigits`) | 120 images par seconde : `tire` (debout), `aerien` (l'autre [style de tir](AERIEN.md)), `pointe` (accroupi), `gagne` (poings levés, baiser au public, clin d'œil), et `releve` (il se relève, la main dans le dos), qui ne sert qu'au film |
@@ -118,6 +120,16 @@ Un vrai tir filmé devient un style : téléphone posé, corps entier, une seule
 Un pointeur se fait de la même façon, avec un nom qui commence par `point-` et son caractère dans `POINTS` au lieu de `JEUX` : ses clés, à l'heure du geste, tiennent aussi l'attente et la fin, et `droit` le met debout. Il va dans `pointers` (`lib/gesture-profiles.mjs`). `python3 art/lanceur/regestes.py point-grue` ne refait que lui. Ses images viennent des mêmes commandes que celles du tir, plus bas, avec `:pointe:-7:0:0:grue`, `montre=2.5` et l'image 180, dans `point-grue.webp`.
 
 Le tissu n'est simulé que pour `tire`. Pour les autres styles, `regestes.py` lit les plis de `tire`, ou de `pointe` pour un pointeur accroupi, à l'instant où il est aussi penché (`tissu`), et [`manches.py`](manches.py) cherche les plis qui posent chaque manche autour de son bras.
+
+### Les hauts à leur propre coupe
+
+[`garde_robe.py`](garde_robe.py) taille un haut sur l'homme de base et le fait tomber en tissu, [`habiller.py`](habiller.py) le coud (col, côtes, capuche, boutons, matelassage), dessine son relief et écrit `public/lanceur/habits/<coupe>.bin`. Chaque point est tenu par trois points du polo et trois de la peau : le haut suit les autres corps et reprend les plis du polo (`lib/habit.js`). Il faut `bpy` ; l'en-tête de chaque fichier donne sa commande. Compter deux à trois minutes pour toutes. Les fichiers des polos s'appellent `polo-court` et `polo-long` : `polo` est déjà la pièce du corps, pour `loin.mjs`.
+
+```sh
+node loin.mjs ../../public/lanceur/habits           # en dernier : la version de loin
+```
+
+Les coutures et les bords se lissent après la simulation, sinon l'emmanchure fait des dents. Sur une manche, la hauteur du patron est la vraie place le long du bras : une bande se rejoint à la couture. Les manches tournent avec le bras par `rounded` (`lib/habit.js`), sinon elles se serrent en haut du bras levé. Le bas ne suit la cuisse qu'à moitié (`hung`), sinon il s'enroule autour d'elle chez un joueur accroupi.
 
 ## Voir le résultat
 

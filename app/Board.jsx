@@ -1622,6 +1622,13 @@ export default function Board({
       return;
     }
     if (!start || e.pointerId !== start.id || !may || charging) return;
+    // A press that has just marked does not aim if the finger only slips before it leaves. Further, it is a slow
+    // gesture that aims: the marker moves from where it is, without a jump.
+    if (start.noted && !start.slid) {
+      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) >= 16)
+        drag.current = { ...start, x: e.clientX, y: e.clientY, t: e.timeStamp, slid: true };
+      return;
+    }
     const dx = e.clientX - start.x,
       dy = e.clientY - start.y;
     if (Math.hypot(dx, dy) < 4 && !start.moved) return;
@@ -1678,10 +1685,10 @@ export default function Board({
       else if (shooting && moved) setAimChoice({ ...startAim(g), style: 2, seq: g.seq, turn });
     } else if (!drag.current.moved && !drag.current.noted && may && !charging) {
       const pick = court.current.pick(e.clientX, e.clientY);
-      // A click on a boule marks it, and aims there as anywhere else.
+      // A click on a boule only marks it: a marker put there would aim for the player. Beside it, or by dragging, they aim.
       const noted = e.pointerType === "mouse" && marking && note(e.clientX, e.clientY, 12);
-      // Never onto a boule: hitting its middle is the skill.
-      if (pick && !noted?.lens && !court.current.onWindow(e.clientX, e.clientY)) setAim(pick);
+      // Where the player points, never brought onto a boule: hitting its middle is the skill.
+      if (pick && !noted && !court.current.onWindow(e.clientX, e.clientY)) setAim(pick);
     }
     settle();
   }
@@ -2251,7 +2258,7 @@ export default function Board({
               <span className="tips">
                 <Hand size={17} />
                 {call(aiming.idle
-                  ? shooting ? "Touche pour viser" : "Touche où elle tombe"
+                  ? shooting ? (!touching && spots.some((p) => p.seat === mark) ? "Glisse pour viser" : "Touche pour viser") : "Touche où elle tombe"
                   : shooting ? "Glisse pour ajuster" : "Choisis où elle tombe")}
               </span>
             )}
