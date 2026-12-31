@@ -203,7 +203,7 @@ test("rien de ce qui est porté ne cache ce que l'on choisit, et rien n'est perd
   assert.equal(worn.chapeau, "bob");
   assert.deepEqual(clearedFor("coupe", usual), { look: usual, off: [] });
   // Un nouveau vêtement à manches longues ou à col haut s'enlève aussi.
-  const long = ["veste", "capuche", "sweat", "bateau", "doudoune", "polo-long"];
+  const long = ["veste", "capuche", "sweat", "bateau", "doudoune", "polo-long", "zippe", "chemise-longue"];
   for (const [haut, { coupe }] of Object.entries(habits)) assert.equal(clearedFor("tatouage", { ...worn, haut }).look.haut !== haut, long.includes(coupe), haut);
   // Un bas long aussi, pour un tatouage au mollet.
   for (const [bas, { coupe }] of Object.entries(bottoms)) assert.equal(clearedFor("tatouage", { ...worn, bas, tatoulieu: "molletdroit" }).look.bas !== bas, ["jogging", "pantalon", "cargo"].includes(coupe), bas);

@@ -132,6 +132,8 @@ Le tissu n'est simulé que pour `tire`. Pour les autres styles, `regestes.py` li
 node loin.mjs ../../public/lanceur/habits           # en dernier : la version de loin
 ```
 
+`zippe` est le tissu de `capuche`, cousu avec une fermeture. `chemise-longue` est `chemise` à manches longues.
+
 Les coutures et les bords se lissent après la simulation, sinon l'emmanchure fait des dents. Sur une manche, la hauteur du patron est la vraie place le long du bras : une bande se rejoint à la couture. Les manches tournent avec le bras par `rounded` (`lib/habit.js`), sinon elles se serrent en haut du bras levé. Le bas ne suit la cuisse qu'à moitié (`hung`), sinon il s'enroule autour d'elle chez un joueur accroupi.
 
 ### Les bas à leur propre coupe

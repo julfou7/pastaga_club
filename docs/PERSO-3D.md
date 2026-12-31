@@ -4,7 +4,7 @@ Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. 
 
 - **Ce qui existe** : les étapes Corps, Visage, Tête, Tenue et Sponsors de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 325 variantes, 102 couleurs et [27 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 344 variantes, 102 couleurs et [27 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -365,11 +365,11 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | --- | --- | --- | --- |
 | `haut` | `polo` (départ) | Polo du club | libre |
 | `haut` | `calanque` | Polo Calanque | libre |
+| `haut` | `tshirt` | T-shirt | libre |
+| `haut` | `marcel` | Marcel | libre |
 | `haut` | `mistral` | Veste Mistral | 3 niveaux de tir |
 | `haut` | `archipel` | Sélection des Îles | 1 tournoi à deux gagné |
 | `haut` | `minuit` | Finale Minuit | premium en essai |
-| `haut` | `tshirt` | T-shirt | libre |
-| `haut` | `marcel` | Marcel | libre |
 | `haut` | `mariniere` | Marinière | 1 500 points d’expérience |
 | `haut` | `chemise` | Chemise du dimanche | 5 500 points d’expérience |
 | `haut` | `fleurs` | Chemise à fleurs | 11 000 points d’expérience |
@@ -389,6 +389,25 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `haut` | `petard-violet` | T-shirt Club Pétard | 3 200 points d’expérience |
 | `haut` | `fer-sweat` | Sweat Au Fer | 140 contrats du bar remplis |
 | `haut` | `obtus-doudoune` | Doudoune Obtus | 75 réussis aux 100 défis |
+| `haut` | `carreaux` | Chemise à carreaux | 6 600 points d’expérience |
+| `haut` | `decathlong-veste` | Coupe-vent Décathlong | 55 contrats du bar remplis |
+| `haut` | `obtus-tshirt` | T-shirt Obtus | 80 contrats du bar remplis |
+| `haut` | `vichy` | Chemisette vichy | 8 600 points d’expérience |
+| `haut` | `ms-polo` | Polo MS Pastaga | 75 victoires en multi |
+| `haut` | `raye` | Polo de rugbyman | 10 500 points d’expérience |
+| `haut` | `fede-tshirt` | T-shirt de la fédé | Niveau 17 de la campagne de tir |
+| `haut` | `petard-barres` | T-shirt Club Pétard à barres | 115 contrats du bar remplis |
+| `haut` | `annees90` | Maillot années 90 | 13 000 points d’expérience |
+| `haut` | `obtus-polo` | Polo Obtus | 145 contrats du bar remplis |
+| `haut` | `fede-polo` | Polo de la fédé | Niveau 18 de la campagne de tir |
+| `haut` | `diagonale` | Polo à écharpe | 15 700 points d’expérience |
+| `haut` | `elderape-tshirt` | T-shirt Eldérape | 165 contrats du bar remplis |
+| `haut` | `ms-veste` | Veste MS Pastaga | 125 victoires en multi |
+| `haut` | `fer-zippe` | Sweat zippé Au Fer | 230 contrats du bar remplis |
+| `haut` | `elderape-veste` | Coupe-vent Eldérape | 205 contrats du bar remplis |
+| `haut` | `obtus-veste` | Softshell Obtus | 270 contrats du bar remplis |
+| `haut` | `fede-veste` | Veste de la fédé | Niveau 23 de la campagne de tir |
+| `haut` | `shiltonton-zippe` | Sweat zippé Shiltonton | 180 victoires en multi |
 | `bas` | `bermuda` (départ) | Bermuda | libre |
 | `bas` | `short` | Short | libre |
 | `bas` | `jean` | Jean | libre |

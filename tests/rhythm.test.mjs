@@ -19,7 +19,7 @@ test("Deux paliers d’expérience ne tombent pas dans la même partie", () => {
 test("Ce qui était atteint avant le nouveau rythme reste gagné", () => {
   const kept = formerly(numbersOf({ xp: 1200, stats: { wins: 10 } }), ["but-obtus"]);
   for (const id of ["but-obtus", "chapeau:beret", "sac-decathlong", "poignet:eponge", "bas:survet"]) assert.ok(kept.includes(id), id);
-  for (const id of ["sac-chaussette", "haut:survet", "haut:chemise"]) assert.ok(!kept.includes(id), id);
+  for (const id of ["sac-chaussette", "haut:survet", "haut:chemise", "bas:toile", "pieds:claquettes"]) assert.ok(!kept.includes(id), id);
   assert.deepEqual(formerly(numbersOf(), []), []);
   for (const id of formerly(numbersOf({ xp: 1e6, stats: { wins: 1e3 }, campagne: 24, cent: 100, defi: 365 }), [])) assert.ok(skins[id] ?? wardrobe[id], id);
 });
