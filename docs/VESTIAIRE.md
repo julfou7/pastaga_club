@@ -51,8 +51,29 @@ Depuis la fin décembre 2026, un haut peut avoir sa vraie coupe, taillée et cou
 | `haut:petard-violet` | T-shirt Club Pétard | `tshirt` | CLUB PÉTARD | Violet, petit logo, le pétard au dos | Bord des manches | 3 200 points d'expérience |
 | `haut:fer-sweat` | Sweat Au Fer | `capuche` | PÉTANQUE AU FER | Gris chiné, trois rangées de barres bleu, blanc, rouge | Bande au poignet | 140 contrats du bar remplis |
 | `haut:obtus-doudoune` | Doudoune Obtus | `doudoune` | OBTUS | Sans manches, noire, matelassée, sur un haut écru | Brassard | 75 réussis aux 100 défis |
+| `haut:chemise` | Chemise du dimanche | `chemise-longue` | Aucune | Écrue à fines raies bleues, manches longues | Bande au poignet | 5 500 points d'expérience |
+| `haut:travail` | Veste de travail | `chemise-longue` | Aucune | Toile indigo usée aux épaules et aux coudes, deux poches | Brassard | Niveau 14 de la campagne de tir |
+| `haut:carreaux` | Chemise à carreaux | `chemise-longue` | Aucune | Carreaux rouges et noirs, fil écru | Bande au poignet | 6 600 points d'expérience |
+| `haut:decathlong-veste` | Coupe-vent Décathlong | `veste` | DÉCATHLONG | Gris, haut écru arrondi, col foncé | Bande sur les flancs | 55 contrats du bar remplis |
+| `haut:obtus-tshirt` | T-shirt Obtus | `tshirt` | OBTUS | Noir, OBTUS en grand sur la poitrine | Bord des manches | 80 contrats du bar remplis |
+| `haut:vichy` | Chemisette vichy | `chemise` | Aucune | Petits carreaux verts et blancs | Bord des manches | 8 600 points d'expérience |
+| `haut:ms-polo` | Polo MS Pastaga | `polo-court` | MS PASTAGA | Blanc, bande marine et filet rouge, col marine | Bord des manches | 75 victoires en multi |
+| `haut:raye` | Polo de rugbyman | `polo-long` | Aucune | Larges rayures bordeaux et écrues, col blanc | Bande au poignet | 10 500 points d'expérience |
+| `haut:fede-tshirt` | T-shirt de la fédé | `tshirt` | FF PASTAGA | Rouge, écharpe marine devant, écusson, nom de la fédé au dos | Bord des manches | Niveau 17 de la campagne de tir |
+| `haut:petard-barres` | T-shirt Club Pétard à barres | `tshirt` | CLUB PÉTARD | Blanc, le nom entre deux barres, le pétard au dos | Bord des manches | 115 contrats du bar remplis |
+| `haut:annees90` | Maillot années 90 | `tshirt` | Aucune | Violet, formes roses, vertes et jaunes, col rose | Bord des manches | 13 000 points d'expérience |
+| `haut:obtus-polo` | Polo Obtus | `polo-court` | OBTUS | Jaune, bas et manches noirs, logo au dos | Bord des manches | 145 contrats du bar remplis |
+| `haut:fede-polo` | Polo de la fédé | `polo-court` | FF PASTAGA | Ivoire, haut et manches marine, liseré rouge, écusson, nom au dos | Brassard | Niveau 18 de la campagne de tir |
+| `haut:diagonale` | Polo à écharpe | `polo-court` | Aucune | Vert, écharpe ivoire gansée d'or, col ivoire | Bord des manches | 15 700 points d'expérience |
+| `haut:elderape-tshirt` | T-shirt Eldérape | `tshirt` | ELDÉRAPE | Jaune, bas et manches noirs, grand logo | Bord des manches | 165 contrats du bar remplis |
+| `haut:ms-veste` | Veste MS Pastaga | `veste` | MS PASTAGA | Marine, manches grises à filet blanc, rond usé au dos | Bande sur les flancs | 125 victoires en multi |
+| `haut:fer-zippe` | Sweat zippé Au Fer | `zippe` | PÉTANQUE AU FER | Rouge, capuche et fermeture, logo blanc devant et au dos | Bande au poignet | 230 contrats du bar remplis |
+| `haut:elderape-veste` | Coupe-vent Eldérape | `veste` | ELDÉRAPE | Noir, haut jaune en biais, liseré gris | Brassard | 205 contrats du bar remplis |
+| `haut:obtus-veste` | Softshell Obtus | `veste` | OBTUS | Gris, haut et manches noirs, fermeture et filet jaunes | Brassard | 270 contrats du bar remplis |
+| `haut:fede-veste` | Veste de la fédé | `veste` | FF PASTAGA | Marine et rouge en chevron, galon sur les manches, écusson, nom au dos | Brassard | Niveau 23 de la campagne de tir |
+| `haut:shiltonton-zippe` | Sweat zippé Shiltonton | `zippe` | SHILTONTON | Écru, bords et cordons bleu passé, « Trophée de Tonton » au dos | Brassard | 180 victoires en multi |
 
-[Les quinze hauts, de face et de dos](../art/lanceur/garde-robe.jpg)
+[Les quinze premiers](../art/lanceur/garde-robe.jpg) · [les vingt et un suivants](../art/lanceur/garde-robe-hauts-2.jpg), de face et de dos
 
 - **Une touche de couleur d'équipe, pas plus** (Julian, 30 décembre 2026) : le vêtement garde ses couleurs, l'équipe se lit sur une bande, un flanc ou un brassard. Jamais le bleu ni l'orange des équipes ailleurs en grand. Le bleu ciel du polo Shiltonton vient de la photo donnée par Julian, bien plus pâle que celui des Cigales.
 - **Un objet se mérite** (#285) : chaque nouveau haut a son propre palier, loin des autres, jamais le niveau du joueur. `tests/rhythm.test.mjs` refuse deux objets sur le même palier.
