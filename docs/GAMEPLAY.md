@@ -1008,6 +1008,17 @@ Demandé par Julian le 25 décembre 2026 : un enfant s'amuse, et a une vraie cha
 - **« Au hasard » est présélectionné** (Julian, 29 décembre 2026), avec deux dés, à chaque passage par la préparation. Le jeu tire un de ces trois terrains, avec les mêmes chances, et la roulette ne montre qu'eux. **Chaque nouvelle partie en tire un autre que celui qu'on vient de jouer**, avec la roulette : on voit que la partie d'avant est finie. Un terrain choisi à la main reste. Sur deux appareils, c'est le serveur qui tire (`drawKidMap`, `lib/kid.mjs`).
 - **La partie** : un tête-à-tête en **5 points**, 3 boules chacun, avec les boules de plage à la couleur de chacun. L'enfant ouvre toujours la partie. Le rond ne se choisit pas : il part de sa place habituelle, puis suit la [règle normale](#place-du-rond). Le point, les tours et le compte des points sont ceux de la pétanque. Pas de chrono.
 
+### L'enfant dans le rond
+
+Demandé par Julian le 31 décembre 2026 : « Modéliser un enfant aussi pour le mode enfant », et « un adulte ne pourra pas le choisir comme perso » (#330).
+
+- **Un vrai corps d'enfant**, d'une dizaine d'années et de 1,32 m, jamais un adulte rapetissé. Il vise, pointe et tire avec les gestes de tout le monde, au polo de son équipe. Fabrication : [art/lanceur](../art/lanceur/README.md).
+- **Quatre têtes**, tirées au sort à chaque partie, la même jusqu'à la fin et chez tous les joueurs (`kids`, `lib/people.mjs`) : cheveux bruns en épis, queue de cheval châtain, boucles noires et peau brune, casquette crème et cheveux blonds.
+- **Réservé à la place de l'enfant** (`kid` dans `g.players`), en mode enfant et [dans une partie normale](#un-enfant-dans-une-partie-normale). Il n'est ni dans [« Mon joueur »](#un-perso-pour-chacun), ni dans les tirages au hasard, ni chez les ordis, et le serveur ne l'accepte pas comme perso.
+- **Ni barbe, ni sponsor d'alcool.** Le parent garde son perso, et l'ordi du mode enfant a sa tête à lui. Comme ailleurs, [ceux qui attendent](#les-joueurs-au-bord-du-terrain) sont là.
+- **La caméra remonte le rond au-dessus de ses gros boutons**, plus hauts que ceux des adultes (`childFoot`, `lib/cameras.mjs`) : on le voit en entier avant son lancer. Au tour du parent, la vue est celle des adultes. Téléphone couché, il manque la place : le rond reste derrière les boutons.
+- La scène des gagnants ne se joue pas pour lui : il a [sa fête](#fin-de-la-partie).
+
 ### Une boule de l'enfant
 
 - **Le bon bouton est gros, en couleur, et c'est le seul qui bouge.** Son dessin montre ce qui va se passer, avec un mot : « Vise » tant que rien n'est visé (il est pâle et ne répond pas), « Lancer », puis « Stop ! » en vert avec une main pour arrêter l'aiguille, et « Poser » pour le cochonnet. Tout reste immobile si l'appareil réduit les animations, et la cible ne bouge pas pendant une jauge.
@@ -1103,6 +1114,7 @@ Demandé par Julian le 26 décembre 2026 : dans une partie [en ligne](#hors-lign
 - **Le chat est coupé pour lui, dans les deux sens**, par le serveur : ni message, ni réaction, ni repère. Les autres continuent à se parler. Il ne voit aucun pseudo, seulement des visages.
 - **Le commentateur se tait sur son appareil**, et la scène de la Fanny ne s'y joue pas. Les bruits de boules et le public restent. Chez les autres, Dédé parle, mais ne lui reproche jamais un [mauvais choix](#commentateur).
 - **Les autres voient « L'enfant »**, sans pseudo, niveau, stats ni choix de boules : ceux de l'adulte à qui est l'appareil ne sont pas envoyés.
+- **Dans le rond, tout le monde voit un enfant**, [le sien](#lenfant-dans-le-rond), jamais le perso de l'adulte à qui est l'appareil.
 - **Ses lancers** sont ceux du mode enfant. En équipe, il a le rôle qui reste, avec l'effet et le vert de ce rôle. Quand c'est à lui, il pointe ou tire comme il veut, même si un coéquipier devrait passer avant. S'il ouvre la partie, il ne choisit pas la place du rond.
 - **Le temps** : 60 s par boule, même avec le chrono de 20 s. À zéro ou en cas d'absence, l'ordi joue comme pour les autres. Les 10 dernières secondes s'affichent sur le visage de son équipe.
 - **Une partie avec un enfant ne compte dans les stats de personne** (`helped`), ni dans les bilans entre joueurs, même s'il part en route, et la quitter n'est pas une défaite. Les autres gagnent leur expérience, l'enfant aucune.
@@ -2396,7 +2408,7 @@ Un joueur de pétanque en 3D se tient dans le rond et lance (#396). On le voit *
   - **un carreau** : une fois la boule en place, il serre le poing jusqu'à la fin du lancer (1,15 s au plus). S'il reste moins de 0,8 s, l'image reste sur les boules : presque jamais quand on tire soi-même, environ une fois sur trois quand c'est un autre ;
   - **la victoire** : celui qui a lancé la dernière boule, ou le premier joueur des gagnants. « Les Cigales gagnent ! » s'affiche, avec le prénom en tête-à-tête. « Voir le résultat », un appui n'importe où, Échap, Espace ou Entrée passent la scène. En ligne, chaque appareil la joue de son côté : elle ne bloque ni les autres ni la revanche. Recharger la page sur un résultat ne la relance pas.
 - **Toucher le terrain** pendant le tour d'un autre le fait partir jusqu'à la fin du lancer, au profit de la vue du dessus.
-- **Il n'apparaît pas** au tir de précision, dans une partie du [mode enfant](#mode-enfant), si l'appareil demande de réduire les animations, ni sans WebGL. Il manque aussi quelques lancers si l'appareil ralentit à cause de lui. Le jeu montre alors les vues habituelles, avec un rond vide. Quand plusieurs personnes se passent le même appareil, il est là à chaque tour, au polo de celle qui joue.
+- **Il n'apparaît pas** au tir de précision, si l'appareil demande de réduire les animations, ni sans WebGL. Il manque aussi quelques lancers si l'appareil ralentit à cause de lui. Le jeu montre alors les vues habituelles, avec un rond vide. Quand plusieurs personnes se passent le même appareil, il est là à chaque tour, au polo de celle qui joue.
 - **On ne l'attend jamais** : ses fichiers (1,7 Mo pour le corps de base, les gestes et les habits) arrivent après ceux du terrain, et il se prépare derrière l'écran qui [présente les joueurs](#présentation-des-joueurs), sans le retarder. S'il n'est pas prêt quand le terrain se montre, il entre dans le rond dès qu'il l'est, même au milieu d'un tour s'il reste au moins 0,9 s avant le lancer.
 
 #### Chacun sa tête
@@ -2449,7 +2461,7 @@ Pendant une partie, **ceux qui ne lancent pas attendent au bord, avec leur perso
 - **Une [réaction du chat](#chat-et-réactions) s'affiche dans une bulle au-dessus de leur tête**, pour voir de qui elle vient.
 - **Ils ne cachent jamais le jeu** (`masks`) : depuis le rond, ils sont toujours à côté du terrain. Dans une autre vue, celui qui passerait devant une boule en jeu, le cochonnet, l'endroit visé ou le lanceur, ou qui serait à moins de 1,5 m de la caméra, n'est pas dessiné jusqu'au plan suivant. Ils ne sont ni dans la vue du dessus, ni dans la loupe.
 - **Pendant les jauges, ils ne bougent plus**, comme le reste.
-- **Ils n'y sont pas** là où [le lanceur](#le-lanceur) n'y est pas : tir de précision, [mode enfant](#mode-enfant), animations réduites, sans WebGL. Dans un défi, un adversaire qui n'a plus de boule n'est pas là.
+- **Ils n'y sont pas** là où [le lanceur](#le-lanceur) n'y est pas : tir de précision, animations réduites, sans WebGL. Dans un défi, un adversaire qui n'a plus de boule n'est pas là.
 - **Sur un appareil trop lent, ils partent les premiers** (`createParty`, `lib/pace.mjs`) : après 3 s dont plus de la moitié en images de plus de 20 ms, ils s'en vont jusqu'à la fin du lancer suivant. Si l'image était au moins 15 % plus longue avec eux, ils manquent 3 lancers, puis 9, puis 27 au plus. Sinon ils reviennent, et ne sont plus soupçonnés pendant 10 lancers.
 
 ### Montrer un endroit à ses coéquipiers
@@ -2981,5 +2993,6 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-31 | La caméra ne monte et ne descend plus quand on déplace la cible, et ce geste est plus régulier. Un bouton jaune remet la caméra en place après un zoom (#339). |
 | 2026-12-31 | Des marques sur la peau dans « Mon joueur » : taches de rousseur, joues rouges, rides, grains de beauté, cicatrice, pansements, bronzage du bouliste et quatre tatouages à placer sur un bras ou un mollet. Trois curseurs de plus. Dans ce menu, rien ne cache plus ce que l'on choisit : chapeau, lunettes, barbe ou manches longues s'enlèvent le temps du choix. Tout est libre, chacun garde son perso, aucun effet sur le jeu (#301). |
 | 2026-12-31 | Marquer une boule ou le but d'un clic ne déplace plus le viseur dessus. Un clic à côté ou un glissé vise. Un appui long ne vise plus si le doigt glisse un peu avant de se lever (#331). |
+| 2026-12-31 | Un enfant en 3D dans le rond, en mode enfant et pour un enfant dans une partie normale : un vrai corps de 1,32 m, quatre têtes tirées au sort. Aucun adulte ne peut l'avoir comme perso. La caméra remonte le rond au-dessus des gros boutons (#330). |
 | 2026-12-31 | Quinze coupes de plus dans « Mon joueur », libres pour tous : nuque longue, grande banane, gominée, rideau, boucles folles, crête, au bol, mi-longue ébouriffée, nattes collées, garçonne, carré à frange, ondulée, deux pompons, couettes tressées, queue frisée. Trois nouveaux joueurs sur dix en reçoivent une. Chacun garde sa coupe, aucun effet sur le jeu (#302). |
 | 2026-12-31 | L'atelier des boules dans « Mon joueur » : seize matières de plus, stries, poinçon, nom gravé et repère I, II, III, à essayer sur une grande boule qui tourne sous le doigt. Tout se gagne en jouant, tout le monde voit la gravure en partie, et rien ne change un lancer (#307). |

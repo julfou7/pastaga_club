@@ -36,6 +36,7 @@ Python 3.13 avec `numpy` et `pillow`. Les dossiers de travail sont hors du dép�
 | Le corps | [`corps.py`](corps.py), [`squelette.py`](squelette.py), [`sculpte.py`](sculpte.py) | La forme choisie dans `GENS`, 61 os, des articulations qui ne s'écrasent pas |
 | La peau | [`peau.py`](peau.py), [`texture.py`](texture.py), [`visage.py`](visage.py) | Le maillage allégé, une seule image pour tout le corps, le relief, les dents, les mimiques. La cuisse monte 22 cm au-dessus du genou, sous le bermuda, et ses os se partagent en douceur derrière le genou (`pli_du_genou`) : accroupi, rien ne se troue |
 | Les visages à soi | [`traits.py`](traits.py) | 50 formes de visage de MakeHuman, posées sur le corps de base et rangées dans un seul fichier, `traits.bin` : `python3 traits.py ../../public/lanceur`, en 10 secondes, sans Blender. Demande aussi `scipy`. Une nouvelle forme s'ajoute à `TRAITS`, puis à `features` ou `ends` dans `lib/people.mjs` |
+| L'enfant du mode enfant | [`enfant.py`](enfant.py) | Le corps d'enfant de MakeHuman (CC0, 10 ans), 1,32 m, posé sur le squelette de tout le monde, et sa peau tirée de celle de Fanny : `python3 enfant.py ../../public/lanceur`, en quelques secondes, sans Blender. Mêmes sources que `perso.py`. Jamais un adulte rapetissé. Il n'est porté que par la place `kid` (`kids`, `lib/people.mjs`) |
 | Les marques de la peau | [`marques.py`](marques.py) | Taches de rousseur, rides, rougeurs, bronzage, tatouages, pansement et cicatrice, dessinés ici dans une seule image, `marques.webp` : `python3 marques.py ../../public/lanceur`, en 12 secondes, sans Blender. Il écrit aussi où poser chaque dessin, à recopier dans `lib/marks.mjs`. |
 | Les chaussures | [`chaussures.py`](chaussures.py) | À lacets, et les chaussettes |
 | Coupes, barbes, chapeaux, lunettes | [`coiffes.py`](coiffes.py), [`planter.py`](planter.py), [`chapeaux.py`](chapeaux.py) | La bibliothèque que tous les corps se partagent, sur la tête de l'homme de base. `planter.py` plante les mèches une par une et dessine leurs images |
@@ -206,6 +207,7 @@ L'homme de base : 1,9 Mo pour les deux équipes (polo 537 Ko, bermuda 287 Ko, co
 | Zézette | 428 Ko | 59 100 |
 | Tonton Jo | 301 Ko | 58 200 |
 | Nine | 346 Ko | 59 100 |
+| L'enfant | 126 Ko, sans sa coupe | Non mesuré |
 
 Le jeu ne télécharge que ceux de la partie. Chacun garde environ 14 Mo de mémoire graphique.
 
