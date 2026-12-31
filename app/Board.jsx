@@ -69,7 +69,9 @@ import {
   foe,
   points,
   scoreShown,
+  pointsShown,
   standingShown,
+  verdictOn,
   jack,
   nullBoules,
   ranking,
@@ -175,17 +177,32 @@ const seatOf = (g, me, mine) => (me >= 0 ? me : g.players.findIndex((p, i) => p 
 // Colours behind the scenery, which only show without WebGL: those of the port otherwise.
 const sky = { candou: " candou", vague: " candou", finale: " candou", nuit: " night", masters: " night" };
 // What the mène would bring if it stopped now (`p`, from `points`), beside the score of the team that has the point.
-const Held = ({ g, t, p, busy, measure }) =>
+const Held = ({ g, t, p, busy, final, measure }) =>
   p?.team === t && (
     <button
-      className="held"
-      aria-label={`${sideName(g, t)} ${isDuel(g) ? "a" : "ont"} le point, plus ${p.n} si la mène s’arrête là. Voir les mesures`}
+      className={"held" + (final ? " final" : "")}
+      aria-label={final ? `${sideName(g, t)}, plus ${p.n} dans cette mène` : `${sideName(g, t)} ${isDuel(g) ? "a" : "ont"} le point, plus ${p.n} si la mène s’arrête là. Voir les mesures`}
       disabled={busy}
       onClick={measure}
     >
       +{p.n}
     </button>
   );
+// What the mène brings, as soon as its last boule has stopped: for a moment, nothing else moves. Then comes the end screen.
+function Verdict({ g }) {
+  const { team, n, reason } = g.result,
+    names = team < 0 ? [] : g.players.flatMap((p, i) => (p && i % 2 === team ? [p.name] : []));
+  return (
+    <div className={"watch flight verdict" + (team < 0 ? "" : " t" + team)} role="status">
+      {team < 0 ? (reason === "But nul" ? "But nul, 0 point" : "Égalité, 0 point") : (
+        <>
+          <b>+{n}</b>
+          <span>{names.length > 2 ? teams[team] : names.join(" / ")}</span>
+        </>
+      )}
+    </div>
+  );
+}
 // The boules a player has left, as they look on the ground, then the thrown ones, faded.
 // `next`: the one about to be thrown stands out, and carries the seconds left (`secs`), if any.
 // `rolling`: the one just thrown, the first of the faded ones, blinks until the boules stop.
@@ -247,7 +264,7 @@ const Side = ({ g, t, you, up, secs, busy, tap, extra, toss = tosserOf(g), tossi
 );
 // Top of the screen, on all maps, a phone and a computer alike: the score also tells whose turn it is (`actor`, -1 between two mènes), the
 // time left, who is connected and what the mène would bring now (`p`, from `points`).
-function TopScore({ g, score, mine, me, seated, away, actor, tossing, live, flying, secs, p, busy, crew, setCrew, order, measure, see }) {
+function TopScore({ g, score, mine, me, seated, away, actor, tossing, live, flying, secs, p, busy, final, crew, setCrew, order, measure, see }) {
   const duel = isDuel(g),
     up = actor < 0 ? -1 : actor % 2,
     // One against one, there is no order to show.
@@ -284,7 +301,7 @@ function TopScore({ g, score, mine, me, seated, away, actor, tossing, live, flyi
           )}
           <div className="mark">
             <strong>{score[t]}</strong>
-            <Held g={g} t={t} p={p} busy={busy} measure={measure} />
+            <Held g={g} t={t} p={p} busy={busy} final={final} measure={measure} />
           </div>
         </div>
       ))}
@@ -605,6 +622,8 @@ export default function Board({
   // Where the needle of the line stopped, from -1 to 1.
   const [lined, setLined] = useState(0);
   const [played, setPlayed] = useState(room.skip || -1),
+    // The last throw whose boules have all stopped, a moment before it leaves the screen.
+    [stillFor, setStillFor] = useState(-1),
     // Whether the player in the ring could show up when the boules of the last throw stopped. See lib/lanceur.js.
     [present, setPresent] = useState(false),
     [loaded, setLoaded] = useState(false),
@@ -674,9 +693,12 @@ export default function Board({
       : startAim(g);
   const j = jack(g),
     // Until the boules stop, the points by the score stay those of before the throw: losing them would tell the end.
-    shownGame = standingShown(g, anim),
+    rolling = anim && stillFor !== g.last.id,
+    // The last boule of the mène has just stopped: its points show before anything else.
+    verdict = anim && !rolling && verdictOn(g) > 0,
+    shownGame = standingShown(g, rolling),
     rank = ranking(shownGame),
-    p = points(shownGame);
+    p = pointsShown(g, rolling);
   const ideal = sweetSpot(kit, aiming.style, dist(aiming));
   const target = stage === "play" && foe(g);
   const shooting = stage === "play" && isShot(aiming.style),
@@ -852,6 +874,10 @@ export default function Board({
           hud.current,
           back.current,
           (id, again) => {
+            if (again === "still") {
+              setStillFor(id);
+              return;
+            }
             if (again) {
               setReviewed(id);
               return;
@@ -1831,7 +1857,7 @@ export default function Board({
                 : "Lancer"}
     </button>
   );
-  const held = { p: active || anim ? p : null, busy: !active || !!charging, measure: () => setPanel("measure") };
+  const held = { p: active || anim ? p : null, busy: !active || !!charging, final: verdict, measure: () => setPanel("measure") };
   // A phone has one button for the tools, and no banner of who has the point. The two solo modes have their own display.
   const compact = small && !tir && !laid,
     // Lines of the list on a phone. A tip opens under them.
@@ -2196,8 +2222,9 @@ export default function Board({
           )}
         </div>
       )}
-      {kept && (stroke.green ? <KidStroke {...stroke} /> : <Stroke {...stroke} />)}
-      {anim && !kept && !kid && (
+      {verdict && <Verdict g={g} />}
+      {kept && !verdict && (stroke.green ? <KidStroke {...stroke} /> : <Stroke {...stroke} />)}
+      {anim && !kept && !kid && !verdict && (
         <div className="watch flight">
           {flying.standIn ? (
             // Everyone must know that a computer throws this one (Julian, 2026-12-25).
