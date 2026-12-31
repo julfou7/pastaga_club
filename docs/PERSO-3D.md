@@ -102,7 +102,7 @@ Mètres, les pieds au sol, `y` vers le haut, `z` vers l'avant, `x` vers **sa gau
 | `bas` | `pelvis`, `thigh`, `calf` | selon les poids |
 | `pieds`, `chaussettes` | `foot`, `ball`, `calf` | cheville à ±0,192 ; 0,071 ; 0,015 |
 
-Les bijoux (`poignet`, `cou` sauf serviette et foulard, `boucle`, `bague`, `ceinture` sauf banane) n'ont pas de fichier : `lib/bijoux.js` les fabrique et cherche lui-même la peau ou le tissu sous chacun, au repos. `boucle` tient à `head`, `bague` à la première phalange de l'annulaire gauche ou de l'auriculaire droit.
+Les bijoux (`poignet`, `cou` sauf serviette et foulard, `boucle`, `bague`, `ceinture` sauf banane) n'ont pas de fichier : `lib/bijoux.js` les fabrique et cherche lui-même la peau ou le tissu sous chacun, au repos. `boucle` tient à `head`, `bague` à la première phalange de l'annulaire ou de l'auriculaire gauche.
 
 - Le squelette a 61 os, communs à tout le monde. Leurs noms et leurs parents sont dans [`art/lanceur/squelette.py`](../art/lanceur/squelette.py) et dans l'en-tête de `corps.bin`. **Garde-les** : les gestes s'écrivent en angles et s'adaptent à une autre carrure.
 - Les semelles actuelles soulèvent le corps de 1,6 cm (`sole`). D'autres chaussures peuvent demander une autre valeur.
