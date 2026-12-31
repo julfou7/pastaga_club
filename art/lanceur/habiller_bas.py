@@ -11,7 +11,7 @@ from joueurs import Lu
 from sculpte import bruit, lisse
 from squelette import OS, Squelette
 
-LEG = ("jambe_g", "jambe_d")
+LEG = ("jambe_g", "jambe_d", "dessous_g", "dessous_d")
 SOL = 0.03  # sur la feuille, la hauteur du sol
 
 
@@ -46,6 +46,22 @@ def monter(d, pas=1):
     return {"v": d["v"][utile], "w": d["w"][utile], "f": inv[uf], "src": inv, "uf": uf, "uv": np.array(uv) / COTE, "piece": np.array(piece), "patron": COTE}
 
 
+def doubler(d, s):
+    """Le petit short sous la jupe, posé en haut de la feuille : les pièces 2 et 3."""
+    n, m = len(d["v"]), len(d["uv"])
+    # En haut, il bouge avec la jupe et se tient en dedans : à la hanche, il percerait quand la cuisse se plie
+    v, k = s["v"].copy(), lisse(0.74, 0.84, s["v"][:, 2])[:, None]
+    j, _ = proches(v, d["v"], 1)
+    w = s["w"] * (1 - k) + d["w"][j[:, 0]] * k
+    axe = np.c_[np.sign(v[:, 0]) * 0.085, np.full(len(v), 0.02)]
+    r = v[:, :2] - axe
+    v[:, :2] -= r / np.maximum(np.linalg.norm(r, axis=1, keepdims=True), 1e-6) * 0.034 * k * lisse(0.02, 0.07, np.abs(v[:, :1]))
+    s = {**s, "v": v, "w": w}
+    uv = s["uv"] + [0, 0.56 / COTE]
+    return {**d, "v": np.concatenate([d["v"], s["v"]]), "w": np.concatenate([d["w"], s["w"]]), "f": np.concatenate([d["f"], s["f"] + n]), "src": np.concatenate([d["src"], s["src"] + n]),
+            "uf": np.concatenate([d["uf"], s["uf"] + m]), "uv": np.concatenate([d["uv"], uv]), "piece": np.concatenate([d["piece"], s["piece"] + 2])}
+
+
 def suivre(V, h):
     """Trois points de la peau du jeu, jamais ceux d'un bras qui pend à côté."""
     b = Lu(JEU + "corps.bin")
@@ -75,6 +91,8 @@ class Dessin:
     def __init__(self, F, bas):
         s = np.where(F.piece == 0, 1.0, -1.0)
         self.F, self.a, self.z = F, (F.x - np.where(F.piece == 0, 0.377, 1.123)) * s, F.y - SOL + bas
+        dessous = F.piece > 1  # aucun dessin dessus
+        self.a, self.z = np.where(dessous, 1.0, self.a), np.where(dessous, 0.8, self.z)
 
     def poche(self, dd, relief=0.0016, ombre=0.36, double=True, zone=True):
         """Une pièce rapportée : `dd` la distance au bord, positive dedans."""
@@ -179,7 +197,18 @@ def cargo(D, bas, haut, serre):
             F.piqure(np.where(np.abs(D.a) < 0.13, D.z - z, 1.0), F.x)
 
 
-FAIRE = {"jogging": jogging, "short": jogging, "pantalon": ville, "bermuda": ville, "cargo": cargo}
+def jupe(D, bas, haut, serre):
+    """Une jupe droite : une surpiqûre au milieu devant, deux poches, un ourlet."""
+    F = D.F
+    ourlet(D, bas, 0.026)
+    cotes_du_cote(D, haut, False)
+    biais(D, haut)
+    # Une pince de chaque côté, derrière
+    d = D.ligne((0.165, haut - 0.045), (0.160, haut - 0.150))
+    F.fente(d, 0.0007, 0.0012, 0.30)
+
+
+FAIRE = {"jupe": jupe, "jogging": jogging, "short": jogging, "pantalon": ville, "bermuda": ville, "cargo": cargo}
 
 if __name__ == "__main__":
     src, sortie, noms = sys.argv[1], sys.argv[2], sys.argv[3:] or list(FAIRE)
@@ -187,9 +216,12 @@ if __name__ == "__main__":
     for nom in noms:
         d, N = dict(np.load(f"{src}/{nom}.npz")), 2048
         l, fin = monter(d, 2), monter(d)
+        if nom == "jupe":
+            e = dict(np.load(f"{src}/dessous.npz"))
+            l, fin = doubler(l, monter(e, 2)), doubler(fin, monter(e))
         q = lambda e: (np.zeros(2), (e[0], e[1], e[2] - e[0], e[3] - e[1]))
         boites = {}
-        for s in (0, 1):
+        for s in np.unique(l["piece"]):
             u = l["uv"][np.unique(l["uf"][l["piece"] == s])] * COTE
             boites[s] = q((*u.min(0), *u.max(0)))
         h = Piece(l, sq, boites, {"bas": float(d["bas"]), "manche": 2, "ouvert": False})

@@ -65,6 +65,10 @@ COUPES = {
     "cargo": dict(bas=0.092, aise=0.017, tube=((0.09, 0.097), (0.30, 0.101), (0.50, 0.108), (0.78, 0.120)), plis=0.028, raide=9, masse=0.4),
     "bermuda": dict(bas=0.505, aise=0.016, tube=((0.50, 0.108), (0.78, 0.114)), plis=0.014, raide=8, masse=0.4),
     "short": dict(bas=0.605, aise=0.023, tube=((0.60, 0.127), (0.78, 0.126)), plis=0.020, raide=3, masse=0.2),
+    # Le petit short cousu sous la jupe : on ne voit rien quand elle s'accroupit
+    "dessous": dict(bas=0.640, haut=0.868, aise=-0.007, tube=((0.60, 0.070), (0.78, 0.080)), plis=0, raide=1),
+    # Une jupe : les deux moitiés restent cousues devant et derrière jusqu'en bas. `evase` : de combien elle s'écarte en bas.
+    "jupe": dict(bas=0.515, aise=0.016, evase=0.058, tube=(), plis=0.030, raide=4, masse=0.3),
 }
 CEINTURE = 0.050  # au-dessus du bassin
 
@@ -72,9 +76,11 @@ CEINTURE = 0.050  # au-dessus du bassin
 def nappe(c, p):
     """La jambe gauche (x > 0), en rangs du haut vers le bas : (rangs, COLS + 1, 3). La première et la dernière colonnes se cousent."""
     J = c.J
-    haut, fourche = J["pelvis"][2] + CEINTURE, c.fourche - 0.022
+    haut, fourche = p.get("haut", J["pelvis"][2] + CEINTURE), c.fourche - 0.022
     zs = np.linspace(haut, p["bas"], int(round((haut - p["bas"]) / RANG)) + 1)
     zs[np.argmin(np.abs(zs - fourche))] = fourche
+    if "evase" in p:
+        return cloche(c, p, zs), len(zs) - 1
     x, r = zip(*p["tube"])
     P = []
     for z in zs:
@@ -137,7 +143,43 @@ def nappe(c, p):
     return P, i0
 
 
-def assembler(P, i0):
+def cloche(c, p, zs):
+    """La moitié gauche d'une jupe, du milieu devant au milieu derrière : elle suit les hanches, puis tombe droit en s'évasant."""
+    haut, P, large = zs[0], [], None
+    hanche = c.J["pelvis"][2] - 0.10
+    ang = np.linspace(-np.pi / 2, np.pi / 2, 181)
+    for z in zs:
+        t = c.tranche(max(z, c.fourche + 0.004))
+        e = enveloppe(np.concatenate([t, t * [-1, 1]]))
+        aise = p["aise"] * (0.22 + 0.78 * lisse(haut - 0.06, haut - 0.21, z))
+        # Le rayon dans chaque direction, depuis un centre fixe
+        y0 = 0.02
+        d = np.stack([np.cos(ang), np.sin(ang)], -1)
+        q = np.concatenate([e, e[:1]])
+        s = np.concatenate([a + (b - a) * np.linspace(0, 1, 30, endpoint=False)[:, None] for a, b in zip(q[:-1], q[1:])]) - [0, y0]
+        o = np.arctan2(s[:, 1], s[:, 0])
+        k = np.argsort(o)
+        ray = np.interp(ang, o[k], np.linalg.norm(s, axis=1)[k]) + aise
+        if large is None or z > hanche:
+            large = ray if large is None else np.maximum(ray, large - 0.0)
+            now = ray
+        else:  # sous la hanche, le tissu ne rentre plus
+            u = (hanche - z) / (hanche - zs[-1])
+            large = np.maximum(large, ray)
+            now = large + p["evase"] * u * (1 + 0.16 * np.sin(ang * 9 + 0.7) * u)
+        w = d * now[:, None] + [0, y0]
+        w[0, 0] = w[-1, 0] = 0
+        P.append(np.c_[le_long(w, COLS + 1), np.full(COLS + 1, z)])
+    P = np.array(P)
+    for _ in range(10):
+        Q = P.copy()
+        Q[1:-1, :, :2] = 0.5 * P[1:-1, :, :2] + 0.25 * (P[2:, :, :2] + P[:-2, :, :2])
+        P = Q
+    P[:, [0, -1], 0] = 0
+    return P
+
+
+def assembler(P, i0, jupe=False):
     """Les deux jambes cousues : points, faces à quatre côtés, et pour chaque coin de face sa place (jambe, rang, colonne)."""
     R, C = P.shape[:2]
     num = -np.ones((2, R, C), int)
@@ -145,7 +187,7 @@ def assembler(P, i0):
     for s in (0, 1):
         for i in range(R):
             for j in range(C):
-                if j == C - 1 and i >= i0:
+                if j == C - 1 and i >= i0 and not jupe:
                     num[s, i, j] = num[s, i, 0]
                 elif s == 1 and i <= i0 and j in (0, C - 1):
                     num[s, i, j] = num[0, i, j]
@@ -229,7 +271,7 @@ def moyenne(f, n):
     return fois
 
 
-def os_du_tissu(c, v, f, sq, i_fourche):
+def os_du_tissu(c, v, f, sq, i_fourche, doux=30):
     """Les poids : ceux de la peau proche, très adoucis. Le tissu ne se partage pas d'un coup entre les deux cuisses."""
     from alleger import proches
     ids = np.flatnonzero(c.libre)
@@ -242,13 +284,14 @@ def os_du_tissu(c, v, f, sq, i_fourche):
         g = 1 / (np.sqrt(d) + 0.01) * np.where(cote & (q[:, 2:] < c.fourche + 0.03), 0, 1)
         out[a:a + 2000] = np.einsum("pk,pko->po", g, c.w[ids][k])
     out /= out.sum(1, keepdims=True)
-    return moyenne(f, len(v))(out, np.zeros(len(v)), 30)
+    return moyenne(f, len(v))(out, np.zeros(len(v)), doux)
 
 
 def faire(nom, out, sq, simuler=True):
     p, c = COUPES[nom], Corps(sq)
     P, i0 = nappe(c, p)
-    v, f, lieu, num = assembler(P, i0)
+    jupe = "evase" in p
+    v, f, lieu, num = assembler(P, i0, jupe)
     U = plat(P)
     haut = P[0, 0, 2]
     if simuler:
@@ -260,9 +303,11 @@ def faire(nom, out, sq, simuler=True):
         # Le bas et la taille : des tours réguliers
         for s in (0, 1):
             t = num[s, -1, :-1]
+            if jupe:  # l'ourlet fait le tour des deux moitiés
+                t = np.r_[num[0, -1], num[1, -1, -2:0:-1]]
             for _ in range(6):
                 v[t] = 0.5 * v[t] + 0.25 * (v[np.roll(t, 1)] + v[np.roll(t, -1)])
-    w = os_du_tissu(c, v, f, sq, i0)
+    w = os_du_tissu(c, v, f, sq, i0, 160 if jupe else 30)
     np.savez(f"{out}/{nom}.npz", v=v, f=f, lieu=lieu, num=num, w=w, plat=U, i0=i0, haut=haut, bas=p["bas"], serre=p.get("serre", 0))
     print(nom, len(v), "points, fourche", round(c.fourche, 3), "haut", round(haut, 3), "large à plat", U[..., 0].min().round(3), U[..., 0].max().round(3), flush=True)
 
@@ -271,4 +316,4 @@ if __name__ == "__main__":
     os.makedirs(sys.argv[1], exist_ok=True)
     sq = Squelette()
     for n in sys.argv[2:] or list(COUPES):
-        faire(n, sys.argv[1], sq, not os.environ.get("SANS_CHUTE"))
+        faire(n, sys.argv[1], sq, not os.environ.get("SANS_CHUTE") and n != "dessous")

@@ -543,7 +543,7 @@ def bateau(h, F, bas, cou, poignet):
     ras_du_cou(0.011)(h, F, bas, cou, poignet)
 
 
-def col_chemise(h, polo=False):
+def col_chemise(h, polo=False, boutons=True):
     """Un col de chemise d'été, ouvert, et des boutons jusqu'en bas, ou deux sous l'ouverture pour un polo."""
     z = h.cou[2]
     L = h.encolure
@@ -557,6 +557,8 @@ def col_chemise(h, polo=False):
     Polo.col(h, True)
     h.but = but  # `Polo.col` y range autre chose
     h.ourler(L, fin=True)
+    if not boutons:
+        return
     for zb in z + ENCOCHE[1] - np.array([0.008, 0.036]) if polo else np.arange(z + ENCOCHE[1] - 0.022, h.but["bas"] + 0.05, -0.082):
         k = np.flatnonzero((np.abs(h.v[:, 0]) < 0.03) & (np.abs(h.v[:, 2] - zb) < 0.03) & (h.v[:, 1] < h.cou[1]))
         c, n, pres = h.sur(np.array([[0.0, h.v[k, 1].min(), zb]]))
@@ -623,6 +625,59 @@ def polo(h, F, bas, cou, poignet):
     F.piqure(np.where(dd > 0, z - fond - 0.012, 1.0), F.x)
 
 
+def polo_zip(h, F, bas, cou, poignet):
+    """Le polo de sport : une fermeture courte à la place des boutons, une tirette au bout."""
+    corps = np.isin(F.piece, (0, 1)) * 1.0
+    F.piqure(bas - 0.018 + 1.0 * (corps < 0.5), F.x), F.piqure(bas - 0.0215 + 1.0 * (corps < 0.5), F.x + 0.0017)
+    F.H += 0.0004 * lisse(0.0195, 0.0175, bas) * corps
+    ou = 1 - corps
+    F.piqure(poignet - 0.018 + 1.0 * (ou < 0.5), F.x)
+    F.H += 0.0004 * lisse(0.0195, 0.0175, poignet) * ou
+    x, z = np.where(F.piece == 0, F.P[:, 0], 1.0), F.P[:, 2]
+    haut = h.cou[2] + ENCOCHE[1]
+    fond = haut - 0.085
+    ici = lisse(fond - 0.0004, fond + 0.0004, z)
+    a = np.abs(x)
+    bande = np.minimum(0.0100 - a, z - fond)
+    F.H += 0.0008 * lisse(-0.0004, 0.0004, bande)
+    F.clair *= 1 - 0.32 * np.exp(-((bande / 0.0012) ** 2))
+    F.zone[:, 2] = lisse(-0.0004, 0.0004, bande)
+    dents = lisse(0.0033, 0.0025, a) * ici
+    F.zone[:, 1] = dents
+    F.H += dents * (0.0014 + 0.0006 * np.sign(np.sin(z * 2 * np.pi / 0.0034 + np.where(x > 0, 0, np.pi))))
+    F.piqure(bande + 0.0030, F.x + F.y)
+    # La tirette, en haut
+    t = np.minimum(0.0046 - a, 0.013 - np.abs(z - haut + 0.016))
+    F.H += 0.0024 * lisse(-0.0003, 0.0006, t)
+    F.zone[:, 1] = np.maximum(F.zone[:, 1], lisse(-0.0003, 0.0003, t))
+    F.clair *= 1 - 0.45 * np.exp(-(((t + 0.0008) / 0.0009) ** 2))
+
+
+def gilet(h, F, bas, cou, poignet):
+    """Une fermeture, deux poches en biais, un passepoil autour des emmanchures."""
+    corps = np.isin(F.piece, (0, 1)) * 1.0
+    F.piqure(bas - 0.020 + 1.0 * (corps < 0.5), F.x), F.piqure(bas - 0.0235 + 1.0 * (corps < 0.5), F.x + 0.0017)
+    F.fente(cou - 0.002, 0.0008, 0.0016, 0.3)
+    ou = np.isin(F.piece, (2, 3)) * 1.0
+    F.piqure(poignet - 0.018 + 1.0 * (ou < 0.5), F.x)
+    F.H += 0.0004 * lisse(0.0195, 0.0175, poignet) * ou
+    zip_(F, h, demi=0.0036)
+    x, z = np.abs(F.P[:, 0]), F.P[:, 2]
+    b = h.but["bas"] + 0.02
+    a0, a1 = np.array([0.125, b + 0.050]), np.array([0.096, b + 0.190])
+    ab = a1 - a0
+    q = np.stack([x, z], -1) - a0
+    t = np.clip((q @ ab) / (ab @ ab), 0, 1)
+    d = np.where(F.piece == 0, np.linalg.norm(q - t[:, None] * ab, axis=1), 1.0)
+    F.H += 0.0009 * lisse(0.0062, 0.0048, d)
+    F.fente(d, 0.0016, 0.0010, 0.55)
+    # Une découpe d'épaule à épaule
+    y = z - (h.cou[2] - 0.125) - 0.10 * x * np.where(F.piece == 0, -1, 0)
+    y = np.where(corps > 0.5, y, 1.0)
+    F.fente(y, 0.0006, 0.0011, 0.30)
+    F.piqure(y - 0.005, F.x)
+
+
 PAS = 0.056
 
 
@@ -679,6 +734,8 @@ FAIRE = {
     "chemise-longue": (lambda h: (h.bas_et_manches(), col_chemise(h)), chemise_longue),
     "zippe": (lambda h: (h.bas_et_manches(), capuche(h)), zippe),
     "doudoune": (lambda h: (h.bas_et_manches(), col_montant(h, 0.058, 0.007, 0.0002, 1.0)), doudoune),
+    "polo-zip": (lambda h: (h.bas_et_manches(), col_chemise(h, True, False)), polo_zip),
+    "gilet": (lambda h: (h.bas_et_manches(), col_montant(h, 0.050, 0.005, 0.0002, 0.3)), gilet),
     "tshirt": (lambda h: h.bas_et_manches(), ras_du_cou()),
     "bateau": (lambda h: h.bas_et_manches(), bateau),
     "capuche": (lambda h: (h.bas_et_manches(), capuche(h)), sweat),
@@ -690,10 +747,13 @@ if __name__ == "__main__":
     src, sortie, noms = sys.argv[1], sys.argv[2], sys.argv[3:] or list(FAIRE)
     sq = Squelette()
     for nom in noms:
-        l, fin = dict(np.load(f"{src}/{nom}.npz")), dict(np.load(f"{src}/{nom}_fin.npz"))
+        tissu = {"polo-zip": "polo-court"}.get(nom, nom)  # le même tissu, cousu autrement
+        l, fin = dict(np.load(f"{src}/{tissu}.npz")), dict(np.load(f"{src}/{tissu}_fin.npz"))
         if nom == "doudoune":
             cou = sq.J["neck_01"]
             l, fin = ({**d, **avec_manches(matelasse(d, float(l["bas"]), cou), dict(np.load(f"{src}/sous{q}.npz")))} for d, q in ((dict(l), ""), (fin, "_fin")))
+        if nom == "gilet":
+            l, fin = ({**d, **avec_manches(dict(d), dict(np.load(f"{src}/tshirt{q}.npz")))} for d, q in ((l, ""), (fin, "_fin")))
         places = range_patron(l, fin)
         h = Piece(decoupe(l, places), sq, places, {**{k: float(l[k]) for k in ("bas", "bord", "poignet", "manche")}, "ouvert": nom.startswith("chemise") or nom.startswith("polo")})
         coudre, dessins = FAIRE[nom]

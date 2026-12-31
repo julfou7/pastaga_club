@@ -422,6 +422,8 @@ COUPES = {
     # Polo : comme la chemise, plus près du corps, un bord-côte au bout des manches
     "polo-court": dict(manche=0.74, ourlet=0.095, aise=0.021, aise_bras=0.34, droit=0.6, col=0.004, pente=0.78, plis=0.016, raide=4),
     "polo-long": dict(manche=1.93, ourlet=0.095, aise=0.021, tube=(0.060, 0.045, 0.037), droit=0.6, col=0.004, pente=0.70, plis=0.018, raide=4, poignet=0.20),
+    # Gilet sans manches, par-dessus un tee-shirt
+    "gilet": dict(manche=0, ourlet=0.075, aise=0.030, droit=0.95, col=0.012, pente=0.56, plis=0.012, raide=12, bord=0.02),
     # Sous la doudoune : un tee-shirt à manches longues
     "sous": dict(manche=1.93, ourlet=0.02, aise=0.012, aise_bras=0.18, col=0.0, pente=0.70, plis=0.02, raide=3),
     # Doudoune sans manches
