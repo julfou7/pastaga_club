@@ -4,7 +4,7 @@ Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. 
 
 - **Ce qui existe** : les étapes Corps, Visage, Tête, Tenue et Sponsors de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 362 variantes, 102 couleurs et [27 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 367 variantes, 102 couleurs et [29 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -148,7 +148,8 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 - **La moustache est une pièce à part** (#302) : `avec` garde celle qui va avec la barbe (`lips`, `lib/beards.mjs`), `aucune` rase la lèvre. Un perso gardé d'avant, avec `barbe: "guidon"` par exemple, devient `moustache: "guidon"` sans rien changer à l'image (`apart`, `lib/perso.mjs`).
 - **Les cheveux blancs** (`blancs`, `poilsblancs`) blanchissent une mèche après l'autre dans le dessin du cheveu (`greying`, `lib/lanceur.js`), quelle que soit la couleur choisie. Aucune image de plus.
 - `bascol` teinte le bermuda, le short, le jean, le pantalon de toile et le velours. Les autres bas ont leurs couleurs. `chapeaucol` teinte `casquette`, `bob`, `beret`, `visiere` et `bonnet`, `lunettescol` teinte `vue`, `rondes` et `soleil` : les autres ont leurs couleurs.
-- **Aucun avantage en jeu** : la taille et la carrure ne changent ni la hauteur du lâcher, ni la trajectoire, ni la durée des gestes. La caméra monte seulement assez pour voir par-dessus lui (`overHead`, `lib/cameras.mjs`).
+- **Bras, jambes et posture** (`lib/allure.js`) : on allonge les os, jamais les points. Les pieds restent au sol, tout le geste grandit avec les jambes et les vêtements suivent. Au bout des curseurs, 9 % sur les jambes et 8 % sur les bras. La hauteur totale ne change pas. Une posture tourne le dos, la tête, les épaules ou les hanches, seulement au repos.
+- **Aucun avantage en jeu** : la taille, la longueur des membres, la posture et la carrure ne changent ni la hauteur du lâcher, ni la trajectoire, ni la durée des gestes. La caméra monte seulement assez pour voir par-dessus lui (`overHead`, `lib/cameras.mjs`).
 - Pas de vraie marque, de vrai club ni de vraie personne. Sources libres, licence notée dans `art/lanceur/README.md`, qui liste aussi les fichiers à ne pas utiliser.
 
 ## Par quoi commencer
@@ -185,6 +186,11 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `taille` | `petit` | Petit format | libre |
 | `taille` | `moyen` (départ) | Moyenne | libre |
 | `taille` | `grand` | Grande perche | libre |
+| `posture` | `naturel` (départ) | Naturelle | libre |
+| `posture` | `droit` | Bien droit | libre |
+| `posture` | `voute` | Épaules voûtées | libre |
+| `posture` | `dehanche` | Déhanché | libre |
+| `posture` | `menton` | Menton relevé | libre |
 | `age` | `jeune` | La vingtaine | libre |
 | `age` | `adulte` (départ) | La quarantaine | libre |
 | `age` | `ancien` | Papé ou mamé | libre |
@@ -276,6 +282,8 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | Réglage | Ligne | Nom affiché | À gauche | À droite | Valeurs |
 | --- | --- | --- | --- | --- | --- |
 | `stature` | Taille | Taille | Plus petit | Plus grand | -10 à 10 |
+| `jambes` | Taille | Jambes | Courtes | Longues | -10 à 10 |
+| `bras` | Taille | Bras | Courts | Longs | -10 à 10 |
 | `corpulence` | Carrure | Corpulence | Plus fin | Plus rond | -10 à 10 |
 | `ventre` | Carrure | Ventre | Plat | Profil apéro | 0 à 10 |
 | `epaules` | Carrure | Épaules | Étroites | Très larges | -10 à 10 |

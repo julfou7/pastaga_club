@@ -50,6 +50,11 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `taille:petit` | Taille | Petit format | Départ | Dès le départ | essayage |
 | `taille:moyen` | Taille | Moyenne | Départ | Dès le départ | essayage |
 | `taille:grand` | Taille | Grande perche | Départ | Dès le départ | essayage |
+| `posture:naturel` | Posture | Naturelle | Départ | Dès le départ | essayage |
+| `posture:droit` | Posture | Bien droit | Départ | Dès le départ | essayage |
+| `posture:voute` | Posture | Épaules voûtées | Départ | Dès le départ | essayage |
+| `posture:dehanche` | Posture | Déhanché | Départ | Dès le départ | essayage |
+| `posture:menton` | Posture | Menton relevé | Départ | Dès le départ | essayage |
 | `age:jeune` | Âge | La vingtaine | Départ | Dès le départ | à compléter |
 | `age:adulte` | Âge | La quarantaine | Départ | Dès le départ | essayage |
 | `age:ancien` | Âge | Papé ou mamé | Départ | Dès le départ | essayage |
