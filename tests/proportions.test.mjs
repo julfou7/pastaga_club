@@ -3,9 +3,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-import { fitHead, fleshOf, shapeOf } from "../lib/cup-shape.js";
+import { fitHead, frameOf, shapeOf, skinOf } from "../lib/cup-shape.js";
 import { unpack } from "../lib/pack.mjs";
 import { figureOf } from "../lib/people.mjs";
+import { dials } from "../lib/perso.mjs";
+import { readTraits } from "../lib/traits.js";
 import { tablesOf } from "../lib/tables.mjs";
 
 const links = new Map(),
@@ -38,7 +40,7 @@ function shaped(perso, piece) {
     { pieces, joints } = bodies[name],
     { points, bones, weights } = pieces[piece],
     out = new Float32Array(points.length);
-  shapeOf(points, out, piece, look, eyeOf(bodies[name]), { joints: fleshOf(joints, names), bones, weights });
+  shapeOf(points, out, piece, look, eyeOf(bodies[name]), skinOf(joints, names, bones, weights));
   return { points, out, bones, weights };
 }
 // La largeur du buste à une hauteur, sans les bras.
@@ -92,5 +94,62 @@ test("Les bras suivent la carrure, mais ni les mains, ni les pieds, ni la tête"
       if (of(arm) > 200) moved = Math.max(moved, far);
     }
     if (figureOf(perso).look.build) assert.ok(moved > 0.0005, Object.values(perso).join(" "));
+  }
+});
+
+const ends = [];
+for (const corpulence of [-10, 10]) for (const ventre of [0, 10]) for (const epaules of [-10, 10]) ends.push({ corpulence, ventre, epaules });
+
+test("Aux bouts des curseurs, la taille, le ventre et les épaules restent ceux de quelqu'un", () => {
+  for (const perso of all.filter(({ age }) => age !== "jeune")) for (const dial of ends) {
+    const { points, out } = shaped({ ...perso, ...dial }, "polo"),
+      label = [...Object.values(perso), ...Object.values(dial)].join(" "),
+      waist = wide(out, 1.05) / wide(points, 1.05),
+      front = (list) => list.reduce((most, z, i) => (i % 3 === 2 && Math.abs(list[i - 1] - 1.03) < 0.02 && Math.abs(list[i - 2]) < 0.05 ? Math.max(most, z) : most), -9),
+      { height, build, belly = 0, shoulders = 0 } = figureOf({ ...perso, ...dial }).look;
+    assert.ok(waist > 0.75 && waist < 1.27, `${label} : ${waist.toFixed(2)}`);
+    assert.ok(front(out) - front(points) < 0.135, `${label} : ventre ${front(out) - front(points)}`);
+    assert.ok(build >= -34 && build <= 20 && belly <= 0.1001 && Math.abs(shoulders) <= 0.0221 && height >= 152 && height <= 193, label);
+  }
+});
+
+test("Les épaules écartent les bras sans les allonger ni les tordre", () => {
+  const { joints } = bodies[""],
+    moved = frameOf(joints, names, 0.022),
+    at = (list, name) => [0, 1, 2].map((k) => list[3 * names.indexOf(name) + k]);
+  for (const side of ["l", "r"]) {
+    assert.ok(Math.abs(Math.abs(at(moved, "upperarm_" + side)[0]) - Math.abs(at(joints, "upperarm_" + side)[0]) - 0.022) < 1e-6);
+    for (const [a, b] of [["upperarm_", "lowerarm_"], ["lowerarm_", "hand_"]]) {
+      const long = (list) => Math.hypot(...at(list, a + side).map((v, k) => v - at(list, b + side)[k]));
+      assert.ok(Math.abs(long(moved) - long(joints)) < 1e-6);
+    }
+  }
+  assert.deepEqual(at(moved, "head"), at(joints, "head"));
+});
+
+test("Chaque trait demandé existe dans traits.bin, reste sur la tête et ne va pas trop loin", async () => {
+  const pack = await open("traits"),
+    traits = await readTraits(pack),
+    skin = man.peau.points,
+    ask = (perso) => figureOf(perso).look.traits ?? {},
+    { groups } = await import("../lib/perso.mjs"),
+    asked = [
+      ...["tete", "menton", "nez", "yeux", "sourcils", "bouche", "oreilles", "humeur"].flatMap((g) => Object.keys(groups[g].options).map((id) => ({ [g]: id }))),
+      ...Object.keys(dials).flatMap((id) => [{ [id]: dials[id].least ?? -10 }, { [id]: 10 }]),
+    ];
+  for (const perso of asked) for (const [name, much] of Object.entries(ask(perso))) {
+    let most = 0;
+    for (const piece of ["peau", "yeux", "ombre_yeux", "cils", "sourcils"]) {
+      if (!pack.has(`${piece}.${name}.qui`)) continue;
+      const list = piece === "peau" ? skin : await packs.peau.real(piece + ".points"),
+        out = list.slice();
+      traits.move(out, piece, { [name]: much });
+      for (let i = 0; i < out.length; i += 3) {
+        const far = Math.hypot(out[i] - list[i], out[i + 1] - list[i + 1], out[i + 2] - list[i + 2]);
+        most = Math.max(most, far);
+        assert.ok(far < 1e-6 || list[i + 1] > 1.36, name);
+      }
+    }
+    assert.ok(most > 0.0005 && most < 0.03, `${name} : ${(most * 1000).toFixed(1)} mm`);
   }
 });
