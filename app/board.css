@@ -438,6 +438,30 @@
   color: var(--sun);
   bottom: 9%;
 }
+/* What a mène brings, once its last boule has stopped. */
+.board .watch.verdict {
+  flex-direction: row;
+  gap: 10px;
+  padding: 10px 20px 10px 12px;
+  border-radius: 16px;
+  color: white;
+}
+.board .watch.verdict.t0,
+.board .watch.verdict.t1 {
+  background: var(--team);
+}
+.board .watch.verdict b {
+  padding: 5px 10px;
+  color: var(--ink);
+  background: var(--sun);
+  border-radius: 10px;
+  font: 400 1.5rem/1 var(--display);
+}
+.board .watch.verdict span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
 /* As wide as its words. Longer than the screen, they are cut in even lines. */
 .board .watch.flight {
   width: max-content;

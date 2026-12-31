@@ -266,6 +266,21 @@
   border: 0;
   box-shadow: 0 2px 6px #070d2166;
 }
+/* The last boule has stopped: this is what the mène brings. */
+.topscore .held.final {
+  background: var(--sun);
+  animation: heldfinal 0.45s ease-out;
+}
+@keyframes heldfinal {
+  40% {
+    transform: scale(1.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topscore .held.final {
+    animation: none;
+  }
+}
 .topscore strong {
   font: 400 1.35rem/1 var(--display);
 }

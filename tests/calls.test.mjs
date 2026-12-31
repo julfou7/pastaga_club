@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { callFor, calls } from "../lib/calls.mjs";
 import { simulate, sweetSpot, bounds, radius } from "../lib/physics.mjs";
-import { lobby, start, bot, throwBall } from "../lib/game.mjs";
+import { durationFor, lobby, start, bot, throwBall } from "../lib/game.mjs";
 
 const origin = { x: 0, z: 1 };
 const jack = { id: 50, k: 3, player: 0, x: 0, z: 8 };
@@ -90,4 +90,46 @@ test("Un cochonnet poussé de l’autre côté de la ligne est sorti", () => {
     aim: { x: 1.97, z: 8, style: 2, line: 0, error: 0 },
   });
   assert.ok(!end.some((p) => p.k === 3));
+});
+
+const shotAt = (balls, soil, x, z) => {
+  const g = lobby(1, "port");
+  g.players = g.players.map((_, i) => bot(i));
+  start(g, 0);
+  Object.assign(g, { seq: 200, soil, phase: "play", turn: 0, left: [2, 1], origin, balls, call: true });
+  const aim = { x, z, style: 2, line: 0 };
+  throwBall(g, { ...aim, error: sweetSpot(g.players[0].kit, 2, Math.hypot(x, z)) }, () => 0.5);
+  return g;
+};
+const fine = ["carreau", "palet", "carambolage", "contre"];
+
+test("Un beau tir ne se fête que si l'équipe a le point, mais il compte toujours dans les stats", () => {
+  let seen = 0;
+  for (let soil = 1; soil <= 40; soil++) {
+    const target = boule(2, 1, 0.8, 7.4),
+      alone = shotAt([jack, target], soil, 0.8, 7.4);
+    if (alone.last.call !== "carreau") continue;
+    assert.equal(alone.last.feat, undefined);
+    // Le même tir, avec une autre boule d'en face contre le but.
+    const behind = shotAt([jack, target, boule(3, 1, -0.1)], soil, 0.8, 7.4);
+    if (behind.last.feat !== "carreau") continue;
+    seen++;
+    assert.equal(behind.last.call, null);
+    assert.equal(behind.botDeeds[0].calls.carreau, 1);
+    assert.ok(durationFor(behind) < durationFor(alone), "pas de ralenti");
+  }
+  assert.ok(seen > 0);
+});
+
+test("Un beau tir qui envoie le but dehors ne se fête pas", () => {
+  let seen = 0;
+  // Le but collé derrière la boule visée, près du bord : il sort avec elle.
+  for (let i = 0; i < 60; i++) {
+    const x = 1.4 + 0.005 * i,
+      g = shotAt([{ ...jack, x: x + 0.03, z: 7.68 }, boule(2, 1, x, 7.6)], i + 1, x, 7.6);
+    if (g.result?.reason !== "But nul") continue;
+    assert.ok(!fine.includes(g.last.call), g.last.call);
+    if (g.last.feat) seen++;
+  }
+  assert.ok(seen > 0);
 });
