@@ -296,6 +296,15 @@ def finir(nom, h, fin, sortie, dessins, N=2048):
     manches = [b for i, b in enumerate(h.bords) if i not in (h.i_bas, h.i_haut)]
     poignet = F.champ(np.min([loin(v, v[b]) for b in manches], 0)) if manches else np.full(len(P), 9.0)
     dessins(h, F, bas, cou, poignet)
+    images(nom, h, F, fro, sortie, N)
+    h.finir()
+    V, n = h.poser(v)
+    # Ce que chaque point suit : le polo du jeu pour le buste, la peau pour les bras. Voir `fittedHabit` dans lib/habit.js.
+    paquet(nom, h, V, n, sortie, {NOMS[k]: b for k, (_, b) in h.places.items()}, reperes(h), suivre(V, n, h))
+
+
+def images(nom, h, F, fro, sortie, N):
+    """Le relief, l'ombre et les zones."""
     T = F.T
     r = T.relief(F.H)
     n = F.fin.copy()
@@ -318,24 +327,19 @@ def finir(nom, h, fin, sortie, dessins, N=2048):
     ombre = remplir(np.where(T.masque, T.image(F.clair * (1 + 0.010 * fro)), cl), masque)
     os.makedirs(sortie, exist_ok=True)
     im = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8))
-    print(nom, {k: [round(float(x), 2) for x in b] for k, b in [*((NOMS[k], b) for k, (_, b) in h.places.items()), *h.cousu.items()]})
     im(relief * 0.5 + 0.5).resize((1536, 1536), Image.LANCZOS).save(f"{sortie}/{nom}_relief.webp", quality=82, method=6)
     im(ombre * 0.94).resize((768, 768), Image.LANCZOS).save(f"{sortie}/{nom}_ombre.webp", quality=70, method=6)
     zones = remplir(np.where(T.masque[..., None], T.image(F.zone), 0), masque)
     im(zones).resize((1024, 1024), Image.LANCZOS).quantize(48).convert("RGB").save(f"{sortie}/{nom}_zones.webp", lossless=True, quality=100, method=6)
-    # Le maillage
-    h.finir()
-    p = h.poser(v)
-    V, n = p
+
+def paquet(nom, h, V, n, sortie, boites, reperes, table):
+    """Le maillage et son patron. `table` : les points que chacun suit, et leurs parts."""
     P_ = Paquet()
-    boites = {NOMS[k]: [float("%.4f" % a) for a in b] for k, (_, b) in h.places.items()}
-    boites.update({k: [float("%.4f" % a) for a in b] for k, b in h.cousu.items()})
+    boites = {k: [float("%.4f" % a) for a in b] for k, b in [*boites.items(), *h.cousu.items()]}
     P_.tete["pieces"] = {"habit": {"matiere": "tissu"}}
     P_.tete["images"] = {f"{nom}_relief": 0, f"{nom}_ombre": 0, f"{nom}_zones": 0}
-    P_.tete["patron"] = {"cote": COTE, "boites": boites, "reperes": reperes(h)}
+    P_.tete["patron"] = {"cote": COTE, "boites": boites, "reperes": reperes}
     ranger(P_, "habit", V, n, h.uv, h.faces, h.poids)
-    # Ce que chaque point suit : le polo du jeu pour le buste, la peau pour les bras. Voir `suivre` dans lib/habit.js.
-    table = suivre(V, n, h)
     # `ranger` réordonne les points : on refait le même ordre
     from alleger import morton
     o = morton(np.concatenate([V, 0.0 * V[:, :1]], 1)[:, :3])

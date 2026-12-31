@@ -156,10 +156,21 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `bas:short` | Bas | Short | Départ | Dès le départ | essayage |
 | `bas:jean` | Bas | Jean | Départ | Dès le départ | essayage |
 | `bas:jupe` | Bas | Jupe | Départ | Dès le départ | à compléter |
-| `bas:toile` | Bas | Pantalon de toile | Progression | 10 000 points d’expérience | à compléter |
-| `bas:bain` | Bas | Short de bain | Progression | 160 contrats du bar remplis | à compléter |
+| `bas:toile` | Bas | Pantalon de toile | Progression | 10 000 points d’expérience | essayage |
+| `bas:bain` | Bas | Short de bain | Progression | 160 contrats du bar remplis | essayage |
 | `bas:survet` | Bas | Bas de survêtement | Progression | 15 victoires en multi | essayage |
-| `bas:velours` | Bas | Velours de papé | Défis | 10 réussis aux 100 défis | à compléter |
+| `bas:velours` | Bas | Velours de papé | Défis | 10 réussis aux 100 défis | essayage |
+| `bas:decathlong-short` | Bas | Short Décathlong | Progression | 50 contrats du bar remplis | essayage |
+| `bas:ms-jogging` | Bas | Jogging MS Pastaga | Progression | 65 victoires en multi | essayage |
+| `bas:cargo` | Bas | Pantalon cargo | Progression | 3 900 points d’expérience | essayage |
+| `bas:obtus-short` | Bas | Short Obtus | Progression | 110 contrats du bar remplis | essayage |
+| `bas:petard-bermuda` | Bas | Bermuda Club Pétard | Défis | 70 réussis aux 100 défis | essayage |
+| `bas:elderape-pantalon` | Bas | Pantalon Eldérape | Progression | 5 000 points d’expérience | essayage |
+| `bas:fede-bermuda` | Bas | Bermuda de la fédé | Défis | Niveau 15 de la campagne de tir | essayage |
+| `bas:fer-jogging` | Bas | Jogging Au Fer | Progression | 220 contrats du bar remplis | essayage |
+| `bas:obtus-survet` | Bas | Bas de survêt Obtus | Progression | 110 victoires en multi | essayage |
+| `bas:fede-pantalon` | Bas | Pantalon de la fédé | Défis | Niveau 21 de la campagne de tir | essayage |
+| `bas:shiltonton-bermuda` | Bas | Bermuda Shiltonton | Progression | 140 victoires en multi | essayage |
 | `pieds:baskets` | Chaussures | Baskets | Départ | Dès le départ | essayage |
 | `pieds:espadrilles` | Chaussures | Espadrilles | Départ | Dès le départ | à compléter |
 | `pieds:bouliste` | Chaussures | Espadrilles du bouliste | Départ | Dès le départ | essayage |

@@ -8,13 +8,13 @@ Les pièces se choisissent dans « Mon joueur », ouvert à tous depuis l’accu
 
 Le jeu avait 150 variantes de personnage dans six onglets, 86 couleurs et 88 références de matériel. Parmi celles-ci, 44 étaient utilisables dans Mon joueur (7 séries de boules, 13 cercles, 14 cochonnets, 8 sacs dont le cuir, la toile et la mallette de concours, 2 maillots). Les 44 autres étaient déclarées à venir (16 finitions et décors de boules, 12 motifs de gravure, 8 encres, 8 striages). Les tenues avaient des icônes. Le corps porté en partie et les teintes étaient déjà sélectionnés par le profil.
 
-La branche ajoute quatre hauts, la cabine et une vue transversale. Les **280 entrées** ne représentent pas 280 maillages. Les couleurs sont exclues de ce total.
+La branche ajoute quatre hauts, la cabine et une vue transversale. Les **317 entrées** ne représentent pas 280 maillages. Les couleurs sont exclues de ce total.
 
 | Statut | Nombre | Portée |
 |---|---:|---|
-| Essayage | 124 | Choix rendus dans le miroir et sur le lanceur, y compris les modèles de coiffes déjà intégrés et les retraits d’accessoires |
-| Équipement | 44 | Références existantes à choisir dans Mon joueur, consultables ici |
-| À compléter | 68 | Icônes ou approximation du corps, détails 3D à terminer. La liste comprend aussi les attitudes |
+| Essayage | 183 | Choix rendus dans le miroir et sur le lanceur, y compris les modèles de coiffes déjà intégrés et les retraits d’accessoires |
+| Équipement | 46 | Références existantes à choisir dans Mon joueur, consultables ici |
+| À compléter | 44 | Icônes ou approximation du corps, détails 3D à terminer. La liste comprend aussi les attitudes |
 | À produire | 44 | Matériel encore masqué dans le jeu. Son entrée dans la liste ne le débloque pas |
 
 ## Les quatre hauts
@@ -60,11 +60,41 @@ Depuis la fin décembre 2026, un haut peut avoir sa vraie coupe, taillée et cou
 - **Les places du texte et des sponsors** : poitrine, dos et manches, comme sur le polo. Un sponsor choisi au dos prend la place du dessin du dos, le nom de l'équipe reste au-dessus sur la Mistral. Avec le « Maillot de champion », « CHAMPION DU PASTAGA » et le nom du joueur prennent la place de l'équipe et du dessin du dos, sur tous.
 - **Si une coupe n'arrive pas** (réseau coupé), le polo reste porté.
 
+## Les bas à leur propre coupe
+
+Même principe que les hauts : cinq **coupes** (`jogging`, `pantalon`, `cargo`, `bermuda`, `short`) et seize **modèles** peints dans le navigateur (`lib/garde-robe-bas.mjs`, `lib/peinture-bas.js`). Le bermuda et le short du départ restent ceux du corps de base.
+
+| Identifiant | Nom | Coupe | Marque | Dessin | Comment le gagner |
+|---|---|---|---|---|---|
+| `bas:jean` | Jean | `pantalon` | Aucune | Teinte au choix, délavé aux cuisses et aux genoux, surpiqûres orangées | Dès le départ |
+| `bas:toile` | Pantalon de toile | `pantalon` | Aucune | Teinte au choix, fils de lin, pli marqué | 10 000 points d'expérience |
+| `bas:velours` | Velours de papé | `pantalon` | Aucune | Teinte au choix, côtes fines | 10 réussis aux 100 défis |
+| `bas:cargo` | Pantalon cargo | `cargo` | Aucune | Kaki, grandes poches à rabat | 3 900 points d'expérience |
+| `bas:bain` | Short de bain | `short` | Aucune | Vert sombre, grandes fleurs, comme la chemise | 160 contrats du bar remplis |
+| `bas:survet` | Bas de survêtement | `jogging` | Aucune | Marine, deux bandes ivoire sur le côté | 15 victoires en multi |
+| `bas:decathlong-short` | Short Décathlong | `short` | DÉCATHLONG | Gris, la vague du T-shirt en bas | 50 contrats du bar remplis |
+| `bas:ms-jogging` | Jogging MS Pastaga | `jogging` | MS PASTAGA | Marine, bande grise, logo sur la cuisse | 65 victoires en multi |
+| `bas:obtus-short` | Short Obtus | `short` | OBTUS | Noir, bande rouge et filet blanc, logo sur la cuisse | 110 contrats du bar remplis |
+| `bas:obtus-survet` | Bas de survêt Obtus | `jogging` | OBTUS | Noir, passepoil rouge, trois barres au mollet | 110 victoires en multi |
+| `bas:elderape-pantalon` | Pantalon Eldérape | `jogging` | ELDÉRAPE | Noir, éclair jaune et gris du genou à la cheville | 5 000 points d'expérience |
+| `bas:petard-bermuda` | Bermuda Club Pétard | `bermuda` | CLUB PÉTARD | Violet, le pétard sur la cuisse | 70 réussis aux 100 défis |
+| `bas:fer-jogging` | Jogging Au Fer | `jogging` | PÉTANQUE AU FER | Noir, grand logo rouge sur la cuisse | 220 contrats du bar remplis |
+| `bas:fede-bermuda` | Bermuda de la fédé | `bermuda` | FF PASTAGA | Noir, filet blanc sur le côté, écusson et nom en bas | Niveau 15 de la campagne de tir |
+| `bas:fede-pantalon` | Pantalon de la fédé | `jogging` | FF PASTAGA | Marine, bandes rouge et ivoire, écusson | Niveau 21 de la campagne de tir |
+| `bas:shiltonton-bermuda` | Bermuda Shiltonton | `bermuda` | SHILTONTON | Beige, revers gansé tricolore, broderie | 140 victoires en multi |
+
+[Les seize bas](../art/lanceur/garde-robe-bas.jpg)
+
+- **Aucune couleur d'équipe sur un bas** : elle se lit déjà sur le haut.
+- **Si une coupe n'arrive pas** (réseau coupé), le bermuda reste porté.
+- **La jupe** attend encore son modèle.
+
 ### Ajouter un modèle, ou une coupe
 
 1. **Un modèle** : une entrée dans `habits` (`lib/garde-robe.mjs`) avec sa coupe, ses teintes et ses `couches` ; sa ligne dans `lib/perso.mjs` avec sa condition, son icône, sa phrase dans `lib/quips.mjs`, sa ligne ici. Une marque passe d'abord par [MARQUES.md](MARQUES.md), son logo va dans `lib/marques-habits.mjs`.
 2. **Une coupe** : `COUPES` dans `art/lanceur/garde_robe.py` pour le patron et le tombé, `FAIRE` dans `art/lanceur/habiller.py` pour les coutures, le relief et le fichier. Voir [le mode d'emploi](../art/lanceur/README.md#les-hauts-à-leur-propre-coupe).
-3. Regarder debout, au tir, accroupi, chez un gaucher aérien, sur un petit et un grand gabarit, homme et femme.
+3. **Un bas** : les mêmes étapes avec `bottoms` (`lib/garde-robe-bas.mjs`), `art/lanceur/bas.py` et `art/lanceur/habiller_bas.py`. Voir [le mode d'emploi](../art/lanceur/README.md#les-bas-à-leur-propre-coupe).
+4. Regarder debout, au tir, accroupi, chez un gaucher aérien, sur un petit et un grand gabarit, homme et femme.
 
 ## Production
 
