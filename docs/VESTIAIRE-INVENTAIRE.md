@@ -53,6 +53,19 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `age:jeune` | Âge | La vingtaine | Départ | Dès le départ | à compléter |
 | `age:adulte` | Âge | La quarantaine | Départ | Dès le départ | essayage |
 | `age:ancien` | Âge | Papé ou mamé | Départ | Dès le départ | essayage |
+| `bronzage:aucun` | Bronzage | Aucune marque | Départ | Dès le départ | essayage |
+| `bronzage:teeshirt` | Bronzage | Marque du tee-shirt | Départ | Dès le départ | essayage |
+| `bronzage:lunettes` | Bronzage | Marque des lunettes | Départ | Dès le départ | essayage |
+| `bronzage:boulodrome` | Bronzage | Été au boulodrome | Départ | Dès le départ | essayage |
+| `tatouage:aucun` | Tatouage | Aucun | Départ | Dès le départ | essayage |
+| `tatouage:ancre` | Tatouage | Ancre | Départ | Dès le départ | essayage |
+| `tatouage:cigale` | Tatouage | Cigale | Départ | Dès le départ | essayage |
+| `tatouage:soleil` | Tatouage | Soleil | Départ | Dès le départ | essayage |
+| `tatouage:boules` | Tatouage | Boules croisées | Départ | Dès le départ | essayage |
+| `tatoulieu:brasdroit` | undefined | Bras droit | Départ | Dès le départ | essayage |
+| `tatoulieu:brasgauche` | undefined | Bras gauche | Départ | Dès le départ | essayage |
+| `tatoulieu:molletdroit` | undefined | Mollet droit | Départ | Dès le départ | essayage |
+| `tatoulieu:molletgauche` | undefined | Mollet gauche | Départ | Dès le départ | essayage |
 | `tete:ovale` | Visage | Ovale | Départ | Dès le départ | essayage |
 | `tete:ronde` | Visage | Ronde | Départ | Dès le départ | essayage |
 | `tete:carree` | Visage | Carrée | Départ | Dès le départ | essayage |
@@ -96,11 +109,15 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `oreilles:longues` | Oreilles | Grandes | Départ | Dès le départ | essayage |
 | `oreilles:grandes` | Oreilles | Bien décollées | Départ | Dès le départ | essayage |
 | `signe:aucun` | Signes | Aucun | Départ | Dès le départ | essayage |
-| `signe:rousseur` | Signes | Taches de rousseur | Départ | Dès le départ | à compléter |
-| `signe:grain` | Signes | Grain de beauté | Départ | Dès le départ | à compléter |
-| `signe:rides` | Signes | Rides du sourire | Départ | Dès le départ | à compléter |
-| `signe:joues` | Signes | Joues rouges | Départ | Dès le départ | à compléter |
-| `signe:cicatrice` | Signes | Cicatrice | Départ | Dès le départ | à compléter |
+| `signe:rousseur` | Signes | Taches de rousseur | Départ | Dès le départ | essayage |
+| `signe:joues` | Signes | Joues rouges | Départ | Dès le départ | essayage |
+| `signe:rides` | Signes | Rides du sourire | Départ | Dès le départ | essayage |
+| `signe:grain` | Signes | Grain de beauté, joue gauche | Départ | Dès le départ | essayage |
+| `signe:graindroit` | Signes | Grain de beauté, joue droite | Départ | Dès le départ | essayage |
+| `signe:grainlevre` | Signes | Grain de beauté, près des lèvres | Départ | Dès le départ | essayage |
+| `signe:cicatrice` | Signes | Cicatrice au sourcil | Départ | Dès le départ | essayage |
+| `signe:pansement` | Signes | Pansement sur la joue | Départ | Dès le départ | essayage |
+| `signe:doigt` | Signes | Pansement au doigt | Départ | Dès le départ | essayage |
 | `coupe:court` | Coupe | Courte | Départ | Dès le départ | essayage |
 | `coupe:rase` | Coupe | Rasée | Départ | Dès le départ | essayage |
 | `coupe:brosse` | Coupe | En brosse | Départ | Dès le départ | essayage |

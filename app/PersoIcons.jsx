@@ -199,6 +199,9 @@ export function Head({ look, bare, box = "4 -2 56 66", near }) {
       {look.signe === "joues" && twice(<ellipse cx="22" cy="41" rx="4" ry="2.800" fill="#e2463a88" />)}
       {look.signe === "rousseur" && twice(<g fill="#a4562c"><circle cx="21" cy="39" r="1" /><circle cx="24.500" cy="38" r="1" /><circle cx="23" cy="41.500" r="1" /><circle cx="27" cy="40.500" r=".9" /></g>)}
       {look.signe === "grain" && <circle cx="39.500" cy="43" r="1.500" fill="#3a2016" />}
+      {look.signe === "graindroit" && <circle cx="24.500" cy="43" r="1.500" fill="#3a2016" />}
+      {look.signe === "grainlevre" && <circle cx="39.500" cy="45.500" r="1.400" fill="#3a2016" />}
+      {look.signe === "pansement" && <g transform="rotate(-14 42 40)"><rect {...thin} strokeWidth="1.300" x="35.500" y="37.500" width="13" height="5.400" rx="2.700" fill="#d99a62" /><rect x="39.600" y="38.200" width="4.800" height="4" fill="#fbefdc" /></g>}
       {look.signe === "rides" && twice(<P {...thin} strokeWidth="1.300" d="M16.500 32L18.500 33M17 35.500L19 35M26 41C24.500 43 24 45 24.500 47" />)}
       {look.signe === "cicatrice" && <P {...thin} stroke="#a8453c" d="M38 25L43 39M37.500 30L41 28.500M39.500 35.500L43 34" />}
       {beard && <path d={beard.d} fill={hairy} fillRule="evenodd" opacity={beard.soft ? 0.42 : 1} {...(beard.soft ? {} : { ...line, strokeWidth: 1.8 })} />}
@@ -216,6 +219,7 @@ export function Head({ look, bare, box = "4 -2 56 66", near }) {
       {mark && !hat && <P {...thin} strokeWidth="1.400" d={mark} />}
       {look.coupe === "chauve" && !hat && <P {...thin} stroke="#fffc" strokeWidth="2.600" d="M23 21C25 18.500 27 17.500 30 17.500" />}
       {over && <P fill={hair} d={over} />}
+      {["lunettes", "boulodrome"].includes(look.bronzage) && look.bronzed && <g fill="#fff" opacity=".6"><ellipse cx="24.500" cy="32.500" rx="6.500" ry="5" /><ellipse cx="39.500" cy="32.500" rx="6.500" ry="5" /><path d="M13 30L20 31L20 33L13 32ZM51 30L44 31L44 33L51 32ZM29 31L35 31L35 33L29 33Z" /></g>}
       {lens && lens(colour(look, "lunettescol"))}
       {hat && hat(colour(look, "chapeaucol"))}
     </svg>
@@ -369,10 +373,21 @@ export function OptionIcon({ group, id, look, team }) {
     const {paper,src}=partners[id];
     return box(<><rect x="0" y="14" width="64" height="36" rx="5" fill={paper}/><image x="2" y="16" width="60" height="32" href={src}/></>);
   }
+  if (group === "bronzage" && id !== "lunettes") return box(<>{arm(colour(look, "peau"), id === "boulodrome" ? "#c0562f" : "#b9713f", team)}{id === "boulodrome" && <circle cx="51" cy="13" r="6" fill="#ffca1c" stroke={ink} strokeWidth="2" />}</>);
+  if (group === "tatouage") return box(<><circle {...line} cx="32" cy="32" r="27" fill={colour(look, "peau")} /><g fill="none" stroke={["p7", "p8", "p9"].includes(look.peau) ? "#1c120e" : "#33454f"} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">{inks[id]}</g></>);
+  if (group === "signe" && id === "doigt") return box(<><P fill={colour(look, "peau")} d="M23 58L23 14Q23 7 32 7T41 14L41 58Z" /><P {...thin} strokeWidth="1.800" d="M27 13Q32 9 37 13M28 47L36 47" /><rect {...line} x="19" y="24" width="26" height="14" rx="4" fill="#d99a62" /><rect x="27" y="26.500" width="10" height="9" fill="#fbefdc" /></>);
   const flat = { haut: tops, bas: bottoms, pieds: shoes, chaussettes: socks }[group]?.[id];
   if (flat) return box(flat(group === "haut" ? team : c));
   const thing = { cou: neck, poignet: wrist, ceinture: belt }[group]?.[id];
   if (thing) return box(thing);
-  return <Head look={mine} bare={!["chapeau", "lunettes"].includes(group)} box={zooms[group] ?? whole[group]} near={!!zooms[group]} />;
+  return <Head look={group === "bronzage" ? { ...mine, bronzed: true } : mine} bare={!["chapeau", "lunettes"].includes(group)} box={zooms[group] ?? whole[group]} near={!!zooms[group]} />;
 }
+// A bare arm out of a sleeve, pale, then tanned.
+const arm = (skin, tan, top) => <><P fill={skin} d="M20 20L40 20L41 60L21 60Z" /><path fill={tan} d="M20.500 37L40.500 37L41 60L21 60Z" /><P {...thin} d="M20 20L21 60M40 20L41 60" /><P fill={top} d="M14 6L46 6L45 27L16 27Z" /></>,
+  inks = {
+    ancre: <><circle cx="32" cy="16" r="4" /><path d="M32 20L32 48M24 26L40 26M17 36C18 45 25 48 32 48C39 48 46 45 47 36" /></>,
+    cigale: <><path d="M26 17L38 17L38 25L32 47L26 25ZM26 24L17 45L24 50L30 36M38 24L47 45L40 50L34 36" /></>,
+    soleil: <><circle cx="32" cy="32" r="8" />{Array.from({ length: 8 }, (_, i) => <path key={i} d="M32 18L32 12" transform={`rotate(${45 * i} 32 32)`} />)}</>,
+    boules: <><circle cx="24" cy="36" r="10" /><circle cx="40" cy="36" r="10" /><circle cx="32" cy="18" r="3.500" /></>,
+  };
 const plainFigure = { base: "homme", carrure: "moyen", taille: "petit" };
