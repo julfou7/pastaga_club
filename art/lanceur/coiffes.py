@@ -214,7 +214,12 @@ class Atelier:
 
     # ---- barbes
 
-    def barbe(self, nom):
+    def moustache(self, nom):
+        self.barbe(nom, "moustache-")
+
+    def barbe(self, nom, debut="barbe-"):
+        """« courte_nue » : la barbe courte, la lèvre rasée, pour y poser une autre moustache."""
+        nom, nue = nom.removesuffix("_nue"), nom.endswith("_nue")
         P, c, rng = self.P, self.c, np.random.default_rng(8)
         v, r = P["v"], c.r
         bouche, menton = (r.bouche["l"][2] + r.bouche["r"][2]) / 2, r.menton[2]
@@ -222,6 +227,9 @@ class Atelier:
         plein = c.barbe(v)
         mous = c.moustache(v, 0.034)
         nu = 1 - c.levres(v, 0.0032)
+        rasee = 1 - lisse(0.044, 0.036, np.abs(x)) * lisse(bouche - 0.001, bouche + 0.004, z) * (y < r.bouche["l"][1] + 0.012)
+        if nue:
+            plein, mous = plein * rasee, 0 * mous
         tour = np.maximum(plein, mous) * nu * P.tete * ~self.oreilles
         bas = lisse(bouche + 0.008, menton + 0.004, z) * lisse(c.O[1] - 0.03, c.O[1] - 0.080, y)
         centre = lisse(0.032, 0.022, np.abs(x))
@@ -237,7 +245,7 @@ class Atelier:
         def fur(L, D, k, penche=0.7, frise=0.0, sombre=0, **o):
             return fourrure(P, L, sens, D, c=c, **o), {**({"sombre": sombre} if sombre else {}), "matiere": "fourrure", "image": "poils", "couches": k, "penche": penche, "frise": frise}
         if nom == "jours":
-            return self.ecrire("barbe-jours", {"poil": fur(0.0012 * tour, 0.55 * tour, 2, penche=0.3)}, 0.36 * tour, im)
+            return self.ecrire("barbe-jours" + "_nue" * nue, {"poil": fur(0.0012 * tour, 0.55 * tour, 2, penche=0.3)}, 0.36 * tour, im)
         def lu(champ, t=self.arbre()):
             return lambda p: champ[t(p)]
 
@@ -253,7 +261,12 @@ class Atelier:
         def entiere(D, combien, longs, leve, duvet=0.0013, **o):
             """Un duvet ras, dans l'ombre, puis les poils."""
             d = casser(D)
-            return self.ecrire("barbe-" + nom, {"duvet": fur(duvet * (d > 0.05), 0.80 * d, 2, sombre=0.7), "poil": plante(d, combien, longs, leve, **o), **plus}, (0.72 + 0.22 * lisse(0.5, 1.0, d)) * d, {**im, "barbe": (512, 84)})
+            poil = plante(d, combien, longs, leve, **o)
+            if nom in ("moustache", "guidon", "gauloise", *MOUSTACHES):  # l'ourlet de la lèvre avance : les poils passent devant, jamais dedans
+                q = poil[0]["v"]
+                devant = lisse(0.030, 0.022, np.abs(q[:, 0])) * lisse(bouche - 0.002, bouche + 0.003, q[:, 2]) * lisse(bouche + 0.016, bouche + 0.011, q[:, 2])
+                q[:, 1] -= 0.0030 * devant
+            return self.ecrire(debut + nom + "_nue" * nue, {"duvet": fur(duvet * (d > 0.05), 0.80 * d, 2, sombre=0.7), "poil": poil, **plus}, (0.72 + 0.22 * lisse(0.5, 1.0, d)) * d, {**im, "barbe": (512, 84)})
         plus = {}
         B, X = lu(bas), lambda p: np.abs(p[:, 0])
         levre = lambda p: (p[:, 2] > bouche + 0.002) * lisse(0.036, 0.026, X(p)) * (p[:, 1] < r.bouche["l"][1] + 0.01)
@@ -264,8 +277,45 @@ class Atelier:
         if nom == "longue":
             return entiere(tour, 1250, lambda p: (0.0092 + 0.0300 * B(p) ** 1.3 * lisse(0.064, 0.014, X(p)) + 0.009 * B(p)) * court(p), lambda p: 23 + 27 * B(p) + 15 * levre(p), duvet=0.0018, segments=4, courbe=1.0, large=lambda p: 0.0088 + 0.0035 * B(p), desordre=0.20, serre=0.25)
         if nom == "bouc":
-            d = np.maximum(np.maximum(bouc, mous), coins) * nu * P.tete
+            d = np.maximum(np.maximum(bouc, mous), coins * (not nue)) * nu * P.tete
             return entiere(d, 620, lambda p: (0.0090 + 0.0130 * B(p) * lisse(0.030, 0.008, X(p))) * court(p), lambda p: 24 + 18 * B(p) + 13 * levre(p), segments=3, serre=0.2)
+        # Ces trois-là poussent la lèvre rasée : leur moustache est une autre pièce
+        if nom == "capitaine":  # pleine, ronde, aussi épaisse aux joues qu'au menton
+            d = plein * rasee * nu * P.tete * ~self.oreilles * lisse(menton - 0.017, menton - 0.007, z + 0.55 * np.maximum(y - c.O[1] + 0.075, 0))
+            return entiere(d, 1350, lambda p: (0.0125 + 0.0130 * B(p)) * (0.45 + 0.55 * lisse(menton - 0.010, menton + 0.004, p[:, 2])), lambda p: 34 + 16 * B(p), duvet=0.0022, segments=4, courbe=0.9, large=lambda p: 0.0088 + 0.0025 * B(p), desordre=0.20, serre=0.05)
+        if nom == "collier":  # une bande le long de la mâchoire, d'une patte à l'autre
+            loin = np.hypot(x * 0.80, z - bouche - 0.004)
+            d = plein * np.maximum(lisse(0.036, 0.042, loin), lisse(c.O[1] - 0.050, c.O[1] - 0.035, y)) * rasee * nu * P.tete * ~self.oreilles
+            return entiere(d, 900, lambda p: 0.0085 + 0.0050 * B(p), lambda p: 24 + 14 * B(p))
+        if nom == "imperiale":  # une touffe sous la lèvre, qui finit en pointe sous le menton
+            d = lisse(0.0125, 0.0070, np.abs(x)) * lisse(menton - 0.012, menton - 0.004, z) * lisse(bouche - 0.005, bouche - 0.012, z) * nu * P.tete * (y < c.O[1] - 0.05)
+            return entiere(d, 300, lambda p: 0.0105 + 0.0230 * B(p) * lisse(0.012, 0.002, X(p)), lambda p: 26 + 14 * B(p), segments=4, courbe=1.0, serre=0.55, desordre=0.12)
+        ras_ = 1 - c.levres(v, 0.0012)  # au ras de la lèvre, sans trou sous le nez
+        if nom == "fine":  # un trait au-dessus de la lèvre
+            t = np.abs(x) / 0.032
+            d = lisse(1.05, 0.88, t) * lisse(0.0056, 0.0030, np.abs(z - bouche - 0.0098 + 0.0062 * t ** 2)) * (y < r.bouche["l"][1] + 0.008) * ras_ * P.tete
+            return entiere(np.clip(1.5 * d, 0, 1), 520, lambda p: np.full(len(p), 0.0056), lambda p: np.full(len(p), 14.0), duvet=0.0014, segments=2, courbe=1.2, large=0.0050, desordre=0.10)
+        if nom == "brosse":  # large et drue, coupée droit au ras de la lèvre
+            d = c.moustache(v, 0.037) * ras_ * P.tete
+            return entiere(np.clip(1.25 * d, 0, 1), 760, lambda p: np.clip((p[:, 2] - bouche + 0.0005) * 1.05, 0.0060, 0.0135), lambda p: np.full(len(p), 40.0), duvet=0.0034, segments=3, courbe=1.0, large=0.0075, desordre=0.10)
+        if nom == "fer":  # elle descend droit jusqu'au bas de la mâchoire
+            cote = lisse(0.0095, 0.0055, np.abs(np.abs(x) - abs(r.bouche["l"][0]) - 0.0055)) * lisse(menton - 0.016, menton - 0.010, z) * lisse(bouche + 0.014, bouche + 0.006, z) * lisse(c.O[1] - 0.045, c.O[1] - 0.070, y)
+            d = np.maximum(c.moustache(v, 0.037), cote) * ras_ * P.tete
+            return entiere(np.clip(1.25 * d, 0, 1), 820, lambda p: 0.0100 + 0.0015 * B(p), lambda p: np.full(len(p), 30.0), duvet=0.0026, segments=3, courbe=1.1, desordre=0.12)
+        if nom == "croc":  # mince, et ses deux pointes cirées montent droit
+            d = c.moustache(v, 0.031) * ras_ * P.tete
+            pointes = []
+            for s in (1, -1):
+                b = r.bouche["l" if s > 0 else "r"] + [0, -0.0030, 0.0105]
+                b[0] = s * 0.014
+                t = np.linspace(0, 1, 16)[:, None]
+                a_ = np.radians(-12 + 106 * t ** 2.0)
+                pas = np.concatenate([s * np.cos(a_), 0.62 * np.cos(a_), np.sin(a_)], 1) * 0.046 / 15
+                q = b + np.cumsum(pas, 0) - pas[:1]
+                q = q + unit(q - c.O) * np.maximum(0.0042 - c.hors(q), 0)[:, None]
+                pointes.append(tube(q, 0.0031 * lisse(-0.02, 0.32, t[:, 0]) * (1 - t[:, 0] ** 1.2) + 0.0004, 8, a_ton=np.full((1, 1), 0.8), a_fil=np.array([[[s, 0, 0.0]]])))
+            plus = {"pointes": (coller(*pointes), {"matiere": "cire"})}
+            return entiere(np.clip(1.15 * d, 0, 1), 420, lambda p: 0.0095 + 0.0030 * np.clip(X(p) / 0.030, 0, 1), lambda p: np.full(len(p), 26.0), duvet=0.0020, segments=3, courbe=1.2, large=0.0070, desordre=0.10)
         if nom == "moustache":
             d = c.moustache(v, 0.036) * nu * P.tete
             return entiere(np.clip(1.15 * d, 0, 1), 520, lambda p: 0.0105 + 0.0050 * np.clip(X(p) / 0.034, 0, 1), lambda p: np.full(len(p), 33.0), duvet=0.0024, segments=3, courbe=1.2, large=0.0078, desordre=0.16)
@@ -385,6 +435,31 @@ class Atelier:
                 d_, d = d, lambda p: np.minimum(d_(p), couronne(p))
                 m = m * lisse(0.000, 0.030, couronne(v)) * 0.8
             return self.ecrire("coupe-" + nom, {"cheveux": pousse(combien, d, m, sens, **o)}, 0.96 * m * (0.55 + 0.45 * lisse(0.0, 0.010, d(v))), {"meches": (512, 84)})
+        if nom == "zero":  # la peau seule, et l'ombre des racines
+            d, m = naissance(casse=0.0045)
+            return self.ecrire("coupe-zero", {"poil": (fourrure_fine(P, lambda p: ((k := np.clip((d(p) + 0.003) / 0.016, 0, 1) * (P.tete & ~self.oreilles)[proche(p)] * (p[:, 2] > e - 0.080)) * 0 + 0.0010 * (k > 0.02), 0.55 * k), rayonne, couper=1, c=c, plan="rosace", maille=0.022), {"matiere": "fourrure", "image": "poils", "couches": 2, "penche": 0.3, "frise": 0.0, "plein": 0.0})}, 0.44 * m * np.clip((d(v) + 0.003) / 0.016, 0, 1), self.poil())
+        if nom in ("militaire", "degrade"):  # la tondeuse sur les côtés, une longueur au-dessus
+            d, m = naissance()
+            haut_ = lambda p: p[:, 2] - (e + (0.066 if nom == "militaire" else 0.052) - 0.012 * lisse(c.O[1], c.O[1] + 0.07, p[:, 1])) + 0.004 * bruit(p, 150, 29, 2)
+            fond = lambda p: lisse(e - 0.095, e + 0.055, p[:, 2]) if nom == "degrade" else np.full(len(p), 0.55)
+
+            def tondu(p):
+                k = np.clip((d(p) + 0.002) / 0.010, 0, 1) * (P.tete & ~self.oreilles)[proche(p)] * (p[:, 2] > e - 0.080)
+                return (0.0010 + 0.0022 * fond(p)) * (k > 0.02), k * (0.42 + 0.53 * fond(p))
+            dessus_ = lambda p: np.minimum(d(p), haut_(p))
+            o = dict(longs=lambda p: 0.0085 + 0.0045 * avant(p), haut=lambda p: np.full(len(p), 0.0105), leve=lambda p: 34 + 24 * tete(p), large=0.0085, segments=3, colle=0.0, desordre=0.18, touffe=0.10, combien_touffes=160, fines=0.20, inertie=0.8) if nom == "militaire" else \
+                dict(longs=lambda p: 0.016 + 0.020 * lisse(0.0, 0.03, haut_(p)), haut=lambda p: 0.0045 + 0.0115 * lisse(0.0, 0.03, haut_(p)), leve=lambda p: 18 + 24 * tete(p), large=0.0105, segments=4, colle=0.75, desordre=0.18, touffe=0.45, combien_touffes=110, fines=0.12)
+            ras = fourrure_fine(P, tondu, rayonne, couper=1, c=c, plan="rosace", maille=0.024)
+            plein_ = lisse(-0.004, 0.012, haut_(v))
+            return self.ecrire("coupe-" + nom, {"poil": (ras, {"matiere": "fourrure", "image": "poils", "couches": 3, "penche": 0.35, "frise": 0.0, "plein": 0.0}), "cheveux": pousse(900, dessus_, m, lambda p: rayonne(p, 1.0), fondu=0.016, rare=0.8, **o)},
+                               m * np.clip((d(v) + 0.002) / 0.010, 0, 1) * (plein_ * 0.94 + (1 - plein_) * (0.22 + 0.50 * fond(v))), {**self.poil(), "meches": (512, 84)})
+        if nom == "calvitie":  # le front a gagné du terrain, et le sommet s'éclaircit
+            def reste(p):
+                a = np.abs(c.azimut(p))
+                front = (p[:, 1] - (c.O[1] - 0.080 + 0.046 * lisse(6, 26, a) * lisse(68, 44, a))) * lisse(e + 0.040, e + 0.055, p[:, 2]) + 0.05 * lisse(e + 0.055, e + 0.040, p[:, 2])
+                return np.minimum(front, np.linalg.norm(p - [0, 0.035, e + 0.118], axis=1) - 0.020) + 0.007 * bruit(p, 150, 29, 2)
+            return homme(1000, lambda p: rayonne(p, 0.45), couronne=reste, fondu=0.026, rare=0.16, longs=lambda p: 0.018 + 0.012 * tete(p), haut=lambda p: 0.0038 + 0.0045 * tete(p),
+                         leve=lambda p: 17 + 8 * tete(p), large=0.0095, segments=4, colle=0.85, desordre=0.17, touffe=0.35, combien_touffes=110, fines=0.25)
         if nom == "epis":
             return homme(1200, rayonne, longs=lambda p: 0.018 + 0.023 * tete(p), haut=lambda p: 0.0045 + 0.0135 * tete(p) + 0.004 * tete(p) * avant(p),
                          leve=lambda p: 21 + 27 * tete(p), large=lambda p: 0.0095 + 0.0020 * tete(p), segments=4, colle=0.55, desordre=0.30, touffe=0.55, combien_touffes=110, fines=0.16)
@@ -455,9 +530,9 @@ class Atelier:
                        garde=derriere if au_dos else visage, poids=pese, vague=0.0035 if au_dos else 0.0, periode=0.085, racine=0.62)
             return self.ecrire("coupe-" + nom, {"cheveux": x}, 0.96 * m, {"meches": (512, 84)})
         plein = {"matiere": "coiffure", "image": "fibres"}
-        if nom in ("queue", "chignon", "tresse"):  # tirés vers une attache
-            noeud = np.array([0, 0.050, e + (0.055 if nom == "queue" else 0.040)])
-            A = unit(np.array([0, 0.93, 0.36]))
+        if nom in ("queue", "chignon", "tresse", "chignonbas"):  # tirés vers une attache
+            noeud = np.array([0, 0.050, e + {"queue": 0.055, "chignonbas": -0.036}.get(nom, 0.040)])
+            A = unit(np.array([0, 0.93, -0.20 if nom == "chignonbas" else 0.36]))
             attache = c.poser(unit(noeud - c.O), 0.007)
 
             def tire(p):
@@ -474,7 +549,7 @@ class Atelier:
                 bout = coiffer.queue(attache + A * 0.004, A, rng, 0.25, M=120, segments=9, recul=0.16, ou=planter.EPAISSE)
                 noue = lien(attache + A * 0.004, 0.0095)
                 return self.ecrire("coupe-queue", {"cheveux": (coller(x[0], bout), x[1]), "noue": (noue, plein)}, 0.96 * m, {"meches": (512, 84), "fibres": (256, 80)})
-            if nom == "chignon":
+            if nom in ("chignon", "chignonbas"):
                 t = np.linspace(0, 1, 46)
                 a, ray = 2 * np.pi * 2.35 * t, 0.0265 * (1 - t) ** 0.75 + 0.002
                 q = attache + (np.cos(a) * ray)[:, None] * b1 + (np.sin(a) * ray)[:, None] * b2 + (0.002 + 0.017 * t)[:, None] * A
@@ -517,8 +592,9 @@ class Atelier:
         raise KeyError(nom)
 
 
-BARBES = ("jours", "courte", "longue", "bouc", "moustache", "guidon", "gauloise", "pattes")
-COUPES = ("rase", "brosse", "couronne", "afro", "boucles", "court", "raie", "banane", "epis", "ondes", "locks", "carre", "long", "queue", "chignon", "tresse")
+BARBES = ("jours", "courte", "longue", "bouc", "moustache", "guidon", "gauloise", "pattes", "jours_nue", "courte_nue", "longue_nue", "bouc_nue", "capitaine", "collier", "imperiale")
+MOUSTACHES = ("fine", "brosse", "fer", "croc")
+COUPES = ("rase", "brosse", "couronne", "afro", "boucles", "court", "raie", "banane", "epis", "ondes", "locks", "carre", "long", "queue", "chignon", "tresse", "zero", "militaire", "degrade", "calvitie", "chignonbas")
 CHAPEAUX = ("casquette", "bob", "beret", "visiere", "bandeau")
 LUNETTES = tuple(chapeaux.MONTURES)
 
@@ -529,4 +605,4 @@ if __name__ == "__main__":
         slot, k = nom.split("-")
         getattr(A, slot)(k)
     with get_context("fork").Pool(int(os.environ.get("FILS", 4))) as p:
-        p.map(faire, sys.argv[2:] or ["barbe-" + b for b in BARBES] + ["coupe-" + b for b in COUPES] + ["chapeau-" + b for b in CHAPEAUX] + ["lunettes-" + b for b in LUNETTES], 1)
+        p.map(faire, sys.argv[2:] or ["barbe-" + b for b in BARBES] + ["moustache-" + b for b in MOUSTACHES] + ["coupe-" + b for b in COUPES] + ["chapeau-" + b for b in CHAPEAUX] + ["lunettes-" + b for b in LUNETTES], 1)
