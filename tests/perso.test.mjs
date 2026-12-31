@@ -155,6 +155,16 @@ test("une option sans modèle disparaît du menu et de tous les persos", () => {
   // Avant la mise en ligne, un perso gardé ne perd rien.
   assert.ok(optionsIn("haut", { ...state, launched: false }).some(([id]) => id === "marcel"));
 });
+test("une mèche et des racines ne concernent que ceux qui les choisissent", () => {
+  const plain = figureFor(usual).look;
+  for (const id of ["meche", "mechecol", "racines"]) assert.ok(!(id in plain.coiffe), id);
+  assert.ok(!("brow" in plain));
+  const dyed = figureFor({ ...usual, cheveux: "decolore", meche: "pointes", mechecol: "rose", sourcils: "broussaille" }).look;
+  assert.equal(dyed.brow, "broussaille");
+  assert.equal(dyed.coiffe.meche, "pointes");
+  assert.equal(dyed.coiffe.mechecol, groups.mechecol.options.rose.color);
+  assert.ok(dyed.coiffe.racines);
+});
 test("ce qui manque existe, et n'est jamais le départ", () => {
   for (const key of missing) {
     const [slot, id] = key.split(":");
@@ -163,15 +173,15 @@ test("ce qui manque existe, et n'est jamais le départ", () => {
 });
 test("chaque choix montré change le perso en 3D, et chaque choix qui ne change rien est caché", () => {
   // Un homme et une femme, avec de quoi voir la couleur d'un chapeau, de lunettes ou d'une barbe.
-  const bases = ["homme", "femme"].map((base) => ({ ...usual, base, barbe: "courte", moustache: "croc", poils: base === "homme" ? "noir" : "roux", chapeau: "casquette", lunettes: "vue", tatouage: "ancre" })),
+  const bases = ["homme", "femme"].map((base) => ({ ...usual, base, barbe: "courte", moustache: "croc", poils: base === "homme" ? "noir" : "roux", chapeau: "casquette", lunettes: "vue", tatouage: "ancre", meche: "devant" })),
     drawn = (look) => {
       const { name, tint, look: { key: _, ...rest } } = figureFor(look, "Ludo");
       for (const slot of ["coupe", "chapeau", "lunettes"]) rest[slot] = filesOf({ [slot]: rest.coiffe[slot], port: rest.coiffe.port }).join();
       // Several models share a shape: what is painted on it counts.
       rest.models = [hats[rest.coiffe.chapeau], glasses[rest.coiffe.lunettes]];
       rest.barbe = filesOf({ barbe: rest.coiffe.barbe, moustache: rest.coiffe.moustache }).filter((f) => !f.startsWith("coupe")).join();
-      const { cheveux, poils, moustachecol, chapeaucol, lunettescol } = rest.coiffe;
-      return JSON.stringify([name, tint, { ...rest, coiffe: { cheveux, poils, moustachecol, chapeaucol, lunettescol } }]);
+      const { cheveux, poils, moustachecol, chapeaucol, lunettescol, meche, mechecol, racines } = rest.coiffe;
+      return JSON.stringify([name, tint, { ...rest, coiffe: { cheveux, poils, moustachecol, chapeaucol, lunettescol, meche, mechecol, racines } }]);
     };
   for (const [group, { options }] of Object.entries(groups)) {
     const ids = Object.keys(options),

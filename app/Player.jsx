@@ -247,7 +247,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
   const at = menu.findIndex(([, some]) => some.includes(row)),
     // Which way a cap is worn is only asked of a cap, and a top that can only fall has no ways either.
     [tab, whole] = menu[at],
-    rows = whole.filter((id) => id !== "port" || id === row || turnsRound(look.chapeau)).filter((id) => id !== "porthaut" || id === row || waysOf(look.haut).length > 1),
+    rows = whole.filter((id) => id === row || !((id === "port" && !turnsRound(look.chapeau)) || (id === "meche" && look.coupe === "chauve") || (id === "porthaut" && waysOf(look.haut).length < 2))),
     next = menu[at + 1],
     thing = isThing(row),
     dialled = !thing && dialsIn(row).length > 0;

@@ -124,8 +124,9 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `sourcils:fins` | Sourcils | Fins | Départ | Dès le départ | essayage |
 | `sourcils:arques` | Sourcils | Arqués | Départ | Dès le départ | essayage |
 | `sourcils:epais` | Sourcils | Épais | Départ | Dès le départ | essayage |
-| `sourcils:broussaille` | Sourcils | En broussaille | Départ | Dès le départ | à compléter |
+| `sourcils:broussaille` | Sourcils | En broussaille | Départ | Dès le départ | essayage |
 | `sourcils:mono` | Sourcils | Monosourcil | Départ | Dès le départ | essayage |
+| `sourcils:encoche` | Sourcils | Avec une encoche | Départ | Dès le départ | essayage |
 | `nez:droit` | Nez | Droit | Départ | Dès le départ | essayage |
 | `nez:retrousse` | Nez | Retroussé | Départ | Dès le départ | essayage |
 | `nez:long` | Nez | Long | Départ | Dès le départ | essayage |
@@ -189,6 +190,10 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `coupe:pompons` | Coupe | Deux pompons | Départ | Dès le départ | essayage |
 | `coupe:tresse` | Coupe | Tresse | Départ | Dès le départ | essayage |
 | `coupe:couettes` | Coupe | Couettes tressées | Départ | Dès le départ | essayage |
+| `meche:aucune` | Mèches | Sans mèche | Départ | Dès le départ | essayage |
+| `meche:devant` | Mèches | Mèche de devant | Départ | Dès le départ | essayage |
+| `meche:balayage` | Mèches | Balayage | Départ | Dès le départ | essayage |
+| `meche:pointes` | Mèches | Pointes colorées | Départ | Dès le départ | essayage |
 | `barbe:aucune` | Barbe | Rasé de près | Départ | Dès le départ | essayage |
 | `barbe:jours` | Barbe | Trois jours | Départ | Dès le départ | essayage |
 | `barbe:courte` | Barbe | Courte | Départ | Dès le départ | essayage |
