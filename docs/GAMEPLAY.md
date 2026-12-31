@@ -2053,7 +2053,7 @@ Tout ce qui se voit du joueur, sur un seul écran, à composer étape par étape
 | **Corps** | Qui entre en piste ? | Base, carrure, taille, âge, peau |
 | **Visage** | Montre ta bobine ! | Visage, menton, nez, yeux, sourcils, bouche, oreilles |
 | **Tête** | Et par-dessus ? | Coupe, barbe, moustache, chapeau, façon de porter la casquette, lunettes, boucles d'oreilles |
-| **Tenue** | Tu mets quoi ? | Haut, dos ([Maillot de champion](#cadeaux-exclusifs)), bas, chaussures, chaussettes, poignet, bague, cou, ceinture |
+| **Tenue** | Tu mets quoi ? | Haut, façon de porter le haut, dos ([Maillot de champion](#cadeaux-exclusifs)), bas, chaussures, chaussettes, poignet, bague, cou, ceinture |
 | **Sponsors** | Qui paie le maillot ? | Poitrine, dos, manches |
 | **Boules** | Tu joues avec quoi ? | [Matière, stries, poinçon, nom, repère](#latelier-des-boules), rond, [cochonnet](#cochonnets-à-gagner), [sacoche](#sacoches) |
 | **Style** | Et tu tires comment ? Au pointage : Et tu pointes comment ? À l’humeur : Et tu fais quelle tête ? | Style de tir, style de pointage, humeur |
@@ -2187,6 +2187,17 @@ Le personnage lui-même : les étapes Corps, Visage, Tête, Tenue et Sponsors de
   - Chapeaux : bonnet (libre), chapeau de paille (6 200 points d'expérience), bandana (250 contrats du bar), canotier (25 réussis aux 100 défis), capeline (20 victoires en multi), casquette à hélice (14 jours de défi), couronne du roi du carreau (niveau 24 de la campagne de tir), casquette de papé (1 900 points d'expérience), casquette MS Pastaga (12 victoires en multi), casquette Décathlong (20 contrats du bar), visière de croupier (15 réussis aux 100 défis), bonnet de marin (4 700 points d'expérience), casquette de la fédé (niveau 9 de la campagne de tir), casquette à filet Club Pétard (45 contrats du bar), casquette à filet Obtus (68 contrats du bar), bonnet de la fédé (niveau 13 de la campagne de tir), bob MS Pastaga (95 victoires en multi), visière Eldérape (100 contrats du bar), bob Club Pétard (65 réussis aux 100 défis), bob à fleurs (11 700 points d'expérience), bonnet Obtus (155 contrats du bar), bandana Au Fer (80 réussis aux 100 défis), casquette Eldérape (190 contrats du bar), casquette Shiltonton (160 victoires en multi), casquette Au Fer (240 contrats du bar).
   - Lunettes : aviateur (niveau 12 de la campagne de tir), en cœur (21 jours de défi), soleil Décathlong (35 contrats du bar), de lecture (5 850 points d'expérience), soleil Obtus (85 contrats du bar), papillon de mamé (25 jours de défi), sport MS Pastaga (105 victoires en multi), aviateur de la fédé (niveau 19 de la campagne de tir), grosses mouches (17 200 points d'expérience), sport Eldérape (210 contrats du bar), étoiles Club Pétard (95 réussis aux 100 défis), soleil Shiltonton (200 victoires en multi).
   - **Façon de porter**, libre : une casquette, à filet ou non, se met visière devant, à l'envers ou de travers. La ligne ne se montre que pour ces casquettes.
+  - **Façon de porter un haut**, libre et sans effet sur le jeu (#323) : comme il tombe, rentré, col relevé, manches retroussées, ou plusieurs à la fois. Le choix reste quand on change de haut, et ce que le nouveau ne sait pas faire est laissé de côté. La ligne ne se montre que pour un haut qui a au moins une façon (`waysOf`, `lib/garde-robe.mjs`) :
+
+    | Haut | Rentré | Col relevé | Manches retroussées |
+    | --- | --- | --- | --- |
+    | T-shirts à leur vraie coupe | oui | | |
+    | Marinière | oui | | oui |
+    | Polos à manches courtes, chemisettes | oui | oui | |
+    | Polos à manches longues, chemises | oui | oui | oui |
+    | Sweats, vestes | | | oui |
+
+    Le polo du club, le polo Calanque, le maillot rétro et la doudoune n'en ont pas.
   - La teinte au choix va à la casquette, au bob, au béret, à la visière, au bonnet, et aux lunettes de vue, rondes et de soleil. Les autres gardent leurs couleurs.
   - Ils ne changent rien au jeu : les verres teintés n'assombrissent pas l'écran.
 - **La couleur de l'équipe se lit sur le haut** : tout le polo ou ses empiècements, et **une seule touche** (bande, flanc ou brassard) sur les trente-six hauts ci-dessus, qui gardent leurs couleurs (Julian, 30 décembre 2026). Aucune autre pièce n'a le bleu ni l'orange des équipes.
@@ -3065,3 +3076,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-31 | Vingt et un hauts de plus à leur vraie coupe : T-shirt, polo et veste de la fédé, sweats zippés, coupe-vent, softshell, chemises à carreaux, vichy et maillot années 90, avec les marques du jeu. La chemise du dimanche et la veste de travail arrivent enfin. Chacun se gagne à son palier, aucun effet sur le jeu (#323). |
 | 2026-12-31 | Dans « Mon joueur », la longueur des bras et des jambes se règle, et cinq postures arrivent : naturelle, bien droit, épaules voûtées, déhanché, menton relevé. Tout est libre, chacun garde son perso, aucun effet sur le jeu (#304). |
 | 2026-12-31 | « Mon joueur » : les longues listes se rangent par rayons (bouton « Rayons »), ce qui reste à gagner va du plus proche au plus lointain, et les objets fermés se voient mieux (#323). |
+| 2026-12-31 | Un haut se porte rentré, col relevé ou manches retroussées, au choix dans « Mon joueur » (#323). |

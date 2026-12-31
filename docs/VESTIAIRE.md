@@ -260,3 +260,12 @@ Dans **Mon joueur → Tenue → Chaussures**, choisir les Espadrilles du boulist
 ## Les rayons du menu
 
 Les longues lignes de « Mon joueur » se rangent par rayons (`lib/rayons.mjs`). Un nouveau modèle rejoint son rayon tout seul par sa coupe. Une nouvelle coupe, ou un modèle sans coupe, se déclare dans `aisles` : `tests/rayons.test.mjs` échoue si un modèle n'est dans aucun rayon ou dans deux.
+
+## Les façons de porter un haut
+
+`porthaut` (`lib/perso.mjs`) : rentré, col relevé, manches retroussées, et leurs mélanges. Aucun fichier de plus : `lib/port-haut.js` déplace les points de la coupe sur le corps de base, avant qu'elle aille à quelqu'un d'autre.
+
+- Ce que chaque coupe sait faire est dans `doable` (`lib/garde-robe.mjs`). Une nouvelle coupe n'a aucune façon tant qu'elle n'y est pas.
+- **Rentré** : le bas passe sous la ceinture, à 98,5 cm sur le corps de base, plus bas devant avec le bermuda et le short de départ. Le pantalon passe alors devant le haut (`tucked`, `layers` dans `lib/lanceur.js`).
+- **Col** : le tombant se redresse d'après sa rangée sur le patron. Seuls les cols cousus par `couture.py` le peuvent.
+- **Manches** : une chemise se roule sur l'avant-bras, une maille se pousse et plisse. Les points prennent les os de leur nouvelle place, et la peau reprend sa largeur sous la manche (`bare`).
