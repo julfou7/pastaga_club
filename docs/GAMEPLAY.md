@@ -2061,7 +2061,19 @@ Tout ce qui se voit du joueur, sur un seul écran, à composer étape par étape
 - **Le bouton jaune mène à l'étape suivante**, et une pression sur une étape y va tout de suite, dans n'importe quel ordre. Les étapes vues passent en jaune. Une seule ligne de choix à la fois.
 - **Son joueur est toujours là, au-dessus des choix, à gauche sur un ordinateur.** Il change à chaque choix et tourne sur lui-même. Il tourne aussi sous le doigt. La vue se rapproche du visage, du buste, des pieds, du poignet, d'un doigt, d'une oreille, du cou ou de la hanche selon la ligne. Le dos se montre tout seul pour les lignes « Dos », le bras, le mollet ou la main pour un tatouage ou un pansement. Un rond, un cochonnet ou une sacoche s'affichent aussi en grand à côté de lui. Pour les boules, [l'atelier](#latelier-des-boules) prend toute sa place.
 - **Une longue liste s'ouvre sur ce que l'on porte** (#302) : les trente coupes ne remettent pas au début.
-- **Toucher ce que l'on a le met et le garde tout de suite**, sans bouton à valider. Ce que l'on a vient d'abord, le reste ensuite, en pâle avec sa condition.
+- **Toucher ce que l'on a le met et le garde tout de suite**, sans bouton à valider. Ce que l'on a vient d'abord, le reste ensuite, en pâle avec sa condition, **du plus proche au plus lointain à gagner** (la part déjà faite de sa condition). Ce qui ne se gagne pas encore (« Bientôt ») est à la fin (`sorted`, `lib/rayons.mjs`).
+- **« Rayons »**, à gauche du nom d'un choix, range les longues lignes (haut, bas, chaussures, chapeau, lunettes, coupe) (Julian, 31 décembre 2026) (#323). Il remplace les vignettes par les rayons, avec le nombre de modèles de chacun ; en toucher un ne montre plus que lui, et le bouton porte son nom. « Tout » rend la liste entière, comme un changement de ligne. Aucun rayon ne donne ni ne cache un objet : « Tout » montre toujours tout. Listes : `aisles`, `lib/rayons.mjs`.
+
+    | Ligne | Rayons, après « Tout » et « À moi » |
+    | --- | --- |
+    | Haut | T-shirts, polos, sweats, vestes, chemises, marques |
+    | Bas | Shorts, bermudas, pantalons, joggings, marques |
+    | Chaussures | Baskets, course, espadrilles, mocassins, claquettes, marques |
+    | Chapeau | Casquettes, bobs, bonnets, paille, autres, marques |
+    | Lunettes | De vue, soleil, sport, fête, marques |
+    | Coupe | Courtes, longues, bouclées, attachées, à ras |
+
+    « À moi » n'est là que s'il reste quelque chose à gagner dans la ligne : pas pour les coupes, toutes libres. « Marques » réunit les modèles des marques parodiées et de la fédé, qui sont aussi dans leur rayon.
 - **Une pièce fermée s'essaie** : elle se voit sur le joueur, avec ce qu'elle demande et où l'on en est. Elle n'est jamais gardée.
 - **« Régler »**, à droite du nom d'un choix, remplace les vignettes par un à trois curseurs, pour qui veut aller plus loin (Julian, 30 décembre 2026) (#300). Ils s'ajoutent au choix de la ligne, le milieu le laisse tel quel, et le joueur change pendant qu'on glisse, vu de trois quarts pour la carrure et le ventre. « Modèles » rend les vignettes.
 - **Rien ne cache ce que l'on choisit** (Julian, 31 décembre 2026) (#301) : le chapeau et les lunettes s'enlèvent pour la coupe, la barbe, la peau et le visage, la barbe pour le visage, le menton, la bouche, les signes et l'humeur. Les cheveux longs s'attachent pour les oreilles et les sponsors. Une manche longue devient un polo, un pantalon un bermuda, quand il couvre le bronzage, le tatouage, le poignet ou les chaussures. Une étiquette, en bas à gauche, dit ce qui manque, et les vignettes suivent la même règle. Tout revient à la ligne suivante : rien n'est retiré du perso (`clearedFor`, `lib/perso.mjs`).
@@ -3049,3 +3061,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-31 | Chapeaux et lunettes à leur vraie forme : paille, canotier, capeline, bandana, hélice, couronne, aviateur et cœurs arrivent enfin, et dix-neuf couvre-chefs et dix lunettes s’ajoutent, à gagner sauf le bonnet. Une casquette se porte aussi à l'envers ou de travers. Les cheveux ne traversent plus les bords des chapeaux. Aucun effet sur le jeu (#323). |
 | 2026-12-31 | Bijoux et petits accessoires dans « Mon joueur » : trois montres et une gourmette de plus, bracelets de festival, chaîne, pendentifs, sifflet, cordon de lunettes, boucles d'oreilles et bagues. Le poignet et l'oreille se choisissent, à gauche ou à droite. Ce qui pend à la ceinture est refait. Une partie est libre, le reste se gagne, et personne ne perd rien. Aucun effet sur le jeu (#303). |
 | 2026-12-31 | Vingt et un hauts de plus à leur vraie coupe : T-shirt, polo et veste de la fédé, sweats zippés, coupe-vent, softshell, chemises à carreaux, vichy et maillot années 90, avec les marques du jeu. La chemise du dimanche et la veste de travail arrivent enfin. Chacun se gagne à son palier, aucun effet sur le jeu (#323). |
+| 2026-12-31 | « Mon joueur » : les longues listes se rangent par rayons (bouton « Rayons »), ce qui reste à gagner va du plus proche au plus lointain, et les objets fermés se voient mieux (#323). |
