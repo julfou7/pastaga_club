@@ -1,6 +1,6 @@
 import { placements, partners } from "../lib/sponsors.mjs";
 // The small drawings of the menu « Mon joueur »: one for each option. Flat on purpose, they only name what the 3D shows.
-import { groups } from "../lib/perso.mjs";
+import { eyesOf, groups } from "../lib/perso.mjs";
 
 const ink = "#071c43",
   line = { stroke: ink, strokeWidth: 2.2, strokeLinejoin: "round", strokeLinecap: "round" },
@@ -16,6 +16,15 @@ const faces = {
   carree: "M32 14C43 14 48 19 48 30L47 43C46 49 40 53 32 53C24 53 18 49 17 43L16 30C16 19 21 14 32 14Z",
   longue: "M32 11C42 11 46 20 46 31C46 46 39 57 32 57C25 57 18 46 18 31C18 20 22 11 32 11Z",
   coeur: "M32 14C45 14 50 22 49 31C47 43 37 54 32 54C27 54 17 43 15 31C14 22 19 14 32 14Z",
+  rectangle: "M32 11C43 11 46.500 16 46.500 28L46.500 45C46 53 40 57 32 57C24 57 18 53 17.500 45L17.500 28C17.500 16 21 11 32 11Z",
+  losange: "M32 13C39 13 43 18 46 26L50 34C49 42 38 55 32 55C26 55 15 42 14 34L18 26C21 18 25 13 32 13Z",
+};
+// The chin, over the face.
+const chins = {
+  fin: "M20 45C24 50 28 56 32 57C36 56 40 50 44 45",
+  large: "M18 43C18 51 22 56.500 27 56.500L37 56.500C42 56.500 46 51 46 43",
+  fendu: "M19 44C21 51 26 55 32 55C38 55 43 51 45 44",
+  galoche: "M19 43C20 50 23 53 25 55C27 61 37 61 39 55C41 53 44 50 45 43",
 };
 const crop = "M15 33C12 17 21 9 33 9C45 9 52 18 49 33C47 29 46 26 44 23C36 25 27 24 22 21C19 25 17 28 15 33Z";
 const hairs = {
@@ -134,6 +143,7 @@ const eyes = {
   tombants: "M20 34C21 30 25 29.500 28.500 31.500C27 35 23 36 20 34Z",
   plisses: "M19.500 32.500C22 31 26 31 28.500 32.500C26 33.800 22 33.800 19.500 32.500Z",
   brides: "M19 31.500C22 30 26 31 28.500 33.500C25 35 21 34.500 19 31.500Z",
+  enfonces: "M19.500 33C22 30.500 26 30.500 28.500 33C26 35 22 35 19.500 33Z",
 };
 const brows = {
   droits: ["M19.500 26.500L28 26", 2.6],
@@ -150,6 +160,9 @@ const noses = {
   aquilin: "M31 31C28 35 28.500 38 29 41.500C31 43 33 42.500 35 41.500",
   large: "M31 33L28 40C28 43 31 42 32 42C33 42 36 43 36 40",
   patate: "M30.500 34C26.500 38 27 43 32 43C37 43 37.500 38 33.500 36",
+  busque: "M32 29.500C27.500 33 27 37.500 28 41.500C30 44 33.500 43.500 35.500 41.500",
+  epate: "M31 34L26.500 40C26 43.500 30 42.500 32 42.500C34 42.500 38 43.500 37.500 40",
+  trompette: "M32 32C32 35 30.500 36.500 28 38C28.500 41.500 33 42 36 39.500",
 };
 const mouths = {
   moyenne: <P {...thin} strokeWidth="2.200" d="M27 46C30 48 34 48 37 46" />,
@@ -158,10 +171,10 @@ const mouths = {
   large: <P {...thin} strokeWidth="2.200" d="M23 45C28 49 36 49 41 45" />,
   coin: <P {...thin} strokeWidth="2.200" d="M27 47.500C31 48 35 47 38 43.500" />,
 };
-const twice = (shape) => (
+const twice = (shape, other = shape) => (
   <>
     {shape}
-    <g transform="matrix(-1 0 0 1 64 0)">{shape}</g>
+    <g transform="matrix(-1 0 0 1 64 0)">{other}</g>
   </>
 );
 // The whole head as it is chosen. `bare`: no hat nor glasses, to see what is under.
@@ -171,7 +184,7 @@ export function Head({ look, bare, box = "4 -2 56 66", near }) {
     hairy = colour(look, "poils"),
     { back, front, over, mark, soft, edge } = hairs[look.coupe] ?? {},
     beard = beards[look.barbe],
-    ear = { petites: 3.2, moyennes: 4.4, grandes: 6.8 }[look.oreilles],
+    ear = { petites: 3.2, moyennes: 4.4, longues: 5.8, grandes: 6.8 }[look.oreilles],
     brow = brows[look.sourcils],
     hat = !bare && hats[look.chapeau],
     lens = !bare && glasses[look.lunettes];
@@ -181,19 +194,22 @@ export function Head({ look, bare, box = "4 -2 56 66", near }) {
       <P fill={skin} d="M25 48L25 64L39 64L39 48Z" />
       {twice(<ellipse {...line} fill={skin} cx={look.oreilles === "grandes" ? 13 : 15.5} cy="35" rx={ear * 0.75} ry={ear * 1.15} />)}
       <P fill={skin} d={faces[look.tete]} />
+      {chins[look.menton] && <P fill={skin} d={chins[look.menton]} />}
+      {look.menton === "fendu" && <P {...thin} d="M32 50.500L32 53.500" />}
       {look.signe === "joues" && twice(<ellipse cx="22" cy="41" rx="4" ry="2.800" fill="#e2463a88" />)}
       {look.signe === "rousseur" && twice(<g fill="#a4562c"><circle cx="21" cy="39" r="1" /><circle cx="24.500" cy="38" r="1" /><circle cx="23" cy="41.500" r="1" /><circle cx="27" cy="40.500" r=".9" /></g>)}
       {look.signe === "grain" && <circle cx="39.500" cy="43" r="1.500" fill="#3a2016" />}
       {look.signe === "rides" && twice(<P {...thin} strokeWidth="1.300" d="M16.500 32L18.500 33M17 35.500L19 35M26 41C24.500 43 24 45 24.500 47" />)}
       {look.signe === "cicatrice" && <P {...thin} stroke="#a8453c" d="M38 25L43 39M37.500 30L41 28.500M39.500 35.500L43 34" />}
       {beard && <path d={beard.d} fill={hairy} fillRule="evenodd" opacity={beard.soft ? 0.42 : 1} {...(beard.soft ? {} : { ...line, strokeWidth: 1.8 })} />}
-      {twice(
+      {twice(...(look.regard === "siens" ? ["#5b3720", "#5b3720"] : [...eyesOf(look.regard)].reverse()).map((iris) => (
         <>
           <path d={eyes[look.yeux]} fill="#fff" stroke={ink} strokeWidth="1.500" />
-          <circle cx="24.200" cy="32.500" r={look.yeux === "plisses" ? 1.3 : 2.1} fill={colour(look, "regard")} />
+          <circle cx="24.200" cy="32.500" r={look.yeux === "plisses" ? 1.3 : 2.1} fill={iris} />
+          {look.yeux === "enfonces" && <path d="M19 29.500C22 27.500 26 27.500 29 30" fill="none" stroke={dark} strokeWidth="2.200" />}
           <path d={brow[0]} fill="none" stroke={hairy} strokeWidth={brow[1]} strokeLinecap="round" strokeLinejoin="round" />
-        </>,
-      )}
+        </>
+      )))}
       <P {...thin} strokeWidth="1.900" d={noses[look.nez]} />
       {!["courte", "longue"].includes(look.barbe) && <g transform={look.barbe !== "aucune" ? "translate(0 .8)" : undefined}>{mouths[look.bouche]}</g>}
       {front && !(hat && ["brosse", "banane"].includes(look.coupe)) && <path d={front} fill={hair} opacity={soft ? 0.6 : 1} {...(edge === false || soft ? {} : line)} />}
@@ -333,11 +349,12 @@ const moods = {
   concentre: <><P {...thin} strokeWidth="2.600" d="M27 45L37 45" /><P {...thin} strokeWidth="2.800" d="M18 25L28 28M46 25L36 28" /></>,
   ronchon: <><P {...thin} strokeWidth="2.600" d="M24 47C29 42 35 42 40 47" /><P {...thin} strokeWidth="2.800" d="M18 23L28 28M46 23L36 28" /></>,
   malin: <><P {...thin} strokeWidth="2.600" d="M25 44C31 48 37 46 41 40" /><P {...thin} strokeWidth="2.800" d="M18 27L28 27M46 22C42 20 38 21 36 24" /></>,
+  doute: <><P {...thin} strokeWidth="2.600" d="M25 46C29 43 34 43 39 45.500" /><P {...thin} strokeWidth="2.800" d="M18 21C21 18 25 18 28 21M46 27L36 27" /></>,
 };
 const ages = { jeune: "25", adulte: "45", ancien: "70" };
 // Where to look for what a choice changes on the head.
 const zooms = { yeux: "14 14 36 36", sourcils: "14 10 36 36", nez: "17 22 30 30", bouche: "18 30 28 28", signe: "12 17 40 40" },
-  whole = { tete: "9 5 46 54", oreilles: "7 5 50 54" };
+  whole = { tete: "9 5 46 54", menton: "14 28 36 36", oreilles: "7 5 50 54" };
 const box = (art) => <svg viewBox="0 0 64 64" aria-hidden="true">{art}</svg>;
 
 // The drawing of the option `id` of a group, on someone who already has `look`. `team`: the colour of the top.

@@ -58,31 +58,43 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `tete:carree` | Visage | Carrée | Départ | Dès le départ | essayage |
 | `tete:longue` | Visage | Longue | Départ | Dès le départ | essayage |
 | `tete:coeur` | Visage | En cœur | Départ | Dès le départ | essayage |
+| `tete:rectangle` | Visage | Rectangulaire | Départ | Dès le départ | essayage |
+| `tete:losange` | Visage | En losange | Départ | Dès le départ | essayage |
+| `menton:naturel` | Menton | Naturel | Départ | Dès le départ | essayage |
+| `menton:fin` | Menton | Fin | Départ | Dès le départ | essayage |
+| `menton:large` | Menton | Large | Départ | Dès le départ | essayage |
+| `menton:fendu` | Menton | Fendu | Départ | Dès le départ | essayage |
+| `menton:galoche` | Menton | En galoche | Départ | Dès le départ | essayage |
 | `yeux:amande` | Yeux | En amande | Départ | Dès le départ | essayage |
-| `yeux:ronds` | Yeux | Ronds | Départ | Dès le départ | à compléter |
-| `yeux:tombants` | Yeux | Tombants | Départ | Dès le départ | à compléter |
-| `yeux:plisses` | Yeux | Plissés | Départ | Dès le départ | à compléter |
-| `yeux:brides` | Yeux | Bridés | Départ | Dès le départ | à compléter |
+| `yeux:ronds` | Yeux | Ronds | Départ | Dès le départ | essayage |
+| `yeux:tombants` | Yeux | Tombants | Départ | Dès le départ | essayage |
+| `yeux:plisses` | Yeux | Mi-clos | Départ | Dès le départ | essayage |
+| `yeux:brides` | Yeux | Bridés | Départ | Dès le départ | essayage |
+| `yeux:enfonces` | Yeux | Enfoncés | Départ | Dès le départ | essayage |
 | `sourcils:droits` | Sourcils | Droits | Départ | Dès le départ | essayage |
-| `sourcils:fins` | Sourcils | Fins | Départ | Dès le départ | à compléter |
-| `sourcils:arques` | Sourcils | Arqués | Départ | Dès le départ | à compléter |
-| `sourcils:epais` | Sourcils | Épais | Départ | Dès le départ | à compléter |
+| `sourcils:fins` | Sourcils | Fins | Départ | Dès le départ | essayage |
+| `sourcils:arques` | Sourcils | Arqués | Départ | Dès le départ | essayage |
+| `sourcils:epais` | Sourcils | Épais | Départ | Dès le départ | essayage |
 | `sourcils:broussaille` | Sourcils | En broussaille | Départ | Dès le départ | à compléter |
-| `sourcils:mono` | Sourcils | Monosourcil | Départ | Dès le départ | à compléter |
+| `sourcils:mono` | Sourcils | Monosourcil | Départ | Dès le départ | essayage |
 | `nez:droit` | Nez | Droit | Départ | Dès le départ | essayage |
-| `nez:retrousse` | Nez | Retroussé | Départ | Dès le départ | à compléter |
+| `nez:retrousse` | Nez | Retroussé | Départ | Dès le départ | essayage |
 | `nez:long` | Nez | Long | Départ | Dès le départ | essayage |
-| `nez:aquilin` | Nez | Aquilin | Départ | Dès le départ | à compléter |
+| `nez:aquilin` | Nez | Aquilin | Départ | Dès le départ | essayage |
 | `nez:large` | Nez | Large | Départ | Dès le départ | essayage |
 | `nez:patate` | Nez | En patate | Départ | Dès le départ | essayage |
+| `nez:busque` | Nez | Busqué | Départ | Dès le départ | essayage |
+| `nez:epate` | Nez | Épaté | Départ | Dès le départ | essayage |
+| `nez:trompette` | Nez | En trompette | Départ | Dès le départ | essayage |
 | `bouche:moyenne` | Bouche | Moyenne | Départ | Dès le départ | essayage |
-| `bouche:fine` | Bouche | Fine | Départ | Dès le départ | à compléter |
-| `bouche:pleine` | Bouche | Pleine | Départ | Dès le départ | à compléter |
-| `bouche:large` | Bouche | Large | Départ | Dès le départ | à compléter |
-| `bouche:coin` | Bouche | En coin | Départ | Dès le départ | à compléter |
+| `bouche:fine` | Bouche | Fine | Départ | Dès le départ | essayage |
+| `bouche:pleine` | Bouche | Pleine | Départ | Dès le départ | essayage |
+| `bouche:large` | Bouche | Large | Départ | Dès le départ | essayage |
+| `bouche:coin` | Bouche | En coin | Départ | Dès le départ | essayage |
 | `oreilles:moyennes` | Oreilles | Moyennes | Départ | Dès le départ | essayage |
-| `oreilles:petites` | Oreilles | Petites | Départ | Dès le départ | à compléter |
-| `oreilles:grandes` | Oreilles | Bien décollées | Départ | Dès le départ | à compléter |
+| `oreilles:petites` | Oreilles | Petites | Départ | Dès le départ | essayage |
+| `oreilles:longues` | Oreilles | Grandes | Départ | Dès le départ | essayage |
+| `oreilles:grandes` | Oreilles | Bien décollées | Départ | Dès le départ | essayage |
 | `signe:aucun` | Signes | Aucun | Départ | Dès le départ | essayage |
 | `signe:rousseur` | Signes | Taches de rousseur | Départ | Dès le départ | à compléter |
 | `signe:grain` | Signes | Grain de beauté | Départ | Dès le départ | à compléter |
@@ -190,9 +202,10 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `ceinture:aimant` | Ceinture | Ramasse-boules | Défis | Niveau 18 de la campagne de tir | essayage |
 | `ceinture:sacoche` | Ceinture | Sacoche en cuir | Progression | 30 victoires en multi | essayage |
 | `humeur:souriant` | Humeur | Souriant | Départ | Dès le départ | essayage |
-| `humeur:concentre` | Humeur | Concentré | Départ | Dès le départ | à compléter |
-| `humeur:ronchon` | Humeur | Ronchon | Départ | Dès le départ | à compléter |
-| `humeur:malin` | Humeur | Malin | Départ | Dès le départ | à compléter |
+| `humeur:concentre` | Humeur | Concentré | Départ | Dès le départ | essayage |
+| `humeur:ronchon` | Humeur | Ronchon | Départ | Dès le départ | essayage |
+| `humeur:malin` | Humeur | Malin | Départ | Dès le départ | essayage |
+| `humeur:doute` | Humeur | Dubitatif | Départ | Dès le départ | essayage |
 | `victoire:poings` | Victoire | Poings levés | Départ | Dès le départ | essayage |
 | `victoire:baiser` | Victoire | Baiser au public | Départ | Dès le départ | à compléter |
 | `victoire:danse` | Victoire | Petite danse | Progression | 200 contrats du bar remplis | à compléter |
