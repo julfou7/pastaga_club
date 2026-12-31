@@ -7,7 +7,7 @@ import { anyLook, dials, clearedFor, plainFor, dialsIn, eyesOf, goalFor, groups,
 import { bottoms } from "../lib/garde-robe-bas.mjs";
 import { shoes, socks, tinted } from "../lib/garde-robe-pieds.mjs";
 import { entrances, quipOf, steps } from "../lib/quips.mjs";
-import { hasLip } from "../lib/beards.mjs";
+import { hasLip, ownLip } from "../lib/beards.mjs";
 import { goalOf, inSlot, isOwned, skins, slots } from "../lib/skins.mjs";
 import { tellSouvenir } from "../lib/souvenirs.mjs";
 import { shirts } from "../lib/shirts.mjs";
@@ -297,7 +297,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
     // A hollow still to win says what it asks, like a tile.
     asks = hollow ? skins[`creux-${hollow}`] : null,
     said = asks ? { name: asks.name, goal: goalOf(asks, facts.numbers) } : shown,
-    tint = thing || (row === "pieds" && (shown.id === "bouliste" || (shoes[shown.id] && !tinted(shoes[shown.id])))) || (row === "chaussettes" && (shown.id === "basses" || (socks[shown.id] && !tinted(socks[shown.id])))) || (row === "bas" && bottoms[shown.id] && bottoms[shown.id].fond !== "choix") ? null : groups[row].tint,
+    tint = thing || (row === "moustache" && !ownLip(drawn)) || (row === "pieds" && (shown.id === "bouliste" || (shoes[shown.id] && !tinted(shoes[shown.id])))) || (row === "chaussettes" && (shown.id === "basses" || (socks[shown.id] && !tinted(socks[shown.id])))) || (row === "bas" && bottoms[shown.id] && bottoms[shown.id].fond !== "choix") ? null : groups[row].tint,
     dressed = useMemo(() => (tried && !thing ? { ...look, [row]: tried } : look), [look, tried, row, thing]),
     // Without what would hide the choice, until the next row.
     cleared = useMemo(() => (entrance ? { look: dressed, off: [] } : clearedFor(row, dressed)), [dressed, row, entrance]),

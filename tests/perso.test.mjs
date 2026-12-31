@@ -213,3 +213,10 @@ test("aucun effet de l’écran ne rend la promesse de scrollTo à React, qui pl
   assert.doesNotMatch(text, /return [^;\n]*\.scroll(To|By|IntoView)\(/);
   assert.doesNotMatch(text, /useEffect\(\(\) => [^{\n]*\.scroll(To|By|IntoView)\(/);
 });
+
+test("les couleurs de la moustache ne sont proposées que si la 3D les montre", async () => {
+  const { ownLip } = await import("../lib/beards.mjs"),
+    { filesOf, isMoustache } = await import("../lib/coiffe.js");
+  for (const barbe of Object.keys(groups.barbe.options))
+    for (const moustache of Object.keys(groups.moustache.options)) assert.equal(ownLip({ barbe, moustache }), filesOf({ barbe, moustache }).some(isMoustache), `${barbe} ${moustache}`);
+});
