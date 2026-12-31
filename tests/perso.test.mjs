@@ -4,6 +4,7 @@ import test from "node:test";
 import { anyLook, clearedFor, plainFor, dials, dialsIn, newLook, goalFor, groups, groupsIn, has, hides, lookOf, missing, offered, optionsIn, ready, sentLook, shortLook, tabs, usual, wardrobe } from "../lib/perso.mjs";
 import { filesOf } from "../lib/coiffe.js";
 import { habits } from "../lib/garde-robe.mjs";
+import { bottoms } from "../lib/garde-robe-bas.mjs";
 import { figureFor } from "../lib/people.mjs";
 import { entrances, quipOf, steps } from "../lib/quips.mjs";
 import { serve } from "../lib/service.mjs";
@@ -190,6 +191,8 @@ test("rien de ce qui est porté ne cache ce que l'on choisit, et rien n'est perd
   // Un nouveau vêtement à manches longues ou à col haut s'enlève aussi.
   const long = ["veste", "capuche", "sweat", "bateau", "doudoune", "polo-long"];
   for (const [haut, { coupe }] of Object.entries(habits)) assert.equal(clearedFor("tatouage", { ...worn, haut }).look.haut !== haut, long.includes(coupe), haut);
+  // Un bas long aussi, pour un tatouage au mollet.
+  for (const [bas, { coupe }] of Object.entries(bottoms)) assert.equal(clearedFor("tatouage", { ...worn, bas, tatoulieu: "molletdroit" }).look.bas !== bas, ["jogging", "pantalon", "cargo"].includes(coupe), bas);
   // Les vignettes aussi.
   for (const row of ["menton", "tete", "oreilles", "chapeau", "peau"]) assert.equal(plainFor(row, worn).barbe, "aucune", row);
   assert.equal(plainFor("oreilles", worn).coupe, "court");

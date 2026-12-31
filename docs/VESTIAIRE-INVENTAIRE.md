@@ -122,18 +122,32 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `coupe:rase` | Coupe | Rasée | Départ | Dès le départ | essayage |
 | `coupe:brosse` | Coupe | En brosse | Départ | Dès le départ | essayage |
 | `coupe:raie` | Coupe | Raie sur le côté | Départ | Dès le départ | essayage |
+| `coupe:rideau` | Coupe | Rideau | Départ | Dès le départ | essayage |
+| `coupe:gomine` | Coupe | Gominée | Départ | Dès le départ | essayage |
 | `coupe:banane` | Coupe | Banane | Départ | Dès le départ | essayage |
+| `coupe:rockeur` | Coupe | Grande banane | Départ | Dès le départ | essayage |
 | `coupe:boucles` | Coupe | Bouclée | Départ | Dès le départ | essayage |
+| `coupe:frisettes` | Coupe | Boucles folles | Départ | Dès le départ | essayage |
 | `coupe:afro` | Coupe | Afro | Départ | Dès le départ | essayage |
+| `coupe:crete` | Coupe | Crête | Départ | Dès le départ | essayage |
+| `coupe:bol` | Coupe | Coupe au bol | Départ | Dès le départ | essayage |
 | `coupe:locks` | Coupe | Locks | Départ | Dès le départ | essayage |
-| `coupe:mulet` | Coupe | Nuque longue | Départ | Dès le départ | à compléter |
+| `coupe:nattes` | Coupe | Nattes collées | Départ | Dès le départ | essayage |
+| `coupe:mulet` | Coupe | Nuque longue | Départ | Dès le départ | essayage |
 | `coupe:couronne` | Coupe | Couronne de papé | Départ | Dès le départ | essayage |
 | `coupe:chauve` | Coupe | Crâne poli | Départ | Dès le départ | essayage |
+| `coupe:garconne` | Coupe | Garçonne | Départ | Dès le départ | essayage |
 | `coupe:carre` | Coupe | Carré | Départ | Dès le départ | essayage |
+| `coupe:frange` | Coupe | Carré à frange | Départ | Dès le départ | essayage |
 | `coupe:long` | Coupe | Longue | Départ | Dès le départ | essayage |
+| `coupe:ondulee` | Coupe | Ondulée | Départ | Dès le départ | essayage |
+| `coupe:ebouriffe` | Coupe | Mi-longue ébouriffée | Départ | Dès le départ | essayage |
 | `coupe:queue` | Coupe | Queue de cheval | Départ | Dès le départ | essayage |
+| `coupe:frisee` | Coupe | Queue frisée | Départ | Dès le départ | essayage |
 | `coupe:chignon` | Coupe | Chignon | Départ | Dès le départ | essayage |
+| `coupe:pompons` | Coupe | Deux pompons | Départ | Dès le départ | essayage |
 | `coupe:tresse` | Coupe | Tresse | Départ | Dès le départ | essayage |
+| `coupe:couettes` | Coupe | Couettes tressées | Départ | Dès le départ | essayage |
 | `barbe:aucune` | Barbe | Rasé de près | Départ | Dès le départ | essayage |
 | `barbe:jours` | Barbe | Trois jours | Départ | Dès le départ | essayage |
 | `barbe:courte` | Barbe | Courte | Départ | Dès le départ | essayage |
@@ -173,10 +187,21 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `bas:short` | Bas | Short | Départ | Dès le départ | essayage |
 | `bas:jean` | Bas | Jean | Départ | Dès le départ | essayage |
 | `bas:jupe` | Bas | Jupe | Départ | Dès le départ | à compléter |
-| `bas:toile` | Bas | Pantalon de toile | Progression | 10 000 points d’expérience | à compléter |
-| `bas:bain` | Bas | Short de bain | Progression | 160 contrats du bar remplis | à compléter |
+| `bas:toile` | Bas | Pantalon de toile | Progression | 10 000 points d’expérience | essayage |
+| `bas:bain` | Bas | Short de bain | Progression | 160 contrats du bar remplis | essayage |
 | `bas:survet` | Bas | Bas de survêtement | Progression | 15 victoires en multi | essayage |
-| `bas:velours` | Bas | Velours de papé | Défis | 10 réussis aux 100 défis | à compléter |
+| `bas:velours` | Bas | Velours de papé | Défis | 10 réussis aux 100 défis | essayage |
+| `bas:decathlong-short` | Bas | Short Décathlong | Progression | 50 contrats du bar remplis | essayage |
+| `bas:ms-jogging` | Bas | Jogging MS Pastaga | Progression | 65 victoires en multi | essayage |
+| `bas:cargo` | Bas | Pantalon cargo | Progression | 3 900 points d’expérience | essayage |
+| `bas:obtus-short` | Bas | Short Obtus | Progression | 110 contrats du bar remplis | essayage |
+| `bas:petard-bermuda` | Bas | Bermuda Club Pétard | Défis | 70 réussis aux 100 défis | essayage |
+| `bas:elderape-pantalon` | Bas | Pantalon Eldérape | Progression | 5 000 points d’expérience | essayage |
+| `bas:fede-bermuda` | Bas | Bermuda de la fédé | Défis | Niveau 15 de la campagne de tir | essayage |
+| `bas:fer-jogging` | Bas | Jogging Au Fer | Progression | 220 contrats du bar remplis | essayage |
+| `bas:obtus-survet` | Bas | Bas de survêt Obtus | Progression | 110 victoires en multi | essayage |
+| `bas:fede-pantalon` | Bas | Pantalon de la fédé | Défis | Niveau 21 de la campagne de tir | essayage |
+| `bas:shiltonton-bermuda` | Bas | Bermuda Shiltonton | Progression | 140 victoires en multi | essayage |
 | `pieds:baskets` | Chaussures | Baskets | Départ | Dès le départ | essayage |
 | `pieds:espadrilles` | Chaussures | Espadrilles | Départ | Dès le départ | à compléter |
 | `pieds:bouliste` | Chaussures | Espadrilles du bouliste | Départ | Dès le départ | essayage |
@@ -248,7 +273,7 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `mat` | Boules | La nuit noire | Progression | 700 tirs réussis en multi | équipement |
 | `cloutee` | Boules | Les cloutées | Cadeau | 100 réussis aux 100 défis | équipement |
 | `brut` | Boules | Sortie de forge | Départ | Dès le départ | équipement |
-| `fume` | Boules | Le bronze fumé | Progression | 5 000 points d’expérience | équipement |
+| `fume` | Boules | Le bronze fumé | Progression | 7 600 points d’expérience | équipement |
 | `miroir` | Boules | Le miroir des Masters | Tournoi | 3 tournois gagnés à deux | équipement |
 | `verre` | Boules | Le verre fumé | Défis | Défi du jour fini 45 fois | équipement |
 | `meteorite` | Boules | Tombée du ciel | Défis | 150 étoiles aux 100 défis | équipement |
@@ -290,7 +315,7 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `poincon-cigale` | Poinçon | Cigale | Progression | 20 victoires en multi au parc du Candou | équipement |
 | `poincon-rose` | Poinçon | Rose des vents | Progression | 3 victoires en multi sur chaque terrain | équipement |
 | `poincon-blason` | Poinçon | Blason frappé | Progression | 115 victoires en multi | équipement |
-| `poincon-epique` | Poinçon | L’ÉPIQUE | Progression | 220 contrats du bar remplis | équipement |
+| `poincon-epique` | Poinçon | L’ÉPIQUE | Progression | 235 contrats du bar remplis | équipement |
 | `nom-aucun` | Nom | Sans nom | Départ | Dès le départ | équipement |
 | `nom-initiales` | Nom | Trois initiales | Départ | Dès le départ | équipement |
 | `nom-droit` | Nom | Capitales droites | Progression | 1 victoire en multi | équipement |

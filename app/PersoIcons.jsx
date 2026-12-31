@@ -37,6 +37,20 @@ const hairs = {
   afro: { back: "M32 2C50 2 59 15 57 28C56 38 50 42 46 42L18 42C14 42 8 38 7 28C5 15 14 2 32 2Z", front: "M16 31C15 20 23 17 32 17C41 17 49 20 48 31C46 26 43 23 40 23C35 21 29 21 24 23C21 23 18 26 16 31Z", edge: false },
   locks: { back: "M17 18L11 44L15 46L14 50L20 50L20 40L44 40L44 50L50 50L49 46L53 44L47 18Z", front: crop, mark: "M24 11L22 20M30 10L30 22M36 10L37 22M42 12L43 21M14 34L13 46M50 34L51 46" },
   mulet: { back: "M17 24L13 50C15 55 20 56 22 54L42 54C44 56 49 55 51 50L47 24Z", front: crop },
+  rockeur: { front: "M16 31C15 26 15 23 17 20C10 17 9 8 15 3C22 -2 43 -2 49 3C55 8 54 17 47 20C49 23 49 26 48 31C46 27 45 24 43 22C36 20 28 20 21 22C19 24 18 27 16 31Z", mark: "M20 17C17 12 18 8 21 5M27 17C25 12 26 7 28 4M36 17C38 12 38 7 36 4M44 17C47 12 46 8 43 5" },
+  gomine: { front: "M16 32C13 18 21 10 32 10C43 10 51 18 48 32C46 25 42 19 32 18C22 19 18 25 16 32Z", mark: "M24 18C25 15 27 13 29 12M32 17L32 12M40 18C39 15 37 13 35 12" },
+  rideau: { front: "M32 14C27 20 20 24 17 35C10 33 11 8 31 8L33 8C53 8 54 33 47 35C44 24 37 20 32 14Z", mark: "M32 8L32 14M24 14C20 18 17 22 16 27M40 14C44 18 47 22 48 27" },
+  frisettes: { back: "M32 2C43 1 56 8 55 22C58 30 55 38 50 40L14 40C9 38 6 30 9 22C8 8 21 1 32 2Z", front: "M16 34C12 28 13 22 17 20C22 13 42 13 47 20C51 22 52 28 48 34C46 32 47 28 44 27C42 31 38 30 37 26C34 30 30 30 28 26C26 31 22 31 20 27C17 28 18 32 16 34Z", mark: "M18 12C21 9 25 11 23 15M31 8C35 6 38 9 35 12M43 12C47 11 48 15 45 17M12 27C14 25 16 27 15 30M52 27C50 25 48 27 49 30" },
+  crete: { back: "M22 20L17 11L23 12L20 2L27 6L28 -2L32 4L36 -2L37 6L44 2L41 12L47 11L42 20Z", front: "M24 20L25 8L29 12L32 3L35 12L39 8L40 20C35 18 29 18 24 20Z" },
+  bol: { front: "M10 30C8 14 19 6 32 6C45 6 56 14 54 30C47 27 17 27 10 30Z", mark: "M18 25L19 16M25 24L26 13M32 24L32 12M39 24L38 13M46 25L45 16" },
+  ebouriffe: { back: "M32 5C50 5 54 19 53 30L57 44L51 43L53 54L46 50L43 56L38 49L26 49L21 56L18 50L11 54L13 43L7 44L11 30C10 19 14 5 32 5Z", front: "M14 38C11 18 21 8 32 8C43 8 53 18 50 38C48 32 45 29 45 25C40 25 36 21 33 14C29 21 25 25 19 25C19 29 16 32 14 38Z" },
+  nattes: { back: "M18 30L15 50L19 53L22 46L42 46L45 53L49 50L46 30Z", front: "M16 32C13 18 21 10 32 10C43 10 51 18 48 32C46 25 42 20 32 19C22 20 18 25 16 32Z", mark: "M21 21C21 16 24 13 26 12M26.500 19C27 15 28 12 29.500 11M32 18.500L32 10.500M37.500 19C37 15 36 12 34.500 11M43 21C43 16 40 13 38 12" },
+  garconne: { front: "M13 38C10 16 20 7 32 7C45 7 54 16 51 38L47 32L46 25L41 29L39 23L34 29L30 23L26 29L23 24L18 31L17 34Z", mark: "M27 13L25 19M35 12L36 19" },
+  frange: { back: "M32 7C49 7 54 19 53 32L54 49C49 51 45 50 42 48L22 48C19 50 15 51 10 49L11 32C10 19 15 7 32 7Z", front: "M12 30C11 15 20 8 32 8C44 8 53 15 52 30C46 28 18 28 12 30Z", mark: "M19 25L20 17M26 24.500L26.500 15M32 24.500L32 14M38 24.500L37.500 15M45 25L44 17" },
+  ondulee: { back: "M32 5C50 5 54 17 53 26C58 31 54 37 57 42C60 48 55 52 56 58C50 62 45 60 42 58L22 58C19 60 14 62 8 58C9 52 4 48 7 42C10 37 6 31 11 26C10 17 14 5 32 5Z", front: "M15 36C11 18 20 8 32 8C44 8 53 18 49 36C47 30 49 27 44 24C39 23 35 19 32 14C29 19 25 23 20 24C15 27 17 30 15 36Z", mark: "M11 36C14 40 10 45 13 50M53 36C50 40 54 45 51 50" },
+  pompons: { back: "M15 -1C23 -3 27 5 24 11C21 18 10 18 7 12C3 6 8 -1 15 -1ZM49 -1C41 -3 37 5 40 11C43 18 54 18 57 12C61 6 56 -1 49 -1Z", front: "M16 32C13 18 21 10 32 10C43 10 51 18 48 32C46 25 42 20 32 18C22 20 18 25 16 32Z", mark: "M12 5C14 3 17 5 15 8M49 5C51 3 54 5 52 8" },
+  couettes: { front: "M15 33C12 17 21 9 32 9C43 9 52 17 49 33C46 25 40 20 32 14C24 20 18 25 15 33Z", over: "M14 36C8 37 9 42 12 43C8 45 9 50 12 51C9 53 10 58 13 59L14 63L16 59C19 58 19 53 17 51C20 50 20 45 17 43C20 42 20 37 14 36ZM50 36C44 37 44 42 47 43C44 45 44 50 47 51C45 53 45 58 48 59L50 63L51 59C54 58 55 53 52 51C55 50 56 45 52 43C55 42 56 37 50 36Z" },
+  frisee: { back: "M41 9C42 0 53 -2 56 5C62 8 60 15 58 18C62 23 60 29 56 31C58 36 54 41 50 40C46 34 47 22 45 18C41 17 40 13 41 9Z", front: "M16 32C13 18 21 10 32 10C43 10 51 18 48 32C46 25 42 20 32 18C22 20 18 25 16 32Z", mark: "M50 6C53 6 54 9 51 10M52 17C56 17 56 21 53 22M52 29C55 29 55 33 52 33" },
   couronne: { front: "M16 24C10 27 11 36 16 40C17 35 17 30 19 26ZM48 24C54 27 53 36 48 40C47 35 47 30 45 26Z" },
   chauve: {},
   carre: { back: "M32 8C48 8 53 20 52 33L53 48C48 50 44 49 42 47L22 47C20 49 16 50 11 48L12 33C11 20 16 8 32 8Z", front: "M15 33C12 17 21 9 32 9C43 9 52 17 49 33L46 26L18 26Z" },
@@ -215,7 +229,7 @@ export function Head({ look, bare, box = "4 -2 56 66", near }) {
       )))}
       <P {...thin} strokeWidth="1.900" d={noses[look.nez]} />
       {!["courte", "longue"].includes(look.barbe) && <g transform={look.barbe !== "aucune" ? "translate(0 .8)" : undefined}>{mouths[look.bouche]}</g>}
-      {front && !(hat && ["brosse", "banane"].includes(look.coupe)) && <path d={front} fill={hair} opacity={soft ? 0.6 : 1} {...(edge === false || soft ? {} : line)} />}
+      {front && !(hat && ["brosse", "banane", "rockeur", "crete"].includes(look.coupe)) && <path d={front} fill={hair} opacity={soft ? 0.6 : 1} {...(edge === false || soft ? {} : line)} />}
       {mark && !hat && <P {...thin} strokeWidth="1.400" d={mark} />}
       {look.coupe === "chauve" && !hat && <P {...thin} stroke="#fffc" strokeWidth="2.600" d="M23 21C25 18.500 27 17.500 30 17.500" />}
       {over && <P fill={hair} d={over} />}
@@ -263,11 +277,22 @@ const legs = (end, wide = 0) => `M17 8L47 8L${50 + wide} ${end}L${35 - wide} ${e
 const bottoms = {
   bermuda: (c) => <><P fill={c} d={legs(44)} /><P {...thin} d="M17 14L47 14M15 39L28 39M36 39L49 39" /></>,
   short: (c) => <><P fill={c} d={legs(34, 1)} /><P {...thin} d="M17 14L47 14" /></>,
-  jean: () => <><P fill="#46648f" d={legs(60)} /><P {...thin} stroke="#f0b04a" d="M18 13L46 13M20 14C20 20 24 21 27 20M44 14C44 20 40 21 37 20" /></>,
+  jean: (c) => <><P fill={c} d={legs(60)} /><P {...thin} stroke="#f0b04a" d="M18 13L46 13M20 14C20 20 24 21 27 20M44 14C44 20 40 21 37 20" /></>,
   jupe: (c) => <><P fill={c} d="M20 9L44 9L54 46C44 51 20 51 10 46Z" /><P {...thin} d="M20 15L44 15M25 16L20 48M39 16L44 48M32 16L32 49" /></>,
   toile: (c) => <><P fill={c} d={legs(60)} /><P {...thin} d="M17 14L47 14M23 24L21 58M41 24L43 58" /></>,
-  bain: (c) => <><P fill={c} d={legs(38, 2)} /><g fill="#fff"><path d="M20 22c3-4 6-4 8 0-3-1-5-1-8 0zM37 27c3-4 6-4 8 0-3-1-5-1-8 0zM19 33c3-4 5-4 7 0-2-1-4-1-7 0z" /></g><P {...thin} stroke="#fff" d="M31 9L29 17M33 9L35 17" /></>,
-  survet: (c) => <><P fill={c} d={legs(60, -1)} /><P {...thin} stroke="#fff" strokeWidth="2.800" d="M19 11L16.500 57M45 11L47.500 57" /></>,
+  bain: () => <><P fill="#1f5b52" d={legs(38, 2)} /><g fill="#f3b7a4"><path d="M20 22c3-4 6-4 8 0-3-1-5-1-8 0zM37 27c3-4 6-4 8 0-3-1-5-1-8 0zM19 33c3-4 5-4 7 0-2-1-4-1-7 0z" /></g><P {...thin} stroke="#fff" d="M31 9L29 17M33 9L35 17" /></>,
+  survet: () => <><P fill="#16233f" d={legs(60, -1)} /><P {...thin} stroke="#fff" strokeWidth="2.800" d="M19 11L16.500 57M45 11L47.500 57" /></>,
+  "decathlong-short": () => <><P fill="#3a3f47" d={legs(36, 2)} /><P fill="#e9e7e0" d="M13 30C18 27 22 33 28 30L28 36L12 36ZM36 30C42 27 46 33 51 30L52 36L33 36Z" /><P {...thin} stroke="#fff" d="M17 14L47 14" /></>,
+  "ms-jogging": () => <><P fill="#1c2436" d={legs(60, -1)} /><P {...thin} stroke="#8d97a8" strokeWidth="2.600" d="M19 11L16.500 57M45 11L47.500 57" /><P {...thin} stroke="#fff" strokeWidth="2" d="M36 27L38 20L40 25L42 20L44 27" /></>,
+  cargo: () => <><P fill="#6b6f4c" d={legs(60, 2)} /><P fill="#7f8460" stroke={dark} strokeWidth="1.500" d="M12 29L22 29L21 43L11 43ZM42 29L52 29L53 43L43 43Z" /><P {...thin} stroke={dark} d="M12 33L22 33M42 33L52 33" /></>,
+  "obtus-short": () => <><P fill="#17191d" d={legs(36, 2)} /><P {...thin} stroke="#c22a35" strokeWidth="3" d="M19 11L15 34M45 11L49 34" /><P fill="#ffd400" d="M36 27L44 27L44 31L36 31Z" /></>,
+  "petard-bermuda": () => <><P fill="#5b36a8" d={legs(44)} /><P fill="#f6f5f1" d="M39 28L44 28L44 39L39 39Z" /><P {...thin} stroke="#ffc940" strokeWidth="2" d="M41.500 28Q41 23 45 22" /></>,
+  "elderape-pantalon": () => <><P fill="#17191d" d={legs(60, -1)} /><P fill="#dfe64a" d="M18 26L22 34L19 40L23 48L16 56L15 40ZM46 26L42 34L45 40L41 48L48 56L49 40Z" /></>,
+  "fede-bermuda": () => <><P fill="#17191d" d={legs(44)} /><P {...thin} stroke="#fff" d="M19 10L16 42M45 10L48 42" /><P fill="#16233f" stroke="#ffd16c" strokeWidth="1.500" d="M37 32L44 32L44 37L40.500 41L37 37Z" /></>,
+  "fer-jogging": () => <><P fill="#1b1c20" d={legs(60, -1)} /><circle cx="40" cy="26" r="4.500" fill="none" stroke="#c22a35" strokeWidth="2.200" /><P {...thin} stroke="#c22a35" strokeWidth="2" d="M36 34L45 34" /></>,
+  "obtus-survet": () => <><P fill="#17191d" d={legs(60, -1)} /><P {...thin} stroke="#c22a35" strokeWidth="2.400" d="M20 11L18 32M44 11L46 32M14 47L20 45M50 47L44 45" /><P {...thin} stroke="#fff" strokeWidth="2.400" d="M14 52L20 50M50 52L44 50" /><P fill="#ffd400" d="M36 21L42 21L42 25L36 25Z" /></>,
+  "fede-pantalon": () => <><P fill="#16233f" d={legs(60, -1)} /><P {...thin} stroke="#c22a35" strokeWidth="2" d="M18.500 11L16 57M45.500 11L48 57" /><P {...thin} stroke="#fff" strokeWidth="2" d="M20.500 11L18 57M43.500 11L46 57" /><P fill="#fff" stroke="#ffd16c" strokeWidth="1.500" d="M35 20L41 20L41 25L38 28L35 25Z" /></>,
+  "shiltonton-bermuda": () => <><P fill="#d9c7a3" d={legs(44)} /><P {...thin} stroke="#5f83cf" strokeWidth="2" d="M15 39L28 39M36 39L49 39" /><P {...thin} stroke="#c22a35" strokeWidth="2" d="M15 42L28 42M36 42L49 42" /><P {...thin} d="M17 14L47 14M23 16L23 34M41 16L41 34" /></>,
   velours: (c) => <><P fill={c} d={legs(60, 1)} /><P {...thin} stroke={dark} d="M21 10L18 58M25 10L22 58M39 10L42 58M43 10L46 58M29 10L26 50M35 10L38 50" /></>,
 };
 const sole = <P fill="#fff" d="M7 47L57 47C58 52 56 54 53 54L10 54C7 54 6 51 7 47Z" />;

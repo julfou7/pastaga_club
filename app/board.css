@@ -1690,6 +1690,11 @@
 .board .side .round span {
   display: none;
 }
+.board .side .round.recentre,
+.board .thumbs .round.recentre {
+  color: var(--ink);
+  background: var(--sun);
+}
 /* Announcement in the place of the line under the ground, or of the labels over the commands. */
 .said {
   display: flex;

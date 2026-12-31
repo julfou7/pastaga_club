@@ -4,6 +4,7 @@ import { ArrowRight, BadgeCheck, Check, Dices, Lock, LayoutGrid, Pencil, PersonS
 import { lettersOf, noms, places, workOf } from "../lib/atelier.mjs";
 import { gestures, pointings } from "../lib/gesture-profiles.mjs";
 import { anyLook, dials, clearedFor, plainFor, dialsIn, eyesOf, goalFor, groups, groupsIn as allGroupsIn, has, hides, lookOf, offered, optionsIn as allOptionsIn, shortLook, tabs } from "../lib/perso.mjs";
+import { bottoms } from "../lib/garde-robe-bas.mjs";
 import { entrances, quipOf, steps } from "../lib/quips.mjs";
 import { goalOf, inSlot, isOwned, skins, slots } from "../lib/skins.mjs";
 import { tellSouvenir } from "../lib/souvenirs.mjs";
@@ -234,6 +235,16 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
   useEffect(() => {
     chips.current?.querySelector("[aria-pressed=true]")?.scrollIntoView({ inline: "center", block: "nearest" });
   }, [row, entrance]);
+  // A long list opens on what is worn.
+  useEffect(() => {
+    const box = list.current,
+      own = box?.querySelector("[aria-pressed=true]");
+    if (!box) return;
+    if (!own) return box.scrollTo(0, 0);
+    const a = box.getBoundingClientRect(),
+      b = own.getBoundingClientRect();
+    box.scrollTo(0, box.scrollTop + b.top - a.top - (a.height - b.height) / 2);
+  }, [row, entrance, fine]);
 
   // Every row gives the same tiles: { id, name, note, icon, goal }. `goal`: what it still asks, null once it is theirs.
   const owns = (item) => isOwned(item, facts.numbers, facts.kept),
@@ -279,7 +290,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
     // A hollow still to win says what it asks, like a tile.
     asks = hollow ? skins[`creux-${hollow}`] : null,
     said = asks ? { name: asks.name, goal: goalOf(asks, facts.numbers) } : shown,
-    tint = thing || (row === "pieds" && ["bouliste", "obtus"].includes(shown.id)) ? null : groups[row].tint,
+    tint = thing || (row === "pieds" && ["bouliste", "obtus"].includes(shown.id)) || (row === "bas" && bottoms[shown.id] && bottoms[shown.id].fond !== "choix") ? null : groups[row].tint,
     dressed = useMemo(() => (tried && !thing ? { ...look, [row]: tried } : look), [look, tried, row, thing]),
     // Without what would hide the choice, until the next row.
     cleared = useMemo(() => (entrance ? { look: dressed, off: [] } : clearedFor(row, dressed)), [dressed, row, entrance]),
@@ -292,7 +303,6 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
     setTried(null);
     setHollow(null);
     setFine(false);
-    list.current?.scrollTo(0, 0);
   }
   function change(next) {
     setLook(next);

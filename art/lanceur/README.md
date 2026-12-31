@@ -20,6 +20,7 @@ Tout est libre et sans obligation. Les fichiers d'origine ne sont pas dans le d�
 | Paquets de la communauté MakeHuman : `skins02`, `eyebrows01`, `eyelashes01`, `bodyparts05`, `nose01`, `ears01`, `hands01`, `faceunits01`, `makehuman_system_assets` | Photos de peau, sourcils, cils, formes du visage et des mains, mimiques | CC0 |
 | MakeHuman, coiffure `toigo_blunt_bob_with_bangs`, prise dans le paquet npm [`ara3d-data`](https://www.npmjs.com/package/ara3d-data) | La photo de fibres des tresses, du chignon et de la queue de cheval, repeinte en gris. Aucune forme | CC0 |
 | MakeHuman, `teeth_base` et `tongue01` | Les dents et la langue, pour ses cris de joie | CC0, écrit dans l'en-tête des deux fichiers |
+| [Mint](https://mint.gg/free-3d-hair-models), quinze coupes listées dans [`mint.py`](mint.py) | Les cheveux seulement, sans leur tête. Leur image passe en gris. Modèles générés par Mint avec ses outils | CC0 1.0, écrit sur la page de chaque modèle |
 | Lilita One | « Les Cigales » et « Les Fadas » dans le dos : la police du jeu | OFL |
 
 **À ne pas utiliser** : ces fichiers des paquets ci-dessus portent une licence AGPL dans leur en-tête. Ce sont les barbes et moustaches de `bodyparts05` (`faun_beard`, `beard_sigmund`, `beardviking`, `moustacheviking`, `scruffy_beard`), `nose01/jujube_greek_statue_nose.target` et `skins02/rehmanpolanski_skin_viking_tattoos`.
@@ -38,6 +39,7 @@ Python 3.13 avec `numpy` et `pillow`. Les dossiers de travail sont hors du dép�
 | Les marques de la peau | [`marques.py`](marques.py) | Taches de rousseur, rides, rougeurs, bronzage, tatouages, pansement et cicatrice, dessinés ici dans une seule image, `marques.webp` : `python3 marques.py ../../public/lanceur`, en 12 secondes, sans Blender. Il écrit aussi où poser chaque dessin, à recopier dans `lib/marks.mjs`. |
 | Les chaussures | [`chaussures.py`](chaussures.py) | À lacets, et les chaussettes |
 | Coupes, barbes, chapeaux, lunettes | [`coiffes.py`](coiffes.py), [`planter.py`](planter.py), [`chapeaux.py`](chapeaux.py) | La bibliothèque que tous les corps se partagent, sur la tête de l'homme de base. `planter.py` plante les mèches une par une et dessine leurs images |
+| Coupes prises chez Mint | [`mint.py`](mint.py), [`mint.mjs`](mint.mjs) | Cale leur tête sur la nôtre, garde 11 000 à 15 000 triangles, et 890 à 2 200 de loin. Demande `scipy` et [meshoptimizer](https://github.com/zeux/meshoptimizer) 1.3 (MIT), hors du dépôt |
 | Les gestes | [`geste.py`](geste.py), puis les mains vides dans `lib/lanceur.js` (`celebrate`, `fitDigits`) | 120 images par seconde : `tire` (debout), `aerien` (l'autre [style de tir](AERIEN.md)), `pointe` (accroupi), `gagne` (poings levés, baiser au public, clin d'œil), et `releve` (il se relève, la main dans le dos), qui ne sert qu'au film |
 | La coupe | [`habits.py`](habits.py) | Le polo et le bermuda, taillés sur le corps |
 | Le tissu | [`tissu.py`](tissu.py) | Le tombé, 60 images par seconde, avec les plis, les frottements et le poids |
@@ -130,6 +132,18 @@ node loin.mjs ../../public/lanceur/habits           # en dernier : la version de
 ```
 
 Les coutures et les bords se lissent après la simulation, sinon l'emmanchure fait des dents. Sur une manche, la hauteur du patron est la vraie place le long du bras : une bande se rejoint à la couture. Les manches tournent avec le bras par `rounded` (`lib/habit.js`), sinon elles se serrent en haut du bras levé. Le bas ne suit la cuisse qu'à moitié (`hung`), sinon il s'enroule autour d'elle chez un joueur accroupi.
+
+### Les bas à leur propre coupe
+
+[`bas.py`](bas.py) monte chaque jambe rang par rang autour du corps de base, puis la laisse tomber en tissu. [`habiller_bas.py`](habiller_bas.py) coud (ourlets, chevilles à côtes, poches), dessine le relief et écrit `public/lanceur/habits/bas-<coupe>.bin`. Une demi-minute pour les cinq.
+
+```sh
+LANCEUR_SANS_PACKS=1 python bas.py /tmp/bas                                            # les cinq coupes, simulées
+LANCEUR_SANS_PACKS=1 python habiller_bas.py /tmp/bas ../../public/lanceur/habits       # cousues et rangées
+node loin.mjs ../../public/lanceur/habits                                              # en dernier : la version de loin
+```
+
+Une jambe est une nappe ouverte à l'entrejambe : le côté est au milieu de sa feuille, droit, à l'échelle vraie. Une bande sur la couture ou un logo sur la cuisse se placent donc en mètres, depuis le côté et depuis le sol. Le vêtement léger est un point sur deux du vêtement simulé, les plis fins restent dans l'image de relief. Un bas est tenu par la peau seule, et la taille n'a pas d'ourlet : elle percerait sous le haut.
 
 ## Voir le résultat
 
