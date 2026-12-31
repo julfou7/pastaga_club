@@ -3,6 +3,7 @@ python habiller.py dossier_des_coupes ../../public/lanceur/habits [coupes]   pui
 La couleur n'est pas ici : le jeu la peint lui-même sur le patron (lib/peinture-habit.js), d'après lib/garde-robe.mjs."""
 import gzip, os, sys
 import numpy as np
+import perso
 from PIL import Image
 from alleger import Paquet, proches, ranger
 from apercu import C
@@ -69,7 +70,7 @@ class Piece(Habit):
 
     def __init__(self, d, sq, places, but):
         super().__init__(d, sq)
-        self.places, self.but = places, but
+        self.places, self.but, self.n0 = places, but, len(self.v)
         self.n = normales(self.v, self.f)
         self.libre = []  # rangées libres de la feuille : x, y, hauteur
         h = max(y + hh for _, (x, y, w, hh) in places.values())
@@ -300,7 +301,7 @@ def finir(nom, h, fin, sortie, dessins, N=2048):
     h.finir()
     V, n = h.poser(v)
     # Ce que chaque point suit : le polo du jeu pour le buste, la peau pour les bras. Voir `fittedHabit` dans lib/habit.js.
-    paquet(nom, h, V, n, sortie, {NOMS[k]: b for k, (_, b) in h.places.items()}, reperes(h), suivre(V, n, h))
+    paquet(nom, h, V, n, sortie, {NOMS[k]: b for k, (_, b) in h.places.items()}, reperes(h), suivre_peau(V) if nom == "marcel" else suivre(V, n, h))
 
 
 def images(nom, h, F, fro, sortie, N):
@@ -332,6 +333,94 @@ def images(nom, h, F, fro, sortie, N):
     zones = remplir(np.where(T.masque[..., None], T.image(F.zone), 0), masque)
     im(zones).resize((1024, 1024), Image.LANCZOS).quantize(48).convert("RGB").save(f"{sortie}/{nom}_zones.webp", lossless=True, quality=100, method=6)
 
+def pres_de(P, Q, k):
+    """Comme `proches`, en mètres."""
+    i, d = proches(P, Q, k)
+    return i, np.sqrt(d)
+
+
+def epaules(P_, sq, tissu, bords):
+    """La peau que le débardeur découvre. Celle du jeu s'arrête sous les manches du polo : on reprend ici les mailles du corps de base
+    qui lui manquent, et celles qu'elle a amincies. Au bord, ce sont les mêmes points : rien ne se voit. La couleur vient d'un coin
+    uni et pâle du haut du bras, que le soleil n'a pas touché, replié en miroir : ni raccord, ni nouvelle image."""
+    import corps
+    b = Lu(JEU + "corps.bin")
+    Q, m = b.reels("peau.points") @ C, b.entiers("peau.normales") / 127 @ C
+    v, w = sq.v[:perso.BODY], sq.peau()
+    f = np.array([[q[0], q[a], q[a + 1]] for q in [[i for i, _ in q] for q in corps.base()[2]["body"]] for a in range(1, len(q) - 1)])
+    n = normales(v, f)
+    J = sq.J
+    ici = np.zeros(len(v), bool)
+    for s in "lr":
+        a, c = J["upperarm_" + s], J["lowerarm_" + s]
+        t = (v - a) @ (c - a) / ((c - a) @ (c - a))
+        ici |= (v[:, 0] * a[0] > 0) & (t < 0.74) & (v[:, 2] > J["neck_01"][2] - 0.33) & (v[:, 2] < J["neck_01"][2] + 0.03) & (np.abs(v[:, 0]) < 0.36)
+    f = f[ici[f].all(1)]
+    # Le corps du jeu, point par point : à moins d'un demi-millimètre, c'est le même
+    j, d = pres_de(v, Q, 1)
+    j, d = j[:, 0], d[:, 0]
+    meme = d < 5e-4
+    fj = b.entiers("peau.faces").reshape(-1, 3)
+    m3 = v[f].mean(1)
+    T, B = projeter(m3, Q, fj)
+    la = np.linalg.norm((Q[fj[T]] * B[..., None]).sum(1) - m3, axis=1) < 3e-3
+    # La peau du jeu est allégée : ses bords ne passent pas par tous les points. Deux rangs de plus glissent dessous, et ferment les fentes
+    pris = ~(meme[f].all(1) & la)
+    a_nous = np.isin(np.arange(len(v)), f[pris])
+    for _ in range(2):
+        pris |= np.isin(f, np.unique(f[pris])).any(1)
+    f = f[pris]
+    v = v - n * (0.0012 * ~a_nous)[:, None]
+    # Sous le tissu, elle rentre, puis s'arrête : rien ne perce quand le bras se lève
+    bord = np.concatenate(bords)
+    au_bord = pres_de(v, bord, 1)[1][:, 0]
+    dessous = pres_de(v, tissu, 1)[1][:, 0] < au_bord - 0.002
+    cache = np.where(dessous, au_bord, 0)
+    f = f[cache[f].min(1) < 0.07]
+    v = v - n * (0.011 * lisse(0.012, 0.035, cache))[:, None]
+    utile, inv = np.unique(f, return_inverse=True)
+    f = inv.reshape(-1, 3)
+    v, n, w, j, d, meme = v[utile], n[utile], w[utile], j[utile], d[utile], meme[utile]
+    n = np.where(meme[:, None], m[j], n)
+    # Les bras pendent plus bas que la pose de repos : la même boucle pour les deux côtés
+    a, c = J["upperarm_l"], J["lowerarm_l"]
+    p = np.c_[np.abs(v[:, 0]), v[:, 1:]]
+    a, c = np.r_[abs(a[0]), a[1:]], np.r_[abs(c[0]), c[1:]]
+    axe = unit(c - a)
+    r = p - a
+    long_ = r @ axe
+    r = r - long_[:, None] * axe
+    angle = np.abs(np.arctan2(r[:, 1], r[:, 2]))
+    tri = lambda x: 1 - np.abs((x % 2) - 1)
+    uv = np.c_[0.7045 + 0.028 * tri(angle * 0.055 / 0.05), 0.334 + 0.039 * tri(long_ / 0.068)]
+    from alleger import morton
+    ranger(P_, "epaules", v, n, uv, f, w)
+    o = morton(np.concatenate([v, 0.0 * v[:, :1]], 1)[:, :3])
+    qui, part = suivre_peau(v, j, d)
+    P_.entiers("epaules.qui", qui[o], "u2")
+    P_.entiers("epaules.part", np.round(part[o] * 255), "u1")
+    print("épaules", len(v), "points", len(f), "triangles", flush=True)
+
+
+def suivre_peau(v, j=None, d=None):
+    """Près de la peau du jeu, on la suit exactement ; au milieu du buste, on suit le polo. Même forme que `suivre`."""
+    a, b = Lu(JEU + "polo.bin"), Lu(JEU + "corps.bin")
+    if j is None:
+        d = pres_de(v, b.reels("peau.points") @ C, 1)[1][:, 0]
+    out = []
+    for Q in (a.reels("polo.points") @ C, b.reels("peau.points") @ C):
+        i, e = pres_de(v, Q, 3)
+        k = 1 / (e + 1e-5)
+        out.append((i, k / k.sum(1, keepdims=True)))
+    (ip, kp), (is_, ks) = out
+    colle = (d < 0.0095) & (j is not None)  # le même point, aminci ou non
+    if j is not None:
+        is_[colle] = j[colle, None]
+    ks[colle] = [1, 0, 0]
+    k = lisse(0.075, 0.012, np.where(colle, 0, d))[:, None]
+    return np.concatenate([ip, is_], 1), np.concatenate([kp * (1 - k), ks * k], 1)
+
+
 def paquet(nom, h, V, n, sortie, boites, reperes, table, cote=COTE):
     """Le maillage et son patron. `table` : les points que chacun suit, et leurs parts."""
     P_ = Paquet()
@@ -345,6 +434,8 @@ def paquet(nom, h, V, n, sortie, boites, reperes, table, cote=COTE):
     o = morton(np.concatenate([V, 0.0 * V[:, :1]], 1)[:, :3])
     P_.entiers("suit.qui", table[0][o], "u2")
     P_.entiers("suit.part", np.round(table[1][o] * 255), "u1")
+    if nom == "marcel":
+        epaules(P_, h.sq, h.v[:h.n0], [h.v[b] for i, b in enumerate(h.bords) if i != h.i_bas])
     chemin = f"{sortie}/{nom}.bin"
     P_.ecrire(chemin)
     b = open(chemin, "rb").read()
@@ -678,6 +769,18 @@ def gilet(h, F, bas, cou, poignet):
     F.piqure(y - 0.005, F.x)
 
 
+def marcel(h, F, bas, cou, poignet):
+    """De fines côtes de haut en bas, un biais autour du cou et des bras."""
+    F.H += 0.00022 * np.sin(F.x * 2 * np.pi / 0.0046)
+    F.piqure(bas - 0.020, F.x), F.piqure(bas - 0.0235, F.x + 0.0017)
+    bord = np.minimum(cou, poignet)
+    F.H += 0.0009 * lisse(0.0125, 0.0105, bord)
+    F.fente(bord - 0.0118, 0.0008, 0.0010, 0.35)
+    F.piqure(bord - 0.0095, F.x + F.y, 0.00016)
+    F.zone[:, 0] = np.maximum(F.zone[:, 0], lisse(0.0122, 0.0114, bord))
+    F.zone[:, 2] = np.maximum(F.zone[:, 2], lisse(0.0122, 0.0114, cou))
+
+
 PAS = 0.056
 
 
@@ -737,6 +840,7 @@ FAIRE = {
     "polo-zip": (lambda h: (h.bas_et_manches(), col_chemise(h, True, False)), polo_zip),
     "gilet": (lambda h: (h.bas_et_manches(), col_montant(h, 0.050, 0.005, 0.0002, 0.3)), gilet),
     "tshirt": (lambda h: h.bas_et_manches(), ras_du_cou()),
+    "marcel": (lambda h: [h.ourler(b, fin=True) for b in h.bords], marcel),
     "bateau": (lambda h: h.bas_et_manches(), bateau),
     "capuche": (lambda h: (h.bas_et_manches(), capuche(h)), sweat),
     "sweat": (lambda h: h.bas_et_manches(), sweat_rond),
@@ -754,6 +858,14 @@ if __name__ == "__main__":
             l, fin = ({**d, **avec_manches(matelasse(d, float(l["bas"]), cou), dict(np.load(f"{src}/sous{q}.npz")))} for d, q in ((dict(l), ""), (fin, "_fin")))
         if nom == "gilet":
             l, fin = ({**d, **avec_manches(dict(d), dict(np.load(f"{src}/tshirt{q}.npz")))} for d, q in ((l, ""), (fin, "_fin")))
+        if nom == "marcel":  # près des bras, il bouge avec la peau
+            corps_ = sq.v[:perso.BODY]
+            for d in (l, fin):
+                i, e = pres_de(d["v"], corps_, 4)
+                k = 1 / (e + 1e-4)
+                w = (sq.peau()[i] * (k / k.sum(1, keepdims=True))[..., None]).sum(1)
+                z = lisse(1.18, 1.27, d["v"][:, 2])[:, None]
+                d["w"] = d["w"] * (1 - z) + w * z
         places = range_patron(l, fin)
         h = Piece(decoupe(l, places), sq, places, {**{k: float(l[k]) for k in ("bas", "bord", "poignet", "manche")}, "ouvert": nom.startswith("chemise") or nom.startswith("polo")})
         coudre, dessins = FAIRE[nom]
