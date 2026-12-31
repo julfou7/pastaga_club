@@ -7,6 +7,7 @@ import { players } from "../lib/joueurs.mjs";
 import { dressOf, personsOf } from "../lib/people.mjs";
 import { shapeOf } from "../lib/cup-shape.js";
 import { filesOf, made, none, roofOf } from "../lib/coiffe.js";
+import { gestures, pointings } from "../lib/gesture-profiles.mjs";
 import { groups } from "../lib/perso.mjs";
 
 test("Le casting couvre exactement les 25 pointeurs et 25 tireurs sans dupliquer leurs silhouettes", () => {
@@ -24,6 +25,19 @@ test("Le casting couvre exactement les 25 pointeurs et 25 tireurs sans dupliquer
     }
   }
   assert.equal(shapes.size, 50);
+});
+
+test("Chacun des cinquante tire et pointe à sa façon, de sa main, et tous les styles servent", () => {
+  const pairs = new Set(), shots = new Set(), points = new Set();
+  for (const { name, motion: { tire, pointe, hand } } of Object.values(cupLooks)) {
+    for (const style of [tire, pointe]) if (style) assert.equal(style.hand, hand, name);
+    pairs.add(`${tire?.clip} ${pointe?.clip}`);
+    shots.add(tire?.clip ?? "");
+    points.add(pointe?.clip ?? "");
+  }
+  assert.equal(pairs.size, 50);
+  assert.equal(shots.size, gestures.length);
+  assert.equal(points.size, pointings.length);
 });
 
 test("Seuls les adversaires du tour portent leur fiche, même si une personne a le même pseudo", () => {
