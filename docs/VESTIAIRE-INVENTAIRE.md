@@ -244,10 +244,25 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `noire` | Boules | OBTUS Match++ | Progression | Niveau 6 : As du palet | équipement |
 | `bronze` | Boules | OBTUS APX | Progression | Niveau 7 : Roi du carreau | équipement |
 | `or` | Boules | OBTUS Bonne Mère | Progression | Niveau 9 : Légende de la pétanque | équipement |
+| `brosse` | Boules | Brossées au tour | Progression | 80 parties finies en multi | équipement |
+| `mat` | Boules | La nuit noire | Progression | 700 tirs réussis en multi | équipement |
+| `cloutee` | Boules | Les cloutées | Cadeau | 100 réussis aux 100 défis | équipement |
+| `brut` | Boules | Sortie de forge | Départ | Dès le départ | équipement |
+| `fume` | Boules | Le bronze fumé | Progression | 5 000 points d’expérience | équipement |
+| `miroir` | Boules | Le miroir des Masters | Tournoi | 3 tournois gagnés à deux | équipement |
+| `verre` | Boules | Le verre fumé | Défis | Défi du jour fini 45 fois | équipement |
+| `meteorite` | Boules | Tombée du ciel | Défis | 150 étoiles aux 100 défis | équipement |
+| `nacre` | Boules | La nacre | Défis | Niveau 22 de la campagne de tir | équipement |
+| `berlingot` | Boules | Le berlingot | Progression | 150 contrats du bar remplis | équipement |
+| `olivier` | Boules | Nœud d’olivier | Progression | 10 000 boules jouées en multi | équipement |
+| `laiton` | Boules | Laiton du grenier | Progression | 5 000 boules jouées en multi | équipement |
+| `damas` | Boules | Le damas | Progression | 2 000 tirs réussis en multi | équipement |
+| `marbre` | Boules | Marbre de Carrare | Progression | 30 biberons en multi | équipement |
+| `glace` | Boules | Le glaçon | Progression | 250 parties finies en multi | équipement |
+| `lave` | Boules | Lave de l’Etna | Progression | 50 carreaux en multi | équipement |
 | `fanny` | Boules | La Fanny | Progression | 1 Fanny reçue en multi | à produire |
 | `olive` | Boules | Olives de Nyons | Progression | 5 victoires en multi | à produire |
 | `pain` | Boules | Miche du fournil | Progression | 10 victoires en multi | à produire |
-| `olivier` | Boules | Nœud d’olivier | Progression | 500 boules jouées en multi | à produire |
 | `melon` | Boules | Melon de Cavaillon | Progression | 25 victoires en multi | à produire |
 | `jaune-frais` | Boules | Le petit jaune | Progression | 25 biberons en multi | à produire |
 | `boulet` | Boules | Boulet du château d’If | Progression | 100 tirs réussis en multi | à produire |
@@ -258,36 +273,37 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `cabossee` | Boules | Les cabossées | Cadeau | Niveau 16 de la campagne de tir | à produire |
 | `carreau` | Boules | Carreau de Provence | Cadeau | Niveau 24 de la campagne de tir | à produire |
 | `galet` | Boules | Galet de la plage | Cadeau | 50 réussis aux 100 défis | à produire |
-| `cloutee` | Boules | Les cloutées | Cadeau | 100 réussis aux 100 défis | à produire |
 | `facettes` | Boules | Boule à facettes | Progression | 100 victoires en multi | à produire |
-| `motif-aucun` | Gravure | Sans gravure | Départ | Dès le départ | à produire |
-| `motif-etoile` | Gravure | Étoile | Départ | Dès le départ | à produire |
-| `motif-soleil` | Gravure | Soleil | Progression | Niveau 2 : Biberon | à produire |
-| `motif-cigale` | Gravure | Cigale | Progression | 3 victoires en multi | à produire |
-| `motif-coeur` | Gravure | Cœur | Progression | 1 Fanny reçue en multi | à produire |
-| `motif-eclair` | Gravure | Éclair | Progression | 10 carreaux en multi | à produire |
-| `motif-cible` | Gravure | Cible | Progression | 50 tirs réussis en multi | à produire |
-| `motif-poisson` | Gravure | Sardine | Progression | 15 victoires en multi | à produire |
-| `motif-ancre` | Gravure | Ancre | Progression | Niveau 5 : Terreur du gravier | à produire |
-| `motif-raisin` | Gravure | Grappe | Progression | 30 parties finies en multi | à produire |
-| `motif-couronne` | Gravure | Couronne | Progression | 30 victoires en multi | à produire |
-| `motif-nom` | Gravure | Ton nom | Progression | 50 victoires en multi | à produire |
-| `encre-creux` | Couleur | Métal nu | Départ | Dès le départ | à produire |
-| `encre-blanc` | Couleur | Blanc | Départ | Dès le départ | à produire |
-| `encre-jaune` | Couleur | Jaune | Progression | Niveau 2 : Biberon | à produire |
-| `encre-vert` | Couleur | Vert | Progression | Niveau 3 : Bouliste du dimanche | à produire |
-| `encre-violet` | Couleur | Lavande | Progression | 10 victoires en multi | à produire |
-| `encre-rose` | Couleur | Rose | Progression | 3 Fannys reçues en multi | à produire |
-| `encre-rouge` | Couleur | Rouge | Progression | 75 tirs réussis en multi | à produire |
-| `encre-or` | Couleur | Or | Progression | 75 victoires en multi | à produire |
-| `stries-lisse` | Stries | Lisse | Départ | Dès le départ | à produire |
-| `stries-une` | Stries | Une strie | Départ | Dès le départ | à produire |
-| `stries-deux` | Stries | Deux stries | Progression | Niveau 2 : Biberon | à produire |
-| `stries-trois` | Stries | Trois stries | Progression | Niveau 4 : Licencié | à produire |
-| `stries-double` | Stries | Des deux côtés | Progression | 15 parties finies en multi | à produire |
-| `stries-serrees` | Stries | Le vinyle | Progression | 300 boules jouées en multi | à produire |
-| `stries-vagues` | Stries | Vagues | Progression | 20 victoires en multi | à produire |
-| `stries-tresse` | Stries | Tresse | Progression | 40 carreaux en multi | à produire |
+| `stries-lisse` | Stries | D’origine | Départ | Dès le départ | équipement |
+| `stries-anneau` | Stries | Un anneau fin | Départ | Dès le départ | équipement |
+| `stries-double` | Stries | Double sillon | Départ | Dès le départ | équipement |
+| `stries-meridiens` | Stries | Quartiers d’orange | Départ | Dès le départ | équipement |
+| `stries-fer` | Stries | Au fer | Progression | 5 carreaux ou palets en multi | équipement |
+| `stries-vagues` | Stries | Vagues | Défis | Défi du jour fini 10 fois | équipement |
+| `stries-croix` | Stries | Croix, quatre faces | Progression | 32 contrats du bar remplis | équipement |
+| `stries-chevrons` | Stries | Chevrons | Défis | Niveau 7 de la campagne de tir | équipement |
+| `stries-quadrillage` | Stries | Quadrillage serré | Progression | 250 tirs réussis en multi | équipement |
+| `stries-spirale` | Stries | Spirale | Défis | 30 réussis aux 100 défis | équipement |
+| `poincon-trait` | Poinçon | D’origine | Départ | Dès le départ | équipement |
+| `poincon-filet` | Poinçon | Double filet | Départ | Dès le départ | équipement |
+| `poincon-soleil` | Poinçon | Soleil | Défis | Défi du jour fini 18 fois | équipement |
+| `poincon-cigale` | Poinçon | Cigale | Progression | 20 victoires en multi au parc du Candou | équipement |
+| `poincon-rose` | Poinçon | Rose des vents | Progression | 3 victoires en multi sur chaque terrain | équipement |
+| `poincon-blason` | Poinçon | Blason frappé | Progression | 115 victoires en multi | équipement |
+| `poincon-epique` | Poinçon | L’ÉPIQUE | Progression | 220 contrats du bar remplis | équipement |
+| `nom-aucun` | Nom | Sans nom | Départ | Dès le départ | équipement |
+| `nom-initiales` | Nom | Trois initiales | Départ | Dès le départ | équipement |
+| `nom-droit` | Nom | Capitales droites | Progression | 1 victoire en multi | équipement |
+| `nom-arc` | Nom | En arc, avec le poids | Progression | 25 victoires en multi avec le même poids de boules | équipement |
+| `nom-complet` | Nom | Nom entier et poids | Progression | 50 victoires en multi | équipement |
+| `creux-nu` | Lettres | Métal nu | Départ | Dès le départ | équipement |
+| `creux-noir` | Lettres | Noirci | Départ | Dès le départ | équipement |
+| `creux-or` | Lettres | Doré | Progression | 3 carreaux ou biberons en gagnant au Candou | équipement |
+| `repere-aucun` | Repère | Sans repère | Départ | Dès le départ | équipement |
+| `repere-points` | Repère | Points | Départ | Dès le départ | équipement |
+| `repere-traits` | Repère | Traits | Départ | Dès le départ | équipement |
+| `repere-romains` | Repère | Chiffres romains | Départ | Dès le départ | équipement |
+| `repere-losanges` | Repère | Losanges | Défis | Défi du jour fini 12 fois | équipement |
 | `corail` | Rond | Corail, rigide | Départ | Dès le départ | équipement |
 | `jaune` | Rond | Jaune, rigide | Progression | Niveau 2 : Biberon | équipement |
 | `vert` | Rond | Vert, rigide | Progression | Niveau 3 : Bouliste du dimanche | équipement |

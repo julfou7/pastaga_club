@@ -11,9 +11,10 @@ import { Thing } from "./Thing";
 const fresh = {
   boules: "Nouvelles boules", rond: "Nouveau rond", but: "Nouveau cochonnet", sac: "Nouvelle sacoche", maillot: "Nouveau maillot",
   haut: "Nouveau haut", bas: "Nouveau bas", pieds: "Nouvelles chaussures", chapeau: "Nouveau couvre-chef", lunettes: "Nouvelles lunettes",
+  stries: "Nouvelles stries", poincon: "Nouveau poinçon", nom: "Nouvelle gravure", creux: "Nouvelles lettres", repere: "Nouveau repère",
   poitrail: "Nouveau sponsor", dossard: "Nouveau sponsor", manches: "Nouveau sponsor",
 };
-const puts = { boules: "Jouer avec", rond: "Jouer avec", but: "Jouer avec", sac: "La prendre", lunettes: "Les mettre", pieds: "Les mettre" };
+const puts = { boules: "Jouer avec", rond: "Jouer avec", but: "Jouer avec", sac: "La prendre", lunettes: "Les mettre", pieds: "Les mettre", stries: "Les graver", poincon: "Le frapper", nom: "Le graver", creux: "Le graver", repere: "Le graver" };
 const opening = 1050; // ms, as long as the zip then the lid in slate.css
 // The same bag for all: those a player leaves by the court do not all have a zip (a sock, a wooden box).
 const Satchel = () => (

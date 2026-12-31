@@ -36,9 +36,9 @@ test("Chaque niveau est nettement plus long que le précédent", () => {
 });
 test("On commence avec les boules de plage, chaque série s’ouvre à son niveau", () => {
   assert.deepEqual(unlockedAt(1), ["plage"]);
-  for (const [id, { level, how }] of Object.entries(series)) {
-    // Won another way: never open with a level.
-    if (how) {
+  for (const [id, { level }] of Object.entries(series)) {
+    // Won another way, or free for all: never open with a level.
+    if (!level) {
       assert.ok(!isOpen(id, levels.at(-1).from), id);
       continue;
     }

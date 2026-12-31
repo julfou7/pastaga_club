@@ -137,3 +137,12 @@ test("Partir quand l’adversaire n’est plus là n’est pas un abandon", () =
   assert.equal(isQuit(game({}, left, {}, {}), 0), true);
   assert.equal(isQuit(game({}, left, {}, { bot: true }), 0), false);
 });
+test("L’atelier compte les palets, les terrains, les poids et les exploits du Candou", () => {
+  const game = (map, lead, kit = 2) => ({ phase: "won", lead, map, score: lead ? [4, 13] : [13, 4], players: [{ kit }, { kit: 1 }], deeds: [{ boules: 6, calls: { carreau: 2, biberon: 1, palet: 1 } }, { boules: 6, calls: {} }] }),
+    won = withGame(withGame(statsOf(), game("nuit", 0), 0), game("candou", 0), 0),
+    lost = withGame(won, game("candou", 1), 0);
+  assert.deepEqual([won.palets, won.en_port, won.en_candou, won.g690, won.g710, won.exploits], [2, 1, 1, 2, 0, 3]);
+  assert.deepEqual([lost.palets, lost.en_candou, lost.g690, lost.exploits], [3, 1, 2, 3]);
+  // Figures kept before the workshop start from zero there, and lose nothing else.
+  assert.deepEqual([statsOf({ era, wins: 9 }).wins, statsOf({ era, wins: 9 }).en_vague], [9, 0]);
+});
