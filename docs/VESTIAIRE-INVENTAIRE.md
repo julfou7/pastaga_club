@@ -341,9 +341,9 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `poignet:eponge` | Poignet | Bandeau éponge | Progression | 60 contrats du bar remplis | essayage |
 | `poignet:digitale` | Poignet | Montre à quartz | Progression | 70 contrats du bar remplis | essayage |
 | `poignet:cuir` | Poignet | Montre en cuir | Défis | Niveau 6 de la campagne de tir | essayage |
-| `poignet:gourmette` | Poignet | Gourmette | Progression | 80 victoires en multi | essayage |
+| `poignet:gourmette` | Poignet | Gourmette | Progression | 120 parties finies en multi | essayage |
 | `poignet:montre` | Poignet | Montre en acier | Progression | 15 000 points d’expérience | essayage |
-| `poignet:or` | Poignet | Montre en or | Progression | 145 victoires en multi | essayage |
+| `poignet:or` | Poignet | Montre en or | Progression | 80 victoires en multi | essayage |
 | `poignetcote:gauche` | undefined | À gauche | Départ | Dès le départ | essayage |
 | `poignetcote:droite` | undefined | À droite | Départ | Dès le départ | essayage |
 | `bague:aucune` | Bague | Sans | Départ | Dès le départ | essayage |

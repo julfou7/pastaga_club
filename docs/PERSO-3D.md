@@ -470,9 +470,9 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `poignet` | `eponge` | Bandeau éponge | 60 contrats du bar remplis |
 | `poignet` | `digitale` | Montre à quartz | 70 contrats du bar remplis |
 | `poignet` | `cuir` | Montre en cuir | Niveau 6 de la campagne de tir |
-| `poignet` | `gourmette` | Gourmette | 80 victoires en multi |
+| `poignet` | `gourmette` | Gourmette | 120 parties finies en multi |
 | `poignet` | `montre` | Montre en acier | 15 000 points d’expérience |
-| `poignet` | `or` | Montre en or | 145 victoires en multi |
+| `poignet` | `or` | Montre en or | 80 victoires en multi |
 | `poignetcote` | `gauche` (départ) | À gauche | libre |
 | `poignetcote` | `droite` | À droite | libre |
 | `bague` | `aucune` (départ) | Sans | libre |
