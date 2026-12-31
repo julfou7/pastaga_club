@@ -15,7 +15,7 @@ const slots = ["haut", "bas", "pieds", "chaussettes", "chapeau"],
   brand = (id) => /^(fede|ms|elderape|shiltonton|petard|fer|obtus|decathlong)-/.exec(id)?.[1],
   nobody = { numbers: {}, kept: [] };
 
-test("chacun des cinquante a une tenue faite de pièces du jeu, et tous les hauts servent", () => {
+test("chacun des cinquante a une tenue faite de pièces du jeu, et toutes les coupes de haut servent", () => {
   assert.deepEqual(Object.keys(dressed), Object.keys(players));
   for (const [name, worn] of Object.entries(dressed)) {
     for (const slot of ["haut", "porthaut", "bas", "pieds", "chaussettes"]) assert.ok(groups[slot].options[worn[slot]] && !hides(slot, worn[slot]), `${name} ${slot}`);
@@ -24,7 +24,11 @@ test("chacun des cinquante a une tenue faite de pièces du jeu, et tous les haut
     for (const slot of Object.keys(placements)) assert.equal(worn[slot], "aucun");
     assert.equal(!!worn.nom, players[name].stars === 4, name);
   }
-  assert.deepEqual(ids("haut").filter((id) => !Object.values(dressed).some(({ haut }) => haut === id)), []);
+  // Il y aura plus de hauts que de joueurs : chaque coupe est portée, et on voit plus de quarante hauts différents.
+  const cutsOf = (list) => [...new Set(list.map((haut) => habitOf({ tenue: { haut } })?.coupe ?? haut))].sort(),
+    tops = Object.values(dressed).map(({ haut }) => haut);
+  assert.deepEqual(cutsOf(tops), cutsOf(ids("haut")));
+  assert.ok(new Set(tops).size > 40);
   assert.equal(new Set(Object.values(dressed).map((worn) => JSON.stringify([worn.haut, worn.bas, worn.pieds]))).size, 50);
 });
 test("deux joueurs qui ont le même haut ne se rencontrent jamais", () => {
@@ -75,7 +79,7 @@ test("un nouveau et le dé ne portent que ce qu’ils ont, et le dé garde qui n
     tops.add(look.haut);
     bare += look.chapeau === "aucun";
   }
-  assert.deepEqual([...tops].sort(), ["calanque", "polo", "tshirt"]);
+  assert.deepEqual([...tops].sort(), ["calanque", "marcel", "polo", "tshirt"]);
   assert.ok(bare > 300);
 });
 test("quelqu’un sans perso garde la tenue tirée de son prénom", () => {

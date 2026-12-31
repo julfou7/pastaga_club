@@ -394,6 +394,72 @@ def ronde(ob, tours=20):
     bm.free()
 
 
+def echancrer(ob, j):
+    """Un débardeur : les emmanchures et l'encolure sont creusées dans le tissu, il ne reste que deux bretelles."""
+    cou = j["neck_01"][0]
+
+    def champ(p):
+        x, z = abs(p.x), p.z
+        dos = p.y > 0.0
+        # Le bras : le bord de la bretelle, qui file vers l'aisselle
+        t = min(max((cou[2] - 0.055 - z) / 0.155, 0), 1)
+        bras = x - (0.124 + 0.075 * t ** 2.2) if z > cou[2] - 0.215 else -0.05
+        # Le cou : un creux rond, plus bas devant
+        fond = cou[2] - (0.045 if dos else 0.115)
+        large = 0.074
+        r = min(x / large, 1)
+        return max(bras, z - (fond + 0.20 * (1 - math.sqrt(1 - r * r))) if x < large else -0.05 if z < fond else min(large - x, 0) - 1e-4)
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    f = {v: champ(v.co) for v in bm.verts}
+    for e in list(bm.edges):
+        a, b = e.verts
+        if f[a] * f[b] < 0:
+            u, v, x, y = a, b, 0.0, 1.0
+            for _ in range(14):
+                m = (x + y) / 2
+                if champ(a.co.lerp(b.co, m)) * f[a] > 0: x = m
+                else: y = m
+            t = (x + y) / 2
+            if t < 0.12: f[a] = 0
+            elif t > 0.88: f[b] = 0
+            else:
+                n = bmesh.utils.edge_split(e, a, t)[1]
+                f[n] = 0
+    bmesh.ops.triangulate(bm, faces=[q for q in bm.faces if len(q.verts) > 3])
+    # Une face qui passe d'un côté à l'autre est recoupée par ses points du bord
+    ote = [q for q in bm.faces if sum(f.get(v, 0) for v in q.verts) > 0]
+    bmesh.ops.delete(bm, geom=ote, context="FACES")
+    # Les morceaux égarés s'en vont
+    vu, lots = set(), []
+    for q in bm.faces:
+        if q in vu: continue
+        pile, lot = [q], []
+        vu.add(q)
+        while pile:
+            a = pile.pop()
+            lot.append(a)
+            for e in a.edges:
+                for b in e.link_faces:
+                    if b not in vu:
+                        vu.add(b)
+                        pile.append(b)
+        lots.append(lot)
+    lots.sort(key=len)
+    bmesh.ops.delete(bm, geom=[q for l in lots[:-1] for q in l], context="FACES")
+    for t in boucles(bm):
+        if np.mean([v.co.z for v in t]) < cou[2] - 0.3: continue
+        vois = {v: [e.other_vert(v) for e in v.link_edges if e.is_boundary] for v in t}
+        for _ in range(24):
+            neuf = {v: v.co * 0.5 + sum((k.co for k in q), Vector()) / len(q) * 0.5 for v, q in vois.items() if len(q) == 2}
+            for v, c in neuf.items():
+                v.co = c
+    bmesh.ops.remove_doubles(bm, verts=[v for v in bm.verts if v.is_boundary], dist=0.0015)
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
 def copie(ob):
     c = ob.copy()
     c.data = ob.data.copy()
@@ -422,6 +488,10 @@ COUPES = {
     # Polo : comme la chemise, plus près du corps, un bord-côte au bout des manches
     "polo-court": dict(manche=0.74, ourlet=0.095, aise=0.021, aise_bras=0.34, droit=0.6, col=0.004, pente=0.78, plis=0.016, raide=4),
     "polo-long": dict(manche=1.93, ourlet=0.095, aise=0.021, tube=(0.060, 0.045, 0.037), droit=0.6, col=0.004, pente=0.70, plis=0.018, raide=4, poignet=0.20),
+    # Débardeur : près du corps, deux bretelles
+    "marcel": dict(manche=0.62, ourlet=0.085, aise=0.012, aise_bras=0.12, droit=0.55, col=0.004, pente=0.70, plis=0.010, raide=3),
+    # Gilet sans manches, par-dessus un tee-shirt
+    "gilet": dict(manche=0, ourlet=0.075, aise=0.030, droit=0.95, col=0.012, pente=0.56, plis=0.012, raide=12, bord=0.02),
     # Sous la doudoune : un tee-shirt à manches longues
     "sous": dict(manche=1.93, ourlet=0.02, aise=0.012, aise_bras=0.18, col=0.0, pente=0.70, plis=0.02, raide=3),
     # Doudoune sans manches
@@ -441,6 +511,9 @@ def faire(nom, out, sq):
     if nom.startswith("chemise") or nom.startswith("polo"):  # le col s'ouvre en V
         z = c.j["neck_01"][0][2]
         c.encoche(ob, z + ENCOCHE[0], z + ENCOCHE[1], ENCOCHE[2])
+    if nom == "marcel":
+        echancrer(ob, c.j)
+        c.bras = False
     c.patron(ob)
     J, bas, manche = c.j, points(ob)[:, 2].min(), p["manche"]
     cou = J["neck_01"][0]
@@ -465,6 +538,8 @@ def faire(nom, out, sq):
         k = smooth(0.125, 0.045, np.linalg.norm((q - cou - [0, 0, 0.01]) * [0.9, 1, 1.0], axis=1))
         if bord:
             k = np.maximum(k, smooth(bas + bord + 0.006, bas + bord - 0.004, q[:, 2]))
+        if nom == "marcel":  # les bretelles et le tour des bras restent en place
+            k = np.maximum(k, smooth(cou[2] - 0.20, cou[2] - 0.10, q[:, 2]))
         if manche > 1:
             for s in "lr":
                 t, _ = sur_le_bras(q, J, s)
