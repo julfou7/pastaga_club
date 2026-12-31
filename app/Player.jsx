@@ -240,10 +240,14 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
     const box = list.current,
       own = box?.querySelector("[aria-pressed=true]");
     if (!box) return;
-    if (!own) return box.scrollTo(0, 0);
+    // Never `scrollTo` here: recent browsers answer with a promise, and React would take it for a function to clean up.
+    if (!own) {
+      box.scrollTop = 0;
+      return;
+    }
     const a = box.getBoundingClientRect(),
       b = own.getBoundingClientRect();
-    box.scrollTo(0, box.scrollTop + b.top - a.top - (a.height - b.height) / 2);
+    box.scrollTop += b.top - a.top - (a.height - b.height) / 2;
   }, [row, entrance, fine]);
 
   // Every row gives the same tiles: { id, name, note, icon, goal }. `goal`: what it still asks, null once it is theirs.
