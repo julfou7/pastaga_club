@@ -346,6 +346,17 @@ class Tailleur(Couture):
         return {"v": q, "f": f, "uv": uv.reshape(-1, 3, 2).astype(float), "w": w / w.sum(1, keepdims=True), "piece": num}
 
 
+def affiner(v, j):
+    """Une manche à poignet serré blouse en tombant : l'avant-bras reprend de l'aisance, sans quoi il a l'air gonflé."""
+    v = v.copy()
+    for s in "lr":
+        t, axe = sur_le_bras(v, j, s)
+        ici = (v[:, 0] * j["upperarm_" + s][0][0] > 0) & (np.abs(v[:, 0]) > 0.25) & (np.linalg.norm(v - axe, axis=1) < 0.12)
+        k = np.interp(t, [0.45, 0.8, 1.05, 1.3, 1.55, 1.75], [1, 0.93, 0.87, 0.82, 0.84, 1])
+        v = np.where(ici[:, None], axe + (v - axe) * k[:, None], v)
+    return v
+
+
 def bordure(faces, n):
     """1 aux points des bords ouverts."""
     e = np.concatenate([[f[i], f[(i + 1) % len(f)]] for f in faces for i in range(len(f))]).reshape(-1, 2)
@@ -453,8 +464,10 @@ def faire(nom, out, sq):
         return k
     leger = c.tomber(ob, tenu, 40, raide, plis, 0, masse)
     d = c.lire(ob, sq)
-    np.savez(f"{out}/{nom}_fin.npz", **d)
     l = c.lire(leger, sq)
+    if poignet:
+        d["v"], l["v"] = affiner(d["v"], J), affiner(l["v"], J)
+    np.savez(f"{out}/{nom}_fin.npz", **d)
     np.savez(f"{out}/{nom}.npz", **l, **{k: np.float64(x) for k, x in dict(bas=bas, bord=bord, poignet=poignet, manche=manche).items()})
     print(nom, "fin", len(d["f"]), "léger", len(l["f"]), "triangles", flush=True)
 
