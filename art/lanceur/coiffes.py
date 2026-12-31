@@ -5,7 +5,7 @@ n'importe qui (lib/coiffe.js) : il la déplace comme la peau qui est dessous. Sa
 peau elle teinte sous elle (`sous`) : jamais une barbe blonde sur une joue noire.
 Cheveux et barbes sont des mèches plantées une à une (planter.py). « fourrure » : des couches de peau de plus en plus hautes, où chaque
 poil est un point qui s'amincit. C'est le duvet sous les mèches, et la barbe de trois jours. Queues, tresses et boucles : coiffer.py."""
-import os, sys
+import json, os, sys
 from multiprocessing import get_context
 import numpy as np
 from PIL import Image
@@ -13,6 +13,7 @@ from PIL import Image
 os.environ["LANCEUR_FORME"] = "base"
 os.environ.setdefault("LANCEUR_SANS_PACKS", "1")
 import chapeaux
+import couvrechefs
 import coiffer
 import planter
 import corps
@@ -293,24 +294,42 @@ class Atelier:
     # ---- chapeaux et lunettes
 
     def chapeau(self, nom):
+        """Sans couleur ni logo : le jeu les peint (lib/peinture-tete.js) sur les bandes du `patron`."""
         os.makedirs(self.tmp + "/" + nom, exist_ok=True)
-        x, _ = getattr(chapeaux, nom)(self.c, self.tmp + "/" + nom)
-        images = {}
+        if nom in couvrechefs.CHAPEAUX:
+            faites = couvrechefs.CHAPEAUX[nom](self.c, self.tmp + "/" + nom)
+        else:
+            faites = {"chapeau": (getattr(chapeaux, nom)(self.c, self.tmp + "/" + nom, nu=True)[0], {"matiere": "tissu"})}
+        fichier = f"{self.tmp}/{nom}/{'bandeau' if nom == 'bandeau' else 'chapeau'}"
+        # Une même casquette, quel que soit le sens où elle se porte : les mêmes images
+        images, de = {}, {"envers": "casquette", "travers": "casquette", "filetenvers": "filet", "filettravers": "filet"}.get(nom, nom)
         for a in ("couleur", "relief"):
-            im = Image.open(f"{self.tmp}/{nom}/{'bandeau' if nom == 'bandeau' else 'chapeau'}_{a}.png")
-            im.save(f"{self.tmp}/{nom}_{a}.png")
-            images[f"{nom}_{a}"] = (im.size[0], 82)
-        x["w"] = np.zeros((len(x["v"]), len(OS)))
-        x["w"][:, NUM["head"]] = 1
-        self.ecrire("chapeau-" + nom, {"chapeau": (x, {"matiere": "tissu", "image": nom + "_couleur", "relief": nom + "_relief", "couleur": "#efe6cf"})}, None, images)
-
-    def lunettes(self, nom):
-        monture, verres = chapeaux.rondes(self.c, self.P, **chapeaux.MONTURES[nom])
-        for x in (monture, verres):
+            im = Image.open(f"{fichier}_{a}.png")
+            if de == nom:
+                im.save(f"{self.tmp}/{nom}_{a}.png")
+                images[f"{nom}_{a}"] = (im.size[0], 82)
+        pieces = {}
+        for n, (x, m) in faites.items():
             x["w"] = np.zeros((len(x["v"]), len(OS)))
             x["w"][:, NUM["head"]] = 1
-        noir = nom == "soleil"
-        self.ecrire("lunettes-" + nom, {"monture": (monture, {"matiere": "dur", "couleur": "#1b1716"}), "verres": (verres, {"matiere": "verre", "couleur": "#17181c" if noir else "#e4efe9", "force": 0.86 if noir else 0.08})})
+            pieces[n] = (x, {**m, **({"image": de + "_couleur", "relief": de + "_relief", "couleur": "#efe6cf"} if m["matiere"] == "tissu" else {})})
+        if nom == "couronne":
+            images = {}
+        with open(fichier + "_patron.json") as f:
+            self.ecrire("chapeau-" + nom, pieces, None, images, patron=json.load(f), **({"prend": [de + "_couleur", de + "_relief"]} if de != nom else {}))
+
+    def lunettes(self, nom):
+        if nom in couvrechefs.FORMES:
+            monture, branches, verres = couvrechefs.lunettes(self.c, self.P, **couvrechefs.FORMES[nom])
+            pieces = {"monture": monture, "branches": branches, "verres": verres}
+        else:
+            pieces = dict(zip(("monture", "verres"), chapeaux.rondes(self.c, self.P, **chapeaux.MONTURES[nom])))
+        for x in pieces.values():
+            x["w"] = np.zeros((len(x["v"]), len(OS)))
+            x["w"][:, NUM["head"]] = 1
+        clair = nom in ("rondes", "vue", "lecture", "papillon")
+        verre = {"matiere": "verre", "couleur": "#e4efe9" if clair else "#17181c", "force": 0.08 if clair else 0.86}
+        self.ecrire("lunettes-" + nom, {n: (x, verre if n == "verres" else {"matiere": "dur", "couleur": "#1b1716"}) for n, x in pieces.items()})
 
     # ---- coupes
 
@@ -519,8 +538,8 @@ class Atelier:
 
 BARBES = ("jours", "courte", "longue", "bouc", "moustache", "guidon", "gauloise", "pattes")
 COUPES = ("rase", "brosse", "couronne", "afro", "boucles", "court", "raie", "banane", "epis", "ondes", "locks", "carre", "long", "queue", "chignon", "tresse")
-CHAPEAUX = ("casquette", "bob", "beret", "visiere", "bandeau")
-LUNETTES = tuple(chapeaux.MONTURES)
+CHAPEAUX = ("casquette", "bob", "beret", "visiere", "bandeau", *couvrechefs.CHAPEAUX)
+LUNETTES = (*chapeaux.MONTURES, *couvrechefs.FORMES)
 
 if __name__ == "__main__":
     A = Atelier(sys.argv[1])

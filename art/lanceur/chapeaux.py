@@ -56,7 +56,7 @@ def longueur(P):
     return float(np.linalg.norm(np.diff(P, axis=0), axis=-1).sum())
 
 
-def bob(c, dossier, colonnes=64, bord=0.056):
+def bob(c, dossier, colonnes=64, bord=0.056, nu=False):
     """Le bob : une calotte à peine resserrée, un bord souple qui tombe, et le logo du jeu devant."""
     T = Tour(c, 0.054, 0.012)
     a = tours(colonnes)
@@ -86,7 +86,7 @@ def bob(c, dossier, colonnes=64, bord=0.056):
                 h, clair = h + 0.0009 * np.exp(-(((e - 0.0040) / 0.0014) ** 2)), clair * (1 - 0.8 * lisse(0.0034, 0.0018, e))
             k = np.exp(-(((s - m) / 0.0012) ** 2))
             h, clair = h - 0.0005 * k, clair * (1 - 0.32 * k)
-        k = logo("obtus", s, t, (tour / 2, 0.036), 0.088)
+        k = 0 * s if nu else logo("obtus", s, t, (tour / 2, 0.036), 0.088)
         return h, clair, encre(k, "#25304f"), k
 
     def bord_(s, t):  # t : du bout du bord au tour de tête
@@ -103,9 +103,9 @@ def bob(c, dossier, colonnes=64, bord=0.056):
             p, o = piqure(np.hypot(x, y) - R + z, np.arctan2(y, x) * R)
             h, clair = h + p, clair * o
         return h, clair, 1.0, 0.0
-    F.tour(0, 180, tour, face, H, cote)
-    F.bande(0, 186, 512, 256, (tour * 1.3, bord), bord_)
-    F.bande(0, 262, 250, 512, (2.12 * R, 2.12 * R), rond)
+    F.tour(0, 180, tour, face, H, cote, nom="tour")
+    F.bande(0, 186, 512, 256, (tour * 1.3, bord), bord_, nom="bord")
+    F.bande(0, 262, 250, 512, (2.12 * R, 2.12 * R), rond, nom="dessus")
     F.ecrire(dossier, "chapeau")
     u = 0.5 + a[None] / (2 * np.pi)  # le devant au milieu de l'image ; vu de dehors, sa gauche est à droite
     k = q * 0.5 / 1.06
@@ -114,7 +114,7 @@ def bob(c, dossier, colonnes=64, bord=0.056):
                          nappe(dessus, (125 + np.sin(a)[None] * k * 250) / 512, 1 - (387 + np.cos(a)[None] * k * 250) / 512, T.o - T.z * 9))), T
 
 
-def casquette(c, dossier, colonnes=64, avance=0.070):
+def casquette(c, dossier, colonnes=64, avance=0.070, nu=False):
     """La casquette : six pans cousus, un bouton au sommet, une longue visière à peine courbe et le logo du jeu devant."""
     T = Tour(c, 0.050, 0.006)
     a = tours(colonnes)
@@ -153,7 +153,7 @@ def casquette(c, dossier, colonnes=64, avance=0.070):
         q_, clair = q_ - 0.0006 * fente + p, clair * o * (1 - 0.35 * fente)
         e = np.hypot((s % pan) - 0.004 * 0 - pan * 0.98 * (s % pan > pan / 2), u - haut * 0.56)
         q_, clair = q_ + 0.0008 * np.exp(-(((e - 0.0038) / 0.0013) ** 2)), clair * (1 - 0.75 * lisse(0.0032, 0.0018, e))
-        i = logo("obtus", s, u, (tour / 2, 0.038), 0.080)
+        i = 0 * s if nu else logo("obtus", s, u, (tour / 2, 0.038), 0.080)
         return q_, clair, encre(i, "#25304f"), i
 
     def lame_(s, u):
@@ -162,8 +162,8 @@ def casquette(c, dossier, colonnes=64, avance=0.070):
             p, o = piqure(u - m, s, 0.0055, 0.0014)
             q_, clair = q_ + p, clair * o
         return q_, clair * 0.93, 1.0, 0.0
-    F.tour(0, 250, tour, face, haut, pans)
-    F.bande(0, 258, 512, 512, (0.19, avance), lame_)
+    F.tour(0, 250, tour, face, haut, pans, nom="tour")
+    F.bande(0, 258, 512, 512, (0.19, avance), lame_, nom="visiere")
     F.ecrire(dossier, "chapeau")
     U, V = 0.5 + 0.5 * t, (512 - 258 - 252 * k) / 512
     calotte = nappe(P, devant(colonnes, D)[None], 1 - (250 - 250 * s_[:, None] / haut) / 512, T.o + T.z * 0.03)
@@ -171,7 +171,7 @@ def casquette(c, dossier, colonnes=64, avance=0.070):
                   nappe(np.stack([lame(0.0012)[-1], lame(-0.0012)[-1]]), U, np.full((1, 1), 1 / 512), T.o)), T
 
 
-def beret(c, dossier, colonnes=60):
+def beret(c, dossier, colonnes=60, nu=False):
     """Le béret : un tour serré, une galette de feutre plus large que la tête, qui tombe d'un côté, et sa petite queue."""
     T = Tour(c, 0.060, 0.004)
     a = tours(colonnes)
@@ -202,12 +202,12 @@ def beret(c, dossier, colonnes=60):
         h, clair = grain(s_, 3, 0.00045, 0.04)
         bourrelet = lisse(0.452, 0.460, e)
         return (h + 0.0010 * bruit_blanc(256, 5, 5, 22)) * (1 - bourrelet), clair * (1 + 0.05 * bruit_blanc(256, 7, 1.1, 5)) * (1 - 0.5 * bourrelet), 1.0, 0.0
-    F.bande(0, 0, 256, 256, (0.34, 0.34), feutre)
+    F.bande(0, 0, 256, 256, (0.34, 0.34), feutre, nom="dessus")
     F.ecrire(dossier, "chapeau")
     return coller(x, tige), T
 
 
-def visiere(c, dossier, epais=0.0055, colonnes=64, avance=0.066):
+def visiere(c, dossier, epais=0.0055, colonnes=64, avance=0.066, nu=False):
     """La visière : un bandeau de coton par-dessus les cheveux, et une avancée courbe devant."""
     T = Tour(c, 0.049, 0.012)
     a = tours(colonnes)
@@ -236,7 +236,7 @@ def visiere(c, dossier, epais=0.0055, colonnes=64, avance=0.066):
         for m in (0.0035, 0.0325):
             p, o = piqure(u - m, s, 0.0055, 0.0014)
             q, clair = q + p, clair * o
-        i = logo("decathlong", s, u, (tour / 2, 0.0185), 0.086)
+        i = 0 * s if nu else logo("decathlong", s, u, (tour / 2, 0.0185), 0.086)
         return q, clair, encre(i, "#3643ba"), i
 
     def lame_(s, u):  # u : du bord vers le front
@@ -245,8 +245,8 @@ def visiere(c, dossier, epais=0.0055, colonnes=64, avance=0.066):
             p, o = piqure(u - m, s, 0.0055, 0.0014)
             q, clair = q + p, clair * o
         return q, clair * 0.84, 1.0, 0.0
-    F.tour(0, 128, tour, face, 0.036, ruban_)
-    F.bande(0, 136, 512, 392, (0.19, avance), lame_)
+    F.tour(0, 128, tour, face, 0.036, ruban_, nom="tour")
+    F.bande(0, 136, 512, 392, (0.19, avance), lame_, nom="visiere")
     F.ecrire(dossier, "chapeau")
     U, V = 0.5 + 0.5 * t, (512 - 136 - 256 * k) / 512  # en haut de sa bande, contre le front ; en bas, le bord
     return coller(nappe(ruban, devant(colonnes, D)[None], 1 - (128 - 128 * h / 0.036) / 512, T.o + T.z * 0.02),
@@ -254,7 +254,7 @@ def visiere(c, dossier, epais=0.0055, colonnes=64, avance=0.066):
                   nappe(np.stack([lame(0.0010)[-1], lame(-0.0010)[-1]]), U, np.full((1, 1), 124 / 512), T.o)), T
 
 
-def bandeau(c, dossier, epais=0.004, large=0.040, colonnes=60):
+def bandeau(c, dossier, epais=0.004, large=0.040, colonnes=60, nu=False):
     """Un large bandeau de tissu au bord des cheveux, qui passe derrière les oreilles, façon pagne."""
     T = Tour(c, 0.056, -0.030)
     a = tours(colonnes)
@@ -278,7 +278,7 @@ def bandeau(c, dossier, epais=0.004, large=0.040, colonnes=60):
         blanc = (np.hypot((np.abs(u) - 0.5) * pas, (np.abs(w) - 0.30) * large) < 0.0032) | (np.abs(np.abs(w) - 0.455) < 0.02)
         k = (jaune | blanc).astype(np.float32)
         return q, clair, np.where(jaune[..., None], hexa("#e9c93a"), np.where(blanc[..., None], hexa("#efe6cf"), 1.0)), k
-    F.bande(0, 0, 512, 128, (tour, large), pagne)
+    F.bande(0, 0, 512, 128, (tour, large), (lambda s, t: (*grain(s, 3), 1.0, 0.0)) if nu else pagne, nom="tour")
     F.ecrire(dossier, "bandeau")
     return nappe(P, 0.5 + a[None] / (2 * np.pi), hs, T.o), T
 

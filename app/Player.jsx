@@ -6,6 +6,7 @@ import { gestures, pointings } from "../lib/gesture-profiles.mjs";
 import { anyLook, dials, clearedFor, plainFor, dialsIn, eyesOf, goalFor, groups, groupsIn as allGroupsIn, has, hides, lookOf, offered, optionsIn as allOptionsIn, shortLook, tabs } from "../lib/perso.mjs";
 import { bottoms } from "../lib/garde-robe-bas.mjs";
 import { shoes, socks, tinted } from "../lib/garde-robe-pieds.mjs";
+import { glasses, hats, tintedHead, turns as turnsRound } from "../lib/garde-robe-tete.mjs";
 import { entrances, quipOf, steps } from "../lib/quips.mjs";
 import { goalOf, inSlot, isOwned, skins, slots } from "../lib/skins.mjs";
 import { tellSouvenir } from "../lib/souvenirs.mjs";
@@ -219,7 +220,9 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
     chips = useRef(null),
     title = name || "Marcel";
   const at = menu.findIndex(([, some]) => some.includes(row)),
-    [tab, rows] = menu[at],
+    // Which way a cap is worn is only asked of a cap.
+    [tab, whole] = menu[at],
+    rows = whole.filter((id) => id !== "port" || id === row || turnsRound(look.chapeau)),
     next = menu[at + 1],
     thing = isThing(row),
     dialled = !thing && dialsIn(row).length > 0;
@@ -295,7 +298,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
     // A hollow still to win says what it asks, like a tile.
     asks = hollow ? skins[`creux-${hollow}`] : null,
     said = asks ? { name: asks.name, goal: goalOf(asks, facts.numbers) } : shown,
-    tint = thing || (row === "pieds" && (shown.id === "bouliste" || (shoes[shown.id] && !tinted(shoes[shown.id])))) || (row === "chaussettes" && (shown.id === "basses" || (socks[shown.id] && !tinted(socks[shown.id])))) || (row === "bas" && bottoms[shown.id] && bottoms[shown.id].fond !== "choix") ? null : groups[row].tint,
+    tint = thing || (row === "pieds" && (shown.id === "bouliste" || (shoes[shown.id] && !tinted(shoes[shown.id])))) || (row === "chaussettes" && (shown.id === "basses" || (socks[shown.id] && !tinted(socks[shown.id])))) || (row === "bas" && bottoms[shown.id] && bottoms[shown.id].fond !== "choix") || (row === "chapeau" && hats[shown.id] && !tintedHead(hats[shown.id])) || (row === "lunettes" && glasses[shown.id] && !tintedHead(glasses[shown.id])) ? null : groups[row].tint,
     dressed = useMemo(() => (tried && !thing ? { ...look, [row]: tried } : look), [look, tried, row, thing]),
     // Without what would hide the choice, until the next row.
     cleared = useMemo(() => (entrance ? { look: dressed, off: [] } : clearedFor(row, dressed)), [dressed, row, entrance]),
