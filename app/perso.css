@@ -26,6 +26,8 @@
   text-align: center;
   text-wrap: balance;
   overflow-wrap: anywhere;
+  /* Still read over someone seen up close. */
+  text-shadow: 0 0 10px #ffffffb0, 0 0 3px #ffffffb0;
   animation: persopop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
 }
 @keyframes persopop {
@@ -361,6 +363,13 @@
   object-position: 50% 30%;
   border-radius: 12px;
 }
+.persogrid.five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.persogrid.five button > svg {
+  width: 48px;
+  height: 48px;
+}
 .persogrid.few {
   grid-template-columns: repeat(auto-fit, minmax(0, 132px));
   justify-content: center;
@@ -418,6 +427,27 @@
 }
 .persoage i {
   font: 900 0.85rem/1 var(--font);
+}
+.persowords {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  max-width: 440px;
+  width: 100%;
+  margin: auto;
+  padding: 4px 14px;
+}
+.persowords button {
+  min-height: 40px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font: 900 0.72rem/1.05 var(--font);
+}
+.persowords [aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
 }
 .persodots {
   display: flex;
@@ -504,7 +534,8 @@
   position: absolute;
   height: 100%;
 }
-.changing {
+.changing,
+.cleared {
   position: absolute;
   bottom: 10px;
   left: 12px;
@@ -515,6 +546,11 @@
   font: 0.98rem/1 var(--display);
   /* Mostly too short to be told. */
   animation: persopop 0.3s 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+}
+.cleared {
+  padding: 9px 12px;
+  background: #ffffffc4;
+  font-size: 0.8rem;
 }
 .angles {
   position: absolute;
