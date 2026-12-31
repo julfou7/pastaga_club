@@ -78,7 +78,7 @@ Depuis la fin décembre 2026, un haut peut avoir sa vraie coupe, taillée et cou
 - **Une touche de couleur d'équipe, pas plus** (Julian, 30 décembre 2026) : le vêtement garde ses couleurs, l'équipe se lit sur une bande, un flanc ou un brassard. Jamais le bleu ni l'orange des équipes ailleurs en grand. Le bleu ciel du polo Shiltonton vient de la photo donnée par Julian, bien plus pâle que celui des Cigales.
 - **Un objet se mérite** (#285) : chaque nouveau haut a son propre palier, loin des autres, jamais le niveau du joueur. `tests/rhythm.test.mjs` refuse deux objets sur le même palier.
 - **La veste Mistral garde son identifiant.** Qui l'a gagnée la garde, avec la nouvelle coupe.
-- **Les places du texte et des sponsors** : poitrine, dos et manches, comme sur le polo. Un sponsor choisi au dos prend la place du dessin du dos, le nom de l'équipe reste au-dessus sur la Mistral. Avec le « Maillot de champion », « CHAMPION DU PASTAGA » et le nom du joueur prennent la place de l'équipe et du dessin du dos, sur tous.
+- **Les places du texte et des sponsors** (voir aussi [le flocage](#le-flocage-dun-haut)) : poitrine, dos et manches, comme sur le polo. Un sponsor choisi au dos prend la place du dessin du dos, le nom de l'équipe reste au-dessus sur la Mistral. Avec le « Maillot de champion », « CHAMPION DU PASTAGA » et le nom du joueur prennent la place de l'équipe et du dessin du dos, sur tous.
 - **Si une coupe n'arrive pas** (réseau coupé), le polo reste porté.
 
 ## Les bas à leur propre coupe
@@ -235,7 +235,7 @@ Les familles de produits s’inspirent des rubriques publiques [Décathlon](http
 
 ## Sponsors et fédération fictive
 
-Dans **Mon joueur → Sponsors**, choisir Poitrine, Dos ou Manches, puis une enseigne ou Sans sponsor. Les deux manches vont ensemble. Un changement de haut ou le dé des tenues conserve les choix. Les trois identifiants facultatifs se sauvegardent avec la tenue. Les profils antérieurs sont sans sponsor. Un essai verrouillé ne se sauvegarde pas. Les profils distants sont déclaratifs comme pour les autres vêtements.
+Dans **Mon joueur → Flocage**, choisir Sponsor poitrine, Sponsor dos ou Sponsor manches, puis une enseigne ou Sans sponsor. Les deux manches vont ensemble. Un changement de haut ou le dé des tenues conserve les choix. Les trois identifiants facultatifs se sauvegardent avec la tenue. Les profils antérieurs sont sans sponsor. Un essai verrouillé ne se sauvegarde pas. Les profils distants sont déclaratifs comme pour les autres vêtements.
 
 [Planche de la cabine](../art/lanceur/sponsors.jpg) · [Même veste au Vieux-Port](../art/lanceur/maillots.jpg)
 
@@ -269,3 +269,22 @@ Les longues lignes de « Mon joueur » se rangent par rayons (`lib/rayons.mjs`).
 - **Rentré** : le bas passe sous la ceinture, à 98,5 cm sur le corps de base, plus bas devant avec le bermuda et le short de départ. Le pantalon passe alors devant le haut (`tucked`, `layers` dans `lib/lanceur.js`).
 - **Col** : le tombant se redresse d'après sa rangée sur le patron. Seuls les cols cousus par `couture.py` le peuvent.
 - **Manches** : une chemise se roule sur l'avant-bras, une maille se pousse et plisse. Les points prennent les os de leur nouvelle place, et la peau reprend sa largeur sous la manche (`bare`).
+
+## Le flocage d'un haut
+
+Quatre lignes dans **Mon joueur → Flocage** (`lib/flocage.mjs`), en plus de « Maillot » et des trois sponsors :
+
+| Ligne | Clé | Choix | Accès |
+|---|---|---|---|
+| Nom au dos | `nomdos` | Le pseudo du joueur, tel que les autres le lisent | 8 victoires en multi |
+| Numéro | `numero` | 0, 1, 3, 7, 9, 10, 11, 13, 18, 22, 31, 64, 81, 99, 690, 710, 730 | Libre |
+| Rôle au dos | `role` | Pointeur, Milieu, Tireur | Libre |
+| Écusson | `ecusson` | Aux deux boules (libre), à la cigale, au soleil, à l'ancre, à l'étoile, de la fédé | 15 contrats du bar, 28 réussis aux 100 défis, 105 contrats, 145 victoires en multi, 285 contrats |
+
+- **Tout est dessiné par `lib/sponsor-print.js`** dans une seule image par haut, posée par le shader sur les mesures du corps au repos : il n'y a aucun fichier de plus, et cela marche sur le polo comme sur chaque coupe.
+- **De haut en bas dans le dos** : « CHAMPION DU PASTAGA » si le Maillot de champion est porté, le nom, le numéro, le rôle, puis le sponsor du dos. Le dessin du dos et le nom de l'équipe laissent la place. Le Maillot de champion seul garde son dessin d'avant.
+- **Où commencent les mots, leur encre et la pièce unie qu'il faut sur un motif** : `backCloth` (`lib/garde-robe.mjs`). `dos` dans un modèle force la hauteur.
+- **L'écusson** va côté cœur, le sponsor de poitrine reste en face. Il prend la place de l'écusson ou du logo du modèle. Un grand logo au milieu de la poitrine descend de `sous` mètres, 6 cm sans rien dire.
+- Un nom trop long se resserre, puis rapetisse. Un ordi et un enfant n'ont ni nom, ni numéro, ni écusson.
+
+![Le flocage](../art/lanceur/flocage.jpg)

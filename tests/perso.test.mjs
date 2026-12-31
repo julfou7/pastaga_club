@@ -165,7 +165,7 @@ test("chaque choix montré change le perso en 3D, et chaque choix qui ne change 
   // Un homme et une femme, avec de quoi voir la couleur d'un chapeau, de lunettes ou d'une barbe.
   const bases = ["homme", "femme"].map((base) => ({ ...usual, base, barbe: "courte", moustache: "croc", poils: base === "homme" ? "noir" : "roux", chapeau: "casquette", lunettes: "vue", tatouage: "ancre" })),
     drawn = (look) => {
-      const { name, tint, look: { key: _, ...rest } } = figureFor(look);
+      const { name, tint, look: { key: _, ...rest } } = figureFor(look, "Ludo");
       for (const slot of ["coupe", "chapeau", "lunettes"]) rest[slot] = filesOf({ [slot]: rest.coiffe[slot], port: rest.coiffe.port }).join();
       // Several models share a shape: what is painted on it counts.
       rest.models = [hats[rest.coiffe.chapeau], glasses[rest.coiffe.lunettes]];
