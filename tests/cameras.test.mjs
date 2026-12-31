@@ -38,8 +38,12 @@ import {
   groundAt,
   screenAt,
   grandView,
-  watchShot,
-  watchEnd,
+  watchTurn,
+  watched,
+  nextView,
+  drawOf,
+  lasts,
+  acrossView,
   lowView,
   sideView,
   strays,
@@ -229,29 +233,61 @@ test("Sur chaque terrain, les plans larges montrent le cochonnet, du début à l
                 assert.ok(inside(seen(grandView(map, id, origin, { x: -origin.x, z }, narrow, push, turned), { x: -origin.x, z }, aspect)), JSON.stringify([map, narrow, origin, id, push, z, turned]));
 });
 
-test("Pendant le tour d’un autre, les vues alternent, et celle du dessus reste minoritaire", () => {
-  const first = new Set();
-  for (let id = 1; id < 60; id++) {
-    first.add(watchShot(id, 0).name);
-    const names = Array.from({ length: 600 }, (_, i) => watchShot(id, i * 100).name),
-      cuts = names.filter((name, i) => name !== names[i - 1]);
-    assert.notEqual(names[0], "plan");
-    assert.equal(names[timing.scene / 100], "plan");
-    assert.ok(names.filter((name) => name === "plan").length < 200);
-    assert.equal(new Set(cuts).size, 5);
-    // Jamais deux fois la même vue d'affilée, ni d'un lancer au suivant.
-    assert.ok(cuts.length >= 12);
-    assert.notEqual(watchShot(id, 0).name, watchShot(id + 1, 0).name);
-    assert.deepEqual(watchShot(id, id * 900, true), { name: "wide", n: 0 });
+test("Pendant qu’un autre se prépare, la vue du dessus ne vient qu’après deux vues du lieu", () => {
+  const { scene, plan } = timing;
+  for (const [age, n, top] of [[0, 0, false], [scene, 1, false], [2 * scene - 1, 1, false], [2 * scene, 2, true], [2 * scene + plan, 3, false], [4 * scene + plan, 5, true]])
+    assert.deepEqual(watchTurn(age), { n, plan: top });
+});
+
+test("Les vues des lancers des autres ne se répètent pas, avec peu de gros plans et de vues du dessus", () => {
+  let aired = [], n = 0;
+  const count = {},
+    air = (pool) => {
+      const name = nextView(pool, aired, drawOf("partie", n++));
+      assert.ok(pool.includes(name));
+      if (new Set(pool).size > 1) assert.notEqual(name, aired[0]);
+      aired = [name, ...aired].slice(0, 12);
+      return name;
+    },
+    add = (key) => (count[key] = (count[key] ?? 0) + 1),
+    throws = 1200;
+  for (let i = 0; i < throws; i++) {
+    const kind = i % 3 ? "point" : "shot",
+      before = air(watched.ready),
+      gesture = air(watched.throws[kind]),
+      end = lasts(gesture) ? gesture : air(watched.ends[kind]);
+    if (before === "player" || gesture === "player") add("player");
+    if (end === "plan") add("plan");
+    if (kind === "shot") {
+      assert.notEqual(end, "plan");
+      if (gesture === "face" || end === "face") add("face");
+    }
   }
-  assert.equal(first.size, 4);
-  for (const shot of [false, true]) {
-    const ends = Array.from({ length: 60 }, (_, id) => watchEnd(id, shot)),
-      share = ends.filter((name) => name === "plan").length / 60;
-    assert.ok(share > 0.35 && share < 0.65, share);
-  }
+  assert.ok(count.player < 0.4 * throws, count.player);
+  assert.ok(count.plan > 0 && count.plan < 0.1 * throws, count.plan);
+  assert.ok(count.face > (0.35 * throws) / 3, count.face);
+  // Two games do not begin alike.
+  assert.ok(new Set(Array.from({ length: 40 }, (_, i) => nextView(watched.ready, [], drawOf(`partie${i}`, 0)))).size >= 4);
   for (const map of Object.keys(maps))
     assert.ok(new Set(Array.from({ length: 30 }, (_, id) => grandView(map, id, { x: 0, z: 1 }, null, true).x)).size >= 2);
+});
+
+test("De face et depuis un angle, la boule visée et le lanceur sont à l’image, de la tête aux pieds", () => {
+  const b = { left: -2, right: 2, near: -1, far: 14 };
+  for (const [W, H, area] of [[411, 891, { left: 8, right: 403, top: 128, bottom: 817 }], [891, 411, { left: 8, right: 883, top: 56, bottom: 329 }], [1440, 810, { left: 8, right: 1432, top: 84, bottom: 718 }]])
+    for (const name of ["face", "corner"])
+      for (const x of [-1.6, -0.6, 0, 0.6, 1.6])
+        for (const z of [5.5, 8, 10.5]) {
+          const view = acrossView({ x, z }, b, area, W, H, 0, name),
+            [goal, feet, head] = [{ x, y: 0, z }, { x: 0, y: 0, z: 0 }, { x: 0, y: 1.86, z: 0 }].map((p) => {
+              const q = seen(view, p, W / H);
+              return { x: ((q.x + 1) * W) / 2, y: ((1 - q.y) * H) / 2 };
+            }),
+            what = JSON.stringify([W, H, name, x, z, goal, feet, head]);
+          for (const p of [goal, feet, head]) assert.ok(p.x > 0 && p.x < W && p.y > area.top - 2 && p.y < area.bottom + 2, what);
+          assert.ok(goal.y > feet.y && feet.y - head.y > 0.09 * H, what);
+          assert.ok(view.x >= b.left && view.x <= b.right && view.z > z, what);
+        }
 });
 
 test("Au ras du sol et de côté, le cochonnet et la boule qui arrive restent à l’image", () => {
