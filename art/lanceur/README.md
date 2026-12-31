@@ -122,7 +122,7 @@ Le tissu n'est simulé que pour `tire`. Pour les autres styles, `regestes.py` li
 
 ### Les hauts à leur propre coupe
 
-[`garde_robe.py`](garde_robe.py) taille un haut sur l'homme de base et le fait tomber en tissu, [`habiller.py`](habiller.py) le coud (col, côtes, capuche, boutons, matelassage), dessine son relief et écrit `public/lanceur/habits/<coupe>.bin`. Chaque point est tenu par trois points du polo et trois de la peau : le haut suit les autres corps et reprend les plis du polo (`lib/habit.js`). Il faut `bpy` ; l'en-tête de chaque fichier donne sa commande. Compter deux à trois minutes pour les six.
+[`garde_robe.py`](garde_robe.py) taille un haut sur l'homme de base et le fait tomber en tissu, [`habiller.py`](habiller.py) le coud (col, côtes, capuche, boutons, matelassage), dessine son relief et écrit `public/lanceur/habits/<coupe>.bin`. Chaque point est tenu par trois points du polo et trois de la peau : le haut suit les autres corps et reprend les plis du polo (`lib/habit.js`). Il faut `bpy` ; l'en-tête de chaque fichier donne sa commande. Compter deux à trois minutes pour toutes. Les fichiers des polos s'appellent `polo-court` et `polo-long` : `polo` est déjà la pièce du corps, pour `loin.mjs`.
 
 ```sh
 node loin.mjs ../../public/lanceur/habits           # en dernier : la version de loin
