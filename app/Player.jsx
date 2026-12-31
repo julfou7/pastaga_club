@@ -213,6 +213,16 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture,
   useEffect(() => {
     chips.current?.querySelector("[aria-pressed=true]")?.scrollIntoView({ inline: "center", block: "nearest" });
   }, [row, entrance]);
+  // A long list opens on what is worn.
+  useEffect(() => {
+    const box = list.current,
+      own = box?.querySelector("[aria-pressed=true]");
+    if (!box) return;
+    if (!own) return box.scrollTo(0, 0);
+    const a = box.getBoundingClientRect(),
+      b = own.getBoundingClientRect();
+    box.scrollTo(0, box.scrollTop + b.top - a.top - (a.height - b.height) / 2);
+  }, [row, entrance, fine]);
 
   // Every row gives the same tiles: { id, name, note, icon, goal }. `goal`: what it still asks, null once it is theirs.
   const boule = { ...worn, ...trial },
@@ -255,7 +265,6 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, gesture,
     setRow(to);
     setTried(null);
     setFine(false);
-    list.current?.scrollTo(0, 0);
   }
   function change(next) {
     setLook(next);
