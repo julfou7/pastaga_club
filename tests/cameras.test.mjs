@@ -12,6 +12,8 @@ import {
   closeView,
   groundReach,
   groundView,
+  childFoot,
+  overHead,
   playView,
   resultView,
   ringView,
@@ -681,4 +683,21 @@ test("Les mesures gardent à l’image tout le cercle et les boules, sans s’ou
       for (const p of [...boules, { x: jack.x + r, z: jack.z }, { x: jack.x, z: jack.z - r }]) assert.ok(inArea(cam, p, [W, H, area]));
       assert.deepEqual(measureBox(jack, [...boules, { x: jack.x, z: jack.z - 5 }], r), measureBox(jack, boules, r));
     }
+});
+
+test("En mode enfant, le rond reste au-dessus des gros boutons, et l’enfant ne cache pas le cochonnet", () => {
+  // `console`: the top of the buttons of app/kid.css above the bottom of the screen, measured in the browser.
+  for (const [w, h, console] of [[390, 844, 299], [411, 891, 304], [360, 640, 277], [1280, 800, 306], [1100, 650, 290]])
+    for (const x of [-1, 0, 1])
+      for (const z of [6, 7, 10]) {
+        const narrow = w / h < 0.83,
+          foot = childFoot(narrow, h),
+          tall = 1.55,
+          y = overHead({ x, z }, narrow, h, foot, 0, tall, [{ x, z }]),
+          cam = playView({ x, z }, narrow, h, foot, 0, y),
+          from = (p) => ((1 + seen(cam, p, w / h).y) / 2) * h;
+        for (const p of [{ x: outer, z: 0 }, { x: -outer, z: 0 }, { x: 0, z: -outer }]) assert.ok(from(p) > console - 4, JSON.stringify([w, h, x, z, p, from(p)]));
+        assert.ok(from({ x, z }) > from({ x: 0, y: tall, z: 0 }), JSON.stringify([w, h, x, z]));
+      }
+  assert.equal(childFoot(false, 390), 0);
 });
