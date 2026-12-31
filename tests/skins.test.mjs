@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { levels, series } from "../lib/collection.mjs";
+import { places } from "../lib/atelier.mjs";
 import { bags } from "../lib/bags.mjs";
 import { jackets } from "../lib/jacks.mjs";
 import { rings } from "../lib/rings.mjs";
@@ -16,7 +17,7 @@ test("Chaque objet a son nom, sa place et une condition connue", () => {
   assert.equal(list.length, all.length);
   // An id used twice would hide one of the two.
   const sources = readFileSync(new URL("../lib/skins.mjs", import.meta.url), "utf8").match(/^ {2}\["[a-z-]+", "/gm).length;
-  assert.equal(all.length, sources - slots.length + Object.keys(series).length + Object.keys({ ...rings, ...jackets, ...bags, ...shirts }).length);
+  assert.equal(all.length, sources - slots.length + Object.values(places).reduce((n, list) => n + Object.keys(list).length, 0) + Object.keys(series).length + Object.keys({ ...rings, ...jackets, ...bags, ...shirts }).length);
   for (const { id, name, how } of all) {
     assert.ok(name && /^[a-z\d:-]+$/.test(id), id);
     if (how) assert.ok(kinds[how.kind] && how.n > 0, id);
@@ -29,10 +30,10 @@ test("Les niveaux ouvrent les mêmes boules et les mêmes ronds qu’avant", () 
     if (level > 1) assert.ok(!isOwned(skins[id], at({}, levels[level - 1].from - 1)), id);
   }
 });
-test("Son nom sur ses boules demande 50 victoires", () => {
-  assert.ok(!isOwned(skins["motif-nom"], at({ wins: 49 })));
-  assert.ok(isOwned(skins["motif-nom"], at({ wins: 50 })));
-  const goal = goalOf(skins["motif-nom"], at({ wins: 19 }));
+test("Son nom entier sur ses boules demande 50 victoires", () => {
+  assert.ok(!isOwned(skins["nom-complet"], at({ wins: 49 })));
+  assert.ok(isOwned(skins["nom-complet"], at({ wins: 50 })));
+  const goal = goalOf(skins["nom-complet"], at({ wins: 19 }));
   assert.deepEqual([goal.now, goal.n, goal.share, goal.text], [19, 50, 0.38, "50 victoires en multi"]);
 });
 test("Ce qui est gagné le reste, même quand les chiffres repartent de zéro", () => {

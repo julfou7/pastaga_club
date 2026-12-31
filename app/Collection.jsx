@@ -6,12 +6,14 @@ import {
   earned,
   levelAt,
   progress,
+  series,
   seriesOf,
   sum,
   xpOf,
 } from "../lib/collection.mjs";
 import { isAhead, isQuit, statsOf, withGame, withQuit } from "../lib/stats.mjs";
 import { newsOf, unlocked } from "../lib/news.mjs";
+import { places, workOf } from "../lib/atelier.mjs";
 import { usualBag } from "../lib/bags.mjs";
 import { isOwned, isRicher, joinKept, keptOf, keptWith, nearest, numbersOf, skins, wornIn } from "../lib/skins.mjs";
 import { wardrobe, wornLook } from "../lib/perso.mjs";
@@ -93,9 +95,13 @@ function haulOf({ kept }) {
   return haul;
 }
 const seriesWith = (id, facts, xp) => wornIn("boules", id, facts, seriesOf(null, xp));
+const isWorkshop = (item) => !!item && (Object.hasOwn(places, item.slot) || (item.slot === "boules" && !item.exclusive && !!series[item.id]?.how));
+// What is engraved on their boules, out of what they won.
+const workWith = (choice, facts) => workOf(choice, (slot, key) => isOwned(skins[`${slot}-${key}`], facts.numbers, facts.kept));
 export function useCollection() {
   const [book, setBook] = useState({ xp: 0, stats: statsOf(), done: [], last: null, fresh: [] }),
     [choice, setChoice] = useState(null),
+    [workshop, setWorkshop] = useState({}),
     [facts, setFacts] = useState({ numbers: numbersOf(), kept: [] });
   const known = useRef({ xp: 0, stats: statsOf(), kept: [] });
   function show(next) {
@@ -124,11 +130,27 @@ export function useCollection() {
     stats: book.stats,
     level,
     set,
+    // The choices of the workshop, as kept on the device, and what they make of the boules.
+    workshop,
+    atelier: workWith(workshop, facts),
+    engrave(change) {
+      const next = { ...workshop, ...change };
+      setFacts(merits());
+      setWorkshop(next);
+      write("atelier", next);
+    },
     // Called once the page is in the browser.
     load() {
-      unpacked(merits().kept);
+      const { kept } = merits(),
+        seen = unpacked(kept);
+      // Once: what the workshop brought to those who had already done enough for it does not fill their bag for ten games.
+      if (!read("etabli")) {
+        write("vus", [...new Set([...seen, ...kept.filter((id) => isWorkshop(skins[id]))])]);
+        write("etabli", true);
+      }
       show(ledger());
       setChoice(read("boules"));
+      setWorkshop(read("atelier") ?? {});
     },
     // What the other players see. Read from the device: an invitation is answered before `load`
     // shows on screen.
@@ -136,7 +158,7 @@ export function useCollection() {
       const { xp, stats, fresh } = ledger(),
         now = merits(),
         look = { boules: seriesWith(read("boules"), now, xp), rond: wornIn("rond", read("rond"), now, "corail"), but: wornIn("but", read("but"), now, "but-terrain"), maillot: wornIn("maillot", read("maillot"), now, "maillot-club"), sac: wornIn("sac", read("sac"), now, usualBag) };
-      return { stats, level: levelAt(xp).n, ...look, ...wornLook(read("perso"), now), ...newsOf(fresh, look) };
+      return { stats, level: levelAt(xp).n, ...look, atelier: workWith(read("atelier"), now), ...wornLook(read("perso"), now), ...newsOf(fresh, look) };
     },
     news: (look) => newsOf(book.fresh, look),
     // Everyone has seen them.
