@@ -817,7 +817,8 @@ Demandés par Julian le 27 décembre 2026. Des boules, des ronds, un cochonnet e
 - **Les niveaux et défis déjà passés comptent** : leurs paquets attendent dans le menu.
 - Un paquet ouvert est noté sur l'appareil (`pc-cadeaux`). Sur un autre appareil du même compte, il se rouvre une fois. Le cadeau, lui, suit le compte.
 - Dédé ne dit rien du premier lancer avec un rond offert, et aucune carte ne l'annonce aux autres.
-- Six séries de boules sont prévues, à 7 et 30 défis du jour, aux niveaux 16 et 24 du tir, à 50 et 100 défis réussis. Tant que leur rendu manque (`soon`), le jeu les cache, sans paquet ni barre. Celui qui a déjà fait ce qu'il faut les recevra ce jour-là.
+- **Les cloutées**, boules de bois et de laiton, s'offrent aux 100 défis réussis, en plus des ronds et maillots du tableau.
+- Cinq séries de boules sont prévues, à 7 et 30 défis du jour, aux niveaux 16 et 24 du tir, à 50 défis réussis. Tant que leur rendu manque (`soon`), le jeu les cache, sans paquet ni barre. Celui qui a déjà fait ce qu'il faut les recevra ce jour-là.
 
 ## La sacoche, l'ardoise et « Plus que… »
 
@@ -1987,7 +1988,8 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
 - **Les boules se choisissent dans [« Mon joueur »](#mon-joueur)**, avec le rond, le cochonnet, la sacoche, le maillot et le style de tir. Sans choix du joueur, le jeu prend la plus belle série débloquée.
 - **Boules, ronds, cochonnets et sacoches viennent d'un même catalogue** (`lib/skins.mjs`), avec leur condition : un niveau, des parties en multi ou un [cadeau](#cadeaux-exclusifs). Rien n'est à vendre et rien ne change un lancer.
 - **Ce qui est gagné le reste**, même si les stats repartent de zéro ou si une condition change ensuite. La liste est sur l'appareil, et suit le compte Google : celles de deux appareils se réunissent.
-- Les trois séries OBTUS les plus rares sont **gravées au pseudo** du joueur.
+- Les trois séries OBTUS les plus rares sont **gravées au pseudo** du joueur, tant que rien d'autre n'est gravé à [l'atelier](#latelier-des-boules).
+- **Seize matières** s'ajoutent aux sept séries des niveaux, avec d'autres conditions : voir [l'atelier](#latelier-des-boules).
 - **Le numéro du niveau accompagne toujours son nom** à côté d'un joueur, « Niv. 1 · Fanny », dans le salon et dans l'ordre de jeu : le nom seul ressemble à un pseudo (Julian, 25 décembre 2026).
 - **En ligne**, les autres voient les boules, la sacoche et le niveau de chacun, et le rond et le cochonnet de celui qui le lance. Un rond ou des boules au-dessus du niveau annoncé sont ignorés. Ils sont fixés au départ de chaque partie : à la revanche, chacun joue avec ce qu'il a à ce moment-là, donc avec les boules qu'il vient de gagner. L'ordi qui remplace un joueur garde ses boules.
 - **Des boules ou un rond gagnés avec un niveau se font remarquer** la première fois qu'on joue avec, par tout le monde (Julian, 26 décembre 2026). Code : `lib/news.mjs`, `app/News.jsx`.
@@ -2046,11 +2048,11 @@ Tout ce qui se voit du joueur, sur un seul écran, à composer étape par étape
 | **Tête** | Et par-dessus ? | Coupe, barbe, moustache, chapeau, lunettes |
 | **Tenue** | Tu mets quoi ? | Haut, dos ([Maillot de champion](#cadeaux-exclusifs)), bas, chaussures, poignet, ceinture |
 | **Sponsors** | Qui paie le maillot ? | Poitrine, dos, manches |
-| **Boules** | Tu joues avec quoi ? | Boules, rond, [cochonnet](#cochonnets-à-gagner), [sacoche](#sacoches) |
+| **Boules** | Tu joues avec quoi ? | [Matière, stries, poinçon, nom, repère](#latelier-des-boules), rond, [cochonnet](#cochonnets-à-gagner), [sacoche](#sacoches) |
 | **Style** | Et tu tires comment ? Au pointage : Et tu pointes comment ? À l’humeur : Et tu fais quelle tête ? | Style de tir, style de pointage, humeur |
 
 - **Le bouton jaune mène à l'étape suivante**, et une pression sur une étape y va tout de suite, dans n'importe quel ordre. Les étapes vues passent en jaune. Une seule ligne de choix à la fois.
-- **Son joueur est toujours là, au-dessus des choix, à gauche sur un ordinateur.** Il change à chaque choix et tourne sur lui-même. Il tourne aussi sous le doigt. La vue se rapproche du visage, du buste ou des pieds selon la ligne. Le dos se montre tout seul pour les lignes « Dos », le bras, le mollet ou la main pour un tatouage ou un pansement. Des boules, un rond, un cochonnet ou une sacoche s'affichent aussi en grand à côté de lui.
+- **Son joueur est toujours là, au-dessus des choix, à gauche sur un ordinateur.** Il change à chaque choix et tourne sur lui-même. Il tourne aussi sous le doigt. La vue se rapproche du visage, du buste ou des pieds selon la ligne. Le dos se montre tout seul pour les lignes « Dos », le bras, le mollet ou la main pour un tatouage ou un pansement. Un rond, un cochonnet ou une sacoche s'affichent aussi en grand à côté de lui. Pour les boules, [l'atelier](#latelier-des-boules) prend toute sa place.
 - **Une longue liste s'ouvre sur ce que l'on porte** (#302) : les trente coupes ne remettent pas au début.
 - **Toucher ce que l'on a le met et le garde tout de suite**, sans bouton à valider. Ce que l'on a vient d'abord, le reste ensuite, en pâle avec sa condition.
 - **Une pièce fermée s'essaie** : elle se voit sur le joueur, avec ce qu'elle demande et où l'on en est. Elle n'est jamais gardée.
@@ -2097,6 +2099,30 @@ Tout ce qui se voit du joueur, sur un seul écran, à composer étape par étape
   - La boule part au même instant que dans le classique, et le jeu calcule le même lancer : ni la trajectoire ni la difficulté ne changent. Debout, elle quitte la main plus haut, là où part celle d'un tir. La caméra derrière le joueur monte alors comme pour un tir.
   - Il reste sur l'appareil (`pc-pointage`), et les autres joueurs en ligne ne le voient pas. L'[entraînement](#entraînement) garde le point classique.
 - Un appareil réglé pour réduire les animations montre le joueur immobile, sans tour sur lui-même.
+
+### L'atelier des boules
+
+Une boule se compose en cinq emplacements, à l'étape Boules de [« Mon joueur »](#mon-joueur) (Julian, 30 décembre 2026) (#306, #307). **Rien n'y change un lancer** : le poids gravé est celui du rôle, que tout le monde a. Listes et conditions : `lib/atelier.mjs`, et `lib/collection.mjs` pour les matières. Dessin : `lib/gravure.js`. Écran : `app/Bench.jsx`.
+
+| Emplacement | Au départ | À gagner |
+| --- | --- | --- |
+| **Matière** | Boules de plage, acier brut | Six séries avec les [niveaux](#niveaux-et-collection-de-boules). 80 parties : inox brossé. 250 parties : glace. 700 tirs réussis : carbone noir mat. 2 000 : damas. 5 000 boules jouées : laiton. 10 000 : bois d'olivier. 30 biberons : marbre. 50 carreaux : lave. 7 600 points d'expérience : bronze fumé. 3 tournois à deux gagnés : miroir. 45 défis du jour : verre fumé. 150 contrats : berlingot. Niveau 22 de la campagne de tir : nacre. 150 étoiles aux 100 défis : météorite. Les 100 défis réussis : cloutées |
+| **Stries** | D'origine, un anneau, double sillon, quartiers d'orange | 5 carreaux ou palets : au fer. 10 défis du jour : vagues. 32 contrats : croix. Niveau 7 de la campagne de tir : chevrons. 250 tirs réussis : quadrillage. 30 des 100 défis : spirale |
+| **Poinçon** | D'origine, double filet | 18 défis du jour : soleil. 20 victoires au Candou : cigale. 3 victoires sur chaque terrain : rose des vents. 115 victoires : blason. 235 contrats : L'ÉPIQUE |
+| **Nom** | Sans nom, trois initiales | 1 victoire : 8 lettres droites. 25 victoires avec le même poids : 8 lettres en arc et le poids. 50 victoires : nom entier, 16 lettres, et le poids |
+| **Repère** | Sans, points, traits, chiffres romains | 12 défis du jour : losanges |
+
+- Parties, victoires, tirs, boules, carreaux, palets et biberons comptent en ligne, comme les [stats](#mon-profil).
+- **La boule prend toute la place du joueur**, et tourne sous le doigt. Elle montre d'elle-même le côté que l'on change et s'y balance doucement. Elle se dessine à part, sans arrêter l'écran.
+- **Tout s'essaie, même fermé**, avec sa condition dessous. Seul ce qui est gagné est gardé.
+- **Le creux des lettres** (`creux`), sous Poinçon et Nom : métal nu ou noirci au départ, doré après 3 carreaux ou biberons au Candou dans des parties gagnées en ligne. Ni bleu ni orange, qui sont les équipes.
+- **Les lettres s'écrivent sous la boule.** Sans rien écrire, c'est le pseudo. Mêmes lettres que pour un pseudo : lettres latines, chiffres, espace, apostrophe, point, tiret.
+- **Le repère** distingue les trois boules d'un joueur : I, II, III, dans l'ordre où elles sont lancées.
+- Graver une boule de plage bouche ses nervures. Les boules à rayures, à clous ou à dessins ont une plaque lisse sous la marque.
+- **De loin, le dessin se simplifie** : matière plus calme et stries plus larges, pour reconnaître une boule de quelques points. Les gravures et les repères se lisent en [rapprochant l'image](#voir-qui-a-le-point), pas dans la loupe.
+- **Tout le monde voit la gravure**, hors ligne et en ligne. Le serveur ne garde que des choix connus et des lettres permises. Elle est fixée au départ de la partie, comme les boules. Les ordis n'en ont pas.
+- Les choix restent sur l'appareil (`pc-atelier`), ce qui est gagné suit le compte Google.
+- **Ce que l'on avait déjà mérité à l'ouverture de l'atelier est ouvert tout de suite**, sans passer par la sacoche. Les compteurs nouveaux partent de zéro : palets, victoires par terrain et par poids, exploits du Candou.
 
 ### Mon perso
 
@@ -2562,6 +2588,7 @@ Un fichier du jeu qui arrive mal suffit à empêcher l'écran de s'afficher. Cel
 | Personnage du joueur | `lib/perso.mjs`, écran « Mon joueur » dans `app/Player.jsx`, textes dans `lib/quips.mjs`, dessins dans `app/PersoIcons.jsx`, demande à la 3D dans `docs/PERSO-3D.md` |
 | Tête de chaque joueur dans le rond, à partir de son perso | `lib/people.mjs`. Coupes, barbes, chapeaux et lunettes dans `lib/coiffe.js`, faits par `art/lanceur/coiffes.py`. Têtes du tournoi dans `lib/cup-looks.mjs`. Corps décrits dans `art/lanceur/perso.py`, fabriqués dans [art/lanceur](../art/lanceur/README.md) |
 | Niveaux, expérience, séries de boules | `lib/collection.mjs`, écran dans `app/Collection.jsx`. Catalogue et conditions : `lib/skins.mjs`, images dans `app/Skins.jsx`, écran dans `app/Player.jsx`. Première fois avec des boules ou un rond gagnés : `lib/news.mjs` |
+| Atelier des boules | Choix et conditions dans `lib/atelier.mjs`, matières dans `lib/boule-matters.js`, dessin dans `lib/gravure.js`, à part dans `lib/engraver.js` et `lib/boule-worker.js`, écran dans `app/Bench.jsx`, vignettes par `scripts/vignettes.mjs` |
 | Stats du joueur : calcul et lecture | `lib/stats.mjs`, écran dans `app/Profile.jsx` |
 | Profil d'un autre joueur, étiquette des ordis | `app/PlayerCard.jsx`, `BotTag` dans `app/Presence.jsx`, stats envoyées au salon dans `dressOf` (`lib/service.mjs`) |
 | Bilan entre deux joueurs | `lib/rivals.mjs`, appelé par `lib/service.mjs`, écran dans `app/Rivals.jsx` |
@@ -2970,4 +2997,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2026-12-31 | Marquer une boule ou le but d'un clic ne déplace plus le viseur dessus. Un clic à côté ou un glissé vise. Un appui long ne vise plus si le doigt glisse un peu avant de se lever (#331). |
 | 2026-12-31 | Un enfant en 3D dans le rond, en mode enfant et pour un enfant dans une partie normale : un vrai corps de 1,32 m, quatre têtes tirées au sort. Aucun adulte ne peut l'avoir comme perso. La caméra remonte le rond au-dessus des gros boutons (#330). |
 | 2026-12-31 | Quinze coupes de plus dans « Mon joueur », libres pour tous : nuque longue, grande banane, gominée, rideau, boucles folles, crête, au bol, mi-longue ébouriffée, nattes collées, garçonne, carré à frange, ondulée, deux pompons, couettes tressées, queue frisée. Trois nouveaux joueurs sur dix en reçoivent une. Chacun garde sa coupe, aucun effet sur le jeu (#302). |
+| 2026-12-31 | L'atelier des boules dans « Mon joueur » : seize matières de plus, stries, poinçon, nom gravé et repère I, II, III, à essayer sur une grande boule qui tourne sous le doigt. Tout se gagne en jouant, tout le monde voit la gravure en partie, et rien ne change un lancer (#307). |
 | 2026-12-31 | Dans « Mon joueur », la moustache se choisit à part de la barbe, avec sa couleur, et quatre arrivent : fine, en brosse, en croc et fer à cheval. Trois barbes de plus (de capitaine, en collier, impériale), cinq coupes (dégradé, militaire, boule à zéro, un peu dégarnie, chignon bas) et deux curseurs pour les cheveux et les poils blancs. Tout est libre, chacun garde son perso, aucun effet sur le jeu (#302). |

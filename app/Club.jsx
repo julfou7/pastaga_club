@@ -1,5 +1,6 @@
 "use client";
 import { anyMap, drawMap, entranceOf, mapChoiceOf, mapName, mapOf, maps, nightOf, placeOf, places } from "../lib/maps.mjs";
+import { places as engravings } from "../lib/atelier.mjs";
 import { fetchScenery } from "../lib/fetch-scenery.js";
 import { useEffect, useRef, useState } from "react";
 import { pingFor, pingPause } from "../lib/pings.mjs";
@@ -1100,6 +1101,7 @@ export default function Club() {
     bot: false,
     kit: user.kit,
     boules: collection.set,
+    atelier: collection.atelier,
     level: collection.level,
     rond,
     but,
@@ -1171,7 +1173,7 @@ export default function Club() {
     const [p, ...others] = game.players;
     return p.bot
       ? game
-      : { ...game, players: [{ ...p, level: collection.level, boules, maillot, sac, ...wornLook(prefs("perso", null), collection.earned()) }, ...others] };
+      : { ...game, players: [{ ...p, level: collection.level, boules, atelier: collection.atelier, maillot, sac, ...wornLook(prefs("perso", null), collection.earned()) }, ...others] };
   }
   // Brings the profile to the seat of this player, once it is closed. On one device, the first seat:
   // its ring serves every mène. A room that has started keeps what everyone came with.
@@ -1183,6 +1185,7 @@ export default function Club() {
       name: user.name.trim() || p.name,
       level: collection.level,
       boules: collection.set,
+      atelier: collection.atelier,
       rond,
       but,
       maillot,
@@ -1697,7 +1700,8 @@ export default function Club() {
   useEffect(() => {
     if (over) return () => setHaul(null);
   }, [!over]);
-  function putOn({ id, slot }) {
+  function putOn({ id, slot, key }) {
+    if (Object.hasOwn(engravings, slot)) return collection.engrave({ [slot]: key });
     const row = { boules: collection.choose, rond: chooseRing, but: chooseJacket, maillot: chooseShirt, sac: chooseBag }[slot];
     if (row) return row(id);
     const look = { ...perso, [slot]: id.split(":")[1] };
@@ -1871,6 +1875,7 @@ export default function Club() {
       kit,
       bot: false,
       boules: collection.set,
+      atelier: collection.atelier,
       level: collection.level,
       rond,
       but,
@@ -2512,6 +2517,8 @@ export default function Club() {
           name={user.name || g?.players[seat]?.name}
           worn={{ boules: collection.set, rond, but, maillot, sac }}
           wear={(slot, id) => ({ boules: collection.choose, rond: chooseRing, but: chooseJacket, maillot: chooseShirt, sac: chooseBag })[slot](id)}
+          workshop={collection.workshop}
+          engrave={collection.engrave}
           gesture={gestureId}
           chooseGesture={chooseGesture}
           pointing={pointId}

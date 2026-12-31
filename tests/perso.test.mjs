@@ -208,3 +208,8 @@ test("rien de ce qui est porté ne cache ce que l'on choisit, et rien n'est perd
   for (const row of ["menton", "tete", "oreilles", "chapeau", "peau"]) assert.equal(plainFor(row, worn).barbe, "aucune", row);
   assert.equal(plainFor("oreilles", worn).coupe, "court");
 });
+test("aucun effet de l’écran ne rend la promesse de scrollTo à React, qui planterait en changeant de ligne", () => {
+  const text = readFileSync(new URL("../app/Player.jsx", import.meta.url), "utf8");
+  assert.doesNotMatch(text, /return [^;\n]*\.scroll(To|By|IntoView)\(/);
+  assert.doesNotMatch(text, /useEffect\(\(\) => [^{\n]*\.scroll(To|By|IntoView)\(/);
+});

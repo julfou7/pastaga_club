@@ -53,7 +53,6 @@ export function GiftCard({ mode, state, waiting, open }) {
 }
 const scraps = [[2, 14, -20], [89, 10, 30], [-2, 71, 15], [92, 66, -35], [10, 86, 40], [82, 86, 10]];
 const fresh = { rond: "Nouveau rond", but: "Nouveau cochonnet", maillot: "Nouveau maillot" };
-const plain = { motif: "motif-aucun", encre: "encre-creux", stries: "stries-lisse" };
 // `opened`: called when the parcel is torn, `wear`: to play with it, `close`: when done with this one. `name`: printed on a shirt.
 export function GiftBox({ gift, name, mode, opened, wear, close }) {
   const [out, setOut] = useState(false),
@@ -74,7 +73,7 @@ export function GiftBox({ gift, name, mode, opened, wear, close }) {
               <i key={i} className="scrap" style={{ left: x + "%", top: y + "%", rotate: r + "deg", "--k": i }} />
             ))}
             <span className={"prize" + (ring ? " ring" : "")}>
-              {ring ? <Ring id={gift.id} /> : gift.slot === "but" ? <Jacket id={gift.id} /> : gift.slot === "maillot" ? <ShirtBack id={gift.id} name={name || "Marcel"} /> : <FlatBoule look={{ ...plain, boules: gift.id }} name="" />}
+              {ring ? <Ring id={gift.id} /> : gift.slot === "but" ? <Jacket id={gift.id} /> : gift.slot === "maillot" ? <ShirtBack id={gift.id} name={name || "Marcel"} /> : <FlatBoule id={gift.id} />}
             </span>
           </div>
         ) : (
