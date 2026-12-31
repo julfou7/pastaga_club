@@ -71,3 +71,15 @@ test("En ligne, tout le monde voit la gravure, relue par le serveur, et une boul
   const again = await call(ben, { action: "again", code });
   assert.equal(again.game.players[0].atelier, null);
 });
+test("L’ordi qui remplace quelqu’un garde sa boule gravée, au nom de celui qui est parti", async () => {
+  const db = database(), [ana, ben] = ["a", "b"].map((c) => c.repeat(32));
+  const call = async (token, op) =>
+    (await serve(new Request("http://localhost/api/club", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, ...op }) }), db)).json();
+  const { code } = await call(ana, { action: "create", size: 1, name: "Fanette", level: 1, boules: "mat", atelier: { nom: "droit", stries: "croix" } });
+  const { version } = await call(ben, { action: "join", code, name: "Marius", level: 1, boules: "plage" });
+  await call(ana, { action: "start", code, version });
+  await call(ana, { action: "leave", code });
+  const row = await db.prepare("SELECT data FROM rooms WHERE code=?").bind(code).first(),
+    [left] = JSON.parse(row.data).game.players;
+  assert.deepEqual([left.standIn, left.boules, left.atelier], [true, "mat", { stries: "croix", nom: "droit", texte: "Fanette" }]);
+});
