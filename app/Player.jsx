@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, BadgeCheck, Check, Dices, Lock, LayoutGrid, Pencil, PersonStanding, Shirt, SlidersHorizontal, Smile, Sparkles, Undo2, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, Dices, Lock, LayoutGrid, Pencil, PersonStanding, Shirt, SlidersHorizontal, Smile, Sparkles, Store, Tags, Undo2, X } from "lucide-react";
 import { ageOf, drawnFor, gaugeOf, lettersOf, noms, partiesOf, places, setsOf, workOf } from "../lib/atelier.mjs";
 import { kits } from "../lib/physics.mjs";
 import { gestures, pointings } from "../lib/gesture-profiles.mjs";
@@ -8,6 +8,7 @@ import { anyLook, dials, clearedFor, plainFor, dialsIn, eyesOf, goalFor, groups,
 import { bottoms } from "../lib/garde-robe-bas.mjs";
 import { shoes, socks, tinted } from "../lib/garde-robe-pieds.mjs";
 import { glasses, hats, tintedHead, turns as turnsRound } from "../lib/garde-robe-tete.mjs";
+import { aislesOf, sorted } from "../lib/rayons.mjs";
 import { entrances, quipOf, steps } from "../lib/quips.mjs";
 import { hasLip, ownLip } from "../lib/beards.mjs";
 import { goalOf, inSlot, isOwned, skins, slots } from "../lib/skins.mjs";
@@ -229,6 +230,9 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
     [seen, setSeen] = useState([]),
     // The finer settings of the row are open.
     [fine, setFine] = useState(false),
+    // The aisle of a long row that is open (lib/rayons.mjs), and whether the aisles are shown in place of the tiles.
+    [aisle, setAisle] = useState("tout"),
+    [browsing, setBrowsing] = useState(false),
     [spin, setSpin] = useState(0),
     // The entrance: what is said of them, or null.
     [entrance, setEntrance] = useState(null),
@@ -271,7 +275,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
     const a = box.getBoundingClientRect(),
       b = own.getBoundingClientRect();
     box.scrollTop += b.top - a.top - (a.height - b.height) / 2;
-  }, [row, entrance, fine]);
+  }, [row, entrance, fine, aisle, browsing]);
 
   // Every row gives the same tiles: { id, name, note, icon, goal }. `goal`: what it still asks, null once it is theirs.
   const owns = (item) => isOwned(item, facts.numbers, facts.kept),
@@ -304,9 +308,11 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
       icon: groups[row].colours ? <Head look={{ ...plain, [row]: id }} bare /> : <OptionIcon group={row} id={id} look={plain} team={team} />,
     }));
   }
-  // What is theirs comes first.
-  tiles = [...tiles.filter((t) => !t.goal), ...tiles.filter((t) => t.goal)];
-  const shown = tiles.find((t) => t.id === (tried ?? own)) ?? tiles[0],
+  tiles = sorted(tiles);
+  const some = aislesOf(row, tiles),
+    open = some.find((one) => one.id === aisle) ?? some[0],
+    listed = open?.tiles ?? tiles,
+    shown = tiles.find((t) => t.id === (tried ?? own)) ?? tiles[0],
     // Where and how it was won, when the device knows.
     won = throws[row] ? null : tellSouvenir(souvenir?.(thing ? shown.id : `${row}:${shown.id}`)),
     // The boule on the bench: what is tried on, on top of what is theirs.
@@ -336,6 +342,8 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
     setTried(null);
     setHollow(null);
     setFine(false);
+    setAisle("tout");
+    setBrowsing(false);
   }
   function change(next) {
     setLook(next);
@@ -449,7 +457,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
           </button>
         </section>
       ) : (
-      <section className={(tint && !fine) || row === "poincon" || row === "nom" || weighed ? "tinted" : ""}>
+      <section className={(tint && !fine && !browsing) || row === "poincon" || row === "nom" || weighed ? "tinted" : ""}>
         <nav aria-label="Étapes">
           {menu.map(([id, [first]]) => {
             const Icon = icons[id];
@@ -481,15 +489,30 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
           )}
           {!said.goal && won && <small className="memory">{won}</small>}
         </p>
+        {some.length > 0 && (
+          <button type="button" className={"persofine aisle" + (open.id === "tout" ? "" : " chosen")} aria-expanded={browsing} aria-label={browsing ? "Modèles" : `Rayons. ${open.name}`} onClick={() => { setTried(null); setFine(false); setBrowsing(!browsing); }}>
+            {browsing ? <LayoutGrid /> : <Store />}
+            {browsing ? "Modèles" : open.id === "tout" ? "Rayons" : open.name}
+          </button>
+        )}
         {dialled && (
-          <button type="button" className="persofine" aria-pressed={fine} onClick={() => { setTried(null); setFine(!fine); }}>
+          <button type="button" className="persofine" aria-pressed={fine} onClick={() => { setTried(null); setBrowsing(false); setFine(!fine); }}>
             {fine ? <LayoutGrid /> : <SlidersHorizontal />}
             {fine ? "Modèles" : "Régler"}
           </button>
         )}
         <div className="persolist" ref={list}>
-          {fine && dialled ? <Dials row={row} look={drawn} set={(id, v) => change({ ...look, [id]: v })} /> : <div className={"persogrid " + (throws[row] ? "films" : tiles.length < 4 ? "few" : tiles.length === 5 && tint && !groups[tint].colours ? "five" : "")} role="group" aria-label={nameOf(row)}>
-            {tiles.map((t) => (
+          {browsing ? (
+            <div className="persogrid aisles" role="group" aria-label="Rayons">
+              {some.map((one) => (
+                <button key={one.id} type="button" aria-label={`${one.name}, ${one.tiles.length}`} aria-pressed={open.id === one.id} onClick={() => { setAisle(one.id); setBrowsing(false); }}>
+                  {one.id === "tout" ? <LayoutGrid /> : one.id === "moi" ? <Check /> : one.id === "marques" ? <Tags /> : tiles.find((t) => t.id === one.look)?.icon}
+                  <span>{one.name} <i>{one.tiles.length}</i></span>
+                </button>
+              ))}
+            </div>
+          ) : fine && dialled ? <Dials row={row} look={drawn} set={(id, v) => change({ ...look, [id]: v })} /> : <div className={"persogrid " + (throws[row] ? "films" : listed.length < 4 ? "few" : listed.length === 5 && tint && !groups[tint].colours ? "five" : "")} role="group" aria-label={nameOf(row)}>
+            {listed.map((t) => (
               <button
                 key={t.id}
                 type="button"
@@ -502,14 +525,14 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
                 {t.goal && (
                   <small>
                     <Lock />
-                    {t.goal.tag.replace("victoires", "vict.")}
+                    {t.goal.tag.replace("victoires", "vict.").replace("contrats", "contr.")}
                   </small>
                 )}
               </button>
             ))}
           </div>}
         </div>
-        {tint && !fine && <Dots to={tint} value={drawn[tint]} look={drawn} pick={(id) => change({ ...look, [tint]: id })} />}
+        {tint && !fine && !browsing && <Dots to={tint} value={drawn[tint]} look={drawn} pick={(id) => change({ ...look, [tint]: id })} />}
         {(row === "poincon" || row === "nom") && <Hollows value={work.creux} tried={hollow} facts={facts} pick={pickHollow} />}
         {weighed && (
           <div className="persowords weights" role="group" aria-label="Quelle triplette">
