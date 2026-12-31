@@ -230,7 +230,11 @@ export function Head({ look, bare, box = "4 -2 56 66", near }) {
 const shirt = "M22 10L8 18L12 30L18 27L18 56L46 56L46 27L52 30L56 18L42 10C38 15 26 15 22 10Z",
   sleeves = "M22 10L10 17L6 48L14 49L18 30L18 56L46 56L46 30L50 49L58 48L54 17L42 10C38 15 26 15 22 10Z";
 const topClub = (base, accent, zip) => <><P fill={base} d={zip ? sleeves : shirt} /><path fill={accent} d="M13 16L22 10L46 28L46 38Z" /><path stroke="#122838" strokeWidth="3" d="M22 10Q32 21 42 10" />{zip && <path stroke="#122838" strokeWidth="2" d="M32 16V56" />}<circle cx="40" cy="20" r="3" fill="#ffc940" /></>;
+const hoodie = (base, trim, mark) => <><P fill={base} d={sleeves} /><P fill={trim} d="M20 11C22 3 42 3 44 11C40 22 24 22 20 11Z" /><P fill={ink} stroke="none" d="M25 10C27 6 37 6 39 10C36 15 28 15 25 10Z" /><P {...thin} d="M29 19L29 30M35 19L35 30M23 50L26 41L38 41L41 50" />{mark}</>;
 const tops = {
+  "fede-sweat": () => hoodie("#16233f", "#f3eee0", <P stroke="none" fill="#c43136" d="M18 28L32 35L46 28L46 31L32 38L18 31Z" />),
+  "emesse-sweat": () => hoodie("#6b4a3a", "#7d5a48", <g fill="#f3eee0"><circle cx="41" cy="26" r="2" /><circle cx="41" cy="31" r="2" /></g>),
+  "obtus-doudoune": () => <><P fill="#e8e2d2" d={sleeves} /><P fill="#23272e" d="M23 9L17 18L18 56L46 56L47 18L41 9Z" /><P {...thin} stroke="#6b7280" d="M18 25L46 25M18 33L46 33M18 41L46 41M18 49L46 49" /><path stroke="#c8333a" strokeWidth="2.6" d="M32 10V56" /></>,
   calanque: c => topClub(c,"#fbefca",false),
   mistral: () => topClub("#fff","#c43136",true),
   archipel: c => topClub(c,"#142844",true),

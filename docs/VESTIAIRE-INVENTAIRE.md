@@ -145,19 +145,22 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `barbe:pattes` | Barbe | Rouflaquettes | Départ | Dès le départ | essayage |
 | `haut:polo` | Haut | Polo du club | Départ | Dès le départ | essayage |
 | `haut:calanque` | Haut | Polo Calanque | Départ | Dès le départ | essayage |
-| `haut:tshirt` | Haut | T-shirt | Départ | Dès le départ | à compléter |
+| `haut:tshirt` | Haut | T-shirt | Départ | Dès le départ | essayage |
 | `haut:marcel` | Haut | Marcel | Départ | Dès le départ | à compléter |
 | `haut:mistral` | Haut | Veste Mistral | Défis | Niveau 3 de la campagne de tir | essayage |
 | `haut:archipel` | Haut | Sélection des Îles | Tournoi | Gagner un tournoi à deux | essayage |
 | `haut:minuit` | Haut | Finale Minuit | Premium | Aucun achat | essayage |
 | `haut:mariniere` | Haut | Marinière | Progression | 1 500 points d’expérience | essayage |
 | `haut:chemise` | Haut | Chemise du dimanche | Progression | 5 500 points d’expérience | à compléter |
-| `haut:fleurs` | Haut | Chemise à fleurs | Progression | 11 000 points d’expérience | à compléter |
+| `haut:fleurs` | Haut | Chemise à fleurs | Progression | 11 000 points d’expérience | essayage |
 | `haut:travail` | Haut | Veste de travail | Défis | Niveau 14 de la campagne de tir | à compléter |
 | `haut:survet` | Haut | Survêtement de champion | Progression | 40 victoires en multi | essayage |
 | `haut:retro` | Haut | Maillot rétro | Défis | 40 réussis aux 100 défis | essayage |
 | `haut:costume` | Haut | Costume de finale | Progression | 150 victoires en multi | à compléter |
 | `haut:peignoir` | Haut | Peignoir de boxeur | Premium | Aucun achat | à compléter |
+| `haut:fede-sweat` | Haut | Sweat de la fédé | Défis | Niveau 20 de la campagne de tir | essayage |
+| `haut:emesse-sweat` | Haut | Sweat Émesse | Progression | 35 victoires en multi | essayage |
+| `haut:obtus-doudoune` | Haut | Doudoune Obtus | Défis | 75 réussis aux 100 défis | essayage |
 | `bas:bermuda` | Bas | Bermuda | Départ | Dès le départ | essayage |
 | `bas:short` | Bas | Short | Départ | Dès le départ | essayage |
 | `bas:jean` | Bas | Jean | Départ | Dès le départ | essayage |

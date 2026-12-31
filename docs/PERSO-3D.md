@@ -4,7 +4,7 @@ Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. 
 
 - **Ce qui existe** : les étapes Corps, Visage, Tête, Tenue et Sponsors de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 205 variantes, 91 couleurs et [22 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 225 variantes, 91 couleurs et [25 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -344,6 +344,9 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `haut` | `retro` | Maillot rétro | 40 réussis aux 100 défis |
 | `haut` | `costume` | Costume de finale | 150 victoires en multi |
 | `haut` | `peignoir` | Peignoir de boxeur | bientôt |
+| `haut` | `fede-sweat` | Sweat de la fédé | niveau 20 de la campagne de tir |
+| `haut` | `emesse-sweat` | Sweat Émesse | 35 victoires en multi |
+| `haut` | `obtus-doudoune` | Doudoune Obtus | 75 réussis aux 100 défis |
 | `bas` | `bermuda` (départ) | Bermuda | libre |
 | `bas` | `short` | Short | libre |
 | `bas` | `jean` | Jean | libre |
