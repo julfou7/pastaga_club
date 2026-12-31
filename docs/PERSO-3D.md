@@ -4,7 +4,7 @@ Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. 
 
 - **Ce qui existe** : les étapes Corps, Visage, Tête, Tenue et Sponsors de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 258 variantes, 91 couleurs et [25 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 293 variantes, 102 couleurs et [27 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -93,7 +93,7 @@ Mètres, les pieds au sol, `y` vers le haut, `z` vers l'avant, `x` vers **sa gau
 
 | Pièce | Os | Place de l'os (x, y, z) |
 | --- | --- | --- |
-| `chapeau`, `coupe`, `barbe`, `lunettes` | `head` | 0 ; 1,583 ; 0,045 |
+| `chapeau`, `coupe`, `barbe`, `moustache`, `lunettes` | `head` | 0 ; 1,583 ; 0,045 |
 | Yeux, repère pour `lunettes` | `eye_l`, `eye_r` | ±0,029 ; 1,622 ; 0,128 |
 | `cou` | `neck_01`, puis `spine_03` pour ce qui pend | 0 ; 1,492 ; 0,014 |
 | `haut` | `spine_01` à `spine_03`, `clavicle`, `upperarm`, `lowerarm` | selon les poids |
@@ -113,9 +113,10 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 
 | Emplacement | Variantes faites | Poids de chacune, image comprise |
 | --- | --- | --- |
-| `coupe` | `court`, `rase`, `brosse`, `raie`, `banane`, `boucles`, `afro`, `locks`, `couronne`, `carre`, `long`, `queue`, `chignon`, `tresse`, et `epis`, `ondes` pour le tournoi. `chauve` n'a besoin de rien | 68 à 323 Ko, puis 73 Ko en commun |
+| `coupe` | `court`, `rase`, `brosse`, `raie`, `banane`, `boucles`, `afro`, `locks`, `couronne`, `carre`, `long`, `queue`, `chignon`, `chignonbas`, `tresse`, `zero`, `militaire`, `degrade`, `calvitie`, et `epis`, `ondes` pour le tournoi. `chauve` n'a besoin de rien | 68 à 323 Ko, puis 73 Ko en commun |
 | `coupe`, prises chez Mint ([`mint.py`](../art/lanceur/mint.py)) | `mulet`, `rockeur`, `gomine`, `rideau`, `frisettes`, `crete`, `bol`, `ebouriffe`, `nattes`, `garconne`, `frange`, `ondulee`, `pompons`, `couettes`, `frisee` : des mèches épaisses, en une seule matière opaque (`sculptee`), 11 000 à 15 000 triangles, 890 à 2 200 de loin | 115 à 211 Ko |
-| `barbe` | toutes | 26 à 304 Ko, puis 97 Ko en commun |
+| `barbe` | toutes, et les quatre qui ont leur propre moustache une seconde fois, la lèvre rasée (`courte_nue`) | 17 à 304 Ko, puis 97 Ko en commun |
+| `moustache` | `fine`, `brosse`, `croc`, `fer`, à leur nom ; `moustache`, `guidon`, `gauloise` dans `barbe-…`, où elles étaient avant | 86 à 179 Ko |
 | `chapeau` | `casquette`, `bob`, `beret`, `visiere`, et `bandeau` | 44 à 124 Ko |
 | `lunettes` | `rondes`, `vue`, `soleil` | 2 300 points d’expérience |
 
@@ -141,7 +142,9 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 - **La couleur de l'équipe se lit au premier regard.** Tous les hauts sont à la couleur de l'équipe : `#0d62bf` pour Les Cigales, `#d8431a` pour Les Fadas (`teams`, `lib/lanceur.js`). Les autres pièces n'ont ni ce bleu ni cet orange. Les rayures des chaussettes prennent aujourd'hui la couleur de l'équipe : elles prendront `chausscol`.
 - Chaque vêtement va à toutes les carrures, toutes les tailles et aux deux bases.
 - Chaque coupe a une version aplatie sous un chapeau. Le bandana et la visière laissent voir le reste des cheveux.
-- `poils` teinte la barbe et les sourcils.
+- `poils` teinte la barbe et les sourcils. `moustachecol` teinte la moustache, `pareil` la laisse de la couleur de la barbe.
+- **La moustache est une pièce à part** (#302) : `avec` garde celle qui va avec la barbe (`lips`, `lib/beards.mjs`), `aucune` rase la lèvre. Un perso gardé d'avant, avec `barbe: "guidon"` par exemple, devient `moustache: "guidon"` sans rien changer à l'image (`apart`, `lib/perso.mjs`).
+- **Les cheveux blancs** (`blancs`, `poilsblancs`) blanchissent une mèche après l'autre dans le dessin du cheveu (`greying`, `lib/lanceur.js`), quelle que soit la couleur choisie. Aucune image de plus.
 - `bascol` teinte le bermuda, le short, le jean, le pantalon de toile et le velours. Les autres bas ont leurs couleurs. `paille`, `canotier` et `couronne` ignorent `chapeaucol`.
 - **Aucun avantage en jeu** : la taille et la carrure ne changent ni la hauteur du lâcher, ni la trajectoire, ni la durée des gestes. La caméra monte seulement assez pour voir par-dessus lui (`overHead`, `lib/cameras.mjs`).
 - Pas de vraie marque, de vrai club ni de vraie personne. Sources libres, licence notée dans `art/lanceur/README.md`, qui liste aussi les fichiers à ne pas utiliser.
@@ -295,13 +298,18 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `rousseurs` | Signes | Taches de rousseur | Aucune | Partout | 0 à 10 |
 | `plis` | Signes | Rides | Aucune | Marquées | 0 à 10 |
 | `rougeur` | Signes | Joues et nez rouges | Non | Coup de chaud | 0 à 10 |
+| `blancs` | Coupe | Cheveux blancs | Aucun | Tout blancs | 0 à 10 |
+| `poilsblancs` | Barbe | Poils blancs | Aucun | Tout blancs | 0 à 10 |
 
 ### Cheveux
 
 | Emplacement | Variante | Nom affiché | Obtention |
 | --- | --- | --- | --- |
 | `coupe` | `court` (départ) | Courte | libre |
+| `coupe` | `degrade` | Dégradé | libre |
+| `coupe` | `militaire` | Militaire | libre |
 | `coupe` | `rase` | Rasée | libre |
+| `coupe` | `zero` | Boule à zéro | libre |
 | `coupe` | `brosse` | En brosse | libre |
 | `coupe` | `raie` | Raie sur le côté | libre |
 | `coupe` | `rideau` | Rideau | libre |
@@ -316,6 +324,7 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `coupe` | `locks` | Locks | libre |
 | `coupe` | `nattes` | Nattes collées | libre |
 | `coupe` | `mulet` | Nuque longue | libre |
+| `coupe` | `calvitie` | Un peu dégarnie | libre |
 | `coupe` | `couronne` | Couronne de papé | libre |
 | `coupe` | `chauve` | Crâne poli | libre |
 | `coupe` | `garconne` | Garçonne | libre |
@@ -327,6 +336,7 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `coupe` | `queue` | Queue de cheval | libre |
 | `coupe` | `frisee` | Queue frisée | libre |
 | `coupe` | `chignon` | Chignon | libre |
+| `coupe` | `chignonbas` | Chignon bas | libre |
 | `coupe` | `pompons` | Deux pompons | libre |
 | `coupe` | `tresse` | Tresse | libre |
 | `coupe` | `couettes` | Couettes tressées | libre |
@@ -334,11 +344,20 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `barbe` | `jours` | Trois jours | libre |
 | `barbe` | `courte` | Courte | libre |
 | `barbe` | `longue` | Longue | libre |
+| `barbe` | `capitaine` | De capitaine | libre |
+| `barbe` | `collier` | En collier | libre |
 | `barbe` | `bouc` | Bouc | libre |
-| `barbe` | `moustache` | Moustache | libre |
-| `barbe` | `guidon` | Guidon | libre |
-| `barbe` | `gauloise` | Gauloise | libre |
+| `barbe` | `imperiale` | Impériale | libre |
 | `barbe` | `pattes` | Rouflaquettes | libre |
+| `moustache` | `avec` (départ) | Naturelle | libre |
+| `moustache` | `aucune` | Lèvre rasée | libre |
+| `moustache` | `fine` | Fine | libre |
+| `moustache` | `moustache` | Classique | libre |
+| `moustache` | `brosse` | En brosse | libre |
+| `moustache` | `guidon` | Guidon | libre |
+| `moustache` | `croc` | En croc | libre |
+| `moustache` | `fer` | Fer à cheval | libre |
+| `moustache` | `gauloise` | Gauloise | libre |
 
 ### Tenue
 
@@ -392,17 +411,38 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `pieds` | `baskets` (départ) | Baskets | libre |
 | `pieds` | `espadrilles` | Espadrilles | libre |
 | `pieds` | `bouliste` | Espadrilles du bouliste | libre |
+| `pieds` | `montantes` | Montantes en toile | libre |
 | `pieds` | `obtus` | Baskets OBTUS | 1 titre en tournoi à deux |
-| `pieds` | `claquettes` | Claquettes | 4 400 points d’expérience |
-| `pieds` | `mocassins` | Mocassins | 16 500 points d’expérience |
-| `pieds` | `sandales` | Sandales de curé | 22 000 points d’expérience |
+| `pieds` | `claquettes` | Claquettes | 4 400 points d’expérience |
+| `pieds` | `mocassins` | Mocassins | 16 500 points d’expérience |
+| `pieds` | `sandales` | Sandales de curé | 22 000 points d’expérience |
 | `pieds` | `charentaises` | Charentaises | 7 jours de défi |
 | `pieds` | `palmes` | Palmes | bientôt |
+| `pieds` | `decathlong-marche` | Marche Décathlong | 30 contrats du bar remplis |
+| `pieds` | `obtus-claquettes` | Claquettes Obtus | 28 victoires en multi |
+| `pieds` | `catalanes` | Espadrilles catalanes | 35 réussis aux 100 défis |
+| `pieds` | `petard-montantes` | Montantes Club Pétard | 45 réussis aux 100 défis |
+| `pieds` | `salle` | Baskets de salle usées | 95 contrats du bar remplis |
+| `pieds` | `ms-course` | Course MS Pastaga | 85 victoires en multi |
+| `pieds` | `fede-baskets` | Baskets de la fédé | Niveau 17 de la campagne de tir |
+| `pieds` | `petard-claquettes` | Claquettes Club Pétard | défi du jour fini 16 fois |
+| `pieds` | `fluo` | Course fluo de tonton | 9 500 points d’expérience |
+| `pieds` | `elderape-course` | Course Eldérape | 170 contrats du bar remplis |
+| `pieds` | `shiltonton-espadrilles` | Espadrilles Shiltonton | 85 réussis aux 100 défis |
+| `pieds` | `fer-montantes` | Montantes Au Fer | 260 contrats du bar remplis |
+| `pieds` | `bicolores` | Mocassins bicolores | Niveau 23 de la campagne de tir |
+| `pieds` | `shiltonton-mocassins` | Mocassins Shiltonton | 170 victoires en multi |
 | `chaussettes` | `basses` (départ) | Basses | libre |
 | `chaussettes` | `aucune` | Sans | libre |
 | `chaussettes` | `hautes` | Remontées | libre |
-| `chaussettes` | `rayees` | Rayées | 13 500 points d’expérience |
+| `chaussettes` | `socquettes` | Socquettes | libre |
+| `chaussettes` | `rayees` | Rayées | 13 500 points d’expérience |
 | `chaussettes` | `depareillees` | Dépareillées | défi du jour fini 5 fois |
+| `chaussettes` | `fede-chaussettes` | Chaussettes de la fédé | Niveau 11 de la campagne de tir |
+| `chaussettes` | `ms-chaussettes` | Chaussettes MS Pastaga | 22 victoires en multi |
+| `chaussettes` | `losanges` | Losanges de papé | 14 200 points d’expérience |
+| `chaussettes` | `petard-chaussettes` | Chaussettes Club Pétard | 55 réussis aux 100 défis |
+| `chaussettes` | `obtus-chaussettes` | Chaussettes Obtus | 130 contrats du bar remplis |
 
 ### Accessoires
 
@@ -467,6 +507,7 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `regard` | `yeux` | `siens` (départ, ceux du corps) `#b9a58c`, `noir` `#1d1411`, `brun` `#5b3720`, `noisette` `#94682f`, `ambre` `#c08a2e`, `vert` `#5f8a4a`, `bleu` `#3f83b8`, `gris` `#8296a3`, `bleugris` `#6d8fae`, `vairons` (bleu et brun) `#3f83b9`, `vairons2` (vert et ambre) `#5f8a4b` |
 | `cheveux` | `coupe` | `noir` `#1b1716`, `brun` `#3d2619`, `chatain` `#74513a`, `miel` `#a97a41`, `blond` `#dcb364`, `roux` `#b3511f`, `sel` `#7d7a78`, `blanc` `#e9e5dc`, `mer` `#2a8fb8`, `rose` `#e06a9a` |
 | `poils` | `barbe` | `noir` `#1b1716`, `brun` `#3d2619`, `chatain` `#74513a`, `miel` `#a97a41`, `blond` `#dcb364`, `roux` `#b3511f`, `sel` `#7d7a78`, `blanc` `#e9e5dc`, `mer` `#2a8fb8`, `rose` `#e06a9a` |
+| `moustachecol` | `moustache` | `pareil` (départ, la couleur de la barbe), `noir` `#1b1716`, `brun` `#3d2619`, `chatain` `#74513a`, `miel` `#a97a41`, `blond` `#dcb364`, `roux` `#b3511f`, `sel` `#7d7a78`, `blanc` `#e9e5dc`, `mer` `#2a8fb8`, `rose` `#e06a9a` |
 | `bascol` | `bas` | `sable` `#c8b48a`, `ecru` `#efe6cf`, `kaki` `#6f7350`, `marine` `#25304f`, `gris` `#8b8f94`, `noir` `#26262a`, `tomette` `#8f4436`, `lavande` `#9a86c0`, `menthe` `#5db58d`, `citron` `#e9c93a` |
 | `piedscol` | `pieds` | `sable` `#c8b48a`, `ecru` `#efe6cf`, `kaki` `#6f7350`, `marine` `#25304f`, `gris` `#8b8f94`, `noir` `#26262a`, `tomette` `#8f4436`, `lavande` `#9a86c0`, `menthe` `#5db58d`, `citron` `#e9c93a` |
 | `chausscol` | `chaussettes` | `sable` `#c8b48a`, `ecru` `#efe6cf`, `kaki` `#6f7350`, `marine` `#25304f`, `gris` `#8b8f94`, `noir` `#26262a`, `tomette` `#8f4436`, `lavande` `#9a86c0`, `menthe` `#5db58d`, `citron` `#e9c93a` |

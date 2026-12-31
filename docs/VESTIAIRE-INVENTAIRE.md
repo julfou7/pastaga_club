@@ -119,7 +119,10 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `signe:pansement` | Signes | Pansement sur la joue | Départ | Dès le départ | essayage |
 | `signe:doigt` | Signes | Pansement au doigt | Départ | Dès le départ | essayage |
 | `coupe:court` | Coupe | Courte | Départ | Dès le départ | essayage |
+| `coupe:degrade` | Coupe | Dégradé | Départ | Dès le départ | essayage |
+| `coupe:militaire` | Coupe | Militaire | Départ | Dès le départ | essayage |
 | `coupe:rase` | Coupe | Rasée | Départ | Dès le départ | essayage |
+| `coupe:zero` | Coupe | Boule à zéro | Départ | Dès le départ | essayage |
 | `coupe:brosse` | Coupe | En brosse | Départ | Dès le départ | essayage |
 | `coupe:raie` | Coupe | Raie sur le côté | Départ | Dès le départ | essayage |
 | `coupe:rideau` | Coupe | Rideau | Départ | Dès le départ | essayage |
@@ -134,6 +137,7 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `coupe:locks` | Coupe | Locks | Départ | Dès le départ | essayage |
 | `coupe:nattes` | Coupe | Nattes collées | Départ | Dès le départ | essayage |
 | `coupe:mulet` | Coupe | Nuque longue | Départ | Dès le départ | essayage |
+| `coupe:calvitie` | Coupe | Un peu dégarnie | Départ | Dès le départ | essayage |
 | `coupe:couronne` | Coupe | Couronne de papé | Départ | Dès le départ | essayage |
 | `coupe:chauve` | Coupe | Crâne poli | Départ | Dès le départ | essayage |
 | `coupe:garconne` | Coupe | Garçonne | Départ | Dès le départ | essayage |
@@ -145,6 +149,7 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `coupe:queue` | Coupe | Queue de cheval | Départ | Dès le départ | essayage |
 | `coupe:frisee` | Coupe | Queue frisée | Départ | Dès le départ | essayage |
 | `coupe:chignon` | Coupe | Chignon | Départ | Dès le départ | essayage |
+| `coupe:chignonbas` | Coupe | Chignon bas | Départ | Dès le départ | essayage |
 | `coupe:pompons` | Coupe | Deux pompons | Départ | Dès le départ | essayage |
 | `coupe:tresse` | Coupe | Tresse | Départ | Dès le départ | essayage |
 | `coupe:couettes` | Coupe | Couettes tressées | Départ | Dès le départ | essayage |
@@ -152,11 +157,20 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `barbe:jours` | Barbe | Trois jours | Départ | Dès le départ | essayage |
 | `barbe:courte` | Barbe | Courte | Départ | Dès le départ | essayage |
 | `barbe:longue` | Barbe | Longue | Départ | Dès le départ | essayage |
+| `barbe:capitaine` | Barbe | De capitaine | Départ | Dès le départ | essayage |
+| `barbe:collier` | Barbe | En collier | Départ | Dès le départ | essayage |
 | `barbe:bouc` | Barbe | Bouc | Départ | Dès le départ | essayage |
-| `barbe:moustache` | Barbe | Moustache | Départ | Dès le départ | essayage |
-| `barbe:guidon` | Barbe | Guidon | Départ | Dès le départ | essayage |
-| `barbe:gauloise` | Barbe | Gauloise | Départ | Dès le départ | essayage |
+| `barbe:imperiale` | Barbe | Impériale | Départ | Dès le départ | essayage |
 | `barbe:pattes` | Barbe | Rouflaquettes | Départ | Dès le départ | essayage |
+| `moustache:avec` | Moustache | Naturelle | Départ | Dès le départ | essayage |
+| `moustache:aucune` | Moustache | Lèvre rasée | Départ | Dès le départ | essayage |
+| `moustache:fine` | Moustache | Fine | Départ | Dès le départ | essayage |
+| `moustache:moustache` | Moustache | Classique | Départ | Dès le départ | essayage |
+| `moustache:brosse` | Moustache | En brosse | Départ | Dès le départ | essayage |
+| `moustache:guidon` | Moustache | Guidon | Départ | Dès le départ | essayage |
+| `moustache:croc` | Moustache | En croc | Départ | Dès le départ | essayage |
+| `moustache:fer` | Moustache | Fer à cheval | Départ | Dès le départ | essayage |
+| `moustache:gauloise` | Moustache | Gauloise | Départ | Dès le départ | essayage |
 | `haut:polo` | Haut | Polo du club | Départ | Dès le départ | essayage |
 | `haut:calanque` | Haut | Polo Calanque | Départ | Dès le départ | essayage |
 | `haut:tshirt` | Haut | T-shirt | Départ | Dès le départ | essayage |
@@ -203,19 +217,40 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `bas:fede-pantalon` | Bas | Pantalon de la fédé | Défis | Niveau 21 de la campagne de tir | essayage |
 | `bas:shiltonton-bermuda` | Bas | Bermuda Shiltonton | Progression | 140 victoires en multi | essayage |
 | `pieds:baskets` | Chaussures | Baskets | Départ | Dès le départ | essayage |
-| `pieds:espadrilles` | Chaussures | Espadrilles | Départ | Dès le départ | à compléter |
+| `pieds:espadrilles` | Chaussures | Espadrilles | Départ | Dès le départ | essayage |
 | `pieds:bouliste` | Chaussures | Espadrilles du bouliste | Départ | Dès le départ | essayage |
+| `pieds:montantes` | Chaussures | Montantes en toile | Départ | Dès le départ | essayage |
 | `pieds:obtus` | Chaussures | Baskets OBTUS | Tournoi | Gagner un tournoi à deux | essayage |
-| `pieds:claquettes` | Chaussures | Claquettes | Progression | 4 400 points d’expérience | à compléter |
-| `pieds:mocassins` | Chaussures | Mocassins | Progression | 16 500 points d’expérience | à compléter |
-| `pieds:sandales` | Chaussures | Sandales de curé | Progression | 22 000 points d’expérience | à compléter |
-| `pieds:charentaises` | Chaussures | Charentaises | Défis | Défi du jour fini 7 fois | à compléter |
+| `pieds:claquettes` | Chaussures | Claquettes | Progression | 4 400 points d’expérience | essayage |
+| `pieds:mocassins` | Chaussures | Mocassins | Progression | 16 500 points d’expérience | essayage |
+| `pieds:sandales` | Chaussures | Sandales de curé | Progression | 22 000 points d’expérience | essayage |
+| `pieds:charentaises` | Chaussures | Charentaises | Défis | Défi du jour fini 7 fois | essayage |
 | `pieds:palmes` | Chaussures | Palmes | Premium | Aucun achat | à compléter |
+| `pieds:decathlong-marche` | Chaussures | Marche Décathlong | Progression | 30 contrats du bar remplis | essayage |
+| `pieds:obtus-claquettes` | Chaussures | Claquettes Obtus | Progression | 28 victoires en multi | essayage |
+| `pieds:catalanes` | Chaussures | Espadrilles catalanes | Défis | 35 réussis aux 100 défis | essayage |
+| `pieds:petard-montantes` | Chaussures | Montantes Club Pétard | Défis | 45 réussis aux 100 défis | essayage |
+| `pieds:salle` | Chaussures | Baskets de salle usées | Progression | 95 contrats du bar remplis | essayage |
+| `pieds:ms-course` | Chaussures | Course MS Pastaga | Progression | 85 victoires en multi | essayage |
+| `pieds:fede-baskets` | Chaussures | Baskets de la fédé | Défis | Niveau 17 de la campagne de tir | essayage |
+| `pieds:petard-claquettes` | Chaussures | Claquettes Club Pétard | Défis | Défi du jour fini 16 fois | essayage |
+| `pieds:fluo` | Chaussures | Course fluo de tonton | Progression | 9 500 points d’expérience | essayage |
+| `pieds:elderape-course` | Chaussures | Course Eldérape | Progression | 170 contrats du bar remplis | essayage |
+| `pieds:shiltonton-espadrilles` | Chaussures | Espadrilles Shiltonton | Défis | 85 réussis aux 100 défis | essayage |
+| `pieds:fer-montantes` | Chaussures | Montantes Au Fer | Progression | 260 contrats du bar remplis | essayage |
+| `pieds:bicolores` | Chaussures | Mocassins bicolores | Défis | Niveau 23 de la campagne de tir | essayage |
+| `pieds:shiltonton-mocassins` | Chaussures | Mocassins Shiltonton | Progression | 170 victoires en multi | essayage |
 | `chaussettes:basses` | Chaussettes | Basses | Départ | Dès le départ | essayage |
 | `chaussettes:aucune` | Chaussettes | Sans | Départ | Dès le départ | à compléter |
-| `chaussettes:hautes` | Chaussettes | Remontées | Départ | Dès le départ | à compléter |
-| `chaussettes:rayees` | Chaussettes | Rayées | Progression | 13 500 points d’expérience | à compléter |
-| `chaussettes:depareillees` | Chaussettes | Dépareillées | Défis | Défi du jour fini 5 fois | à compléter |
+| `chaussettes:hautes` | Chaussettes | Remontées | Départ | Dès le départ | essayage |
+| `chaussettes:socquettes` | Chaussettes | Socquettes | Départ | Dès le départ | essayage |
+| `chaussettes:rayees` | Chaussettes | Rayées | Progression | 13 500 points d’expérience | essayage |
+| `chaussettes:depareillees` | Chaussettes | Dépareillées | Défis | Défi du jour fini 5 fois | essayage |
+| `chaussettes:fede-chaussettes` | Chaussettes | Chaussettes de la fédé | Défis | Niveau 11 de la campagne de tir | essayage |
+| `chaussettes:ms-chaussettes` | Chaussettes | Chaussettes MS Pastaga | Progression | 22 victoires en multi | essayage |
+| `chaussettes:losanges` | Chaussettes | Losanges de papé | Progression | 14 200 points d’expérience | essayage |
+| `chaussettes:petard-chaussettes` | Chaussettes | Chaussettes Club Pétard | Défis | 55 réussis aux 100 défis | essayage |
+| `chaussettes:obtus-chaussettes` | Chaussettes | Chaussettes Obtus | Progression | 130 contrats du bar remplis | essayage |
 | `chapeau:aucun` | Chapeau | Tête nue | Départ | Dès le départ | essayage |
 | `chapeau:casquette` | Chapeau | Casquette | Départ | Dès le départ | essayage |
 | `chapeau:bob` | Chapeau | Bob | Départ | Dès le départ | essayage |

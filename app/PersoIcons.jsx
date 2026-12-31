@@ -1,6 +1,8 @@
 import { placements, partners } from "../lib/sponsors.mjs";
 // The small drawings of the menu « Mon joueur »: one for each option. Flat on purpose, they only name what the 3D shows.
+import { lips } from "../lib/beards.mjs";
 import { eyesOf, groups } from "../lib/perso.mjs";
+import { shoes as shoeModels, socks as sockModels, tinted } from "../lib/garde-robe-pieds.mjs";
 
 const ink = "#071c43",
   line = { stroke: ink, strokeWidth: 2.2, strokeLinejoin: "round", strokeLinecap: "round" },
@@ -29,6 +31,10 @@ const chins = {
 const crop = "M15 33C12 17 21 9 33 9C45 9 52 18 49 33C47 29 46 26 44 23C36 25 27 24 22 21C19 25 17 28 15 33Z";
 const hairs = {
   court: { front: crop },
+  degrade: { front: "M19 27C16 16 23 8 33 8C43 8 48 16 45 27C44 23 42 21 40 20C34 22 27 21 23 20C21 22 20 24 19 27Z", mark: "M16.500 31L17.500 25M47.500 31L46.500 25" },
+  militaire: { front: "M18 25L18 16L22 11L42 11L46 16L46 25C44 21 42 20 40 19.500L24 19.500C22 20 20 21 18 25Z", mark: "M16.500 31L17.500 25M47.500 31L46.500 25" },
+  zero: { front: "M17 29C15 18 23 13.500 32 13.500C41 13.500 49 18 47 29C45 22 40 19 32 19C24 19 19 22 17 29Z", soft: true },
+  calvitie: { front: "M16 33C12 21 17 13 23 11C21 15 22 18 19 23C18 26 17 29 16 33ZM48 33C52 21 47 13 41 11C43 15 42 18 45 23C46 26 47 29 48 33ZM27 11C30 9 34 9 37 11C35 14 34 15 32 15C30 15 29 14 27 11Z" },
   rase: { front: "M16 31C14 18 22 12.500 32 12.500C42 12.500 50 18 48 31C46 26 45 23 42 21C35 19 29 19 22 21C19 23 18 26 16 31Z", soft: true },
   brosse: { front: "M16 31L15 17L19 19L20 10L25 14L28 7L32 12L37 7L39 14L45 10L45 19L49 17L48 31C46 26 45 24 43 22C36 21 28 21 21 22C19 24 18 27 16 31Z" },
   raie: { front: "M15 33C12 18 20 9 32 9C45 9 51 18 49 33C47 28 46 24 44 21C36 22 28 20 23 14C23 20 19 27 15 33Z" },
@@ -56,6 +62,7 @@ const hairs = {
   carre: { back: "M32 8C48 8 53 20 52 33L53 48C48 50 44 49 42 47L22 47C20 49 16 50 11 48L12 33C11 20 16 8 32 8Z", front: "M15 33C12 17 21 9 32 9C43 9 52 17 49 33L46 26L18 26Z" },
   long: { back: "M32 7C49 7 53 20 52 33L55 60C49 63 45 62 42 60L22 60C19 62 15 63 9 60L12 33C11 20 15 7 32 7Z", front: "M15 34C12 17 21 8 32 8C43 8 52 17 49 34C46 28 40 22 33 15C28 22 19 27 15 34Z" },
   queue: { back: "M44 12C56 8 62 20 57 32C56 40 58 44 55 48C49 44 47 34 47 24Z", front: crop },
+  chignonbas: { back: "M32 44C41 44 46 48 46 54C46 60 41 62 32 62C23 62 18 60 18 54C18 48 23 44 32 44Z", front: "M15 33C12 17 21 9 32 9C43 9 52 17 49 33C46 25 40 20 32 16C24 20 18 25 15 33Z" },
   chignon: { back: "M32 -1C39 -1 42 4 41 8C40 13 36 14 32 14C28 14 24 13 23 8C22 4 25 -1 32 -1Z", front: "M15 33C12 17 21 9 32 9C43 9 52 17 49 33C46 27 40 21 32 17C24 21 18 27 15 33Z" },
   tresse: { front: "M15 34C12 17 21 8 32 8C43 8 52 17 49 34C46 28 40 22 33 15C28 22 19 27 15 34Z", over: "M46 34C52 34 53 39 50 41C54 43 53 48 50 49C53 51 52 56 49 57L48 62L45 57C42 55 42 51 45 49C41 47 42 43 45 41C42 39 42 35 46 34Z" },
 };
@@ -64,10 +71,19 @@ const beards = {
   courte: { d: "M16 34C18 39 20 41 24 40C28 37.500 36 37.500 40 40C44 41 46 39 48 34C48 48 41 56 32 56C23 56 16 48 16 34ZM28 44C30 43 34 43 36 44C35 47 29 47 28 44Z" },
   longue: { d: "M16 34C18 39 20 41 24 40C28 37.500 36 37.500 40 40C44 41 46 39 48 34C50 50 41 64 32 64C23 64 14 50 16 34ZM28 44C30 43 34 43 36 44C35 47 29 47 28 44Z" },
   bouc: { d: "M27 48C30 50 34 50 37 48C38 54 35 59 32 59C29 59 26 54 27 48Z" },
+  capitaine: { d: "M14 33C17 39 20 42 25 43C28 46 36 46 39 43C44 42 47 39 50 33C54 48 46 63 32 63C18 63 10 48 14 33Z" },
+  collier: { d: "M16 32C17 41 20 51 32 51C44 51 47 41 48 32C51 47 43 58 32 58C21 58 13 47 16 32Z" },
+  imperiale: { d: "M29 48.500C31 49.500 33 49.500 35 48.500C35 54 33.500 60 32 62C30.500 60 29 54 29 48.500Z" },
+  pattes: { d: "M15.500 30L20 30C21 36 21 42 23 46C19 45 16 40 15.500 30ZM48.500 30L44 30C43 36 43 42 41 46C45 45 48 40 48.500 30Z" },
+};
+const moustaches = {
+  fine: { d: "M23 43C26 41 30 40.500 32 41.500C34 40.500 38 41 41 43C38 42.500 34 42.500 32 43C30 42.500 26 42.500 23 43Z" },
+  brosse: { d: "M22 44.500C22 40 27 38 32 38C37 38 42 40 42 44.500C36 43.500 28 43.500 22 44.500Z" },
+  croc: { d: "M32 40C36 38.500 39 41.500 42.500 40.500C45.500 39.500 47 36 46.500 30C49.500 37 48 43 43.500 44C39 45 35 43.500 32 42.500C29 43.500 25 45 20.500 44C16 43 14.500 37 17.500 30C17 36 18.500 39.500 21.500 40.500C25 41.500 28 38.500 32 40Z" },
+  fer: { d: "M21 55C20 47 21 39 32 39C43 39 44 47 43 55L38.500 55C38.500 48 38 44 35 43C33 42.500 31 42.500 29 43C26 44 25.500 48 25.500 55Z" },
   moustache: { d: "M23 43C24 38.500 29 38 32 40C35 38 40 38.500 41 43C38 43 35 43.500 32 42.500C29 43.500 26 43 23 43Z" },
   guidon: { d: "M32 40C35 37.500 39 41 42 41C45 41 46 38 45 36C49 38 47 45 42 45C38 45 35 44 32 42.500C29 44 26 45 22 45C17 45 15 38 19 36C18 38 19 41 22 41C25 41 29 37.500 32 40Z" },
   gauloise: { d: "M22 53C20 47 22 39 32 39.500C42 39 44 47 42 53C39 53 39 47 37 44C34 42.500 30 42.500 27 44C25 47 25 53 22 53Z" },
-  pattes: { d: "M15.500 30L20 30C21 36 21 42 23 46C19 45 16 40 15.500 30ZM48.500 30L44 30C43 36 43 42 41 46C45 45 48 40 48.500 30Z" },
 };
 const hats = {
   casquette: (c) => (
@@ -198,6 +214,9 @@ export function Head({ look, bare, box = "4 -2 56 66", near }) {
     hairy = colour(look, "poils"),
     { back, front, over, mark, soft, edge } = hairs[look.coupe] ?? {},
     beard = beards[look.barbe],
+    // The beards drawn whole have theirs.
+    lip = moustaches[look.moustache !== "avec" ? look.moustache : lips[look.barbe]],
+    lipped = colour(look, "moustachecol") ?? hairy,
     ear = { petites: 3.2, moyennes: 4.4, longues: 5.8, grandes: 6.8 }[look.oreilles],
     brow = brows[look.sourcils],
     hat = !bare && hats[look.chapeau],
@@ -219,6 +238,8 @@ export function Head({ look, bare, box = "4 -2 56 66", near }) {
       {look.signe === "rides" && twice(<P {...thin} strokeWidth="1.300" d="M16.500 32L18.500 33M17 35.500L19 35M26 41C24.500 43 24 45 24.500 47" />)}
       {look.signe === "cicatrice" && <P {...thin} stroke="#a8453c" d="M38 25L43 39M37.500 30L41 28.500M39.500 35.500L43 34" />}
       {beard && <path d={beard.d} fill={hairy} fillRule="evenodd" opacity={beard.soft ? 0.42 : 1} {...(beard.soft ? {} : { ...line, strokeWidth: 1.8 })} />}
+      {beard && look.moustache !== "avec" && ["jours", "courte", "longue"].includes(look.barbe) && <path d="M22 44C22 39 27 37 32 37C37 37 42 39 42 44Z" fill={skin} />}
+      {lip && <path d={lip.d} fill={lipped} {...line} strokeWidth="1.800" />}
       {twice(...(look.regard === "siens" ? ["#5b3720", "#5b3720"] : [...eyesOf(look.regard)].reverse()).map((iris) => (
         <>
           <path d={eyes[look.yeux]} fill="#fff" stroke={ink} strokeWidth="1.500" />
@@ -296,23 +317,46 @@ const bottoms = {
   velours: (c) => <><P fill={c} d={legs(60, 1)} /><P {...thin} stroke={dark} d="M21 10L18 58M25 10L22 58M39 10L42 58M43 10L46 58M29 10L26 50M35 10L38 50" /></>,
 };
 const sole = <P fill="#fff" d="M7 47L57 47C58 52 56 54 53 54L10 54C7 54 6 51 7 47Z" />;
+const high = (c, laces, more) => <>{sole}<P fill={c} d="M8 47L8 12L27 11L28 24L40 35C48 37 56 39 57 47Z" /><P fill="#fff" d="M45 36C52 38 56 41 57 47L43 47Z" /><P {...thin} stroke={laces} strokeWidth="2.400" d="M22 17L29 15M23 24L30 21M28 31L34 26" />{more}</>;
+const run = (c, laces, side) => <><P fill="#fff" d="M4 45L56 47C60 49 59 54 54 54L12 54C6 54 3 50 4 45Z" /><P fill={c} d="M6 46L7 26C13 30 20 27 24 21L39 34C48 36 56 39 57 47Z" /><P {...thin} stroke={side} strokeWidth="3.400" d="M13 41C22 42 28 36 34 42C40 46 46 43 50 42" /><P {...thin} stroke={laces} strokeWidth="2.200" d="M25 31L30 26M30 35L35 30" /></>;
 const shoes = {
   bouliste: () => <>{shoes.espadrilles("#143463")}<circle cx="18" cy="31" r="6" fill="#ff9a22"/><rect x="11" y="33" width="14" height="10" rx="2" fill="#2261a7" stroke="#ffdb9a"/></>,
+  montantes: (c) => high(c, "#fff", <circle cx="17" cy="26" r="4" fill="#fff" stroke={ink} strokeWidth="1.500" />),
+  "petard-montantes": () => high("#5b36a8", "#fff", <P {...thin} stroke="#fff" strokeWidth="2.400" d="M13 34L20 27M18 22L22 20" />),
+  "fer-montantes": () => high("#2a2b2f", "#c22a35", <circle cx="17" cy="30" r="4.500" fill="none" stroke="#c22a35" strokeWidth="2.200" />),
+  salle: () => <>{shoes.baskets("#e9e4d6")}<P {...thin} stroke="#3a6b52" strokeWidth="3" d="M19 45L25 34M26 45L32 38" /></>,
+  "fede-baskets": () => <>{shoes.baskets("#fff")}<P {...thin} stroke="#16233f" strokeWidth="3" d="M20 45L26 33" /><P {...thin} stroke="#c22a35" strokeWidth="3" d="M26 45L31 37" /></>,
+  "decathlong-marche": () => run("#8f979e", "#e9e7e0", "#3a3f47"),
+  "ms-course": () => run("#16233f", "#fff", "#5d6675"),
+  "elderape-course": () => run("#24262b", "#dfe64a", "#dfe64a"),
+  fluo: () => run("#e85fa0", "#f2e14c", "#4fc3a1"),
+  catalanes: () => <>{shoes.espadrilles("#e8b93c")}<P {...thin} stroke="#c22a35" strokeWidth="2.600" d="M14 35L14 45M22 37L22 45M31 36L31 45M40 35L40 45M49 38L49 45" /></>,
+  "shiltonton-espadrilles": () => <>{shoes.espadrilles("#efe4cb")}<P fill="#4a5f94" d="M41 34C49 35 56 39 57 46L43 46Z" /></>,
+  bicolores: () => <>{shoes.mocassins("#24232a")}<P fill="#f1ead9" d="M29 32C36 33 42 36 47 39L43 43C36 42 30 38 29 32Z" /></>,
+  "shiltonton-mocassins": () => <>{shoes.mocassins("#2c3d66")}<P fill="#a9713f" d="M25 33L36 37L34 41L24 37Z" /></>,
+  "obtus-claquettes": () => <>{shoes.claquettes("#24262b")}<P {...thin} stroke="#fff" strokeWidth="2.600" d="M32 38L46 38" /></>,
+  "petard-claquettes": () => <>{shoes.claquettes("#5b36a8")}<P {...thin} stroke="#fff" strokeWidth="2.600" d="M34 41L41 35M43 34L46 32" /></>,
   obtus: () => <>{shoes.baskets("#191921")}<text x="12" y="43" fill="white" fontWeight="bold" fontSize="7">OBTUS</text></>,
   baskets: (c) => <>{sole}<P fill={c} d="M8 47L9 26C14 29 20 28 24 22L38 35C46 37 56 38 57 47Z" /><P {...thin} d="M25 32L30 27M30 36L35 31" /></>,
   espadrilles: (c) => <><P fill="#e2c07c" d="M6 46L58 46C59 52 57 54 54 54L10 54C7 54 5 51 6 46Z" /><P fill={c} d="M7 46L8 32C14 34 22 38 30 35C42 32 56 36 57 46Z" /><P {...thin} strokeDasharray="1.500 3.500" d="M9 50L56 50" /></>,
-  claquettes: (c) => <><P fill={ink} d="M6 45C20 43 44 43 58 45C60 51 57 54 53 54L11 54C6 54 4 50 6 45Z" /><P fill={c} d="M24 45C24 32 34 28 44 32C51 35 54 40 54 45Z" /></>,
-  mocassins: (c) => <><P fill={ink} d="M7 48L57 48L56 53L9 53Z" /><P fill={c} d="M7 48L9 28C16 32 22 32 27 29C36 31 42 34 48 37C55 40 57 44 57 48Z" /><P {...thin} d="M27 29C28 36 36 39 45 36" /><P fill="#ffca1c" d="M25 33L36 37L34 41L24 37Z" /></>,
-  sandales: (c) => <><P fill="#9b7040" d="M6 47L58 47C59 52 57 54 54 54L10 54C6 54 5 51 6 47Z" /><P fill="none" stroke={ink} strokeWidth="8" d="M12 45C11 36 13 30 18 26M28 45C31 37 34 34 38 45M44 45C46 39 50 39 53 45" /><P fill="none" stroke={c} strokeWidth="4.500" d="M12 45C11 36 13 30 18 26M28 45C31 37 34 34 38 45M44 45C46 39 50 39 53 45" /></>,
-  charentaises: (c) => <><P fill="#f3e9d2" d="M7 48L57 48C57 53 55 54 52 54L11 54C8 54 6 52 7 48Z" /><P fill={c} d="M7 48L7 32C12 26 20 28 24 34C34 30 56 33 57 48Z" /><P {...thin} d="M31 33L35 47M40 33L45 47M49 36L53 46M26 40L56 41" /><P fill="#f3e9d2" d="M6 34C10 26 20 26 25 34C19 37 12 37 6 34Z" /></>,
+  claquettes: (c = "#2b4f7c") => <><P fill={ink} d="M6 45C20 43 44 43 58 45C60 51 57 54 53 54L11 54C6 54 4 50 6 45Z" /><P fill={c} d="M24 45C24 32 34 28 44 32C51 35 54 40 54 45Z" /></>,
+  mocassins: (c = "#6b3d22") => <><P fill={ink} d="M7 48L57 48L56 53L9 53Z" /><P fill={c} d="M7 48L9 28C16 32 22 32 27 29C36 31 42 34 48 37C55 40 57 44 57 48Z" /><P {...thin} d="M27 29C28 36 36 39 45 36" /><P fill="#ffca1c" d="M25 33L36 37L34 41L24 37Z" /></>,
+  sandales: (c = "#7a4a28") => <><P fill="#9b7040" d="M6 47L58 47C59 52 57 54 54 54L10 54C6 54 5 51 6 47Z" /><P fill="none" stroke={ink} strokeWidth="8" d="M12 45C11 36 13 30 18 26M28 45C31 37 34 34 38 45M44 45C46 39 50 39 53 45" /><P fill="none" stroke={c} strokeWidth="4.500" d="M12 45C11 36 13 30 18 26M28 45C31 37 34 34 38 45M44 45C46 39 50 39 53 45" /></>,
+  charentaises: (c = "#8e2f2f") => <><P fill="#f3e9d2" d="M7 48L57 48C57 53 55 54 52 54L11 54C8 54 6 52 7 48Z" /><P fill={c} d="M7 48L7 32C12 26 20 28 24 34C34 30 56 33 57 48Z" /><P {...thin} d="M31 33L35 47M40 33L45 47M49 36L53 46M26 40L56 41" /><P fill="#f3e9d2" d="M6 34C10 26 20 26 25 34C19 37 12 37 6 34Z" /></>,
   palmes: (c) => <><P fill={c} d="M5 52C4 40 8 30 18 28C24 30 26 36 32 39L60 45C62 49 61 53 57 54L10 54Z" /><P {...thin} d="M30 44L57 49M27 49L50 52M9 40C14 38 20 39 24 43" /></>,
 };
 const sock = (top) => `M24 ${top}L42 ${top}L42 40C48 43 55 44 55 50C55 54 52 56 48 56L30 56C25 56 24 52 24 47Z`;
 const socks = {
   basses: (c) => <P fill={c} d={sock(32)} />,
   hautes: (c) => <><P fill={c} d={sock(8)} /><P {...thin} d="M24 14L42 14" /></>,
-  rayees: (c) => <><P fill="#fff" d={sock(12)} /><g stroke={c} strokeWidth="4"><path d="M25 19L41 19M25 27L41 27M25 35L41 35" /></g><P {...thin} strokeWidth="2.200" d={sock(12)} /></>,
-  depareillees: (c) => <><g transform="translate(-16 -4) scale(.92)"><P fill="#e06a9a" d={sock(14)} /></g><g transform="translate(8 4) scale(.92)"><P fill={c} d={sock(26)} /><P {...thin} d="M24 33L42 33" /></g></>,
+  rayees: () => <><P fill="#fff" d={sock(12)} /><g stroke="#c22a35" strokeWidth="4"><path d="M25 19L41 19M25 27L41 27M25 35L41 35" /></g><P {...thin} strokeWidth="2.200" d={sock(12)} /></>,
+  socquettes: (c) => <P fill={c} d={sock(39)} />,
+  losanges: () => <><P fill="#6d7350" d={sock(8)} /><P fill="#a8493b" stroke="#d9c7a3" strokeWidth="1.500" d="M33 13L39 21L33 29L27 21ZM33 29L39 37L33 45L27 37Z" /></>,
+  "ms-chaussettes": () => <><P fill="#fff" d={sock(24)} /><P {...thin} stroke="#16233f" strokeWidth="2.400" d="M28 38L30 32L33 36L36 32L38 38" /></>,
+  "obtus-chaussettes": () => <><P fill="#22252b" d={sock(24)} /><P {...thin} stroke="#c22a35" strokeWidth="2.600" d="M25 30L41 30" /><P {...thin} stroke="#fff" strokeWidth="2.600" d="M28 38L38 38" /></>,
+  "fede-chaussettes": () => <><P fill="#16233f" d={sock(8)} /><P {...thin} stroke="#c22a35" strokeWidth="2.600" d="M25 15L41 15" /><P {...thin} stroke="#fff" strokeWidth="2.600" d="M25 19L41 19" /><P fill="#fff" stroke="#ffd16c" strokeWidth="1.500" d="M29 26L37 26L37 32L33 36L29 32Z" /></>,
+  "petard-chaussettes": () => <><P fill="#f3eee0" d={sock(8)} /><P {...thin} stroke="#5b36a8" strokeWidth="3.600" d="M25 15L41 15M30 34L36 27" /></>,
+  depareillees: () => <><g transform="translate(-16 -4) scale(.92)"><P fill="#e06a9a" d={sock(14)} /></g><g transform="translate(8 4) scale(.92)"><P fill="#3f8f7a" d={sock(14)} /><P {...thin} stroke="#f0c94a" d="M25 21L41 21M25 29L41 29" /></g></>,
 };
 const neck = {
   serviette: <P fill="#fff" d="M18 8C24 20 40 20 46 8L53 12L50 54L38 54L38 26C34 28 30 28 26 26L26 54L14 54L11 12Z" />,
@@ -414,7 +458,7 @@ export function OptionIcon({ group, id, look, team }) {
   if (group === "tatouage") return box(<><circle {...line} cx="32" cy="32" r="27" fill={colour(look, "peau")} /><g fill="none" stroke={["p7", "p8", "p9"].includes(look.peau) ? "#1c120e" : "#33454f"} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">{inks[id]}</g></>);
   if (group === "signe" && id === "doigt") return box(<><P fill={colour(look, "peau")} d="M23 58L23 14Q23 7 32 7T41 14L41 58Z" /><P {...thin} strokeWidth="1.800" d="M27 13Q32 9 37 13M28 47L36 47" /><rect {...line} x="19" y="24" width="26" height="14" rx="4" fill="#d99a62" /><rect x="27" y="26.500" width="10" height="9" fill="#fbefdc" /></>);
   const flat = { haut: tops, bas: bottoms, pieds: shoes, chaussettes: socks }[group]?.[id];
-  if (flat) return box(flat(group === "haut" ? team : c));
+  if (flat) return box(flat(group === "haut" ? team : ownColours(group, id) ? undefined : c));
   const thing = { cou: neck, poignet: wrist, ceinture: belt }[group]?.[id];
   if (thing) return box(thing);
   return <Head look={group === "bronzage" ? { ...mine, bronzed: true } : mine} bare={!["chapeau", "lunettes"].includes(group)} box={zooms[group] ?? whole[group]} near={!!zooms[group]} />;
@@ -427,4 +471,6 @@ const arm = (skin, tan, top) => <><P fill={skin} d="M20 20L40 20L41 60L21 60Z" /
     soleil: <><circle cx="32" cy="32" r="8" />{Array.from({ length: 8 }, (_, i) => <path key={i} d="M32 18L32 12" transform={`rotate(${45 * i} 32 32)`} />)}</>,
     boules: <><circle cx="24" cy="36" r="10" /><circle cx="40" cy="36" r="10" /><circle cx="32" cy="18" r="3.500" /></>,
   };
+// A model painted in its own colours keeps them whatever the player picked.
+const ownColours = (group, id) => { const model = { pieds: shoeModels, chaussettes: sockModels }[group]?.[id]; return !!model && !tinted(model); };
 const plainFigure = { base: "homme", carrure: "moyen", taille: "petit" };

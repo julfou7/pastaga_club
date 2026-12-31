@@ -104,6 +104,7 @@ import { existsSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { bottoms, isLong, toiles } from "../lib/garde-robe-bas.mjs";
 import { tissus } from "../lib/garde-robe.mjs";
+import { matieres, shoes, socks, tinted } from "../lib/garde-robe-pieds.mjs";
 import { hides, offered } from "../lib/perso.mjs";
 const cutFile = (name) => {
   const raw = gunzipSync(readFileSync(new URL(`../public/lanceur/habits/bas-${name}.bin`, import.meta.url)));
@@ -135,6 +136,34 @@ test("Une jambe à plat a son côté au milieu, l’avant de l’une à gauche e
 test("Le mollet ne rentre que sous un bas qui descend à la cheville", () => {
   for (const bas of ["jean", "survet", "cargo", "ms-jogging"]) assert.ok(isLong(bas), bas);
   for (const bas of ["bermuda", "short", "bain", "fede-bermuda", undefined, "toString"]) assert.ok(!isLong(bas), String(bas));
+});
+
+test("Chaque paire de chaussures et de chaussettes a sa forme, sa matière et sa place dans le vestiaire, sans la couleur d’une équipe", () => {
+  for (const [slot, name, models, base] of [["pieds", "pieds", shoes, ["baskets", "bouliste"]], ["chaussettes", "chaussette", socks, ["basses"]]]) {
+    for (const [id, model] of Object.entries(models)) {
+      assert.ok(groups[slot].options[id], id);
+      assert.ok(!hides(slot, id, offered), id);
+      for (const end of [".bin", "_relief.webp", "_ombre.webp", "_zones.webp"]) assert.ok(existsSync(new URL(`../public/lanceur/habits/${name}-${model.coupe}${end}`, import.meta.url)), id + end);
+      if (slot === "pieds") assert.ok(matieres[model.tissu], id);
+      assert.doesNotMatch(JSON.stringify(model), /0d62bf|d8431a/i, id);
+    }
+    for (const id of Object.keys(groups[slot].options)) if (!hides(slot, id, offered)) assert.ok(base.includes(id) || models[id], id);
+  }
+});
+test("Une semelle touche le sol sans le traverser, à droite comme à gauche", () => {
+  for (const coupe of new Set(Object.values(shoes).map((model) => model.coupe))) {
+    const raw = gunzipSync(readFileSync(new URL(`../public/lanceur/habits/pieds-${coupe}.bin`, import.meta.url)));
+    const { bas, pas } = JSON.parse(raw.subarray(4, 4 + raw.readUInt32LE(0)).toString()).tables["habit.points"];
+    // The least and the most of each axis: the 16 mm of the sole, and a shoe on each side.
+    assert.ok(Math.abs(bas[1] + 0.016) < 1e-4, coupe);
+    assert.ok(bas[0] < -0.15 && bas[0] + pas[0] * 65535 > 0.15, coupe);
+  }
+});
+test("Le choix de teinte ne compte que pour les modèles sans couleurs à eux", () => {
+  for (const id of ["montantes", "espadrilles"]) assert.ok(tinted(shoes[id]), id);
+  for (const id of ["obtus", "mocassins", "fluo"]) assert.ok(!tinted(shoes[id]), id);
+  for (const id of ["hautes", "socquettes"]) assert.ok(tinted(socks[id]), id);
+  assert.ok(!tinted(socks.losanges));
 });
 
 test("La manche de veste reste continue au coude plié et disparaît avec le polo", () => {
@@ -171,7 +200,7 @@ test("La manche de veste reste continue au coude plié et disparaît avec le pol
   kit.dispose();
 });
 
-test("Deux paires au sol sur les deux chevilles, puis restitution des baskets", () => {
+test("Les espadrilles du bouliste au sol sur les deux chevilles, puis restitution des baskets", () => {
   const root = new T.Group(),
     mesh = { visible: true };
   const kit = clubKit(root, { chaussures: { mesh } });
@@ -191,7 +220,7 @@ test("Deux paires au sol sur les deux chevilles, puis restitution des baskets", 
       who.rest[i * 3 + 1] = height;
       body.places[i].set(foot === "foot_l" ? 0.13 : -0.13, height, 0);
     }
-    for (const pieds of ["bouliste", "obtus"]) {
+    for (const pieds of ["bouliste"]) {
       kit.wear({ ...usual, pieds }, who, body);
       kit.pose(body);
       root.updateMatrixWorld();
