@@ -408,6 +408,10 @@
   grid-template-columns: repeat(auto-fit, minmax(0, 132px));
   justify-content: center;
 }
+/* Three stay side by side: the last one would hide under the edge. */
+.persogrid.few:has(> :nth-child(3)) {
+  grid-template-columns: repeat(3, minmax(0, 132px));
+}
 .persogrid.few button {
   height: 120px;
 }
@@ -834,6 +838,9 @@
 @media (min-aspect-ratio: 1/1) and (min-height: 640px) {
   .persogrid.few {
     grid-template-columns: repeat(auto-fit, minmax(0, 170px));
+  }
+  .persogrid.few:has(> :nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 170px));
   }
   .persogrid.few button {
     height: 170px;

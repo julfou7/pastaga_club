@@ -320,17 +320,35 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `lunettes:petard-etoile` | Lunettes | Étoiles Club Pétard | Défis | 95 réussis aux 100 défis | essayage |
 | `lunettes:shiltonton-soleil` | Lunettes | Soleil Shiltonton | Progression | 200 victoires en multi | essayage |
 | `lunettes:plongee` | Lunettes | Masque de plongée | Premium | Aucun achat | à compléter |
+| `boucle:aucune` | Boucles d’oreilles | Sans | Départ | Dès le départ | essayage |
+| `boucle:puce` | Boucles d’oreilles | Puce | Départ | Dès le départ | essayage |
+| `boucle:anneau` | Boucles d’oreilles | Anneau | Progression | 7 300 points d’expérience | essayage |
+| `bouclecote:deux` | undefined | Les deux | Départ | Dès le départ | essayage |
+| `bouclecote:gauche` | undefined | À gauche | Départ | Dès le départ | essayage |
+| `bouclecote:droite` | undefined | À droite | Départ | Dès le départ | essayage |
 | `cou:aucun` | Cou | Rien | Départ | Dès le départ | essayage |
+| `cou:cordon` | Cou | Cordon de lunettes | Départ | Dès le départ | essayage |
 | `cou:serviette` | Cou | Serviette | Progression | 25 contrats du bar remplis | à compléter |
 | `cou:foulard` | Cou | Foulard | Progression | 120 contrats du bar remplis | à compléter |
-| `cou:sifflet` | Cou | Sifflet d’arbitre | Défis | 50 réussis aux 100 défis | à compléter |
-| `cou:chaine` | Cou | Chaîne en or | Progression | 70 victoires en multi | à compléter |
-| `cou:medaille` | Cou | Médaille de Fanny | Progression | 28 000 points d’expérience | à compléter |
+| `cou:sifflet` | Cou | Sifflet d’arbitre | Défis | 50 réussis aux 100 défis | essayage |
+| `cou:chaine` | Cou | Chaîne en or | Progression | 70 victoires en multi | essayage |
+| `cou:cochonnet` | Cou | Pendentif cochonnet | Progression | 65 contrats du bar remplis | essayage |
+| `cou:cigale` | Cou | Pendentif cigale | Progression | 135 victoires en multi | essayage |
+| `cou:medaille` | Cou | Médaille de Fanny | Progression | 28 000 points d’expérience | essayage |
 | `poignet:aucun` | Poignet | Rien | Départ | Dès le départ | essayage |
 | `poignet:bracelet` | Poignet | Bracelet brésilien | Départ | Dès le départ | essayage |
+| `poignet:festival` | Poignet | Bracelets de festival | Départ | Dès le départ | essayage |
 | `poignet:eponge` | Poignet | Bandeau éponge | Progression | 60 contrats du bar remplis | essayage |
-| `poignet:montre` | Poignet | Montre | Progression | 15 000 points d’expérience | essayage |
+| `poignet:digitale` | Poignet | Montre à quartz | Progression | 70 contrats du bar remplis | essayage |
+| `poignet:cuir` | Poignet | Montre en cuir | Défis | Niveau 6 de la campagne de tir | essayage |
+| `poignet:gourmette` | Poignet | Gourmette | Progression | 120 parties finies en multi | essayage |
+| `poignet:montre` | Poignet | Montre en acier | Progression | 15 000 points d’expérience | essayage |
 | `poignet:or` | Poignet | Montre en or | Progression | 80 victoires en multi | essayage |
+| `poignetcote:gauche` | undefined | À gauche | Départ | Dès le départ | essayage |
+| `poignetcote:droite` | undefined | À droite | Départ | Dès le départ | essayage |
+| `bague:aucune` | Bague | Sans | Départ | Dès le départ | essayage |
+| `bague:alliance` | Bague | Alliance | Départ | Dès le départ | essayage |
+| `bague:chevaliere` | Bague | Chevalière | Défis | Défi du jour fini 40 fois | essayage |
 | `ceinture:aucun` | Ceinture | Rien | Départ | Dès le départ | essayage |
 | `ceinture:chiffon` | Ceinture | Chiffonnette | Départ | Dès le départ | essayage |
 | `ceinture:banane` | Ceinture | Banane | Progression | 90 contrats du bar remplis | à compléter |

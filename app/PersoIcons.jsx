@@ -426,20 +426,38 @@ const socks = {
   "petard-chaussettes": () => <><P fill="#f3eee0" d={sock(8)} /><P {...thin} stroke="#5b36a8" strokeWidth="3.600" d="M25 15L41 15M30 34L36 27" /></>,
   depareillees: () => <><g transform="translate(-16 -4) scale(.92)"><P fill="#e06a9a" d={sock(14)} /></g><g transform="translate(8 4) scale(.92)"><P fill="#3f8f7a" d={sock(14)} /><P {...thin} stroke="#f0c94a" d="M25 21L41 21M25 29L41 29" /></g></>,
 };
+const chainTo = (y) => <><path d={`M10 5C12 18 22 ${y} 32 ${y}C42 ${y} 52 18 54 5`} fill="none" stroke={ink} strokeWidth="6" strokeLinecap="round" /><path d={`M10 5C12 18 22 ${y} 32 ${y}C42 ${y} 52 18 54 5`} fill="none" stroke="#ffca1c" strokeWidth="2.800" /></>;
 const neck = {
   serviette: <P fill="#fff" d="M18 8C24 20 40 20 46 8L53 12L50 54L38 54L38 26C34 28 30 28 26 26L26 54L14 54L11 12Z" />,
   foulard: <><P fill="#d2222c" d="M12 20C22 30 42 30 52 20L54 28C42 38 22 38 10 28Z" /><P fill="#d2222c" d="M29 33L37 33L44 54L34 48L25 56Z" /></>,
   sifflet: <><P {...thin} strokeWidth="2.800" d="M10 6C14 24 24 30 32 32C42 30 50 24 54 6" /><P fill="#ffca1c" d="M20 38L46 32L48 40L38 43C38 52 32 56 26 54C20 52 18 44 20 38Z" /><circle cx="28" cy="46" r="3" fill={ink} /></>,
   chaine: <><path d="M9 10C12 34 22 44 32 46C42 44 52 34 55 10" fill="none" stroke={ink} strokeWidth="7" strokeLinecap="round" /><path d="M9 10C12 34 22 44 32 46C42 44 52 34 55 10" fill="none" stroke="#ffca1c" strokeWidth="3.600" strokeDasharray="4 2" /><circle {...line} cx="32" cy="50" r="7" fill="#ffca1c" /></>,
+  cordon: <><path d="M8 22C4 52 60 52 56 22" fill="none" stroke={ink} strokeWidth="6" strokeLinecap="round" /><path d="M8 22C4 52 60 52 56 22" fill="none" stroke="#7fb2ea" strokeWidth="2.600" strokeDasharray="4 3" /><circle {...line} cx="21" cy="20" r="9" fill="#fff" /><circle {...line} cx="43" cy="20" r="9" fill="#fff" /><P {...thin} d="M30 19L34 19" /></>,
+  cochonnet: <>{chainTo(26)}<circle {...line} cx="32" cy="45" r="13" fill="#e2a55c" /><P {...thin} d="M19.500 43C27 48 37 48 44.500 43" /></>,
+  cigale: <>{chainTo(26)}<P fill="#ffe08a" d="M27 36L14 56L25 58L32 44L39 58L50 56L37 36Z" /><P fill="#ffca1c" d="M26 31L38 31L37 45L32 57L27 45Z" /><circle cx="26" cy="31" r="2.600" fill={ink} /><circle cx="38" cy="31" r="2.600" fill={ink} /></>,
   medaille: <><P fill="#25304f" d="M14 5L26 5L38 34L30 36Z" /><P fill="#d2222c" d="M50 5L38 5L26 34L34 36Z" /><circle {...line} cx="32" cy="45" r="13" fill="#ffca1c" /><text x="32" y="50.500" textAnchor="middle" fontSize="14" fontFamily="var(--display)" fill={ink}>0</text></>,
 };
 const strap = (c, more) => <><P fill={c} d="M25 4L39 4L41 60L23 60Z" />{more}</>;
 const wrist = {
   bracelet: <><path d="M10 34C10 22 54 22 54 34C54 46 10 46 10 34Z" fill="none" stroke={ink} strokeWidth="11" /><path d="M10 34C10 22 54 22 54 34C54 46 10 46 10 34Z" fill="none" stroke="#e9c93a" strokeWidth="7" /><path d="M10 34C10 22 54 22 54 34C54 46 10 46 10 34Z" fill="none" stroke="#5db58d" strokeWidth="7" strokeDasharray="6 6" /></>,
   eponge: <><P fill="#fff" d="M14 18C24 23 40 23 50 18L50 46C40 51 24 51 14 46Z" /><path d="M14.500 28C24 33 40 33 49.500 28L49.500 36C40 41 24 41 14.500 36Z" fill="#d2222c" /></>,
-  montre: strap("#8b5a35", <><circle {...line} cx="32" cy="32" r="15" fill="#fff" /><P {...thin} strokeWidth="2.400" d="M32 23L32 32L38 36" /></>),
+  festival: <>{[["#e0318c", 14], ["#12a5b8", 28], ["#f2b632", 42]].map(([c, y]) => <g key={y}><P fill={c} d={`M8 ${y}C22 ${y + 6} 42 ${y + 6} 56 ${y}L56 ${y + 9}C42 ${y + 15} 22 ${y + 15} 8 ${y + 9}Z`} /><path d={`M20 ${y + 8}L26 ${y + 9}M38 ${y + 9}L44 ${y + 8}`} stroke="#fff" strokeWidth="3.500" /></g>)}</>,
+  digitale: strap("#2b323c", <><P fill="#2b323c" d="M18 15L46 15L51 21L51 43L46 49L18 49L13 43L13 21Z" /><rect {...line} strokeWidth="1.800" x="19" y="23" width="26" height="18" fill="#c3cfac" /><text x="32" y="36.500" textAnchor="middle" fontSize="12" fontWeight="700" fontFamily="monospace" fill={ink}>13:12</text></>),
+  cuir: strap("#8b5a35", <><circle {...line} cx="32" cy="32" r="15" fill="#ffca1c" /><circle cx="32" cy="32" r="10.500" fill="#fff6dd" /><P {...thin} strokeWidth="2.400" d="M32 25L32 32L37 35" /></>),
+  gourmette: <><path d="M7 32C7 20 57 20 57 32" fill="none" stroke={ink} strokeWidth="10" /><path d="M7 32C7 20 57 20 57 32" fill="none" stroke="#c3c8ce" strokeWidth="5.500" strokeDasharray="5 3" /><P fill="#dfe3e8" d="M14 34C24 40 40 40 50 34L50 45C40 51 24 51 14 45Z" /><P {...thin} strokeWidth="1.800" d="M22 42C28 44 36 44 42 42" /></>,
+  montre: strap("#c3c8ce", <><P {...thin} d="M24 12L40 12M24 52L40 52" /><circle {...line} cx="32" cy="32" r="15" fill="#dfe3e8" /><circle cx="32" cy="32" r="10.500" fill="#25304f" /><P {...thin} stroke="#fff" strokeWidth="2.400" d="M32 25L32 32L37 35" /></>),
   or: strap("#e8b30f", <><P {...thin} d="M24 12L40 12M24 52L40 52" /><circle {...line} cx="32" cy="32" r="15" fill="#ffca1c" /><circle cx="32" cy="32" r="10" fill="#fff6dd" /><P {...thin} strokeWidth="2.400" d="M32 25L32 32L37 35" /></>),
 };
+const lobe = (skin, art) => <><P fill={skin} d="M22 8C40 0 54 12 48 28C45 36 42 38 40 46C38 54 26 54 25 45L22 34Z" /><P {...thin} d="M28 16C38 10 46 18 40 27C36 32 34 32 33 38" />{art}</>,
+  ears = {
+    puce: <><circle {...line} strokeWidth="1.800" cx="32" cy="46" r="5" fill="#ffca1c" /><circle cx="32" cy="46" r="2.600" fill="#eaf6ff" /></>,
+    anneau: <><circle cx="32" cy="52" r="8" fill="none" stroke={ink} strokeWidth="6" /><circle cx="32" cy="52" r="8" fill="none" stroke="#ffca1c" strokeWidth="2.800" /></>,
+  },
+  finger = (skin, art) => <><P fill={skin} d="M22 60L22 14Q22 5 32 5T42 14L42 60Z" /><P {...thin} strokeWidth="1.800" d="M27 12Q32 8 37 12M28 25L36 25" />{art}</>,
+  rings = {
+    alliance: <P fill="#ffca1c" d="M20 39C27 43 37 43 44 39L44 45C37 49 27 49 20 45Z" />,
+    chevaliere: <><P fill="#ffca1c" d="M20 40C27 44 37 44 44 40L44 46C37 50 27 50 20 46Z" /><ellipse {...line} cx="32" cy="43" rx="9" ry="7.500" fill="#ffca1c" /><ellipse cx="32" cy="43" rx="5.500" ry="4.200" fill="#27324a" /></>,
+  };
 const strip = <P fill="#6d4a2d" d="M4 12L60 12L60 21L4 21Z" />;
 const belt = {
   chiffon: <>{strip}<P fill="#f3efe2" d="M22 17L42 17L46 54L38 50L32 57L26 50L18 54Z" /><P {...thin} stroke="#d2222c" d="M20.500 43L43.500 43M21 38L43 38" /></>,
@@ -533,6 +551,8 @@ export function OptionIcon({ group, id, look, team }) {
   if (flat) return box(flat(group === "haut" ? team : ownColours(group, id) ? undefined : c));
   const thing = { cou: neck, poignet: wrist, ceinture: belt }[group]?.[id];
   if (thing) return box(thing);
+  if (group === "boucle") return box(lobe(colour(look, "peau"), ears[id]));
+  if (group === "bague") return box(finger(colour(look, "peau"), rings[id]));
   return <Head look={group === "bronzage" ? { ...mine, bronzed: true } : mine} bare={!["chapeau", "lunettes"].includes(group)} box={zooms[group] ?? whole[group]} near={!!zooms[group]} />;
 }
 // A bare arm out of a sleeve, pale, then tanned.
