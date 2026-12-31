@@ -406,8 +406,8 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `pieds` | `salle` | Baskets de salle usées | 95 contrats du bar remplis |
 | `pieds` | `ms-course` | Course MS Pastaga | 85 victoires en multi |
 | `pieds` | `fede-baskets` | Baskets de la fédé | Niveau 17 de la campagne de tir |
-| `pieds` | `petard-claquettes` | Claquettes Club Pétard | défi du jour fini 10 fois |
-| `pieds` | `fluo` | Course fluo de tonton | 7 600 points d’expérience |
+| `pieds` | `petard-claquettes` | Claquettes Club Pétard | défi du jour fini 16 fois |
+| `pieds` | `fluo` | Course fluo de tonton | 9 500 points d’expérience |
 | `pieds` | `elderape-course` | Course Eldérape | 170 contrats du bar remplis |
 | `pieds` | `shiltonton-espadrilles` | Espadrilles Shiltonton | 85 réussis aux 100 défis |
 | `pieds` | `fer-montantes` | Montantes Au Fer | 260 contrats du bar remplis |

@@ -109,8 +109,8 @@ Même principe : huit **formes** de chaussures (`basket`, `montante`, `course`, 
 | `pieds:salle` | Baskets de salle usées | `basket` | Aucune | Cuir écru usé, deux bandes et talon verts, semelle de gomme | 95 contrats du bar remplis |
 | `pieds:ms-course` | Course MS Pastaga | `course` | MS PASTAGA | Marine, éclair gris, talon blanc, logo | 85 victoires en multi |
 | `pieds:fede-baskets` | Baskets de la fédé | `basket` | FF PASTAGA | Blanches, bandes marine et rouge, écusson, talon marine | Niveau 17 de la campagne de tir |
-| `pieds:petard-claquettes` | Claquettes Club Pétard | `claquette` | CLUB PÉTARD | Semelle ivoire, bride violette, logo | 10 jours de défi |
-| `pieds:fluo` | Course fluo de tonton | `course` | Aucune | Rose, jaune et vert d'eau, lacets jaunes | 7 600 points d'expérience |
+| `pieds:petard-claquettes` | Claquettes Club Pétard | `claquette` | CLUB PÉTARD | Semelle ivoire, bride violette, logo | 16 jours de défi |
+| `pieds:fluo` | Course fluo de tonton | `course` | Aucune | Rose, jaune et vert d'eau, lacets jaunes | 9 500 points d'expérience |
 | `pieds:elderape-course` | Course Eldérape | `course` | ELDÉRAPE | Noires, éclair, talon et lacets jaunes | 170 contrats du bar remplis |
 | `pieds:shiltonton-espadrilles` | Espadrilles Shiltonton | `espadrille` | SHILTONTON | Écrues, bout et talon bleu passé, broderie | 85 réussis aux 100 défis |
 | `pieds:fer-montantes` | Montantes Au Fer | `montante` | PÉTANQUE AU FER | Noires, lacets et logo rouges | 260 contrats du bar remplis |
