@@ -140,3 +140,32 @@ test("Les chances de gagner : perdu, revenu, renversé, et le pronostic rappelé
   assert.deepEqual(keys([0.5, 0.45], { floor: true, joked: true }), []);
   assert.ok(!keys([0.5, 0.01]).includes("prono-sol"));
 });
+
+test("Dans une partie en 7, Dédé ne parle jamais d'une partie en treize", () => {
+  const g = play([], [rival]),
+    told = (goal) => {
+      const say = createCommentator(), heard = [];
+      for (let id = 9; id < 400; id += 3) for (const said of [say.idle({ ...g, goal, last: { ...g.last, id } }), say.supporter({ ...g, goal, last: { ...g.last, id } }, "pique")]) heard.push(...(said ?? []));
+      return heard.filter((id) => /treize/i.test(lines[id]));
+    };
+  assert.deepEqual(told(7), []);
+  assert.deepEqual(told(13).toSorted(), ["supporter-5", "temps-mort-6"]);
+});
+
+test("« Pas une ratée depuis le début » : six boules vues, toutes propres", () => {
+  const mine = (x) => boule(9, 0, x),
+    run = (gaps, boules = (n) => n + 1) => {
+      const say = createCommentator();
+      return gaps.flatMap((x, n) => {
+        const g = play([rival], [rival, mine(x)], { goal: 13, deeds: [{ boules: boules(n), calls: {} }, {}, {}, {}], last: { id: 9 + 4 * n } });
+        g.balls = g.balls.map((b) => (b.id === 9 ? { ...b, id: g.last.id } : b));
+        return say.live(g, { touch: null, drop: 0, jack: null, near: 1, stop: 1, over: 1, settled: 1, lost: null, exit: null, passed: null, depth: null, second: null, bounce: null }).flatMap(({ ids }) => ids);
+      }).includes("fil-propre-1");
+    },
+    good = Array(12).fill(0.35);
+  assert.equal(run(good), true);
+  // Une seule boule à 45 cm, sans le point.
+  assert.equal(run([0.5, ...good]), false);
+  // Le jeu rouvert en route : les premières boules n'ont pas été vues.
+  assert.equal(run(good, (n) => n + 4), false);
+});

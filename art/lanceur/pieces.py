@@ -1,6 +1,6 @@
 """Des surfaces et des images pour ce qui se porte sur la tête : une nappe en lignes et colonnes, un tube, des mèches, une feuille à
 peindre où la hauteur du tissu devient un relief juste. coiffer.py et chapeaux.py s'en servent."""
-import os
+import json, os
 import numpy as np
 from PIL import Image
 from cheveux import grille_ruban
@@ -120,10 +120,13 @@ class Feuille:
         self.L, self.H = large, haut
         self.clair, self.couleur, self.propre = np.ones((haut, large), np.float32), np.ones((haut, large, 3), np.float32), np.zeros((haut, large), np.float32)
         self.relief = np.broadcast_to(np.float32([0, 0, 1]), (haut, large, 3)).copy()
+        self.patron = {}  # les bandes à nommer, pour ce que le jeu peint lui-même
 
-    def bande(self, x0, y0, x1, y1, metres, peindre):
+    def bande(self, x0, y0, x1, y1, metres, peindre, nom=None):
         """`peindre(s, t)` rend (hauteur, clair, couleur, propre) ; s va de gauche à droite et t de bas en haut, en mètres."""
         n, m = y1 - y0, x1 - x0
+        if nom:
+            self.patron[nom] = [round(float(x), 5) for x in (x0 / self.L, y0 / self.H, x1 / self.L, y1 / self.H, *metres)]
         s, t = np.meshgrid((np.arange(m) + 0.5) / m * metres[0], (1 - (np.arange(n) + 0.5) / n) * metres[1])
         h, clair, couleur, propre = peindre(s, t)
         h = np.broadcast_to(h, s.shape).astype(np.float32)
@@ -132,10 +135,12 @@ class Feuille:
         self.relief[z] = r / np.linalg.norm(r, axis=-1, keepdims=True)
         self.clair[z], self.couleur[z], self.propre[z] = clair, couleur, propre
 
-    def tour(self, y0, y1, long, devant, haut, peindre):
+    def tour(self, y0, y1, long, devant, haut, peindre, nom=None):
         """Une bande qui fait le tour de la tête : la moitié de ses points pour le `devant`, où est le logo, le reste pour les côtés et le
         dos. `long`, `devant` : en mètres. Le milieu de la bande est devant."""
         cote = (long - devant) / 2
+        if nom:
+            self.patron[nom] = [0, round(y0 / self.H, 5), 1, round(y1 / self.H, 5), round(float(long), 5), round(float(haut), 5), round(float(devant), 5)]
         for x0, x1, s0, m in ((0, self.L // 4, 0, cote), (self.L // 4, 3 * self.L // 4, cote, devant), (3 * self.L // 4, self.L, cote + devant, cote)):
             self.bande(x0, y0, x1, y1, (m, haut), lambda s, t: peindre(s + s0, t))
 
@@ -143,6 +148,8 @@ class Feuille:
         c = np.clip(self.couleur * self.clair[..., None] * 0.96, 0, 1)
         Image.fromarray((np.dstack([c, 0.5 + 0.5 * np.clip(self.propre, 0, 1)]) * 255 + 0.5).astype(np.uint8)).save(f"{dossier}/{nom}_couleur.png")
         Image.fromarray((np.clip(self.relief * 0.5 + 0.5, 0, 1) * 255 + 0.5).astype(np.uint8)).save(f"{dossier}/{nom}_relief.png")
+        with open(f"{dossier}/{nom}_patron.json", "w") as f:
+            json.dump(self.patron, f)
 
 
 def devant(colonnes, large):
