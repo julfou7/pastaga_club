@@ -148,7 +148,7 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 ## Par quoi commencer
 
 1. Le personnage actuel dans le menu : fait (#228).
-2. `base`, `peau`, `carrure`, `age`, puis `coupe` et `barbe` : ce sont elles qui rendent chacun reconnaissable. `GENS`, dans [`art/lanceur/perso.py`](../art/lanceur/perso.py), décrit déjà sept corps par des nombres : trois femmes et quatre hommes, de 23 à 62 ans, de 1,58 à 1,85 m.
+2. `base`, `peau`, `carrure`, `age`, puis `coupe` et `barbe` : ce sont elles qui rendent chacun reconnaissable. `GENS`, dans [`art/lanceur/perso.py`](../art/lanceur/perso.py), décrit déjà sept corps par des nombres : trois femmes et quatre hommes, de 23 à 62 ans, de 1,58 à 1,85 m. Le corps d'enfant (`art/lanceur/enfant.py`) n'en est pas un : il vient de la place `kid`, et aucune valeur de `perso` ne doit y mener.
 3. Les pièces libres : trois hauts, quatre bas, deux paires de chaussures, trois sortes de chaussettes avec « sans », la casquette, le bob, les lunettes de vue, le bracelet, la chiffonnette.
 4. Le `look` en partie.
 5. Les pièces à gagner, celles des niveaux 2 à 5 d'abord.
