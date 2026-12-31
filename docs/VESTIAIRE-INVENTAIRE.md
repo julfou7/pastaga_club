@@ -93,8 +93,9 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `sourcils:fins` | Sourcils | Fins | Départ | Dès le départ | essayage |
 | `sourcils:arques` | Sourcils | Arqués | Départ | Dès le départ | essayage |
 | `sourcils:epais` | Sourcils | Épais | Départ | Dès le départ | essayage |
-| `sourcils:broussaille` | Sourcils | En broussaille | Départ | Dès le départ | à compléter |
+| `sourcils:broussaille` | Sourcils | En broussaille | Départ | Dès le départ | essayage |
 | `sourcils:mono` | Sourcils | Monosourcil | Départ | Dès le départ | essayage |
+| `sourcils:encoche` | Sourcils | Avec une encoche | Départ | Dès le départ | essayage |
 | `nez:droit` | Nez | Droit | Départ | Dès le départ | essayage |
 | `nez:retrousse` | Nez | Retroussé | Départ | Dès le départ | essayage |
 | `nez:long` | Nez | Long | Départ | Dès le départ | essayage |
@@ -158,6 +159,10 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `coupe:pompons` | Coupe | Deux pompons | Départ | Dès le départ | essayage |
 | `coupe:tresse` | Coupe | Tresse | Départ | Dès le départ | essayage |
 | `coupe:couettes` | Coupe | Couettes tressées | Départ | Dès le départ | essayage |
+| `meche:aucune` | Mèches | Sans mèche | Départ | Dès le départ | essayage |
+| `meche:devant` | Mèches | Mèche de devant | Départ | Dès le départ | essayage |
+| `meche:balayage` | Mèches | Balayage | Départ | Dès le départ | essayage |
+| `meche:pointes` | Mèches | Pointes colorées | Départ | Dès le départ | essayage |
 | `barbe:aucune` | Barbe | Rasé de près | Départ | Dès le départ | essayage |
 | `barbe:jours` | Barbe | Trois jours | Départ | Dès le départ | essayage |
 | `barbe:courte` | Barbe | Courte | Départ | Dès le départ | essayage |
@@ -305,14 +310,14 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `chapeau:elderape-casquette` | Chapeau | Casquette Eldérape | Progression | 190 contrats du bar remplis | essayage |
 | `chapeau:shiltonton-casquette` | Chapeau | Casquette Shiltonton | Progression | 160 victoires en multi | essayage |
 | `chapeau:fer-casquette` | Chapeau | Casquette Au Fer | Progression | 240 contrats du bar remplis | essayage |
-| `porthaut:droit` | Façon de porter un haut | Comme il tombe | Départ | Dès le départ | essayage |
-| `porthaut:rentre` | Façon de porter un haut | Rentré | Départ | Dès le départ | essayage |
-| `porthaut:col` | Façon de porter un haut | Col relevé | Départ | Dès le départ | essayage |
-| `porthaut:manches` | Façon de porter un haut | Manches retroussées | Départ | Dès le départ | essayage |
-| `porthaut:rentrecol` | Façon de porter un haut | Rentré, col relevé | Départ | Dès le départ | essayage |
-| `porthaut:rentremanches` | Façon de porter un haut | Rentré, manches retroussées | Départ | Dès le départ | essayage |
-| `porthaut:colmanches` | Façon de porter un haut | Col relevé, manches retroussées | Départ | Dès le départ | essayage |
-| `porthaut:total` | Façon de porter un haut | La totale | Départ | Dès le départ | essayage |
+| `porthaut:droit` | Façon de porter | Comme il tombe | Départ | Dès le départ | essayage |
+| `porthaut:rentre` | Façon de porter | Rentré | Départ | Dès le départ | essayage |
+| `porthaut:col` | Façon de porter | Col relevé | Départ | Dès le départ | essayage |
+| `porthaut:manches` | Façon de porter | Manches retroussées | Départ | Dès le départ | essayage |
+| `porthaut:rentrecol` | Façon de porter | Rentré, col relevé | Départ | Dès le départ | essayage |
+| `porthaut:rentremanches` | Façon de porter | Rentré, manches retroussées | Départ | Dès le départ | essayage |
+| `porthaut:colmanches` | Façon de porter | Col relevé, manches retroussées | Départ | Dès le départ | essayage |
+| `porthaut:total` | Façon de porter | La totale | Départ | Dès le départ | essayage |
 | `port:droit` | Façon de porter | Visière devant | Départ | Dès le départ | essayage |
 | `port:envers` | Façon de porter | À l’envers | Départ | Dès le départ | essayage |
 | `port:travers` | Façon de porter | De travers | Départ | Dès le départ | essayage |

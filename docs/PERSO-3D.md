@@ -4,7 +4,7 @@ Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. 
 
 - **Ce qui existe** : les étapes Corps, Visage, Tête, Tenue et Sponsors de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 367 variantes, 102 couleurs et [29 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 380 variantes, 115 couleurs et [29 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -147,6 +147,8 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 - `poils` teinte la barbe et les sourcils. `moustachecol` teinte la moustache, `pareil` la laisse de la couleur de la barbe.
 - **La moustache est une pièce à part** (#302) : `avec` garde celle qui va avec la barbe (`lips`, `lib/beards.mjs`), `aucune` rase la lèvre. Un perso gardé d'avant, avec `barbe: "guidon"` par exemple, devient `moustache: "guidon"` sans rien changer à l'image (`apart`, `lib/perso.mjs`).
 - **Les cheveux blancs** (`blancs`, `poilsblancs`) blanchissent une mèche après l'autre dans le dessin du cheveu (`greying`, `lib/lanceur.js`), quelle que soit la couleur choisie. Aucune image de plus.
+- **Mèches et racines** (`streaking`, `lib/lanceur.js`) : la seconde couleur est posée par le dessin du cheveu, d'après la place du point sur la tête au repos. `devant` est une bande à gauche du front, `balayage` de fines bandes qui suivent la chute des cheveux, `pointes` le bas des cheveux longs ou ce qui dépasse le plus des courts (`reachOf`). `decolore` garde des racines `#4a3322`, et la peau dessous aussi. Aucune image ni maille de plus, toutes les coupes la prennent.
+- **Sourcils** : `broussaille` dessine douze fois les mêmes poils, de plus en plus haut et chacun à sa longueur. `mono` les dessine une seconde fois, glissés au-dessus du nez. `encoche` coupe le gauche. De loin, au bord du terrain, une seule couche suffit.
 - `bascol` teinte le bermuda, le short, le jean, le pantalon de toile et le velours. Les autres bas ont leurs couleurs. `chapeaucol` teinte `casquette`, `bob`, `beret`, `visiere` et `bonnet`, `lunettescol` teinte `vue`, `rondes` et `soleil` : les autres ont leurs couleurs.
 - **Bras, jambes et posture** (`lib/allure.js`) : on allonge les os, jamais les points. Les pieds restent au sol, tout le geste grandit avec les jambes et les vêtements suivent. Au bout des curseurs, 9 % sur les jambes et 8 % sur les bras. La hauteur totale ne change pas. Une posture tourne le dos, la tête, les épaules ou les hanches, seulement au repos.
 - **Aucun avantage en jeu** : la taille, la longueur des membres, la posture et la carrure ne changent ni la hauteur du lâcher, ni la trajectoire, ni la durée des gestes. La caméra monte seulement assez pour voir par-dessus lui (`overHead`, `lib/cameras.mjs`).
@@ -246,6 +248,7 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `sourcils` | `epais` | Épais | libre |
 | `sourcils` | `broussaille` | En broussaille | libre |
 | `sourcils` | `mono` | Monosourcil | libre |
+| `sourcils` | `encoche` | Avec une encoche | libre |
 | `nez` | `droit` (départ) | Droit | libre |
 | `nez` | `retrousse` | Retroussé | libre |
 | `nez` | `long` | Long | libre |
@@ -350,6 +353,10 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `coupe` | `pompons` | Deux pompons | libre |
 | `coupe` | `tresse` | Tresse | libre |
 | `coupe` | `couettes` | Couettes tressées | libre |
+| `meche` | `aucune` (départ) | Sans mèche | libre |
+| `meche` | `devant` | Mèche de devant | libre |
+| `meche` | `balayage` | Balayage | libre |
+| `meche` | `pointes` | Pointes colorées | libre |
 | `barbe` | `aucune` (départ) | Rasé de près | libre |
 | `barbe` | `jours` | Trois jours | libre |
 | `barbe` | `courte` | Courte | libre |
@@ -592,7 +599,8 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | Emplacement | Teinte de | Couleurs |
 | --- | --- | --- |
 | `regard` | `yeux` | `siens` (départ, ceux du corps) `#b9a58c`, `noir` `#1d1411`, `brun` `#5b3720`, `noisette` `#94682f`, `ambre` `#c08a2e`, `vert` `#5f8a4a`, `bleu` `#3f83b8`, `gris` `#8296a3`, `bleugris` `#6d8fae`, `vairons` (bleu et brun) `#3f83b9`, `vairons2` (vert et ambre) `#5f8a4b` |
-| `cheveux` | `coupe` | `noir` `#1b1716`, `brun` `#3d2619`, `chatain` `#74513a`, `miel` `#a97a41`, `blond` `#dcb364`, `roux` `#b3511f`, `sel` `#7d7a78`, `blanc` `#e9e5dc`, `mer` `#2a8fb8`, `rose` `#e06a9a` |
+| `cheveux` | `coupe` | `noir` `#1b1716`, `brun` `#3d2619`, `chatain` `#74513a`, `miel` `#a97a41`, `blond` `#dcb364`, `roux` `#b3511f`, `sel` `#7d7a78`, `blanc` `#e9e5dc`, `mer` `#2a8fb8`, `rose` `#e06a9a`, `decolore` `#ecdcb6` |
+| `mechecol` | `meche` | `noir` `#1b1716`, `chatain` `#74513a`, `miel` `#a97a41`, `blond` `#dcb364`, `roux` `#b3511f`, `blanc` `#e9e5dc`, `mer` `#2a8fb8`, `rose` `#e06a9a`, `decolore` `#ecdcb6`, `rouge` `#a81f33`, `violet` `#7a45a8`, `vert` `#3f9f78` |
 | `poils` | `barbe` | `noir` `#1b1716`, `brun` `#3d2619`, `chatain` `#74513a`, `miel` `#a97a41`, `blond` `#dcb364`, `roux` `#b3511f`, `sel` `#7d7a78`, `blanc` `#e9e5dc`, `mer` `#2a8fb8`, `rose` `#e06a9a` |
 | `moustachecol` | `moustache` | `pareil` (départ, la couleur de la barbe), `noir` `#1b1716`, `brun` `#3d2619`, `chatain` `#74513a`, `miel` `#a97a41`, `blond` `#dcb364`, `roux` `#b3511f`, `sel` `#7d7a78`, `blanc` `#e9e5dc`, `mer` `#2a8fb8`, `rose` `#e06a9a` |
 | `bascol` | `bas` | `sable` `#c8b48a`, `ecru` `#efe6cf`, `kaki` `#6f7350`, `marine` `#25304f`, `gris` `#8b8f94`, `noir` `#26262a`, `tomette` `#8f4436`, `lavande` `#9a86c0`, `menthe` `#5db58d`, `citron` `#e9c93a` |
