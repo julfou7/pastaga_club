@@ -524,12 +524,24 @@ const zooms = { yeux: "14 14 36 36", sourcils: "14 10 36 36", nez: "17 22 30 30"
   whole = { tete: "9 5 46 54", menton: "14 28 36 36", oreilles: "7 5 50 54" };
 const box = (art) => <svg viewBox="0 0 64 64" aria-hidden="true">{art}</svg>;
 
+// How someone stands, seen from the side, or from the front for the hip. `nose`: where it points, in degrees.
+const stances = {
+  naturel: { trunk: "M31 26L31 38", arm: "M31 25L34 42", legs: "M31 43L32 60", head: [34, 11], nose: 5 },
+  droit: { trunk: "M31 25C35 29 34 34 30 38", arm: "M27 25L22 41", legs: "M31 43L31 60", head: [31, 11.5], nose: 0 },
+  voute: { trunk: "M36 26C30 25 27 31 28 38", arm: "M37 27L40 44", legs: "M29 43L32 60", head: [45, 16], nose: 32 },
+  dehanche: { trunk: "M30 25L35 37", arm: "M39 25L47 33L40 39", legs: "M38 42L35 60M31 43L24 60", head: [29, 11] },
+  menton: { trunk: "M31 26L31 38", arm: "M30 25L29 42", legs: "M31 43L31 60", head: [32, 11], nose: -38 },
+};
 // The drawing of the option `id` of a group, on someone who already has `look`. `team`: the colour of the top.
 export function OptionIcon({ group, id, look, team }) {
   const mine = { ...look, [group]: id },
     tint = groups[group].tint,
     c = tint && colour(look, tint);
   if (["carrure", "taille", "base"].includes(group)) return <Figure look={mine} />;
+  if (group === "posture") {
+    const { trunk, arm: along, legs, head: [x, y], nose } = stances[id];
+    return box(<><path d={legs} fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" /><path d={trunk} fill="none" stroke={ink} strokeWidth="17" strokeLinecap="round" /><path d={trunk} fill="none" stroke="#8fb7d6" strokeWidth="12.500" strokeLinecap="round" /><P fill="none" strokeWidth="4" d={along} />{nose === undefined ? <><circle {...line} cx={x} cy={y} r="8.500" fill={colour(look, "peau")} /><path d={`M${x - 8} ${y - 1}A8.500 8.500 0 0 1 ${x + 8} ${y - 1}Q${x} ${y - 6} ${x - 8} ${y - 1}Z`} fill={colour(look, "cheveux")} stroke={ink} strokeWidth="2" strokeLinejoin="round" /><circle cx={x - 2.8} cy={y + 1.5} r="1.300" fill={ink} /><circle cx={x + 2.8} cy={y + 1.5} r="1.300" fill={ink} /></> : <g transform={`rotate(${nose} ${x} ${y})`}><circle {...line} cx={x + 8} cy={y + 2} r="2.200" fill={colour(look, "peau")} /><circle {...line} cx={x} cy={y} r="8.500" fill={colour(look, "peau")} /><circle cx={x + 7} cy={y + 2} r="2" fill={colour(look, "peau")} /><path d={`M${x + 6} ${y - 6}A8.500 8.500 0 1 0 ${x - 5} ${y + 6.5}C${x - 1} ${y + 2} ${x - 3} ${y - 3} ${x + 6} ${y - 6}Z`} fill={colour(look, "cheveux")} stroke={ink} strokeWidth="2" strokeLinejoin="round" /><circle cx={x + 3.5} cy={y - 0.5} r="1.500" fill={ink} /></g>}</>);
+  }
   if (group === "victoire")
     return id === "sieste" ? box(asleep) : <Figure look={plainFigure} fill="#ffca1c" {...feasts[id]} />;
   if (group === "age") return <span className="persoage">{ages[id]}<i>ans</i></span>;
