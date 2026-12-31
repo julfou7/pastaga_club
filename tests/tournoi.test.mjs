@@ -232,7 +232,9 @@ test("À chaque tour, chacun garde son perso, les deux ordis sont différents, e
       assert.notEqual(looks[1].name, looks[3].name);
       assert.equal(personsOf(g).length, new Set(looks.map((l) => l.name)).size);
       assert.deepEqual(looks.map((l) => l.text), ["", "", "Ben", ""]);
-      assert.deepEqual(printsOf(g), [{ team: 0, text: "Ben" }]);
+      // En face, un joueur à quatre étoiles a son nom à lui.
+      assert.deepEqual(printsOf(g).filter(({ team }) => !team), [{ team: 0, text: "Ben" }]);
+      assert.ok(printsOf(g).every(({ team, text }) => !team || text === " "));
       if (r === 3) break;
       finish(g, true);
       start(g);

@@ -8,6 +8,7 @@ import { dressOf, personsOf } from "../lib/people.mjs";
 import { shapeOf } from "../lib/cup-shape.js";
 import { filesOf, made, none, roofOf } from "../lib/coiffe.js";
 import { gestures, pointings } from "../lib/gesture-profiles.mjs";
+import { hats } from "../lib/garde-robe-tete.mjs";
 import { groups } from "../lib/perso.mjs";
 
 test("Le casting couvre exactement les 25 pointeurs et 25 tireurs sans dupliquer leurs silhouettes", () => {
@@ -50,7 +51,7 @@ test("Seuls les adversaires du tour portent leur fiche, même si une personne a 
   assert.deepEqual(personsOf(g), [...new Set([1, 0, 2, 3].map((i) => dressOf(g, i).name))]);
   assert.equal(JSON.stringify(g), saved);
   delete g.cup;
-  assert.equal(dressOf(g, 1).look, null);
+  assert.equal(dressOf(g, 1).look.motion, undefined);
 });
 
 test("Les volumes sont reproductibles et épargnent les mains et les pieds au repos", () => {
@@ -81,7 +82,7 @@ test("Chacun des cinquante a sa tête, faite de pièces qui existent, d’une se
     // La barbe et les sourcils prennent la couleur des cheveux.
     assert.match(tint.hair, /^#[0-9a-f]{6}$/, look.name);
     assert.equal(poils, undefined);
-    for (const [slot, name] of Object.entries({ coupe, barbe, chapeau, lunettes })) if (!none.has(name)) assert.ok(made[slot].includes(name), `${look.name} : ${name}`);
+    for (const [slot, name] of Object.entries({ coupe, barbe, chapeau, lunettes })) if (!none.has(name)) assert.ok(made[slot].includes(name) || (slot === "chapeau" && made.chapeau.includes(hats[name]?.coupe)), `${look.name} : ${name}`);
     heads.add([body, coupe, barbe, chapeau, lunettes, tint.hair].join());
   }
   assert.deepEqual(original, ["Zézette", "Marius", "Fanny", "Tonton Jo", "Jo le Bar", "Nine"]);
