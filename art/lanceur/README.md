@@ -39,7 +39,7 @@ Python 3.13 avec `numpy` et `pillow`. Les dossiers de travail sont hors du dép�
 | L'enfant du mode enfant | [`enfant.py`](enfant.py) | Le corps d'enfant de MakeHuman (CC0, 10 ans), 1,32 m, posé sur le squelette de tout le monde, et sa peau tirée de celle de Fanny : `python3 enfant.py ../../public/lanceur`, en quelques secondes, sans Blender. Mêmes sources que `perso.py`. Jamais un adulte rapetissé. Il n'est porté que par la place `kid` (`kids`, `lib/people.mjs`) |
 | Les marques de la peau | [`marques.py`](marques.py) | Taches de rousseur, rides, rougeurs, bronzage, tatouages, pansement et cicatrice, dessinés ici dans une seule image, `marques.webp` : `python3 marques.py ../../public/lanceur`, en 12 secondes, sans Blender. Il écrit aussi où poser chaque dessin, à recopier dans `lib/marks.mjs`. |
 | Les chaussures | [`chaussures.py`](chaussures.py) | À lacets, et les chaussettes |
-| Coupes, barbes, chapeaux, lunettes | [`coiffes.py`](coiffes.py), [`planter.py`](planter.py), [`chapeaux.py`](chapeaux.py) | La bibliothèque que tous les corps se partagent, sur la tête de l'homme de base. `planter.py` plante les mèches une par une et dessine leurs images |
+| Coupes, barbes, chapeaux, lunettes | [`coiffes.py`](coiffes.py), [`planter.py`](planter.py), [`chapeaux.py`](chapeaux.py), [`couvrechefs.py`](couvrechefs.py) | La bibliothèque que tous les corps se partagent, sur la tête de l'homme de base. `planter.py` plante les mèches une par une et dessine leurs images |
 | Coupes prises chez Mint | [`mint.py`](mint.py), [`mint.mjs`](mint.mjs) | Cale leur tête sur la nôtre, garde 11 000 à 15 000 triangles, et 890 à 2 200 de loin. Demande `scipy` et [meshoptimizer](https://github.com/zeux/meshoptimizer) 1.3 (MIT), hors du dépôt |
 | Les gestes | [`geste.py`](geste.py), puis les mains vides dans `lib/lanceur.js` (`celebrate`, `fitDigits`) | 120 images par seconde : `tire` (debout), `aerien` (l'autre [style de tir](AERIEN.md)), `pointe` (accroupi), `gagne` (poings levés, baiser au public, clin d'œil), et `releve` (il se relève, la main dans le dos), qui ne sert qu'au film |
 | La coupe | [`habits.py`](habits.py) | Le polo et le bermuda, taillés sur le corps |
@@ -156,6 +156,17 @@ node loin.mjs ../../public/lanceur/habits                  # en dernier : la ver
 ```
 
 Tout est en millimètres le long d'un pied droit : du talon à la pointe, vers l'autre pied, et vers le haut, la semelle 16 mm sous le zéro. La feuille a le pied droit en bas et le gauche au-dessus, aux mêmes places : les images de relief n'en gardent qu'une moitié. Une chaussure basse s'arrête sous la cheville. Une montante plus haute que `monte` percerait l'ourlet des pantalons.
+
+### Les couvre-chefs et les lunettes
+
+[`couvrechefs.py`](couvrechefs.py) et [`chapeaux.py`](chapeaux.py) les montent bande par bande autour du crâne de l'homme de base, et `coiffes.py` les écrit, sans couleur ni logo : une image pâle, un relief, et le `patron` dans l'entête du fichier, qui dit où est chaque bande sur la feuille (`nom=` dans `pieces.py`). `lib/peinture-tete.js` peint le modèle dessus.
+
+```sh
+python3 art/lanceur/coiffes.py public/lanceur chapeau-gavroche lunettes-etoile   # depuis la racine
+node art/lanceur/loin.mjs public/lanceur/coiffes chapeau-gavroche,lunettes-etoile  # en dernier : la version de loin
+```
+
+Une casquette est faite trois fois, droite, à l'envers et de travers (`envers`, `travers`, `filetenvers`, `filettravers`), avec les images de la première (`prend`). Un chapeau à bord tout autour se dit dans `brimmed` (`lib/garde-robe-tete.mjs`) : les cheveux ne passent plus au-dessus.
 
 ## Voir le résultat
 

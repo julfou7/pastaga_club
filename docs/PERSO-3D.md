@@ -4,7 +4,7 @@ Pour la personne ou l'agent qui fait la 3D. Ce document se suffit à lui-même. 
 
 - **Ce qui existe** : les étapes Corps, Visage, Tête, Tenue et Sponsors de « Mon joueur » ([`app/Player.jsx`](../app/Player.jsx)), ouvert à tous depuis le 30 décembre 2026, avec [le personnage de la partie](#dans-le-menu) au-dessus des choix. Et sept joueurs en 3D dans le rond, l'homme de base et les six ordis ([`lib/people.mjs`](../lib/people.mjs), [`lib/lanceur.js`](../lib/lanceur.js), [`art/lanceur`](../art/lanceur/README.md)). Leurs cheveux, barbes, chapeaux et lunettes sont [déjà des pièces de la liste](#les-pièces-qui-existent-déjà).
 - **Ce qui manque** : les pièces à compléter dans [l’inventaire](VESTIAIRE-INVENTAIRE.md).
-- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 293 variantes, 102 couleurs et [27 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
+- **La liste fait foi dans [`lib/perso.mjs`](../lib/perso.mjs)** : 325 variantes, 102 couleurs et [27 réglages fins](#les-réglages-fins). Un test vérifie que ce document les nomme toutes.
 
 ![Le menu sur téléphone](perso-menu.jpg)
 
@@ -117,8 +117,8 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 | `coupe`, prises chez Mint ([`mint.py`](../art/lanceur/mint.py)) | `mulet`, `rockeur`, `gomine`, `rideau`, `frisettes`, `crete`, `bol`, `ebouriffe`, `nattes`, `garconne`, `frange`, `ondulee`, `pompons`, `couettes`, `frisee` : des mèches épaisses, en une seule matière opaque (`sculptee`), 11 000 à 15 000 triangles, 890 à 2 200 de loin | 115 à 211 Ko |
 | `barbe` | toutes, et les quatre qui ont leur propre moustache une seconde fois, la lèvre rasée (`courte_nue`) | 17 à 304 Ko, puis 97 Ko en commun |
 | `moustache` | `fine`, `brosse`, `croc`, `fer`, à leur nom ; `moustache`, `guidon`, `gauloise` dans `barbe-…`, où elles étaient avant | 86 à 179 Ko |
-| `chapeau` | `casquette`, `bob`, `beret`, `visiere`, et `bandeau` | 44 à 124 Ko |
-| `lunettes` | `rondes`, `vue`, `soleil` | 2 300 points d’expérience |
+| `chapeau` | tous, en 16 formes : `casquette`, `filet` (chacune aussi `envers` et `travers`), `bob`, `beret`, `visiere`, `bonnet`, `pompon`, `marin`, `gavroche`, `bandana`, `paille`, `canotier`, `capeline`, `helice`, `couronne`, et `bandeau` pour le tournoi. [Les modèles](VESTIAIRE.md#les-couvre-chefs-et-lunettes-à-leur-propre-forme) sont peints dessus | 36 à 160 Ko, les trois façons de porter partagent leurs images |
+| `lunettes` | toutes sauf `plongee`, en 11 formes : `rondes`, `vue`, `soleil`, `aviateur`, `coeur`, `etoile`, `papillon`, `epaisse`, `mouche`, `lecture`, `sport` | 14 à 19 Ko |
 
 - **Cheveux et barbes sont plantés mèche par mèche** ([`planter.py`](../art/lanceur/planter.py)) : des rubans étroits qui poussent de la peau dans le sens du peigne, plus fins et plus rares à la lisière. Julian a refusé la version d'avant, des coques pleines et des barbes en à-plat (30 décembre 2026). N'y reviens pas.
 - **Un duvet très court** est dessous (`fourrure`) : la peau elle-même, dessinée plusieurs fois de plus en plus haut. Il fait à lui seul la barbe de trois jours.
@@ -141,11 +141,11 @@ Toutes sont faites une seule fois, sur la tête de l'homme de base, par [`coiffe
 
 - **La couleur de l'équipe se lit au premier regard.** Tous les hauts sont à la couleur de l'équipe : `#0d62bf` pour Les Cigales, `#d8431a` pour Les Fadas (`teams`, `lib/lanceur.js`). Les autres pièces n'ont ni ce bleu ni cet orange. Les rayures des chaussettes prennent aujourd'hui la couleur de l'équipe : elles prendront `chausscol`.
 - Chaque vêtement va à toutes les carrures, toutes les tailles et aux deux bases.
-- Chaque coupe a une version aplatie sous un chapeau. Le bandana et la visière laissent voir le reste des cheveux.
+- Chaque coupe a une version aplatie sous un chapeau. Les visières et la couronne laissent voir les cheveux entiers.
 - `poils` teinte la barbe et les sourcils. `moustachecol` teinte la moustache, `pareil` la laisse de la couleur de la barbe.
 - **La moustache est une pièce à part** (#302) : `avec` garde celle qui va avec la barbe (`lips`, `lib/beards.mjs`), `aucune` rase la lèvre. Un perso gardé d'avant, avec `barbe: "guidon"` par exemple, devient `moustache: "guidon"` sans rien changer à l'image (`apart`, `lib/perso.mjs`).
 - **Les cheveux blancs** (`blancs`, `poilsblancs`) blanchissent une mèche après l'autre dans le dessin du cheveu (`greying`, `lib/lanceur.js`), quelle que soit la couleur choisie. Aucune image de plus.
-- `bascol` teinte le bermuda, le short, le jean, le pantalon de toile et le velours. Les autres bas ont leurs couleurs. `paille`, `canotier` et `couronne` ignorent `chapeaucol`.
+- `bascol` teinte le bermuda, le short, le jean, le pantalon de toile et le velours. Les autres bas ont leurs couleurs. `chapeaucol` teinte `casquette`, `bob`, `beret`, `visiere` et `bonnet`, `lunettescol` teinte `vue`, `rondes` et `soleil` : les autres ont leurs couleurs.
 - **Aucun avantage en jeu** : la taille et la carrure ne changent ni la hauteur du lâcher, ni la trajectoire, ni la durée des gestes. La caméra monte seulement assez pour voir par-dessus lui (`overHead`, `lib/cameras.mjs`).
 - Pas de vraie marque, de vrai club ni de vraie personne. Sources libres, licence notée dans `art/lanceur/README.md`, qui liste aussi les fichiers à ne pas utiliser.
 
@@ -451,20 +451,52 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 | `chapeau` | `aucun` (départ) | Tête nue | libre |
 | `chapeau` | `casquette` | Casquette | libre |
 | `chapeau` | `bob` | Bob | libre |
+| `chapeau` | `bonnet` | Bonnet | libre |
 | `chapeau` | `beret` | Béret | 400 points d’expérience |
-| `chapeau` | `paille` | Chapeau de paille | 6 200 points d’expérience |
-| `chapeau` | `visiere` | Visière | niveau 4 de la campagne de tir |
+| `chapeau` | `paille` | Chapeau de paille | 6 200 points d’expérience |
+| `chapeau` | `visiere` | Visière | Niveau 4 de la campagne de tir |
 | `chapeau` | `bandana` | Bandana | 250 contrats du bar remplis |
 | `chapeau` | `canotier` | Canotier | 25 réussis aux 100 défis |
 | `chapeau` | `capeline` | Capeline | 20 victoires en multi |
-| `chapeau` | `helice` | Casquette à hélice | 14 jours de défi |
-| `chapeau` | `couronne` | Couronne du roi du carreau | niveau 24 de la campagne de tir |
+| `chapeau` | `helice` | Casquette à hélice | défi du jour fini 14 fois |
+| `chapeau` | `couronne` | Couronne du roi du carreau | Niveau 24 de la campagne de tir |
+| `chapeau` | `gavroche` | Casquette de papé | 1 900 points d’expérience |
+| `chapeau` | `ms-casquette` | Casquette MS Pastaga | 12 victoires en multi |
+| `chapeau` | `decathlong-casquette` | Casquette Décathlong | 20 contrats du bar remplis |
+| `chapeau` | `croupier` | Visière de croupier | 15 réussis aux 100 défis |
+| `chapeau` | `marin` | Bonnet de marin | 4 700 points d’expérience |
+| `chapeau` | `fede-casquette` | Casquette de la fédé | Niveau 9 de la campagne de tir |
+| `chapeau` | `petard-filet` | Casquette à filet Club Pétard | 45 contrats du bar remplis |
+| `chapeau` | `obtus-filet` | Casquette à filet Obtus | 68 contrats du bar remplis |
+| `chapeau` | `fede-bonnet` | Bonnet de la fédé | Niveau 13 de la campagne de tir |
+| `chapeau` | `ms-bob` | Bob MS Pastaga | 95 victoires en multi |
+| `chapeau` | `elderape-visiere` | Visière Eldérape | 100 contrats du bar remplis |
+| `chapeau` | `petard-bob` | Bob Club Pétard | 65 réussis aux 100 défis |
+| `chapeau` | `fleurs-bob` | Bob à fleurs | 11 700 points d’expérience |
+| `chapeau` | `obtus-bonnet` | Bonnet Obtus | 155 contrats du bar remplis |
+| `chapeau` | `fer-bandana` | Bandana Au Fer | 80 réussis aux 100 défis |
+| `chapeau` | `elderape-casquette` | Casquette Eldérape | 190 contrats du bar remplis |
+| `chapeau` | `shiltonton-casquette` | Casquette Shiltonton | 160 victoires en multi |
+| `chapeau` | `fer-casquette` | Casquette Au Fer | 240 contrats du bar remplis |
+| `port` | `droit` (départ) | Visière devant | libre |
+| `port` | `envers` | À l’envers | libre |
+| `port` | `travers` | De travers | libre |
 | `lunettes` | `aucune` (départ) | Sans | libre |
 | `lunettes` | `vue` | De vue | libre |
-| `lunettes` | `rondes` | Rondes | niveau 2 |
-| `lunettes` | `soleil` | De soleil | 8 200 points d’expérience |
-| `lunettes` | `aviateur` | Aviateur | niveau 12 de la campagne de tir |
-| `lunettes` | `coeur` | En cœur | 21 jours de défi |
+| `lunettes` | `rondes` | Rondes | 2 300 points d’expérience |
+| `lunettes` | `soleil` | De soleil | 8 200 points d’expérience |
+| `lunettes` | `aviateur` | Aviateur | Niveau 12 de la campagne de tir |
+| `lunettes` | `coeur` | En cœur | défi du jour fini 21 fois |
+| `lunettes` | `decathlong-soleil` | Soleil Décathlong | 35 contrats du bar remplis |
+| `lunettes` | `lecture` | De lecture | 5 850 points d’expérience |
+| `lunettes` | `obtus-soleil` | Soleil Obtus | 85 contrats du bar remplis |
+| `lunettes` | `papillon` | Papillon de mamé | défi du jour fini 25 fois |
+| `lunettes` | `ms-sport` | Sport MS Pastaga | 105 victoires en multi |
+| `lunettes` | `fede-aviateur` | Aviateur de la fédé | Niveau 19 de la campagne de tir |
+| `lunettes` | `mouche` | Grosses mouches | 17 200 points d’expérience |
+| `lunettes` | `elderape-sport` | Sport Eldérape | 210 contrats du bar remplis |
+| `lunettes` | `petard-etoile` | Étoiles Club Pétard | 95 réussis aux 100 défis |
+| `lunettes` | `shiltonton-soleil` | Soleil Shiltonton | 200 victoires en multi |
 | `lunettes` | `plongee` | Masque de plongée | bientôt |
 | `cou` | `aucun` (départ) | Rien | libre |
 | `cou` | `serviette` | Serviette | 25 contrats du bar remplis |

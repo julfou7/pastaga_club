@@ -105,6 +105,8 @@ import { gunzipSync } from "node:zlib";
 import { bottoms, isLong, toiles } from "../lib/garde-robe-bas.mjs";
 import { tissus } from "../lib/garde-robe.mjs";
 import { matieres, shoes, socks, tinted } from "../lib/garde-robe-pieds.mjs";
+import { covers, glasses, glassesFile, hatFile, hats, ports, tailUnder, tintedHead, turns } from "../lib/garde-robe-tete.mjs";
+import { brands as marques } from "../lib/marques-habits.mjs";
 import { hides, offered } from "../lib/perso.mjs";
 const cutFile = (name) => {
   const raw = gunzipSync(readFileSync(new URL(`../public/lanceur/habits/bas-${name}.bin`, import.meta.url)));
@@ -149,6 +151,46 @@ test("Chaque paire de chaussures et de chaussettes a sa forme, sa matière et sa
     }
     for (const id of Object.keys(groups[slot].options)) if (!hides(slot, id, offered)) assert.ok(base.includes(id) || models[id], id);
   }
+});
+test("Chaque chapeau et chaque paire de lunettes a sa forme et sa place dans le vestiaire, sans la couleur d’une équipe", () => {
+  const folder = new URL("../public/lanceur/coiffes/", import.meta.url),
+    header = (file) => {
+      const raw = gunzipSync(readFileSync(new URL(file + ".bin", folder)));
+      return JSON.parse(raw.subarray(4, 4 + raw.readUInt32LE(0)).toString());
+    };
+  for (const [slot, models, fileOf] of [["chapeau", hats, hatFile], ["lunettes", glasses, glassesFile]]) {
+    for (const [id, model] of Object.entries(models)) {
+      // Le bandeau n'est porté qu'au tournoi.
+      if (id !== "bandeau") assert.ok(groups[slot].options[id] && !hides(slot, id, offered), id);
+      assert.ok(existsSync(new URL(`${slot}-${fileOf(id)}.bin`, folder)), id);
+      assert.doesNotMatch(JSON.stringify(model), /0d62bf|d8431a/i, id);
+    }
+    for (const id of Object.keys(groups[slot].options)) if (!hides(slot, id, offered) && id !== usual[slot]) assert.ok(models[id], id);
+  }
+  // Un logo se pose sur une marque qui existe, une bande sur une bande du patron, quelle que soit la façon de porter.
+  for (const [id, { couches }] of Object.entries(hats)) for (const port of Object.keys(ports)) {
+    const { patron } = header("chapeau-" + hatFile(id, port));
+    for (const [, { marque, bande }] of couches) {
+      if (marque) assert.ok(marques[marque], `${id} ${marque}`);
+      if (bande) assert.ok(JSON.stringify(patron).includes(`"${bande}"`), `${id} ${port} ${bande}`);
+    }
+  }
+});
+test("Seule une casquette se tourne, et rien ne traverse un chapeau", () => {
+  assert.deepEqual(Object.keys(ports).map((port) => hatFile("casquette", port)), ["casquette", "envers", "travers"]);
+  assert.deepEqual(Object.keys(ports).map((port) => hatFile("obtus-filet", port)), ["filet", "filetenvers", "filettravers"]);
+  for (const port of Object.keys(ports)) assert.equal(hatFile("canotier", port), "canotier");
+  for (const id of Object.keys(hats)) assert.equal(turns(id), ["casquette", "filet"].includes(hats[id].coupe), id);
+  for (const wrong of [undefined, "aucun", "toString"]) assert.ok(!turns(wrong) && !covers(wrong) && hatFile(wrong, "envers") === null);
+  // Une queue de cheval sort derrière une casquette, et s'attache plus bas sous le reste.
+  assert.equal(tailUnder("casquette", "droit"), null);
+  assert.equal(tailUnder("casquette", "envers"), "long");
+  assert.equal(tailUnder("capeline"), "long");
+  assert.equal(tailUnder("bonnet"), "tresse");
+  assert.equal(tailUnder("visiere"), null);
+  for (const id of ["casquette", "bonnet"]) assert.ok(tintedHead(hats[id]), id);
+  for (const id of ["paille", "ms-casquette"]) assert.ok(!tintedHead(hats[id]), id);
+  assert.ok(tintedHead(glasses.vue) && !tintedHead(glasses.aviateur));
 });
 test("Une semelle touche le sol sans le traverser, à droite comme à gauche", () => {
   for (const coupe of new Set(Object.values(shoes).map((model) => model.coupe))) {

@@ -138,13 +138,70 @@ Même principe : huit **formes** de chaussures (`basket`, `montante`, `course`, 
 - **Si une forme n'arrive pas** (réseau coupé), les baskets et les chaussettes du départ restent portées.
 - **Les palmes et « Sans » chaussettes** attendent leur modèle.
 
+## Les couvre-chefs et lunettes à leur propre forme
+
+Même principe : une **forme** par sorte de chapeau (`public/lanceur/coiffes/chapeau-<forme>.bin`) ou de lunettes, et des **modèles** peints dans le navigateur (`lib/garde-robe-tete.mjs`, `lib/peinture-tete.js`). Plusieurs modèles partagent une forme : un modèle de plus ne se télécharge pas.
+
+| Identifiant | Nom | Forme | Marque | Dessin | Comment les gagner |
+|---|---|---|---|---|---|
+| `chapeau:bonnet` | Bonnet | `bonnet` | Aucune | Teinte au choix, grosse maille, revers | Dès le départ |
+| `chapeau:paille` | Chapeau de paille | `paille` | Aucune | Paille tressée, ruban rouge brique | 6 200 points d'expérience |
+| `chapeau:bandana` | Bandana | `bandana` | Aucune | Rouge, dessins cachemire, noué derrière | 250 contrats du bar remplis |
+| `chapeau:canotier` | Canotier | `canotier` | Aucune | Paille claire et raide, ruban marine, rouge et ivoire | 25 réussis aux 100 défis |
+| `chapeau:capeline` | Capeline | `capeline` | Aucune | Grand bord ondulé, liseré et ruban noirs | 20 victoires en multi |
+| `chapeau:helice` | Casquette à hélice | `helice` | Aucune | Quartiers rouge, jaune et vert, hélice sur le dessus | 14 jours de défi |
+| `chapeau:couronne` | Couronne du roi du carreau | `couronne` | Aucune | Dorée, pointes et pierres rouges, posée sur les cheveux | Niveau 24 de la campagne de tir |
+| `chapeau:gavroche` | Casquette de papé | `gavroche` | Aucune | Laine à carreaux, visière courte | 1 900 points d'expérience |
+| `chapeau:ms-casquette` | Casquette MS Pastaga | `casquette` | MS PASTAGA | Marine, côtés gris, liseré et logo blancs | 12 victoires en multi |
+| `chapeau:decathlong-casquette` | Casquette Décathlong | `casquette` | DÉCATHLONG | Grise, visière plus foncée, logo bleu | 20 contrats du bar remplis |
+| `chapeau:croupier` | Visière de croupier | `visiere` | Aucune | Bandeau et visière verts | 15 réussis aux 100 défis |
+| `chapeau:marin` | Bonnet de marin | `marin` | Aucune | Rouge, court, posé haut | 4 700 points d'expérience |
+| `chapeau:fede-casquette` | Casquette de la fédé | `casquette` | FF PASTAGA | Marine, liseré rouge, écusson | Niveau 9 de la campagne de tir |
+| `chapeau:petard-filet` | Casquette à filet Club Pétard | `filet` | CLUB PÉTARD | Façade ivoire, filet violet, logo | 45 contrats du bar remplis |
+| `chapeau:obtus-filet` | Casquette à filet Obtus | `filet` | OBTUS | Façade ivoire, filet noir, plaque OBTUS | 68 contrats du bar remplis |
+| `chapeau:fede-bonnet` | Bonnet de la fédé | `pompon` | FF PASTAGA | Marine, raies ivoire et rouge, pompon, écusson | Niveau 13 de la campagne de tir |
+| `chapeau:ms-bob` | Bob MS Pastaga | `bob` | MS PASTAGA | Blanc, bord marine, logo | 95 victoires en multi |
+| `chapeau:elderape-visiere` | Visière Eldérape | `visiere` | ELDÉRAPE | Bandeau noir, visière jaune, logo | 100 contrats du bar remplis |
+| `chapeau:petard-bob` | Bob Club Pétard | `bob` | CLUB PÉTARD | Violet, logo ivoire | 65 réussis aux 100 défis |
+| `chapeau:fleurs-bob` | Bob à fleurs | `bob` | Aucune | Hibiscus roses, jaunes et ivoire sur fond vert | 11 700 points d'expérience |
+| `chapeau:obtus-bonnet` | Bonnet Obtus | `bonnet` | OBTUS | Noir, étiquette OBTUS sur le revers | 155 contrats du bar remplis |
+| `chapeau:fer-bandana` | Bandana Au Fer | `bandana` | Aucune | Noir, dessins gris et rouges | 80 réussis aux 100 défis |
+| `chapeau:elderape-casquette` | Casquette Eldérape | `casquette` | ELDÉRAPE | Noire, visière jaune, logo blanc | 190 contrats du bar remplis |
+| `chapeau:shiltonton-casquette` | Casquette Shiltonton | `casquette` | SHILTONTON | Écrue, visière bleu passé, broderie | 160 victoires en multi |
+| `chapeau:fer-casquette` | Casquette Au Fer | `casquette` | PÉTANQUE AU FER | Noire, visière et logo rouges | 240 contrats du bar remplis |
+
+| Identifiant | Nom | Forme | Marque | Dessin | Comment les gagner |
+|---|---|---|---|---|---|
+| `lunettes:aviateur` | Aviateur | `aviateur` | Aucune | Monture dorée, verres kaki | Niveau 12 de la campagne de tir |
+| `lunettes:coeur` | En cœur | `coeur` | Aucune | Deux cœurs rouges, verres bordeaux | 21 jours de défi |
+| `lunettes:decathlong-soleil` | Soleil Décathlong | `sport` | Aucune | Verre d'un seul tenant, gris, branches grises | 35 contrats du bar remplis |
+| `lunettes:lecture` | De lecture | `lecture` | Aucune | Demi-lunes dorées, sur le bout du nez | 5 850 points d'expérience |
+| `lunettes:obtus-soleil` | Soleil Obtus | `epaisse` | Aucune | Noires, branches jaunes | 85 contrats du bar remplis |
+| `lunettes:papillon` | Papillon de mamé | `papillon` | Aucune | Bordeaux, coins relevés, verres clairs | 25 jours de défi |
+| `lunettes:ms-sport` | Sport MS Pastaga | `sport` | Aucune | Monture blanche, branches marine, verre bleu nuit | 105 victoires en multi |
+| `lunettes:fede-aviateur` | Aviateur de la fédé | `aviateur` | Aucune | Argent, branches marine, verres bleu nuit | Niveau 19 de la campagne de tir |
+| `lunettes:mouche` | Grosses mouches | `mouche` | Aucune | Très grandes et rondes, brunes, verres bruns | 17 200 points d'expérience |
+| `lunettes:elderape-sport` | Sport Eldérape | `sport` | Aucune | Monture noire, branches jaunes, verre ambré | 210 contrats du bar remplis |
+| `lunettes:petard-etoile` | Étoiles Club Pétard | `etoile` | Aucune | Deux étoiles violettes | 95 réussis aux 100 défis |
+| `lunettes:shiltonton-soleil` | Soleil Shiltonton | `epaisse` | Aucune | Écaille, verres verts | 200 victoires en multi |
+
+[Les couvre-chefs et les lunettes](../art/lanceur/garde-robe-tete.jpg)
+
+- **Aucune couleur d'équipe** sur la tête, comme pour les bas et les pieds.
+- **La teinte au choix** ne va qu'à la casquette, au bob, au béret, à la visière et au bonnet, et aux lunettes de vue, rondes et de soleil. Les autres gardent leurs couleurs, et le menu cache la palette.
+- **Façon de porter** (`port`) : une casquette, à filet ou non, se porte visière devant, à l'envers ou de travers. La ligne du menu ne se montre que pour elles. Les logos restent sur la façade.
+- **Les cheveux** s'aplatissent dessous. Une queue de cheval sort derrière une casquette, devient une tresse basse sous les autres, et des cheveux lâchés sous la capeline ou une casquette à l'envers (`tailUnder`). Rien ne sort au-dessus d'un bord (`brimmed`). La couronne et les visières laissent les cheveux comme ils sont.
+- **Les logos restent lisibles chez un gaucher**, dessiné en miroir.
+- **Le masque de plongée** attend son modèle.
+
 ### Ajouter un modèle, ou une coupe
 
 1. **Un modèle** : une entrée dans `habits` (`lib/garde-robe.mjs`) avec sa coupe, ses teintes et ses `couches` ; sa ligne dans `lib/perso.mjs` avec sa condition, son icône, sa phrase dans `lib/quips.mjs`, sa ligne ici. Une marque passe d'abord par [MARQUES.md](MARQUES.md), son logo va dans `lib/marques-habits.mjs`.
 2. **Une coupe** : `COUPES` dans `art/lanceur/garde_robe.py` pour le patron et le tombé, `FAIRE` dans `art/lanceur/habiller.py` pour les coutures, le relief et le fichier. Voir [le mode d'emploi](../art/lanceur/README.md#les-hauts-à-leur-propre-coupe).
 3. **Un bas** : les mêmes étapes avec `bottoms` (`lib/garde-robe-bas.mjs`), `art/lanceur/bas.py` et `art/lanceur/habiller_bas.py`. Voir [le mode d'emploi](../art/lanceur/README.md#les-bas-à-leur-propre-coupe).
 4. **Des chaussures ou des chaussettes** : les mêmes étapes avec `shoes` et `socks` (`lib/garde-robe-pieds.mjs`) et `art/lanceur/souliers.py`. Voir [le mode d'emploi](../art/lanceur/README.md#les-chaussures-et-les-chaussettes).
-5. Regarder debout, au tir, accroupi, chez un gaucher aérien, sur un petit et un grand gabarit, homme et femme.
+5. **Un chapeau ou des lunettes** : les mêmes étapes avec `hats` et `glasses` (`lib/garde-robe-tete.mjs`) et `art/lanceur/couvrechefs.py`. Voir [le mode d'emploi](../art/lanceur/README.md#les-couvre-chefs-et-les-lunettes).
+6. Regarder debout, au tir, accroupi, chez un gaucher aérien, sur un petit et un grand gabarit, homme et femme.
 
 ## Production
 
