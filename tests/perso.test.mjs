@@ -12,7 +12,7 @@ import { serve } from "../lib/service.mjs";
 import { keptWith, numbersOf, skins } from "../lib/skins.mjs";
 import { database } from "./helpers.mjs";
 
-const all = { numbers: { level: 9, xp: 1e6, contrats: 1e3, titres: 1, wins: 1e3, games: 1e3, campagne: 24, cent: 100, stars: 200, hits: 1e4, carreaux: 1e3, defi: 365 }, kept: [] },
+const all = { numbers: { level: 9, xp: 1e6, contrats: 1e3, titres: 1, wins: 1e3, games: 1e3, campagne: 24, cent: 100, stars: 200, hits: 1e4, carreaux: 1e3, fers: 1e3, defi: 365 }, kept: [] },
   none = { numbers: numbersOf(), kept: [] };
 
 test("chaque emplacement est dans un seul onglet, ou sert de couleur à un autre", () => {

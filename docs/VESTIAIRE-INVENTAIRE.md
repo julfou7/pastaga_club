@@ -341,6 +341,24 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `chaussettes:losanges` | Chaussettes | Losanges de papé | Progression | 14 200 points d’expérience | essayage |
 | `chaussettes:petard-chaussettes` | Chaussettes | Chaussettes Club Pétard | Défis | 55 réussis aux 100 défis | essayage |
 | `chaussettes:obtus-chaussettes` | Chaussettes | Chaussettes Obtus | Progression | 130 contrats du bar remplis | essayage |
+| `chaussettes:decathlong-chaussettes` | Chaussettes | Chaussettes Décathlong | Progression | 75 parties finies en multi | essayage |
+| `chaussettes:cochonnets` | Chaussettes | Boules et cochonnets | Progression | 42 carreaux en multi | essayage |
+| `chaussettes:laine` | Chaussettes | Laine de mamé | Progression | 40 carreaux ou palets en multi | essayage |
+| `chaussettes:olives` | Chaussettes | Olives | Défis | 75 étoiles aux 100 défis | essayage |
+| `chaussettes:citrons` | Chaussettes | Citrons | Défis | 72 réussis aux 100 défis | essayage |
+| `chaussettes:elderape-chaussettes` | Chaussettes | Chaussettes Eldérape | Progression | 200 tirs réussis en multi | essayage |
+| `chaussettes:damier` | Chaussettes | Damier | Progression | 220 parties finies en multi | essayage |
+| `chaussettes:noel` | Chaussettes | De Noël | Défis | Défi du jour fini 60 fois | essayage |
+| `chaussettes:shiltonton-chaussettes` | Chaussettes | Chaussettes Shiltonton | Progression | 195 victoires en multi | essayage |
+| `chaussettes:obtus-hautes` | Chaussettes | Hautes Obtus | Progression | 480 tirs réussis en multi | essayage |
+| `chaussettes:fede-blanches` | Chaussettes | Blanches de la fédé | Défis | Niveau 21 de la campagne de tir | essayage |
+| `chaussettes:sardines` | Chaussettes | Sardines | Progression | 90 carreaux en multi | essayage |
+| `chaussettes:ms-hautes` | Chaussettes | Hautes MS Pastaga | Progression | 220 victoires en multi | essayage |
+| `chaussettes:fer-chaussettes` | Chaussettes | Chaussettes Au Fer | Progression | 310 contrats du bar remplis | essayage |
+| `chaussettes:arbitre` | Chaussettes | D’arbitre | Progression | 320 contrats du bar remplis | essayage |
+| `chaussettes:flammes` | Chaussettes | Flammes | Progression | 850 tirs réussis en multi | essayage |
+| `chaussettes:trouees` | Chaussettes | Trouées | Progression | 350 parties finies en multi | essayage |
+| `chaussettes:cigales` | Chaussettes | Cigales | Progression | 29 000 points d’expérience | essayage |
 | `chapeau:aucun` | Chapeau | Tête nue | Départ | Dès le départ | essayage |
 | `chapeau:casquette` | Chapeau | Casquette | Départ | Dès le départ | essayage |
 | `chapeau:bob` | Chapeau | Bob | Départ | Dès le départ | essayage |
@@ -398,6 +416,24 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `lunettes:elderape-sport` | Lunettes | Sport Eldérape | Progression | 210 contrats du bar remplis | essayage |
 | `lunettes:petard-etoile` | Lunettes | Étoiles Club Pétard | Défis | 95 réussis aux 100 défis | essayage |
 | `lunettes:shiltonton-soleil` | Lunettes | Soleil Shiltonton | Progression | 200 victoires en multi | essayage |
+| `lunettes:comptable` | Lunettes | De comptable | Progression | 150 parties finies en multi | essayage |
+| `lunettes:marguerite` | Lunettes | Marguerites | Défis | Défi du jour fini 35 fois | essayage |
+| `lunettes:lecture-tata` | Lunettes | De lecture de tata | Défis | Défi du jour fini 50 fois | essayage |
+| `lunettes:elderape-soleil` | Lunettes | Soleil Eldérape | Progression | 350 tirs réussis en multi | essayage |
+| `lunettes:geantes` | Lunettes | Géantes | Progression | 60 carreaux en multi | essayage |
+| `lunettes:octogonales` | Lunettes | Octogonales | Défis | 140 étoiles aux 100 défis | essayage |
+| `lunettes:petard-fleur` | Lunettes | Fleurs Club Pétard | Défis | 165 étoiles aux 100 défis | essayage |
+| `lunettes:rondes-vertes` | Lunettes | Rondes de rockeur | Progression | 21 000 points d’expérience | essayage |
+| `lunettes:ms-vue` | Lunettes | Vue MS Pastaga | Progression | 185 victoires en multi | essayage |
+| `lunettes:fede-vue` | Lunettes | Vue de la fédé | Progression | 275 contrats du bar remplis | essayage |
+| `lunettes:aviateur-nuit` | Lunettes | Aviateur de nuit | Progression | 24 000 points d’expérience | essayage |
+| `lunettes:pixels` | Lunettes | Pixels | Progression | 275 parties finies en multi | essayage |
+| `lunettes:fer-soleil` | Lunettes | Soleil Au Fer | Progression | 290 contrats du bar remplis | essayage |
+| `lunettes:decathlong-vue` | Lunettes | Vue Décathlong | Progression | 295 contrats du bar remplis | essayage |
+| `lunettes:obtus-sport` | Lunettes | Sport Obtus | Progression | 620 tirs réussis en multi | essayage |
+| `lunettes:mouches-star` | Lunettes | Mouches de star | Progression | 100 carreaux en multi | essayage |
+| `lunettes:shiltonton-vue` | Lunettes | Vue Shiltonton | Progression | 240 victoires en multi | essayage |
+| `lunettes:sport-1987` | Lunettes | Sport de 1987 | Progression | 27 000 points d’expérience | essayage |
 | `lunettes:plongee` | Lunettes | Masque de plongée | Premium | Aucun achat | à compléter |
 | `boucle:aucune` | Boucles d’oreilles | Sans | Départ | Dès le départ | essayage |
 | `boucle:puce` | Boucles d’oreilles | Puce | Départ | Dès le départ | essayage |

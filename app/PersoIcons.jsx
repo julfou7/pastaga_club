@@ -198,6 +198,24 @@ const frame = (shape, glass, colour, wide = 2.4) => <g fill={glass} stroke={colo
   thick = <path d="M16 28L30 28.500L29 36C27 39 20 39 18 36ZM48 28L34 28.500L35 36C37 39 44 39 46 36ZM29 29.500L35 29.500" />,
   star = "M0 -7.500L2.200 -2.600L7.300 -2.300L3.400 1.200L4.600 6.300L0 3.500L-4.600 6.300L-3.400 1.200L-7.300 -2.300L-2.200 -2.600Z";
 const glasses = {
+  comptable: () => frame(<><path transform="translate(23 33)" d="M-6.500 -4L6.500 -4L6 4L-6 4Z" /><path transform="translate(41 33)" d="M-6.500 -4L6.500 -4L6 4L-6 4Z" /><path d="M30.500 32L33.500 32" /></>, "#fff6", "#2b2d33", 2.4),
+  marguerite: () => frame(<><path transform="translate(23 33)" d="M0 -7.500A3.600 3.600 0 0 1 5.500 -4.500A3.600 3.600 0 0 1 5.500 3.500A3.600 3.600 0 0 1 0 7A3.600 3.600 0 0 1 -5.500 3.500A3.600 3.600 0 0 1 -5.500 -4.500A3.600 3.600 0 0 1 0 -7.500Z" /><path transform="translate(41 33)" d="M0 -7.500A3.600 3.600 0 0 1 5.500 -4.500A3.600 3.600 0 0 1 5.500 3.500A3.600 3.600 0 0 1 0 7A3.600 3.600 0 0 1 -5.500 3.500A3.600 3.600 0 0 1 -5.500 -4.500A3.600 3.600 0 0 1 0 -7.500Z" /><path d="M30.500 32L33.500 32" /></>, "#e0a92ac0", "#f6f5f1", 2.2),
+  "lecture-tata": () => frame(glasses.lecture().props.children, "#fff6", "#b03a52", 2),
+  "elderape-soleil": () => frame(thick, "#1d1f24", "#dfe64a"),
+  geantes: () => frame(<><path transform="translate(23 33)" d="M-8 -8L8 -8L8 8L-8 8Z" /><path transform="translate(41 33)" d="M-8 -8L8 -8L8 8L-8 8Z" /><path d="M30.500 32L33.500 32" /></>, "#5a1f3a80", "#d6456f", 3),
+  octogonales: () => frame(<><path transform="translate(23 33)" d="M-6.500 -2.700L-2.700 -6L2.700 -6L6.500 -2.700L6.500 2.700L2.700 6L-2.700 6L-6.500 2.700Z" /><path transform="translate(41 33)" d="M-6.500 -2.700L-2.700 -6L2.700 -6L6.500 -2.700L6.500 2.700L2.700 6L-2.700 6L-6.500 2.700Z" /><path d="M30.500 32L33.500 32" /></>, "#8a3f5890", "#b9793f", 2),
+  "petard-fleur": () => frame(<><path transform="translate(23 33)" d="M0 -7.500A3.600 3.600 0 0 1 5.500 -4.500A3.600 3.600 0 0 1 5.500 3.500A3.600 3.600 0 0 1 0 7A3.600 3.600 0 0 1 -5.500 3.500A3.600 3.600 0 0 1 -5.500 -4.500A3.600 3.600 0 0 1 0 -7.500Z" /><path transform="translate(41 33)" d="M0 -7.500A3.600 3.600 0 0 1 5.500 -4.500A3.600 3.600 0 0 1 5.500 3.500A3.600 3.600 0 0 1 0 7A3.600 3.600 0 0 1 -5.500 3.500A3.600 3.600 0 0 1 -5.500 -4.500A3.600 3.600 0 0 1 0 -7.500Z" /><path d="M30.500 32L33.500 32" /></>, "#d9a62a90", "#5b36a8", 2.2),
+  "rondes-vertes": () => frame(<><path transform="translate(23 33)" d="M0 -6.500A6.500 6.500 0 1 1 -.01 -6.500Z" /><path transform="translate(41 33)" d="M0 -6.500A6.500 6.500 0 1 1 -.01 -6.500Z" /><path d="M30.500 32L33.500 32" /></>, "#1f4a38", "#b8bcc2", 2.2),
+  "ms-vue": () => <>{frame(<><path transform="translate(23 33)" d="M-6.500 -4L6.500 -4L6 4L-6 4Z" /><path transform="translate(41 33)" d="M-6.500 -4L6.500 -4L6 4L-6 4Z" /><path d="M30.500 32L33.500 32" /></>, "#fff6", "#16233f", 2.4)}<path d="M12 31L16 31M48 31L52 31" stroke="#fff" strokeWidth="2.600" /></>,
+  "fede-vue": () => <>{frame(<><path transform="translate(23 33)" d="M-6.500 -4L6.500 -4L6 4L-6 4Z" /><path transform="translate(41 33)" d="M-6.500 -4L6.500 -4L6 4L-6 4Z" /><path d="M30.500 32L33.500 32" /></>, "#fff6", "#16233f", 2.4)}<path d="M12 31L16 31M48 31L52 31" stroke="#c22a35" strokeWidth="2.600" /></>,
+  "aviateur-nuit": () => frame(glasses.aviateur("#3a3f47").props.children, "#d9b23a90", "#3a3f47", 2),
+  pixels: () => frame(<path d="M14 28H50V32H47V35H44V38H36V35H33V32H31V35H28V38H20V35H17V32H14Z" />, "#15161a", "#15161a", 1.6),
+  "fer-soleil": () => <>{frame(thick, "#17181c", "#3a3b40", 3)}<path d="M12 29L17 29M47 29L52 29" stroke="#c22a35" strokeWidth="2.600" /></>,
+  "decathlong-vue": () => glasses.vue("#6c757e"),
+  "obtus-sport": () => frame(visor, "#b98a1c", "#1b1d22"),
+  "mouches-star": () => frame(<><path transform="translate(23 33)" d="M0 -8A8 8 0 1 1 -.01 -8Z" /><path transform="translate(41 33)" d="M0 -8A8 8 0 1 1 -.01 -8Z" /><path d="M30.500 32L33.500 32" /></>, "#6a2f52b0", "#f6f5f1", 2.4),
+  "shiltonton-vue": () => frame(<><path transform="translate(23 33)" d="M-6.500 -2.700L-2.700 -6L2.700 -6L6.500 -2.700L6.500 2.700L2.700 6L-2.700 6L-6.500 2.700Z" /><path transform="translate(41 33)" d="M-6.500 -2.700L-2.700 -6L2.700 -6L6.500 -2.700L6.500 2.700L2.700 6L-2.700 6L-6.500 2.700Z" /><path d="M30.500 32L33.500 32" /></>, "#fff6", "#c9a24a", 2),
+  "sport-1987": () => frame(visor, "#4a2f6a", "#e85fa0"),
   "decathlong-soleil": () => frame(visor, "#23262c", "#8f979e"),
   "ms-sport": () => frame(visor, "#24406e", "#fff"),
   "elderape-sport": () => frame(visor, "#a3702a", "#dfe64a"),
@@ -475,7 +493,37 @@ const shoes = {
   palmes: (c) => <><P fill={c} d="M5 52C4 40 8 30 18 28C24 30 26 36 32 39L60 45C62 49 61 53 57 54L10 54Z" /><P {...thin} d="M30 44L57 49M27 49L50 52M9 40C14 38 20 39 24 43" /></>,
 };
 const sock = (top) => `M24 ${top}L42 ${top}L42 40C48 43 55 44 55 50C55 54 52 56 48 56L30 56C25 56 24 52 24 47Z`;
+// What is drawn on a sock, kept inside its outline.
+function Knit({ top, base, children }) {
+  const id = useId();
+  return (
+    <>
+      <clipPath id={id}><path d={sock(top)} /></clipPath>
+      <P fill={base} d={sock(top)} />
+      <g clipPath={`url(#${id})`}>{children}</g>
+      <P fill="none" d={sock(top)} />
+    </>
+  );
+}
 const socks = {
+  "decathlong-chaussettes": () => <Knit top={24} base="#8f979e"><path stroke="#3a3f47" strokeWidth="3" d="M25 30L41 30" /><path stroke="#fff" strokeWidth="2.400" d="M28 38H38" /></Knit>,
+  cochonnets: () => <Knit top={8} base="#2f5a45"><circle cx="29" cy="20" r="2.800" fill="#c3c9ce" /><circle cx="37" cy="25" r="2.800" fill="#c3c9ce" /><circle cx="29" cy="31" r="2.800" fill="#c3c9ce" /><circle cx="37" cy="37" r="2.800" fill="#c3c9ce" /><circle cx="31" cy="43" r="2.800" fill="#c3c9ce" /><circle cx="44" cy="47" r="2.800" fill="#c3c9ce" /><path stroke="#c9803c" strokeWidth="2.400" strokeLinecap="round" d="M37 19h.1M29 25.500h.1M37 31h.1M30 37h.1" /></Knit>,
+  laine: () => <Knit top={8} base="#8d7f6c"><path stroke="#5a3f2c" strokeWidth="4" d="M25 15L41 15" /><path stroke="#f3eee0" strokeWidth="2" d="M25 20L41 20" /></Knit>,
+  olives: () => <Knit top={8} base="#f3eee0"><ellipse cx="29" cy="20" rx="2.200" ry="3" fill="#5f6f35" /><ellipse cx="37" cy="25" rx="2.200" ry="3" fill="#5f6f35" /><ellipse cx="29" cy="31" rx="2.200" ry="3" fill="#5f6f35" /><ellipse cx="37" cy="37" rx="2.200" ry="3" fill="#5f6f35" /><ellipse cx="31" cy="43" rx="2.200" ry="3" fill="#5f6f35" /><ellipse cx="44" cy="47" rx="2.200" ry="3" fill="#5f6f35" /></Knit>,
+  citrons: () => <Knit top={8} base="#3a7f78"><ellipse cx="29" cy="20" rx="3.200" ry="2.300" fill="#f0cf3f" /><ellipse cx="37" cy="25" rx="3.200" ry="2.300" fill="#f0cf3f" /><ellipse cx="29" cy="31" rx="3.200" ry="2.300" fill="#f0cf3f" /><ellipse cx="37" cy="37" rx="3.200" ry="2.300" fill="#f0cf3f" /><ellipse cx="31" cy="43" rx="3.200" ry="2.300" fill="#f0cf3f" /><ellipse cx="44" cy="47" rx="3.200" ry="2.300" fill="#f0cf3f" /></Knit>,
+  "elderape-chaussettes": () => <Knit top={8} base="#1b1d22"><path stroke="#dfe64a" strokeWidth="5" d="M25 16L41 16" /><path stroke="#fff" strokeWidth="2.400" d="M28 31L38 28" /></Knit>,
+  damier: () => <Knit top={8} base="#f3eee0"><path fill="#17191d" d="M24 14h6v6h-6zM36 14h6v6h-6zM30 20h6v6h-6zM24 26h6v6h-6zM36 26h6v6h-6zM30 32h6v6h-6zM24 38h6v6h-6zM36 38h6v6h-6zM30 44h6v6h-6zM42 44h6v6h-6z" /></Knit>,
+  noel: () => <Knit top={8} base="#a3222e"><path fill="#f3eee0" d="M33 18l6 9h-4l5 8H26l5-8h-4z" /><path stroke="#f3eee0" strokeWidth="2" strokeDasharray="2 2" d="M25 14H41M25 40H42" /></Knit>,
+  "shiltonton-chaussettes": () => <Knit top={8} base="#e9e0cc"><path stroke="#2c3d66" strokeWidth="3" d="M25 15L41 15" /><path stroke="#c22a35" strokeWidth="1.6" d="M25 19L41 19" /><path stroke="#2c3d66" strokeWidth="1.800" d="M28 30H38" /></Knit>,
+  "obtus-hautes": () => <Knit top={8} base="#1b1d22"><path stroke="#ecc52c" strokeWidth="2.2" d="M25 14L41 14M25 19L41 19M25 24L41 24" /><path stroke="#ecc52c" strokeWidth="3" d="M28 34H38" /></Knit>,
+  "fede-blanches": () => <Knit top={8} base="#f6f5f1"><path stroke="#16233f" strokeWidth="3" d="M25 15L41 15" /><path stroke="#c22a35" strokeWidth="1.8" d="M25 19L41 19" /><path fill="#16233f" stroke="#ffd16c" strokeWidth="1.500" d="M29 26h8v6l-4 4-4-4z" /></Knit>,
+  sardines: () => <Knit top={8} base="#16233f"><path fill="#b9c6cf" d="M27 17q4-3 8 0l2-1.500v3l-2-1.500q-4 3-8 0z" /><path fill="#b9c6cf" d="M32 24q4-3 8 0l2-1.500v3l-2-1.500q-4 3-8 0z" /><path fill="#b9c6cf" d="M27 31q4-3 8 0l2-1.500v3l-2-1.500q-4 3-8 0z" /><path fill="#b9c6cf" d="M32 38q4-3 8 0l2-1.500v3l-2-1.500q-4 3-8 0z" /><path fill="#b9c6cf" d="M34 47q4-3 8 0l2-1.500v3l-2-1.500q-4 3-8 0z" /></Knit>,
+  "ms-hautes": () => <Knit top={8} base="#16233f"><path stroke="#fff" strokeWidth="2.4" d="M25 15L41 15M25 20L41 20" /><path stroke="#fff" strokeWidth="2" fill="none" d="M28 34L30 28L33 32L36 28L38 34" /></Knit>,
+  "fer-chaussettes": () => <Knit top={24} base="#a3182e"><path stroke="#17191d" strokeWidth="3" d="M25 30L41 30" /><circle cx="33" cy="39" r="3.200" fill="none" stroke="#fff" strokeWidth="1.800" /></Knit>,
+  arbitre: () => <Knit top={8} base="#f6f5f1"><path stroke="#17191d" strokeWidth="2.600" d="M27 8V56M33 8V56M39 8V56M46 40V56" /></Knit>,
+  flammes: () => <Knit top={8} base="#1b1d22"><path fill="#c22a35" d="M24 56V32l4 6 3-14 4 14 5-9 3 14 12 6v8z" /><path fill="#f0b83a" d="M24 56V44l4 3 4-9 4 9 5-4 4 6 9 2v6z" /></Knit>,
+  trouees: () => <Knit top={8} base="#d9d2c0"><ellipse cx="30" cy="22" rx="2.800" ry="3.600" fill="#c08a68" /><ellipse cx="37" cy="40" rx="2.200" ry="2.800" fill="#c08a68" /><path stroke="#a8493b" strokeWidth="1.200" d="M34 28v7M36.500 28v7M39 28v7M33 30h7.500M33 33h7.500" /></Knit>,
+  cigales: () => <Knit top={8} base="#d8c493"><path fill="#5a4a2c" d="M29 16l4 7-4-1.500-4 1.500z" /><path fill="#5a4a2c" d="M37 21l4 7-4-1.500-4 1.500z" /><path fill="#5a4a2c" d="M29 27l4 7-4-1.500-4 1.500z" /><path fill="#5a4a2c" d="M37 33l4 7-4-1.500-4 1.500z" /><path fill="#5a4a2c" d="M31 39l4 7-4-1.500-4 1.500z" /></Knit>,
   basses: (c) => <P fill={c} d={sock(32)} />,
   hautes: (c) => <><P fill={c} d={sock(8)} /><P {...thin} d="M24 14L42 14" /></>,
   rayees: () => <><P fill="#fff" d={sock(12)} /><g stroke="#c22a35" strokeWidth="4"><path d="M25 19L41 19M25 27L41 27M25 35L41 35" /></g><P {...thin} strokeWidth="2.200" d={sock(12)} /></>,

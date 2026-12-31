@@ -146,7 +146,7 @@ Même principe que les hauts : six **coupes** (`jogging`, `pantalon`, `cargo`, `
 
 ## Les chaussures et chaussettes à leur propre forme
 
-Même principe : huit **formes** de chaussures (`basket`, `montante`, `course`, `espadrille`, `mocassin`, `charentaise`, `claquette`, `sandale`), trois hauteurs de chaussettes (`socquette`, `basse`, `haute`), et trente **modèles** peints dans le navigateur (`lib/garde-robe-pieds.mjs`, `lib/peinture-pieds.js`). Les baskets et les chaussettes basses du départ restent celles du corps de base, les espadrilles du bouliste ont [leur section](#les-chaussures-du-bouliste).
+Même principe : huit **formes** de chaussures (`basket`, `montante`, `course`, `espadrille`, `mocassin`, `charentaise`, `claquette`, `sandale`), trois hauteurs de chaussettes (`socquette`, `basse`, `haute`), et quarante-huit **modèles** peints dans le navigateur (`lib/garde-robe-pieds.mjs`, `lib/peinture-pieds.js`). Les baskets et les chaussettes basses du départ restent celles du corps de base, les espadrilles du bouliste ont [leur section](#les-chaussures-du-bouliste).
 
 | Identifiant | Nom | Forme | Marque | Dessin | Comment les gagner |
 |---|---|---|---|---|---|
@@ -183,8 +183,26 @@ Même principe : huit **formes** de chaussures (`basket`, `montante`, `course`, 
 | `chaussettes:losanges` | Losanges de papé | `haute` | Aucune | Losanges brique sur fond olive | 14 200 points d'expérience |
 | `chaussettes:petard-chaussettes` | Chaussettes Club Pétard | `haute` | CLUB PÉTARD | Ivoire, anneau violet, logo | 55 réussis aux 100 défis |
 | `chaussettes:obtus-chaussettes` | Chaussettes Obtus | `basse` | OBTUS | Noires, anneau rouge, logo | 130 contrats du bar remplis |
+| `chaussettes:decathlong-chaussettes` | Chaussettes Décathlong | `basse` | DÉCATHLONG | Gris chiné, anneau foncé, logo | 75 parties finies en multi |
+| `chaussettes:cochonnets` | Boules et cochonnets | `haute` | Aucune | Boules d'acier et buts en bois sur fond vert | 42 carreaux en multi |
+| `chaussettes:laine` | Laine de mamé | `haute` | Aucune | Laine brune chinée, anneaux brun et ivoire | 40 carreaux ou palets en multi |
+| `chaussettes:olives` | Olives | `haute` | Aucune | Olives vertes sur fond ivoire | 75 étoiles aux 100 défis |
+| `chaussettes:citrons` | Citrons | `haute` | Aucune | Citrons sur fond sarcelle | 72 réussis aux 100 défis |
+| `chaussettes:elderape-chaussettes` | Chaussettes Eldérape | `haute` | ELDÉRAPE | Noires, anneau jaune, logo blanc | 200 tirs réussis en multi |
+| `chaussettes:damier` | Damier | `haute` | Aucune | Carreaux noirs et ivoire | 220 parties finies en multi |
+| `chaussettes:noel` | De Noël | `haute` | Aucune | Rouges, sapins tricotés | Défi du jour fini 60 fois |
+| `chaussettes:shiltonton-chaussettes` | Chaussettes Shiltonton | `haute` | SHILTONTON | Écrues, anneaux marine et rouge, logo brodé | 195 victoires en multi |
+| `chaussettes:obtus-hautes` | Hautes Obtus | `haute` | OBTUS | Noires, trois raies jaunes, logo | 480 tirs réussis en multi |
+| `chaussettes:fede-blanches` | Blanches de la fédé | `haute` | FF PASTAGA | Blanches, anneaux marine et rouge, écusson | Niveau 21 de la campagne de tir |
+| `chaussettes:sardines` | Sardines | `haute` | Aucune | Sardines sur fond marine | 90 carreaux en multi |
+| `chaussettes:ms-hautes` | Hautes MS Pastaga | `haute` | MS PASTAGA | Marine, deux anneaux blancs, logo | 220 victoires en multi |
+| `chaussettes:fer-chaussettes` | Chaussettes Au Fer | `basse` | PÉTANQUE AU FER | Rouges, anneau noir, logo | 310 contrats du bar remplis |
+| `chaussettes:arbitre` | D’arbitre | `haute` | Aucune | Rayures debout, noires et blanches | 320 contrats du bar remplis |
+| `chaussettes:flammes` | Flammes | `haute` | Aucune | Noires, flammes qui montent de la chaussure | 850 tirs réussis en multi |
+| `chaussettes:trouees` | Trouées | `haute` | Aucune | Ivoire chiné, trois trous et un raccommodage | 350 parties finies en multi |
+| `chaussettes:cigales` | Cigales | `haute` | Aucune | Cigales brunes sur fond paille | 29 000 points d’expérience |
 
-[Les chaussures et les chaussettes, de face et de dos](../art/lanceur/garde-robe-pieds.jpg)
+[Les chaussures et les chaussettes, de face et de dos](../art/lanceur/garde-robe-pieds.jpg) · [les dix-huit chaussettes suivantes](../art/lanceur/garde-robe-chaussettes-2.jpg)
 
 - **Aucune couleur d'équipe** aux pieds, comme pour les bas.
 - **Claquettes et sandales laissent voir la chaussette**, avec sa couleur.
@@ -239,8 +257,26 @@ Même principe : une **forme** par sorte de chapeau (`public/lanceur/coiffes/cha
 | `lunettes:elderape-sport` | Sport Eldérape | `sport` | Aucune | Monture noire, branches jaunes, verre ambré | 210 contrats du bar remplis |
 | `lunettes:petard-etoile` | Étoiles Club Pétard | `etoile` | Aucune | Deux étoiles violettes | 95 réussis aux 100 défis |
 | `lunettes:shiltonton-soleil` | Soleil Shiltonton | `epaisse` | Aucune | Écaille, verres verts | 200 victoires en multi |
+| `lunettes:comptable` | De comptable | `carree` | Aucune | Rectangles noirs, verres clairs | 150 parties finies en multi |
+| `lunettes:marguerite` | Marguerites | `fleur` | Aucune | Deux fleurs blanches, verres jaunes | Défi du jour fini 35 fois |
+| `lunettes:lecture-tata` | De lecture de tata | `lecture` | Aucune | Demi-lunes framboise | Défi du jour fini 50 fois |
+| `lunettes:elderape-soleil` | Soleil Eldérape | `soleil` | Aucune | Monture jaune, verres noirs | 350 tirs réussis en multi |
+| `lunettes:geantes` | Géantes | `geante` | Aucune | Très grandes, roses, verres prune | 60 carreaux en multi |
+| `lunettes:octogonales` | Octogonales | `octogone` | Aucune | Cuivre, verres roses | 140 étoiles aux 100 défis |
+| `lunettes:petard-fleur` | Fleurs Club Pétard | `fleur` | Aucune | Deux fleurs violettes, verres dorés | 165 étoiles aux 100 défis |
+| `lunettes:rondes-vertes` | Rondes de rockeur | `rondes` | Aucune | Argent, verres vert sombre | 21 000 points d’expérience |
+| `lunettes:ms-vue` | Vue MS Pastaga | `carree` | Aucune | Rectangles marine, branches blanches | 185 victoires en multi |
+| `lunettes:fede-vue` | Vue de la fédé | `carree` | Aucune | Rectangles marine, branches rouges | 275 contrats du bar remplis |
+| `lunettes:aviateur-nuit` | Aviateur de nuit | `aviateur` | Aucune | Gris sombre, verres jaunes | 24 000 points d’expérience |
+| `lunettes:pixels` | Pixels | `pixels` | Aucune | Noires, en marches d'escalier | 275 parties finies en multi |
+| `lunettes:fer-soleil` | Soleil Au Fer | `epaisse` | Aucune | Gris fer, branches rouges, verres noirs | 290 contrats du bar remplis |
+| `lunettes:decathlong-vue` | Vue Décathlong | `vue` | Aucune | Grises, verres clairs | 295 contrats du bar remplis |
+| `lunettes:obtus-sport` | Sport Obtus | `sport` | Aucune | Noires, branches et verre jaunes | 620 tirs réussis en multi |
+| `lunettes:mouches-star` | Mouches de star | `mouche` | Aucune | Très grandes, blanches, verres prune | 100 carreaux en multi |
+| `lunettes:shiltonton-vue` | Vue Shiltonton | `octogone` | Aucune | Dorées, branches écaille, verres clairs | 240 victoires en multi |
+| `lunettes:sport-1987` | Sport de 1987 | `sport` | Aucune | Rose et menthe, verre violet | 27 000 points d’expérience |
 
-[Les couvre-chefs et les lunettes](../art/lanceur/garde-robe-tete.jpg)
+[Les couvre-chefs et les lunettes](../art/lanceur/garde-robe-tete.jpg) · [les dix-huit lunettes suivantes](../art/lanceur/garde-robe-lunettes-2.jpg)
 
 - **Aucune couleur d'équipe** sur la tête, comme pour les bas et les pieds.
 - **La teinte au choix** ne va qu'à la casquette, au bob, au béret, à la visière et au bonnet, et aux lunettes de vue, rondes et de soleil. Les autres gardent leurs couleurs, et le menu cache la palette.
