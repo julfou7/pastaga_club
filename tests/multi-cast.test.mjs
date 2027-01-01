@@ -4,8 +4,9 @@ import { database } from "./helpers.mjs";
 import { serve } from "../lib/service.mjs";
 import { begin, bot, bots, lobby, skillOf, start } from "../lib/game.mjs";
 import { tuning } from "../lib/physics.mjs";
-import { castMulti, gearOf } from "../lib/multi-cast.mjs";
+import { castMulti, gearOf, legends, equipCast } from "../lib/multi-cast.mjs";
 import { players } from "../lib/joueurs.mjs";
+import { drawCup, rivalOf, seatRivals } from "../lib/tournoi.mjs";
 import { cupLooks } from "../lib/cup-looks.mjs";
 import { dressOf } from "../lib/people.mjs";
 import { bagSpots } from "../lib/bag-spots.mjs";
@@ -70,7 +71,7 @@ test("Le serveur équipe les places libres selon leur rôle, sans changer les ni
         assert.equal(p.cast, true);
         assert.equal(skillOf(g, i), tuning.bots[level]);
         assert.equal(kitOf(g, i).bag, gearOf(p.name).sac);
-        assert.equal(p.boules, freeSeries(gearOf(p.name).boules, worn));
+        assert.ok(isSeries(p.boules));
         assert.equal(freeSeries(p.boules, worn), p.boules);
       } else assert.equal(p.cast, undefined);
       worn.push(seriesFor(g, i, p.kit));
@@ -109,4 +110,46 @@ test("Un enfant, un ancien salon ou une partie hors ligne gardent les ordis habi
   start(old);
   assert.deepEqual(old.players.map((p) => p.name), bots.slice(0, 4));
   assert.equal(bagSpots(old).length, 0);
+});
+
+test("Six légendes quatre étoiles, six finitions lisibles et leurs pièces Shiltonton", () => {
+  const worn = [];
+  assert.equal(legends.length, 6);
+  for (const name of legends) {
+    assert.equal(players[name].stars, 4);
+    const { boules, sac } = gearOf(name);
+    assert.equal(freeSeries(boules, worn), boules);
+    worn.push(boules);
+    assert.ok(["sac-concours", "sac-cuir"].includes(sac));
+    assert.ok(Object.values(cupLooks[name].tenue).some((id) => id.startsWith("shiltonton-")), name);
+  }
+});
+
+test("En tournoi, le même matériel accompagne les adversaires sans toucher au tirage ni aux humains", () => {
+  const g = lobby(2, "hasard");
+  g.cup = drawCup();
+  const rivals = ["Fanny", "Nine"];
+  g.cup.teams[rivalOf(g.cup)] = rivals;
+  g.players = [{ name: "Nine", kit: 0, boules: "plage" }, null, { name: "Ben", kit: 2, boules: "inox" }, null];
+  seatRivals(g);
+  start(g, 1);
+  assert.equal(g.players[0].cast, undefined);
+  for (const i of [1, 3]) {
+    const p = g.players[i];
+    assert.equal(p.name, rivals[(i - 1) / 2]);
+    assert.equal(dressOf(g, i).look, cupLooks[p.name]);
+    for (const [key, value] of Object.entries(gearOf(p.name))) assert.equal(p[key], value);
+  }
+  assert.deepEqual([g.but, g.rond], [g.players[1].but, g.players[1].rond]);
+  assert.equal(bagSpots(g).length, 4);
+});
+
+test("Le matériel humain prime, puis les signatures, puis les teintes de secours", () => {
+  const g = { players: [
+    { kit: 0, boules: "bronze" }, { bot: true, name: "Titin" },
+    { bot: true, name: "Nine" }, { bot: true, name: "Fanny" },
+  ] };
+  equipCast(g);
+  assert.deepEqual(g.players.map((p) => p.boules), ["bronze", "pape", "lave", "damas"]);
+  assert.equal(g.players[3].sac, gearOf("Fanny").sac);
 });

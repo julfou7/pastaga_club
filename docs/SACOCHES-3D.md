@@ -35,7 +35,7 @@ Tailles réelles, posés au sol. La chaussette et les quatre à gagner suivent l
 - **Combien** : une par joueur, donc trois par côté au plus (3 contre 3). Chaque équipe a son côté.
 - **À quelle distance** : à 9,3 m, 10,3 m et 11,3 m du rond, sans dépasser la ligne du fond. Plus près, le bord sort de l'écran d'un téléphone droit. Comme on change de sens à chaque mène, les sacoches changent de bout avec les joueurs.
 - **Taille à l'écran** : sur un téléphone droit de 411 × 891 points, une sacoche de 28 cm y fait 14 à 17 points de large. La couleur et la forme doivent se lire de loin ; le logo ne se lira que de près.
-- **Un ordi** du casting Multi classique adulte apporte sa sacoche dès la présentation. Les autres ordis, dont les remplaçants, restent sans sacoche.
+- **Un ordi** du casting Multi classique adulte ou du tournoi à deux apporte sa sacoche dès la présentation. Les autres ordis, dont les remplaçants, restent sans sacoche.
 - **Décorative** : elle ne change aucun lancer. Une boule sortie peut rouler jusqu'à la bordure : elle passe à travers la sacoche.
 - **Marques inventées seulement** : OBTUS et DÉCATHLONG, dont les logos sont prêts dans [MARQUES.md](MARQUES.md). Aucun vrai logo, nom de modèle ni photo.
 - **Ni bleu ni orange**, les couleurs des équipes, sauf les boules du porte-boules, raccord avec les boules de plage (Julian, 29 décembre 2026).
