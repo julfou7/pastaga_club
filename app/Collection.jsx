@@ -173,7 +173,7 @@ export function useCollection() {
       const { xp, stats, fresh } = ledger(),
         now = merits(),
         look = { boules: seriesWith(read("boules"), now, xp), rond: wornIn("rond", read("rond"), now, "corail"), but: wornIn("but", read("but"), now, "but-terrain"), maillot: wornIn("maillot", read("maillot"), now, "maillot-club"), sac: wornIn("sac", read("sac"), now, usualBag) };
-      return { stats, level: levelAt(xp).n, ...look, atelier: boulesWith(read("atelier"), now, read("triplettes"), look.boules), ...wornLook(read("perso"), now), ...newsOf(fresh, look) };
+      return { stats, level: levelAt(xp).n, ...look, atelier: boulesWith(read("atelier"), now, read("triplettes"), look.boules), ...wornLook(read("perso"), now), geste: read("geste") ?? "", pointage: read("pointage") ?? "", ...newsOf(fresh, look) };
     },
     news: (look) => newsOf(book.fresh, look),
     // Everyone has seen them.
