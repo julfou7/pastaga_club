@@ -52,6 +52,28 @@ test("Le temps à l'écran et le temps du lancer se répondent, ralenti compris"
       assert.ok(Math.abs(throwTime(screenTime(t, impact), impact) - t) < 1e-9, `${impact} ${t}`);
 });
 
+test("Dédé commente un tir au but sans boule adverse au sol", () => {
+  let shots = 0, outs = 0;
+  for (let seed = 1; seed <= 24; seed++) {
+    const say = createCommentator(), random = dice(seed), g = game.lobby(1, "port", 13);
+    g.players = structuredClone([zoe, game.bot(1)]);
+    game.start(g, 0);
+    g.soil = seed;
+    while (g.phase === "jack") game.throwBall(g, game.automatic(g, random), random);
+    g.left = [3, 0];
+    g.turn = 0;
+    const { x, z } = game.jack(g);
+    game.perform(g, { action: "throw", aim: { x, z, style: 2, line: 0, error: sweetSpot(1, 2, Math.hypot(x, z)) } }, 0);
+    shots++;
+    if (g.result?.reason === "But nul") {
+      outs++;
+      assert.deepEqual([g.result.team, g.result.n], [0, 2]);
+    }
+    for (const id of all(say.live(g))) assert.ok(lines[id], id);
+  }
+  assert.ok(shots === 24 && outs > 0);
+});
+
 test("Chaque réplique existe, tombe pendant le lancer, et le verdict attend l'arrêt", () => {
   let early = 0, passes = 0;
   for (let seed = 1; seed <= 8; seed++) {
