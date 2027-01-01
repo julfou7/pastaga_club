@@ -29,3 +29,9 @@ test("sans travailleur, le jeu garde le rythme habituel de la page", async () =>
   assert.equal(nextPicture((time) => (seen = time)), 12);
   assert.equal(seen, 5);
 });
+
+test("Sur iPhone, seul le choix explicite de l’écran rapide demande le travailleur", () => {
+  const iphone = { ...strong, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1" };
+  for (const wish of [null, "auto", "normal"]) assert.equal(fast(wish, iphone), false);
+  assert.equal(fast("vite", iphone), true);
+});

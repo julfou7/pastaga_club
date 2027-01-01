@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createGuest, createPace, lighter, powerful, rested, visit, watch } from "../lib/pace.mjs";
+import { createGuest, createPace, createWindupPace, lighter, powerful, rested, visit, watch } from "../lib/pace.mjs";
 
 // Time before the device is found slow, or null after 10 s.
 function found(gaps, span) {
@@ -123,4 +123,39 @@ test("l'appareil a de nouveau la place : le joueur revient et reste", () => {
     back = list.lastIndexOf("never") + 1;
   assert.ok(back > 20 && back <= 20 + 1 + Math.max(...visit.misses));
   assert.deepEqual(list.slice(back), everywhere(80 - back));
+});
+
+test("La préparation attend une visée fluide et cède dès le premier gros retard", () => {
+  for (const hz of [60, 90, 120]) {
+    const pace = createWindupPace();
+    assert.equal(pace.ready(0), false);
+    for (let i = 0; i < hz; i++) pace.frame(i * 1000 / hz);
+    assert.equal(pace.ready(1000), true);
+    // A delayed worker message or a busy renderer can leave us without a new frame.
+    assert.equal(pace.ready(1100), false);
+    pace.frame(1100);
+    assert.equal(pace.ready(1100), false);
+    for (let t = 1116; t < 1360; t += 16) pace.frame(t);
+    assert.equal(pace.ready(1360), true);
+    for (let t = 1860; t < 4000; t += 500) {
+      pace.frame(t);
+      assert.equal(pace.ready(t), false);
+    }
+  }
+});
+
+test("Une baisse durable du 120 Hz pendant l’armement épargne la seconde jauge", () => {
+  for (const [aim, shot, accepted] of [[120, 120, true], [120, 115, true], [120, 80, false], [120, 74, false], [120, 60, false], [90, 60, false], [60, 60, true]]) {
+    const pace = createWindupPace();
+    let t = 0;
+    for (let i = 0; i < 20; i++) pace.frame(t += 1000 / aim);
+    for (let i = 0; i < 20; i++) pace.frame(t += (i === 8 ? 35 : 1000 / aim), true);
+    assert.ok(pace.ready(t), "un seul retard ne coupe pas le geste");
+    for (let i = 0; i < 8; i++) pace.frame(t += 1000 / shot, true);
+    assert.equal(pace.ready(t), accepted, aim + " → " + shot);
+    for (let i = 0; i < 20; i++) pace.frame(t += 1000 / aim, true);
+    assert.equal(pace.ready(t), accepted, "pas de reprise au milieu des jauges");
+    for (let i = 0; i < 20; i++) pace.frame(t += 1000 / aim);
+    assert.ok(pace.ready(t), "le lancer suivant retrouve sa préparation");
+  }
 });
