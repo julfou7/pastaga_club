@@ -716,9 +716,9 @@ Derrière le bouton « Régler » d'une ligne (`dials`, `lib/perso.mjs`). Des no
 
 | Emplacement | Choix |
 |---|---|
-| `poitrail` | `aucun` `tchatche` `saint-pastaga` `carreausserie` `vinoboulie` `cochonnou` `oranginette` `decathlong` `ricarreau` `pastag-tv` `epique` `obtus` |
-| `dossard` | `aucun` `tchatche` `saint-pastaga` `carreausserie` `vinoboulie` `cochonnou` `oranginette` `decathlong` `ricarreau` `pastag-tv` `epique` `obtus` |
-| `manches` | `aucun` `tchatche` `saint-pastaga` `carreausserie` `vinoboulie` `cochonnou` `oranginette` `decathlong` `ricarreau` `pastag-tv` `epique` `obtus` |
+| `poitrail` | `aucun` `tchatche` `saint-pastaga` `carreausserie` `vinoboulie` `cochonnou` `oranginette` `decathlong` `ricarreau` `pastag-tv` `epique` `ms-pastaga` `obtus` |
+| `dossard` | `aucun` `tchatche` `saint-pastaga` `carreausserie` `vinoboulie` `cochonnou` `oranginette` `decathlong` `ricarreau` `pastag-tv` `epique` `ms-pastaga` `obtus` |
+| `manches` | `aucun` `tchatche` `saint-pastaga` `carreausserie` `vinoboulie` `cochonnou` `oranginette` `decathlong` `ricarreau` `pastag-tv` `epique` `ms-pastaga` `obtus` |
 | `nomdos` | `aucun` `prenom` |
 | `numero` | `aucun` `n0` `n1` `n3` `n7` `n9` `n10` `n11` `n13` `n18` `n22` `n31` `n64` `n81` `n99` `n690` `n710` `n730` |
 | `role` | `aucun` `pointeur` `milieu` `tireur` |

@@ -15,6 +15,7 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `poitrail:ricarreau` | Poitrine | RICARREAU | Progression | 18 000 points d’expérience | essayage |
 | `poitrail:pastag-tv` | Poitrine | PASTAG TV | Défis | Niveau 16 de la campagne de tir | essayage |
 | `poitrail:epique` | Poitrine | L'ÉPIQUE | Progression | 25 victoires en multi | essayage |
+| `poitrail:ms-pastaga` | Poitrine | MS PASTAGA | Progression | 7 500 boules jouées en multi | essayage |
 | `poitrail:obtus` | Poitrine | OBTUS | Tournoi | Gagner un tournoi à deux | essayage |
 | `dossard:aucun` | Dos | Sans sponsor | Départ | Dès le départ | essayage |
 | `dossard:tchatche` | Dos | TCHATCHE PIZZA | Départ | Dès le départ | essayage |
@@ -27,6 +28,7 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `dossard:ricarreau` | Dos | RICARREAU | Progression | 18 000 points d’expérience | essayage |
 | `dossard:pastag-tv` | Dos | PASTAG TV | Défis | Niveau 16 de la campagne de tir | essayage |
 | `dossard:epique` | Dos | L'ÉPIQUE | Progression | 25 victoires en multi | essayage |
+| `dossard:ms-pastaga` | Dos | MS PASTAGA | Progression | 7 500 boules jouées en multi | essayage |
 | `dossard:obtus` | Dos | OBTUS | Tournoi | Gagner un tournoi à deux | essayage |
 | `manches:aucun` | Manches | Sans sponsor | Départ | Dès le départ | essayage |
 | `manches:tchatche` | Manches | TCHATCHE PIZZA | Départ | Dès le départ | essayage |
@@ -39,6 +41,7 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `manches:ricarreau` | Manches | RICARREAU | Progression | 18 000 points d’expérience | essayage |
 | `manches:pastag-tv` | Manches | PASTAG TV | Défis | Niveau 16 de la campagne de tir | essayage |
 | `manches:epique` | Manches | L'ÉPIQUE | Progression | 25 victoires en multi | essayage |
+| `manches:ms-pastaga` | Manches | MS PASTAGA | Progression | 7 500 boules jouées en multi | essayage |
 | `manches:obtus` | Manches | OBTUS | Tournoi | Gagner un tournoi à deux | essayage |
 | `nomdos:aucun` | Nom au dos | Sans nom | Départ | Dès le départ | essayage |
 | `nomdos:prenom` | Nom au dos | Mon pseudo | Progression | 8 victoires en multi | essayage |
@@ -539,6 +542,10 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `damas` | Boules | Le damas | Progression | 2 000 tirs réussis en multi | équipement |
 | `marbre` | Boules | Marbre de Carrare | Progression | 30 biberons en multi | équipement |
 | `glace` | Boules | Le glaçon | Progression | 250 parties finies en multi | équipement |
+| `dimanche` | Boules | MS Dimanche | Progression | 2 500 boules jouées en multi | équipement |
+| `tendre` | Boules | MS Très Tendre | Progression | 140 carreaux en multi | équipement |
+| `treize` | Boules | MS 13-0 | Progression | 1 400 tirs réussis en multi | équipement |
+| `couture` | Boules | MS Haute Couture | Progression | 280 victoires en multi | équipement |
 | `lave` | Boules | Lave de l’Etna | Progression | 50 carreaux en multi | équipement |
 | `fanny` | Boules | La Fanny | Progression | 1 Fanny reçue en multi | à produire |
 | `olive` | Boules | Olives de Nyons | Progression | 5 victoires en multi | à produire |
@@ -593,6 +600,8 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `tricolore` | Rond | Tricolore, pliant | Progression | Niveau 8 : Maître du Vieux-Port | équipement |
 | `zinc` | Rond | Le zinc | Progression | 10 contrats du bar remplis | équipement |
 | `ardoise` | Rond | L’ardoise | Progression | 40 contrats du bar remplis | équipement |
+| `marine` | Rond | MS Pastaga, rigide | Progression | 1 200 boules jouées en multi | équipement |
+| `damier` | Rond | MS Pastaga, pliant | Progression | 165 parties finies en multi | équipement |
 | `menthe` | Rond | Menthe à l’eau | Cadeau | Défi du jour fini 3 fois | équipement |
 | `solaire` | Rond | Cadran solaire | Cadeau | 7 situations marquées au défi du jour | équipement |
 | `cible` | Rond | La cible | Cadeau | Niveau 8 de la campagne de tir | équipement |
@@ -610,6 +619,7 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `but-epique` | Cochonnet | L’ÉPIQUE | Progression | 20 000 points d’expérience | équipement |
 | `but-ricarreau` | Cochonnet | RICARREAU | Progression | 15 carreaux en multi | équipement |
 | `but-rose` | Cochonnet | Rose fluo | Progression | 20 biberons en multi | équipement |
+| `but-ms` | Cochonnet | MS PASTAGA | Progression | 40 biberons en multi | équipement |
 | `but-tricolore` | Cochonnet | Tricolore | Progression | 55 victoires en multi | équipement |
 | `but-marbre` | Cochonnet | Le marbré | Progression | 300 tirs réussis en multi | équipement |
 | `but-coq` | Cochonnet | Le coq | Progression | 100 victoires en multi | équipement |

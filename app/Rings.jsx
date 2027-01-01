@@ -2,11 +2,19 @@
 import { useState } from "react";
 import { CircleDashed } from "lucide-react";
 import { inner, outer, rings } from "../lib/rings.mjs";
+import { bends, boule, jack, mark as ms } from "../lib/ms-pastaga.mjs";
 import { logo, oldLogo } from "../lib/obtus.mjs";
 import { goalOf, numbersOf, skins } from "../lib/skins.mjs";
 
 // The logo on a ring, at the places and in the ink of the real one (lib/gear.js).
 function Mark({ ring: { colors, ink, logo: kind }, r, turn }) {
+  if (kind === "ms")
+    return (
+      <g transform={`rotate(${turn}) translate(0 ${-r}) scale(${4.4 / ms.height}) translate(${-ms.x - ms.width / 2} ${-ms.y - ms.height / 2})`} stroke={ink} strokeWidth="13" strokeLinejoin="round" strokeLinecap="round" fill="none">
+        {bends.map((points) => <polyline key={points[0]} points={points.join(" ")} />)}
+        {[jack, boule].map(([x, y, size]) => <circle key={x} cx={x} cy={y} r={size} fill={ink} stroke="none" />)}
+      </g>
+    );
   const old = kind === "old",
     { width, height, path } = old ? oldLogo : logo,
     tall = 4.4 / (old ? 2 * oldLogo.edge[1] : height);
