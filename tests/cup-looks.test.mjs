@@ -9,7 +9,7 @@ import { shapeOf } from "../lib/cup-shape.js";
 import { filesOf, made, none, roofOf } from "../lib/coiffe.js";
 import { gestures, pointings } from "../lib/gesture-profiles.mjs";
 import { hats } from "../lib/garde-robe-tete.mjs";
-import { groups } from "../lib/perso.mjs";
+import { clearedFor, groups } from "../lib/perso.mjs";
 
 test("Le casting couvre exactement les 25 pointeurs et 25 tireurs sans dupliquer leurs silhouettes", () => {
   assert.deepEqual(Object.keys(cupLooks), Object.keys(players));
@@ -132,4 +132,42 @@ test("Le chapeau aplatit ce qui est dessous, et rien d’autre", () => {
   assert.ok(Math.abs(room(0, 0.3, 0).least - 0.1) < 0.01);
   assert.equal(room(0.25, 0.2, 0.25), null);
   assert.equal(room(0.1, -0.05, 0).least, Infinity);
+});
+
+test("Les cinquante adversaires portent des accessoires distincts et leurs tatouages restent à découvert", () => {
+  const sets = new Set(), ink = new Set();
+  let left = 0;
+  for (const name of Object.keys(players)) {
+    const g = { cup: {}, turn: 1, players: [{ name: "Ana" }, { name, bot: true }] };
+    const { tenue, marks, motion } = dressOf(g, 1).look;
+    if (motion.hand === "left") left++;
+    const kit = ["poignet", "ceinture", "cou", "boucle", "bague", "tatouage"].map((slot) => {
+      const id = tenue[slot] ?? groups[slot].none;
+      assert.ok(groups[slot].options[id], name + " " + slot);
+      if (id === groups[slot].none) return null;
+      const side = groups[slot].tint;
+      if (!side) return id;
+      const place = tenue[side] ?? groups[side].first;
+      assert.ok(groups[side].options[place], name);
+      return [id, place];
+    });
+    assert.ok(kit.some(Boolean) && !sets.has(JSON.stringify(kit)), name);
+    sets.add(JSON.stringify(kit));
+    assert.equal(!!marks, !!tenue.tatouage, name);
+    if (!marks) continue;
+    const stamp = marks.stamps[1];
+    assert.equal(stamp.kind, "ink");
+    const key = JSON.stringify(stamp);
+    assert.ok(!ink.has(key), name);
+    ink.add(key);
+    const { look } = clearedFor("tatouage", tenue);
+    if (tenue.tatoulieu.startsWith("mollet")) {
+      assert.equal(look.bas, tenue.bas, name);
+      assert.ok(["basses", "socquettes"].includes(tenue.chaussettes), name);
+    } else {
+      assert.equal(look.haut, tenue.haut, name);
+      if (tenue.poignet !== "aucun") assert.notEqual(tenue.tatoulieu, (tenue.poignetcote ?? "gauche") === "gauche" ? "brasgauche" : "brasdroit", name);
+    }
+  }
+  assert.deepEqual([sets.size, ink.size, left], [50, 12, 9]);
 });
