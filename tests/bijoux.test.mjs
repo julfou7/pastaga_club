@@ -81,3 +81,22 @@ test("la serviette, le foulard et la banane sont posés devant, au bon étage, e
   assert.ok(scarf.min.y > 1.3 && scarf.max.y < 1.56, `foulard ${scarf.min.y} ${scarf.max.y}`);
   assert.ok(pouch.min.y > 0.85 && pouch.max.y < 1.1, `banane ${pouch.min.y} ${pouch.max.y}`);
 });
+test("poser un bijou reste léger : il est refait à chaque fois que le joueur change", () => {
+  // Counted, not timed: the faces looked at closely, whatever the computer.
+  const { intersectTriangle } = T.Ray.prototype;
+  let looked = 0;
+  T.Ray.prototype.intersectTriangle = function (...args) {
+    looked++;
+    return intersectTriangle.apply(this, args);
+  };
+  try {
+    for (const slot of ["poignet", "cou", "boucle", "bague", "ceinture"])
+      for (const id of Object.keys(groups[slot].options)) {
+        looked = 0;
+        made({ [slot]: id });
+        assert.ok(looked < 100000, `${slot}:${id} ${looked}`);
+      }
+  } finally {
+    T.Ray.prototype.intersectTriangle = intersectTriangle;
+  }
+});
