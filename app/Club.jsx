@@ -1045,7 +1045,8 @@ export default function Club() {
     }
   }
   async function install() {
-    if (!(await app.install())) open("install");
+    // « Rejoindre un salon » comes back, with its room, when the steps close.
+    if (!(await app.install())) visit("install");
   }
   function chooseMap(id) {
     if (local) commit({ ...room, game: { ...g, map: id } });
@@ -2526,9 +2527,9 @@ export default function Club() {
         </Panel>
       )}
       {dialog === "install" && (
-        <Panel title={app.inside ? "Change de navigateur" : "Installe le jeu"} small close={() => open(null)}>
+        <Panel title={app.inside ? "Change de navigateur" : "Installe le jeu"} small close={leave}>
           <InstallSteps os={app.os} />
-          <button className="btn gold" onClick={() => open(null)}>
+          <button className="btn gold" onClick={leave}>
             Ça roule !
           </button>
         </Panel>

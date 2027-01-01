@@ -1827,7 +1827,7 @@ Deux choix pour jouer, demandés par Julian le 25 décembre 2026 : **Solo** et *
 
 - **Sur téléphone et tablette**, tant que le jeu n'est pas installé, une carte le propose. Fermée, elle revient après 30 jours ; l'icône de téléchargement, en haut de l'accueil, reste. Android installe en un appui quand le navigateur le permet. Sinon, et toujours sur iPhone, le jeu montre les étapes : Partager, puis « Sur l'écran d'accueil ».
 - **Dans le navigateur d'une autre appli** (Messenger, Facebook, Instagram…), l'installation est impossible (#409). La carte devient « Passe dans Safari », ou « Passe dans ton navigateur » sur Android. « Ouvrir » y emmène, salon compris. La même proposition est en haut de « Rejoindre un salon », pour changer **avant** de prendre une place.
-- Si l'appli ne laisse pas sortir (Instagram, TikTok et Snapchat sur iPhone, ou toujours là après 1,5 s), le jeu montre comment passer par le menu de l'appli, et « Copier le lien ».
+- Si l'appli ne laisse pas sortir (Instagram, TikTok et Snapchat sur iPhone, ou toujours là après 1,5 s), le jeu montre comment passer par le menu de l'appli, et « Copier le lien ». Fermer ces étapes ramène à « Rejoindre un salon », avec le code, si l'on en venait (#414).
 - L'autre navigateur ne connaît pas le joueur : sans compte Google, ce qu'il a gagné dans l'appli n'y est pas.
 - Certaines applis ne se reconnaissent pas : les étapes normales disent alors d'ouvrir le jeu dans Safari ou Chrome.
 
