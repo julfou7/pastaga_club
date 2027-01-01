@@ -43,14 +43,14 @@ Tailles réelles, posés au sol. La chaussette et les quatre à gagner suivent l
 
 ## Sept éditions de club (#399)
 
-Dans `edition`, les pièces sont en millimètres avant conversion en mètres. Une seule face imprimée par sac, un lot de pièces teintées et, pour les fermoirs, un lot métallique. Le marine du sac à dos reste sombre pour le distinguer du bleu d’équipe. Le nom et la condition du casse-croûte suivent le registre de sponsors. Après un changement du dessin, régénérer les vignettes avec `node scripts/sacs.mjs`.
+Dans `edition`, les pièces sont en millimètres avant conversion en mètres. Une seule face imprimée par sac, un lot de pièces teintées et, pour les fermoirs, un lot métallique. Le marine du sac à dos reste sombre pour le distinguer du bleu d’équipe. Le nom du casse-croûte suit le registre de sponsors. Chaque sac a son propre palier. Après un changement du dessin, régénérer les vignettes avec `node scripts/sacs.mjs`.
 
 | Sacoche | Construction | Condition |
 | --- | --- | --- |
-| **Le casse-croûte** | Vichy, couvercle crème et écusson du charcutier | 7 000 points d’expérience |
-| **Sac à dos ELDÉRAPE** | Toile marine, double compartiment et poche frontale | 35 victoires en multi |
-| **Le vestiaire MS PASTAGA** | Sac de club bordeaux à deux anses | 7 500 boules en multi |
-| **Housse OBTUS** | Étui nervuré et logement jaune du cochonnet | 1 tournoi à deux gagné |
-| **Sellerie SHILTONTON** | Cuir cognac et surpiqûres crème | 160 victoires en multi |
-| **Le cuir de minuit** | Cuir noir et deux boucles argentées | 200 victoires en multi |
-| **Le coffre des finales** | Mallette carbone et fermoirs dorés | 3 tournois à deux gagnés |
+| **Le casse-croûte** | Vichy, couvercle crème et écusson du charcutier | 7 900 points d’expérience |
+| **Sac à dos ELDÉRAPE** | Toile marine, double compartiment et poche frontale | 38 victoires en multi |
+| **Le vestiaire MS PASTAGA** | Sac de club bordeaux à deux anses | 8 500 boules en multi |
+| **Housse OBTUS** | Étui nervuré et logement jaune du cochonnet | 2 tournois à deux gagnés |
+| **Sellerie SHILTONTON** | Cuir cognac et surpiqûres crème | 162 victoires en multi |
+| **Le cuir de minuit** | Cuir noir et deux boucles argentées | 202 victoires en multi |
+| **Le coffre des finales** | Mallette carbone et fermoirs dorés | 4 tournois à deux gagnés |

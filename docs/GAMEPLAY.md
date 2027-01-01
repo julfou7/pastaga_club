@@ -196,13 +196,13 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 | **Toile OBTUS** | Toile écrue, liserés bordeaux, anses en cuir | 25 000 points d’expérience |
 | **Mallette de concours** | Noire et jaune, logo OBTUS | 60 victoires en multi |
 | **Sacoche en cuir du papé** | Cuir brun usé, deux sangles à boucle de laiton | 130 victoires en multi |
-| **Le casse-croûte** | Vichy, couvercle crème et écusson du charcutier | 7 000 points d’expérience |
-| **Sac à dos ELDÉRAPE** | Toile marine, double compartiment et poche frontale | 35 victoires en multi |
-| **Le vestiaire MS PASTAGA** | Sac de club bordeaux à deux anses | 7 500 boules en multi |
-| **Housse OBTUS** | Étui nervuré et logement jaune du cochonnet | 1 tournoi à deux gagné |
-| **Sellerie SHILTONTON** | Cuir cognac et surpiqûres crème | 160 victoires en multi |
-| **Le cuir de minuit** | Cuir noir et deux boucles argentées | 200 victoires en multi |
-| **Le coffre des finales** | Mallette carbone et fermoirs dorés | 3 tournois à deux gagnés |
+| **Le casse-croûte** | Vichy, couvercle crème et écusson du charcutier | 7 900 points d’expérience |
+| **Sac à dos ELDÉRAPE** | Toile marine, double compartiment et poche frontale | 38 victoires en multi |
+| **Le vestiaire MS PASTAGA** | Sac de club bordeaux à deux anses | 8 500 boules en multi |
+| **Housse OBTUS** | Étui nervuré et logement jaune du cochonnet | 2 tournois à deux gagnés |
+| **Sellerie SHILTONTON** | Cuir cognac et surpiqûres crème | 162 victoires en multi |
+| **Le cuir de minuit** | Cuir noir et deux boucles argentées | 202 victoires en multi |
+| **Le coffre des finales** | Mallette carbone et fermoirs dorés | 4 tournois à deux gagnés |
 
 - Les premières conditions étaient trop faciles (Julian, 29 décembre 2026). Une sacoche déjà gagnée le reste.
 - **Les ordis du casting en Multi classique adulte et au tournoi ont leur propre sacoche.** Les autres n’en ont pas. L'ordi qui remplace un joueur parti n'en montre pas non plus.

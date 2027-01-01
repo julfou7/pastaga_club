@@ -631,12 +631,12 @@ Généré par `node art/lanceur/inventaire.mjs`. Voir [le périmètre de chaque 
 | `sac-toile` | Sacoche | Toile OBTUS | Progression | 25 000 points d’expérience | équipement |
 | `sac-concours` | Sacoche | Mallette de concours | Progression | 60 victoires en multi | équipement |
 | `sac-cuir` | Sacoche | Sacoche en cuir du papé | Progression | 130 victoires en multi | équipement |
-| `sac-vichy` | Sacoche | Le casse-croûte COCHONNOU | Progression | 7 000 points d’expérience | équipement |
-| `sac-elderape` | Sacoche | Sac à dos ELDÉRAPE | Progression | 35 victoires en multi | équipement |
-| `sac-club` | Sacoche | Le vestiaire MS PASTAGA | Progression | 7 500 boules jouées en multi | équipement |
-| `sac-obtus` | Sacoche | Housse OBTUS | Tournoi | Gagner un tournoi à deux | équipement |
-| `sac-cognac` | Sacoche | Sellerie SHILTONTON | Progression | 160 victoires en multi | équipement |
-| `sac-ebene` | Sacoche | Le cuir de minuit | Progression | 200 victoires en multi | équipement |
-| `sac-carbone` | Sacoche | Le coffre des finales | Tournoi | 3 tournois gagnés à deux | équipement |
+| `sac-vichy` | Sacoche | Le casse-croûte COCHONNOU | Progression | 7 900 points d’expérience | équipement |
+| `sac-elderape` | Sacoche | Sac à dos ELDÉRAPE | Progression | 38 victoires en multi | équipement |
+| `sac-club` | Sacoche | Le vestiaire MS PASTAGA | Progression | 8 500 boules jouées en multi | équipement |
+| `sac-obtus` | Sacoche | Housse OBTUS | Tournoi | 2 tournois gagnés à deux | équipement |
+| `sac-cognac` | Sacoche | Sellerie SHILTONTON | Progression | 162 victoires en multi | équipement |
+| `sac-ebene` | Sacoche | Le cuir de minuit | Progression | 202 victoires en multi | équipement |
+| `sac-carbone` | Sacoche | Le coffre des finales | Tournoi | 4 tournois gagnés à deux | équipement |
 | `maillot-club` | Maillot | Le polo du club | Départ | Dès le départ | équipement |
 | `maillot-prenom` | Maillot | Maillot de champion | Cadeau | Gagner un tournoi à deux | équipement |

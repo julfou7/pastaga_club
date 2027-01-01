@@ -89,4 +89,4 @@ Des enseignes de décor, toutes affichées aussi quand un enfant joue. Un nom et
 
 ### Bagagerie de club
 
-Les [éditions de club](SACOCHES-3D.md) utilisent les dessins existants. ELDÉRAPE signe le sac à dos, SHILTONTON la sellerie cognac et le cuir de minuit, OBTUS la housse et la mallette carbone, MS PASTAGA le sac rétro. Le modèle vichy reprend le dessin du charcutier via `drawCochonnou`, son nom et son seuil via `partners.cochonnou`. Lors d’un changement de marque, refaire aussi les images avec `node scripts/sacs.mjs` et l’inventaire avec `node art/lanceur/inventaire.mjs`. Ces éditions fictives ne donnent aucun avantage.
+Les [éditions de club](SACOCHES-3D.md) utilisent les dessins existants. ELDÉRAPE signe le sac à dos, SHILTONTON la sellerie cognac et le cuir de minuit, OBTUS la housse et la mallette carbone, MS PASTAGA le sac rétro. Le modèle vichy reprend le dessin du charcutier via `drawCochonnou`, son nom via `partners.cochonnou`. Lors d’un changement de marque, refaire aussi les images avec `node scripts/sacs.mjs` et l’inventaire avec `node art/lanceur/inventaire.mjs`. Ces éditions fictives ne donnent aucun avantage.
