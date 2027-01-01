@@ -153,6 +153,7 @@ export function useCollection() {
       setFacts(merits());
       setWorkshop(next);
       write("atelier", next);
+      write("affaires-neuf", true);
     },
     // Called once the page is in the browser.
     load() {
@@ -185,6 +186,12 @@ export function useCollection() {
       setFacts(merits());
       setChoice(id);
       write("boules", id);
+      write("affaires-neuf", true);
+    },
+    // The account knows what was chosen (lib/affaires.mjs): already written on the device.
+    reread() {
+      setChoice(read("boules"));
+      setWorkshop(read("atelier") ?? {});
     },
     // The account knows better, from another device.
     found(account) {

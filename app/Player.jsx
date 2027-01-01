@@ -242,7 +242,9 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
     [entrance, setEntrance] = useState(null),
     // Who goes by while the dice roll.
     [stranger, setStranger] = useState(null),
-    rolling = useRef(0);
+    rolling = useRef(0),
+    // The character as last kept from here.
+    told = useRef(kept);
   const list = useRef(null),
     chips = useRef(null),
     title = name || "Marcel";
@@ -263,6 +265,12 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
     return () => document.removeEventListener("keydown", key);
   }, [close]);
   useEffect(() => () => clearInterval(rolling.current), []);
+  // The account answered while this screen is open: the next choice starts from its character, not from the one it replaces.
+  useEffect(() => {
+    if (kept === told.current) return;
+    told.current = kept;
+    setLook(lookOf(kept, facts));
+  }, [kept]);
   useEffect(() => {
     chips.current?.querySelector("[aria-pressed=true]")?.scrollIntoView({ inline: "center", block: "nearest" });
   }, [row, entrance]);
@@ -365,7 +373,7 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
   }
   function change(next) {
     setLook(next);
-    keep(shortLook(next));
+    keep((told.current = shortLook(next)));
   }
   function pick({ id, goal, item }) {
     clearInterval(rolling.current);

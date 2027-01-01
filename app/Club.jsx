@@ -89,6 +89,7 @@ import { UpdateButton, useUpdate } from "./Update";
 import { arrived, arrivalText } from "../lib/arrivals.mjs";
 import { Arrival } from "./Arrival";
 import { ArrivalBell, BackCard, BackList, FriendInvites, Friends, InviteCard, friendSecret, useFriends } from "./Friends";
+import { affairesOf, choices } from "../lib/affaires.mjs";
 import { isLook, newLook, sentLook, wornLook } from "../lib/perso.mjs";
 import { Player } from "./Player";
 import { manyOf, pointers, wordOf } from "../lib/gesture-profiles.mjs";
@@ -826,8 +827,29 @@ export default function Club() {
     foundDays: keepDays,
     book: collection.known,
     foundBook: collection.found,
-    // The character on this device, and whether the player changed it since the account heard of it.
-    perso: () => ({ perso: prefs("perso", null), changed: prefs("perso-neuf", false) === true }),
+    // The character on this device and what goes with it, and whether the player changed them since the account heard of them.
+    perso: () => ({
+      perso: prefs("perso", null),
+      changed: prefs("perso-neuf", false) === true,
+      affaires: affairesOf(Object.fromEntries(choices.map((key) => [key, prefs(key, null)]))),
+      moved: prefs("affaires-neuf", false) === true,
+    }),
+    foundAffaires: (chosen) => {
+      for (const key of choices) save(key, chosen[key] ?? null);
+      save("affaires-neuf", false);
+      collection.reread();
+      setRing(chosen.rond ?? null);
+      setJacket(chosen.but ?? null);
+      setShirt(chosen.maillot ?? null);
+      setBag(chosen.sac ?? null);
+      // A trial by the address stays on screen.
+      if (!new URLSearchParams(location.search).has("geste")) setGestureId(chosen.geste ?? "");
+      setPointId(chosen.pointage ?? "");
+    },
+    giveWay: () => {
+      save("perso-neuf", false);
+      save("affaires-neuf", false);
+    },
     foundPerso: (look) => {
       save("perso", look);
       save("perso-neuf", false);
@@ -867,6 +889,11 @@ export default function Club() {
     if (before) setDialog(before);
     else open(null);
   }
+  // « Ma boule et mon rond » closes.
+  function putAway() {
+    tellAccount();
+    leave();
+  }
   function commit(value) {
     const old = current.current;
     const child = value?.game.kid && !value.local;
@@ -905,6 +932,8 @@ export default function Club() {
   useEffect(() => followView(), []);
   useEffect(() => {
     setCanExpand(!!document.fullscreenEnabled && !isInstalled(window));
+    // An installed game asks the browser not to clear its choices when the device runs short of room. Nothing shows.
+    if (isInstalled(window)) navigator.storage?.persist?.().catch(() => {});
     collection.load();
     setSound(prefs("audio", true));
     setMutes(getMutes());
@@ -1059,37 +1088,45 @@ export default function Club() {
     save("chrono", n ?? null);
     if (local) commit({ ...room, game: { ...g, chrono: n } });
   }
+  // What is chosen in « Mon joueur » beside the character: see lib/affaires.mjs.
+  function keepChoice(key, id) {
+    save(key, id);
+    save("affaires-neuf", true);
+  }
+  // Told once, when the screen closes, not at each touch.
+  function tellAccount() {
+    if (prefs("perso-neuf", false) === true || prefs("affaires-neuf", false) === true) friends.keepPerso();
+  }
   function chooseRing(id) {
     collection.refresh();
     setRing(id);
-    save("rond", id);
+    keepChoice("rond", id);
   }
   function chooseJacket(id) {
     collection.refresh();
     setJacket(id);
-    save("but", id);
+    keepChoice("but", id);
   }
   function chooseShirt(id) {
     collection.refresh();
     setShirt(id);
-    save("maillot", id);
+    keepChoice("maillot", id);
   }
   function chooseBag(id) {
     collection.refresh();
     setBag(id);
-    save("sac", id);
+    keepChoice("sac", id);
   }
   function chooseGesture(id) {
     setGestureId(id);
-    save("geste", id);
+    keepChoice("geste", id);
     // A trial by the address would win over the choice at the next visit.
     const url = new URL(location.href);
     if (!url.searchParams.has("geste")) return;
     url.searchParams.delete("geste");
     history.replaceState(history.state, "", url);
   }
-  // « Mon joueur », open at one of its rows. `redrawn`: the character changed there, the account does not know yet.
-  const redrawn = useRef(false);
+  // « Mon joueur », open at one of its rows.
   function dressUp(tab = null) {
     setPart(tab);
     visit("collection");
@@ -1705,9 +1742,15 @@ export default function Club() {
     if (over) return () => setHaul(null);
   }, [!over]);
   function putOn({ id, slot, key }) {
-    if (Object.hasOwn(engravings, slot)) return collection.engrave({ [slot]: key });
+    if (Object.hasOwn(engravings, slot)) {
+      collection.engrave({ [slot]: key });
+      return tellAccount();
+    }
     const row = { boules: collection.choose, rond: chooseRing, but: chooseJacket, maillot: chooseShirt, sac: chooseBag }[slot];
-    if (row) return row(id);
+    if (row) {
+      row(id);
+      return tellAccount();
+    }
     const look = { ...perso, [slot]: id.split(":")[1] };
     setPerso(look);
     save("perso", look);
@@ -1719,6 +1762,7 @@ export default function Club() {
     else if (slot === "but") chooseJacket(id);
     else if (slot === "maillot") chooseShirt(id);
     else collection.choose(id);
+    tellAccount();
     showParcel(parcel.mode);
   }
   const giftCard = (mode) => {
@@ -2532,7 +2576,7 @@ export default function Club() {
           pointing={pointId}
           choosePointing={(id) => {
             setPointId(id);
-            save("pointage", id);
+            keepChoice("pointage", id);
           }}
           start={part}
           later={live && !local}
@@ -2540,19 +2584,16 @@ export default function Club() {
             setPerso(look);
             save("perso", look);
             save("perso-neuf", true);
-            redrawn.current = true;
           }}
           close={() => {
-            // Told once, not at each touch.
-            if (redrawn.current) friends.keepPerso();
-            redrawn.current = false;
+            tellAccount();
             leave();
           }}
         />
       )}
       {dialog === "gear" && (
-        <Panel title="Ma boule et mon rond" close={leave}>
-          <Gear collection={collection} rond={rond} chooseRing={chooseRing} close={leave} />
+        <Panel title="Ma boule et mon rond" close={putAway}>
+          <Gear collection={collection} rond={rond} chooseRing={chooseRing} close={putAway} />
         </Panel>
       )}
       {dialog === "profile" && (

@@ -42,8 +42,8 @@ Un nom de variante par emplacement, toujours complet dans le menu :
 1. charger son module à la demande (`import()`), comme `Showcase` dans `app/Collection.jsx` pour les boules, et garder la silhouette si WebGL manque ;
 2. dessiner sur le même fond que la page (`backdrop`, une copie de celui de `.perso`), car les cheveux se fondent dans ce qui est derrière eux ; le personnage debout et en entier dans la zone, qui change de taille selon l'écran ;
 3. le faire tourner sous le doigt, et cadrer de près selon `group` : la tête pour le nez, les pieds pour les chaussures ;
-4. montrer un changement en moins d'une demi-seconde ;
-5. dessiner 30 fois par seconde au plus tant qu'il respire seulement, rien quand la page est cachée, et tout libérer à la fermeture (géométries, matières, images, contexte WebGL).
+4. montrer un changement en moins d'une demi-seconde, sauf un autre corps la première fois sur un téléphone, téléchargé et préparé à la demande (#400) ;
+5. dessiner avec 2 points d'image par point d'écran au plus, puis moins si l'appareil ne suit pas (`steps`, `lib/pace.mjs`), et 30 fois par seconde au plus tant qu'il respire seulement, rien quand la page est cachée, et tout libérer à la fermeture (géométries, matières, images, contexte WebGL).
 
 Les deux nouvelles paires de chaussures s’inspectent pied par pied, sans remplacer la rotation au doigt.
 
