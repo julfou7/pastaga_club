@@ -104,6 +104,8 @@ Mètres, les pieds au sol, `y` vers le haut, `z` vers l'avant, `x` vers **sa gau
 
 Les bijoux (`poignet`, `cou`, `boucle`, `bague`, `ceinture`) n'ont pas de fichier : `lib/bijoux.js` les fabrique et cherche lui-même la peau ou le tissu sous chacun, au repos. `boucle` tient à `head`, `bague` à la première phalange de l'annulaire ou de l'auriculaire gauche. La serviette, le foulard et la banane sont des tissus posés sur ce qui dépasse le plus, la peau ou le haut, et chaque point suit les os de l'endroit où il repose.
 
+Ils sont refaits à chaque changement de ligne dans « Mon joueur ». `surfaceOf` range donc les faces par tranches d'un centimètre de haut et écarte celles que le rayon ne peut pas toucher. `tests/bijoux.test.mjs` refuse un bijou qui regarde de près 100 000 faces ou plus : le plus lourd, le chiffon, en regarde environ 61 000 sur le corps du test.
+
 - Le squelette a 61 os, communs à tout le monde. Leurs noms et leurs parents sont dans [`art/lanceur/squelette.py`](../art/lanceur/squelette.py) et dans l'en-tête de `corps.bin`. **Garde-les** : les gestes s'écrivent en angles et s'adaptent à une autre carrure.
 - Les semelles actuelles soulèvent le corps de 1,6 cm (`sole`). D'autres chaussures peuvent demander une autre valeur.
 - Il s'accroupit pour pointer et lève les bras pour gagner : vérifie chaque pièce dans `tire`, `pointe` et `gagne`, surtout la ceinture et les jupes.
