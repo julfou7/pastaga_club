@@ -5,6 +5,7 @@ import { ArrowRight, BadgeCheck, Check, Dices, Lock, LayoutGrid, Pencil, PersonS
 import { ageOf, drawnFor, gaugeOf, lettersOf, noms, partiesOf, places, setsOf, workOf } from "../lib/atelier.mjs";
 import { kits } from "../lib/physics.mjs";
 import { gestures, handOf, libres, mains, manyOf, pointings, wordOf } from "../lib/gesture-profiles.mjs";
+import { keyOf, portraitOf } from "../lib/portrait.mjs";
 import { anyLook, dials, clearedFor, plainFor, dialsIn, eyesOf, goalFor, groups, groupsIn as allGroupsIn, has, hides, lookOf, offered, optionsIn as allOptionsIn, shortLook, tabs } from "../lib/perso.mjs";
 import { wayShown, waysOf } from "../lib/garde-robe.mjs";
 import { bottoms } from "../lib/garde-robe-bas.mjs";
@@ -73,9 +74,10 @@ function menuOf(all) {
 }
 
 // The player as in the game, dressed again with each choice. `look`: tried options included. `row`: what is being changed,
-// to look closer at it. The outline holds the place until they are there, or where 3D does not work. `children`: what is
+// to look closer at it. Their last portrait, or the outline, holds the place until they are there, or where 3D does not work. `children`: what is
 // shown large beside them, or in their place when `alone`. `spin`: one more each time they turn round, to show off.
-function Stage({ look, off, row, gear, name, called, style, point = null, spin, alone, children }) {
+// `mine`, `worn`: who they are and what they hold once the screen is closed, for the portrait that holds the place next time.
+function Stage({ mine, worn, look, off, row, gear, name, called, style, point = null, spin, alone, children }) {
   const canvas = useRef(null),
     mirror = useRef(null),
     [state, setState] = useState("wait"),
@@ -84,7 +86,10 @@ function Stage({ look, off, row, gear, name, called, style, point = null, spin, 
     // The side asked for, for this row only.
     [side, setSide] = useState({}),
     // A new haircut or another body is on its way.
-    [changing, setChanging] = useState(false);
+    [changing, setChanging] = useState(false),
+    // As they were left, from head to toe (lib/portrait.mjs).
+    [portrait] = useState(() => (row === "base" ? portraitOf(keyOf(mine, called, worn)) : null)),
+    pictured = portrait && !life && state !== "none";
   const view = side.row === row ? side.view : "auto",
     setView = (next) => setSide({ row, view: next }),
     shoe = row === "pieds" && look.pieds === "bouliste",
@@ -116,18 +121,19 @@ function Stage({ look, off, row, gear, name, called, style, point = null, spin, 
       mirror.current = null;
     };
   }, [life]);
+  useEffect(() => mirror.current?.keep(mine, called, { set: worn.set, ring: worn.ring }), [state, mine, called, worn.set, worn.ring]);
   useEffect(() => mirror.current?.show(look, row, view, { set, ring }, name, style, point, called), [state, look, row, view, set, ring, name, style, point, called]);
   useEffect(() => {
     if (spin) mirror.current?.spin();
   }, [spin]);
   return (
     <div className={"persostage " + state + (alone ? " alone" : "")}>
-      <svg viewBox="0 0 200 330" aria-hidden="true">
+      {pictured ? <img src={portrait} alt="" /> : <svg viewBox="0 0 200 330" aria-hidden="true">
         <path
           className="shape"
           d="M100 12C119 12 127 27 125 44C124 57 117 66 113 71L114 80C133 84 146 90 150 108L159 170C160 180 147 182 145 173L135 124L133 184L128 292C128 302 107 302 107 292L101 200L99 200L93 292C93 302 72 302 72 292L67 184L65 124L55 173C53 182 40 180 41 170L50 108C54 90 67 84 86 80L87 71C83 66 76 57 75 44C73 27 81 12 100 12Z"
         />
-      </svg>
+      </svg>}
       {state !== "none" && <canvas key={life} ref={canvas} role="img" aria-label="Ton joueur" />}
       {changing && !alone && state === "there" && <p className="changing" role="status">En cabine…</p>}
       {!changing && !alone && off.length > 0 && state === "there" && <p className="cleared">Sans {off.join(" ni ")}</p>}
@@ -440,6 +446,8 @@ export function Player({ look: kept, facts, souvenir, name, worn, wear, workshop
         )}
       </header>
       <Stage
+        mine={look}
+        worn={{ set: worn.boules, ring: worn.rond }}
         look={cleared.look}
         off={cleared.off}
         row={entrance ? "fin" : fine && row === "carrure" ? "reglage" : row}

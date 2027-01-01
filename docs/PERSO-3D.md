@@ -20,6 +20,7 @@ Les numéros d'issues inférieurs à 100 sont ceux de ce dépôt. Les plus grand
 - **En local** : `npm ci`, `npm run db:local`, `npm run dev`, puis http://localhost:5173/?essai=perso.
 - **Essayer une pièce fermée** : la toucher suffit, `Stage` la reçoit. Pour la porter en partie, dans la console, avant de recharger : `localStorage.setItem("pc-kept", '["haut:costume","chapeau:helice"]')`. Fais-le sans compte Google connecté, sinon la pièce reste acquise au compte. Une pièce « bientôt » s'ouvre de la même façon, hors ligne seulement.
 - **Remettre à neuf** : `localStorage.removeItem("pc-perso")` et `localStorage.removeItem("pc-kept")`.
+- **Image d'attente** : `portrait()` dans `lib/mirror.js` dessine le perso en pied, comme à la première image de l'écran, et `lib/portrait.mjs` la garde dans `pc-portrait` avec ce qu'elle montre (perso, boule, rond). Pour revoir la silhouette : `localStorage.removeItem("pc-portrait")`.
 
 ## Ce que le menu donne : un `look`
 
