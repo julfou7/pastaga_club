@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fast, heldBack, nextPicture, prepareScreen } from "../lib/screen.js";
+import { createQueue, fast, heldBack, nextPicture, prepareScreen } from "../lib/screen.js";
 
 const phone = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36",
   strong = { userAgent: phone, deviceMemory: 8, hardwareConcurrency: 8 };
@@ -28,4 +28,26 @@ test("sans travailleur, le jeu garde le rythme habituel de la page", async () =>
   let seen;
   assert.equal(nextPicture((time) => (seen = time)), 12);
   assert.equal(seen, 5);
+});
+
+test("une image n'est pas envoyée tant que la puce graphique en a deux à finir", () => {
+  const ended = new Set(),
+    gl = { SIGNALED: 1, fenceSync: () => ({}), flush() {}, deleteSync() {}, isContextLost: () => false, getSyncParameter: (sync) => +ended.has(sync) },
+    made = [];
+  gl.fenceSync = () => (made.push({}), made.at(-1));
+  const queue = createQueue(gl);
+  assert.ok(!queue.full(0));
+  queue.sent(0);
+  assert.ok(!queue.full(8), "une seule d'avance ne retient rien");
+  queue.sent(8);
+  assert.ok(queue.full(16));
+  ended.add(made[0]);
+  assert.ok(!queue.full(24));
+  queue.sent(24);
+  assert.ok(queue.full(500));
+  assert.ok(!queue.full(1100), "une réponse perdue ne bloque pas le jeu");
+  queue.sent(1100);
+  queue.sent(1101);
+  gl.isContextLost = () => true;
+  assert.ok(!queue.full(1102));
 });
