@@ -43,7 +43,7 @@ Longueur moyenne d'une partie entre ordis Club au Vieux-Port, cochonnets compris
 - **Avant la partie**, « Ton rôle » est affiché sous les équipes, sur l'écran de préparation et dans le salon : un bouton par rôle, avec le nom de celui qui l'a. Le prénom du joueur est en vert foncé sur son rôle, sans le mot « Toi ». Un seul geste suffit. Toucher son propre nom ouvre aussi ce choix, avec les boules et le rond. Chaque rôle vient avec ses [boules](#boules).
 - **Pendant la partie, l'équipe se réorganise pour la mène suivante** sur un seul écran, « Les rôles » (Julian, 26 et 27 décembre 2026). On l'ouvre à tout moment, même quand un autre joue, par le bouton **Rôles**, à côté du menu sur ordinateur, parmi les [actions](#outils-et-stats-en-direct) sur téléphone, par la même icône à côté des prénoms sur l'écran de fin de mène, ou en touchant un joueur de son équipe [dans le tableau de score](#profil-des-autres-joueurs). Le menu et l'ordre de jeu n'ont plus ce choix.
   - **Une place par rôle, un prénom dedans.** À deux, un appui échange les deux prénoms. À trois, le joueur de l'appareil est déjà choisi : il touche le rôle qu'il veut et échange avec celui qui l'a. Toucher son propre prénom le lâche, pour déplacer les deux autres. Les trois rôles peuvent donc tourner en une seule proposition.
-  - **Seul le rôle change, chacun garde ses boules jusqu'à la fin de la partie** (Julian, 28 décembre 2026). Le rôle fixe l'ordre de jeu et qui pointe ou tire ; les boules fixent les jauges, le cercle de visée et la physique. Un tireur qui devient pointeur pointe donc avec ses boules de tireur, et c'est plus dur : « Pas son fort » reste écrit sous « Pointer ». C'est vrai aussi pour les ordis. L'écran des rôles le rappelle avant de proposer.
+  - **Les boules et les jauges changent avec le rôle, sans pénalité** (Julian, 1er janvier 2027). Le rôle fixe l'ordre de jeu et qui pointe ou tire ; les boules fixent les jauges, le cercle de visée et la physique. Un tireur qui devient pointeur a donc exactement les jauges d'un pointeur : « À sa main » est écrit sous « Pointer », et « Pas son fort » passe sous le tir. C'est vrai aussi pour les ordis. L'écran des rôles le dit avant de proposer. Une partie commencée avec l'ancienne règle, où chacun gardait ses boules, passe à celle-ci à sa mène suivante.
   - **On propose, chacun répond, sans vote.** Seules les personnes dont le rôle change répondent. **Un ordi et un enfant acceptent d'office.** Un seul « Non » suffit à tout laisser comme avant.
   - Le coéquipier lit « Julian te propose Tireur » au-dessus des commandes, avec **Non** et **Oui**. **Rien ne s'affiche pendant son propre tour** : seul un « ! » reste sur le bouton Rôles, ou sur l'icône des actions. La demande revient dès qu'un autre joue, et sur l'écran de fin de mène.
   - Le bouton Rôles porte un sablier tant qu'on attend une réponse, puis une coche verte quand l'échange est prévu. Un message le dit aussi : « C'est d'accord, tu seras tireur à la mène 5. »
@@ -52,7 +52,7 @@ Longueur moyenne d'une partie entre ordis Club au Vieux-Port, cochonnets compris
   - **Une seule proposition à la fois par équipe.** Deux personnes proposent la même chose en même temps : c'est un accord. Sinon la première arrivée reste, et la seconde personne la voit. Elle peut alors en proposer une autre, qui la remplace et demande de nouvelles réponses.
   - **Sans réponse, rien ne change et la partie n'attend pas** : « Continuer » marche comme d'habitude, et la proposition reste ouverte pendant la mène suivante. Si celui qui a proposé quitte la partie, elle disparaît. Si c'est celui qui devait répondre, l'ordi qui le remplace accepte.
   - Une demande ne touche ni au temps du tour ni au lancer en cours. L'autre équipe ne la voit pas.
-  - Le nouveau rôle tient jusqu'au prochain échange, revanche comprise. **À la revanche, chacun prend les boules de son rôle** (Julian, 28 décembre 2026).
+  - Le nouveau rôle tient jusqu'au prochain échange, revanche comprise.
   - **Après la partie, on peut encore changer de rôle pour la revanche** (au [tournoi à deux](#tournoi-à-deux), le choix du salon revient à la place) : un bouton « Pointeur · Changer de rôle » est au-dessus de celui qui relance. L'échange accepté est fait tout de suite. En ligne, le coéquipier lit la demande au même endroit, avec **Non** et **Oui**, et la revanche attend sa réponse, sauf s'il est déconnecté.
   - Un joueur seul dans son équipe et un enfant ne proposent pas de changement.
 - Le menu et l'écran des rôles restent ouverts pendant que les autres jouent. Ils se ferment quand c'est à soi.
@@ -1371,7 +1371,7 @@ De la donnée au but, avec un geste parfait sur sol plat, distance du but mesur�
 
 ### À chacun son geste
 
-Chaque rôle est à l'aise dans un geste et moins dans l'autre. Après un [échange](#rôles) en cours de partie, ce sont les boules gardées qui comptent, pas le nouveau rôle. Le milieu est moyen partout. C'est écrit en petit sous le lancer choisi : « À sa main », « Se débrouille » ou « Pas son fort » (Julian, 26 décembre 2026). Rien au tir de précision, où il n'y a pas de lancer à choisir.
+Chaque rôle est à l'aise dans un geste et moins dans l'autre. Après un [échange](#rôles) en cours de partie, chacun a les jauges de son nouveau rôle, les mêmes que s'il l'avait depuis le début. Le milieu est moyen partout. C'est écrit en petit sous le lancer choisi : « À sa main », « Se débrouille » ou « Pas son fort » (Julian, 26 décembre 2026). Rien au tir de précision, où il n'y a pas de lancer à choisir.
 
 | Rôle | Au point, « Pointer » : effet d'un écart (ligne, force) | Au tir : effet d'un écart (ligne, force) | Cercle de visée au point | Cercle de visée au tir |
 | --- | --- | --- | --- | --- |
@@ -1658,7 +1658,7 @@ Tirer court ne coûte donc presque rien à une main peu sûre, de loin, sur un s
 
 ## Boules
 
-Le rôle pris au début de la partie fixe le poids, la taille et le comportement de la boule. Un [échange de rôles](#rôles) en cours de partie ne la change pas : seule la revanche le fait. La [série](#niveaux-et-collection-de-boules) choisie par le joueur ne change que son aspect.
+Le rôle fixe le poids, la taille et le comportement de la boule. Un [échange de rôles](#rôles) en cours de partie la change donc aussi, à la mène suivante. La [série](#niveaux-et-collection-de-boules) choisie par le joueur ne change que son aspect.
 
 | Profil | Masse | Diamètre | Caractère |
 | --- | --- | --- | --- |
@@ -3136,4 +3136,5 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2027-01-01 | Les boules, la gravure, le rond, le cochonnet, le maillot, la sacoche et les gestes choisis suivent le pseudo ou le compte, comme le perso. Se reconnecter à son compte ne remplace plus son perso par celui de l'appareil (#401). |
 | 2027-01-01 | « Mon joueur » ne se bloque plus quand on change de ligne avec un accessoire à la ceinture ou au cou, et ce qu'on touche s'affiche avant que le perso se rhabille (#403). |
 | 2027-01-01 | « Mon joueur » montre le perso dès l'ouverture, au lieu d'une silhouette vide le temps que la 3D se prépare (#405). |
+| 2027-01-01 | Échanger les rôles en cours de partie ne pénalise plus : chacun prend les boules et les jauges de son nouveau rôle dès que l'échange se fait, au lieu de garder les siennes jusqu'à la revanche (#410). |
 | 2027-01-01 | La partie s'arrête dès que l'adversaire n'a plus de boules et que les points au sol suffisent pour gagner, sans faire jouer les boules restantes (#407). |
