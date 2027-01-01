@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { serve } from "../lib/service.mjs";
 import {
-  automatic, automaticCircle, autoplay, bot, chronoOf, handOver, isLive, lobby, perform, ranking, start, throwBall, turnTime,
+  automatic, automaticCircle, autoplay, bot, isLive, lobby, perform, ranking, start, throwBall, turnTime,
 } from "../lib/game.mjs";
 import { sweetSpot, dist } from "../lib/physics.mjs";
 import { tracing } from "../lib/circle.mjs";
@@ -11,8 +11,8 @@ import { database } from "./helpers.mjs";
 const ana = "a".repeat(32), ben = "b".repeat(32);
 const person = (name) => ({ name, kit: 1, bot: false });
 // One against one, the jack on the ground and Ana's or Ben's boule to come.
-function duel(chrono) {
-  const g = { ...lobby(1, "port", 7), chrono };
+function duel() {
+  const g = lobby(1, "port", 7);
   g.players = [person("Ana"), person("Ben")];
   start(g, 0);
   perform(g, { action: "circle", spot: automaticCircle() }, g.turn);
@@ -20,17 +20,17 @@ function duel(chrono) {
   return g;
 }
 
-test("Le chrono ne vaut que 20 s, et seulement pour les boules", () => {
-  assert.equal(chronoOf(20), 20);
-  for (const n of [undefined, null, 60, 1, "20", {}]) assert.equal(chronoOf(n), undefined);
-  assert.equal(turnTime({ phase: "jack", chrono: 20 }), 60);
-  assert.equal(turnTime({ phase: "play", chrono: 20 }), 20);
-  assert.equal(turnTime({ phase: "play" }), 60);
-  assert.deepEqual([handOver({ chrono: 20 }), handOver({})], [10, 30]);
+test("Chaque boule a 30 s, le rond et le cochonnet 60 s", () => {
+  assert.equal(turnTime({ phase: "jack" }), 60);
+  assert.equal(turnTime({ phase: "play" }), 30);
+  // A game started when the time was a choice.
+  assert.equal(turnTime({ phase: "play", chrono: 20 }), 30);
+  for (const solo of ["tir", "defi", "drill", "cent"]) assert.equal(turnTime({ phase: "play", [solo]: {} }), 60, solo);
+  assert.equal(turnTime({ phase: "play", cent: {}, chrono: 20 }), 20);
 });
 test("Hors délai, l’ordi lance une boule moyenne : ni parfaite, ni ratée exprès", () => {
   for (let i = 0; i < 40; i++) {
-    const g = duel(20),
+    const g = duel(),
       aim = automatic(g, Math.random, { average: true }),
       off = Math.abs(aim.error - sweetSpot(1, aim.style, dist(aim)));
     // Club level, whose errors go from 0 to 9 % (at the usual pace of the needle).
@@ -39,7 +39,7 @@ test("Hors délai, l’ordi lance une boule moyenne : ni parfaite, ni ratée exp
   }
 });
 test("Tout le monde sait quand l’ordi a joué à la place de quelqu’un, et pourquoi", () => {
-  const g = duel(20), actor = g.turn;
+  const g = duel(), actor = g.turn;
   autoplay(g);
   assert.deepEqual([g.last.actor, g.last.standIn, g.deeds[actor].boules], [actor, "time", 0]);
   autoplay(g, { away: true });
@@ -53,7 +53,7 @@ test("Tout le monde sait quand l’ordi a joué à la place de quelqu’un, et p
   assert.equal(h.last.standIn, undefined);
   assert.ok(ranking(h).length <= 1);
 });
-async function table(t, chrono) {
+async function table(t) {
   t.mock.timers.enable({ apis: ["Date"], now: 1_800_000_000_000 });
   const db = database();
   const call = async (token, op) => {
@@ -67,7 +67,7 @@ async function table(t, chrono) {
     );
     return res.json();
   };
-  const { code } = await call(ana, { action: "create", size: 1, name: "Ana", chrono });
+  const { code } = await call(ana, { action: "create", size: 1, name: "Ana", chrono: 20 });
   const poll = (token) => call(token, { action: "poll", code });
   // Both stay connected.
   const wait = async (seconds) => {
@@ -90,9 +90,9 @@ async function table(t, chrono) {
   };
   return { s, act, wait, poll };
 }
-test("En ligne, le rond et le cochonnet gardent 60 s, puis chaque boule a 20 s", async (t) => {
-  const { s, act, wait } = await table(t, 20);
-  assert.equal(s.game.chrono, 20);
+test("En ligne, le rond et le cochonnet gardent 60 s, puis chaque boule a 30 s", async (t) => {
+  const { s, act, wait } = await table(t);
+  assert.equal(s.game.chrono, undefined, "Le choix n’existe plus");
   assert.ok(tracing(s.game));
   assert.equal(s.timeLeft, 60000);
   let now = await wait(30);
@@ -104,17 +104,13 @@ test("En ligne, le rond et le cochonnet gardent 60 s, puis chaque boule a 20 s",
     now = await act({ action: "throw", aim: { x: -game.origin.x, z: 8, style: 0, error: 0 } });
     if (now.game.phase === "jack") await wait(6);
   }
-  assert.equal(now.timeLeft - now.readyIn, 20000);
+  assert.equal(now.timeLeft - now.readyIn, 30000);
   const { version } = now;
   await wait(Math.ceil(now.readyIn / 1000));
-  now = await wait(18);
-  assert.equal(now.version, version, "Le joueur a ses 20 s");
+  now = await wait(28);
+  assert.equal(now.version, version, "Le joueur a ses 30 s");
   now = await wait(3);
   assert.equal(now.version, version + 1);
   assert.equal(now.game.last.standIn, "time");
-  assert.ok(!isLive(now.game) || now.timeLeft - now.readyIn === 20000);
-});
-test("Sans le chrono, une boule garde 60 s en ligne", async (t) => {
-  const { s } = await table(t, 5);
-  assert.equal(s.game.chrono, undefined);
+  assert.ok(!isLive(now.game) || now.timeLeft - now.readyIn === 30000);
 });

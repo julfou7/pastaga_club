@@ -10,7 +10,7 @@ globalThis.WebSocketRequestResponsePair ??= class {};
 const ana = "a".repeat(32), ben = "b".repeat(32), cleo = "c".repeat(32);
 
 // An online game on a fake Durable Object, once every device sees the terrain. `edit` changes the room first.
-async function table(t, { size = 1, people = [ana, ben], chrono, edit } = {}) {
+async function table(t, { size = 1, people = [ana, ben], edit } = {}) {
   t.mock.timers.enable({ apis: ["Date"], now: 1_800_000_000_000 });
   const db = database(), sockets = new Set();
   let alarm = null, wakes = 0;
@@ -23,7 +23,7 @@ async function table(t, { size = 1, people = [ana, ben], chrono, edit } = {}) {
   const post = (token, op) => new Request("http://localhost/api/club", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, ...op }),
   });
-  const { code } = await (await serve(post(ana, { action: "create", size, name: "Ana", chrono }), db)).json();
+  const { code } = await (await serve(post(ana, { action: "create", size, name: "Ana" }), db)).json();
   const call = async (token, op) => {
     const res = await salon.fetch(post(token, { code, ...op }));
     return { status: res.status, ...(await res.json()) };
@@ -207,17 +207,16 @@ test("Entre deux mènes, la pause retient aussi « Continuer »", async (t) => {
   assert.equal(a.state.game.phase, "jack");
 });
 
-test("Avec le chrono, le tour repart à 20 s", async (t) => {
+test("Après une pause, une boule repart avec ses 30 s", async (t) => {
   const { b, call, wait, stop } = await table(t, {
-    chrono: 20,
-    edit: (room) => { Object.assign(room.game, { phase: "play", balls: [{ id: 1, k: 3, player: 0, x: 0, z: 4 }] }); room.deadline = Date.now() + 20000; },
+    edit: (room) => { Object.assign(room.game, { phase: "play", balls: [{ id: 1, k: 3, player: 0, x: 0, z: 4 }] }); room.deadline = Date.now() + 30000; },
   });
   await wait(12);
   const at = await stop();
   await wait(60);
   await call(ben, { action: "halt", at, yes: true });
   await call(ana, { action: "halt", at, yes: true });
-  assert.equal(b.state.timeLeft, 20000);
+  assert.equal(b.state.timeLeft, 30000);
 });
 
 test("Une longue pause ne réveille le salon qu’une fois par minute, puis plus du tout", async (t) => {

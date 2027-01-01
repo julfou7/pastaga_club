@@ -69,12 +69,12 @@ test("Un joueur qui rouvre le lien retrouve sa place en pleine partie", async (t
   assert.equal(stranger.status, 400);
 });
 
-test("Un joueur présent garde sa minute complète", async (t) => {
+test("Un joueur présent garde tout son temps", async (t) => {
   const { turnOf, start, wait, poll } = await table(t);
   await start();
   const { version, timeLeft } = await turnOf(ben);
   const full = Math.floor(timeLeft / 1000) - 1;
-  assert.ok(full > 50);
+  assert.ok(full > 25);
   await wait(full, ana, ben);
   assert.equal((await poll(ana)).version, version);
   await wait(3, ana, ben);
@@ -179,14 +179,14 @@ test("Sans réponse au bout de 5 secondes, on tire si c’est le choix déjà fa
   await wait(2, ana, ben);
   const s = await poll(ana);
   assert.deepEqual([s.game.turn, s.game.call, s.game.forced], [2, true, undefined]);
-  assert.ok(s.timeLeft > 28000, "le tireur a le temps de jouer");
+  assert.ok(s.timeLeft >= 14000, "le tireur a le temps de jouer");
   const late = await call(ana, { action: "throw", code, version, aim: { x: 0, z: 8, style: 0, error: 0 } });
   assert.equal(late.status, 409);
 });
 
 test("En ligne, deux coéquipiers d’accord pour tirer passent la main au tireur", async (t) => {
   const { call, poll, wait, code } = await toDecide(t);
-  await wait(50, ana, ben);
+  await wait(20, ana, ben);
   let s = await poll(ben);
   // Both answer without knowing what the other said. Neither the time nor the throw being prepared is touched.
   const { seq } = s.game,
@@ -200,13 +200,13 @@ test("En ligne, deux coéquipiers d’accord pour tirer passent la main au tireu
   s = await say(ana, true);
   assert.equal(s.status, 200);
   assert.equal(s.game.turn, 2);
-  assert.ok(s.timeLeft >= 29000);
-  await wait(20, ana, ben);
+  assert.ok(s.timeLeft >= 14000 && s.timeLeft <= 15000);
+  await wait(8, ana, ben);
   s = await poll(ben);
   s = await call(ben, { action: "call", shoot: false, code, version: s.version });
   assert.equal(s.game.turn, 0);
   assert.ok(!s.game.forced, "ils étaient d’accord");
-  assert.ok(s.timeLeft <= 11000);
+  assert.ok(s.timeLeft <= 7000);
 });
 
 test("En ligne, un tête-à-tête en 7 garde son format au retour et pour la revanche", async (t) => {
