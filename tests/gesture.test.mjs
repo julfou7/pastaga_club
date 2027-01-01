@@ -28,6 +28,7 @@ import {
   swingOf,
   throwingAt,
   waitingAt,
+  windupAt,
 } from "../lib/gesture.mjs";
 import { botAim, startCent, total } from "../lib/cent.mjs";
 
@@ -507,4 +508,30 @@ test("Au lancer du cochonnet, la caméra tourne autour du rond pour rester dans 
   const at = (t, missed) => goesBehind(t, 400, 3000, missed);
   assert.deepEqual([at(0), at(200), at(400), at(3000)], [0, 0.5, 1, 1]);
   assert.deepEqual([at(400, true), at(2400, true), at(2700, true), at(3000, true)], [1, 1, 0.5, 0]);
+});
+
+test("l’armement complet suit la même horloge à 60, 90 et 120 Hz, jusqu’au balancier", () => {
+  for (const hz of [60, 90, 120]) {
+    const wind = windupAt(1000), poses = [];
+    for (let i = 0; i < hz * 3; i++) {
+      const now = 1000 + i * 1000 / hz;
+      if (wind.due(now)) poses.push(wind.sample(now));
+    }
+    assert.equal(poses.length, 69);
+    assert.deepEqual(poses[0], { t: -2.72, blend: 0 });
+    assert.equal(poses[9].blend, 1);
+    assert.equal(poses.at(-1).t, throwingAt({ at: 0, pace: 1 }, -lead / 1000));
+    assert.ok(poses.slice(1).every(({ t }, i) => t > poses[i].t && t - poses[i].t < 0.034));
+    assert.ok(wind.done && !wind.due(10000));
+  }
+});
+
+test("un retard de rendu ne désactive pas la préparation, même à la deuxième jauge", () => {
+  const wind = windupAt(300);
+  for (const ms of [0, 80, 600, 1000, 1600, 2000, 2200]) {
+    assert.ok(wind.due(300 + ms));
+    assert.equal(wind.sample(300 + ms).t, -2.72 + ms / 1000);
+    assert.ok(!wind.due(301 + ms));
+  }
+  assert.equal(wind.sample(2560).t, -lead / 1000);
 });
