@@ -1108,6 +1108,8 @@ export default function Club() {
     maillot,
     sac,
     ...wornLook(perso, collection.earned()),
+    geste: gestureId,
+    pointage: pointId,
     ...collection.news({ boules: collection.set, rond }),
   });
   // Without a computer, the seat stays free: the game is then played without it.
@@ -1173,7 +1175,7 @@ export default function Club() {
     const [p, ...others] = game.players;
     return p.bot
       ? game
-      : { ...game, players: [{ ...p, level: collection.level, boules, atelier: collection.atelier, maillot, sac, ...wornLook(prefs("perso", null), collection.earned()) }, ...others] };
+      : { ...game, players: [{ ...p, level: collection.level, boules, atelier: collection.atelier, maillot, sac, geste: gestureId, pointage: pointId, ...wornLook(prefs("perso", null), collection.earned()) }, ...others] };
   }
   // Brings the profile to the seat of this player, once it is closed. On one device, the first seat:
   // its ring serves every mène. A room that has started keeps what everyone came with.
@@ -1191,6 +1193,8 @@ export default function Club() {
       maillot,
       sac,
       ...wornLook(perso, collection.earned()),
+      geste: gestureId,
+      pointage: pointId,
       ...collection.news({ boules: collection.set, rond }),
       // A ring already presented in this game stays so.
       ...(local && live && p.rond === rond && { rondNew: p.rondNew }),
@@ -1882,6 +1886,8 @@ export default function Club() {
       maillot,
       sac,
       ...wornLook(perso, collection.earned()),
+      geste: gestureId,
+      pointage: pointId,
       ...collection.news({ boules: collection.set, rond }),
     };
     if (local) {

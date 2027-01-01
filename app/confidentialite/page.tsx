@@ -35,7 +35,7 @@ export default function Privacy() {
             recevoir.
           </li>
           <li>Pour chaque appareil connecté : l’empreinte d’un code secret qui te reconnaît.</li>
-          <li>Pour une partie en ligne : les prénoms des joueurs, leur niveau, leurs statistiques, leurs boules, ce qui y est gravé et leur usure, leur maillot, leur sacoche, leur personnage et le jeu,
+          <li>Pour une partie en ligne : les prénoms des joueurs, leur niveau, leurs statistiques, leurs boules, ce qui y est gravé et leur usure, leur maillot, leur sacoche, leur personnage, leurs gestes et le jeu,
             environ 8 heures. Un tournoi à deux en cours est gardé 30 jours après le dernier coup, puis effacé. Il l’est aussi
             quand un des deux joueurs l’abandonne ou supprime son pseudo. Les messages du chat ne sont pas enregistrés : ils passent d’un joueur à
             l’autre. Les endroits montrés sur le terrain à ses coéquipiers non plus.</li>
@@ -66,7 +66,7 @@ export default function Privacy() {
         <p>Ta partie en cours t’est proposée sur chaque appareil relié à ton compte Google, et à
           personne d’autre.</p>
         <p>Dans un salon ou une partie en ligne, les autres joueurs peuvent ouvrir ton profil : ton
-          niveau, tes boules, ton rond et tes statistiques. Ils voient aussi ton personnage.</p>
+          niveau, tes boules, ton rond et tes statistiques. Ils voient aussi ton personnage et ses gestes.</p>
         <p>Tes amis voient ton pseudo, si tu reçois les notifications et ton résultat au défi du
           jour. Si tu as connecté ton compte Google, ils voient aussi ton niveau et tes statistiques.
           Rien n’est vendu.</p>
@@ -74,7 +74,7 @@ export default function Privacy() {
           l’un contre l’autre et ensemble. Les autres ne voient pas ce bilan.</p>
         <h2>Ce qui reste sur ton appareil</h2>
         <p>
-          Ton prénom, tes réglages, tes records, ta progression au tir de précision, ta progression, tes étoiles et tes essais aux 100 défis, ton expérience, tes statistiques, les objets gagnés, tes boules, ce que tu y fais graver et les parties jouées avec, ton rond, ton maillot, ta sacoche, ton personnage, le défi du jour, ceux que tu as déjà joués, ce que le commentateur retient de tes dernières parties et le code secret de ton pseudo
+          Ton prénom, tes réglages, tes records, ta progression au tir de précision, ta progression, tes étoiles et tes essais aux 100 défis, ton expérience, tes statistiques, les objets gagnés, tes boules, ce que tu y fais graver et les parties jouées avec, ton rond, ton maillot, ta sacoche, ton personnage, ses gestes, le défi du jour, ceux que tu as déjà joués, ce que le commentateur retient de tes dernières parties et le code secret de ton pseudo
           sont dans le stockage du navigateur. Le jeu ne pose pas de cookie publicitaire.
         </p>
         <h2>Qui traite ces données</h2>
