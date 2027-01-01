@@ -53,8 +53,8 @@ export function useInstall() {
   useEffect(() => {
     const device = platform(navigator);
     if (device === "desktop" || isInstalled(window)) return;
-    setInside(insideApp());
     const refresh = () => {
+      setInside(insideApp());
       const memo = recall(),
         prompt = window.pastagaInstall;
       setOs(memo?.done && !prompt ? "" : device);
