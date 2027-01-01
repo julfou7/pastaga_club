@@ -18,12 +18,14 @@ test("un appareil assez rapide garde toute sa netteté", () => {
 });
 
 test("un appareil trop lent est repéré en une seconde, et bien plus vite pendant une jauge", () => {
-  for (const gap of [22, 33, 50, 100, 300]) {
-    assert.ok(found([gap]) <= 1300, gap + " ms");
-    assert.ok(found([gap], watch.gauge) <= Math.max(300, 4 * gap), gap + " ms, jauge");
+  // `null`, never found, would pass a plain comparison.
+  const within = (time, most, what) => assert.ok(time !== null && time <= most, what);
+  for (const gap of [22, 33, 50, 100, 300, 500, 900]) {
+    within(found([gap]), Math.max(1300, 4 * gap), gap + " ms");
+    within(found([gap], watch.gauge), Math.max(300, 4 * gap), gap + " ms, jauge");
   }
   // One picture out of two missed at 60 Hz.
-  assert.ok(found([16.7, 33.3]) <= 1100);
+  within(found([16.7, 33.3]), 1100);
 });
 
 test("un accroc isolé ne décide de rien", () => {

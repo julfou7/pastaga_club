@@ -530,6 +530,24 @@ button:active:not(:disabled) {
   font-size: 1.05rem;
   border-radius: 14px;
 }
+.outside {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 2px solid #d5bb94;
+  border-radius: 15px;
+  background: #fff;
+  text-align: center;
+}
+.outside p {
+  margin: 0;
+}
+.saidlink {
+  display: block;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
 .installsteps {
   list-style: none;
   margin: 0;

@@ -7,6 +7,7 @@ import {
   platform,
   sessionLife,
   shouldSuggest,
+  wayOut,
 } from "../lib/install.mjs";
 
 const day = 24 * 3600000;
@@ -62,4 +63,17 @@ test("le manifeste remplit les critères d'installation et ses icônes existent"
     const png = readFileSync(file(icon.src));
     assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, icon.sizes);
   }
+});
+
+test("le navigateur d'une autre appli laisse sortir vers Safari ou le navigateur", () => {
+  const at = "https://jeu.test/?salon=ABC123";
+  const messenger = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5) Mobile/15E148 [FBAN/MessengerForiOS;FBAV/500]";
+  assert.deepEqual(wayOut(messenger, "ios", at + "#x"), { url: "x-safari-" + at, apart: false });
+  assert.equal(wayOut(messenger.replace("MessengerForiOS", "FBIOS"), "ios", at).apart, true);
+  assert.equal(wayOut("iPhone Instagram 300", "ios", at), null, "Instagram bloque tout : le menu");
+  assert.equal(
+    wayOut("Android; wv)", "android", at + "#x").url,
+    "intent://jeu.test/?salon=ABC123#Intent;scheme=https;action=android.intent.action.VIEW;end",
+  );
+  assert.equal(wayOut(messenger, "ios", "http://localhost:5173/"), null);
 });

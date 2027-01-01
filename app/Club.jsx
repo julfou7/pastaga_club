@@ -82,7 +82,7 @@ import { shownBy } from "../lib/news.mjs";
 import { ambience, audioOn, fx } from "../lib/sound.mjs";
 import { freshSession, isInstalled } from "../lib/install.mjs";
 import { follow, timeLeft } from "../lib/live.mjs";
-import { InstallCard, InstallSteps, useInstall } from "./Install";
+import { InstallCard, InstallSteps, OutsideFirst, useInstall } from "./Install";
 import { UpdateButton, useUpdate } from "./Update";
 import { arrived, arrivalText } from "../lib/arrivals.mjs";
 import { Arrival } from "./Arrival";
@@ -2143,7 +2143,7 @@ export default function Club() {
         <OpenGameCard games={openGames} busy={busy} join={joinOpen} all={() => open("join")} />
       )}
       {!room && !dialog && !resume && !childish && !menu && !offers.length && !friends.invite && !update && !openGames.length && app.suggest && (
-        <InstallCard install={install} close={app.later} />
+        <InstallCard app={app} install={install} close={app.later} />
       )}
       {room && !live && !childish && small && (
         <KidRoom g={g} away={room.away} leave={() => open("exit")} sound={sound} toggle={toggle} />
@@ -2377,6 +2377,7 @@ export default function Club() {
           className={dialog === "create" ? "match-prep" : ""}
           close={() => open(null)}
         >
+          {dialog === "join" && <OutsideFirst app={app} install={install} />}
           {dialog === "join" && (
             <div className="childask">
               <div className="match-options" role="group" aria-label="Qui joue sur cet appareil ?">
@@ -2525,7 +2526,7 @@ export default function Club() {
         </Panel>
       )}
       {dialog === "install" && (
-        <Panel title="Installe le jeu" small close={() => open(null)}>
+        <Panel title={app.inside ? "Change de navigateur" : "Installe le jeu"} small close={() => open(null)}>
           <InstallSteps os={app.os} />
           <button className="btn gold" onClick={() => open(null)}>
             Ça roule !
