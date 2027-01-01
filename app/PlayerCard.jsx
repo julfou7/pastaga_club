@@ -66,7 +66,7 @@ export function PlayerCard({ g, i, local, away, own, rival, roles }) {
           </small>
         </span>
       </div>
-      {!p.bot && p.rond && (
+      {(!p.bot || p.cast) && p.rond && (
         <div>
           <Ring id={ringOf(p.rond)} />
           <span>
@@ -99,7 +99,7 @@ export function PlayerCard({ g, i, local, away, own, rival, roles }) {
     return (
       <div className="profile playercard">
         <div className="botnote">
-          <Bot aria-hidden />
+          {p.cast ? <Portrait name={p.name} /> : <Bot aria-hidden />}
           <p>
             <b>C’est un ordi, niveau {name}</b>
             {p.standIn ? "Il a pris la place d’un joueur parti." : `${note}. Personne ne joue derrière ce prénom.`}
