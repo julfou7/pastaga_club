@@ -327,7 +327,7 @@ Sur l'affiche des joueurs, une pièce désigne l'équipe qui ouvre la partie ([r
 
 ## Tours
 
-- L'équipe qui **n'a pas le point** joue. Si elle n'a plus de boules, l'autre finit les siennes.
+- L'équipe qui **n'a pas le point** joue. Si elle n'a plus de boules, l'autre finit les siennes, sauf si elle a [déjà gagné](#points).
 - **Avant chaque boule, l'équipe décide de pointer ou de tirer**, comme c'est l'[usage en club](https://esmpetanque.sportsregions.fr/en-savoir-plus/techniques-118712) :
   - **On pointe** : le pointeur joue. S'il n'a plus de boules, c'est le milieu, puis le tireur.
   - **On tire** : c'est l'ordre inverse, tireur, milieu, pointeur.
@@ -547,6 +547,7 @@ Entre ordis du même niveau, les mènes finies en but nul restent entre 0 et 9 %
 
 ## Points
 
+- **Partie déjà gagnée** : dès que les boules s'arrêtent, si l'adversaire n'a plus de boules et que le score plus les points au sol atteignent le score de la partie (13, 7, ou 5 en mode enfant), la partie est finie. Les boules restantes ne se jouent pas (Julian, 1er janvier 2027). Tant que l'adversaire a une boule, la mène continue. Pas au défi du jour, aux 100 défis ni à l'entraînement, qui ont leur propre objectif (`adjudicate`, `lib/game.mjs`).
 - Une fois toutes les boules jouées, chaque boule mieux placée que la meilleure boule adverse vaut 1 point. L'écart se mesure entre les bords de la boule et du cochonnet.
 - Si les meilleures boules des deux équipes sont à égalité, la mène est nulle.
 - **Suspens** : le score affiché, celui des panneaux au bord du terrain, le résultat de la mène, le nom du coup, l'annonce de la marque par le commentateur et les applaudissements pour une boule qui prend le point attendent l'arrêt de toutes les boules, plus 0,75 s. Le « +n » à côté du score et le bandeau « a le point » changent dès l'arrêt. En ligne aussi, où chaque joueur voit d'abord le lancer jusqu'au bout. Pendant le lancer, le « +n », le bandeau et l'étoile du mode enfant restent ceux d'avant le lancer, puis changent d'un coup à l'arrêt (Julian, 26 décembre 2026). Quatre choses suivent les boules en direct, car elles se voient déjà sur le terrain : l'étiquette « Le point », le claquement d'un [carreau](#bruits-et-aspect-des-boules), la [réaction du public](#le-public) à un beau coup ou à un raté, et la [voix](#commentateur) sur le geste, qui ne dit jamais le résultat de la mène avant l'heure.
@@ -3135,3 +3136,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2027-01-01 | Les boules, la gravure, le rond, le cochonnet, le maillot, la sacoche et les gestes choisis suivent le pseudo ou le compte, comme le perso. Se reconnecter à son compte ne remplace plus son perso par celui de l'appareil (#401). |
 | 2027-01-01 | « Mon joueur » ne se bloque plus quand on change de ligne avec un accessoire à la ceinture ou au cou, et ce qu'on touche s'affiche avant que le perso se rhabille (#403). |
 | 2027-01-01 | « Mon joueur » montre le perso dès l'ouverture, au lieu d'une silhouette vide le temps que la 3D se prépare (#405). |
+| 2027-01-01 | La partie s'arrête dès que l'adversaire n'a plus de boules et que les points au sol suffisent pour gagner, sans faire jouer les boules restantes (#407). |
