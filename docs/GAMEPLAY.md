@@ -1820,6 +1820,14 @@ Deux choix pour jouer, demandés par Julian le 25 décembre 2026 : **Solo** et *
 - La carte d'une partie en attente et celle de l'installation se montrent seulement sur le premier menu. [Ses propres parties en cours](#reprendre-sa-partie-sur-un-autre-appareil), une invitation d'ami et une nouvelle version se montrent sur les trois, une à la fois, dans cet ordre.
 - Après une partie, l'accueil revient au premier menu.
 
+### Installer le jeu
+
+- **Sur téléphone et tablette**, tant que le jeu n'est pas installé, une carte le propose. Fermée, elle revient après 30 jours ; l'icône de téléchargement, en haut de l'accueil, reste. Android installe en un appui quand le navigateur le permet. Sinon, et toujours sur iPhone, le jeu montre les étapes : Partager, puis « Sur l'écran d'accueil ».
+- **Dans le navigateur d'une autre appli** (Messenger, Facebook, Instagram…), l'installation est impossible (#409). La carte devient « Passe dans Safari », ou « Passe dans ton navigateur » sur Android. « Ouvrir » y emmène, salon compris. La même proposition est en haut de « Rejoindre un salon », pour changer **avant** de prendre une place.
+- Si l'appli ne laisse pas sortir (Instagram, TikTok et Snapchat sur iPhone, ou toujours là après 1,5 s), le jeu montre comment passer par le menu de l'appli, et « Copier le lien ».
+- L'autre navigateur ne connaît pas le joueur : sans compte Google, ce qu'il a gagné dans l'appli n'y est pas.
+- Certaines applis ne se reconnaissent pas : les étapes normales disent alors d'ouvrir le jeu dans Safari ou Chrome.
+
 ## Hors ligne et en ligne
 
 - **Hors ligne** : pas de limite de temps, sauf avec le [chrono](#temps-pour-jouer). **Une seule personne joue, à la première place, chez Les Cigales, et des ordis tiennent toutes les autres**, dans son équipe comme en face (Julian, 25 décembre 2026 : « Je ne peux jamais jouer dans les 2 équipes »). Rien à cocher : on ne confie pas sa place à l'ordi, et on ne joue pas à plusieurs personnes sur le même appareil, sauf un enfant et un parent dans le [mode enfant](#mode-enfant). Toucher sa place ouvre le vestiaire, avec son rôle, ses boules et son rond ; en tête-à-tête, où personne n'a de rôle, directement « Ma boule et mon rond ». Les places des ordis ne s'ouvrent pas. La croix d'un ordi retire sa place, pour jouer [à 3 ou à 5](#partie) ; « Ajouter un ordi » la rend. Chaque équipe garde au moins un joueur. Changer de format remet des ordis partout. Avec deux joueurs d'écart, la partie ne se lance pas.
@@ -2405,7 +2413,7 @@ Au Vieux-Port, de jour comme de nuit, et au Pastaga Masters, un appareil puissan
 
 - **Ce qui change** : contraste et couleurs chaudes, halos des projecteurs, relief du sol, le sol qui se reflète dans les boules, ombres plus justes, et un flou léger au loin, choisi par Julian. Le flou est complet dans le plan bas, à 60 % pendant un lancer, à un quart de sa force quand on joue, et absent de la vue du dessus.
 - **Plan bas** : quand notre boule pointée s'arrête à 90 cm du cochonnet au plus, la fin du lancer se voit à 24 cm du sol, la boule et le cochonnet à l'image. L'étiquette « Le point » dit à qui est celle qui est la mieux placée. Une boule qui finit plus loin est suivie par la caméra, comme avec l'image habituelle.
-- **Quels appareils** : ceux qui annoncent au moins 8 Go de mémoire et 4 cœurs. Safari et Firefox n'annoncent pas la mémoire : ils essaient aussi.
+- **Quels appareils** : ceux qui annoncent au moins 8 Go de mémoire et 4 cœurs. Safari et Firefox n'annoncent pas la mémoire : ils essaient aussi. Un iPhone, même ancien, essaie donc toujours : Safari lui donne au moins 4 cœurs.
 - **Retour automatique** : si plus de la moitié du temps passe en images de plus de 20 ms pendant 1 s, le jeu revient à l'image habituelle dès que les boules sont arrêtées. L'appareil la garde une semaine, puis réessaie. **Tant que son joueur est dans l'image, rien n'est compté** ([appareil trop lent](#lancer)) : un appareil qui ralentit seulement pendant qu'on vise garde l'image télé. Choix de Julian (31 décembre 2026).
 
 ### Quand un autre joue
@@ -2611,7 +2619,7 @@ En doublette ou en triplette **en ligne**, pendant qu'un coéquipier prépare sa
   - Il tient sans défiler sur un téléphone, dès 360 × 640 tenu droit. Styles : `app/playmenu.css`.
 - **Stats en direct** compare les deux côtés depuis le début de la partie : boules jouées, écart moyen au point, tirs réussis (une boule adverse chassée), carreaux, biberons et meilleure mène. Le meilleur chiffre est entouré, sauf pour les boules jouées. En équipe, les joueurs d'un même côté sont additionnés. Les boules des ordis comptent, pas celles que l'ordi joue à la place d'un absent. Ces chiffres suivent les règles des [stats du profil](#mon-profil), sans rien y ajouter.
 - **Images par seconde** : un petit compteur en haut à droite, sur tous les terrains et dans toutes les épreuves, mis à jour chaque seconde (Julian, 25 décembre 2026 : « j'adore »). Il est affiché au départ et se coupe dans le menu de la partie. L'appareil retient ce choix (`app/Pace.jsx`).
-- **Écrans 90 et 120 Hz** : le terrain suit la fréquence de l'écran. Chrome sur Android limite les pages à 60 images par seconde : sur les appareils qui annoncent au moins 8 Go de mémoire et 4 cœurs, le jeu contourne cette limite (`lib/screen.js`). Les autres téléphones Android restent à 60 dans Chrome. Seule l'image est plus fluide : lancers, jauges et difficulté sont les mêmes pour tous.
+- **Écrans 90 et 120 Hz** : le terrain suit la fréquence de l'écran. Chrome sur Android limite les pages à 60 images par seconde : sur les appareils qui annoncent au moins 8 Go de mémoire et 4 cœurs, le jeu contourne cette limite (`lib/screen.js`). Les autres téléphones Android restent à 60 dans Chrome. Sur iPhone et iPad, Safari, le jeu installé et les navigateurs des applis s'arrêtent à 60 par défaut, et à 30 en mode économie d'énergie : le jeu n'y peut rien. Seule l'image est plus fluide : lancers, jauges et difficulté sont les mêmes pour tous.
 - Il n'y a pas de stats en direct au tir de précision, dans le défi du jour ni aux 100 défis.
 
 ## Astuces pour débutants
@@ -2705,6 +2713,7 @@ Un fichier du jeu qui arrive mal suffit à empêcher l'écran de s'afficher. Cel
 | Vent et poussière, par terrain | `lib/wind.mjs`, dessin dans `lib/dust.js` |
 | Image télé | `lib/tele.js`, choix de l'appareil dans `lib/pace.mjs`, plan bas dans `groundView` (`lib/cameras.mjs`) |
 | Compteur d'images par seconde, écrans 90 et 120 Hz | `app/Pace.jsx`, `lib/screen.js` |
+| Installation, sortie du navigateur d'une autre appli | `lib/install.mjs`, `app/Install.jsx` |
 | Repérage d'un appareil trop lent | `lib/pace.mjs`, effets dans `keepPace` et `gauge` (`lib/court.js`) |
 | Vert du tir : marges de ligne et de force | `lineMargin`, `shotWindow` et prise sur le côté (`sideOf`, `graze`) dans `lib/physics.mjs` |
 | Vitesse du repère sous le doigt | `lib/drag.mjs` |
@@ -3135,3 +3144,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2027-01-01 | Les boules, la gravure, le rond, le cochonnet, le maillot, la sacoche et les gestes choisis suivent le pseudo ou le compte, comme le perso. Se reconnecter à son compte ne remplace plus son perso par celui de l'appareil (#401). |
 | 2027-01-01 | « Mon joueur » ne se bloque plus quand on change de ligne avec un accessoire à la ceinture ou au cou, et ce qu'on touche s'affiche avant que le perso se rhabille (#403). |
 | 2027-01-01 | « Mon joueur » montre le perso dès l'ouverture, au lieu d'une silhouette vide le temps que la 3D se prépare (#405). |
+| 2027-01-01 | Ouvert dans Messenger ou une autre appli, le jeu propose de passer dans Safari ou le navigateur pour l'installer, aussi avant de rejoindre un salon (#409). |
