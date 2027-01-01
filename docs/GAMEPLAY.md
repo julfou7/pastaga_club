@@ -184,7 +184,7 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 ### Sacoches
 
 - **La sacoche de chaque joueur est posée au bord du terrain pendant la partie** (Julian, 27 décembre 2026), entre la ligne et la bordure : l'équipe bleue à gauche, l'équipe orange à droite, vue du rond. La première est à 9,3 m du rond, les suivantes 1 m plus loin chacune, plus près si la ligne du fond est à moins de 40 cm de la dernière. Elles changent de bout avec les joueurs (`lib/bag-spots.mjs`).
-- **Huit sacoches** (`lib/bags.mjs`), à l'étape Boules de [« Mon joueur »](#mon-joueur) :
+- **Quinze sacoches** (`lib/bags.mjs`), à l'étape Boules de [« Mon joueur »](#mon-joueur) :
 
 | Sacoche | À quoi elle ressemble | Condition |
 | --- | --- | --- |
@@ -196,9 +196,16 @@ D'après le [règlement FIPJP 2027](https://www.ffpjp06.fr/wp-content/uploads/20
 | **Toile OBTUS** | Toile écrue, liserés bordeaux, anses en cuir | 25 000 points d’expérience |
 | **Mallette de concours** | Noire et jaune, logo OBTUS | 60 victoires en multi |
 | **Sacoche en cuir du papé** | Cuir brun usé, deux sangles à boucle de laiton | 130 victoires en multi |
+| **Le casse-croûte** | Vichy, couvercle crème et écusson du charcutier | 7 000 points d’expérience |
+| **Sac à dos ELDÉRAPE** | Toile marine, double compartiment et poche frontale | 35 victoires en multi |
+| **Le vestiaire MS PASTAGA** | Sac de club bordeaux à deux anses | 7 500 boules en multi |
+| **Housse OBTUS** | Étui nervuré et logement jaune du cochonnet | 1 tournoi à deux gagné |
+| **Sellerie SHILTONTON** | Cuir cognac et surpiqûres crème | 160 victoires en multi |
+| **Le cuir de minuit** | Cuir noir et deux boucles argentées | 200 victoires en multi |
+| **Le coffre des finales** | Mallette carbone et fermoirs dorés | 3 tournois à deux gagnés |
 
 - Les premières conditions étaient trop faciles (Julian, 29 décembre 2026). Une sacoche déjà gagnée le reste.
-- **Un ordi n'en a pas.** L'ordi qui remplace un joueur parti n'en montre pas non plus.
+- **Les ordis du casting en Multi classique adulte et au tournoi ont leur propre sacoche.** Les autres n’en ont pas. L'ordi qui remplace un joueur parti n'en montre pas non plus.
 - **Elle ne change aucun lancer** : une boule sortie qui roule jusque-là passe à travers.
 - **En ligne, tout le monde voit la sacoche de chacun.** Une sacoche inconnue, ou un jeu ouvert avant leur arrivée, montre le porte-boules de la plage. Un enfant l'a aussi.
 - Dédé ne parle que de la sacoche qu'on voit : la valisette « Jeu de boules » d'un débutant, ou la chaussette de foot à tout niveau (voir « Boules de plage »).
@@ -2012,7 +2019,7 @@ Jouer fait gagner de l'expérience, donc des niveaux, qui débloquent des série
   - Rien au tir de précision, au défi du jour, aux 100 défis, ni en mode enfant : la nouveauté attend une vraie partie.
 - **En Multi classique entre adultes**, « Compléter avec des ordis » attribue à chaque place libre une des [cinquante identités du tournoi](#tournoi-à-deux). Les pointeurs et tireurs viennent du rôle correspondant. Les milieux et les joueurs seuls peuvent venir des deux groupes. Le serveur choisit au lancement à partir de l’identifiant de partie, sans doublon, et enregistre les noms et le matériel dans le salon. Les visages, accessoires et gestes suivent le nom. Le niveau choisi par le capitaine reste seul maître du jeu des ordis, sans les stratégies du tournoi.
 - En tournoi à deux comme en Multi classique adulte, chacun a sa série favorite, sa sacoche, son cochonnet et son rond (`lib/multi-cast.mjs`). Les humains et les remplaçants gardent leurs boules. Les six signatures choisissent ensuite, puis les autres par étoiles décroissantes, à égalité dans l’ordre des places. On réserve toutes les teintes favorites disponibles avant de proposer une finition de secours en cas de conflit. Les trois et quatre étoiles privilégient alors une finition rare. La reprise et les échanges de rôles conservent ces choix. La revanche renouvelle les ordis de départ. Un remplaçant garde les boules de la personne partie et joue au niveau Club. Rien n’entre dans l’inventaire des humains.
-- Les six signatures quatre étoiles n’ont aucun avantage supplémentaire. Fanny associe l’or poli au bermuda SHILTONTON, La Fourmi la Haute Couture aux baskets, Nine la lave aux espadrilles et Féfé la météorite aux chaussettes de la marque. Tous quatre ont la sacoche de concours. Monsieur Paul garde son ensemble SHILTONTON avec l’olivier et Capitaine Roger porte les mocassins avec le bronze fumé. Tous deux ont la sacoche en cuir.
+- Les six signatures quatre étoiles n’ont aucun avantage supplémentaire. Fanny associe l’or poli au bermuda SHILTONTON, La Fourmi la Haute Couture aux baskets, Nine la lave aux espadrilles et Féfé la météorite aux chaussettes de la marque. Leurs sacs respectifs sont le coffre carbone, le sac de club MS PASTAGA, le sac à dos ELDÉRAPE et la housse OBTUS. Monsieur Paul garde son ensemble SHILTONTON avec l’olivier et Capitaine Roger porte les mocassins avec le bronze fumé. Le premier porte la sellerie cognac et le second le cuir de minuit.
 - **Dans les autres parties** (dont les anciens salons et les parties avec enfant), les ordis ont le coffre de tonton (Apéro), les Match Hic (Club) ou les Match++ (National), sauf si une personne de la partie a des boules du même ton.
 - **Un ordi n'a jamais les boules d'une personne** (Julian, 27 décembre 2026) : c'est l'aide discrète qui dit à qui est une boule, à la place des anneaux. Il évite aussi le même ton : plage, acier (tonton et Match Hic), rouille, noir, or (APX et Bonne Mère). Sinon, il prend la première série libre parmi Match++, Match Hic, papé, APX, plage (`seriesFor`, `lib/collection.mjs`). Hors casting du Multi classique, les ordis d'une équipe ont tous la même série, et jamais le ton des ordis d'en face. L'équipe qui compte le moins de personnes choisit d'abord. Si toutes les teintes sont prises, il a au moins une autre série. Deux personnes peuvent avoir les mêmes boules.
 - L'**anneau au sol** est à la couleur de l'équipe pour toutes les séries. Il ne se voit que quand le joueur [rapproche l'image](#voir-qui-a-le-point), sur les boules de son équipe. Les boules de plage, colorées elles-mêmes, ne l'ont alors que lorsqu'elles marqueraient ou, vues du dessus, pour celle qui a le point.
@@ -3115,3 +3122,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2027-01-01 | OBTUS a un vrai rival : MS PASTAGA signe quatre séries de boules (MS Dimanche, MS Très Tendre, MS 13-0, MS Haute Couture), deux ronds, un cochonnet, une place de sponsor sur les maillots et un panneau du Pastaga Masters. Tout se gagne, chacun à son palier. OBTUS garde toute sa gamme. Aucun effet sur les lancers (#324). |
 | 2027-01-01 | En ligne, tout le monde voit le style de tir, le style de pointage, la main et la main libre de chacun, avec le reste de sa tenue. Aucun effet sur un lancer (#391). |
 | 2027-01-01 | Multi classique adulte : les places libres accueillent les joueurs du tournoi avec leurs gestes et leur matériel. Les deux modes partagent les équipements et six signatures SHILTONTON. En Multi classique le niveau reste celui choisi par le capitaine (#397). |
+| 2027-01-01 | Sept nouvelles sacoches à gagner dans Mon joueur, dont les six sacs des signatures et le casse-croûte du Boucher (#399). |

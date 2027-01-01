@@ -346,7 +346,7 @@ for (const [maillot, kept] of [["maillot-prenom", true], ["maillot-de-foot", fal
     await join(ben, { level: 1, maillot });
     assert.equal((await room()).game.players[2].maillot, kept ? maillot : undefined);
   });
-for (const [sac, kept] of [["sac-cuir", true], ["sac-a-dos", false]])
+for (const [sac, kept] of [["sac-cuir", true], ["sac-carbone", true], ["sac-vichy", true], ["sac-a-dos", false]])
   test(`La sacoche voyage avec son joueur : ${sac}`, async (t) => {
     const { join, room } = await cup(t, { start: false });
     await join(ben, { level: 1, sac });

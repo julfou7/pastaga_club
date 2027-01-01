@@ -115,12 +115,13 @@ test("Un enfant, un ancien salon ou une partie hors ligne gardent les ordis habi
 test("Six légendes quatre étoiles, six finitions lisibles et leurs pièces Shiltonton", () => {
   const worn = [];
   assert.equal(legends.length, 6);
+  assert.equal(new Set(legends.map((name) => gearOf(name).sac)).size, 6);
   for (const name of legends) {
     assert.equal(players[name].stars, 4);
     const { boules, sac } = gearOf(name);
     assert.equal(freeSeries(boules, worn), boules);
     worn.push(boules);
-    assert.ok(["sac-concours", "sac-cuir"].includes(sac));
+    assert.ok(["sac-carbone", "sac-club", "sac-cognac", "sac-elderape", "sac-obtus", "sac-ebene"].includes(sac));
     assert.ok(Object.values(cupLooks[name].tenue).some((id) => id.startsWith("shiltonton-")), name);
   }
 });

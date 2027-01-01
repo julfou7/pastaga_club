@@ -14,7 +14,7 @@ Les modèles sont construits par le code au chargement du terrain, comme les ron
 
 ![Les huit sacoches](sacoches/huit-sacoches.webp)
 
-## Les huit modèles
+## Les huit modèles historiques
 
 Tailles réelles, posés au sol. La chaussette et les quatre à gagner suivent les dessins fournis par Julian le 29 décembre 2026. Les trois kits ringards suivent ses photos du même jour, sans la marque du vendeur.
 
@@ -37,6 +37,20 @@ Tailles réelles, posés au sol. La chaussette et les quatre à gagner suivent l
 - **Taille à l'écran** : sur un téléphone droit de 411 × 891 points, une sacoche de 28 cm y fait 14 à 17 points de large. La couleur et la forme doivent se lire de loin ; le logo ne se lira que de près.
 - **Un ordi** du casting Multi classique adulte ou du tournoi à deux apporte sa sacoche dès la présentation. Les autres ordis, dont les remplaçants, restent sans sacoche.
 - **Décorative** : elle ne change aucun lancer. Une boule sortie peut rouler jusqu'à la bordure : elle passe à travers la sacoche.
-- **Marques inventées seulement** : OBTUS et DÉCATHLONG, dont les logos sont prêts dans [MARQUES.md](MARQUES.md). Aucun vrai logo, nom de modèle ni photo.
+- Les logos fictifs figurent dans [MARQUES.md](MARQUES.md). Aucun vrai logo, nom de modèle ni photo.
 - **Ni bleu ni orange**, les couleurs des équipes, sauf les boules du porte-boules, raccord avec les boules de plage (Julian, 29 décembre 2026).
-- **Légère** : six sacoches au plus à l'écran, 3 100 à 17 300 triangles chacune, trois dessins par image et un pour l'ombre, construites seulement si un joueur les porte.
+- **Légère** : six sacoches au plus à l'écran, trois dessins par image et un pour l'ombre, construites seulement si un joueur les porte.
+
+## Sept éditions de club (#399)
+
+Dans `edition`, les pièces sont en millimètres avant conversion en mètres. Une seule face imprimée par sac, un lot de pièces teintées et, pour les fermoirs, un lot métallique. Le marine du sac à dos reste sombre pour le distinguer du bleu d’équipe. Le nom et la condition du casse-croûte suivent le registre de sponsors. Après un changement du dessin, régénérer les vignettes avec `node scripts/sacs.mjs`.
+
+| Sacoche | Construction | Condition |
+| --- | --- | --- |
+| **Le casse-croûte** | Vichy, couvercle crème et écusson du charcutier | 7 000 points d’expérience |
+| **Sac à dos ELDÉRAPE** | Toile marine, double compartiment et poche frontale | 35 victoires en multi |
+| **Le vestiaire MS PASTAGA** | Sac de club bordeaux à deux anses | 7 500 boules en multi |
+| **Housse OBTUS** | Étui nervuré et logement jaune du cochonnet | 1 tournoi à deux gagné |
+| **Sellerie SHILTONTON** | Cuir cognac et surpiqûres crème | 160 victoires en multi |
+| **Le cuir de minuit** | Cuir noir et deux boucles argentées | 200 victoires en multi |
+| **Le coffre des finales** | Mallette carbone et fermoirs dorés | 3 tournois à deux gagnés |

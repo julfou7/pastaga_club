@@ -86,3 +86,7 @@ Des enseignes de décor, toutes affichées aussi quand un enfant joue. Un nom et
 | `but-nul` | **MUTUELLE DU BUT NUL** | Mutuelle | On rembourse les boules perdues | `#f7f2e6`, `#b03a5b` | La Ciotat : mur de pierre, cachée par ORANGINETTE | `art/ciotat/signs.py` |
 | `arrivee-du-bus` | **CINÉ L'ARRIVÉE DU BUS** | Cinéma | Il a toujours du retard | `#26262c`, `#f2c84b` | La Ciotat : mur de pierre | `art/ciotat/signs.py` |
 | `croute` | **BOULANGERIE LA CROÛTE** | Boulangerie | Du pain sur la planche | `#e9b44a`, `#5a2f1a` | La Ciotat : côté du terrain | `art/ciotat/signs.py` |
+
+### Bagagerie de club
+
+Les [éditions de club](SACOCHES-3D.md) utilisent les dessins existants. ELDÉRAPE signe le sac à dos, SHILTONTON la sellerie cognac et le cuir de minuit, OBTUS la housse et la mallette carbone, MS PASTAGA le sac rétro. Le modèle vichy reprend le dessin du charcutier via `drawCochonnou`, son nom et son seuil via `partners.cochonnou`. Lors d’un changement de marque, refaire aussi les images avec `node scripts/sacs.mjs` et l’inventaire avec `node art/lanceur/inventaire.mjs`. Ces éditions fictives ne donnent aucun avantage.
