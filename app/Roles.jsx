@@ -198,7 +198,7 @@ function Places({ g, crew, seat, swap, busy, propose, answer, close }) {
         {pair && <Repeat2 className="swap" aria-hidden />}
       </div>
       {note && <p className="rolenote" role="status">{note}</p>}
-      {moved.length > 0 && <p className="rolekeep">{g.phase === "won" ? "Chacun prend les boules de son rôle." : "Chacun garde ses boules jusqu’à la fin de la partie."}</p>}
+      {moved.length > 0 && <p className="rolekeep">Chacun prend les boules et les jauges de son nouveau rôle.</p>}
       {changed ? (
         moved.length > 0 && (
           <button
