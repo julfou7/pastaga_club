@@ -67,7 +67,7 @@ import {
   forcerOf,
   isVoted,
   votesOf,
-  foe,
+  canShoot,
   points,
   scoreShown,
   pointsShown,
@@ -722,7 +722,7 @@ export default function Board({
     rank = ranking(shownGame),
     p = pointsShown(g, rolling);
   const ideal = sweetSpot(kit, aiming.style, dist(aiming));
-  const target = stage === "play" && foe(g);
+  const target = stage === "play" && canShoot(g);
   const shooting = stage === "play" && isShot(aiming.style),
     lining = charging !== "force",
     length = dist(aiming);
@@ -776,7 +776,7 @@ export default function Board({
     !player.bot &&
     me !== turn &&
     me % 2 === turn % 2 &&
-    target &&
+    (g.call || canShoot(g, me)) &&
     !polled &&
     mayCall(g, me, room.away);
   const thrower = flying ? g.players[g.last.actor] : player;
