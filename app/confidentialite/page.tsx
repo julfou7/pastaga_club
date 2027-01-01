@@ -24,7 +24,7 @@ export default function Privacy() {
         </p>
         <h2>Ce que le jeu garde en ligne</h2>
         <ul>
-          <li>Avec un pseudo : le pseudo, l’apparence de ton personnage, tes amis, tes invitations, ta dernière visite, ton
+          <li>Avec un pseudo : le pseudo, l’apparence de ton personnage et ses gestes, tes choix de boules, de gravure, de rond, de cochonnet, de maillot et de sacoche, tes amis, tes invitations, ta dernière visite, ton
             dernier défi du jour et le résultat de tes parties en ligne finies : avec qui, contre qui,
             qui a gagné et quand.</li>
           <li>Avec un compte Google : son numéro, ton record et ta progression au tir de précision, ta
@@ -86,7 +86,7 @@ export default function Privacy() {
         <h2>Effacer tes données</h2>
         <p>
           Dans le jeu, ouvre <b>Mon profil</b>, puis touche <b>Supprimer mon compte</b> ou{" "}
-          <b>Supprimer mon pseudo</b>. Pseudo, personnage, amis, invitations, parties en cours, record, expérience, statistiques, défi, résultats en ligne et numéro de compte sont
+          <b>Supprimer mon pseudo</b>. Pseudo, personnage, choix de boules et de matériel, amis, invitations, parties en cours, record, expérience, statistiques, défi, résultats en ligne et numéro de compte sont
           effacés tout de suite. Un pseudo inutilisé depuis un an peut aussi être effacé quand un
           autre joueur le demande.
         </p>

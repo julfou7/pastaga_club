@@ -27,6 +27,7 @@ export const players = sqliteTable('players', {
   kept: text('kept'), // ids of the skins earned for good, in JSON (lib/skins.mjs)
   triplettes: text('triplettes'), // games played with each set of boules, in JSON (lib/atelier.mjs)
   perso: text('perso'), // their character, in JSON (lib/perso.mjs), drawn once then kept
+  affaires: text('affaires'), // what they wear and play with beside it: boules, ring, bag, gestures..., in JSON (lib/affaires.mjs)
   stats: text('stats'), // figures of the finished games, in JSON (lib/stats.mjs)
 });
 // The devices where a player is signed in. A device's secret is only kept as a hash.

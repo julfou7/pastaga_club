@@ -82,9 +82,10 @@ const isFurther = ({ cent, etoiles }, { passed, stars }) => (cent ?? 0) > (passe
 // comes back from Google, with the screen they left, `found(record)` when the account knows a better
 // one. `campaign` and `foundCampaign`: same thing for the levels passed, `hundred` and `foundHundred` for « Les 100 défis ». `days` and `foundDays`: same thing for the daily challenges played. `daily()` gives the finished challenge of the day, { n, points }, or null. `book` and
 // `foundBook`: same as `record` and `found`, for the experience and the figures. `named(name)`
-// gives the nickname. `perso()` gives the character of this device, { perso, changed }, and `foundPerso(look)` takes the one of the
-// account. `settled()`: ends once the online game of this device is back on screen.
-export function useFriends({ pop, playing, record, campaign, foundCampaign, hundred, foundHundred, days, foundDays, book, daily, perso, foundPerso, back, found, foundBook, named, settled }) {
+// gives the nickname. `perso()` gives the character of this device and what goes with it (lib/affaires.mjs), { perso, changed,
+// affaires, moved }, `foundPerso(look)` and `foundAffaires(chosen)` take those of the account, and `giveWay()` gives up what this
+// device changed. `settled()`: ends once the online game of this device is back on screen.
+export function useFriends({ pop, playing, record, campaign, foundCampaign, hundred, foundHundred, days, foundDays, book, daily, perso, foundPerso, foundAffaires, giveWay, back, found, foundBook, named, settled }) {
   const [me, setMe] = useState(null),
     [bell, setBell] = useState(""),
     [busy, setBusy] = useState(false),
@@ -111,6 +112,7 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
     named(data.name);
     // Changed on this device meanwhile: the account does not know yet, and hears of it next (`keepPerso`).
     if (data.perso && !perso().changed) foundPerso(data.perso);
+    if (data.affaires && !perso().moved) foundAffaires(data.affaires);
     setBell(bellState());
     if (data.google && data.tir > record.current) found(data.tir);
     if (data.google && data.campagne > campaign.current) foundCampaign(data.campagne);
@@ -141,12 +143,13 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
       if (e.status === 404) forget();
     }
   }
-  // Asks for the list, with the character of this device.
+  // Asks for the list, with the character of this device and what goes with it.
   async function tell(token) {
     const sent = perso(),
       data = take(await ask(token, "list", sent));
     // Changed again in the meantime: the latest one still has to go.
     if (sent.changed && data.perso && JSON.stringify(perso().perso) === JSON.stringify(sent.perso)) foundPerso(data.perso);
+    if (sent.moved && data.affaires && JSON.stringify(perso().affaires) === JSON.stringify(sent.affaires)) foundAffaires(data.affaires);
     return data;
   }
   // What was played without network, or before the nickname.
@@ -183,7 +186,7 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
       const token = known ?? newSecret();
       let data;
       try {
-        data = await ask(token, "google", { ...pass, ...best(), perso: perso().perso });
+        data = await ask(token, "google", { ...pass, ...best(), perso: perso().perso, affaires: perso().affaires });
       } catch (e) {
         // The pass is worth nothing any more: start again from Google.
         if (e.status === 401) setPending(null);
@@ -194,6 +197,8 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
         write(secretKey, token);
         last.current = Date.now();
         setPending(null);
+        // The account had its own before this device: what was tried here meanwhile must not replace it.
+        if (data.joined) giveWay();
         take(data);
         pop("Compte Google connecté !");
         sync(token, data).catch(() => {});
@@ -312,7 +317,7 @@ export function useFriends({ pop, playing, record, campaign, foundCampaign, hund
     create: (name) =>
       run(async () => {
         const token = newSecret();
-        const data = await ask(token, "create", { name, perso: perso().perso });
+        const data = await ask(token, "create", { name, perso: perso().perso, affaires: perso().affaires });
         write(secretKey, token);
         take(data);
         sync(token, data).catch(() => {});

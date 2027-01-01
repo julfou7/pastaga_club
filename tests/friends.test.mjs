@@ -460,3 +460,18 @@ test("Le jeu ouvert annonce une arrivée, et rien d’autre", () => {
   assert.equal(arrived(was, g("jack", "Ana", "Ordi", "Ordi", "Ordi"), 0), -1, "la partie commence");
   assert.equal(arrived(undefined, g("lobby", "Ana", "Ben"), 0), -1, "on revient dans le salon");
 });
+
+test("Les boules, le rond et les gestes choisis suivent le pseudo, sans rien d’inconnu", async (t) => {
+  const { call } = await club(t),
+    chosen = { boules: "inox", rond: "corail", atelier: { stries: "double", surnom: "ANA" }, geste: "+gauche" };
+  // Rien tant que rien n'est choisi, et un appareil neuf n'écrit rien.
+  assert.equal((await call(ana, "list", { affaires: {} })).affaires, null);
+  // Les choix d'un appareil d'avant sont repris une fois.
+  assert.deepEqual((await call(ana, "list", { affaires: { ...chosen, sac: "rien", but: "corail", truc: 1, pointage: "faux" } })).affaires, chosen);
+  assert.deepEqual((await call(ana, "list", { affaires: { boules: "pape" } })).affaires, chosen);
+  assert.deepEqual((await call(ana, "list")).affaires, chosen);
+  // Un choix du joueur les remplace, même pour revenir au départ.
+  assert.deepEqual((await call(ana, "list", { affaires: { boules: "pape" }, moved: true })).affaires, { boules: "pape" });
+  assert.deepEqual((await call(ana, "list", { affaires: {}, moved: true })).affaires, {});
+  for (const bad of [null, [], "x"]) assert.deepEqual((await call(ana, "list", { affaires: bad, moved: true })).affaires, {});
+});

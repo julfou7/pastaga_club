@@ -293,3 +293,25 @@ test("Les parties de chaque triplette suivent le compte, le plus grand nombre ga
   await call(ben, "create", { name: "Ben" });
   assert.deepEqual((await call(ben, "record", { triplettes: { "mat-1": [2, 0] } })).triplettes, {});
 });
+
+test("Un appareil remis à zéro retrouve le perso et les boules du compte en se reconnectant", async () => {
+  const { google } = club(),
+    perso = { base: "femme", coupe: "tresse" }, affaires = { boules: "inox", sac: "sac-cuir" },
+    fresh = { perso: { base: "homme", coupe: "afro" }, affaires: { boules: "pape" } };
+  const first = await google(phone, { name: "Ana", perso, affaires });
+  assert.deepEqual([first.perso, first.affaires, first.joined], [perso, affaires, undefined]);
+  // `joined` dit à l'appareil d'oublier ce qu'il a changé avant.
+  const again = await google(computer, fresh);
+  assert.deepEqual([again.perso, again.affaires, again.joined], [perso, affaires, true]);
+  // Déjà connecté : ses choix restent à envoyer.
+  assert.equal((await google(computer, fresh)).joined, undefined);
+});
+
+test("Un pseudo de l’appareil qui rejoint le compte prend le perso et les boules du compte", async () => {
+  const { call, google } = club(),
+    affaires = { boules: "inox" };
+  await google(phone, { name: "Ana", perso: { base: "femme" }, affaires });
+  await call(tablet, "create", { name: "Ana 2", perso: { base: "homme" }, affaires: { boules: "pape" } });
+  const both = await google(tablet, { merge: true });
+  assert.deepEqual([both.perso, both.affaires, both.joined], [{ base: "femme" }, affaires, true]);
+});
