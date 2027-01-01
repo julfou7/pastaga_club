@@ -70,12 +70,22 @@
   padding: 6px 0;
 }
 /* Goes on under the title, so that nothing of him is cut there. */
-.persostage canvas {
+.persostage canvas,
+.persostage > img {
   --title: calc(max(12px, env(safe-area-inset-top)) + 46px);
   position: absolute;
   inset: calc(-1 * var(--title)) 0 0;
   width: 100%;
   height: calc(100% + var(--title));
+}
+.persostage > img {
+  object-fit: cover;
+}
+.persostage.there > img {
+  visibility: hidden;
+  transition: visibility 0s 0.3s;
+}
+.persostage canvas {
   opacity: 0;
   transition: opacity 0.25s;
   touch-action: pan-y;
@@ -592,7 +602,7 @@
   height: 100%;
 }
 /* The bench of the workshop: the boule alone, as large as it can be. */
-.persostage.alone > :is(canvas, svg) {
+.persostage.alone > :is(canvas, svg, img) {
   display: none;
 }
 .alone .persothing {
