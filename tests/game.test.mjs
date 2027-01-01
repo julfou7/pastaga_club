@@ -147,6 +147,26 @@ test("Deux boules mieux placées valent deux points, avec plafond à 13", () => 
   assert.equal(g.phase, "won");
 });
 
+test("La partie s’arrête dès que l’adversaire n’a plus de boules et que les points au sol suffisent", () => {
+  const play = (goal, score, left, more) => {
+    const g = Object.assign(match(1, goal), { phase: "play", score, left, balls: [target, boule(0, 0.1), boule(0, -0.2), boule(1, 0.3)] }, more);
+    adjudicate(g, 1, () => 0.5);
+    return g;
+  };
+  for (const goal of [13, 7]) {
+    const won = play(goal, [goal - 2, 3], [1, 0]);
+    assert.deepEqual([won.phase, won.score, won.result.n, won.lead], ["won", [goal, 3], 2, 0]);
+    // One point short, or a boule left in front: the mène goes on.
+    assert.equal(play(goal, [goal - 3, 3], [1, 0]).phase, "play");
+    assert.equal(play(goal, [goal - 2, 3], [1, 1]).phase, "play");
+  }
+  // The other team has the point: whoever still has boules may take it back.
+  const behind = play(13, [3, 12], [1, 0], { balls: [target, boule(1, 0.1), boule(0, 0.3)] });
+  assert.deepEqual([behind.phase, behind.turn], ["play", 0]);
+  // A laid out challenge keeps its own goal.
+  assert.equal(play(13, [12, 12], [1, 0], { cent: {} }).phase, "play");
+});
+
 test("Égalité finale et but nul sans équipe privilégiée", () => {
   const g = match();
   g.left.fill(0);
