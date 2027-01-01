@@ -16,7 +16,7 @@ Ce que dit le **règlement FIPJP 2027**, applicable au 1er janvier 2027, et ce q
 | 2 | Boules de 7,05 à 8 cm et de 650 à 800 g. | **Appliquée** ([Boules](GAMEPLAY.md#boules)). |
 | 3 | But de 30 mm, de 10 à 18 g. | **Appliquée** ([Physique du cochonnet](GAMEPLAY.md#physique-du-cochonnet)). |
 | 5 | Terrain de 15 × 4 m au moins. Barrières à 1 m des lignes au moins. | **Simplifiée** : bonne taille, mais des bordures plus proches des lignes, comme sur beaucoup de vraies places. |
-| 5 | Parties en 13 points, 11 possible en poules et en cadrage. | **Simplifiée** : 13, ou 7 pour une partie courte. |
+| 5 | Parties en 13 points, 11 possible en poules et en cadrage. | **Simplifiée** : 13, ou 7 pour une partie courte. La partie s'arrête dès que les points au sol suffisent et que l'adversaire n'a plus de boules ([Points](GAMEPLAY.md#points)). |
 
 ## Début de partie, rond et but
 

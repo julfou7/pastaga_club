@@ -147,6 +147,26 @@ test("Deux boules mieux placées valent deux points, avec plafond à 13", () => 
   assert.equal(g.phase, "won");
 });
 
+test("La partie s’arrête dès que l’adversaire n’a plus de boules et que les points au sol suffisent", () => {
+  const play = (goal, score, left, more) => {
+    const g = Object.assign(match(1, goal), { phase: "play", score, left, balls: [target, boule(0, 0.1), boule(0, -0.2), boule(1, 0.3)] }, more);
+    adjudicate(g, 1, () => 0.5);
+    return g;
+  };
+  for (const goal of [13, 7]) {
+    const won = play(goal, [goal - 2, 3], [1, 0]);
+    assert.deepEqual([won.phase, won.score, won.result.n, won.lead], ["won", [goal, 3], 2, 0]);
+    // One point short, or a boule left in front: the mène goes on.
+    assert.equal(play(goal, [goal - 3, 3], [1, 0]).phase, "play");
+    assert.equal(play(goal, [goal - 2, 3], [1, 1]).phase, "play");
+  }
+  // The other team has the point: whoever still has boules may take it back.
+  const behind = play(13, [3, 12], [1, 0], { balls: [target, boule(1, 0.1), boule(0, 0.3)] });
+  assert.deepEqual([behind.phase, behind.turn], ["play", 0]);
+  // A laid out challenge keeps its own goal.
+  assert.equal(play(13, [12, 12], [1, 0], { cent: {} }).phase, "play");
+});
+
 test("Égalité finale et but nul sans équipe privilégiée", () => {
   const g = match();
   g.left.fill(0);
@@ -709,6 +729,32 @@ test("À trois, la majorité décide", () => {
   assert.equal(g.turn, 2);
 });
 
+test("Sans boule adverse au sol, on tire quand même, pour sortir le but", () => {
+  // Doublette entre quatre personnes, toutes les boules d'en face sont mortes.
+  const g = match(2);
+  for (const p of g.players) p.bot = false;
+  g.phase = "play";
+  g.balls = [target, { ...boule(0, 0.4), id: 1 }];
+  g.left = [1, 0, 2, 0];
+  g.turn = 0;
+  // Le pointeur passe la main au tireur, ou le tireur la prend seul.
+  const taken = structuredClone(g);
+  call(g, 0, true);
+  call(taken, 2, true);
+  assert.deepEqual([g.turn, taken.turn], [2, 2]);
+  perform(g, { action: "throw", aim: { x: target.x, z: target.z, style: 2, line: 0, error: 0 } }, 2);
+  assert.equal(g.left[2], 1);
+  assert.equal(g.last.aim.style, 2);
+  // Au chrono, l'ordi qui lance à sa place pointe : aucune boule ne vaut un tir.
+  autoplay(taken);
+  assert.ok(taken.last.aim.style !== 2 && taken.last.standIn === "time");
+  // Un enfant ne tire que sur une boule.
+  const kid = match(1);
+  Object.assign(kid, { phase: "play", balls: [target], turn: 0 });
+  Object.assign(kid.players[0], { bot: false, kid: true });
+  assert.throws(() => call(kid, 0, true), /boule à tirer/);
+});
+
 test("La question ne se pose pas quand c’est évident ou qu’une seule personne peut répondre", () => {
   assert.ok(isAsked(choice(0, 2)));
   assert.ok(!isAsked(choice(0)), "les autres sont des ordis");
@@ -732,13 +778,6 @@ test("La question ne se pose pas quand c’est évident ou qu’une seule person
   const gone = choice(0, 2);
   call(gone, 0, true, [false, false, true]);
   assert.equal(gone.turn, 2, "seul, on décide comme avant");
-});
-
-test("Sans boule adverse, on ne tire pas", () => {
-  const g = choice(0, 2);
-  g.balls = [target];
-  assert.throws(() => perform(g, { action: "call", shoot: true }, 0), /pas de boule/);
-  assert.equal(g.turn, 0);
 });
 
 test("Un tireur humain garde le choix face à un pointeur ordi, qui suit son annonce", () => {

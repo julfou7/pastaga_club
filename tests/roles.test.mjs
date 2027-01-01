@@ -41,23 +41,40 @@ test("Entre deux mènes, il se fait tout de suite, et la revanche le garde", () 
   assert.deepEqual(kitsOf(g), [2, 0, 0, 2]);
 });
 
-test("Pendant la partie, chacun garde ses boules ; à la revanche, chacun prend celles de son rôle", () => {
+test("Un échange pendant la partie donne aussi les boules, donc les jauges, du nouveau rôle", () => {
   const g = game(person("Ana", 0), robot("Fanny", 0), robot("Jo", 2), robot("Nine", 2));
   g.phase = "end";
   propose(g, 0, { 0: 2, 2: 0 });
   begin(g);
   assert.deepEqual(kitsOf(g), [2, 0, 0, 2]);
-  assert.deepEqual(boulesOf(g), [0, 0, 2, 2]);
-  // Jo points first now, with the boules of a tireur.
+  assert.deepEqual(boulesOf(g), [2, 0, 0, 2]);
+  // Jo points first now, with the boules of a pointeur.
   assert.equal(g.turn, 2);
   throwBall(g, { x: 0, z: 8, style: 0, error: 0 }, () => 0.5);
   g.turn = 2;
   throwBall(g, { x: 0, z: 6, style: 0, error: 0 }, () => 0.5);
-  assert.equal(g.last.k, 2);
+  assert.equal(g.last.k, 0);
   g.phase = "won";
   start(g, 0);
   assert.deepEqual(boulesOf(g), [2, 0, 0, 2]);
   assert.ok(g.players.every((p) => !("role" in p)));
+});
+
+test("Une partie commencée avec l’ancienne règle donne les boules du rôle à la mène suivante", () => {
+  const g = duo();
+  g.players[0].role = 2;
+  g.players[2].role = 0;
+  begin(g);
+  assert.deepEqual(boulesOf(g), [2, 0, 0, 2]);
+  assert.ok(g.players.every((p) => !("role" in p)));
+});
+
+test("Un échange pour la revanche laisse au résultat les boules jouées", () => {
+  const g = game(person("Ana", 0), robot("Fanny", 0), robot("Jo", 2), robot("Nine", 2));
+  g.phase = "won";
+  propose(g, 0, { 0: 2, 2: 0 });
+  assert.deepEqual(kitsOf(g), [2, 0, 0, 2]);
+  assert.deepEqual(boulesOf(g), [0, 0, 2, 2]);
 });
 
 test("Revenir à son premier rôle ne laisse pas de trace", () => {
