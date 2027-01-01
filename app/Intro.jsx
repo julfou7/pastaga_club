@@ -6,7 +6,7 @@ import { Swords, UsersRound } from "lucide-react";
 import { challengeOf } from "../lib/cent.mjs";
 import { bags } from "../lib/bags.mjs";
 import { series, seriesFor } from "../lib/collection.mjs";
-import { chronoOf, formatName, goalOf, lineup } from "../lib/game.mjs";
+import { formatName, goalOf, lineup } from "../lib/game.mjs";
 import { coinAt, drawOf, isLot, kindOf, kitOf, longest, lotAt, lotTime, posterOf, rises, shortest, slowAfter } from "../lib/intro.mjs";
 import { mapName, mapOf } from "../lib/maps.mjs";
 import { kits } from "../lib/physics.mjs";
@@ -239,7 +239,7 @@ export function Intro({ g, court, loaded, failed, child, local, me, own, rivals,
         {kind !== "kid" && (
           <header>
             <h2>{kind === "plain" ? titleOf(g) : isCup(g) ? roundOf(g.cup).name : mapName(map)}</h2>
-            <p>{kind === "plain" ? mapName(map) : [isCup(g) ? mapName(map) : formatName(g), `Premier à ${goalOf(g.goal)}`, chronoOf(g.chrono) && "Chrono"].filter(Boolean).join(" · ")}</p>
+            <p>{kind === "plain" ? mapName(map) : [isCup(g) ? mapName(map) : formatName(g), `Premier à ${goalOf(g.goal)}`].join(" · ")}</p>
           </header>
         )}
         {kind === "match" ? (
