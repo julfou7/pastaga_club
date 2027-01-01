@@ -14,7 +14,12 @@ async function table(t) {
   t.mock.timers.enable({ apis: ["Date"], now: 1_800_000_000_000 });
   const db = database();
   const sockets = new Set();
-  let alarm = null, wakes = 0;
+  let alarm = null, wakes = 0, written = 0;
+  const { prepare } = db;
+  db.prepare = (text) => {
+    if (!/^\s*SELECT/.test(text)) written++;
+    return prepare(text);
+  };
   const salon = new Salon(
     {
       setWebSocketAutoResponse() {},
@@ -97,7 +102,7 @@ async function table(t) {
     }
     assert.fail("Le tour attendu n’arrive jamais.");
   };
-  return { a, b, call, react, say, type, point, connect, wait, start, turnOf, aim, code, sockets, alarm: () => alarm, wakes: () => wakes };
+  return { salon, sent: () => written, a, b, call, react, say, type, point, connect, wait, start, turnOf, aim, code, sockets, alarm: () => alarm, wakes: () => wakes };
 }
 
 test("Un coup arrive aussitôt chez les autres, sans qu’ils demandent", async (t) => {
@@ -124,7 +129,7 @@ test("Rien ne circule quand personne ne joue", async (t) => {
   await turnOf(b);
   await wait(6);
   const before = [a.got.length, b.got.length, wakes()];
-  await wait(40);
+  await wait(20);
   assert.deepEqual([a.got.length, b.got.length], before.slice(0, 2));
   assert.ok(wakes() - before[2] <= 4);
 });
@@ -134,12 +139,12 @@ test("L’ordi joue son tour sans qu’aucun joueur demande", async (t) => {
   await start();
   await turnOf(a);
   const seq = a.state.game.seq;
-  // Ana never plays: her minute ends, then the game goes on.
+  // Ana never plays: her time ends, then the game goes on.
   await wait(75);
   assert.ok(a.state.game.seq > seq);
 });
 
-test("Un joueur connecté mais immobile garde sa minute", async (t) => {
+test("Un joueur connecté mais immobile garde tout son temps", async (t) => {
   const { b, start, turnOf, wait } = await table(t);
   await start();
   await turnOf(b);
@@ -191,10 +196,9 @@ test("Une absence se voit pendant le tour d’un autre joueur", async (t) => {
   const { a, b, start, turnOf, wait } = await table(t);
   await start();
   await turnOf(a);
-  await wait(6);
   const { version } = a.state;
   b.alive = false;
-  await wait(42);
+  await wait(27);
   assert.equal(a.state.version, version, "toujours le tour d’Ana");
   assert.equal(a.state.away[1], true);
 });
@@ -446,4 +450,71 @@ test("Deux coéquipiers qui montrent la même boule font une seule marque, avec 
 test("Celui qui joue peut enlever sa marque", () => {
   assert.deepEqual(cleanPing({ x: 1, z: 8, shoot: true, off: true }), { x: 1, z: 8, shoot: true, off: true });
   assert.equal("off" in cleanPing({ x: 1, z: 8, off: "oui" }), false);
+});
+
+// On a boule of Ben, whose 30 s have just begun.
+async function aiming(t) {
+  const room = await table(t);
+  await room.start();
+  await room.turnOf(room.b);
+  while (room.b.state.game.phase === "jack") {
+    await room.call(ben, { action: "throw", version: room.b.state.version, aim: room.aim });
+    await room.wait(6);
+    await room.turnOf(room.b);
+  }
+  // The boules of the last throw have stopped.
+  await room.wait(Math.ceil(room.b.state.readyIn / 1000));
+  await room.b.hello();
+  const hold = (ws, seq = ws.state.game.seq) => room.salon.webSocketMessage(ws, JSON.stringify({ aiming: seq }));
+  return { ...room, hold, left: room.b.state.timeLeft };
+}
+test("Le temps s’arrête pendant que le joueur vise, et tout le monde le voit", async (t) => {
+  const { a, b, hold, wait, left, call, aim, sent } = await aiming(t);
+  const { version } = b.state, before = sent();
+  await hold(b);
+  for (const ws of [a, b]) assert.deepEqual([ws.state.held, ws.state.version], [30000, version]);
+  await wait(20);
+  await hold(b, false);
+  for (const ws of [a, b]) assert.deepEqual([ws.state.held, ws.state.timeLeft], [0, left], "Les 20 s de visée ne comptent pas");
+  assert.equal(sent(), before, "Rien n’est écrit dans la base");
+  await wait(Math.floor(left / 1000) - 1);
+  assert.equal(b.state.version, version);
+  // The version is still the one of the throw being prepared.
+  assert.equal((await call(ben, { action: "throw", version, aim })).status, 200);
+  assert.equal(a.state.held, 0);
+});
+test("Viser n’arrête le temps que 30 s par boule : personne ne bloque la partie", async (t) => {
+  const { b, hold, wait, left } = await aiming(t);
+  const { version } = b.state;
+  await hold(b);
+  await wait(15);
+  await hold(b, false);
+  await hold(b);
+  assert.equal(b.state.held, 15000);
+  await wait(15 + Math.floor(left / 1000) - 1);
+  assert.equal(b.state.version, version);
+  await wait(3);
+  assert.ok(b.state.version > version, "l’ordi a joué");
+  assert.equal(b.state.game.last.standIn, "time");
+});
+test("Seul celui qui joue arrête le temps, et seulement pour sa boule", async (t) => {
+  const { a, b, hold, left } = await aiming(t);
+  await hold(a);
+  await hold(b, b.state.game.seq - 1);
+  await hold(b, "7");
+  await b.hello();
+  assert.deepEqual([b.state.held, b.state.timeLeft], [0, left]);
+});
+test("Une connexion coupée en visant garde le temps déjà rendu, et un absent n’en a pas", async (t) => {
+  const { a, b, hold, wait, left, connect } = await aiming(t);
+  const { version } = b.state;
+  await hold(b);
+  await wait(10);
+  await b.cut();
+  const back = await connect(ben);
+  assert.deepEqual([back.state.held, back.state.timeLeft], [20000, left]);
+  await back.cut();
+  await wait(27);
+  assert.ok(a.state.version > version, "l’ordi joue à la place de l’absent");
+  assert.equal(a.state.game.last.standIn, "away");
 });

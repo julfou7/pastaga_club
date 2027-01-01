@@ -55,7 +55,7 @@ import {
   hurry,
   turnTime,
   handOver,
-  chronoOf,
+  holding,
   paces,
   levelName,
   boulesOf,
@@ -114,6 +114,7 @@ import { faults, headTo, placing, runAt, throwing } from "../lib/jack.mjs";
 import { draw, seenAt, slide } from "../lib/gauge.mjs";
 import { gripOf, holdsFor, wheelTimes } from "../lib/closer.mjs";
 import { follow } from "../lib/drag.mjs";
+import { timeLeft } from "../lib/live.mjs";
 import { faceOf } from "../lib/jacks.mjs";
 import { entranceOf, mapOf, maps } from "../lib/maps.mjs";
 import { cancelPendingLine, fx, hushPublic, neighbours, onLine, prepare, quiet, scene, setPlace, shout as shoutOut, speak } from "../lib/sound.mjs";
@@ -580,6 +581,7 @@ export default function Board({
   pings,
   point,
   expire,
+  aim,
   leave,
   // In a tournament, the button that rings the teammate.
   callMate,
@@ -781,7 +783,7 @@ export default function Board({
     mayCall(g, me, room.away);
   const thrower = flying ? g.players[g.last.actor] : player;
   const actor = flying ? g.last.actor : turn;
-  // On the same screen, only a boule played with the short time has a limit.
+  // On the same screen, only a boule has a limit, neither the ring nor the jack.
   const limit = turnTime(g),
     timed = active && !player.bot && !g.kid && (!local || limit < paces[0]);
   const ended = !isLive(g) && !anim,
@@ -808,7 +810,30 @@ export default function Board({
   // What is said about the last throw stays until the player begins his own.
   const calling = !!shout && !moved;
   const legal = (spot) => (little && stage === "play" ? kidAim : legalAim)(g, spot);
+  // The time stops while the player aims, and a moment after (`holding`). Never in a trial against the clock.
+  const boule = `${g.id}:${g.seq}:${turn}`,
+    [stirred, setStirred] = useState(""),
+    rest = useRef(0),
+    holds = timed && canPlay && stage === "play" && !cent && (charging === "line" || charging === "force" || stirred === boule);
+  function stir() {
+    if (stage !== "play" || cent) return;
+    setStirred(boule);
+    clearTimeout(rest.current);
+    rest.current = setTimeout(() => setStirred(""), holding.rest * 1000);
+  }
+  useEffect(() => () => clearTimeout(rest.current), []);
+  // Online, the room keeps the time. A throw tells it enough: nothing more to say about a boule that has left.
+  const halting = useRef("");
+  useEffect(() => {
+    if (local) return;
+    if (holds) halting.current = aim(g.seq) ? boule : "";
+    else if (halting.current === boule) {
+      halting.current = "";
+      aim(false);
+    }
+  }, [local, holds, boule]);
   function setAim(next) {
+    stir();
     setAimChoice({
       ...aiming,
       idle: false,
@@ -843,9 +868,12 @@ export default function Board({
   // Back to the aim, for a player who chose the wrong throw. Only while the first needle runs: once
   // the line is set, the boule must leave, or a player would start again until it is perfect.
   function cancel() {
-    if (charging !== "force") releaseGate();
+    if (charging === "force") return;
+    stir();
+    releaseGate();
   }
   function startGauge(step, line) {
+    stir();
     charge.current = {
       step,
       line,
@@ -1375,14 +1403,14 @@ export default function Board({
       setSecs(
         Math.max(
           0,
-          Math.ceil((room.stamp + room.timeLeft - Date.now()) / 1000),
+          Math.ceil(timeLeft(room) / 1000),
         ),
       );
     tick();
     const t = setInterval(tick, 500);
     return () => clearInterval(t);
   }, [room]);
-  // On the same screen, the clock is here. It waits for the menu and the windows, and for a phone put to
+  // On the same screen, the clock is here. It waits for a player who aims, the menu and the windows, and for a phone put to
   // sleep, not for the measures nor the order of play. Changing the call leaves some time, once per boule.
   const clock = useRef({}),
     late = useRef();
@@ -1397,12 +1425,12 @@ export default function Board({
     };
     reset();
   }, [local, g.id, g.seq]);
-  const runs = local && timed && seen && !blocked && panel !== "menu" && !reading;
+  const runs = local && timed && seen && !blocked && panel !== "menu" && !reading && !holds;
   useEffect(() => {
     if (!runs) return;
     const c = clock.current;
     if (c.turn !== turn) {
-      if (!c.called) c.left = Math.max(c.left, handOver(g) * 1000);
+      if (!c.called) c.left = Math.max(c.left, handOver * 1000);
       Object.assign(c, { turn, called: true });
     }
     let last = performance.now();
@@ -1460,6 +1488,7 @@ export default function Board({
   // `time`: when the player made the gesture, which a busy device handles later.
   function shoot(time) {
     if (!may) return;
+    stir();
     const pos = charge.current ? seenAt(charge.current, time) : 0.5;
     // First step: keep the line, then set the force.
     if (charge.current?.step === "line") {
@@ -2535,7 +2564,7 @@ export default function Board({
             <div className="eyebrow">
               {tir || laid ? "En solo" : local ? "Contre les ordis" : isCup(g) ? "Tournoi à deux" : "Salon " + room.code}
               {!tir && !laid && levelName(g) && (local ? " · " : " · Ordis ") + levelName(g)}
-              {chronoOf(g.chrono) && <span>{g.chrono} s par boule</span>}
+              {cent && g.chrono && <span>{g.chrono} s par boule</span>}
             </div>
             <h2>
               {tir ? (tir.level ? `Niveau ${tir.level} · ${levelIn(g).name}` : "Tir de précision") : defi ? "Défi du jour" : cent ? `Défi n° ${cent.no}` : drill ? "Entraînement" : `${isCup(g) ? roundOf(g.cup).name : formatName(g)}, premier à\u00a0${goalOf(g.goal)}`}

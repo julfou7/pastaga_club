@@ -109,7 +109,7 @@ test("Dans un temps mort, il raconte une histoire, puis se retient plusieurs lan
   assert.equal(createCommentator().idle(at(9, { score: [11, 11] })), null);
   assert.equal(createCommentator().idle({ ...g, last: null }), null);
   const quick = createCommentator(), heard = [];
-  for (let id = 9; id < 200; id += 6) heard.push(quick.idle(at(id, { chrono: 20 }))?.[0]);
+  for (let id = 9; id < 200; id += 6) heard.push(quick.idle(at(id))?.[0]);
   assert.ok(!heard.includes("temps-mort-3") && !heard.includes("temps-mort-17"));
   assert.ok(heard.includes("temps-mort-1"));
 });

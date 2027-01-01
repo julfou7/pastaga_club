@@ -44,7 +44,7 @@ Ce que dit le **règlement FIPJP 2027**, applicable au 1er janvier 2027, et ce q
 | 16 | L'équipe qui n'a pas le point joue. | **Appliquée** ([Tours](GAMEPLAY.md#tours)). |
 | 16 | Tant qu'aucune boule n'est en jeu, les équipes alternent. | **Appliquée**. |
 | 19 | Une boule dont l'assise sort est nulle, même si elle revient. | **Appliquée**. |
-| 21 | Une minute par boule. | **Appliquée** en ligne, où l'ordi joue ensuite à la place du joueur. **Simplifiée** hors ligne : pas de limite. Le chrono de 20 s est une règle maison ([Temps pour jouer](GAMEPLAY.md#temps-pour-jouer)). |
+| 21 | Une minute par boule. | **Simplifiée** : 30 s par boule, arrêtées pendant que le joueur vise, puis l'ordi joue à sa place. En ligne, l'arrêt est de 30 s au plus, donc une minute en tout. Hors ligne, il n'a pas de limite ([Temps pour jouer](GAMEPLAY.md#temps-pour-jouer)). |
 | 26 à 29 | Mesure des points par les joueurs ou l'arbitre. | **Simplifiée** : le jeu mesure lui-même, sans erreur. |
 | 30 | Deux boules à égale distance : l'équipe qui vient de jouer rejoue, puis on alterne. En fin de mène, elle est nulle. | **Appliquée**. |
 
