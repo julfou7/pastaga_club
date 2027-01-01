@@ -69,7 +69,7 @@ function Fighter({ g, p, compared, lot }) {
   return (
     <li>
       <Kit g={g} i={p.i} secret={secret} />
-      {(p.stars || p.kid) && <span className="glove">{p.stars ? <Portrait name={p.name} /> : faceOf(player)}</span>}
+      {(p.stars || player.cast || p.kid) && <span className="glove">{p.stars || player.cast ? <Portrait name={p.name} /> : faceOf(player)}</span>}
       <div>
         <b>{p.name}</b>
         {p.bot && <BotTag />}

@@ -51,3 +51,14 @@ test("Un ordi n’a pas de sacoche, un ancien jeu ouvert a le porte-boules", () 
   const g = game("port", 1, [{ name: "A", sac: "sac-cuir" }, { name: "Ordi", bot: true }, { name: "B" }, null, { name: "C", sac: "sac-volee" }]);
   assert.deepEqual(bagSpots(g).map(({ seat, id }) => [seat, id]), [[0, "sac-cuir"], [2, usualBag], [4, usualBag]]);
 });
+
+test("Les sept éditions sont disponibles au seuil annoncé et se posent au bord du terrain", () => {
+  assert.equal(Object.keys(bags).length, 15);
+  for (const id of Object.keys(bags).slice(8)) {
+    const { kind, n } = bags[id].how;
+    const owned = (k) => isOwned(skins[id], numbersOf(kind === "xp" ? { xp: k } : { stats: { [kind]: k } }));
+    assert.equal(owned(n - 1), false, id);
+    assert.equal(owned(n), true, id);
+    assert.equal(bagSpots(game("port", 1, [{ sac: id }]))[0].id, id);
+  }
+});
