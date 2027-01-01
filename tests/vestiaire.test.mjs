@@ -70,7 +70,7 @@ import { partners, placements } from "../lib/sponsors.mjs";
 import { readFileSync } from "node:fs";
 test("Marques du club, seuils et sauvegardes indépendantes de la coupe", () => {
   const ref = readFileSync("docs/MARQUES.md", "utf8");
-  assert.equal(Object.keys(partners).length, 11);
+  assert.equal(Object.keys(partners).length, 12);
   for (const [id, brand] of Object.entries(partners)) {
     assert.ok(ref.includes("`" + id + "` | **" + brand.name + "**"));
     assert.ok(readFileSync("public" + brand.src).length > 0);
