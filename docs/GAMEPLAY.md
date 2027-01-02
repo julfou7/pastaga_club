@@ -2685,7 +2685,7 @@ Un fichier du jeu qui arrive mal suffit à empêcher l'écran de s'afficher. Cel
 | Maps au choix : noms, sol et map par défaut | `lib/maps.mjs` |
 | Commentaires, répliques et fréquence | `lib/commentary.mjs`, ce qu'un tir change dans la mène dans `lib/verdict.mjs`, moment de chaque phrase dans `lib/commentary-live.mjs`, ce que Dédé remarque entre deux lancers dans `lib/commentary-story.mjs`, mémoire de l'appareil dans `lib/diary.mjs`, `lib/commentary-lines.mjs`, voix dans `public/sons/voix` |
 | Fréquence réelle de chaque phrase de Dédé, simulée ou en vraie partie | `lib/audit.mjs`, bilan par `scripts/dede.mjs` |
-| Ce que font les vrais joueurs : mesures, bilan | `lib/meter.mjs`, bilan par `scripts/meta.mjs` |
+| Ce que font les vrais joueurs : mesures, [bilan de fluidité](BILAN-RENDU.md) | `lib/meter.mjs`, bilan par `scripts/meta.mjs` |
 | Bruits et foule | `lib/sound.mjs`, enjeu qui fait réagir le public et [boule décisive](#la-boule-décisive) dans `lib/stakes.mjs`, enregistrements dans `public/sons` |
 | Voir de plus près : limite, gestes, molette | `lib/closer.mjs` |
 | Caméras de tous les terrains, ralenti du carreau, vue du dessus, loupe au point (`lensView`) et au tir (`zoomView`) | `lib/cameras.mjs` |
@@ -3159,3 +3159,4 @@ Rien pour le moment. Une pull request ouverte qui change le gameplay peut s'anno
 | 2027-01-02 | Le jeu réduit la résolution du terrain en deux étapes au lieu de retirer le lanceur pendant plusieurs lancers (#426). |
 | 2027-01-02 | La vue de dessus limite le grossissement des boules voisines à la place disponible (#425). |
 | 2027-01-02 | Une seule annonce et un repère sur la boule signalent la reprise du point sans ralentir le jeu (#428). |
+| 2027-01-02 | Le bilan anonyme distingue les plateformes et résume les cadences par phase et palier graphique (#435). |

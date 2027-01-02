@@ -179,8 +179,14 @@ const titleOf = (g) =>
 
 // `court`: ref to the terrain, once it exists (`loaded`). `me`: seat of the player of this device, `own` their figures.
 // `raise`: the terrain can be seen, the game goes on. `again`: a return game on the terrain already there.
-export function Intro({ g, court, loaded, failed, child, local, me, own, rivals, again, raise, exit }) {
-  useEffect(() => { recordTerrain("intro"); }, []);
+export function Intro({ metrics, g, court, loaded, failed, child, local, me, own, rivals, again, raise, exit }) {
+  const counted = useRef(false);
+  useEffect(() => {
+    if (counted.current) return;
+    counted.current = true;
+    recordTerrain("intro");
+    metrics?.intro();
+  }, [metrics]);
   const [kind] = useState(() => kindOf(g, child)),
     [share, setShare] = useState(0),
     [ready, setReady] = useState(false),

@@ -50,3 +50,69 @@ test("La page contient ses données et rien d'extérieur", () => {
   assert.ok(!/\/\*(CALCUL|DONNEES)\*\/(null)?\n/.test(html) && !/(src|href)=/.test(html) && !/^export /m.test(html));
   assert.ok(page([], []).includes("Aucune partie comptée"));
 });
+
+import { platformOf, createRenderMeter, cleanRender } from "../lib/render-meter.mjs";
+import { cleanPlay } from "../lib/meter.mjs";
+
+test("Famille seulement, sans modèle ni agent brut", () => {
+  for (const [userAgent, family] of [["iPhone", "ios"], ["iPad", "ios"], ["Android SM-A356", "android"], ["X11", "ordinateur"], ["Console", "autre"], ["", "inconnu"]])
+    assert.equal(platformOf({ userAgent }), family);
+  assert.equal(platformOf({ userAgent: "Macintosh", maxTouchPoints: 5 }), "ios");
+  const meter = createRenderMeter();
+  meter.intro();
+  meter.intro();
+  meter.lost();
+  for (let i = 0; i <= 60; i++) meter.sample(0, 0, 16.67);
+  const render = meter.take("ios");
+  assert.deepEqual([render.intros, render.losses], [1, 1]);
+  assert.deepEqual(cleanPlay(row({ render: { ...render, ua: "interdit" } })).render, render);
+  assert.deepEqual(meter.take("ios"), { platform: "ios", frames: [], losses: 0, intros: 0 });
+  for (const bad of [{platform:"iPhone"}, {intros:256}, {losses:-1}, {frames: [[],[]]}, {frames: [...render.frames,...render.frames]}])
+    assert.equal(cleanPlay(row({ render: { ...render, ...bad } })), null);
+  assert.equal(cleanPlay(row()).render, undefined);
+});
+
+test("La moyenne pondère les durées et les anciens envois restent inconnus", () => {
+  const meter = createRenderMeter();
+  for (let i = 0; i <= 50; i++) meter.sample(0, 1, 20);
+  const a = row({ version:"aaa", render: meter.take("ios") });
+  for (let i = 0; i <= 20; i++) meter.sample(0, 1, 100);
+  meter.sample(0, 1, 2000);
+  meter.reset();
+  meter.sample(0, 1, 600);
+  meter.sample(2, 2, 90);
+  meter.sample(2, 2, 20);
+  const b = row({ version:"aaa", first:0, render: meter.take("ios") });
+  const data = [a,b,row(),row({ render:meter.take("android") })];
+  const out = measure(data, { platform:"ios", version:"aaa", step:"1" });
+  assert.equal(out.begun, 1);
+  assert.equal(out.rendering.samples.length, 1);
+  const [s] = out.rendering.samples;
+  assert.deepEqual([s.n,s.ms,s.minimum,s.p95,s.spikes], [70,3000,10,100,20]);
+  assert.equal(s.fps, 70/3);
+  assert.equal(measure(data,{platform:"inconnu"}).rendering.missing,1);
+  assert.equal(measure(data,{platform:"android"}).rendering.samples.length,0);
+  assert.equal(measure(data,{step:"2"}).rendering.samples[0].minimum,null);
+});
+
+test("Deux millions de passages gardent quinze histogrammes bornés", () => {
+  const m = createRenderMeter();
+  for (let j=0;j<15;j++) for (let i=0;i<140000;i++) m.sample(Math.floor(j/3),j%3,16.7);
+  const render = m.take("android");
+  assert.ok(cleanRender(render));
+  assert.equal(render.frames.length,15);
+  assert.ok(render.frames.every(r => r[4] === 100000));
+  assert.ok(JSON.stringify(render).length < 1024);
+});
+
+test("Annuler la jauge après 500 ms ne crée pas de pic en visée", () => {
+  const meter = createRenderMeter();
+  meter.sample(0, 0, 16);
+  meter.sample(0, 0, 16);
+  meter.reset(); // entrée en jauge, aucun dessin
+  meter.reset(); // annulation et retour à la même phase
+  meter.sample(0, 0, 500);
+  meter.sample(0, 0, 16);
+  const { samples: [s] } = measure([row({ render: meter.take("ios") })]).rendering;
+  assert.deepEqual([s.n, s.ms, s.spikes, s.fps], [2, 32, 0, 62.5]);
+});

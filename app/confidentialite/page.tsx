@@ -45,7 +45,10 @@ export default function Privacy() {
           <li>Pour régler la difficulté : ce qui se passe dans les parties en ligne et contre les ordis. Pour chaque boule, le
             lancer choisi, la distance, le rôle, la précision du geste, le résultat et le nombre de voix pour tirer ou
             pointer. Pour la partie, le terrain, le format, le score, la durée, téléphone, tablette ou ordinateur, si le son
-            est coupé, la version du jeu et le jour. Ni prénom, ni pseudo, ni compte, ni message, ni adresse : ces chiffres ne
+            est coupé, la version du jeu et le jour. Pour comprendre les ralentissements, on compte aussi la famille
+            du système (iOS, Android, ordinateur ou autre), les intervalles entre mises à jour du terrain par phase et
+            palier graphique, les retours de la présentation et les pertes de contexte graphique. Aucune capture
+            d’écran, vidéo ou référence précise de l’appareil. Ni prénom, ni pseudo, ni compte, ni message, ni adresse : ces chiffres ne
             disent pas qui jouait. Ils sont effacés après environ 90 jours. Rien n’est compté dans une partie où joue un
             enfant. Pour refuser, ces chiffres comme ceux du commentateur, ouvre <b>Mon profil</b> et décoche{" "}
             <b>Aider à régler le jeu</b>.</li>

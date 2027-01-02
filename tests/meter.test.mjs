@@ -152,3 +152,14 @@ test("Le serveur garde la partie sans rien de plus, avec ou sans phrases, et ref
   await serveAudit(post({ play }), db, 20100 * day);
   assert.equal((await rows()).length, 1);
 });
+
+test("L’envoi ordinaire garde le résumé sans modèle ni identifiant supplémentaire", async () => {
+  const db = database(), meter = createMeter({ me: 0, local: true });
+  meter.note(game([person("Zoé"), G.bot(1)]));
+  const render = { platform: "ios", intros: 1, losses: 0, frames: [[0,0,1000,0,0,50,0,0,0,0,0,50]] };
+  const play = meter.take({ ...about, render: { ...render, model: "interdit", userAgent: "interdit" } });
+  assert.equal((await serveAudit(post({play}), db, 20000 * 86400000)).status, 204);
+  const data = (await db.prepare("SELECT data FROM parties WHERE ?=1").bind(1).all()).results;
+  assert.deepEqual(data.map(r => JSON.parse(r.data).render), [render]);
+  assert.equal(meter.take(about), null);
+});
