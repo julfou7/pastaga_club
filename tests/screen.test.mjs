@@ -39,6 +39,7 @@ test("une image n'est pas envoyée tant que la puce graphique en a deux à finir
   assert.ok(!queue.full(0));
   queue.sent(0);
   assert.ok(!queue.full(8), "une seule d'avance ne retient rien");
+  assert.ok(queue.full(8, true), "pendant l’armement une seule image en vol suffit");
   queue.sent(8);
   assert.ok(queue.full(16));
   ended.add(made[0]);
