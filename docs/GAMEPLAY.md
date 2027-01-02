@@ -2564,7 +2564,9 @@ Chaque ordi est une personne que l'on reconnaît au premier coup d'œil, toujour
 
 ### Les joueurs au bord du terrain
 
-Pendant une partie, **ceux qui ne lancent pas attendent au bord, avec leur perso** (Julian, 30 décembre 2026 : « le terrain est vide, on devrait voir les joueurs parfois se déplacer, parler ensemble en doublette ») (#55). Personnes et ordis, sur tous les terrains, pendant la mène comme à la fin. C'est de l'ambiance : aucun effet sur les règles, la physique, les tours ou les ordis. Rien n'est envoyé en ligne : chaque appareil anime ses joueurs, et deux amis ne les voient pas faire les mêmes gestes. Code : `lib/sideline.mjs` (qui est où et fait quoi), `lib/bystanders.js` (les corps et leurs ombres), `edgeNow` (`lib/court.js`).
+Sur téléphone, en portrait comme en paysage, seul le lanceur est modélisé sur le terrain. Les profils du match sont préparés pour leur tour sans créer de corps supplémentaires ni calculer les déplacements et les ombres au bord. Les sacoches restent visibles.
+
+Sur ordinateur, **ceux qui ne lancent pas attendent au bord, avec leur perso** (Julian, 30 décembre 2026 : « le terrain est vide, on devrait voir les joueurs parfois se déplacer, parler ensemble en doublette ») (#55). Personnes et ordis, sur tous les terrains, pendant la mène comme à la fin. C'est de l'ambiance : aucun effet sur les règles, la physique, les tours ou les ordis. Rien n'est envoyé en ligne : chaque appareil anime ses joueurs, et deux amis ne les voient pas faire les mêmes gestes. Code : `lib/sideline.mjs` (qui est où et fait quoi), `lib/bystanders.js` (les corps et leurs ombres), `edgeNow` (`lib/court.js`).
 
 - **Pas à l'[entraînement](#entraînement)** : on y est seul, et son joueur reste dans le rond.
 - **Leur place** : derrière les planches, à 3,05 m du milieu du terrain, chaque équipe du côté de ses [sacoches](#sacoches). Le premier est à 9,3 m du rond, les autres 0,95 m plus loin chacun, en quinconce (12 cm de chaque côté) pour qu'on voie tout le monde depuis le rond. Personne ne s'arrête à moins de 8,4 m du rond : plus près, le bord d'un téléphone droit les couperait.

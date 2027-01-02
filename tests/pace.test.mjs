@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createQuality, createPace, lighter, powerful, rested, watch } from "../lib/pace.mjs";
+import { createQuality, createPace, lighter, powerful, rested, showSideline, watch } from "../lib/pace.mjs";
 
 // Time before the device is found slow, or null after 10 s.
 function found(gaps, span) {
@@ -106,4 +106,15 @@ test("l’allègement restaure les pièces déjà visibles du lanceur après cha
   }
   assert.throws(() => warmPiece(parts, parts[1], () => { throw new Error("contexte perdu"); }));
   assert.deepEqual(seen(), [true, false, true]);
+});
+
+test("les joueurs de côté restent sur ordinateur, jamais sur téléphone même après rotation", () => {
+  for (const [width, height] of [[390, 844], [844, 390], [360, 780], [780, 360]]) {
+    for (const nav of [{ userAgent: "iPhone" }, { userAgent: "Android 14 Mobile" }, { userAgentData: { mobile: true } }, {}])
+      assert.equal(showSideline(nav, { width, height }, true), false);
+    assert.ok(showSideline({ userAgent: "Linux" }, { width, height }, false));
+  }
+  assert.ok(showSideline({ userAgent: "Windows" }, { width: 1366, height: 768 }, true));
+  assert.ok(showSideline({ userAgent: "iPad" }, { width: 820, height: 1180 }, true));
+  assert.ok(!showSideline({ userAgent: "iPhone" }, { width: 1024, height: 768 }, false));
 });
