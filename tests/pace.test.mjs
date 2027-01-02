@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createGuest, createPace, lighter, powerful, rested, visit, watch } from "../lib/pace.mjs";
+import { createQuality, createPace, lighter, powerful, rested, showSideline, watch } from "../lib/pace.mjs";
 
 // Time before the device is found slow, or null after 10 s.
 function found(gaps, span) {
@@ -61,66 +61,60 @@ test("un appareil trouvé trop lent réessaie la belle image après une semaine"
   assert.ok(rested("abc", now));
 });
 
-// The player in the ring over `throws` throws: 8 s of aim, 2 s from close by, then 3 s without him. `gap(there, n, near)`: ms
-// between two pictures of the throw `n`, with him in them or not, from close by or not. Tells where he was: "always" in the
-// ring, "never", or "leaves" in the middle of the aim. He never goes in the middle of a view from close by.
-function visits(throws, gap) {
-  const guest = createGuest();
-  return Array.from({ length: throws }, (_, n) => {
-    const { here } = guest.watched,
-      comes = here && guest.aimed.here;
-    let stays = comes;
-    const pass = (time, there, place, near) => {
-      for (let at = 0; at < time; ) {
-        const seen = there(),
-          ms = gap(seen, n, near);
-        at += ms;
-        if (seen) place.saw(ms);
-        else guest.alone(ms);
-      }
-    };
-    pass(8000, () => (stays &&= guest.aimed.here), guest.aimed);
-    pass(2000, () => here, guest.watched, true);
-    assert.equal(guest.watched.here, here);
-    pass(3000, () => false);
-    guest.next();
-    return stays ? "always" : comes ? "leaves" : "never";
-  });
-}
-// How many throws in a row he misses, each time.
-const missed = (list) => list.join(" ").split(/always|leaves/).map((gone) => gone.split("never").length - 1).filter(Boolean);
-const everywhere = (n) => Array(n).fill("always");
-
-test("un ralenti passager ne fait pas disparaître le joueur du rond", () => {
-  // One slow throw out of twelve, whatever the frequency of the screen.
-  for (const hz of [60, 120, 240]) assert.deepEqual(visits(60, (_, n) => (n % 12 === 5 ? 45 : 1000 / hz)), everywhere(60));
-  // It only shows while he is there.
-  assert.deepEqual(visits(60, (there, n) => (there && n % 12 === 5 ? 45 : 8.3)), everywhere(60));
-  // From the throw 6 on, everything is slow: another program has started.
-  assert.deepEqual(visits(60, (_, n) => (n < 6 ? 8.3 : 45)), everywhere(60));
+test("à 20–30 Hz le terrain s’allège par paliers sans interrompre la visée ni le lancer", () => {
+  for (const hz of [20, 25, 30]) {
+    const q = createQuality();
+    for (let i = 0; i < hz * 2; i++) {
+      q.observe(1000 / hz);
+      assert.ok(!q.lower(true));
+    }
+    assert.equal(q.ratio(390, 844, 2.5), 2.5);
+    assert.ok(q.lower(false));
+    assert.equal(q.ratio(390, 844, 2.5), 1.75);
+    assert.ok(!q.lower(false));
+    for (let i = 0; i < 600; i++) q.observe(1000 / 60);
+    assert.ok(!q.lower(false));
+    for (let i = 0; i <= hz; i++) q.observe(1000 / hz);
+    assert.ok(q.lower(false));
+    assert.equal(q.ratio(390, 844, 2.5), 1.25);
+    assert.equal(q.ratio(390, 844, 1), 1);
+    for (let i = 0; i < 3600; i++) {
+      q.observe(1000 / hz);
+      assert.ok(!q.lower(false));
+    }
+  }
 });
 
-test("un appareil aussi lent sans lui le garde", () => {
-  // A phone or a browser that saves its battery shows 30 pictures a second, and misses some.
-  assert.deepEqual(visits(60, () => 33.3), everywhere(60));
-  assert.deepEqual(visits(60, (there, n) => (there && n % 2 ? 38 : 33.3)), everywhere(60));
+test("un écran fluide ou un seul accroc garde la qualité initiale", () => {
+  for (const hz of [60, 90, 120]) {
+    const q = createQuality();
+    for (let i = 0; i < 600; i++) {
+      q.observe(i === 60 ? 200 : 1000 / hz);
+      assert.ok(!q.lower(false));
+    }
+    assert.equal(q.level, 0);
+  }
 });
 
-test("trop lourd pour l'appareil, il laisse la place à la visée, mais il revient toujours", () => {
-  const list = visits(200, (there, _, near) => (there && !near ? 45 : 16.7));
-  // Nothing is known of the device before the end of the first throw, and the next one only makes him suspect.
-  // He never leaves in the middle of a throw (#271).
-  assert.deepEqual(list.slice(0, 7), ["always", "always", "always", "never", "never", "never", "always"]);
-  assert.ok(!list.includes("leaves"));
-  assert.deepEqual(missed(list).slice(0, 5), [3, 9, 27, 27, 27]);
-  // From close by, he misses whole throws.
-  assert.deepEqual(missed(visits(200, (there, _, near) => (there && near ? 45 : 16.7))).slice(0, 5), [3, 9, 27, 27, 27]);
+test("l’allègement restaure les pièces déjà visibles du lanceur après chaque préparation", async () => {
+  const { warmPiece } = await import("../lib/lanceur.js");
+  const parts = [true, false, true].map(visible => ({ visible }));
+  const seen = () => parts.map(mesh => mesh.visible);
+  for (const piece of [...parts, null]) {
+    warmPiece(parts, piece, () => assert.deepEqual(seen(), parts.map(mesh => piece === null || piece === mesh)));
+    assert.deepEqual(seen(), [true, false, true]);
+  }
+  assert.throws(() => warmPiece(parts, parts[1], () => { throw new Error("contexte perdu"); }));
+  assert.deepEqual(seen(), [true, false, true]);
 });
 
-test("l'appareil a de nouveau la place : le joueur revient et reste", () => {
-  // Slow because of him until the throw 20.
-  const list = visits(80, (there, n) => (there && n < 20 ? 45 : 16.7)),
-    back = list.lastIndexOf("never") + 1;
-  assert.ok(back > 20 && back <= 20 + 1 + Math.max(...visit.misses));
-  assert.deepEqual(list.slice(back), everywhere(80 - back));
+test("les joueurs de côté restent sur ordinateur, jamais sur téléphone même après rotation", () => {
+  for (const [width, height] of [[390, 844], [844, 390], [360, 780], [780, 360]]) {
+    for (const nav of [{ userAgent: "iPhone" }, { userAgent: "Android 14 Mobile" }, { userAgentData: { mobile: true } }, {}])
+      assert.equal(showSideline(nav, { width, height }, true), false);
+    assert.ok(showSideline({ userAgent: "Linux" }, { width, height }, false));
+  }
+  assert.ok(showSideline({ userAgent: "Windows" }, { width: 1366, height: 768 }, true));
+  assert.ok(showSideline({ userAgent: "iPad" }, { width: 820, height: 1180 }, true));
+  assert.ok(!showSideline({ userAgent: "iPhone" }, { width: 1024, height: 768 }, false));
 });
