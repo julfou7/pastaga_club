@@ -99,7 +99,10 @@ const choices = {
   mode: ["Parties", [["", "Toutes"], ["ligne", "En ligne"], ["local", "Contre les ordis, hors ligne"]]],
   map: ["Terrain", [["", "Tous"], ...Object.entries(D.mapNames)]],
   role: ["Rôle", [["", "Tous"], ["0", "Pointeur"], ["1", "Milieu ou seul"], ["2", "Tireur"]]],
-  device: ["Appareil", [["", "Tous"], ["ordi", "Ordinateur"], ["tel", "Téléphone"], ["tablette", "Tablette"]]],
+  platform: ["Système", [["", "Tous"], ["ios", "iOS et iPadOS"], ["android", "Android"], ["ordinateur", "Ordinateur"], ["autre", "Autre"], ["inconnu", "Inconnu ou ancien"]]],
+  version: ["Version", [["", "Toutes"], ...[...new Set(D.rows.map(r => r.version).filter(Boolean))].sort().map(v => [v, v])]],
+  step: ["Palier du tableau FPS", [["", "Tous"], ["0", "Initial"], ["1", "Allégé"], ["2", "Minimal"]]],
+  device: ["Écran", [["", "Tous"], ["ordi", "Ordinateur"], ["tel", "Téléphone"], ["tablette", "Tablette"]]],
   setting: ["Réglage du jeu", [["", "Tous"], ...settings.map((s, i) => [s, `${i ? "" : "Dernier, "}depuis le ${day(first[s])}`])]],
 };
 $("filters").innerHTML = Object.entries(choices).map(([key, [title, list]]) => `<label>${title}<select data-key="${key}">${list.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("")}</select></label>`).join("");
@@ -141,6 +144,12 @@ function draw() {
     <div><b>${m.nul.n ? pc(m.nul.p) : "–"}</b><span>de buts nuls, sur ${plural(m.ends, "mène")}</span></div></div>
   <div class="grid">
   ${card("Ce qui ressort", "Seulement les écarts nets, sur au moins 30 boules et 8 parties. Entre peu de joueurs, un très bon tireur peut encore peser lourd.", said.length ? `<ul class="out">${said.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : "<p>Rien de sûr pour le moment. Il faut plus de boules.</p>", true)}
+  ${card("Fluidité du terrain", "Pour les iPhone, sélectionner iOS et Téléphone. Modèle inconnu. Le palier filtre uniquement ce tableau. Les envois peuvent couvrir une partie entière ou une fraction de partie.",
+    `<p>${num(m.rendering.reports)} envois instrumentés · ${num(m.rendering.missing)} sans mesure</p>` +
+    (m.rendering.reports ? `<p>Tous paliers confondus · Retours de présentation observés dans la même partie : ${num(m.rendering.intros)} · Pertes WebGL : ${num(m.rendering.losses)}</p>` : "") +
+    (m.rendering.samples.length ? table(["Phase", "Palier", "Intervalles", "Durée", "FPS moyens", "Min. sur ≥ 1 s", "P95 (borne)", "Pics > 50 ms", "Part des pics"],
+      m.rendering.samples.map(g => name(["Placement et visée", "Armement", "Tir", "Point", "Ralenti"][g.phase]) + name(["Initial", "Allégé", "Minimal"][g.level]) + plain(g.n) + plain(g.ms / 1000, " s") + plain(g.fps) + plain(g.minimum) + plain(g.p95, " ms") + plain(g.spikes) + plain(g.spikes * 100 / g.n, " %"))) +
+      "<p class='soft'>Mises à jour du terrain WebGL par seconde observée. La cadence affichée par l’écran et celle de l’aiguille peuvent différer. Le P95 indique la limite haute de la tranche contenant le 95ᵉ centile. Les pauses de plus d’une seconde sont exclues.</p>" : "<p>Aucun intervalle disponible pour cette sélection.</p>"), true)}
   ${compare()}
   ${card("Quel lancer, à quelle distance", "Part de chaque lancer dans les boules jouées à cette distance.", legend(styles.map((t, i) => [i, t])) +
     `<div class="stack">${m.choicesAt.map((b) => `<span>${b.name}</span><div>${b.n ? b.parts.map((r, i) => (r.k ? `<span class="part" style="flex:${r.p} 1 0;background:var(--s${i})" ${tip(`${styles[i]}, ${b.name} : ${pc(r.p)}\n${num(r.k)} boules sur ${num(b.n)}`)}>${r.p > .12 ? pc(r.p) : ""}</span>` : "")).join("") : '<span class="few">Aucune boule</span>'}</div>`).join("")}</div>` +

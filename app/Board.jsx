@@ -126,7 +126,8 @@ import { createCommentator } from "../lib/commentary.mjs";
 import { dropsWaiting } from "../lib/commentary-live.mjs";
 import { createTally, modeOf } from "../lib/audit.mjs";
 import { deciders, isHalted, mayHalt } from "../lib/halt.mjs";
-import { createMeter, deviceOf, mayMeasure } from "../lib/meter.mjs";
+import { createRenderMeter, platformOf } from "../lib/render-meter.mjs";
+import { createMeter, isMeasured, deviceOf, mayMeasure } from "../lib/meter.mjs";
 import { diary, keepGame, keepLines } from "../lib/diary.mjs";
 import { calls, moodFor } from "../lib/calls.mjs";
 import { levelTag, series, seriesFor } from "../lib/collection.mjs";
@@ -915,6 +916,14 @@ export default function Board({
     }
     setAimChoice({ ...kept, turn });
   }
+  const childPresent = kid || g.players.some((p) => p?.kid);
+  const eligible = !childPresent && isMeasured(g);
+  const metrics = useMemo(() => eligible && mayMeasure() ? createRenderMeter() : null, [eligible, g.id]);
+  const currentMetrics = useRef(null);
+  useEffect(() => {
+    currentMetrics.current = metrics;
+    return () => { currentMetrics.current = null; };
+  }, [metrics]);
   const initialGesture = useRef([gestureId, pointId]);
   useEffect(() => {
     let abort = false;
@@ -941,6 +950,7 @@ export default function Board({
           setNear,
           setShowing,
           ...initialGesture.current,
+          currentMetrics,
         );
         setLoaded(true);
       })
@@ -1242,7 +1252,7 @@ export default function Board({
     deeds = useRef(null),
     heardNow = useRef([1, 1, 1]);
   useEffect(() => {
-    if (kid) return;
+    if (childPresent) return;
     const tally = createTally();
     let first = true;
     onLine(tally.note);
@@ -1251,7 +1261,9 @@ export default function Board({
       const lines = tally.take();
       let play = null;
       try {
+        metrics?.reset();
         play = deeds.current.take({ version: __GAME_VERSION__, device: deviceOf(window), sound: heardNow.current });
+        if (play && metrics) play.render = metrics.take(platformOf(navigator));
       } catch {}
       if ((!lines && !play) || !mayMeasure()) return;
       navigator.sendBeacon?.("/api/dede", JSON.stringify({ mode, first, lines, play }));
@@ -1266,14 +1278,14 @@ export default function Board({
       onLine(() => {});
       post();
     };
-  }, [g.id, mode, kid]);
+  }, [g.id, mode, childPresent, metrics]);
   useEffect(() => {
     heardNow.current = [sound, comments, crowd].map(Number);
-    if (kid) return;
+    if (childPresent) return;
     try {
-      deeds.current.note(g);
+      deeds.current?.note(g);
     } catch {}
-  }, [g, kid, sound, comments, crowd]);
+  }, [g, childPresent, sound, comments, crowd]);
   // Says what the teammates decided about the roles.
   const roleSeat = local ? 0 : me,
     changes = mayChangeRole(g, roleSeat),
@@ -2160,6 +2172,7 @@ export default function Board({
         </>
       )}
       <Intro
+        metrics={metrics}
         key={isRedrawn(g, kid) || raisedFor === null ? g.id : raisedFor}
         again={raisedFor !== null && raisedFor !== g.id}
         g={g}

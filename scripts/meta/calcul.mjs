@@ -45,7 +45,8 @@ const within = ([lo, hi]) => (t) => t[DM] >= lo && t[DM] < hi;
 
 // `filters` : { mode, map, device, setting, role }, chacun absent ou vide pour tout garder.
 export function measure(rows, filters = {}) {
-  const kept = rows.filter((r) => ["mode", "map", "device", "setting"].every((key) => !filters[key] || r[key] === filters[key])),
+  const kept = rows.filter((r) => ["mode", "map", "device", "setting", "version"].every((key) => !filters[key] || r[key] === filters[key]) &&
+    (!filters.platform || (r.render?.platform ?? "inconnu") === filters.platform)),
     // Une partie en ligne est vue par plusieurs appareils : un seul la compte.
     lead = kept.filter((r) => r.lead),
     throws = from(kept, "throws").filter((t) => !filters.role || String(t[ROLE]) === filters.role),
@@ -58,6 +59,7 @@ export function measure(rows, filters = {}) {
     jacks = kept.reduce((sum, r) => sum.map((n, i) => n + r.jacks[i]), [0, 0, 0, 0, 0]),
     by = (key, list = kept) => [...new Set(list.map((r) => r[key]))];
   return {
+    rendering: renderReport(kept, filters.step),
     begun: begun.length, done: done.length, throws: throws.length,
     minutes: median(done.flatMap((r) => (r.end.min === null ? [] : [r.end.min]))),
     goals: [7, 13].map((goal) => {
@@ -134,4 +136,33 @@ export function findings(m, mapNames = {}) {
   }
   if (above(m.vote.otherHit, m.vote.forcedHit)) out.push(`Les tirs forcés ratent plus que les autres : ${percent(m.vote.forcedHit)} de réussite contre ${percent(m.vote.otherHit)}.`);
   return out;
+}
+
+// A row can be a fragment of a session, never add its FPS as if it were a game.
+function renderReport(rows, step) {
+  const groups = new Map();
+  let intros = 0, losses = 0, reports = 0;
+  for (const { render } of rows) {
+    if (!render) continue;
+    reports++;
+    intros += render.intros;
+    losses += render.losses;
+    for (const [phase, level, ms, ...bins] of render.frames) {
+      if (step && String(level) !== step) continue;
+      const minimum = bins.pop(), key = phase * 3 + level;
+      if (!groups.has(key)) groups.set(key, { phase, level, ms: 0, n: 0, bins: Array(8).fill(0), minimum: null });
+      const group = groups.get(key);
+      group.ms += ms;
+      if (minimum) group.minimum = Math.min(group.minimum ?? Infinity, minimum);
+      bins.forEach((n, i) => { group.bins[i] += n; group.n += n; });
+    }
+  }
+  const samples = [...groups.values()].sort((a,b) => a.phase - b.phase || a.level - b.level);
+  for (const g of samples) {
+    let sum = 0;
+    g.fps = g.n * 1000 / g.ms;
+    g.spikes = g.bins.slice(5).reduce((a,b) => a+b, 0);
+    g.p95 = [10,17,25,34,50,100,250,1000].find((_, i) => (sum += g.bins[i]) >= g.n * .95);
+  }
+  return { reports, missing: rows.length - reports, intros, losses, samples };
 }
