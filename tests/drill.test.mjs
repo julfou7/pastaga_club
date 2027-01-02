@@ -1,3 +1,4 @@
+import { isRedrawn } from "../lib/intro.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { choiceOf, close, crowd, distances, keptOf, latest, startDrill, tallyOf } from "../lib/drill.mjs";
@@ -109,4 +110,19 @@ test("Un réglage gardé illisible redevient celui de départ", () => {
   assert.deepEqual(choiceOf(null, 2), { shoot: false, metres: 8, kit: 2 });
   assert.deepEqual(choiceOf({ shoot: "x", metres: 42, kit: 9 }), { shoot: false, metres: 8, kit: 1 });
   assert.deepEqual(choiceOf({ shoot: true, metres: 0, kit: 0 }), { shoot: true, metres: 0, kit: 0 });
+});
+
+test("Masters garde le terrain et la même présentation entre les tirs", () => {
+  const g = startDrill("Alex", "masters", { shoot: true, metres: 7 });
+  const { id, soil } = g;
+  for (let i = 0; i < 5; i++) {
+    play(g, shotAt(g));
+    assert.equal(g.phase, "end");
+    perform(g, { action: "next" }, 0);
+    assert.equal(g.phase, "play");
+    assert.equal(g.map, "masters");
+    assert.equal(g.id, id);
+    assert.equal(g.soil, soil);
+    assert.equal(isRedrawn(g, false), false);
+  }
 });

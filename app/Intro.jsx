@@ -1,6 +1,7 @@
 "use client";
 // In front of the terrain while it loads: the players, like the poster of a boxing match, then two halves that open on
 // a terrain that is ready. What it says and when it goes: lib/intro.mjs. Styles: intro.css.
+import { recordTerrain } from "../lib/terrain-trace.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Swords, UsersRound } from "lucide-react";
 import { challengeOf } from "../lib/cent.mjs";
@@ -179,6 +180,7 @@ const titleOf = (g) =>
 // `court`: ref to the terrain, once it exists (`loaded`). `me`: seat of the player of this device, `own` their figures.
 // `raise`: the terrain can be seen, the game goes on. `again`: a return game on the terrain already there.
 export function Intro({ g, court, loaded, failed, child, local, me, own, rivals, again, raise, exit }) {
+  useEffect(() => { recordTerrain("intro"); }, []);
   const [kind] = useState(() => kindOf(g, child)),
     [share, setShare] = useState(0),
     [ready, setReady] = useState(false),
