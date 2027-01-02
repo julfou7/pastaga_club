@@ -7,7 +7,7 @@ import { createParty } from "../lib/pace.mjs";
 import { bounds, faceAt } from "../lib/physics.mjs";
 import { ownView, playView, resultView } from "../lib/cameras.mjs";
 import { advance, depart, gesture, stance, stoop, turned } from "../lib/gait.mjs";
-import { createSideline, masks, sideline, wayOf } from "../lib/sideline.mjs";
+import { createSideline, masks, sidelineClock, sideline, wayOf } from "../lib/sideline.mjs";
 
 // Always the same draws.
 const draws = (n = 7) => () => (n = (n * 16807) % 2147483647) / 2147483647;
@@ -235,4 +235,28 @@ test("Sur un appareil trop lent, ceux du bord partent d'abord, et reviennent s'i
   assert.ok(innocent.here);
   frames(innocent, 30, 400);
   assert.ok(innocent.here);
+});
+
+test("les deux jauges gardent les mêmes joueurs de côté, poses et ombres, sans retour en arrière", () => {
+  const clock = sidelineClock();
+  let steps = 0, poses = 0;
+  const step = () => ({ people: [++steps] }), place = () => [++poses];
+  clock.gauge(true, 100);
+  const edge = clock.edge(step), figures = clock.figures(place);
+  for (let now = 100; now < 2800; now += 33) {
+    if (now > 1300) clock.gauge(true, now);
+    assert.equal(clock.time(now), 100);
+    assert.equal(clock.edge(step), edge);
+    assert.equal(clock.figures(place), figures);
+  }
+  assert.deepEqual([steps, poses], [1, 1]);
+  clock.gauge(false, 2800);
+  assert.equal(clock.time(2816), 116);
+  assert.notEqual(clock.edge(step), edge);
+  assert.notEqual(clock.figures(place), figures);
+  clock.gauge(true, 3000);
+  assert.equal(clock.edge(() => null), null);
+  assert.equal(clock.edge(step), null);
+  clock.gauge(false, 3100);
+  assert.equal(clock.time(3116), 316);
 });
