@@ -104,3 +104,15 @@ test("Deux millions de passages gardent quinze histogrammes bornés", () => {
   assert.ok(render.frames.every(r => r[4] === 100000));
   assert.ok(JSON.stringify(render).length < 1024);
 });
+
+test("Annuler la jauge après 500 ms ne crée pas de pic en visée", () => {
+  const meter = createRenderMeter();
+  meter.sample(0, 0, 16);
+  meter.sample(0, 0, 16);
+  meter.reset(); // entrée en jauge, aucun dessin
+  meter.reset(); // annulation et retour à la même phase
+  meter.sample(0, 0, 500);
+  meter.sample(0, 0, 16);
+  const { samples: [s] } = measure([row({ render: meter.take("ios") })]).rendering;
+  assert.deepEqual([s.n, s.ms, s.spikes, s.fps], [2, 32, 0, 62.5]);
+});
