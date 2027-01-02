@@ -95,3 +95,15 @@ test("un écran fluide ou un seul accroc garde la qualité initiale", () => {
     assert.equal(q.level, 0);
   }
 });
+
+test("l’allègement restaure les pièces déjà visibles du lanceur après chaque préparation", async () => {
+  const { warmPiece } = await import("../lib/lanceur.js");
+  const parts = [true, false, true].map(visible => ({ visible }));
+  const seen = () => parts.map(mesh => mesh.visible);
+  for (const piece of [...parts, null]) {
+    warmPiece(parts, piece, () => assert.deepEqual(seen(), parts.map(mesh => piece === null || piece === mesh)));
+    assert.deepEqual(seen(), [true, false, true]);
+  }
+  assert.throws(() => warmPiece(parts, parts[1], () => { throw new Error("contexte perdu"); }));
+  assert.deepEqual(seen(), [true, false, true]);
+});
