@@ -71,6 +71,7 @@ import {
   points,
   scoreShown,
   pointsShown,
+  retakenPoint,
   standingShown,
   verdictOn,
   jack,
@@ -809,6 +810,7 @@ export default function Board({
   const moved = canPlay && (!!charging || aimChoice?.seq === g.seq);
   // What is said about the last throw stays until the player begins his own.
   const calling = !!shout && !moved;
+  const markedPoint = calling && !anim && !replaying && shout.id === g.last?.id ? shout.ball : null;
   const legal = (spot) => (little && stage === "play" ? kidAim : legalAim)(g, spot);
   // The time stops while the player aims, and a moment after (`holding`). Never in a trial against the clock.
   const boule = `${g.id}:${g.seq}:${turn}`,
@@ -994,6 +996,7 @@ export default function Board({
     if (loaded)
       court.current.update({
         pings: marks,
+        markedPoint,
         foot,
         g: shown,
         aim: aiming,
@@ -1024,7 +1027,7 @@ export default function Board({
         child: kid,
         cast: kidCast,
       });
-  }, [shown, aimChoice, zoom, canPlay, anim && raised, loaded, foot, posted, hailing, helps, seen, blocked, passing, calling, replaying, measuring, kid, kidCast]);
+  }, [shown, markedPoint, aimChoice, zoom, canPlay, anim && raised, loaded, foot, posted, hailing, helps, seen, blocked, passing, calling, replaying, measuring, kid, kidCast]);
   function raise() {
     court.current?.reveal();
     setRaisedFor(g.id);
@@ -1080,6 +1083,11 @@ export default function Board({
       who = g.players[actor].name;
     const t = setTimeout(() => {
       announced.current = id;
+      const taken = retakenPoint(g);
+      if (taken) {
+        setShout({ id, ...taken, lasts: 2400 });
+        return;
+      }
       const text = fault
         ? [
             faults[fault][0],
@@ -1936,11 +1944,12 @@ export default function Board({
   const call = (text) => (compact || tir || laid ? text : `${player.name}, ${text[0].toLowerCase()}${text.slice(1)}`);
   // On a phone, what is said about a throw takes the place of the line under the ground, or of the
   // labels over the commands. Elsewhere, it shows at the top.
-  const said = shout && !stopped && !moved && shout,
+  const said = shout && !stopped && !moved && (shout.ball == null || (!replaying && (rolling || shout.id === g.last?.id))) && shout,
     // Over the commands of a boule, only its name: the ring stays in sight for the next throw.
     brief = said && (
       <div key={said.id} className={"said t" + said.team} style={{ "--lasts": said.lasts + "ms" }}>
         <b>{said.text[0]}</b>
+        {said.ball != null && <span>{said.text[1]}</span>}
       </div>
     ),
     notice = small && said && (
